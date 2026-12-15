@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  Req,
 } from '@nestjs/common';
 import { RFPService } from './rfp.service';
 import { CreateRFPDto } from './dto/create-rfp.dto';
@@ -66,8 +67,8 @@ export class RFPController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    this.rfpService.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.rfpService.remove(id);
     return { message: 'RFP deleted successfully' };
   }
 
@@ -114,16 +115,19 @@ export class RFPController {
   @Post(':id/approve')
   approve(
     @Param('id') id: string,
-    @Body() body: { approver: string; comments?: string },
+    @Body() body: { comments?: string },
+    @Req() req: any,
   ) {
-    return this.rfpService.approve(id, body.approver, body.comments);
+    // The approver is the logged-in user, never a body field.
+    return this.rfpService.approve(id, req.user?.username ?? req.user?.id, body.comments);
   }
 
   @Post(':id/reject')
   reject(
     @Param('id') id: string,
-    @Body() body: { approver: string; comments: string },
+    @Body() body: { comments: string },
+    @Req() req: any,
   ) {
-    return this.rfpService.reject(id, body.approver, body.comments);
+    return this.rfpService.reject(id, req.user?.username ?? req.user?.id, body.comments);
   }
 }
