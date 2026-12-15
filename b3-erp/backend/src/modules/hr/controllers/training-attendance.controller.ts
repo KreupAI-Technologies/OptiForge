@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { TrainingAttendanceService } from '../services/training-attendance.service';
 import { TrainingAttendance } from '../entities/training-attendance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Training Attendance')
 @Controller('hr/training-attendance')
 export class TrainingAttendanceController {
@@ -33,7 +34,7 @@ export class TrainingAttendanceController {
 
   @Post()
   create(
-    @Body() body: Partial<TrainingAttendance> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingAttendance)) body: Partial<TrainingAttendance> & { companyId: string },
   ): Promise<TrainingAttendance> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class TrainingAttendanceController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<TrainingAttendance>,
+    @Body(new EntityBodyPipe(TrainingAttendance)) body: Partial<TrainingAttendance>,
   ): Promise<TrainingAttendance> {
     return this.service.update(id, body);
   }

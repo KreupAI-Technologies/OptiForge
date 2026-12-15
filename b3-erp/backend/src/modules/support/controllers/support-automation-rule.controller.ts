@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportAutomationRuleService } from '../services/support-automation-rule.service';
 import { SupportAutomationRule } from '../entities/support-automation-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Automation Rules')
 @Controller('support/automation/rules')
 export class SupportAutomationRuleController {
@@ -36,7 +37,7 @@ export class SupportAutomationRuleController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportAutomationRule> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAutomationRule)) body: Partial<SupportAutomationRule> & { companyId: string },
   ): Promise<SupportAutomationRule> {
     return this.service.create({
       ...body,
@@ -47,7 +48,7 @@ export class SupportAutomationRuleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportAutomationRule>,
+    @Body(new EntityBodyPipe(SupportAutomationRule)) body: Partial<SupportAutomationRule>,
   ): Promise<SupportAutomationRule> {
     return this.service.update(id, body);
   }

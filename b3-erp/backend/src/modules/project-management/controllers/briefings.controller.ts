@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { BriefingsService } from '../services/briefings.service';
 import { LayoutBriefingEntity } from '../entities/layout-briefing.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/briefings')
 export class BriefingsController {
   constructor(private readonly service: BriefingsService) {}
@@ -17,12 +18,12 @@ export class BriefingsController {
   }
 
   @Post()
-  create(@Body() body: Partial<LayoutBriefingEntity>) {
+  create(@Body(new EntityBodyPipe(LayoutBriefingEntity)) body: Partial<LayoutBriefingEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<LayoutBriefingEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(LayoutBriefingEntity)) body: Partial<LayoutBriefingEntity>) {
     return this.service.update(id, body);
   }
 

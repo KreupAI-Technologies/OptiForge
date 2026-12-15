@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { CustomerAcceptanceService } from '../services/customer-acceptance.service';
 import { CustomerAcceptanceEntity } from '../entities/customer-acceptance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/customer-acceptance')
 export class CustomerAcceptanceController {
   constructor(private readonly service: CustomerAcceptanceService) {}
@@ -17,12 +18,12 @@ export class CustomerAcceptanceController {
   }
 
   @Post()
-  create(@Body() body: Partial<CustomerAcceptanceEntity>) {
+  create(@Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<CustomerAcceptanceEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CustomerAcceptanceEntity)) body: Partial<CustomerAcceptanceEntity>) {
     return this.service.update(id, body);
   }
 

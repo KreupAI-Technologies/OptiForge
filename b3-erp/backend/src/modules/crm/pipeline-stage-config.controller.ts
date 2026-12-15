@@ -13,6 +13,7 @@ import {
 import { PipelineStageConfigService } from './services/pipeline-stage-config.service';
 import { PipelineStageConfig } from './entities/pipeline-stage-config.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/pipeline-stage-configs')
 export class PipelineStageConfigController {
   constructor(private readonly service: PipelineStageConfigService) {}
@@ -32,12 +33,12 @@ export class PipelineStageConfigController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<PipelineStageConfig>) {
+  create(@Body(new EntityBodyPipe(PipelineStageConfig)) data: Partial<PipelineStageConfig>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<PipelineStageConfig>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PipelineStageConfig)) data: Partial<PipelineStageConfig>) {
     return this.service.update(id, data);
   }
 

@@ -17,6 +17,7 @@ import {
   VarianceCategory,
 } from '../entities/production-variance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Analytics - Variance')
 @Controller('production/analytics/variances')
 export class ProductionVarianceController {
@@ -25,7 +26,7 @@ export class ProductionVarianceController {
   @Post()
   @ApiOperation({ summary: 'Create production variance record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() dto: Partial<ProductionVariance>): Promise<ProductionVariance> {
+  async create(@Body(new EntityBodyPipe(ProductionVariance)) dto: Partial<ProductionVariance>): Promise<ProductionVariance> {
     return this.varianceService.create(dto);
   }
 
@@ -61,7 +62,7 @@ export class ProductionVarianceController {
   @ApiParam({ name: 'id' })
   async update(
     @Param('id') id: string,
-    @Body() dto: Partial<ProductionVariance>,
+    @Body(new EntityBodyPipe(ProductionVariance)) dto: Partial<ProductionVariance>,
   ): Promise<ProductionVariance> {
     return this.varianceService.update(id, dto);
   }

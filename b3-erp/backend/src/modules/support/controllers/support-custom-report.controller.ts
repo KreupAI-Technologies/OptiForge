@@ -13,6 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportCustomReport } from '../entities/support-custom-report.entity';
 import { SupportCustomReportService } from '../services/support-custom-report.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Custom Reports')
 @Controller('support/custom-reports')
 export class SupportCustomReportController {
@@ -21,7 +22,7 @@ export class SupportCustomReportController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupportCustomReport>,
+    @Body(new EntityBodyPipe(SupportCustomReport)) data: Partial<SupportCustomReport>,
   ): Promise<SupportCustomReport> {
     return this.service.create(companyId || 'company-1', data);
   }
@@ -50,7 +51,7 @@ export class SupportCustomReportController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SupportCustomReport>,
+    @Body(new EntityBodyPipe(SupportCustomReport)) data: Partial<SupportCustomReport>,
   ): Promise<SupportCustomReport> {
     return this.service.update(companyId || 'company-1', id, data);
   }

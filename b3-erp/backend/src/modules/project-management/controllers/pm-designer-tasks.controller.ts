@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { PmDesignerTasksService } from '../services/pm-designer-tasks.service';
 import { PmDesignerTaskEntity } from '../entities/pm-designer-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/designer-tasks')
 export class PmDesignerTasksController {
   constructor(private readonly service: PmDesignerTasksService) {}
@@ -17,12 +18,12 @@ export class PmDesignerTasksController {
   }
 
   @Post()
-  create(@Body() body: Partial<PmDesignerTaskEntity>) {
+  create(@Body(new EntityBodyPipe(PmDesignerTaskEntity)) body: Partial<PmDesignerTaskEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<PmDesignerTaskEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmDesignerTaskEntity)) body: Partial<PmDesignerTaskEntity>) {
     return this.service.update(id, body);
   }
 

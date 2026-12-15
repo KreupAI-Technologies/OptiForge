@@ -13,6 +13,7 @@ import {
 import { CrmCampaignAutomationService } from './services/crm-campaign-automation.service';
 import { CrmCampaignAutomation } from './entities/crm-campaign-automation.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/campaign-automations')
 export class CrmCampaignAutomationController {
   constructor(private readonly service: CrmCampaignAutomationService) {}
@@ -29,12 +30,12 @@ export class CrmCampaignAutomationController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmCampaignAutomation>) {
+  create(@Body(new EntityBodyPipe(CrmCampaignAutomation)) data: Partial<CrmCampaignAutomation>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmCampaignAutomation>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmCampaignAutomation)) data: Partial<CrmCampaignAutomation>) {
     return this.service.update(id, data);
   }
 

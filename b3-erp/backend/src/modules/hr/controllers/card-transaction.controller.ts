@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CardTransactionService } from '../services/card-transaction.service';
 import { CardTransaction } from '../entities/card-transaction.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Card Transactions')
 @Controller('hr/card-transactions')
 export class CardTransactionController {
@@ -32,7 +33,7 @@ export class CardTransactionController {
 
   @Post()
   create(
-    @Body() body: Partial<CardTransaction> & { companyId: string },
+    @Body(new EntityBodyPipe(CardTransaction)) body: Partial<CardTransaction> & { companyId: string },
   ): Promise<CardTransaction> {
     return this.service.create({
       ...body,
@@ -43,7 +44,7 @@ export class CardTransactionController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<CardTransaction>,
+    @Body(new EntityBodyPipe(CardTransaction)) body: Partial<CardTransaction>,
   ): Promise<CardTransaction> {
     return this.service.update(id, body);
   }

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { AlumniService } from '../services/alumni.service';
 import { Alumni } from '../entities/alumni.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Alumni')
 @Controller('hr/alumni')
 export class AlumniController {
@@ -33,7 +34,7 @@ export class AlumniController {
 
   @Post()
   create(
-    @Body() body: Partial<Alumni> & { companyId: string },
+    @Body(new EntityBodyPipe(Alumni)) body: Partial<Alumni> & { companyId: string },
   ): Promise<Alumni> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class AlumniController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<Alumni>,
+    @Body(new EntityBodyPipe(Alumni)) body: Partial<Alumni>,
   ): Promise<Alumni> {
     return this.service.update(id, body);
   }

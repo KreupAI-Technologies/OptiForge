@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShutterOrderService } from '../services/shutter-order.service';
 import { ShutterOrder } from '../entities/shutter-order.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Shutters')
 @Controller('production/shutter-orders')
 export class ShutterOrderController {
@@ -13,7 +14,7 @@ export class ShutterOrderController {
   @Post()
   @ApiOperation({ summary: 'Create a new shutter order' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
+  async create(@Body(new EntityBodyPipe(ShutterOrder)) createDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class ShutterOrderController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shutter order' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShutterOrder)) updateDto: Partial<ShutterOrder>): Promise<ShutterOrder> {
     return this.service.update(id, updateDto);
   }
 

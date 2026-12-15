@@ -13,6 +13,7 @@ import {
 import { AssignmentRuleService } from './services/assignment-rule.service';
 import { AssignmentRule } from './entities/assignment-rule.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/assignment-rules')
 export class AssignmentRuleController {
   constructor(private readonly service: AssignmentRuleService) {}
@@ -29,12 +30,12 @@ export class AssignmentRuleController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<AssignmentRule>) {
+  create(@Body(new EntityBodyPipe(AssignmentRule)) data: Partial<AssignmentRule>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<AssignmentRule>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(AssignmentRule)) data: Partial<AssignmentRule>) {
     return this.service.update(id, data);
   }
 

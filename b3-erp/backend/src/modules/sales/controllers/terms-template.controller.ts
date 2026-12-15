@@ -11,6 +11,7 @@ import {
 import { TermsTemplateService } from '../services/terms-template.service';
 import { TermsTemplate } from '../entities/terms-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/settings/terms')
 export class TermsTemplateController {
   constructor(private readonly service: TermsTemplateService) {}
@@ -26,12 +27,12 @@ export class TermsTemplateController {
   }
 
   @Post()
-  create(@Body() data: Partial<TermsTemplate>) {
+  create(@Body(new EntityBodyPipe(TermsTemplate)) data: Partial<TermsTemplate>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<TermsTemplate>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(TermsTemplate)) data: Partial<TermsTemplate>) {
     return this.service.update(id, data);
   }
 

@@ -13,6 +13,7 @@ import { ProcurementInspection } from '../entities/procurement-inspection.entity
 import { ProcurementInspectionTemplate } from '../entities/procurement-inspection-template.entity';
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Quality Assurance endpoints for the procurement QualityAssurance UI.
 @Controller('procurement/quality')
 export class ProcurementQualityController {
@@ -30,7 +31,7 @@ export class ProcurementQualityController {
   @Post('inspections')
   createInspection(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementInspection>,
+    @Body(new EntityBodyPipe(ProcurementInspection)) data: Partial<ProcurementInspection>,
   ): Promise<ProcurementInspection> {
     return this.service.createInspection(companyId, data);
   }
@@ -39,7 +40,7 @@ export class ProcurementQualityController {
   recordResults(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementInspection>,
+    @Body(new EntityBodyPipe(ProcurementInspection)) data: Partial<ProcurementInspection>,
   ): Promise<ProcurementInspection> {
     return this.service.recordResults(companyId, id, data);
   }
@@ -48,7 +49,7 @@ export class ProcurementQualityController {
   rejectInspection(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementInspection>,
+    @Body(new EntityBodyPipe(ProcurementInspection)) data: Partial<ProcurementInspection>,
   ): Promise<ProcurementInspection> {
     return this.service.rejectInspection(companyId, id, data);
   }
@@ -65,7 +66,7 @@ export class ProcurementQualityController {
   @Post('templates')
   createTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementInspectionTemplate>,
+    @Body(new EntityBodyPipe(ProcurementInspectionTemplate)) data: Partial<ProcurementInspectionTemplate>,
   ): Promise<ProcurementInspectionTemplate> {
     return this.service.createTemplate(companyId, data);
   }
@@ -74,7 +75,7 @@ export class ProcurementQualityController {
   updateTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementInspectionTemplate>,
+    @Body(new EntityBodyPipe(ProcurementInspectionTemplate)) data: Partial<ProcurementInspectionTemplate>,
   ): Promise<ProcurementInspectionTemplate> {
     return this.service.updateTemplate(companyId, id, data);
   }
@@ -99,7 +100,7 @@ export class ProcurementQualityController {
   @Post('ncrs')
   createNcr(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementNcr>,
+    @Body(new EntityBodyPipe(ProcurementNcr)) data: Partial<ProcurementNcr>,
   ): Promise<ProcurementNcr> {
     return this.service.createNcr(companyId, data);
   }

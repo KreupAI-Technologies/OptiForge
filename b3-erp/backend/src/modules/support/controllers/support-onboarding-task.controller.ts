@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportOnboardingTask } from '../entities/support-onboarding-task.entity';
 import { SupportOnboardingTaskService } from '../services/support-onboarding-task.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Onboarding')
 @Controller('support/onboarding/tasks')
 export class SupportOnboardingTaskController {
@@ -37,7 +38,7 @@ export class SupportOnboardingTaskController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupportOnboardingTask>,
+    @Body(new EntityBodyPipe(SupportOnboardingTask)) data: Partial<SupportOnboardingTask>,
   ): Promise<SupportOnboardingTask> {
     return this.service.create(companyId || 'company-1', data);
   }
@@ -46,7 +47,7 @@ export class SupportOnboardingTaskController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SupportOnboardingTask>,
+    @Body(new EntityBodyPipe(SupportOnboardingTask)) data: Partial<SupportOnboardingTask>,
   ): Promise<SupportOnboardingTask> {
     return this.service.update(companyId || 'company-1', id, data);
   }

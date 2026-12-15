@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollLoanRecoveryService } from '../services/payroll-loan-recovery.service';
 import { PayrollLoanRecovery } from '../entities/payroll-loan-recovery.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Payroll Loan Recoveries')
 @Controller('hr/loan-recoveries')
 export class PayrollLoanRecoveryController {
@@ -41,7 +42,7 @@ export class PayrollLoanRecoveryController {
   @Post()
   @ApiOperation({ summary: 'Create a loan recovery' })
   create(
-    @Body() body: Partial<PayrollLoanRecovery> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollLoanRecovery)) body: Partial<PayrollLoanRecovery> & { companyId?: string },
   ): Promise<PayrollLoanRecovery> {
     return this.service.create(body);
   }
@@ -50,7 +51,7 @@ export class PayrollLoanRecoveryController {
   @ApiOperation({ summary: 'Update a loan recovery' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PayrollLoanRecovery>,
+    @Body(new EntityBodyPipe(PayrollLoanRecovery)) body: Partial<PayrollLoanRecovery>,
   ): Promise<PayrollLoanRecovery> {
     return this.service.update(id, body);
   }

@@ -12,6 +12,7 @@ import {
 import { ProcurementReportTemplate } from '../entities/procurement-report-template.entity';
 import { ProcurementReportTemplateService } from '../services/procurement-report-template.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/report-templates')
 export class ProcurementReportTemplateController {
   constructor(
@@ -21,7 +22,7 @@ export class ProcurementReportTemplateController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementReportTemplate>,
+    @Body(new EntityBodyPipe(ProcurementReportTemplate)) data: Partial<ProcurementReportTemplate>,
   ): Promise<ProcurementReportTemplate> {
     return this.service.create(companyId, data);
   }
@@ -46,7 +47,7 @@ export class ProcurementReportTemplateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementReportTemplate>,
+    @Body(new EntityBodyPipe(ProcurementReportTemplate)) data: Partial<ProcurementReportTemplate>,
   ): Promise<ProcurementReportTemplate> {
     return this.service.update(companyId, id, data);
   }

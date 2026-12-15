@@ -12,6 +12,7 @@ import {
 import { PendingApprovalItem } from '../entities/pending-approval-item.entity';
 import { PendingApprovalItemService } from '../services/pending-approval-item.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('workflow/pending-approvals')
 export class PendingApprovalItemController {
   constructor(
@@ -21,7 +22,7 @@ export class PendingApprovalItemController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<PendingApprovalItem>,
+    @Body(new EntityBodyPipe(PendingApprovalItem)) data: Partial<PendingApprovalItem>,
   ): Promise<PendingApprovalItem> {
     return this.pendingApprovalService.create(companyId, data);
   }
@@ -47,7 +48,7 @@ export class PendingApprovalItemController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<PendingApprovalItem>,
+    @Body(new EntityBodyPipe(PendingApprovalItem)) data: Partial<PendingApprovalItem>,
   ): Promise<PendingApprovalItem> {
     return this.pendingApprovalService.update(companyId, id, data);
   }

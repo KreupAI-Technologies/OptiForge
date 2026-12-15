@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShortageRecordService } from '../services/shortage-record.service';
 import { ShortageRecord } from '../entities/shortage-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Shortage Analysis')
 @Controller('production/shortage-records')
 export class ShortageRecordController {
@@ -13,7 +14,7 @@ export class ShortageRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new shortage record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
+  async create(@Body(new EntityBodyPipe(ShortageRecord)) createDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
     return this.shortageRecordService.create(createDto);
   }
 
@@ -47,7 +48,7 @@ export class ShortageRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shortage record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShortageRecord)) updateDto: Partial<ShortageRecord>): Promise<ShortageRecord> {
     return this.shortageRecordService.update(id, updateDto);
   }
 

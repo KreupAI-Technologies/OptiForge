@@ -21,6 +21,7 @@ import {
 } from '../entities/workflow-instance.entity';
 import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('workflow-repository')
 export class WorkflowRepositoryController {
   constructor(
@@ -44,7 +45,7 @@ export class WorkflowRepositoryController {
 
   @Post('definitions')
   async createDefinition(
-    @Body() data: Partial<WorkflowDefinition>,
+    @Body(new EntityBodyPipe(WorkflowDefinition)) data: Partial<WorkflowDefinition>,
   ): Promise<WorkflowDefinition> {
     return this.workflowRepository.createDefinition(data);
   }
@@ -52,7 +53,7 @@ export class WorkflowRepositoryController {
   @Put('definitions/:id')
   async updateDefinition(
     @Param('id') id: string,
-    @Body() data: Partial<WorkflowDefinition>,
+    @Body(new EntityBodyPipe(WorkflowDefinition)) data: Partial<WorkflowDefinition>,
   ): Promise<WorkflowDefinition> {
     return this.workflowRepository.updateDefinition(id, data);
   }

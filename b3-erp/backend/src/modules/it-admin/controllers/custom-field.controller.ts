@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { CustomFieldService } from '../services/custom-field.service';
 import { CustomFieldDef } from '../entities/custom-field.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Custom Fields')
 @Controller('it-admin/custom-fields')
 export class CustomFieldController {
@@ -38,7 +39,7 @@ export class CustomFieldController {
 
   @Post()
   @ApiOperation({ summary: 'Create custom field' })
-  async create(@Body() data: Partial<CustomFieldDef>): Promise<CustomFieldDef> {
+  async create(@Body(new EntityBodyPipe(CustomFieldDef)) data: Partial<CustomFieldDef>): Promise<CustomFieldDef> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class CustomFieldController {
   @ApiOperation({ summary: 'Update custom field' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<CustomFieldDef>,
+    @Body(new EntityBodyPipe(CustomFieldDef)) data: Partial<CustomFieldDef>,
   ): Promise<CustomFieldDef> {
     return this.service.update(id, data);
   }

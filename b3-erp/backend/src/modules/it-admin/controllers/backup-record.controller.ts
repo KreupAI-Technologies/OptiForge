@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { BackupRecordService } from '../services/backup-record.service';
 import { BackupRecord } from '../entities/backup-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Backup Records')
 @Controller('it-admin/backup-records')
 export class BackupRecordController {
@@ -40,7 +41,7 @@ export class BackupRecordController {
 
   @Post()
   @ApiOperation({ summary: 'Create backup record' })
-  async create(@Body() data: Partial<BackupRecord>): Promise<BackupRecord> {
+  async create(@Body(new EntityBodyPipe(BackupRecord)) data: Partial<BackupRecord>): Promise<BackupRecord> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class BackupRecordController {
   @ApiOperation({ summary: 'Update backup record' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<BackupRecord>,
+    @Body(new EntityBodyPipe(BackupRecord)) data: Partial<BackupRecord>,
   ): Promise<BackupRecord> {
     return this.service.update(id, data);
   }

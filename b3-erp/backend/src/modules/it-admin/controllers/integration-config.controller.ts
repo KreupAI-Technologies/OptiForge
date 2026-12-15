@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { IntegrationConfigService } from '../services/integration-config.service';
 import { IntegrationConfig } from '../entities/integration-config.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Integrations')
 @Controller('it-admin/integrations')
 export class IntegrationConfigController {
@@ -39,7 +40,7 @@ export class IntegrationConfigController {
   @Post()
   @ApiOperation({ summary: 'Create integration config' })
   async create(
-    @Body() data: Partial<IntegrationConfig>,
+    @Body(new EntityBodyPipe(IntegrationConfig)) data: Partial<IntegrationConfig>,
   ): Promise<IntegrationConfig> {
     return this.service.create(data);
   }
@@ -48,7 +49,7 @@ export class IntegrationConfigController {
   @ApiOperation({ summary: 'Update integration config' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<IntegrationConfig>,
+    @Body(new EntityBodyPipe(IntegrationConfig)) data: Partial<IntegrationConfig>,
   ): Promise<IntegrationConfig> {
     return this.service.update(id, data);
   }
