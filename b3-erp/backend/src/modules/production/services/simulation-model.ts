@@ -13,15 +13,18 @@ import { SimulationScenario } from '../entities/simulation-scenario.entity';
  * - capacity = (Σ resource hours + added resources × average resource hours)
  *   × (1 + capacityChange%) × (1 + average process efficiency gain%)
  * - required hours = demand × hours per unit
- * - throughput = min(demand, capacity ÷ hours per unit)
- * - utilisation = required ÷ capacity
- * - lead time = historical lead time × max(1, utilisation), i.e. it
- *   stretches once the plant is overloaded
- * - on-time = historical on-time % × min(1, capacity ÷ required)
- * - cost = throughput × cost per unit, then each cost factor's change applied
- *   to its share (material, labour, overhead from history)
+ * - capacity never goes below zero (a -100% or worse change means none)
  * - inventory: per period, make what demand needs beyond stock on hand, up
  *   to that period's share of capacity; a shortfall is a stockout
+ * - throughput = units produced in that period loop (capacity can't be
+ *   carried from an idle period to a busy one)
+ * - utilisation = required ÷ capacity, capped at 999% (also when there is
+ *   no capacity at all but there is demand)
+ * - lead time = historical lead time × max(1, utilisation), i.e. it
+ *   stretches once the plant is overloaded
+ * - on-time = historical on-time % × share of demand shipped in its period
+ * - cost = units produced × cost per unit, then each cost factor's change
+ *   applied to its share (material, labour, overhead from history)
  * - required hours are spread over resources in proportion to their hours,
  *   so this is a rough-cut check, not a finite schedule
  */
@@ -51,6 +54,18 @@ type Baseline = NonNullable<SimulationScenario['baselineScenario']> & {
 type Params = NonNullable<SimulationScenario['inputParameters']>;
 
 const BOTTLENECK_AT = 85;
+/** Utilisation shown when demand far exceeds capacity, or there is none. */
+const MAX_UTILIZATION = 999;
+
+function utilizationPct(load: number, capacity: number): number {
+  if (load <= 0) {
+    return 0;
+  }
+  if (capacity <= 0) {
+    return MAX_UTILIZATION;
+  }
+  return Math.min(MAX_UTILIZATION, (load / capacity) * 100);
+}
 
 /** What is missing before the scenario can run; empty when it can. */
 export function missingInputs(scenario: SimulationScenario, rates: HistoricalRates): string[] {
@@ -100,7 +115,10 @@ function run(
   const demandChange = pct(params.demandChange);
   const capacityChange = pct(params.capacityChange);
   const gains = (params.processImprovements ?? []).map((p) => Number(p.efficiencyGain) || 0);
-  const efficiency = 1 + (gains.length ? gains.reduce((a, g) => a + g, 0) / gains.length : 0) / 100;
+  const efficiency = Math.max(
+    0,
+    1 + (gains.length ? gains.reduce((a, g) => a + g, 0) / gains.length : 0) / 100,
+  );
 
   const resources = baseline.capacity ?? [];
   const baseHours = sumBy(resources, 'availableHours');
@@ -109,7 +127,7 @@ function run(
     (a, r) => a + (Number(r.quantity) || 0),
     0,
   );
-  const capacityScale = (1 + capacityChange) * efficiency;
+  const capacityScale = Math.max(0, 1 + capacityChange) * efficiency;
   const capacity = (baseHours + addedUnits * avgResourceHours) * capacityScale;
 
   const periods = baseline.demandForecast ?? [];
@@ -119,9 +137,31 @@ function run(
   const demand = periodDemand.reduce((a, d) => a + d, 0);
   const required = demand * inputs.hoursPerUnit;
   const unitsCapacity = capacity / inputs.hoursPerUnit;
-  const throughput = Math.min(demand, unitsCapacity);
-  const utilization = capacity > 0 ? (required / capacity) * 100 : 0;
-  const serviceRatio = required > 0 ? Math.min(1, capacity / required) : 1;
+  const utilization = utilizationPct(required, capacity);
+  const perPeriodUnits = periods.length ? unitsCapacity / periods.length : 0;
+
+  // Inventory: opening stock, then produce up to capacity and ship demand each
+  // period. Throughput, service and cost come from this loop, so they never
+  // claim output that a period's capacity could not make.
+  let onHand = sumBy(baseline.inventory ?? [], 'quantity');
+  const openingInventory = onHand;
+  let throughput = 0;
+  let shipped = 0;
+  const inventoryProjections = periods.map((p, i) => {
+    const start = onHand;
+    // Make what the period needs beyond stock on hand, up to capacity.
+    const produced = Math.min(perPeriodUnits, Math.max(0, periodDemand[i] - onHand));
+    throughput += produced;
+    const available = onHand + produced;
+    shipped += Math.min(available, periodDemand[i]);
+    onHand = available - periodDemand[i];
+    const stockout = onHand < 0 ? 1 : 0;
+    if (onHand < 0) {
+      onHand = 0;
+    }
+    return { period: p.period, averageInventory: round((start + onHand) / 2), stockouts: stockout };
+  });
+  const serviceRatio = demand > 0 ? Math.min(1, shipped / demand) : 1;
 
   // Cost by category, each scaled by its matching cost factor.
   const factor = (name: string) =>
@@ -149,26 +189,10 @@ function run(
     const load = required * share * (capacity > 0 ? (baseHours * capacityScale) / capacity : 1);
     return {
       resourceId: r.resourceId,
-      utilization: round(hours > 0 ? (load / hours) * 100 : 0),
+      utilization: round(utilizationPct(load, hours)),
       idleTime: round(Math.max(0, hours - load)),
       overtimeRequired: round(Math.max(0, load - hours)),
     };
-  });
-  const perPeriodUnits = periods.length ? unitsCapacity / periods.length : 0;
-
-  // Inventory: opening stock, then produce up to capacity and ship demand each period.
-  let onHand = sumBy(baseline.inventory ?? [], 'quantity');
-  const openingInventory = onHand;
-  const inventoryProjections = periods.map((p, i) => {
-    const start = onHand;
-    // Make what the period needs beyond stock on hand, up to capacity.
-    const produced = Math.min(perPeriodUnits, Math.max(0, periodDemand[i] - onHand));
-    onHand = onHand + produced - periodDemand[i];
-    const stockout = onHand < 0 ? 1 : 0;
-    if (onHand < 0) {
-      onHand = 0;
-    }
-    return { period: p.period, averageInventory: round((start + onHand) / 2), stockouts: stockout };
   });
   const avgInventory = inventoryProjections.length
     ? inventoryProjections.reduce((a, p) => a + p.averageInventory, 0) / inventoryProjections.length

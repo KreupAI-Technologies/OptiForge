@@ -10,11 +10,11 @@ import {
   StockEntryStatus,
   StockEntryType,
 } from '../../src/modules/inventory/entities/stock-entry.entity';
+import { ReorderManagementService } from '../../src/modules/inventory/services/reorder-management.service';
 import {
   PRStatus,
   PurchaseRequisition,
 } from '../../src/modules/procurement/entities/purchase-requisition.entity';
-import { ReorderManagementService } from '../../src/modules/inventory/services/reorder-management.service';
 
 /**
  * Reorder suggestions from the item master, stock balances and issue
@@ -119,7 +119,9 @@ describePg('ReorderManagementService on a real PostgreSQL', () => {
       minimumOrderQuantity: 10,
     } as any);
     await stock('EOQ', 30);
-    for (let m = 0; m < 12; m++) await issue('EOQ', 100 + (m % 2) * 20, 15 + m * 30);
+    for (let m = 0; m < 12; m++) {
+      await issue('EOQ', 100 + (m % 2) * 20, 15 + m * 30);
+    }
     await issue('EOQ', 9999, 20, StockEntryStatus.DRAFT); // drafts don't count
     // OK: above reorder level.
     await item('OK', { reorderLevel: 10, averageCost: 5 } as any);
@@ -127,6 +129,10 @@ describePg('ReorderManagementService on a real PostgreSQL', () => {
     // Not stock-managed and inactive items are ignored.
     await item('SERVICE', { reorderLevel: 10, maintainStock: false } as any);
     await item('OLD', { reorderLevel: 10, status: ItemStatus.INACTIVE } as any);
+    // RARE: issued once in the year -> highly intermittent, not "steady".
+    await item('RARE', { reorderLevel: 1, averageCost: 5 } as any);
+    await stock('RARE', 500);
+    await issue('RARE', 120, 40);
   });
 
   afterAll(async () => {
@@ -159,6 +165,8 @@ describePg('ReorderManagementService on a real PostgreSQL', () => {
     expect(eoq.demandVariability).toBeGreaterThan(0);
     expect(eoq.demandVariability).toBeLessThan(0.5);
     expect(a.find((x) => x.itemCode === 'LOW')!.demandVariability).toBeNull();
+    // Mean 10/month over 12 months, one month of 120: CV = sqrt(11) ~ 3.32.
+    expect(a.find((x) => x.itemCode === 'RARE')!.demandVariability).toBeCloseTo(3.32, 1);
   });
 
   it('creates a real draft purchase requisition with the approved quantity', async () => {
@@ -174,6 +182,14 @@ describePg('ReorderManagementService on a real PostgreSQL', () => {
     expect(pr.prNumber).toMatch(/^PR-\d{6}-00001$/);
     expect(pr.requesterId).toBe('u1');
     expect(pr.items[0]).toMatchObject({ itemId: ids.LOW, quantity: 300 });
+
+    // A retry (lost response, double click) returns the same open requisition.
+    const [again, concurrent] = await Promise.all([
+      service.createPurchaseRequisition(ids.LOW, { id: 'u1' }, 300),
+      service.createPurchaseRequisition(ids.LOW, { id: 'u1' }, 300),
+    ]);
+    expect(again).toBe(prId);
+    expect(concurrent).toBe(prId);
 
     const second = await service.createPurchaseRequisition(ids.EOQ, { id: 'u1' });
     expect(

@@ -103,24 +103,19 @@ export function forecast(
       // the cycle from the de-meaned years, linear trend on the
       // de-seasonalised series.
       const n = history.length;
-      const idx = Array.from({ length: SEASON }, (_, m) => {
-        const ratios: number[] = [];
-        for (let i = m; i < n; i += SEASON) {
-          const yearStart = i - (i % SEASON);
-          const year = history.slice(yearStart, Math.min(n, yearStart + SEASON));
-          const avg = mean(year);
-          if (avg > 0 && year.length === SEASON) {
-            ratios.push(history[i] / avg);
-          }
+      seasonalFactors = seasonalIndex(history);
+      const deseason = deseasonalise(history, seasonalFactors);
+      // Backtest: each one-step fit re-estimates the decomposition from the
+      // data before that point only, so no future month leaks into the
+      // accuracy or the RMSE behind the confidence band.
+      fitted = history.map((_, i) => {
+        if (i < SEASON) {
+          return null;
         }
-        return ratios.length ? mean(ratios) : 1;
+        const prefix = history.slice(0, i);
+        const factors = seasonalIndex(prefix);
+        return lineAt(deseasonalise(prefix, factors), i) * factors[i % SEASON];
       });
-      const norm = mean(idx) || 1;
-      seasonalFactors = idx.map((v) => round(v / norm, 4));
-      const deseason = history.map((v, i) => v / (seasonalFactors![i % SEASON] || 1));
-      fitted = history.map((_, i) =>
-        i < SEASON ? null : lineAt(deseason.slice(0, i), i) * seasonalFactors![i % SEASON],
-      );
       ahead = Array.from(
         { length: h },
         (_, k) => lineAt(deseason, n + k) * seasonalFactors![(n + k) % SEASON],
@@ -156,6 +151,29 @@ export function forecast(
     };
   });
   return { method, points, accuracy, seasonalFactors };
+}
+
+/** Multiplicative seasonal index per month of the cycle, normalised to mean 1. */
+function seasonalIndex(series: number[]): number[] {
+  const n = series.length;
+  const idx = Array.from({ length: SEASON }, (_, m) => {
+    const ratios: number[] = [];
+    for (let i = m; i < n; i += SEASON) {
+      const yearStart = i - (i % SEASON);
+      const year = series.slice(yearStart, Math.min(n, yearStart + SEASON));
+      const avg = mean(year);
+      if (avg > 0 && year.length === SEASON) {
+        ratios.push(series[i] / avg);
+      }
+    }
+    return ratios.length ? mean(ratios) : 1;
+  });
+  const norm = mean(idx) || 1;
+  return idx.map((v) => round(v / norm, 4));
+}
+
+function deseasonalise(series: number[], factors: number[]): number[] {
+  return series.map((v, i) => v / (factors[i % SEASON] || 1));
 }
 
 function lineAt(series: number[], x: number): number {

@@ -46,6 +46,18 @@ describe('forecasting', () => {
     expect(f.seasonalFactors).toHaveLength(12);
   });
 
+  it('seasonal backtest uses no future months', () => {
+    const year = [50, 60, 80, 100, 120, 150, 150, 120, 100, 80, 60, 50];
+    const h = [...year, ...year.map((v) => v * 1.1)];
+    const changed = [...h.slice(0, 23), h[23] + 120];
+    const a = forecast('seasonal', h, labels, 95).accuracy!;
+    const b = forecast('seasonal', changed, labels, 95).accuracy!;
+    // Only the last month's own error moves (every earlier fit ignores it):
+    // the mean error over the 12 backtested months shifts by 120 / 12.
+    expect(b.periodsAnalyzed).toBe(12);
+    expect(b.bias - a.bias).toBeCloseTo(10, 1);
+  });
+
   it('refuses a method without enough history, and never forecasts below zero', () => {
     expect(() => forecast('seasonal', Array(12).fill(5), labels, 95)).toThrow(/24 months/);
     const f = forecast('regression', [60, 40, 20, 0], labels, 95);

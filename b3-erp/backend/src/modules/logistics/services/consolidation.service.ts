@@ -266,9 +266,10 @@ export class ConsolidationService {
       byStatus[t.status] = (byStatus[t.status] ?? 0) + 1;
       orders += t.numberOfShipments ?? 0;
 
-      const cap = num(t.vehicle?.loadCapacity);
-      if (cap && cap > 0) {
-        utilSum += (Number(t.loadWeight) / cap) * 100;
+      const cap = t.vehicle ? capKg(t.vehicle) : 0;
+      const load = toKg(Number(t.loadWeight), t.weightUnit);
+      if (cap > 0 && load !== null) {
+        utilSum += (load / cap) * 100;
         utilCount++;
       }
 
@@ -374,21 +375,48 @@ export class ConsolidationService {
         throw new ConflictException(`Driver ${driver.driverCode} is ${driver.status}`);
       }
 
-      const weight = shipments.reduce((a, s) => a + Number(s.totalWeight ?? 0), 0);
-      const volumes = shipments.map((s) => num(s.totalVolume));
-      const volume = volumes.every((v) => v !== null)
-        ? volumes.reduce((a, v) => a + (v as number), 0)
-        : null;
-      const capW = Number(vehicle.loadCapacity);
-      const capV = num(vehicle.volumeCapacity);
-      if (weight > capW) {
+      // Everything in kg and m3, whatever unit each shipment and the vehicle use.
+      let weight = 0;
+      let knownVolume = 0;
+      let volumeComplete = true;
+      for (const s of shipments) {
+        const w = toKg(Number(s.totalWeight ?? 0), s.weightUnit);
+        if (w === null) {
+          throw new BadRequestException(
+            `${s.shipmentNumber} has an unknown weight unit "${s.weightUnit}"`,
+          );
+        }
+        weight += w;
+        const rawV = num(s.totalVolume);
+        if (rawV === null) {
+          volumeComplete = false;
+          continue;
+        }
+        const v = toM3(rawV, s.volumeUnit);
+        if (v === null) {
+          throw new BadRequestException(
+            `${s.shipmentNumber} has an unknown volume unit "${s.volumeUnit}"`,
+          );
+        }
+        knownVolume += v;
+      }
+      const volume = volumeComplete ? knownVolume : null;
+      const capW = toKg(Number(vehicle.loadCapacity), vehicle.capacityUnit);
+      if (capW === null) {
         throw new BadRequestException(
-          `Load ${round(weight, 3)} ${vehicle.capacityUnit} exceeds ${vehicle.vehicleCode} capacity ${capW}`,
+          `${vehicle.vehicleCode} has an unknown capacity unit "${vehicle.capacityUnit}"`,
         );
       }
-      if (volume !== null && capV !== null && volume > capV) {
+      const capV = capM3(vehicle);
+      if (weight > capW) {
         throw new BadRequestException(
-          `Volume ${round(volume, 3)} exceeds ${vehicle.vehicleCode} capacity ${capV}`,
+          `Load ${round(weight, 3)} kg exceeds ${vehicle.vehicleCode} capacity ${round(capW, 3)} kg`,
+        );
+      }
+      // Shipments with no recorded volume don't hide the ones that have one.
+      if (capV !== null && knownVolume > capV) {
+        throw new BadRequestException(
+          `Volume ${round(knownVolume, 3)} m3 exceeds ${vehicle.vehicleCode} capacity ${round(capV, 3)} m3`,
         );
       }
 
@@ -456,9 +484,9 @@ export class ConsolidationService {
           estimatedDurationMinutes: Math.round(duration),
           plannedDistance,
           loadWeight: round(weight, 3),
-          weightUnit: vehicle.capacityUnit ?? 'kg',
+          weightUnit: 'kg',
           loadVolume: volume === null ? null : round(volume, 3),
-          volumeUnit: vehicle.volumeUnit,
+          volumeUnit: volume === null ? vehicle.volumeUnit : 'm3',
           numberOfShipments: shipments.length,
           numberOfStops: shipments.length,
           stops,
@@ -537,9 +565,7 @@ export class ConsolidationService {
     const vehicles = await m
       .getRepository(Vehicle)
       .find({ where: { status: VehicleStatus.ACTIVE } });
-    return vehicles
-      .filter((v) => Number(v.loadCapacity) > 0)
-      .sort((a, b) => Number(a.loadCapacity) - Number(b.loadCapacity));
+    return vehicles.filter((v) => capKg(v) > 0).sort((a, b) => capKg(a) - capKg(b));
   }
 
   /** Average total expenses of completed trips in the last 180 days, per vehicle type. */
@@ -582,25 +608,24 @@ export class ConsolidationService {
       return [];
     }
 
-    const largest = fleet[fleet.length - 1];
     const loads: ShipmentOrder[][] = [];
-    if (largest) {
-      const capW = Number(largest.loadCapacity);
-      const capV = num(largest.volumeCapacity);
-      const tooBig = rest.filter(
-        (o) => o.totalWeight > capW || (capV !== null && (o.totalVolume ?? 0) > capV),
-      );
+    if (fleet.length) {
+      // A shipment or a load fits when some active vehicle can carry both its
+      // weight and its volume (the heaviest-rated vehicle need not be the
+      // roomiest).
+      const fitsFleet = (weight: number, volume: number): boolean =>
+        fleet.some((v) => carries(v, weight, volume));
+      const tooBig = rest.filter((o) => !fitsFleet(o.totalWeight, o.totalVolume ?? 0));
       if (tooBig.length) {
-        warnings.push(
-          `${tooBig.map((o) => o.orderNumber).join(', ')} exceed the largest active vehicle`,
-        );
+        warnings.push(`${tooBig.map((o) => o.orderNumber).join(', ')} fit no active vehicle`);
         rest = rest.filter((o) => !tooBig.includes(o));
       }
       for (const o of rest) {
-        const fit = loads.find(
-          (l) =>
-            sum(l, 'totalWeight') + o.totalWeight <= capW &&
-            (capV === null || sum(l, 'totalVolume') + (o.totalVolume ?? 0) <= capV),
+        const fit = loads.find((l) =>
+          fitsFleet(
+            sum(l, 'totalWeight') + o.totalWeight,
+            sum(l, 'totalVolume') + (o.totalVolume ?? 0),
+          ),
         );
         if (fit) {
           fit.push(o);
@@ -621,13 +646,7 @@ export class ConsolidationService {
         const values = members.map((o) => o.totalValue);
         const value = values.every((v) => v !== null) ? sum(members, 'totalValue') : null;
         const vehicle =
-          fleet.find(
-            (v) =>
-              Number(v.loadCapacity) >= weight &&
-              (volume === null ||
-                num(v.volumeCapacity) === null ||
-                Number(v.volumeCapacity) >= volume),
-          ) ?? null;
+          fleet.find((v) => carries(v, weight, volume ?? sum(members, 'totalVolume'))) ?? null;
 
         const currentCost = round(sum(members, 'freightCharges'));
         const estimatedCost =
@@ -743,8 +762,9 @@ function toOrder(s: Shipment): ShipmentOrder {
           ? `PIN ${s.destinationPostalCode}`
           : 'Unknown',
     },
-    totalWeight: Number(s.totalWeight ?? 0),
-    totalVolume: num(s.totalVolume),
+    // In kg and m3; an unknown unit is taken as kg / m3 (createTrip refuses it).
+    totalWeight: toKg(Number(s.totalWeight ?? 0), s.weightUnit) ?? Number(s.totalWeight ?? 0),
+    totalVolume: toM3(num(s.totalVolume), s.volumeUnit) ?? num(s.totalVolume),
     totalValue: num(s.declaredValue),
     freightCharges: Number(s.freightCharges ?? 0),
     estimatedDistance: num(s.estimatedDistance),
@@ -763,14 +783,14 @@ function toVehicleOption(v: Vehicle): VehicleOption {
     vehicleCode: v.vehicleCode,
     name: v.vehicleName,
     type: v.vehicleType,
-    capacityWeight: Number(v.loadCapacity),
-    capacityVolume: num(v.volumeCapacity),
+    capacityWeight: round(capKg(v), 3),
+    capacityVolume: capM3(v) === null ? null : round(capM3(v)!, 3),
   };
 }
 
 function utilizationOf(weight: number, volume: number | null, v: Vehicle): number {
-  const byWeight = (weight / Number(v.loadCapacity)) * 100;
-  const capV = num(v.volumeCapacity);
+  const byWeight = (weight / capKg(v)) * 100;
+  const capV = capM3(v);
   const byVolume = volume !== null && capV ? (volume / capV) * 100 : 0;
   return Math.round(Math.max(byWeight, byVolume));
 }
@@ -817,4 +837,93 @@ async function nextTripNumber(m: EntityManager): Promise<string> {
     [prefix.length + 1, prefix.length, prefix],
   );
   return `${prefix}${String(Number(row?.max ?? 0) + 1).padStart(5, '0')}`;
+}
+
+// ---- units --------------------------------------------------------------
+// Shipments and vehicles carry their own units; everything is compared in
+// kg and m3. An unrecognised unit gives null (callers refuse or skip it).
+const KG_PER: Record<string, number> = {
+  kg: 1,
+  kgs: 1,
+  kilogram: 1,
+  kilograms: 1,
+  g: 0.001,
+  gm: 0.001,
+  gram: 0.001,
+  grams: 0.001,
+  t: 1000,
+  ton: 1000,
+  tons: 1000,
+  tonne: 1000,
+  tonnes: 1000,
+  mt: 1000,
+  lb: 0.45359237,
+  lbs: 0.45359237,
+  pound: 0.45359237,
+  pounds: 0.45359237,
+  quintal: 100,
+};
+const M3_PER: Record<string, number> = {
+  m3: 1,
+  'm³': 1,
+  cbm: 1,
+  cum: 1,
+  'cubic meter': 1,
+  'cubic meters': 1,
+  'cubic metre': 1,
+  'cubic metres': 1,
+  l: 0.001,
+  ltr: 0.001,
+  litre: 0.001,
+  liter: 0.001,
+  litres: 0.001,
+  liters: 0.001,
+  cm3: 0.000001,
+  cc: 0.000001,
+  ft3: 0.028316846592,
+  cft: 0.028316846592,
+  'cubic feet': 0.028316846592,
+  'cubic foot': 0.028316846592,
+};
+
+function convert(
+  value: number | null,
+  unit: string | null | undefined,
+  table: Record<string, number>,
+  dflt: string,
+): number | null {
+  if (value === null) {
+    return null;
+  }
+  const factor =
+    table[
+      String(unit || dflt)
+        .trim()
+        .toLowerCase()
+    ];
+  return factor === undefined ? null : value * factor;
+}
+
+export function toKg(value: number | null, unit?: string | null): number | null {
+  return convert(value, unit, KG_PER, 'kg');
+}
+
+export function toM3(value: number | null, unit?: string | null): number | null {
+  return convert(value, unit, M3_PER, 'm3');
+}
+
+/** Vehicle weight capacity in kg (0 when its unit is unknown, so it is never chosen). */
+function capKg(v: Vehicle): number {
+  return toKg(Number(v.loadCapacity), v.capacityUnit) ?? 0;
+}
+
+/** Vehicle volume capacity in m3, or null when it has none (or an unknown unit). */
+function capM3(v: Vehicle): number | null {
+  return toM3(num(v.volumeCapacity), v.volumeUnit);
+}
+
+/** Can this vehicle carry `weight` kg and `volume` m3 (null volume = unknown)? */
+function carries(v: Vehicle, weight: number, volume: number | null): boolean {
+  const capV = capM3(v);
+  return capKg(v) >= weight && (capV === null || volume === null || capV >= volume);
 }
