@@ -11,13 +11,13 @@ import {
  * Backs the approvals document-view "comments" panel.
  */
 @Entity('workflow_approval_comments')
-@Index(['approvalId'])
 export class ApprovalComment {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
     @Column()
-    @Index()
+    // Same name as prisma/manual/orphan_workflow_comments.sql created it.
+    @Index('IDX_workflow_approval_comments_approval')
     approvalId: string;
 
     @Column({ type: 'varchar', nullable: true })
