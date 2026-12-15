@@ -8,7 +8,7 @@ import { AppModule } from './app.module';
 import { assertDemoModeAllowed } from './common/config/demo-mode';
 import { assertSecretsSafe } from './common/config/secrets-check';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { AppLogger } from './common/logging/app-logger';
 import { configureSecurityHeaders, getCorsConfig } from './common/security/security.config';
 import { parseTrustProxy } from './common/security/trust-proxy';
 
@@ -18,16 +18,25 @@ async function bootstrap() {
   // Fail fast on missing, short or placeholder secrets (strict in production).
   assertSecretsSafe();
 
-  // Dev output was extremely noisy: a per-request HTTP log, hundreds of
-  // "Mapped … route" lines at startup, and seeder chatter — all at the 'log'
-  // level. Show only warnings/errors by default. Set NEST_VERBOSE=1 to restore
-  // full logging (route map, request logs, seeder info, debug/verbose).
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger:
-      process.env.NEST_VERBOSE === '1'
-        ? ['error', 'warn', 'log', 'debug', 'verbose']
-        : ['error', 'warn'],
+  // Logs: JSON lines with correlation, company and user ids in production;
+  // readable text in development. See common/logging/app-logger.ts for
+  // LOG_FORMAT and LOG_LEVEL.
+  const logger = new AppLogger();
+  process.on('unhandledRejection', (reason) => {
+    // Same outcome as Node's default (exit), but logged as JSON first.
+    logger.error(
+      reason instanceof Error ? reason : { msg: 'unhandledRejection', reason: String(reason) },
+      undefined,
+      'Process',
+    );
+    process.exit(1);
   });
+  process.on('uncaughtException', (err) => {
+    logger.error(err, undefined, 'Process');
+    process.exit(1);
+  });
+
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger });
   const configService = app.get(ConfigService);
 
   // Which proxies may set X-Forwarded-For (drives req.ip, used by the rate
@@ -59,9 +68,6 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-
-  // Interceptors
-  app.useGlobalInterceptors(new LoggingInterceptor());
 
   const port = configService.get('PORT') || 8000;
 

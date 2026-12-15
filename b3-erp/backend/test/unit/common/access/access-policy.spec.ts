@@ -76,9 +76,10 @@ describe('access policy', () => {
       const src = fs.readFileSync(file, 'utf8');
       for (const m of src.matchAll(/@Controller\(\s*['"`]([^'"`]*)['"`]/g)) {
         const route = m[1];
-        if (route === 'health') {
+        // @Public(): health checks, and metrics (guarded by METRICS_TOKEN)
+        if (route === 'health' || route === 'metrics') {
           continue;
-        } // @Public()
+        }
         if (requiredPermission('GET', route) === null) {
           uncovered.push(`${route} (${path.basename(file)})`);
         }

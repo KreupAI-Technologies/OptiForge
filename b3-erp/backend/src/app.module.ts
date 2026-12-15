@@ -1,46 +1,48 @@
-import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
+import { BullModule } from '@nestjs/bull';
+import { CacheModule } from '@nestjs/cache-manager';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AccessGuard } from './common/access';
+import { cacheConfigFactory } from './common/cache/cache.config';
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
+import { AuditLogger } from './common/logging/audit-logger.service';
+import { AccessLogMiddleware } from './common/middleware/access-log.middleware';
+import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
+import { PersistenceModule } from './common/persistence/persistence.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
 import { databaseSsl, stripSslParams } from './database/db-ssl';
-import { PersistenceModule } from './common/persistence/persistence.module';
-import { BullModule } from '@nestjs/bull';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
 import { CsrfGuard } from './common/security/csrf.guard';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
-import { AuditLogger } from './common/logging/audit-logger.service';
-import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
-
-import { CacheModule } from '@nestjs/cache-manager';
-import { cacheConfigFactory } from './common/cache/cache.config';
-
-// Modules
 import { AccountsModule } from './modules/accounts/accounts.module';
+import { AdvancedFeaturesModule } from './modules/advanced-features/advanced-features.module';
 import { AfterSalesServiceModule } from './modules/after-sales-service/after-sales-service.module';
 import { ApprovalsModule } from './modules/approvals/approvals.module';
 import { AttachmentsModule } from './modules/attachments/attachments.module';
+import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+
+// Modules
 import { AuthModule } from './modules/auth/auth.module';
-import { HealthModule } from './modules/health/health.module';
-import { CommonMastersModule } from './modules/common-masters/common-masters.module';
 import { CollaborationModule } from './modules/collaboration/collaboration.module';
+import { CommonMastersModule } from './modules/common-masters/common-masters.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
-import { DocumentationModule } from './modules/documentation/documentation.module';
-import { PortalModule } from './modules/portal/portal.module';
 import { CoreModule } from './modules/core/core.module';
 import { CPQModule } from './modules/cpq/cpq.module';
 import { CrmModule } from './modules/crm/crm.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { DocumentationModule } from './modules/documentation/documentation.module';
 import { EstimationModule } from './modules/estimation/estimation.module';
-import { FinanceModule } from './modules/finance/finance.module';
+import { HealthModule } from './modules/health/health.module';
 import { HrModule } from './modules/hr/hr.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { IotModule } from './modules/iot/iot.module';
 import { ItAdminModule } from './modules/it-admin/it-admin.module';
+import { PortalModule } from './modules/portal/portal.module';
+import { FinanceModule } from './modules/finance/finance.module';
 import { LogisticsModule } from './modules/logistics/logistics.module';
 import { PackagingModule } from './modules/packaging/packaging.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -50,8 +52,6 @@ import { ProductionModule } from './modules/production/production.module';
 import { ProjectManagementModule } from './modules/project-management/project-management.module';
 import { QualityModule } from './modules/quality/quality.module';
 import { ReportsModule } from './modules/reports/reports.module';
-import { DashboardModule } from './modules/dashboard/dashboard.module';
-import { AdvancedFeaturesModule } from './modules/advanced-features/advanced-features.module';
 import { SalesModule } from './modules/sales/sales.module';
 import { SupportModule } from './modules/support/support.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
@@ -92,7 +92,7 @@ installTenantQueryFilter();
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-          subscribers: [TenantSubscriber],
+            subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
           };
@@ -212,7 +212,7 @@ installTenantQueryFilter();
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
-      .apply(CorrelationIdMiddleware)
+      .apply(CorrelationIdMiddleware, AccessLogMiddleware)
       .forRoutes({ path: '*', method: RequestMethod.ALL });
   }
 }
