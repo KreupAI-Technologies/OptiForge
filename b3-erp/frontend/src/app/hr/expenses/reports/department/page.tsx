@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Building, Download, TrendingUp, Users, DollarSign, BarChart3, AlertCircle } from 'lucide-react';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/xlsx-export';
 import { toast } from '@/hooks/use-toast';
 import { HrPagesService } from '@/services/hr-pages.service';
 

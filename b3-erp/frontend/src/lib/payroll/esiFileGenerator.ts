@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/xlsx-export';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import QRCode from 'qrcode';
@@ -506,10 +506,10 @@ export async function parseESIReturnFile(file: File): Promise<{
   return new Promise((resolve) => {
     const reader = new FileReader();
 
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
-        const data = e.target?.result;
-        const workbook = XLSX.read(data, { type: 'binary' });
+        const data = e.target?.result as ArrayBuffer;
+        const workbook = await XLSX.read(data);
 
         // Read the first sheet
         const sheetName = workbook.SheetNames[0];
@@ -556,6 +556,6 @@ export async function parseESIReturnFile(file: File): Promise<{
       });
     };
 
-    reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);
   });
 }
