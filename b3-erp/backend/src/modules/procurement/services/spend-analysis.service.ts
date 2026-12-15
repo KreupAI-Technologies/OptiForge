@@ -1,5 +1,9 @@
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Brackets, Repository } from 'typeorm';
 import { v4 as uuidv4 } from 'uuid';
+import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
+import { POStatus } from '../entities/purchase-order.entity';
 
 export type SpendCategory = 'direct_materials' | 'indirect_materials' | 'services' | 'capital' | 'mro' | 'logistics';
 export type TimeGranularity = 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly';
@@ -40,9 +44,9 @@ export interface VendorSpendAnalysis {
   transactionCount: number;
   averageOrderValue: number;
   contractCompliance: number;
-  paymentPerformance: number;
+  paymentPerformance: number | null;
   categories: string[];
-  trend: number;
+  trend: number | null;
   riskLevel: 'low' | 'medium' | 'high';
 }
 
@@ -107,11 +111,10 @@ export interface ABCAnalysis {
 
 @Injectable()
 export class SpendAnalysisService {
-  private spendRecords: SpendRecord[] = [];
-
-  constructor() {
-    this.seedMockData();
-  }
+  constructor(
+    @InjectRepository(PurchaseOrderItem)
+    private readonly poItems: Repository<PurchaseOrderItem>,
+  ) {}
 
   async getSpendOverview(
     startDate: string,
@@ -128,12 +131,12 @@ export class SpendAnalysisService {
     averageOrderValue: number;
     vendorCount: number;
     contractCompliance: number;
-    yearOverYearChange: number;
+    yearOverYearChange: number | null;
     spendByCategory: SpendByDimension[];
     topVendors: SpendByDimension[];
     recentTrend: SpendTrend[];
   }> {
-    let records = this.filterRecords(startDate, endDate, filters);
+    let records = await this.filterRecords(startDate, endDate, filters);
 
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
     const transactionCount = records.length;
@@ -192,7 +195,7 @@ export class SpendAnalysisService {
       contractCompliance: transactionCount > 0
         ? Math.round((compliantRecords.length / transactionCount) * 100)
         : 0,
-      yearOverYearChange: 8.5, // Mock YoY change
+      yearOverYearChange: await this.yearOverYearChange(startDate, endDate, filters, totalSpend),
       spendByCategory,
       topVendors,
       recentTrend,
@@ -203,8 +206,14 @@ export class SpendAnalysisService {
     startDate: string,
     endDate: string
   ): Promise<VendorSpendAnalysis[]> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
+
+    // Each vendor's spend in the same-length window just before, for trend.
+    const previousByVendor = new Map<string, number>();
+    for (const r of await this.filterRecords(...this.previousWindow(startDate, endDate))) {
+      previousByVendor.set(r.vendorId, (previousByVendor.get(r.vendorId) ?? 0) + r.amount);
+    }
 
     const vendorMap = new Map<string, {
       vendorId: string;
@@ -242,9 +251,10 @@ export class SpendAnalysisService {
         transactionCount: v.count,
         averageOrderValue: Math.round(v.amount / v.count),
         contractCompliance: Math.round((v.compliant / v.count) * 100),
-        paymentPerformance: 85 + Math.random() * 15, // Mock
+        // Needs invoice payment dates, which spend records don't carry yet.
+        paymentPerformance: null as number | null,
         categories: Array.from(v.categories),
-        trend: Math.round((Math.random() - 0.3) * 20), // Mock trend
+        trend: percentChange(previousByVendor.get(v.vendorId) ?? 0, v.amount),
         riskLevel: (v.amount / totalSpend > 0.3 ? 'high' : v.amount / totalSpend > 0.15 ? 'medium' : 'low') as 'low' | 'medium' | 'high',
       }))
       .sort((a, b) => b.totalSpend - a.totalSpend);
@@ -254,7 +264,7 @@ export class SpendAnalysisService {
     startDate: string,
     endDate: string
   ): Promise<CategoryAnalysis[]> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
 
     const categoryMap = new Map<string, {
@@ -317,7 +327,7 @@ export class SpendAnalysisService {
     maverickTransactions: MaverickSpend[];
     byReason: Record<string, { count: number; amount: number }>;
   }> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
 
     // Identify maverick spending (non-contract compliant)
@@ -347,7 +357,7 @@ export class SpendAnalysisService {
       byReason[reason].amount += r.amount;
 
       return {
-        id: uuidv4(),
+        id: r.id,
         transactionDate: r.transactionDate,
         poNumber: r.poNumber,
         vendorName: r.vendorName,
@@ -411,7 +421,9 @@ export class SpendAnalysisService {
     });
 
     // Payment terms opportunities
-    const poorPaymentVendors = vendorAnalysis.filter(v => v.paymentPerformance < 90);
+    const poorPaymentVendors = vendorAnalysis.filter(
+      v => v.paymentPerformance !== null && v.paymentPerformance < 90,
+    );
     if (poorPaymentVendors.length > 0) {
       const totalSpend = poorPaymentVendors.reduce((sum, v) => sum + v.totalSpend, 0);
       opportunities.push({
@@ -436,7 +448,7 @@ export class SpendAnalysisService {
     endDate: string,
     dimension: 'vendor' | 'category' | 'item' = 'vendor'
   ): Promise<ABCAnalysis[]> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
 
     // Group by dimension
@@ -519,7 +531,7 @@ export class SpendAnalysisService {
     endDate: string,
     granularity: TimeGranularity = 'monthly'
   ): Promise<SpendTrend[]> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     return this.calculateTrend(records, granularity, 12);
   }
 
@@ -527,7 +539,7 @@ export class SpendAnalysisService {
     startDate: string,
     endDate: string
   ): Promise<SpendByDimension[]> {
-    const records = this.filterRecords(startDate, endDate);
+    const records = await this.filterRecords(startDate, endDate);
     const totalSpend = records.reduce((sum, r) => sum + r.amount, 0);
 
     const deptMap = new Map<string, { amount: number; count: number }>();
@@ -550,7 +562,14 @@ export class SpendAnalysisService {
       .sort((a, b) => b.amount - a.amount);
   }
 
-  private filterRecords(
+  /**
+   * Spend records from real purchase order lines: approved (or later) POs,
+   * excluding drafts, rejected and cancelled ones, dated by PO date.
+   * Category comes from the item master; a line counts as contract-compliant
+   * when the PO is a contract PO or the vendor had an active contract on the
+   * PO date.
+   */
+  private async filterRecords(
     startDate: string,
     endDate: string,
     filters?: {
@@ -559,25 +578,128 @@ export class SpendAnalysisService {
       vendor?: string;
       category?: string;
     }
-  ): SpendRecord[] {
-    let records = this.spendRecords.filter(r =>
-      r.transactionDate >= startDate && r.transactionDate <= endDate
-    );
+  ): Promise<SpendRecord[]> {
+    const qb = this.poItems
+      .createQueryBuilder('poi')
+      .innerJoin('poi.purchaseOrder', 'po')
+      .leftJoin('items', 'item', 'item.id::text = poi."itemId"')
+      .select([
+        'poi.id AS id',
+        'po."poDate" AS "poDate"',
+        'po."poNumber" AS "poNumber"',
+        'po."vendorId" AS "vendorId"',
+        'po."vendorName" AS "vendorName"',
+        'po."poType" AS "poType"',
+        'po.department AS department',
+        'COALESCE(poi."costCenter", po."costCenter") AS "costCenter"',
+        'COALESCE(poi."totalAmount", poi."lineTotal", 0) AS amount',
+        'po.currency AS currency',
+        'poi."orderedQuantity" AS quantity',
+        'poi."unitPrice" AS "unitPrice"',
+        'po."paymentTerms" AS "paymentTerms"',
+        'item.category AS "itemCategory"',
+        'item."itemType" AS "itemType"',
+      ])
+      .addSelect(
+        `(SELECT vc.id FROM vendor_contracts vc
+           WHERE vc."vendorId"::text = po."vendorId"::text
+             AND vc.status IN ('active', 'renewed')
+             AND vc."startDate" <= po."poDate"
+             AND (vc."endDate" IS NULL OR vc."endDate" >= po."poDate")
+           LIMIT 1)`,
+        'contractId',
+      )
+      .where('po."poDate" >= :startDate AND po."poDate" <= :endDate', { startDate, endDate })
+      .andWhere('po.status IN (:...statuses)', {
+        statuses: [
+          POStatus.APPROVED,
+          POStatus.IN_PROGRESS,
+          POStatus.PARTIALLY_RECEIVED,
+          POStatus.FULLY_RECEIVED,
+          POStatus.CLOSED,
+        ],
+      });
 
     if (filters?.department) {
-      records = records.filter(r => r.department === filters.department);
+      qb.andWhere('po.department = :department', { department: filters.department });
     }
     if (filters?.costCenter) {
-      records = records.filter(r => r.costCenter === filters.costCenter);
+      qb.andWhere(
+        new Brackets((w) =>
+          w
+            .where('poi."costCenter" = :costCenter')
+            .orWhere('(poi."costCenter" IS NULL AND po."costCenter" = :costCenter)'),
+        ),
+        { costCenter: filters.costCenter },
+      );
     }
     if (filters?.vendor) {
-      records = records.filter(r => r.vendorId === filters.vendor);
-    }
-    if (filters?.category) {
-      records = records.filter(r => r.categoryCode === filters.category);
+      qb.andWhere('po."vendorId"::text = :vendor', { vendor: filters.vendor });
     }
 
-    return records;
+    const rows: any[] = await qb.getRawMany();
+    const records = rows.map((r) => this.toSpendRecord(r));
+    return filters?.category
+      ? records.filter((r) => r.categoryCode === filters.category)
+      : records;
+  }
+
+  private toSpendRecord(r: any): SpendRecord {
+    const categoryName = r.itemCategory || (r.poType === 'Service' ? 'Services' : 'Uncategorised');
+    const direct = ['Raw Material', 'Semi-Finished Good'].includes(r.itemType);
+    const categoryCode = direct
+      ? 'direct_materials'
+      : r.itemType === 'Service' || r.poType === 'Service'
+        ? 'services'
+        : r.itemType === 'Asset'
+          ? 'capital'
+          : r.itemType === 'Spare Part'
+            ? 'mro'
+            : 'indirect_materials';
+    const date = r.poDate instanceof Date ? r.poDate.toISOString() : String(r.poDate);
+    return {
+      id: r.id,
+      transactionDate: date.substring(0, 10),
+      poNumber: r.poNumber,
+      vendorId: r.vendorId,
+      vendorName: r.vendorName,
+      categoryCode,
+      categoryName,
+      department: r.department ?? '',
+      costCenter: r.costCenter ?? '',
+      amount: Number(r.amount) || 0,
+      currency: r.currency ?? '',
+      quantity: Number(r.quantity) || 0,
+      unitPrice: Number(r.unitPrice) || 0,
+      contractId: r.contractId ?? undefined,
+      isContractCompliant: r.poType === 'Contract' || !!r.contractId,
+      paymentTerms: r.paymentTerms ?? '',
+    };
+  }
+
+  /** Same-length window immediately before [startDate, endDate]. */
+  private previousWindow(startDate: string, endDate: string): [string, string] {
+    const start = new Date(`${startDate.substring(0, 10)}T00:00:00Z`);
+    const end = new Date(`${endDate.substring(0, 10)}T00:00:00Z`);
+    const days = Math.max(1, Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1);
+    const prevEnd = new Date(start.getTime() - 86_400_000);
+    const prevStart = new Date(prevEnd.getTime() - (days - 1) * 86_400_000);
+    return [prevStart.toISOString().substring(0, 10), prevEnd.toISOString().substring(0, 10)];
+  }
+
+  private async yearOverYearChange(
+    startDate: string,
+    endDate: string,
+    filters: Parameters<SpendAnalysisService['filterRecords']>[2],
+    current: number,
+  ): Promise<number | null> {
+    const shift = (d: string) => {
+      const x = new Date(`${d.substring(0, 10)}T00:00:00Z`);
+      x.setUTCFullYear(x.getUTCFullYear() - 1);
+      return x.toISOString().substring(0, 10);
+    };
+    const lastYear = await this.filterRecords(shift(startDate), shift(endDate), filters);
+    return percentChange(lastYear.reduce((s, r) => s + r.amount, 0), current);
   }
 
   private calculateTrend(
@@ -657,57 +779,10 @@ export class SpendAnalysisService {
         return 'Non-compliant purchase';
     }
   }
+}
 
-  private seedMockData(): void {
-    const vendors = [
-      { id: 'v1', name: 'Alpha Suppliers' },
-      { id: 'v2', name: 'Beta Industries' },
-      { id: 'v3', name: 'Gamma Corp' },
-      { id: 'v4', name: 'Delta Trading' },
-      { id: 'v5', name: 'Epsilon Enterprises' },
-    ];
-
-    const categories = [
-      { code: 'direct_materials', name: 'Direct Materials' },
-      { code: 'indirect_materials', name: 'Indirect Materials' },
-      { code: 'services', name: 'Services' },
-      { code: 'mro', name: 'MRO Supplies' },
-    ];
-
-    const departments = ['Production', 'Engineering', 'Administration', 'IT', 'Logistics'];
-
-    // Generate mock spend records for last 12 months
-    for (let i = 0; i < 200; i++) {
-      const monthOffset = Math.floor(Math.random() * 12);
-      const date = new Date();
-      date.setMonth(date.getMonth() - monthOffset);
-      date.setDate(Math.floor(Math.random() * 28) + 1);
-
-      const vendor = vendors[Math.floor(Math.random() * vendors.length)];
-      const category = categories[Math.floor(Math.random() * categories.length)];
-      const department = departments[Math.floor(Math.random() * departments.length)];
-
-      const quantity = Math.floor(Math.random() * 100) + 1;
-      const unitPrice = Math.floor(Math.random() * 10000) + 100;
-
-      this.spendRecords.push({
-        id: uuidv4(),
-        transactionDate: date.toISOString().substring(0, 10),
-        poNumber: `PO-${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}-${(i + 1).toString().padStart(4, '0')}`,
-        vendorId: vendor.id,
-        vendorName: vendor.name,
-        categoryCode: category.code,
-        categoryName: category.name,
-        department,
-        costCenter: `CC-${department.substring(0, 3).toUpperCase()}`,
-        amount: quantity * unitPrice,
-        currency: 'INR',
-        quantity,
-        unitPrice,
-        contractId: Math.random() > 0.2 ? `CTR-${i}` : undefined,
-        isContractCompliant: Math.random() > 0.15,
-        paymentTerms: 'Net 30',
-      });
-    }
-  }
+/** Percentage change, or null when there is nothing to compare against. */
+function percentChange(before: number, after: number): number | null {
+  if (!before) return null;
+  return Math.round(((after - before) / before) * 1000) / 10;
 }
