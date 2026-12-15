@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ContractService } from '../services/contract.service';
 import { VendorContract, ContractStatus, ContractType } from '../entities/vendor-contract.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Procurement - Vendor Contracts')
 @Controller('procurement/contracts')
 export class VendorContractController {
@@ -21,7 +22,7 @@ export class VendorContractController {
 
     @Post()
     @ApiOperation({ summary: 'Create a new vendor contract' })
-    async create(@Body() createDto: Partial<VendorContract>): Promise<VendorContract> {
+    async create(@Body(new EntityBodyPipe(VendorContract)) createDto: Partial<VendorContract>): Promise<VendorContract> {
         return this.contractService.create(createDto);
     }
 
@@ -58,7 +59,7 @@ export class VendorContractController {
     @ApiOperation({ summary: 'Update vendor contract' })
     async update(
         @Param('id') id: string,
-        @Body() updateDto: Partial<VendorContract>,
+        @Body(new EntityBodyPipe(VendorContract)) updateDto: Partial<VendorContract>,
     ): Promise<VendorContract> {
         return this.contractService.update(id, updateDto);
     }

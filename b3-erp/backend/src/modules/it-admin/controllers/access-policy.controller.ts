@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AccessPolicyService } from '../services/access-policy.service';
 import { AccessPolicyDef } from '../entities/access-policy.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Access Policies')
 @Controller('it-admin/access-policies')
 export class AccessPolicyController {
@@ -39,7 +40,7 @@ export class AccessPolicyController {
   @Post()
   @ApiOperation({ summary: 'Create access policy' })
   async create(
-    @Body() data: Partial<AccessPolicyDef>,
+    @Body(new EntityBodyPipe(AccessPolicyDef)) data: Partial<AccessPolicyDef>,
   ): Promise<AccessPolicyDef> {
     return this.service.create(data);
   }
@@ -48,7 +49,7 @@ export class AccessPolicyController {
   @ApiOperation({ summary: 'Update access policy' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<AccessPolicyDef>,
+    @Body(new EntityBodyPipe(AccessPolicyDef)) data: Partial<AccessPolicyDef>,
   ): Promise<AccessPolicyDef> {
     return this.service.update(id, data);
   }

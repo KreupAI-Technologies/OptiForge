@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { OperatorWorkstationService } from '../services/operator-workstation.service';
 import { OperatorWorkstation } from '../entities/operator-workstation.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Human-Centric')
 @Controller('production/operator-workstations')
 export class OperatorWorkstationController {
@@ -13,7 +14,7 @@ export class OperatorWorkstationController {
   @Post()
   @ApiOperation({ summary: 'Create a new operator workstation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
+  async create(@Body(new EntityBodyPipe(OperatorWorkstation)) createDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
     return this.operatorWorkstationService.create(createDto);
   }
 
@@ -47,7 +48,7 @@ export class OperatorWorkstationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update operator workstation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(OperatorWorkstation)) updateDto: Partial<OperatorWorkstation>): Promise<OperatorWorkstation> {
     return this.operatorWorkstationService.update(id, updateDto);
   }
 

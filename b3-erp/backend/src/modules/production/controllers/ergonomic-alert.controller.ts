@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ErgonomicAlertService } from '../services/ergonomic-alert.service';
 import { ErgonomicAlert } from '../entities/ergonomic-alert.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Human-Centric')
 @Controller('production/ergonomic-alerts')
 export class ErgonomicAlertController {
@@ -13,7 +14,7 @@ export class ErgonomicAlertController {
   @Post()
   @ApiOperation({ summary: 'Create a new ergonomic alert' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
+  async create(@Body(new EntityBodyPipe(ErgonomicAlert)) createDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
     return this.ergonomicAlertService.create(createDto);
   }
 
@@ -56,7 +57,7 @@ export class ErgonomicAlertController {
   @Put(':id')
   @ApiOperation({ summary: 'Update ergonomic alert' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ErgonomicAlert)) updateDto: Partial<ErgonomicAlert>): Promise<ErgonomicAlert> {
     return this.ergonomicAlertService.update(id, updateDto);
   }
 

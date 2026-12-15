@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { UserGroupService } from '../services/user-group.service';
 import { UserGroup } from '../entities/user-group.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - User Groups')
 @Controller('it-admin/user-groups')
 export class UserGroupController {
@@ -38,7 +39,7 @@ export class UserGroupController {
 
   @Post()
   @ApiOperation({ summary: 'Create user group' })
-  async create(@Body() data: Partial<UserGroup>): Promise<UserGroup> {
+  async create(@Body(new EntityBodyPipe(UserGroup)) data: Partial<UserGroup>): Promise<UserGroup> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class UserGroupController {
   @ApiOperation({ summary: 'Update user group' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<UserGroup>,
+    @Body(new EntityBodyPipe(UserGroup)) data: Partial<UserGroup>,
   ): Promise<UserGroup> {
     return this.service.update(id, data);
   }

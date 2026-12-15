@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportSoftwareAssetService } from '../services/support-software-asset.service';
 import { SupportSoftwareAsset } from '../entities/support-software-asset.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Software Assets')
 @Controller('support/assets/software')
 export class SupportSoftwareAssetController {
@@ -31,7 +32,7 @@ export class SupportSoftwareAssetController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportSoftwareAsset> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportSoftwareAsset)) body: Partial<SupportSoftwareAsset> & { companyId: string },
   ): Promise<SupportSoftwareAsset> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -39,7 +40,7 @@ export class SupportSoftwareAssetController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportSoftwareAsset>,
+    @Body(new EntityBodyPipe(SupportSoftwareAsset)) body: Partial<SupportSoftwareAsset>,
   ): Promise<SupportSoftwareAsset> {
     return this.service.update(id, body);
   }

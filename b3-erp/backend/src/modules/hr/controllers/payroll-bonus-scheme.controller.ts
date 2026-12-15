@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollBonusSchemeService } from '../services/payroll-bonus-scheme.service';
 import { PayrollBonusScheme } from '../entities/payroll-bonus-scheme.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Payroll Bonus Schemes')
 @Controller('hr/bonus-schemes')
 export class PayrollBonusSchemeController {
@@ -41,7 +42,7 @@ export class PayrollBonusSchemeController {
   @Post()
   @ApiOperation({ summary: 'Create a bonus scheme' })
   create(
-    @Body() body: Partial<PayrollBonusScheme> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollBonusScheme)) body: Partial<PayrollBonusScheme> & { companyId?: string },
   ): Promise<PayrollBonusScheme> {
     return this.service.create(body);
   }
@@ -50,7 +51,7 @@ export class PayrollBonusSchemeController {
   @ApiOperation({ summary: 'Update a bonus scheme' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PayrollBonusScheme>,
+    @Body(new EntityBodyPipe(PayrollBonusScheme)) body: Partial<PayrollBonusScheme>,
   ): Promise<PayrollBonusScheme> {
     return this.service.update(id, body);
   }

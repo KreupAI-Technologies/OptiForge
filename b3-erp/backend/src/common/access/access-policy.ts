@@ -1,0 +1,210 @@
+/**
+ * Route → permission policy for the global AccessGuard (GAP-02).
+ *
+ * Permission codes follow the scheme the IT-admin seeders already use:
+ *   <MODULE>_<VIEW | CREATE | EDIT | DELETE | APPROVE | EXPORT>
+ * e.g. FINANCE_VIEW, PROCUREMENT_APPROVE. Roles get these through
+ * role-permission-seeder.service.ts.
+ *
+ * A route's module comes from its path (controller path + route path, without
+ * the global api/v1 prefix), matched against ROUTE_MODULES by longest prefix.
+ * Its action comes from the HTTP method, with approve/reject endpoints mapped
+ * to APPROVE. A route can override all of this with @Permissions(...).
+ *
+ * Anything that matches no rule is denied to everyone except system admins, so
+ * a new controller can't silently ship without access control (a unit test
+ * checks every controller in the codebase maps to a rule).
+ */
+
+/** Any logged-in user may call these (self-service or task-scoped endpoints). */
+export const AUTHENTICATED = 'AUTHENTICATED';
+
+export type PermissionModule =
+  | 'HR'
+  | 'SALES'
+  | 'FINANCE'
+  | 'PRODUCTION'
+  | 'INVENTORY'
+  | 'PROCUREMENT'
+  | 'QUALITY'
+  | 'LOGISTICS'
+  | 'PROJECT'
+  | 'SERVICE'
+  | 'ADMIN'
+  | 'REPORTS';
+
+/** Modules that have an _APPROVE permission; elsewhere approve maps to _EDIT. */
+const MODULES_WITH_APPROVE = new Set<PermissionModule>([
+  'HR',
+  'SALES',
+  'FINANCE',
+  'PROCUREMENT',
+  'PROJECT',
+]);
+
+/**
+ * Path prefix → module. Longest matching prefix wins. Keep sorted by area.
+ */
+export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICATED> = {
+  // Self-service and task-scoped areas: every logged-in user.
+  auth: AUTHENTICATED,
+  'user/preferences': AUTHENTICATED,
+  notifications: AUTHENTICATED,
+  dashboard: AUTHENTICATED,
+  collaboration: AUTHENTICATED,
+  attachments: AUTHENTICATED,
+  documentation: AUTHENTICATED,
+  // Approval tasks and workflow instances are routed to the assigned approver;
+  // their services check the assignee.
+  approvals: AUTHENTICATED,
+  'api/approvals': AUTHENTICATED,
+  workflow: AUTHENTICATED,
+  'workflow-repository': AUTHENTICATED,
+  'api/workflow': AUTHENTICATED,
+
+  // People
+  hr: 'HR',
+
+  // Customer-facing: CRM, quoting, estimation, proposals and sales
+  crm: 'SALES',
+  cpq: 'SALES',
+  estimation: 'SALES',
+  proposals: 'SALES',
+  sales: 'SALES',
+  'sales-masters': 'SALES',
+  'api/v1/sales': 'SALES',
+  'api/boq': 'SALES',
+  'core/customers': 'SALES',
+  'api/v1/core/customers': 'SALES',
+
+  // Money
+  finance: 'FINANCE',
+  'api/accounts': 'FINANCE',
+
+  // Making things
+  production: 'PRODUCTION',
+  'api/production': 'PRODUCTION',
+  'api/technical-design': 'PRODUCTION',
+  'api/design-verification': 'PRODUCTION',
+  iot: 'PRODUCTION',
+
+  // Stock and item masters
+  inventory: 'INVENTORY',
+  'api/v1/core/items': 'INVENTORY',
+  'api/v1/core/uoms': 'INVENTORY',
+  'api/v1/core/categories': 'INVENTORY',
+
+  // Buying
+  procurement: 'PROCUREMENT',
+  'api/procurement': 'PROCUREMENT',
+  'api/v1/core/vendors': 'PROCUREMENT',
+  portal: 'PROCUREMENT',
+
+  // Quality
+  quality: 'QUALITY',
+  'api/qc-packaging': 'QUALITY',
+  compliance: 'QUALITY',
+
+  // Moving things and site work
+  logistics: 'LOGISTICS',
+  'api/logistics': 'LOGISTICS',
+  'api/logistics-installation': 'LOGISTICS',
+  'api/installation': 'LOGISTICS',
+  packaging: 'LOGISTICS',
+  'api/packaging': 'LOGISTICS',
+
+  // Projects
+  'project-management': 'PROJECT',
+  'api/project-management': 'PROJECT',
+  projects: 'PROJECT',
+  'api/projects': 'PROJECT',
+  'api/project-closure': 'PROJECT',
+  'api/project-attachments': 'PROJECT',
+  'project-tasks': 'PROJECT',
+  'project-resources': 'PROJECT',
+  'project-resource-skills': 'PROJECT',
+  'project-resource-requests': 'PROJECT',
+  'project-milestones': 'PROJECT',
+  'project-budgets': 'PROJECT',
+  'time-logs': 'PROJECT',
+  'mobile-api': 'PROJECT',
+
+  // After-sales service and support desk
+  support: 'SERVICE',
+  'after-sales': 'SERVICE',
+  'after-sales-service': 'SERVICE',
+
+  // Reporting
+  reports: 'REPORTS',
+  'api/analytics': 'REPORTS',
+
+  // Administration and shared configuration
+  'it-admin': 'ADMIN',
+  companies: 'ADMIN',
+  'common-masters': 'ADMIN',
+  cms: 'ADMIN',
+  'advanced-features': 'ADMIN',
+};
+
+/** Read-only access to these modules is open to every logged-in user. */
+const READ_OPEN_MODULES = new Set<string>(['common-masters']);
+
+const SORTED_PREFIXES = Object.keys(ROUTE_MODULES).sort((a, b) => b.length - a.length);
+
+export function normalizePath(path: string): string {
+  return path.split('?')[0].split('/').filter(Boolean).join('/');
+}
+
+export function matchRoutePrefix(path: string): string | undefined {
+  const p = normalizePath(path);
+  return SORTED_PREFIXES.find((prefix) => p === prefix || p.startsWith(`${prefix}/`));
+}
+
+const APPROVAL_SEGMENT = /(^|\/)(approve|reject|approval|approvals)(\/|$)/i;
+
+/**
+ * The permission a request needs, AUTHENTICATED when any logged-in user may
+ * call it, or null when the route isn't covered by the policy (deny).
+ * `path` is the route template without the global prefix, e.g.
+ * "finance/journal-entries/:id/approve".
+ */
+export function requiredPermission(method: string, path: string): string | null {
+  const prefix = matchRoutePrefix(path);
+  if (!prefix) {
+    return null;
+  }
+  const module = ROUTE_MODULES[prefix];
+  if (module === AUTHENTICATED) {
+    return AUTHENTICATED;
+  }
+
+  const m = method.toUpperCase();
+  if (m === 'GET' || m === 'HEAD' || m === 'OPTIONS') {
+    return READ_OPEN_MODULES.has(prefix) ? AUTHENTICATED : `${module}_VIEW`;
+  }
+  if (APPROVAL_SEGMENT.test(normalizePath(path).slice(prefix.length))) {
+    return MODULES_WITH_APPROVE.has(module) ? `${module}_APPROVE` : `${module}_EDIT`;
+  }
+  if (m === 'DELETE') {
+    return `${module}_DELETE`;
+  }
+  if (m === 'PUT' || m === 'PATCH') {
+    return `${module}_EDIT`;
+  }
+  return `${module}_CREATE`;
+}
+
+/** True when the granted codes satisfy `required` (wildcards included). */
+export function hasPermission(granted: string[] | undefined, required: string): boolean {
+  if (!granted?.length) {
+    return false;
+  }
+  if (granted.includes('*') || granted.includes('SUPER_ADMIN')) {
+    return true;
+  }
+  if (granted.includes(required)) {
+    return true;
+  }
+  const module = required.split('_')[0];
+  return granted.includes(`${module}_*`);
+}

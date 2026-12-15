@@ -11,6 +11,7 @@ import {
 import { SalesReportService } from '../services/sales-report.service';
 import { SalesReport } from '../entities/sales-report.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/analytics/reports')
 export class SalesReportController {
   constructor(private readonly service: SalesReportService) {}
@@ -26,12 +27,12 @@ export class SalesReportController {
   }
 
   @Post()
-  create(@Body() data: Partial<SalesReport>) {
+  create(@Body(new EntityBodyPipe(SalesReport)) data: Partial<SalesReport>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<SalesReport>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(SalesReport)) data: Partial<SalesReport>) {
     return this.service.update(id, data);
   }
 

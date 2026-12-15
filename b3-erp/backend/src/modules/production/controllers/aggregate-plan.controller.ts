@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AggregatePlanService } from '../services/aggregate-plan.service';
 import { AggregatePlan } from '../entities/aggregate-plan.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Aggregate Planning')
 @Controller('production/aggregate-plans')
 export class AggregatePlanController {
@@ -13,7 +14,7 @@ export class AggregatePlanController {
   @Post()
   @ApiOperation({ summary: 'Create a new aggregate plan' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
+  async create(@Body(new EntityBodyPipe(AggregatePlan)) createDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
     return this.aggregatePlanService.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class AggregatePlanController {
   @Put(':id')
   @ApiOperation({ summary: 'Update aggregate plan' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AggregatePlan)) updateDto: Partial<AggregatePlan>): Promise<AggregatePlan> {
     return this.aggregatePlanService.update(id, updateDto);
   }
 

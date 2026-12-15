@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { DocumentTemplateService } from '../services/document-template.service';
 import { DocumentTemplate } from '../entities/document-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Document Templates')
 @Controller('it-admin/templates')
 export class DocumentTemplateController {
@@ -39,7 +40,7 @@ export class DocumentTemplateController {
   @Post()
   @ApiOperation({ summary: 'Create template' })
   async create(
-    @Body() data: Partial<DocumentTemplate>,
+    @Body(new EntityBodyPipe(DocumentTemplate)) data: Partial<DocumentTemplate>,
   ): Promise<DocumentTemplate> {
     return this.service.create(data);
   }
@@ -48,7 +49,7 @@ export class DocumentTemplateController {
   @ApiOperation({ summary: 'Update template' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<DocumentTemplate>,
+    @Body(new EntityBodyPipe(DocumentTemplate)) data: Partial<DocumentTemplate>,
   ): Promise<DocumentTemplate> {
     return this.service.update(id, data);
   }

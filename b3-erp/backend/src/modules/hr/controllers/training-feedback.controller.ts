@@ -11,6 +11,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { TrainingFeedbackService } from '../services/training-feedback.service';
 import { TrainingFeedback } from '../entities/training-feedback.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Training Feedback')
 @Controller('hr/training-feedback')
 export class TrainingFeedbackController {
@@ -32,7 +33,7 @@ export class TrainingFeedbackController {
 
   @Post()
   create(
-    @Body() body: Partial<TrainingFeedback> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingFeedback)) body: Partial<TrainingFeedback> & { companyId: string },
   ): Promise<TrainingFeedback> {
     return this.service.create({
       ...body,

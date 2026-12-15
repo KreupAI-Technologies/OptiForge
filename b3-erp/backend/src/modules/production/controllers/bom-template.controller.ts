@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { BomTemplateService } from '../services/bom-template.service';
 import { BomTemplate } from '../entities/bom-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - BOM Templates')
 @Controller('production/bom-templates')
 export class BomTemplateController {
@@ -13,7 +14,7 @@ export class BomTemplateController {
   @Post()
   @ApiOperation({ summary: 'Create an assembly / BOM template' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<BomTemplate>): Promise<BomTemplate> {
+  async create(@Body(new EntityBodyPipe(BomTemplate)) createDto: Partial<BomTemplate>): Promise<BomTemplate> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class BomTemplateController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BOM template' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<BomTemplate>): Promise<BomTemplate> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BomTemplate)) updateDto: Partial<BomTemplate>): Promise<BomTemplate> {
     return this.service.update(id, updateDto);
   }
 

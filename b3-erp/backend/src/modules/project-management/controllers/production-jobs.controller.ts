@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common
 import { ProductionJobsService } from '../services/production-jobs.service';
 import { PmProductionJobEntity } from '../entities/pm-production-job.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('api/production/jobs')
 export class ProductionJobsController {
   constructor(private readonly service: ProductionJobsService) {}
@@ -16,7 +17,7 @@ export class ProductionJobsController {
   }
 
   @Post()
-  async create(@Body() body: Partial<PmProductionJobEntity>) {
+  async create(@Body(new EntityBodyPipe(PmProductionJobEntity)) body: Partial<PmProductionJobEntity>) {
     const data = await this.service.create(body);
     return { success: true, data };
   }
@@ -24,7 +25,7 @@ export class ProductionJobsController {
   @Patch(':id')
   async updateStatus(
     @Param('id') id: string,
-    @Body() body: Partial<PmProductionJobEntity>,
+    @Body(new EntityBodyPipe(PmProductionJobEntity)) body: Partial<PmProductionJobEntity>,
   ) {
     const data = await this.service.updateStatus(id, body);
     return { success: true, data };

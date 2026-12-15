@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ExportTemplateService } from '../services/export-template.service';
 import { ExportTemplate } from '../entities/export-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Export Templates')
 @Controller('it-admin/export-templates')
 export class ExportTemplateController {
@@ -45,7 +46,7 @@ export class ExportTemplateController {
 
   @Post()
   @ApiOperation({ summary: 'Create export template' })
-  async create(@Body() data: Partial<ExportTemplate>): Promise<ExportTemplate> {
+  async create(@Body(new EntityBodyPipe(ExportTemplate)) data: Partial<ExportTemplate>): Promise<ExportTemplate> {
     return this.service.create(data);
   }
 
@@ -59,7 +60,7 @@ export class ExportTemplateController {
   @ApiOperation({ summary: 'Update export template' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ExportTemplate>,
+    @Body(new EntityBodyPipe(ExportTemplate)) data: Partial<ExportTemplate>,
   ): Promise<ExportTemplate> {
     return this.service.update(id, data);
   }

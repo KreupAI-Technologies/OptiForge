@@ -12,6 +12,7 @@ import {
 import { OverheadCost } from '../entities/overhead-cost.entity';
 import { OverheadCostService } from '../services/overhead-cost.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/overhead-costs')
 export class OverheadCostController {
   constructor(private readonly overheadCostService: OverheadCostService) {}
@@ -19,7 +20,7 @@ export class OverheadCostController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<OverheadCost>,
+    @Body(new EntityBodyPipe(OverheadCost)) data: Partial<OverheadCost>,
   ): Promise<OverheadCost> {
     return this.overheadCostService.create(companyId, data);
   }
@@ -45,7 +46,7 @@ export class OverheadCostController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<OverheadCost>,
+    @Body(new EntityBodyPipe(OverheadCost)) data: Partial<OverheadCost>,
   ): Promise<OverheadCost> {
     return this.overheadCostService.update(companyId, id, data);
   }

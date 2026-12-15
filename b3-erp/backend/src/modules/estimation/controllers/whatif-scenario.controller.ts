@@ -11,6 +11,7 @@ import {
 import { EstimationWhatIfScenario } from '../entities/whatif-scenario.entity';
 import { WhatIfScenarioService } from '../services/whatif-scenario.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/what-if')
 export class WhatIfScenarioController {
   constructor(private readonly whatIfScenarioService: WhatIfScenarioService) {}
@@ -18,7 +19,7 @@ export class WhatIfScenarioController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimationWhatIfScenario>,
+    @Body(new EntityBodyPipe(EstimationWhatIfScenario)) data: Partial<EstimationWhatIfScenario>,
   ): Promise<EstimationWhatIfScenario> {
     return this.whatIfScenarioService.create(companyId, data);
   }

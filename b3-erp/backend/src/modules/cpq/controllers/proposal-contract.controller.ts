@@ -21,6 +21,7 @@ import {
 } from '../entities/proposal-contract.entity';
 import { ProposalContractService } from '../services/proposal-contract.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq')
 export class ProposalContractController {
   constructor(
@@ -31,7 +32,7 @@ export class ProposalContractController {
   @Post('proposals')
   createProposal(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<Proposal>,
+    @Body(new EntityBodyPipe(Proposal)) data: Partial<Proposal>,
   ): Promise<Proposal> {
     return this.proposalContractService.createProposal(companyId, data);
   }
@@ -64,7 +65,7 @@ export class ProposalContractController {
   updateProposal(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Proposal>,
+    @Body(new EntityBodyPipe(Proposal)) data: Partial<Proposal>,
   ): Promise<Proposal> {
     return this.proposalContractService.updateProposal(companyId, id, data);
   }
@@ -134,7 +135,7 @@ export class ProposalContractController {
   @Post('proposal-templates')
   createProposalTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProposalTemplate>,
+    @Body(new EntityBodyPipe(ProposalTemplate)) data: Partial<ProposalTemplate>,
   ): Promise<ProposalTemplate> {
     return this.proposalContractService.createProposalTemplate(companyId, data);
   }
@@ -155,7 +156,7 @@ export class ProposalContractController {
   createProposalFromTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') templateId: string,
-    @Body() data: Partial<Proposal>,
+    @Body(new EntityBodyPipe(Proposal)) data: Partial<Proposal>,
   ): Promise<Proposal> {
     return this.proposalContractService.createProposalFromTemplate(
       companyId,
@@ -168,7 +169,7 @@ export class ProposalContractController {
   @Post('content-library')
   createContentLibraryItem(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ContentLibraryItem>,
+    @Body(new EntityBodyPipe(ContentLibraryItem)) data: Partial<ContentLibraryItem>,
   ): Promise<ContentLibraryItem> {
     return this.proposalContractService.createContentLibraryItem(companyId, data);
   }
@@ -191,7 +192,7 @@ export class ProposalContractController {
   updateContentLibraryItem(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ContentLibraryItem>,
+    @Body(new EntityBodyPipe(ContentLibraryItem)) data: Partial<ContentLibraryItem>,
   ): Promise<ContentLibraryItem> {
     return this.proposalContractService.updateContentLibraryItem(
       companyId,
@@ -212,7 +213,7 @@ export class ProposalContractController {
   @Post('contracts')
   createContract(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<Contract>,
+    @Body(new EntityBodyPipe(Contract)) data: Partial<Contract>,
   ): Promise<Contract> {
     return this.proposalContractService.createContract(companyId, data);
   }
@@ -258,7 +259,7 @@ export class ProposalContractController {
   updateContract(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Contract>,
+    @Body(new EntityBodyPipe(Contract)) data: Partial<Contract>,
   ): Promise<Contract> {
     return this.proposalContractService.updateContract(companyId, id, data);
   }
@@ -342,7 +343,7 @@ export class ProposalContractController {
   @Post('contract-templates')
   createContractTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ContractTemplate>,
+    @Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>,
   ): Promise<ContractTemplate> {
     return this.proposalContractService.createContractTemplate(companyId, data);
   }
@@ -363,7 +364,7 @@ export class ProposalContractController {
   createContractFromTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') templateId: string,
-    @Body() data: Partial<Contract>,
+    @Body(new EntityBodyPipe(Contract)) data: Partial<Contract>,
   ): Promise<Contract> {
     return this.proposalContractService.createContractFromTemplate(
       companyId,
@@ -376,7 +377,7 @@ export class ProposalContractController {
   @Post('clauses')
   createClause(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ContractClause>,
+    @Body(new EntityBodyPipe(ContractClause)) data: Partial<ContractClause>,
   ): Promise<ContractClause> {
     return this.proposalContractService.createClause(companyId, data);
   }
@@ -399,7 +400,7 @@ export class ProposalContractController {
   updateClause(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ContractClause>,
+    @Body(new EntityBodyPipe(ContractClause)) data: Partial<ContractClause>,
   ): Promise<ContractClause> {
     return this.proposalContractService.updateClause(companyId, id, data);
   }

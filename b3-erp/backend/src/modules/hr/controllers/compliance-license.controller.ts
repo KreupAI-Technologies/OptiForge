@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ComplianceLicenseService } from '../services/compliance-license.service';
 import { ComplianceLicense } from '../entities/compliance-license.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Compliance Licenses')
 @Controller('hr/compliance-licenses')
 export class ComplianceLicenseController {
@@ -40,7 +41,7 @@ export class ComplianceLicenseController {
 
   @Post()
   create(
-    @Body() body: Partial<ComplianceLicense> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceLicense)) body: Partial<ComplianceLicense> & { companyId: string },
   ): Promise<ComplianceLicense> {
     return this.service.create({
       ...body,
@@ -51,7 +52,7 @@ export class ComplianceLicenseController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ComplianceLicense>,
+    @Body(new EntityBodyPipe(ComplianceLicense)) body: Partial<ComplianceLicense>,
   ): Promise<ComplianceLicense> {
     return this.service.update(id, body);
   }

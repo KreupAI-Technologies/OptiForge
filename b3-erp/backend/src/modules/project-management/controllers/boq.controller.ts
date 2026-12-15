@@ -5,6 +5,7 @@ import { BOQService } from '../services/boq.service';
 import { BOQ } from '../../project/entities/boq.entity';
 import { BOQItem } from '../../project/entities/boq-item.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('BOQ')
 @Controller('api/boq')
 export class BOQController {
@@ -13,7 +14,7 @@ export class BOQController {
     @Post()
     @ApiOperation({ summary: 'Create a new BOQ' })
     @ApiResponse({ status: 201, description: 'The BOQ has been successfully created.' })
-    async create(@Body() createBOQDto: Partial<BOQ>) {
+    async create(@Body(new EntityBodyPipe(BOQ)) createBOQDto: Partial<BOQ>) {
         return this.boqService.createBOQ(createBOQDto);
     }
 
@@ -35,14 +36,14 @@ export class BOQController {
     @Post(':id/items')
     @ApiOperation({ summary: 'Add item to BOQ' })
     @ApiResponse({ status: 201, description: 'Item added successfully.' })
-    async addItem(@Param('id') id: string, @Body() itemData: Partial<BOQItem>) {
+    async addItem(@Param('id') id: string, @Body(new EntityBodyPipe(BOQItem)) itemData: Partial<BOQItem>) {
         return this.boqService.addItem(id, itemData);
     }
 
     @Put('items/:itemId')
     @ApiOperation({ summary: 'Update BOQ item' })
     @ApiResponse({ status: 200, description: 'Item updated successfully.' })
-    async updateItem(@Param('itemId') itemId: string, @Body() itemData: Partial<BOQItem>) {
+    async updateItem(@Param('itemId') itemId: string, @Body(new EntityBodyPipe(BOQItem)) itemData: Partial<BOQItem>) {
         return this.boqService.updateItem(itemId, itemData);
     }
 

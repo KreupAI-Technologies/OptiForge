@@ -530,6 +530,7 @@ export class PermissionSeederService implements OnModuleInit {
         httpMethod: 'GET',
         dependsOn: ['REPORTS_VIEW'],
       },
+      ...ACCESS_POLICY_PERMISSIONS,
     ];
 
     for (const permission of permissions) {
@@ -573,3 +574,28 @@ export class PermissionSeederService implements OnModuleInit {
     this.logger.log(`System permissions seeding completed. Total: ${permissions.length} permissions`);
   }
 }
+
+/**
+ * Permissions added with the global access guard (GAP-02): the PROJECT and
+ * SERVICE modules, and edit/delete for saved reports.
+ */
+const crud = (
+  module: string,
+  label: string,
+  actions: Array<'VIEW' | 'CREATE' | 'EDIT' | 'DELETE' | 'APPROVE'>,
+): PermissionDefinition[] =>
+  actions.map((action) => ({
+    code: `${module}_${action}`,
+    module: module.toLowerCase(),
+    action: action.toLowerCase(),
+    name: `${label} ${action.charAt(0)}${action.slice(1).toLowerCase()}`,
+    description: `${action.charAt(0)}${action.slice(1).toLowerCase()} ${label.toLowerCase()} records`,
+    category: label,
+    dependsOn: action === 'VIEW' ? undefined : [`${module}_VIEW`],
+  }));
+
+const ACCESS_POLICY_PERMISSIONS: PermissionDefinition[] = [
+  ...crud('PROJECT', 'Projects', ['VIEW', 'CREATE', 'EDIT', 'DELETE', 'APPROVE']),
+  ...crud('SERVICE', 'After-sales Service', ['VIEW', 'CREATE', 'EDIT', 'DELETE']),
+  ...crud('REPORTS', 'Reports', ['EDIT', 'DELETE']),
+];

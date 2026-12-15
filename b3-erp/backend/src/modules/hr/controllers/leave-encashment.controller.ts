@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { LeaveEncashmentService } from '../services/leave-encashment.service';
 import { LeaveEncashment } from '../entities/leave-encashment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - LeaveEncashment')
 @Controller('hr/leave-encashments')
 export class LeaveEncashmentController {
@@ -22,7 +23,7 @@ export class LeaveEncashmentController {
   }
 
   @Post()
-  create(@Body() body: Partial<LeaveEncashment> & { companyId: string }): Promise<LeaveEncashment> {
+  create(@Body(new EntityBodyPipe(LeaveEncashment)) body: Partial<LeaveEncashment> & { companyId: string }): Promise<LeaveEncashment> {
     return this.service.create({
       ...body,
       companyId: body.companyId || 'company-1',
@@ -32,7 +33,7 @@ export class LeaveEncashmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<LeaveEncashment>,
+    @Body(new EntityBodyPipe(LeaveEncashment)) body: Partial<LeaveEncashment>,
   ): Promise<LeaveEncashment> {
     return this.service.update(id, body);
   }

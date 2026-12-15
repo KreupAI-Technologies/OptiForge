@@ -12,6 +12,7 @@ import {
 import { LaborCostRate } from '../entities/labor-cost-rate.entity';
 import { LaborCostRateService } from '../services/labor-cost-rate.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/labor-costs')
 export class LaborCostRateController {
   constructor(private readonly laborCostRateService: LaborCostRateService) {}
@@ -19,7 +20,7 @@ export class LaborCostRateController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<LaborCostRate>,
+    @Body(new EntityBodyPipe(LaborCostRate)) data: Partial<LaborCostRate>,
   ): Promise<LaborCostRate> {
     return this.laborCostRateService.create(companyId, data);
   }
@@ -45,7 +46,7 @@ export class LaborCostRateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<LaborCostRate>,
+    @Body(new EntityBodyPipe(LaborCostRate)) data: Partial<LaborCostRate>,
   ): Promise<LaborCostRate> {
     return this.laborCostRateService.update(companyId, id, data);
   }

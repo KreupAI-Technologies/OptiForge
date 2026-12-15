@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportSlaSettingService } from '../services/support-sla-setting.service';
 import { SupportSlaSetting } from '../entities/support-sla-setting.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support SLA Settings')
 @Controller('support/sla/settings')
 export class SupportSlaSettingController {
@@ -17,7 +18,7 @@ export class SupportSlaSettingController {
 
   @Put()
   upsert(
-    @Body() body: Partial<SupportSlaSetting> & { companyId?: string },
+    @Body(new EntityBodyPipe(SupportSlaSetting)) body: Partial<SupportSlaSetting> & { companyId?: string },
   ): Promise<SupportSlaSetting> {
     return this.service.upsert(body.companyId || 'company-1', body);
   }

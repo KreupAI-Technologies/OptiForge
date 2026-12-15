@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { QualityForecastService } from '../services/quality-forecast.service';
 import { QualityForecast } from '../entities/quality-forecast.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Smart AI')
 @Controller('production/quality-forecasts')
 export class QualityForecastController {
@@ -13,7 +14,7 @@ export class QualityForecastController {
   @Post()
   @ApiOperation({ summary: 'Create a new quality forecast' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<QualityForecast>): Promise<QualityForecast> {
+  async create(@Body(new EntityBodyPipe(QualityForecast)) createDto: Partial<QualityForecast>): Promise<QualityForecast> {
     return this.qualityForecastService.create(createDto);
   }
 
@@ -40,7 +41,7 @@ export class QualityForecastController {
   @Put(':id')
   @ApiOperation({ summary: 'Update quality forecast' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<QualityForecast>): Promise<QualityForecast> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(QualityForecast)) updateDto: Partial<QualityForecast>): Promise<QualityForecast> {
     return this.qualityForecastService.update(id, updateDto);
   }
 

@@ -11,6 +11,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CashTransactionService } from '../services/cash-transaction.service';
 import { CashTransaction } from '../entities/cash-transaction.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Cash')
 @Controller('finance/cash-transactions')
 export class CashTransactionController {
@@ -30,7 +31,7 @@ export class CashTransactionController {
 
   @Post()
   @ApiOperation({ summary: 'Create cash transaction' })
-  create(@Body() dto: Partial<CashTransaction>): Promise<CashTransaction> {
+  create(@Body(new EntityBodyPipe(CashTransaction)) dto: Partial<CashTransaction>): Promise<CashTransaction> {
     return this.service.create(dto);
   }
 
@@ -38,7 +39,7 @@ export class CashTransactionController {
   @ApiOperation({ summary: 'Update cash transaction' })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<CashTransaction>,
+    @Body(new EntityBodyPipe(CashTransaction)) dto: Partial<CashTransaction>,
   ): Promise<CashTransaction> {
     return this.service.update(id, dto);
   }

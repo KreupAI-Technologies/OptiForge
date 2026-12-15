@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MachineTimelineService } from '../services/machine-timeline.service';
 import { MachineTimeline } from '../entities/machine-timeline.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Machine Timelines')
 @Controller('production/machine-timelines')
 export class MachineTimelineController {
@@ -13,7 +14,7 @@ export class MachineTimelineController {
   @Post()
   @ApiOperation({ summary: 'Create a new machine timeline' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MachineTimeline>): Promise<MachineTimeline> {
+  async create(@Body(new EntityBodyPipe(MachineTimeline)) createDto: Partial<MachineTimeline>): Promise<MachineTimeline> {
     return this.service.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class MachineTimelineController {
   @Put(':id')
   @ApiOperation({ summary: 'Update machine timeline' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<MachineTimeline>): Promise<MachineTimeline> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MachineTimeline)) updateDto: Partial<MachineTimeline>): Promise<MachineTimeline> {
     return this.service.update(id, updateDto);
   }
 

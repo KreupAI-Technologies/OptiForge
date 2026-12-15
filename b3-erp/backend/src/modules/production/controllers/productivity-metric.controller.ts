@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ProductivityMetricService } from '../services/productivity-metric.service';
 import { ProductivityMetric } from '../entities/productivity-metric.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Productivity Metrics')
 @Controller('production/productivity-metrics')
 export class ProductivityMetricController {
@@ -13,7 +14,7 @@ export class ProductivityMetricController {
   @Post()
   @ApiOperation({ summary: 'Create a new productivity metric' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
+  async create(@Body(new EntityBodyPipe(ProductivityMetric)) createDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
     return this.productivityMetricService.create(createDto);
   }
 
@@ -58,7 +59,7 @@ export class ProductivityMetricController {
   @Put(':id')
   @ApiOperation({ summary: 'Update productivity metric' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductivityMetric)) updateDto: Partial<ProductivityMetric>): Promise<ProductivityMetric> {
     return this.productivityMetricService.update(id, updateDto);
   }
 
