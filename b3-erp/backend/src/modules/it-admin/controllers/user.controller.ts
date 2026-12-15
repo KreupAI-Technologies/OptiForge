@@ -26,6 +26,7 @@ import { UserService } from '../services/user.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { ChangePasswordDto, ResetPasswordDto } from '../dto/change-password.dto';
+import { AllowPasswordChangePending } from '../../../common/decorators/allow-password-change-pending.decorator';
 
 @ApiTags('IT Admin - Users')
 @Controller('it-admin/users')
@@ -109,6 +110,7 @@ export class UserController {
     return this.userService.update(id, updateDto);
   }
 
+  @AllowPasswordChangePending()
   @Patch(':id/change-password')
   @ApiOperation({ summary: 'Change user password' })
   @ApiParam({ name: 'id', description: 'User ID' })

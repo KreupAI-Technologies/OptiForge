@@ -1,3 +1,4 @@
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -163,6 +164,12 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // A user flagged mustChangePassword (e.g. the initial admin) can only use
+    // the change-password flow until they have changed it.
+    {
+      provide: APP_GUARD,
+      useClass: PasswordChangeRequiredGuard,
     },
     AuditLogger,
   ],
