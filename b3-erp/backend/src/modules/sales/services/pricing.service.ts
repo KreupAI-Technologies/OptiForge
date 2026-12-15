@@ -1,10 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Customer } from '../../core/entities/customer.entity';
+import { Discount } from '../entities/discount.entity';
+import { PriceListItem as PriceListItemEntity } from '../entities/price-list-item.entity';
+import { Promotion as PromotionEntity } from '../entities/promotion.entity';
+import { SpecialPrice } from '../entities/special-price.entity';
 
 export interface PriceCalculation {
   itemId: string;
   basePrice: number;
   quantityBreakDiscount: number;
+  /** Saving from a customer-specific special price, per unit. */
   customerCategoryDiscount: number;
   promotionalDiscount: number;
   finalPrice: number;
@@ -68,393 +76,326 @@ export interface MarginValidation {
 
 @Injectable()
 export class PricingService {
-  private priceList: PriceListItem[] = [];
-  private customerCategories: CustomerCategory[] = [];
-  private promotions: Promotion[] = [];
-  private minimumMarginThreshold = 0.15; // 15%
+  constructor(
+    @InjectRepository(PriceListItemEntity)
+    private readonly priceList: Repository<PriceListItemEntity>,
+    @InjectRepository(SpecialPrice)
+    private readonly specialPrices: Repository<SpecialPrice>,
+    @InjectRepository(Discount)
+    private readonly discounts: Repository<Discount>,
+    @InjectRepository(PromotionEntity)
+    private readonly promotions: Repository<PromotionEntity>,
+    @InjectRepository(Customer)
+    private readonly customers: Repository<Customer>,
+    private readonly config: ConfigService,
+  ) {}
 
-  constructor() {
-    this.seedMockData();
+  /** Minimum gross margin %, from SALES_MINIMUM_MARGIN_PERCENT (default 15). */
+  private get minimumMarginThreshold(): number {
+    return Number(this.config.get('SALES_MINIMUM_MARGIN_PERCENT', 15)) || 15;
   }
 
+  /**
+   * Price for a quantity of one item on a date, from the real price list,
+   * the customer's special price, volume discounts and live promotions.
+   * `itemId` may be the price list row id or the product code. (This used to
+   * read a hard-coded price list and picked a "customer category" discount
+   * from a hash of the customer id.)
+   */
   async calculatePrice(
     itemId: string,
     quantity: number,
     customerId: string,
-    date: Date = new Date()
+    date: Date = new Date(),
   ): Promise<PriceCalculation> {
-    const priceItem = this.priceList.find(p => p.itemId === itemId);
-    if (!priceItem) {
-      throw new NotFoundException(`Price not found for item ${itemId}`);
-    }
+    if (!(Number(quantity) > 0))
+      throw new BadRequestException('Quantity must be greater than zero');
+    const item = await this.findPriceListItem(itemId);
+    const basePrice = num(item.currentPrice) || num(item.basePrice);
+    const breakdown: PriceCalculation['breakdown'] = [
+      { component: 'Base Price', value: basePrice, type: 'addition' },
+    ];
+    let unit = basePrice;
 
-    const breakdown: PriceCalculation['breakdown'] = [];
-    let currentPrice = priceItem.basePrice;
-
-    breakdown.push({
-      component: 'Base Price',
-      value: priceItem.basePrice,
-      type: 'addition',
-    });
-
-    // Apply quantity break discount
-    const quantityBreakDiscount = this.getQuantityBreakDiscount(priceItem, quantity);
-    if (quantityBreakDiscount > 0) {
-      const discountAmount = currentPrice * quantityBreakDiscount;
-      currentPrice -= discountAmount;
+    // 1. Customer special price (contract price) replaces the list price.
+    let customerDiscount = 0;
+    const special = await this.findSpecialPrice(item, customerId, quantity, date);
+    if (special && num(special.specialPrice) > 0 && num(special.specialPrice) < unit) {
+      customerDiscount = unit - num(special.specialPrice);
+      unit = num(special.specialPrice);
       breakdown.push({
-        component: `Quantity Break (${(quantityBreakDiscount * 100).toFixed(1)}%)`,
-        value: discountAmount,
+        component: `Special price for ${special.customerName}${special.contractRef ? ` (${special.contractRef})` : ''}`,
+        value: round2(customerDiscount),
         type: 'deduction',
       });
     }
 
-    // Apply customer category discount
-    const customerCategoryDiscount = await this.getCustomerCategoryDiscount(customerId);
-    if (customerCategoryDiscount > 0) {
-      const discountAmount = currentPrice * customerCategoryDiscount;
-      currentPrice -= discountAmount;
-      breakdown.push({
-        component: `Customer Category (${(customerCategoryDiscount * 100).toFixed(1)}%)`,
-        value: discountAmount,
-        type: 'deduction',
-      });
+    // 2. Best volume discount the quantity qualifies for.
+    let quantityBreakDiscount = 0;
+    const volume = this.bestVolumeDiscount(await this.liveDiscounts(item, date), quantity, unit);
+    if (volume) {
+      quantityBreakDiscount = volume.perUnit;
+      unit -= volume.perUnit;
+      breakdown.push({ component: volume.label, value: round2(volume.perUnit), type: 'deduction' });
     }
 
-    // Apply promotional discounts
-    const activePromotions = await this.getActivePromotions(date, itemId);
+    // 3. Live promotions for the product or its category.
     let promotionalDiscount = 0;
-    for (const promo of activePromotions) {
-      if (promo.discountType === 'percentage') {
-        const promoDiscount = currentPrice * (promo.discountValue / 100);
-        const cappedDiscount = promo.maximumDiscount
-          ? Math.min(promoDiscount, promo.maximumDiscount)
-          : promoDiscount;
-        currentPrice -= cappedDiscount;
-        promotionalDiscount += cappedDiscount;
-        breakdown.push({
-          component: `Promotion: ${promo.name} (${promo.discountValue}%)`,
-          value: cappedDiscount,
-          type: 'deduction',
-        });
-      } else {
-        currentPrice -= promo.discountValue;
-        promotionalDiscount += promo.discountValue;
-        breakdown.push({
-          component: `Promotion: ${promo.name}`,
-          value: promo.discountValue,
-          type: 'deduction',
-        });
-      }
+    const lineValue = unit * quantity;
+    for (const promo of await this.livePromotions(date, item)) {
+      if (promo.minimumOrderValue && lineValue < promo.minimumOrderValue) continue;
+      let perUnit =
+        promo.discountType === 'percentage'
+          ? unit * (promo.discountValue / 100)
+          : promo.discountValue / quantity;
+      if (promo.maximumDiscount) perUnit = Math.min(perUnit, promo.maximumDiscount / quantity);
+      perUnit = Math.min(perUnit, unit);
+      unit -= perUnit;
+      promotionalDiscount += perUnit;
+      breakdown.push({
+        component: `Promotion: ${promo.name}${promo.discountType === 'percentage' ? ` (${promo.discountValue}%)` : ''}`,
+        value: round2(perUnit),
+        type: 'deduction',
+      });
     }
 
-    // Calculate validity period (7 days by default)
     const validUntil = new Date(date);
-    validUntil.setDate(validUntil.getDate() + 7);
-
+    validUntil.setDate(validUntil.getDate() + Number(this.config.get('SALES_QUOTE_VALID_DAYS', 7)));
     return {
-      itemId,
-      basePrice: priceItem.basePrice,
-      quantityBreakDiscount: priceItem.basePrice * quantityBreakDiscount,
-      customerCategoryDiscount: (priceItem.basePrice - priceItem.basePrice * quantityBreakDiscount) * customerCategoryDiscount,
-      promotionalDiscount,
-      finalPrice: Math.max(currentPrice, 0),
-      currency: priceItem.currency,
+      itemId: item.id,
+      basePrice,
+      quantityBreakDiscount: round2(quantityBreakDiscount),
+      customerCategoryDiscount: round2(customerDiscount),
+      promotionalDiscount: round2(promotionalDiscount),
+      finalPrice: round2(Math.max(unit, 0)),
+      currency: this.config.get('DEFAULT_CURRENCY', 'INR'),
       validUntil: validUntil.toISOString(),
       breakdown,
     };
   }
 
+  /** Volume discounts that apply to the item, as quantity breaks. */
   async getQuantityBreaks(itemId: string): Promise<QuantityBreak[]> {
-    const priceItem = this.priceList.find(p => p.itemId === itemId);
-    if (!priceItem) {
-      throw new NotFoundException(`Price not found for item ${itemId}`);
-    }
-    return priceItem.quantityBreaks;
-  }
-
-  async getCustomerCategoryDiscount(customerId: string): Promise<number> {
-    // In production, this would look up the customer's category
-    // For now, return a mock discount based on customer ID
-    const hash = customerId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const categoryIndex = hash % this.customerCategories.length;
-    return this.customerCategories[categoryIndex]?.discountPercentage || 0;
-  }
-
-  async validateMargin(sellPrice: number, costPrice: number): Promise<MarginValidation> {
-    if (costPrice <= 0) {
+    const item = await this.findPriceListItem(itemId);
+    const unit = num(item.currentPrice) || num(item.basePrice);
+    const tiers = (await this.liveDiscounts(item, new Date()))
+      .filter((d) => num(d.minQuantity) > 0)
+      .sort((a, b) => num(a.minQuantity) - num(b.minQuantity));
+    return tiers.map((d, i) => {
+      const pct =
+        d.type === 'percentage' ? num(d.value) : unit > 0 ? (num(d.value) / unit) * 100 : 0;
       return {
-        isValid: false,
-        actualMargin: 0,
-        minimumMargin: this.minimumMarginThreshold,
-        message: 'Invalid cost price',
+        minQuantity: num(d.minQuantity),
+        maxQuantity:
+          i + 1 < tiers.length ? num(tiers[i + 1].minQuantity) - 1 : Number.MAX_SAFE_INTEGER,
+        discountPercentage: round2(pct),
+        pricePerUnit: round2(unit * (1 - pct / 100)),
       };
-    }
-
-    const actualMargin = (sellPrice - costPrice) / sellPrice;
-
-    return {
-      isValid: actualMargin >= this.minimumMarginThreshold,
-      actualMargin,
-      minimumMargin: this.minimumMarginThreshold,
-      message: actualMargin >= this.minimumMarginThreshold
-        ? `Margin of ${(actualMargin * 100).toFixed(1)}% meets minimum requirement`
-        : `Margin of ${(actualMargin * 100).toFixed(1)}% is below minimum ${(this.minimumMarginThreshold * 100)}%`,
-    };
-  }
-
-  async applyDynamicPricing(itemId: string, market: string): Promise<number> {
-    const priceItem = this.priceList.find(p => p.itemId === itemId);
-    if (!priceItem) {
-      throw new NotFoundException(`Price not found for item ${itemId}`);
-    }
-
-    // Apply market-based adjustments
-    const marketAdjustments: Record<string, number> = {
-      'domestic': 1.0,
-      'export': 1.15, // 15% higher for exports
-      'government': 0.95, // 5% discount for government
-      'oem': 0.90, // 10% discount for OEM customers
-    };
-
-    const adjustment = marketAdjustments[market.toLowerCase()] || 1.0;
-    return priceItem.basePrice * adjustment;
-  }
-
-  async getActivePromotions(date: Date, itemId?: string): Promise<Promotion[]> {
-    const dateStr = date.toISOString();
-
-    return this.promotions.filter(promo => {
-      if (!promo.isActive) return false;
-      if (promo.startDate > dateStr) return false;
-      if (promo.endDate < dateStr) return false;
-
-      if (itemId && promo.applicableItems && promo.applicableItems.length > 0) {
-        return promo.applicableItems.includes(itemId);
-      }
-
-      return true;
     });
   }
 
-  async createPriceListItem(item: Omit<PriceListItem, 'version'>): Promise<PriceListItem> {
-    const existingItem = this.priceList.find(p => p.itemId === item.itemId);
-    const version = existingItem ? existingItem.version + 1 : 1;
-
-    const newItem: PriceListItem = {
-      ...item,
-      version,
-    };
-
-    // Mark old version as expired
-    if (existingItem) {
-      existingItem.effectiveTo = new Date().toISOString();
-    }
-
-    this.priceList.push(newItem);
-    return newItem;
+  /**
+   * Special-price discount % for a customer on a product, or 0. Replaces a
+   * made-up category discount derived from a hash of the customer id.
+   */
+  async getCustomerCategoryDiscount(customerId: string, itemId?: string): Promise<number> {
+    if (!itemId) return 0;
+    const item = await this.findPriceListItem(itemId);
+    const special = await this.findSpecialPrice(item, customerId, 1, new Date());
+    return special ? num(special.discountPercent) / 100 : 0;
   }
 
-  async updatePriceListItem(itemId: string, updates: Partial<PriceListItem>): Promise<PriceListItem> {
-    const index = this.priceList.findIndex(p => p.itemId === itemId && !p.effectiveTo);
-    if (index === -1) {
-      throw new NotFoundException(`Active price not found for item ${itemId}`);
+  async validateMargin(sellPrice: number, costPrice: number): Promise<MarginValidation> {
+    const minimumMargin = this.minimumMarginThreshold;
+    if (!(costPrice > 0)) {
+      return { isValid: false, actualMargin: 0, minimumMargin, message: 'Invalid cost price' };
     }
-
-    // Create new version
-    const oldItem = this.priceList[index];
-    oldItem.effectiveTo = new Date().toISOString();
-
-    const newItem: PriceListItem = {
-      ...oldItem,
-      ...updates,
-      version: oldItem.version + 1,
-      effectiveFrom: new Date().toISOString(),
-      effectiveTo: undefined,
+    const actualMargin = sellPrice > 0 ? round2(((sellPrice - costPrice) / sellPrice) * 100) : 0;
+    const isValid = actualMargin >= minimumMargin;
+    return {
+      isValid,
+      actualMargin,
+      minimumMargin,
+      message: isValid
+        ? `Margin of ${actualMargin}% meets the ${minimumMargin}% minimum`
+        : `Margin of ${actualMargin}% is below the ${minimumMargin}% minimum`,
     };
-
-    this.priceList.push(newItem);
-    return newItem;
   }
 
+  async getActivePromotions(date: Date, itemId?: string): Promise<Promotion[]> {
+    const item = itemId ? await this.findPriceListItem(itemId) : undefined;
+    return this.livePromotions(date, item);
+  }
+
+  /** Current price list rows for the product, newest effective date first. */
   async getPriceHistory(itemId: string): Promise<PriceListItem[]> {
-    return this.priceList
-      .filter(p => p.itemId === itemId)
-      .sort((a, b) => b.version - a.version);
-  }
-
-  async createPromotion(promotion: Omit<Promotion, 'id'>): Promise<Promotion> {
-    const newPromotion: Promotion = {
-      id: uuidv4(),
-      ...promotion,
-    };
-    this.promotions.push(newPromotion);
-    return newPromotion;
-  }
-
-  async updatePromotion(id: string, updates: Partial<Promotion>): Promise<Promotion> {
-    const index = this.promotions.findIndex(p => p.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Promotion ${id} not found`);
-    }
-
-    this.promotions[index] = {
-      ...this.promotions[index],
-      ...updates,
-    };
-
-    return this.promotions[index];
-  }
-
-  async deactivatePromotion(id: string): Promise<void> {
-    const promotion = this.promotions.find(p => p.id === id);
-    if (!promotion) {
-      throw new NotFoundException(`Promotion ${id} not found`);
-    }
-    promotion.isActive = false;
+    const item = await this.findPriceListItem(itemId);
+    const rows = await this.priceList.find({
+      where: { productCode: item.productCode },
+      order: { effectiveFrom: 'DESC' },
+    });
+    return rows.map((r, i) => ({
+      itemId: r.id,
+      itemCode: r.productCode,
+      itemName: r.productName,
+      basePrice: num(r.currentPrice) || num(r.basePrice),
+      currency: this.config.get('DEFAULT_CURRENCY', 'INR'),
+      unitOfMeasure: r.unit,
+      effectiveFrom: toDate(r.effectiveFrom),
+      effectiveTo: i > 0 ? toDate(rows[i - 1].effectiveFrom) : undefined,
+      quantityBreaks: [],
+      minimumOrderQuantity: num(r.moq) || undefined,
+      version: rows.length - i,
+    }));
   }
 
   async getQuotePrice(
     items: Array<{ itemId: string; quantity: number }>,
     customerId: string,
-    date: Date = new Date()
+    date: Date = new Date(),
   ): Promise<{
-    items: Array<PriceCalculation & { quantity: number; lineTotal: number }>;
+    items: PriceCalculation[];
     subtotal: number;
     totalDiscount: number;
-    grandTotal: number;
+    total: number;
   }> {
-    const pricedItems = await Promise.all(
-      items.map(async item => {
-        const calculation = await this.calculatePrice(
-          item.itemId,
-          item.quantity,
-          customerId,
-          date
-        );
-        return {
-          ...calculation,
-          quantity: item.quantity,
-          lineTotal: calculation.finalPrice * item.quantity,
-        };
-      })
+    const calculations = await Promise.all(
+      items.map((i) => this.calculatePrice(i.itemId, i.quantity, customerId, date)),
     );
-
-    const subtotal = pricedItems.reduce(
-      (sum, item) => sum + item.basePrice * item.quantity,
-      0
-    );
-    const grandTotal = pricedItems.reduce((sum, item) => sum + item.lineTotal, 0);
-    const totalDiscount = subtotal - grandTotal;
-
+    let subtotal = 0;
+    let total = 0;
+    calculations.forEach((c, i) => {
+      subtotal += c.basePrice * items[i].quantity;
+      total += c.finalPrice * items[i].quantity;
+    });
     return {
-      items: pricedItems,
-      subtotal,
-      totalDiscount,
-      grandTotal,
+      items: calculations,
+      subtotal: round2(subtotal),
+      totalDiscount: round2(subtotal - total),
+      total: round2(total),
     };
   }
 
-  private getQuantityBreakDiscount(priceItem: PriceListItem, quantity: number): number {
-    if (!priceItem.quantityBreaks || priceItem.quantityBreaks.length === 0) {
-      return 0;
+  // ---- lookups --------------------------------------------------------------
+
+  private async findPriceListItem(key: string): Promise<PriceListItemEntity> {
+    const qb = this.priceList
+      .createQueryBuilder('p')
+      .where('(p."productCode" = :key OR p.id::text = :key)', { key })
+      .andWhere(`LOWER(p.status) = 'active'`)
+      .andWhere('(p."effectiveFrom" IS NULL OR p."effectiveFrom" <= now())')
+      .orderBy('p."effectiveFrom"', 'DESC', 'NULLS LAST')
+      .limit(1);
+    const item = await qb.getOne();
+    if (!item) throw new NotFoundException(`No active price for item ${key}`);
+    return item;
+  }
+
+  private async findSpecialPrice(
+    item: PriceListItemEntity,
+    customerId: string,
+    quantity: number,
+    date: Date,
+  ): Promise<SpecialPrice | null> {
+    if (!customerId) return null;
+    // Special prices are keyed by customer name; resolve an id to its name.
+    const customer = await this.customers
+      .createQueryBuilder('c')
+      .where('c.id::text = :id OR c."customerCode" = :id', { id: customerId })
+      .getOne()
+      .catch(() => null);
+    const names = [customerId, customer?.customerName].filter(Boolean) as string[];
+    return this.specialPrices
+      .createQueryBuilder('s')
+      .where('s."productCode" = :code', { code: item.productCode })
+      .andWhere('s."customerName" IN (:...names)', { names })
+      .andWhere(`LOWER(s.status) = 'active'`)
+      .andWhere('(s."validFrom" IS NULL OR s."validFrom" <= :date)', { date })
+      .andWhere('(s."validTo" IS NULL OR s."validTo" >= :date)', { date })
+      .andWhere('(s."minOrderQty" IS NULL OR s."minOrderQty" <= :qty)', { qty: quantity })
+      .orderBy('s."specialPrice"', 'ASC')
+      .getOne();
+  }
+
+  private liveDiscounts(item: PriceListItemEntity, date: Date): Promise<Discount[]> {
+    return this.discounts
+      .createQueryBuilder('d')
+      .where(`LOWER(d.status) = 'active'`)
+      .andWhere('(d."validFrom" IS NULL OR d."validFrom" <= :date)', { date })
+      .andWhere('(d."validTo" IS NULL OR d."validTo" >= :date)', { date })
+      .andWhere('(d."usageLimit" IS NULL OR d."usageLimit" = 0 OR d."usageCount" < d."usageLimit")')
+      .andWhere(
+        `(d."applicableProducts" IS NULL OR jsonb_array_length(d."applicableProducts") = 0
+          OR d."applicableProducts" ? :code OR d."applicableProducts" ? :id)`,
+        { code: item.productCode, id: item.id },
+      )
+      .getMany();
+  }
+
+  private bestVolumeDiscount(
+    discounts: Discount[],
+    quantity: number,
+    unit: number,
+  ): { perUnit: number; label: string } | null {
+    let best: { perUnit: number; label: string } | null = null;
+    for (const d of discounts) {
+      if (num(d.minQuantity) <= 0 || quantity < num(d.minQuantity)) continue;
+      if (num(d.minOrderValue) > 0 && unit * quantity < num(d.minOrderValue)) continue;
+      let perUnit = d.type === 'percentage' ? unit * (num(d.value) / 100) : num(d.value) / quantity;
+      if (num(d.maxDiscount) > 0) perUnit = Math.min(perUnit, num(d.maxDiscount) / quantity);
+      perUnit = Math.min(perUnit, unit);
+      if (!best || perUnit > best.perUnit) {
+        best = {
+          perUnit,
+          label:
+            d.type === 'percentage'
+              ? `Quantity Break: ${d.name} (${num(d.value)}%)`
+              : `Quantity Break: ${d.name}`,
+        };
+      }
     }
-
-    const applicableBreak = priceItem.quantityBreaks.find(
-      qb => quantity >= qb.minQuantity && quantity <= qb.maxQuantity
-    );
-
-    return applicableBreak?.discountPercentage || 0;
+    return best;
   }
 
-  private seedMockData(): void {
-    // Seed customer categories
-    this.customerCategories = [
-      { id: 'cat-1', name: 'Platinum', discountPercentage: 0.15, priority: 1 },
-      { id: 'cat-2', name: 'Gold', discountPercentage: 0.10, priority: 2 },
-      { id: 'cat-3', name: 'Silver', discountPercentage: 0.05, priority: 3 },
-      { id: 'cat-4', name: 'Standard', discountPercentage: 0, priority: 4 },
-    ];
-
-    // Seed price list
-    this.priceList = [
-      {
-        itemId: 'item-001',
-        itemCode: 'PRD-001',
-        itemName: 'Industrial Motor',
-        basePrice: 25000,
-        currency: 'INR',
-        unitOfMeasure: 'Nos',
-        effectiveFrom: '2024-01-01',
-        quantityBreaks: [
-          { minQuantity: 1, maxQuantity: 9, discountPercentage: 0 },
-          { minQuantity: 10, maxQuantity: 49, discountPercentage: 0.05 },
-          { minQuantity: 50, maxQuantity: 99, discountPercentage: 0.10 },
-          { minQuantity: 100, maxQuantity: Infinity, discountPercentage: 0.15 },
-        ],
-        minimumOrderQuantity: 1,
-        version: 1,
-      },
-      {
-        itemId: 'item-002',
-        itemCode: 'PRD-002',
-        itemName: 'Control Panel',
-        basePrice: 75000,
-        currency: 'INR',
-        unitOfMeasure: 'Nos',
-        effectiveFrom: '2024-01-01',
-        quantityBreaks: [
-          { minQuantity: 1, maxQuantity: 4, discountPercentage: 0 },
-          { minQuantity: 5, maxQuantity: 19, discountPercentage: 0.05 },
-          { minQuantity: 20, maxQuantity: Infinity, discountPercentage: 0.10 },
-        ],
-        minimumOrderQuantity: 1,
-        version: 1,
-      },
-      {
-        itemId: 'item-003',
-        itemCode: 'PRD-003',
-        itemName: 'Conveyor Belt System',
-        basePrice: 250000,
-        currency: 'INR',
-        unitOfMeasure: 'Set',
-        effectiveFrom: '2024-01-01',
-        quantityBreaks: [
-          { minQuantity: 1, maxQuantity: 2, discountPercentage: 0 },
-          { minQuantity: 3, maxQuantity: Infinity, discountPercentage: 0.08 },
-        ],
-        minimumOrderQuantity: 1,
-        version: 1,
-      },
-    ];
-
-    // Seed promotions
-    const now = new Date();
-    const nextMonth = new Date(now);
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-
-    this.promotions = [
-      {
-        id: uuidv4(),
-        name: 'New Year Sale',
-        discountType: 'percentage',
-        discountValue: 5,
-        startDate: now.toISOString(),
-        endDate: nextMonth.toISOString(),
-        minimumOrderValue: 100000,
-        maximumDiscount: 25000,
-        isActive: true,
-      },
-      {
-        id: uuidv4(),
-        name: 'Bulk Order Bonus',
-        discountType: 'fixed',
-        discountValue: 10000,
-        startDate: now.toISOString(),
-        endDate: nextMonth.toISOString(),
-        minimumOrderValue: 500000,
-        isActive: true,
-      },
-    ];
+  private async livePromotions(date: Date, item?: PriceListItemEntity): Promise<Promotion[]> {
+    const qb = this.promotions
+      .createQueryBuilder('p')
+      .where(`LOWER(p.status) IN ('active', 'scheduled')`)
+      .andWhere('p."startDate" <= :date AND p."endDate" >= :date', { date });
+    if (item) {
+      qb.andWhere(
+        `((p."applicableProducts" IS NULL OR jsonb_array_length(p."applicableProducts") = 0)
+            AND (p.category IS NULL OR p.category = '' OR LOWER(p.category) = 'all' OR p.category = :category)
+          OR p."applicableProducts" ? :code OR p."applicableProducts" ? :id)`,
+        { code: item.productCode, id: item.id, category: item.category ?? '' },
+      );
+    }
+    const rows = await qb.getMany();
+    return rows.map((p) => ({
+      id: p.id,
+      name: p.name,
+      discountType: p.discountType === 'fixed' ? 'fixed' : 'percentage',
+      discountValue: num(p.discountValue),
+      startDate: toDate(p.startDate),
+      endDate: toDate(p.endDate),
+      applicableItems: p.applicableProducts ?? [],
+      applicableCategories: p.category ? [p.category] : [],
+      minimumOrderValue: num(p.minPurchase) || undefined,
+      maximumDiscount: num(p.maxDiscount) || undefined,
+      isActive: true,
+    }));
   }
+}
+
+function num(v: unknown): number {
+  return Number(v) || 0;
+}
+
+function round2(v: number): number {
+  return Math.round(v * 100) / 100;
+}
+
+function toDate(d: Date | string | null | undefined): string {
+  if (!d) return '';
+  return (d instanceof Date ? d.toISOString() : String(d)).substring(0, 10);
 }
