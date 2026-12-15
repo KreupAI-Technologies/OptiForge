@@ -1,3 +1,4 @@
+import { Customer } from '../core/entities/customer.entity';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Item } from '../core/entities/item.entity';
@@ -72,6 +73,8 @@ import { SalesMastersService } from './services/sales-masters.service';
       Promotion,
       SpecialPrice,
       PriceListItem,
+      // Pricing resolves special prices by customer.
+      Customer,
       SalesTarget,
       SalesReport,
       Handover,
