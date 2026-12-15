@@ -3,15 +3,15 @@ import { GlobalExceptionFilter } from '../../../src/common/filters/global-except
 
 describe('GlobalExceptionFilter', () => {
   const filter = new GlobalExceptionFilter();
-  (filter as any).logger = { error: jest.fn() };
+  (filter as any).logger = { error: jest.fn(), warn: jest.fn() };
 
   const run = (exception: unknown, headers: Record<string, string> = {}) => {
     const json = jest.fn((_body: any) => undefined);
     const status = jest.fn((_code: number) => ({ json }));
     const host: any = {
       switchToHttp: () => ({
-        getResponse: () => ({ status }),
-        getRequest: () => ({ url: '/api/v1/x', method: 'POST', headers }),
+        getResponse: () => ({ status, setHeader: jest.fn() }),
+        getRequest: () => ({ url: '/api/v1/x', path: '/api/v1/x', method: 'POST', headers }),
       }),
     };
     filter.catch(exception, host);

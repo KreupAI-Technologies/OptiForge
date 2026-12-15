@@ -1,10 +1,12 @@
 import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { AccessGuard } from './common/access';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
 import { PersistenceModule } from './common/persistence/persistence.module';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -184,11 +186,24 @@ installTenantQueryFilter();
     {
       provide: APP_INTERCEPTOR,
       useClass: TenantInterceptor,
+    },
     // A user flagged mustChangePassword (e.g. the initial admin) can only use
     // the change-password flow until they have changed it.
     {
       provide: APP_GUARD,
       useClass: PasswordChangeRequiredGuard,
+    },
+    // Authorisation: every authenticated route needs the permission its
+    // module and HTTP method call for (see common/access/access-policy.ts).
+    {
+      provide: APP_GUARD,
+      useClass: AccessGuard,
+    },
+    // Write-request hygiene: server-owned fields, actor fields, prototype keys.
+    // Runs after the tenant interceptor has set the caller's company.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: RequestIntegrityInterceptor,
     },
     AuditLogger,
   ],

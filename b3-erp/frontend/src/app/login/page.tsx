@@ -59,25 +59,7 @@ export default function LoginPage() {
         setError('');
         setBusy(true);
         try {
-            // Hit the same backend the rest of the app uses (NEXT_PUBLIC_API_URL),
-            // so the HttpOnly auth cookies it sets are the ones every subsequent
-            // request (and /auth/refresh, /auth/profile) rely on. `credentials:
-            // 'include'` lets the browser store the Set-Cookie response.
-            const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-            const response = await fetch(`${apiUrl}/auth/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ username, password }),
-            });
-
-            if (!response.ok) {
-                throw new Error('Invalid username or password. After 5 failed attempts the account is locked for 15 minutes.');
-            }
-
-            const data = await response.json();
-            // Tokens are in HttpOnly cookies now; the body only carries the profile.
-            login(data.user);
+            await fn();
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -90,7 +72,7 @@ export default function LoginPage() {
         try {
             data = await post('/auth/login', { username, password });
         } catch {
-            throw new Error('Invalid credentials');
+            throw new Error('Invalid username or password. After 5 failed attempts the account is locked for 15 minutes.');
         }
         if (data.mfaRequired) {
             setCode('');

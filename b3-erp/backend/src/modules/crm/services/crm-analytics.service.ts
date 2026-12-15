@@ -161,9 +161,9 @@ export class CrmAnalyticsService {
     };
   }
 
-  /** Interaction analysis aggregated over the in-memory interactions store. */
-  getInteractionAnalysis(): any {
-    const interactions = this.interactionsService.findAll();
+  /** Interaction analysis aggregated over the stored interactions. */
+  async getInteractionAnalysis(): Promise<any> {
+    const interactions = await this.interactionsService.findAll();
     const total = interactions.length;
 
     const typeMap = new Map<string, number>();

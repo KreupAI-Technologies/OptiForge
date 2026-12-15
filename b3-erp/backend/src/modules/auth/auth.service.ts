@@ -84,6 +84,7 @@ export class AuthService {
             username: fullUser.username,
             sub: fullUser.id,
             isSystemAdmin: fullUser.isSystemAdmin,
+            companyId: fullUser.companyId,
             permissions: fullUser.permissions,
             mustChangePassword: fullUser.mustChangePassword,
         };

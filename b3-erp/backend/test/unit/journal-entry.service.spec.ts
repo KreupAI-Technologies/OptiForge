@@ -21,7 +21,15 @@ describe('JournalEntryService', () => {
   let service: JournalEntryService;
   let jeRepo: jest.Mocked<Repository<JournalEntry>>;
   let glRepo: jest.Mocked<Repository<GeneralLedger>>;
-  let manager: { create: jest.Mock; save: jest.Mock; delete: jest.Mock };
+  let manager: {
+    create: jest.Mock;
+    save: jest.Mock;
+    delete: jest.Mock;
+    findOne: jest.Mock;
+    find: jest.Mock;
+    query: jest.Mock;
+    connection: { getMetadata: () => any };
+  };
   let dataSource: { transaction: jest.Mock };
 
   const line = (n: number, accountId: string, debit: number, credit: number) =>
@@ -53,6 +61,24 @@ describe('JournalEntryService', () => {
         Array.isArray(data) ? data : { id: data.id ?? `saved-${++saveSeq}`, ...data },
       ),
       delete: jest.fn(),
+      // Row reads inside the transaction see the same rows as the repository.
+      findOne: jest.fn((_e: any, opts: any) => jeRepo.findOne(opts)),
+      // Lines are re-read inside the transaction: hand back the entry's own.
+      find: jest.fn(async (e: any, opts: any) =>
+        e === JournalEntryLine
+          ? ((await jeRepo.findOne({ where: { id: opts?.where?.journalEntryId } } as any)) as any)?.lines ?? []
+          : [],
+      ),
+      // Locked numbering (nextSequentialNumber): advisory lock, then MAX(tail).
+      query: jest.fn(async () => [{ max: null }]),
+      connection: {
+        getMetadata: () => ({
+          name: 'Entity',
+          tablePath: 'table',
+          tableName: 'table',
+          findColumnWithPropertyName: (p: string) => ({ databaseName: p }),
+        }),
+      },
     };
     dataSource = { transaction: jest.fn(async (cb: any) => cb(manager)) };
 
@@ -266,9 +292,9 @@ describe('JournalEntryService', () => {
 
     it('refuses to post twice or to post an unapproved entry', async () => {
       jeRepo.findOne.mockResolvedValueOnce(entry({ status: JournalStatus.POSTED }));
-      await expect(service.post('je-1', 'a')).rejects.toThrow('already posted');
+      await expect(service.post('je-1', 'a')).rejects.toThrow('Cannot post a journal entry in status Posted');
       jeRepo.findOne.mockResolvedValueOnce(entry({ status: JournalStatus.DRAFT }));
-      await expect(service.post('je-1', 'a')).rejects.toThrow('Can only post approved');
+      await expect(service.post('je-1', 'a')).rejects.toThrow('Cannot post a journal entry in status Draft');
       jeRepo.findOne.mockResolvedValueOnce(null);
       await expect(service.post('je-1', 'a')).rejects.toThrow(NotFoundException);
     });

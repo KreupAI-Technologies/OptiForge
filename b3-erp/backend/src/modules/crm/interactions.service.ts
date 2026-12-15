@@ -2,14 +2,19 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateInteractionDto } from './dto/create-interaction.dto';
 import { UpdateInteractionDto } from './dto/update-interaction.dto';
 import { Interaction } from './entities/interaction.entity';
+import { DocumentCollection, DocumentStore } from '../../common/persistence/document-store';
 
 @Injectable()
 export class InteractionsService {
-  private interactions: Map<string, Interaction> = new Map();
-  private idCounter = 1;
+  // Stored in app_documents (was a process-memory Map, lost on restart).
+  private readonly interactions: DocumentCollection<Interaction>;
 
-  create(createInteractionDto: CreateInteractionDto): Interaction {
-    const id = String(this.idCounter++);
+  constructor(store: DocumentStore) {
+    this.interactions = store.collection<Interaction>('crm.interactions');
+  }
+
+  async create(createInteractionDto: CreateInteractionDto): Promise<Interaction> {
+    const id = String(await this.interactions.nextNumber());
     const interaction: Interaction = {
       id,
       ...createInteractionDto,
@@ -19,48 +24,45 @@ export class InteractionsService {
       updatedAt: new Date(),
     };
 
-    this.interactions.set(id, interaction);
-    console.log(`[CRM] Interaction logged: ${interaction.type} - ${interaction.subject}`);
-
-    return interaction;
+    return this.interactions.insert(interaction);
   }
 
-  findAll(): Interaction[] {
-    return Array.from(this.interactions.values()).sort(
-      (a, b) => b.dateTime.getTime() - a.dateTime.getTime()
+  async findAll(): Promise<Interaction[]> {
+    return (await this.interactions.all()).sort(
+      (a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime(),
     );
   }
 
-  findOne(id: string): Interaction {
-    const interaction = this.interactions.get(id);
+  async findOne(id: string): Promise<Interaction> {
+    const interaction = await this.interactions.get(id);
     if (!interaction) {
       throw new NotFoundException(`Interaction with ID ${id} not found`);
     }
     return interaction;
   }
 
-  update(id: string, updateInteractionDto: UpdateInteractionDto): Interaction {
-    const interaction = this.findOne(id);
+  async update(id: string, updateInteractionDto: UpdateInteractionDto): Promise<Interaction> {
+    const interaction = await this.findOne(id);
 
-    const updatedInteraction: Interaction = {
-      ...interaction,
-      ...updateInteractionDto,
+    Object.assign(interaction, updateInteractionDto, {
+      id: interaction.id,
       dateTime: updateInteractionDto.dateTime ? new Date(updateInteractionDto.dateTime) : interaction.dateTime,
-      followUpDate: updateInteractionDto.followUpDate ? new Date(updateInteractionDto.followUpDate) : interaction.followUpDate,
+      followUpDate: updateInteractionDto.followUpDate
+        ? new Date(updateInteractionDto.followUpDate)
+        : interaction.followUpDate,
       updatedAt: new Date(),
-    };
-
-    this.interactions.set(id, updatedInteraction);
-    return updatedInteraction;
+    });
+    return this.interactions.save(interaction);
   }
 
-  remove(id: string): void {
-    const interaction = this.findOne(id);
-    this.interactions.delete(id);
+  async remove(id: string): Promise<void> {
+    if (!(await this.interactions.remove(id))) {
+      throw new NotFoundException(`Interaction with ID ${id} not found`);
+    }
   }
 
   // Automatic page visit logging
-  logPageVisit(userId: string, pageUrl: string, metadata?: Record<string, any>): Interaction {
+  logPageVisit(userId: string, pageUrl: string, metadata?: Record<string, any>): Promise<Interaction> {
     const pageVisitData: CreateInteractionDto = {
       type: 'page_visit' as any,
       subject: `Page visit: ${pageUrl}`,
@@ -78,8 +80,8 @@ export class InteractionsService {
   }
 
   // Get statistics
-  getStatistics() {
-    const allInteractions = this.findAll();
+  async getStatistics() {
+    const allInteractions = await this.findAll();
     const now = new Date();
     const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 

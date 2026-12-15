@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { v4 as uuidv4 } from 'uuid';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { WorkflowEventType } from '../../workflow/events/event-types';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 
 export interface ApprovalTier {
   level: number;
@@ -66,9 +67,11 @@ export interface ApprovalThresholds {
   };
 }
 
+
 @Injectable()
 export class ApprovalWorkflowService {
-  private approvalRequests: ApprovalRequest[] = [];
+  // Stored in app_documents (was a process-memory array, lost on restart).
+  private readonly approvalRequests: DocumentCollection<ApprovalRequest>;
 
   private readonly approvalMatrix: ApprovalTier[] = [
     {
@@ -141,7 +144,12 @@ export class ApprovalWorkflowService {
     },
   };
 
-  constructor(private readonly eventBusService: EventBusService) { }
+  constructor(
+    private readonly eventBusService: EventBusService,
+    store: DocumentStore,
+  ) {
+    this.approvalRequests = store.collection<ApprovalRequest>('sales.approval-requests');
+  }
 
   getApprovalTier(value: number): ApprovalTier {
     const tier = this.approvalMatrix.find(
@@ -237,7 +245,7 @@ export class ApprovalWorkflowService {
       approvers: [],
     };
 
-    this.approvalRequests.push(request);
+    await this.approvalRequests.insert(request);
 
     await this.eventBusService.emit<any>(WorkflowEventType.APPROVAL_REQUEST_CREATED, {
       requestId: request.id,
@@ -251,7 +259,7 @@ export class ApprovalWorkflowService {
   }
 
   async routeForApproval(requestId: string, approverId: string, approverName: string, role: string): Promise<void> {
-    const request = this.approvalRequests.find(r => r.id === requestId);
+    const request = await this.approvalRequests.get(requestId);
     if (!request) {
       throw new NotFoundException(`Approval request ${requestId} not found`);
     }
@@ -267,6 +275,7 @@ export class ApprovalWorkflowService {
     });
 
     request.status = 'in_progress';
+    await this.approvalRequests.save(request);
 
     await this.eventBusService.emit<any>(WorkflowEventType.APPROVAL_ROUTED, {
       requestId,
@@ -277,7 +286,7 @@ export class ApprovalWorkflowService {
   }
 
   async approveRequest(requestId: string, approverId: string, comments?: string): Promise<ApprovalRequest> {
-    const request = this.approvalRequests.find(r => r.id === requestId);
+    const request = await this.approvalRequests.get(requestId);
     if (!request) {
       throw new NotFoundException(`Approval request ${requestId} not found`);
     }
@@ -301,6 +310,7 @@ export class ApprovalWorkflowService {
       request.status = 'approved';
       request.resolvedAt = new Date().toISOString();
     }
+    await this.approvalRequests.save(request);
 
     await this.eventBusService.emit<any>(request.status === 'approved' ? WorkflowEventType.APPROVAL_GRANTED : WorkflowEventType.APPROVAL_LEVEL_APPROVED, {
       requestId,
@@ -314,7 +324,7 @@ export class ApprovalWorkflowService {
   }
 
   async rejectRequest(requestId: string, approverId: string, comments: string): Promise<ApprovalRequest> {
-    const request = this.approvalRequests.find(r => r.id === requestId);
+    const request = await this.approvalRequests.get(requestId);
     if (!request) {
       throw new NotFoundException(`Approval request ${requestId} not found`);
     }
@@ -332,6 +342,7 @@ export class ApprovalWorkflowService {
     request.approvers[approverIndex].comments = comments;
     request.status = 'rejected';
     request.resolvedAt = new Date().toISOString();
+    await this.approvalRequests.save(request);
 
     await this.eventBusService.emit<any>(WorkflowEventType.APPROVAL_REJECTED, {
       requestId,
@@ -344,7 +355,7 @@ export class ApprovalWorkflowService {
   }
 
   async escalateRequest(requestId: string, escalatedToId: string, escalatedToName: string): Promise<ApprovalRequest> {
-    const request = this.approvalRequests.find(r => r.id === requestId);
+    const request = await this.approvalRequests.get(requestId);
     if (!request) {
       throw new NotFoundException(`Approval request ${requestId} not found`);
     }
@@ -369,6 +380,7 @@ export class ApprovalWorkflowService {
       level: nextLevel,
       action: 'pending',
     });
+    await this.approvalRequests.save(request);
 
     await this.eventBusService.emit<any>(WorkflowEventType.APPROVAL_ESCALATED, {
       requestId,
@@ -385,7 +397,7 @@ export class ApprovalWorkflowService {
     const now = new Date();
     const escalatedRequests: ApprovalRequest[] = [];
 
-    for (const request of this.approvalRequests) {
+    for (const request of await this.approvalRequests.all()) {
       if (request.status !== 'in_progress') continue;
 
       const tier = this.getApprovalTier(request.requestValue);
@@ -410,7 +422,7 @@ export class ApprovalWorkflowService {
   }
 
   async getPendingApprovals(approverId?: string, role?: string): Promise<ApprovalRequest[]> {
-    let results = this.approvalRequests.filter(r => r.status === 'in_progress' || r.status === 'pending');
+    let results = (await this.approvalRequests.all()).filter(r => r.status === 'in_progress' || r.status === 'pending');
 
     if (approverId) {
       results = results.filter(r =>
@@ -432,7 +444,7 @@ export class ApprovalWorkflowService {
   }
 
   async getApprovalHistory(referenceId: string): Promise<ApprovalRequest[]> {
-    return this.approvalRequests.filter(r => r.referenceId === referenceId);
+    return (await this.approvalRequests.all()).filter(r => r.referenceId === referenceId);
   }
 
   validateDiscountApproval(discount: number, margin: number): {
