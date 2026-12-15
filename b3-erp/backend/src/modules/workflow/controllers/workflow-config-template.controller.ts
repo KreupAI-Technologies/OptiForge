@@ -12,6 +12,7 @@ import {
 import { WorkflowConfigTemplate } from '../entities/workflow-config-template.entity';
 import { WorkflowConfigTemplateService } from '../services/workflow-config-template.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('workflow/config-templates')
 export class WorkflowConfigTemplateController {
   constructor(
@@ -21,7 +22,7 @@ export class WorkflowConfigTemplateController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<WorkflowConfigTemplate>,
+    @Body(new EntityBodyPipe(WorkflowConfigTemplate)) data: Partial<WorkflowConfigTemplate>,
   ): Promise<WorkflowConfigTemplate> {
     return this.configTemplateService.create(companyId, data);
   }
@@ -47,7 +48,7 @@ export class WorkflowConfigTemplateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<WorkflowConfigTemplate>,
+    @Body(new EntityBodyPipe(WorkflowConfigTemplate)) data: Partial<WorkflowConfigTemplate>,
   ): Promise<WorkflowConfigTemplate> {
     return this.configTemplateService.update(companyId, id, data);
   }

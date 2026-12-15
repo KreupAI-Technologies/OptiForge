@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AIInsightService } from '../services/ai-insight.service';
 import { AIInsight } from '../entities/ai-insight.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Smart AI')
 @Controller('production/ai-insights')
 export class AIInsightController {
@@ -13,7 +14,7 @@ export class AIInsightController {
   @Post()
   @ApiOperation({ summary: 'Create a new AI insight' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AIInsight>): Promise<AIInsight> {
+  async create(@Body(new EntityBodyPipe(AIInsight)) createDto: Partial<AIInsight>): Promise<AIInsight> {
     return this.aiInsightService.create(createDto);
   }
 
@@ -47,7 +48,7 @@ export class AIInsightController {
   @Put(':id')
   @ApiOperation({ summary: 'Update AI insight' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AIInsight>): Promise<AIInsight> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AIInsight)) updateDto: Partial<AIInsight>): Promise<AIInsight> {
     return this.aiInsightService.update(id, updateDto);
   }
 

@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ComplianceRequirementService } from '../services/compliance-requirement.service';
 import { ComplianceRequirement } from '../entities/compliance-requirement.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Compliance Requirements')
 @Controller('it-admin/compliance-requirements')
 export class ComplianceRequirementController {
@@ -58,7 +59,7 @@ export class ComplianceRequirementController {
   @Post()
   @ApiOperation({ summary: 'Create compliance requirement' })
   async create(
-    @Body() data: Partial<ComplianceRequirement>,
+    @Body(new EntityBodyPipe(ComplianceRequirement)) data: Partial<ComplianceRequirement>,
   ): Promise<ComplianceRequirement> {
     return this.service.create(data);
   }
@@ -67,7 +68,7 @@ export class ComplianceRequirementController {
   @ApiOperation({ summary: 'Update compliance requirement' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ComplianceRequirement>,
+    @Body(new EntityBodyPipe(ComplianceRequirement)) data: Partial<ComplianceRequirement>,
   ): Promise<ComplianceRequirement> {
     return this.service.update(id, data);
   }

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportAssignmentRuleService } from '../services/support-assignment-rule.service';
 import { SupportAssignmentRule } from '../entities/support-assignment-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Assignment Rules')
 @Controller('support/automation/assignment')
 export class SupportAssignmentRuleController {
@@ -31,7 +32,7 @@ export class SupportAssignmentRuleController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportAssignmentRule> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAssignmentRule)) body: Partial<SupportAssignmentRule> & { companyId: string },
   ): Promise<SupportAssignmentRule> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -39,7 +40,7 @@ export class SupportAssignmentRuleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportAssignmentRule>,
+    @Body(new EntityBodyPipe(SupportAssignmentRule)) body: Partial<SupportAssignmentRule>,
   ): Promise<SupportAssignmentRule> {
     return this.service.update(id, body);
   }

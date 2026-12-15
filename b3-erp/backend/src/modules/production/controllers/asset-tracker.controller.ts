@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AssetTrackerService } from '../services/asset-tracker.service';
 import { AssetTracker } from '../entities/asset-tracker.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Industry 4.0')
 @Controller('production/asset-trackers')
 export class AssetTrackerController {
@@ -13,7 +14,7 @@ export class AssetTrackerController {
   @Post()
   @ApiOperation({ summary: 'Create a new asset tracker' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AssetTracker>): Promise<AssetTracker> {
+  async create(@Body(new EntityBodyPipe(AssetTracker)) createDto: Partial<AssetTracker>): Promise<AssetTracker> {
     return this.assetTrackerService.create(createDto);
   }
 
@@ -52,7 +53,7 @@ export class AssetTrackerController {
   @Put(':id')
   @ApiOperation({ summary: 'Update asset tracker' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AssetTracker>): Promise<AssetTracker> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AssetTracker)) updateDto: Partial<AssetTracker>): Promise<AssetTracker> {
     return this.assetTrackerService.update(id, updateDto);
   }
 

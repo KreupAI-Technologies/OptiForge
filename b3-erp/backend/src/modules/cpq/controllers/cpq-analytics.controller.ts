@@ -17,6 +17,7 @@ import {
 } from '../entities/cpq-analytics.entity';
 import { CPQAnalyticsService } from '../services/cpq-analytics.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/analytics')
 export class CPQAnalyticsController {
   constructor(private readonly cpqAnalyticsService: CPQAnalyticsService) {}
@@ -95,7 +96,7 @@ export class CPQAnalyticsController {
   @Post('win-loss')
   recordWinLoss(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQWinLossRecord>,
+    @Body(new EntityBodyPipe(CPQWinLossRecord)) data: Partial<CPQWinLossRecord>,
   ): Promise<CPQWinLossRecord> {
     return this.cpqAnalyticsService.recordWinLoss(companyId, data);
   }
@@ -135,7 +136,7 @@ export class CPQAnalyticsController {
   @Post('pricing')
   recordPricingAnalytics(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<PricingAnalytics>,
+    @Body(new EntityBodyPipe(PricingAnalytics)) data: Partial<PricingAnalytics>,
   ): Promise<PricingAnalytics> {
     return this.cpqAnalyticsService.recordPricingAnalytics(companyId, data);
   }
@@ -167,7 +168,7 @@ export class CPQAnalyticsController {
   @Post('sales-cycle')
   recordSalesCycleAnalytics(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SalesCycleAnalytics>,
+    @Body(new EntityBodyPipe(SalesCycleAnalytics)) data: Partial<SalesCycleAnalytics>,
   ): Promise<SalesCycleAnalytics> {
     return this.cpqAnalyticsService.recordSalesCycleAnalytics(companyId, data);
   }
@@ -199,7 +200,7 @@ export class CPQAnalyticsController {
   @Post('discounts')
   recordDiscountAnalytics(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<DiscountAnalytics>,
+    @Body(new EntityBodyPipe(DiscountAnalytics)) data: Partial<DiscountAnalytics>,
   ): Promise<DiscountAnalytics> {
     return this.cpqAnalyticsService.recordDiscountAnalytics(companyId, data);
   }
@@ -228,7 +229,7 @@ export class CPQAnalyticsController {
   @Post('products')
   recordProductPerformance(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProductPerformance>,
+    @Body(new EntityBodyPipe(ProductPerformance)) data: Partial<ProductPerformance>,
   ): Promise<ProductPerformance> {
     return this.cpqAnalyticsService.recordProductPerformance(companyId, data);
   }

@@ -13,6 +13,7 @@ import {
 import { CrmCustomFieldService } from './services/crm-custom-field.service';
 import { CrmCustomField } from './entities/crm-custom-field.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/custom-fields')
 export class CrmCustomFieldController {
   constructor(private readonly service: CrmCustomFieldService) {}
@@ -32,12 +33,12 @@ export class CrmCustomFieldController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmCustomField>) {
+  create(@Body(new EntityBodyPipe(CrmCustomField)) data: Partial<CrmCustomField>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmCustomField>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmCustomField)) data: Partial<CrmCustomField>) {
     return this.service.update(id, data);
   }
 

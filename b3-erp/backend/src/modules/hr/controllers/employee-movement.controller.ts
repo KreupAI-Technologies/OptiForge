@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { EmployeeMovementService } from '../services/employee-movement.service';
 import { EmployeeMovement } from '../entities/employee-movement.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Transfers & Promotions')
 @Controller('hr/transfers-promotions')
 export class EmployeeMovementController {
@@ -41,7 +42,7 @@ export class EmployeeMovementController {
   @Post()
   @ApiOperation({ summary: 'Create an employee movement' })
   create(
-    @Body() body: Partial<EmployeeMovement> & { companyId?: string },
+    @Body(new EntityBodyPipe(EmployeeMovement)) body: Partial<EmployeeMovement> & { companyId?: string },
   ): Promise<EmployeeMovement> {
     return this.service.create(body);
   }
@@ -50,7 +51,7 @@ export class EmployeeMovementController {
   @ApiOperation({ summary: 'Update an employee movement' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<EmployeeMovement>,
+    @Body(new EntityBodyPipe(EmployeeMovement)) body: Partial<EmployeeMovement>,
   ): Promise<EmployeeMovement> {
     return this.service.update(id, body);
   }

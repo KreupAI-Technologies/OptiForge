@@ -20,6 +20,7 @@ import {
 } from '../entities/product-configuration.entity';
 import { ProductConfigurationService } from '../services/product-configuration.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/products')
 export class ProductConfigurationController {
   constructor(
@@ -30,7 +31,7 @@ export class ProductConfigurationController {
   @Post()
   createProduct(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQProduct>,
+    @Body(new EntityBodyPipe(CPQProduct)) data: Partial<CPQProduct>,
   ): Promise<CPQProduct> {
     return this.productConfigurationService.createProduct(companyId, data);
   }
@@ -63,7 +64,7 @@ export class ProductConfigurationController {
   updateProduct(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQProduct>,
+    @Body(new EntityBodyPipe(CPQProduct)) data: Partial<CPQProduct>,
   ): Promise<CPQProduct> {
     return this.productConfigurationService.updateProduct(companyId, id, data);
   }
@@ -81,7 +82,7 @@ export class ProductConfigurationController {
   createOption(
     @Headers('x-company-id') companyId: string,
     @Param('productId') productId: string,
-    @Body() data: Partial<ProductOption>,
+    @Body(new EntityBodyPipe(ProductOption)) data: Partial<ProductOption>,
   ): Promise<ProductOption> {
     return this.productConfigurationService.createOption(companyId, productId, data);
   }
@@ -97,7 +98,7 @@ export class ProductConfigurationController {
   updateOption(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProductOption>,
+    @Body(new EntityBodyPipe(ProductOption)) data: Partial<ProductOption>,
   ): Promise<ProductOption> {
     return this.productConfigurationService.updateOption(companyId, id, data);
   }
@@ -163,7 +164,7 @@ export class ProductConfigurationController {
   updateBundle(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProductBundle>,
+    @Body(new EntityBodyPipe(ProductBundle)) data: Partial<ProductBundle>,
   ): Promise<ProductBundle> {
     return this.productConfigurationService.updateBundle(companyId, id, data);
   }
@@ -188,7 +189,7 @@ export class ProductConfigurationController {
   @Post('rules')
   createRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ConfigurationRule>,
+    @Body(new EntityBodyPipe(ConfigurationRule)) data: Partial<ConfigurationRule>,
   ): Promise<ConfigurationRule> {
     return this.productConfigurationService.createRule(companyId, data);
   }
@@ -211,7 +212,7 @@ export class ProductConfigurationController {
   updateRule(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ConfigurationRule>,
+    @Body(new EntityBodyPipe(ConfigurationRule)) data: Partial<ConfigurationRule>,
   ): Promise<ConfigurationRule> {
     return this.productConfigurationService.updateRule(companyId, id, data);
   }
@@ -228,7 +229,7 @@ export class ProductConfigurationController {
   @Post('compatibility')
   createCompatibilityRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CompatibilityRule>,
+    @Body(new EntityBodyPipe(CompatibilityRule)) data: Partial<CompatibilityRule>,
   ): Promise<CompatibilityRule> {
     return this.productConfigurationService.createCompatibilityRule(companyId, data);
   }
@@ -263,7 +264,7 @@ export class ProductConfigurationController {
   @Post('configurations')
   createConfiguration(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProductConfiguration>,
+    @Body(new EntityBodyPipe(ProductConfiguration)) data: Partial<ProductConfiguration>,
   ): Promise<ProductConfiguration> {
     return this.productConfigurationService.createConfiguration(companyId, data);
   }
@@ -296,7 +297,7 @@ export class ProductConfigurationController {
   updateConfiguration(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProductConfiguration>,
+    @Body(new EntityBodyPipe(ProductConfiguration)) data: Partial<ProductConfiguration>,
   ): Promise<ProductConfiguration> {
     return this.productConfigurationService.updateConfiguration(companyId, id, data);
   }

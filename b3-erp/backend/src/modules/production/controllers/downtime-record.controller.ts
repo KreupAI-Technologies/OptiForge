@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { DowntimeRecordService } from '../services/downtime-record.service';
 import { DowntimeRecord } from '../entities/downtime-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Downtime Tracking')
 @Controller('production/downtime-records')
 export class DowntimeRecordController {
@@ -13,7 +14,7 @@ export class DowntimeRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new downtime record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
+  async create(@Body(new EntityBodyPipe(DowntimeRecord)) createDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
     return this.downtimeRecordService.create(createDto);
   }
 
@@ -53,7 +54,7 @@ export class DowntimeRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update downtime record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DowntimeRecord)) updateDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
     return this.downtimeRecordService.update(id, updateDto);
   }
 

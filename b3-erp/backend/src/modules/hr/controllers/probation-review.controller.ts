@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ProbationReviewService } from '../services/probation-review.service';
 import { ProbationReview } from '../entities/probation-review.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Probation Reviews')
 @Controller('hr/probation-reviews')
 export class ProbationReviewController {
@@ -32,7 +33,7 @@ export class ProbationReviewController {
 
   @Post()
   create(
-    @Body() body: Partial<ProbationReview> & { companyId: string; recordType: string },
+    @Body(new EntityBodyPipe(ProbationReview)) body: Partial<ProbationReview> & { companyId: string; recordType: string },
   ): Promise<ProbationReview> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class ProbationReviewController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ProbationReview>,
+    @Body(new EntityBodyPipe(ProbationReview)) body: Partial<ProbationReview>,
   ): Promise<ProbationReview> {
     return this.service.update(id, body);
   }

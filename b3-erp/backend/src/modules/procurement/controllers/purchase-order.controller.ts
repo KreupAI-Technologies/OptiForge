@@ -9,6 +9,7 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  Req,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam } from '@nestjs/swagger';
 import { PurchaseOrderService } from '../services/purchase-order.service';
@@ -16,6 +17,10 @@ import {
   CreatePurchaseOrderDto,
   UpdatePurchaseOrderDto,
   PurchaseOrderResponseDto,
+  ApprovePurchaseOrderDto,
+  DelegatePurchaseOrderDto,
+  RequestPurchaseOrderInfoDto,
+  CancelPurchaseOrderDto,
 } from '../dto';
 
 @ApiTags('Procurement - Purchase Orders')
@@ -71,8 +76,16 @@ export class PurchaseOrderController {
 
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve purchase order' })
-  async approve(@Param('id') id: string, @Body() approverData: any): Promise<PurchaseOrderResponseDto> {
-    return this.poService.approve(id, approverData);
+  async approve(
+    @Param('id') id: string,
+    @Body() dto: ApprovePurchaseOrderDto,
+    @Req() req: any,
+  ): Promise<PurchaseOrderResponseDto> {
+    return this.poService.approve(id, {
+      approvedBy: req.user?.id,
+      approverName: req.user?.username,
+      notes: dto.notes,
+    });
   }
 
   @Post('bulk-import')
@@ -85,14 +98,22 @@ export class PurchaseOrderController {
 
   @Post(':id/delegate')
   @ApiOperation({ summary: 'Delegate purchase order approval' })
-  async delegate(@Param('id') id: string, @Body() delegateData: any): Promise<PurchaseOrderResponseDto> {
-    return this.poService.delegate(id, delegateData);
+  async delegate(
+    @Param('id') id: string,
+    @Body() dto: DelegatePurchaseOrderDto,
+    @Req() req: any,
+  ): Promise<PurchaseOrderResponseDto> {
+    return this.poService.delegate(id, { delegatedTo: dto.delegatedTo, notes: dto.notes, delegatedBy: req.user?.id });
   }
 
   @Post(':id/request-info')
   @ApiOperation({ summary: 'Request more information on a purchase order approval' })
-  async requestInfo(@Param('id') id: string, @Body() infoData: any): Promise<PurchaseOrderResponseDto> {
-    return this.poService.requestInfo(id, infoData);
+  async requestInfo(
+    @Param('id') id: string,
+    @Body() dto: RequestPurchaseOrderInfoDto,
+    @Req() req: any,
+  ): Promise<PurchaseOrderResponseDto> {
+    return this.poService.requestInfo(id, { message: dto.message, requestedBy: req.user?.id });
   }
 
   @Post(':id/close')
@@ -103,7 +124,7 @@ export class PurchaseOrderController {
 
   @Post(':id/cancel')
   @ApiOperation({ summary: 'Cancel purchase order' })
-  async cancel(@Param('id') id: string, @Body() cancelData: any): Promise<PurchaseOrderResponseDto> {
-    return this.poService.cancel(id, cancelData.reason);
+  async cancel(@Param('id') id: string, @Body() dto: CancelPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+    return this.poService.cancel(id, dto.reason ?? '');
   }
 }

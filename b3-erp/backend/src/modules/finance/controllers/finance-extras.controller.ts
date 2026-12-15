@@ -7,8 +7,22 @@ import {
   Body,
   Param,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import {
+  FinanceExchangeRate,
+  FinanceRecurringTransaction,
+  FinanceApprovalWorkflow,
+  FinanceAlert,
+  FinanceDocument,
+  FinanceAuditTrail,
+  FinanceCreditLimit,
+  FinanceInvestment,
+  FinanceReportTemplate,
+  FinanceIntegration,
+} from '../entities/finance-extras.entity';
 import { FinanceExtrasService } from '../services/finance-extras.service';
 
 @ApiTags('Finance - Extras')
@@ -22,9 +36,9 @@ export class FinanceExtrasController {
   @Get('exchange-rates/:id')
   getExchangeRate(@Param('id') id: string) { return this.service.getExchangeRate(id); }
   @Post('exchange-rates')
-  createExchangeRate(@Body() b: any) { return this.service.createExchangeRate(b); }
+  createExchangeRate(@Body(new EntityBodyPipe(FinanceExchangeRate)) b: any) { return this.service.createExchangeRate(b); }
   @Put('exchange-rates/:id')
-  updateExchangeRate(@Param('id') id: string, @Body() b: any) { return this.service.updateExchangeRate(id, b); }
+  updateExchangeRate(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceExchangeRate)) b: any) { return this.service.updateExchangeRate(id, b); }
   @Delete('exchange-rates/:id')
   deleteExchangeRate(@Param('id') id: string) { return this.service.deleteExchangeRate(id); }
 
@@ -34,9 +48,9 @@ export class FinanceExtrasController {
   @Get('recurring-transactions/:id')
   getRecurring(@Param('id') id: string) { return this.service.getRecurring(id); }
   @Post('recurring-transactions')
-  createRecurring(@Body() b: any) { return this.service.createRecurring(b); }
+  createRecurring(@Body(new EntityBodyPipe(FinanceRecurringTransaction)) b: any) { return this.service.createRecurring(b); }
   @Put('recurring-transactions/:id')
-  updateRecurring(@Param('id') id: string, @Body() b: any) { return this.service.updateRecurring(id, b); }
+  updateRecurring(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceRecurringTransaction)) b: any) { return this.service.updateRecurring(id, b); }
   @Delete('recurring-transactions/:id')
   deleteRecurring(@Param('id') id: string) { return this.service.deleteRecurring(id); }
 
@@ -46,9 +60,9 @@ export class FinanceExtrasController {
   @Get('approval-workflows/:id')
   getWorkflow(@Param('id') id: string) { return this.service.getWorkflow(id); }
   @Post('approval-workflows')
-  createWorkflow(@Body() b: any) { return this.service.createWorkflow(b); }
+  createWorkflow(@Body(new EntityBodyPipe(FinanceApprovalWorkflow)) b: any) { return this.service.createWorkflow(b); }
   @Put('approval-workflows/:id')
-  updateWorkflow(@Param('id') id: string, @Body() b: any) { return this.service.updateWorkflow(id, b); }
+  updateWorkflow(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceApprovalWorkflow)) b: any) { return this.service.updateWorkflow(id, b); }
   @Delete('approval-workflows/:id')
   deleteWorkflow(@Param('id') id: string) { return this.service.deleteWorkflow(id); }
 
@@ -58,9 +72,9 @@ export class FinanceExtrasController {
   @Get('alerts/:id')
   getAlert(@Param('id') id: string) { return this.service.getAlert(id); }
   @Post('alerts')
-  createAlert(@Body() b: any) { return this.service.createAlert(b); }
+  createAlert(@Body(new EntityBodyPipe(FinanceAlert)) b: any) { return this.service.createAlert(b); }
   @Put('alerts/:id')
-  updateAlert(@Param('id') id: string, @Body() b: any) { return this.service.updateAlert(id, b); }
+  updateAlert(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceAlert)) b: any) { return this.service.updateAlert(id, b); }
   @Delete('alerts/:id')
   deleteAlert(@Param('id') id: string) { return this.service.deleteAlert(id); }
 
@@ -70,9 +84,9 @@ export class FinanceExtrasController {
   @Get('documents/:id')
   getDocument(@Param('id') id: string) { return this.service.getDocument(id); }
   @Post('documents')
-  createDocument(@Body() b: any) { return this.service.createDocument(b); }
+  createDocument(@Body(new EntityBodyPipe(FinanceDocument)) b: any) { return this.service.createDocument(b); }
   @Put('documents/:id')
-  updateDocument(@Param('id') id: string, @Body() b: any) { return this.service.updateDocument(id, b); }
+  updateDocument(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceDocument)) b: any) { return this.service.updateDocument(id, b); }
   @Delete('documents/:id')
   deleteDocument(@Param('id') id: string) { return this.service.deleteDocument(id); }
 
@@ -80,7 +94,17 @@ export class FinanceExtrasController {
   @Get('audit-trail')
   listAudit(@Query('companyId') c?: string) { return this.service.listAudit(c); }
   @Post('audit-trail')
-  createAudit(@Body() b: any) { return this.service.createAudit(b); }
+  createAudit(
+    @Body(new EntityBodyPipe(FinanceAuditTrail, { deny: ['performedBy', 'ipAddress'] })) b: any,
+    @Req() req: any,
+  ) {
+    // Who did it and from where come from the session, never from the body.
+    return this.service.createAudit({
+      ...b,
+      performedBy: req.user?.username ?? req.user?.id ?? 'unknown',
+      ipAddress: req.ip,
+    });
+  }
 
   // ---- Credit limits ----
   @Get('credit-limits')
@@ -88,9 +112,9 @@ export class FinanceExtrasController {
   @Get('credit-limits/:id')
   getCreditLimit(@Param('id') id: string) { return this.service.getCreditLimit(id); }
   @Post('credit-limits')
-  createCreditLimit(@Body() b: any) { return this.service.createCreditLimit(b); }
+  createCreditLimit(@Body(new EntityBodyPipe(FinanceCreditLimit)) b: any) { return this.service.createCreditLimit(b); }
   @Put('credit-limits/:id')
-  updateCreditLimit(@Param('id') id: string, @Body() b: any) { return this.service.updateCreditLimit(id, b); }
+  updateCreditLimit(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceCreditLimit)) b: any) { return this.service.updateCreditLimit(id, b); }
   @Delete('credit-limits/:id')
   deleteCreditLimit(@Param('id') id: string) { return this.service.deleteCreditLimit(id); }
 
@@ -100,9 +124,9 @@ export class FinanceExtrasController {
   @Get('investments/:id')
   getInvestment(@Param('id') id: string) { return this.service.getInvestment(id); }
   @Post('investments')
-  createInvestment(@Body() b: any) { return this.service.createInvestment(b); }
+  createInvestment(@Body(new EntityBodyPipe(FinanceInvestment)) b: any) { return this.service.createInvestment(b); }
   @Put('investments/:id')
-  updateInvestment(@Param('id') id: string, @Body() b: any) { return this.service.updateInvestment(id, b); }
+  updateInvestment(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceInvestment)) b: any) { return this.service.updateInvestment(id, b); }
   @Delete('investments/:id')
   deleteInvestment(@Param('id') id: string) { return this.service.deleteInvestment(id); }
 
@@ -112,9 +136,9 @@ export class FinanceExtrasController {
   @Get('report-templates/:id')
   getReportTemplate(@Param('id') id: string) { return this.service.getReportTemplate(id); }
   @Post('report-templates')
-  createReportTemplate(@Body() b: any) { return this.service.createReportTemplate(b); }
+  createReportTemplate(@Body(new EntityBodyPipe(FinanceReportTemplate)) b: any) { return this.service.createReportTemplate(b); }
   @Put('report-templates/:id')
-  updateReportTemplate(@Param('id') id: string, @Body() b: any) { return this.service.updateReportTemplate(id, b); }
+  updateReportTemplate(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceReportTemplate)) b: any) { return this.service.updateReportTemplate(id, b); }
   @Delete('report-templates/:id')
   deleteReportTemplate(@Param('id') id: string) { return this.service.deleteReportTemplate(id); }
 
@@ -124,9 +148,9 @@ export class FinanceExtrasController {
   @Get('integrations/:id')
   getIntegration(@Param('id') id: string) { return this.service.getIntegration(id); }
   @Post('integrations')
-  createIntegration(@Body() b: any) { return this.service.createIntegration(b); }
+  createIntegration(@Body(new EntityBodyPipe(FinanceIntegration)) b: any) { return this.service.createIntegration(b); }
   @Put('integrations/:id')
-  updateIntegration(@Param('id') id: string, @Body() b: any) { return this.service.updateIntegration(id, b); }
+  updateIntegration(@Param('id') id: string, @Body(new EntityBodyPipe(FinanceIntegration)) b: any) { return this.service.updateIntegration(id, b); }
   @Delete('integrations/:id')
   deleteIntegration(@Param('id') id: string) { return this.service.deleteIntegration(id); }
 }

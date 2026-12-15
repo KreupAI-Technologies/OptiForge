@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { SkillMatrixService } from '../services/skill-matrix.service';
 import { SkillMatrix, ProficiencyLevel } from '../entities/skill-matrix.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Human-Centric')
 @Controller('production/skill-matrices')
 export class SkillMatrixController {
@@ -13,7 +14,7 @@ export class SkillMatrixController {
   @Post()
   @ApiOperation({ summary: 'Create a new skill matrix' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
+  async create(@Body(new EntityBodyPipe(SkillMatrix)) createDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
     return this.skillMatrixService.create(createDto);
   }
 
@@ -65,7 +66,7 @@ export class SkillMatrixController {
   @Put(':id')
   @ApiOperation({ summary: 'Update skill matrix' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SkillMatrix)) updateDto: Partial<SkillMatrix>): Promise<SkillMatrix> {
     return this.skillMatrixService.update(id, updateDto);
   }
 

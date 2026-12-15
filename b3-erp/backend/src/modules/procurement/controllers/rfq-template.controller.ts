@@ -13,6 +13,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { RFQTemplate } from '../entities/rfq-template.entity';
 import { RFQTemplateService } from '../services/rfq-template.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Procurement - RFQ Templates')
 @Controller('procurement/rfq/templates')
 export class RFQTemplateController {
@@ -30,7 +31,7 @@ export class RFQTemplateController {
   @ApiOperation({ summary: 'Create an RFQ/RFP template' })
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<RFQTemplate>,
+    @Body(new EntityBodyPipe(RFQTemplate)) data: Partial<RFQTemplate>,
   ): Promise<RFQTemplate> {
     return this.templateService.create(companyId, data);
   }

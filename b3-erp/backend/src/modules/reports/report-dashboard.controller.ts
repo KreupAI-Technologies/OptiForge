@@ -18,6 +18,7 @@ import {
 import { ReportDashboardService } from './services/report-dashboard.service';
 import { ReportDashboard } from './entities/report-dashboard.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 /**
  * User-saved custom dashboards ("My Dashboards" on /reports/dashboards).
  * Additive TypeORM-backed store, independent of any Prisma model.
@@ -62,7 +63,7 @@ export class ReportDashboardController {
 
   @Post()
   @ApiOperation({ summary: 'Create a saved dashboard' })
-  create(@Body() body: Partial<ReportDashboard>) {
+  create(@Body(new EntityBodyPipe(ReportDashboard)) body: Partial<ReportDashboard>) {
     return this.service.create(body);
   }
 
@@ -71,7 +72,7 @@ export class ReportDashboardController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ReportDashboard> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportDashboard)) body: Partial<ReportDashboard> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

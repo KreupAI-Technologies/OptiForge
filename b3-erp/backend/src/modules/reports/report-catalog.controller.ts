@@ -18,6 +18,7 @@ import {
 import { ReportCatalogService } from './services/report-catalog.service';
 import { ReportCatalogItem } from './entities/report-catalog-item.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 /**
  * Catalog of available reports, grouped by module. Module report-landing pages
  * (e.g. /reports/financial) fetch their items by `module` and render cards.
@@ -49,7 +50,7 @@ export class ReportCatalogController {
 
   @Post()
   @ApiOperation({ summary: 'Create a report catalog item' })
-  create(@Body() body: Partial<ReportCatalogItem>) {
+  create(@Body(new EntityBodyPipe(ReportCatalogItem)) body: Partial<ReportCatalogItem>) {
     return this.service.create(body);
   }
 
@@ -58,7 +59,7 @@ export class ReportCatalogController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ReportCatalogItem> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportCatalogItem)) body: Partial<ReportCatalogItem> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

@@ -18,6 +18,7 @@ import {
 } from '../entities/quote.entity';
 import { QuoteService } from '../services/quote.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/quotes')
 export class QuoteController {
   constructor(private readonly quoteService: QuoteService) {}
@@ -66,7 +67,7 @@ export class QuoteController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Quote>,
+    @Body(new EntityBodyPipe(Quote)) data: Partial<Quote>,
   ): Promise<Quote> {
     return this.quoteService.update(companyId, id, data);
   }
@@ -200,7 +201,7 @@ export class QuoteController {
   @Post('templates')
   createTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<QuoteTemplate>,
+    @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>,
   ): Promise<QuoteTemplate> {
     return this.quoteService.createTemplate(companyId, data);
   }
@@ -229,7 +230,7 @@ export class QuoteController {
   createFromTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') templateId: string,
-    @Body() data: Partial<Quote>,
+    @Body(new EntityBodyPipe(Quote)) data: Partial<Quote>,
   ): Promise<Quote> {
     return this.quoteService.createFromTemplate(companyId, templateId, data);
   }
@@ -238,7 +239,7 @@ export class QuoteController {
   updateTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<QuoteTemplate>,
+    @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>,
   ): Promise<QuoteTemplate> {
     return this.quoteService.updateTemplate(companyId, id, data);
   }

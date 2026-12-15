@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 import { CreateFieldServiceJobDto } from '../dto/create-field-service-job.dto';
 import { UpdateFieldServiceJobDto } from '../dto/update-field-service-job.dto';
 import {
@@ -9,15 +10,20 @@ import {
 
 @Injectable()
 export class FieldServiceService {
-  private jobs: FieldServiceJob[] = [];
-  private reports: ServiceReport[] = [];
-  private jobIdCounter = 1;
-  private reportIdCounter = 1;
+  // Stored in app_documents (were process-memory arrays, lost on restart).
+  private readonly jobs: DocumentCollection<FieldServiceJob>;
+  private readonly reports: DocumentCollection<ServiceReport>;
 
-  createJob(createFieldServiceJobDto: CreateFieldServiceJobDto): FieldServiceJob {
+  constructor(store: DocumentStore) {
+    this.jobs = store.collection<FieldServiceJob>('after-sales.field-service-jobs');
+    this.reports = store.collection<ServiceReport>('after-sales.service-reports');
+  }
+
+  async createJob(createFieldServiceJobDto: CreateFieldServiceJobDto): Promise<FieldServiceJob> {
+    const seq = await this.jobs.nextNumber();
     const job: FieldServiceJob = {
-      id: `FSJ-${String(this.jobIdCounter++).padStart(6, '0')}`,
-      jobNumber: `FS-${new Date().getFullYear()}-${String(this.jobIdCounter).padStart(6, '0')}`,
+      id: `FSJ-${String(seq).padStart(6, '0')}`,
+      jobNumber: `FS-${new Date().getFullYear()}-${String(seq).padStart(6, '0')}`,
       status: FieldServiceJobStatus.SCHEDULED,
       ...createFieldServiceJobDto,
       travelDistance: 0,
@@ -46,16 +52,16 @@ export class FieldServiceService {
       updatedAt: new Date(),
     };
 
-    this.jobs.push(job);
-    return job;
+    return this.jobs.insert(job);
   }
 
-  findAllJobs(filters?: {
+  async findAllJobs(filters?: {
     status?: string;
     engineerId?: string;
     customerId?: string;
-  }): FieldServiceJob[] {
-    let filtered = [...this.jobs];
+  }): Promise<FieldServiceJob[]> {
+    const allJobs = await this.jobs.all();
+    let filtered = allJobs;
 
     if (filters?.status) {
       filtered = filtered.filter((j) => j.status === filters.status);
@@ -70,33 +76,32 @@ export class FieldServiceService {
     return filtered;
   }
 
-  findOneJob(id: string): FieldServiceJob | null {
-    return this.jobs.find((j) => j.id === id) || null;
+  findOneJob(id: string): Promise<FieldServiceJob | null> {
+    return this.jobs.get(id);
   }
 
-  updateJob(
+  async updateJob(
     id: string,
     updateFieldServiceJobDto: UpdateFieldServiceJobDto,
-  ): FieldServiceJob | null {
-    const index = this.jobs.findIndex((j) => j.id === id);
-    if (index === -1) return null;
+  ): Promise<FieldServiceJob | null> {
+    const existing = await this.jobs.get(id);
+    if (!existing) return null;
 
-    this.jobs[index] = {
-      ...this.jobs[index],
+    return this.jobs.save({
+      ...existing,
       ...updateFieldServiceJobDto,
+      id: existing.id,
       updatedAt: new Date(),
-    };
-
-    return this.jobs[index];
+    } as FieldServiceJob);
   }
 
-  assignEngineer(
+  async assignEngineer(
     id: string,
     engineerId: string,
     engineerName: string,
     assignedBy: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     job.assignedEngineerId = engineerId;
@@ -104,11 +109,11 @@ export class FieldServiceService {
     job.updatedBy = assignedBy;
     job.updatedAt = new Date();
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  dispatchJob(id: string, dispatchedBy: string): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  async dispatchJob(id: string, dispatchedBy: string): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     job.status = FieldServiceJobStatus.DISPATCHED;
@@ -117,16 +122,16 @@ export class FieldServiceService {
     job.updatedBy = dispatchedBy;
     job.updatedAt = new Date();
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  checkIn(
+  async checkIn(
     id: string,
     engineerId: string,
     location?: { latitude: number; longitude: number },
     notes?: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     if (job.assignedEngineerId !== engineerId) {
@@ -140,16 +145,16 @@ export class FieldServiceService {
     job.actualStartTime = now;
     job.updatedAt = now;
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  checkOut(
+  async checkOut(
     id: string,
     engineerId: string,
     location?: { latitude: number; longitude: number },
     workSummary?: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     if (job.assignedEngineerId !== engineerId) {
@@ -169,10 +174,10 @@ export class FieldServiceService {
       job.actualDuration = duration;
     }
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  recordPartsConsumed(
+  async recordPartsConsumed(
     id: string,
     parts: Array<{
       partId: string;
@@ -181,8 +186,8 @@ export class FieldServiceService {
       cost: number;
     }>,
     recordedBy: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     job.partsUsed = parts.map(p => ({
@@ -192,10 +197,10 @@ export class FieldServiceService {
     job.updatedBy = recordedBy;
     job.updatedAt = new Date();
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  submitServiceReport(
+  async submitServiceReport(
     id: string,
     reportData: {
       workPerformed: string;
@@ -207,15 +212,16 @@ export class FieldServiceService {
       photos?: string[];
       submittedBy: string;
     },
-  ): ServiceReport {
-    const job = this.findOneJob(id);
+  ): Promise<ServiceReport> {
+    const job = await this.findOneJob(id);
     if (!job) {
       throw new Error('Job not found');
     }
 
+    const seq = await this.reports.nextNumber();
     const report: ServiceReport = {
-      id: `SR-${String(this.reportIdCounter++).padStart(6, '0')}`,
-      reportNumber: `SRPT-${new Date().getFullYear()}-${String(this.reportIdCounter).padStart(6, '0')}`,
+      id: `SR-${String(seq).padStart(6, '0')}`,
+      reportNumber: `SRPT-${new Date().getFullYear()}-${String(seq).padStart(6, '0')}`,
       fieldServiceJobId: id,
       engineerId: job.assignedEngineerId,
       engineerName: job.assignedEngineerName,
@@ -251,7 +257,7 @@ export class FieldServiceService {
       updatedAt: new Date(),
     };
 
-    this.reports.push(report);
+    await this.reports.insert(report);
 
     // Update job with service report
     job.serviceReport = {
@@ -262,16 +268,17 @@ export class FieldServiceService {
       recommendations: reportData.recommendations?.join(', ')
     };
     job.updatedAt = new Date();
+    await this.jobs.save(job);
 
     return report;
   }
 
-  completeJob(
+  async completeJob(
     id: string,
     completedBy: string,
     completionNotes?: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     job.status = FieldServiceJobStatus.COMPLETED;
@@ -280,15 +287,15 @@ export class FieldServiceService {
     job.updatedBy = completedBy;
     job.updatedAt = new Date();
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  cancelJob(
+  async cancelJob(
     id: string,
     cancellationReason: string,
     cancelledBy: string,
-  ): FieldServiceJob | null {
-    const job = this.findOneJob(id);
+  ): Promise<FieldServiceJob | null> {
+    const job = await this.findOneJob(id);
     if (!job) return null;
 
     job.status = FieldServiceJobStatus.CANCELLED;
@@ -297,11 +304,12 @@ export class FieldServiceService {
     job.updatedBy = cancelledBy;
     job.updatedAt = new Date();
 
-    return job;
+    return this.jobs.save(job);
   }
 
-  getScheduledJobs(engineerId?: string, date?: Date): FieldServiceJob[] {
-    let filtered = this.jobs.filter(
+  async getScheduledJobs(engineerId?: string, date?: Date): Promise<FieldServiceJob[]> {
+    const allJobs = await this.jobs.all();
+    let filtered = allJobs.filter(
       (job) =>
         job.status === FieldServiceJobStatus.SCHEDULED ||
         job.status === FieldServiceJobStatus.DISPATCHED,
@@ -327,37 +335,40 @@ export class FieldServiceService {
 
     return filtered.sort(
       (a, b) =>
-        (a.scheduledDate?.getTime() || 0) - (b.scheduledDate?.getTime() || 0),
+        (a.scheduledDate ? new Date(a.scheduledDate).getTime() : 0) - (b.scheduledDate ? new Date(b.scheduledDate).getTime() : 0),
     );
   }
 
-  getEngineerSchedule(
+  async getEngineerSchedule(
     engineerId: string,
     startDate?: Date,
     endDate?: Date,
-  ): FieldServiceJob[] {
-    let filtered = this.jobs.filter((job) => job.assignedEngineerId === engineerId);
+  ): Promise<FieldServiceJob[]> {
+    const allJobs = await this.jobs.all();
+    let filtered = allJobs.filter((job) => job.assignedEngineerId === engineerId);
 
     if (startDate) {
       filtered = filtered.filter(
-        (job) => job.scheduledDate && job.scheduledDate >= startDate,
+        (job) => job.scheduledDate && new Date(job.scheduledDate) >= startDate,
       );
     }
 
     if (endDate) {
       filtered = filtered.filter(
-        (job) => job.scheduledDate && job.scheduledDate <= endDate,
+        (job) => job.scheduledDate && new Date(job.scheduledDate) <= endDate,
       );
     }
 
     return filtered.sort(
       (a, b) =>
-        (a.scheduledDate?.getTime() || 0) - (b.scheduledDate?.getTime() || 0),
+        (a.scheduledDate ? new Date(a.scheduledDate).getTime() : 0) - (b.scheduledDate ? new Date(b.scheduledDate).getTime() : 0),
     );
   }
 
-  getEngineerPerformance(engineerId: string) {
-    const engineerJobs = this.jobs.filter((job) => job.assignedEngineerId === engineerId);
+  async getEngineerPerformance(engineerId: string) {
+    const allReports = await this.reports.all();
+    const allJobs = await this.jobs.all();
+    const engineerJobs = allJobs.filter((job) => job.assignedEngineerId === engineerId);
     const completedJobs = engineerJobs.filter(
       (job) => job.status === FieldServiceJobStatus.COMPLETED,
     );
@@ -379,11 +390,11 @@ export class FieldServiceService {
       scheduledEnd.setHours(
         scheduledEnd.getHours() + (job.estimatedDuration || 0),
       );
-      return job.completedAt <= scheduledEnd;
+      return new Date(job.completedAt) <= scheduledEnd;
     });
 
     // Get engineer's service reports
-    const engineerReports = this.reports.filter(
+    const engineerReports = allReports.filter(
       (report) => report.engineerId === engineerId,
     );
 
@@ -409,23 +420,25 @@ export class FieldServiceService {
     };
   }
 
-  getStatistics() {
-    const total = this.jobs.length;
-    const scheduled = this.jobs.filter(
+  async getStatistics() {
+    const allReports = await this.reports.all();
+    const allJobs = await this.jobs.all();
+    const total = allJobs.length;
+    const scheduled = allJobs.filter(
       (j) => j.status === FieldServiceJobStatus.SCHEDULED,
     ).length;
-    const dispatched = this.jobs.filter(
+    const dispatched = allJobs.filter(
       (j) => j.status === FieldServiceJobStatus.DISPATCHED,
     ).length;
-    const inProgress = this.jobs.filter(
+    const inProgress = allJobs.filter(
       (j) => j.status === FieldServiceJobStatus.IN_PROGRESS,
     ).length;
-    const completed = this.jobs.filter(
+    const completed = allJobs.filter(
       (j) => j.status === FieldServiceJobStatus.COMPLETED,
     ).length;
 
     // Calculate average job duration
-    const jobsWithDuration = this.jobs.filter(
+    const jobsWithDuration = allJobs.filter(
       (j) => j.actualDuration !== undefined,
     );
     const averageJobDuration =
@@ -435,7 +448,7 @@ export class FieldServiceService {
         : 0;
 
     // Total parts value
-    const totalPartsValue = this.jobs.reduce(
+    const totalPartsValue = allJobs.reduce(
       (sum, j) => sum + (j.partsUsed || []).reduce((partSum, part) => partSum + part.cost, 0),
       0,
     );
@@ -448,18 +461,15 @@ export class FieldServiceService {
       completedJobs: completed,
       completionRate: total > 0 ? (completed / total) * 100 : 0,
       averageJobDuration,
-      totalServiceReports: this.reports.length,
+      totalServiceReports: allReports.length,
       totalPartsValue,
     };
   }
 
-  removeJob(id: string): { message: string } {
-    const index = this.jobs.findIndex((j) => j.id === id);
-    if (index === -1) {
+  async removeJob(id: string): Promise<{ message: string }> {
+    if (!(await this.jobs.remove(id))) {
       return { message: 'Field service job not found' };
     }
-
-    this.jobs.splice(index, 1);
     return { message: 'Field service job deleted successfully' };
   }
 }

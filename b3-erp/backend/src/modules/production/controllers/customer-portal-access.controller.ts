@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { CustomerPortalAccessService } from '../services/customer-portal-access.service';
 import { CustomerPortalAccess, PortalAccessLevel, ApprovalStatus } from '../entities/customer-portal-access.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Collaboration - Customer Portal')
 @Controller('production/collaboration/customer-portal')
 export class CustomerPortalAccessController {
@@ -13,7 +14,7 @@ export class CustomerPortalAccessController {
   @Post()
   @ApiOperation({ summary: 'Create customer portal access' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
+  async create(@Body(new EntityBodyPipe(CustomerPortalAccess)) createDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
     return this.customerPortalAccessService.create(createDto);
   }
 
@@ -60,7 +61,7 @@ export class CustomerPortalAccessController {
   @Put(':id')
   @ApiOperation({ summary: 'Update customer portal access' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CustomerPortalAccess)) updateDto: Partial<CustomerPortalAccess>): Promise<CustomerPortalAccess> {
     return this.customerPortalAccessService.update(id, updateDto);
   }
 

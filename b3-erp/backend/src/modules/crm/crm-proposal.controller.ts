@@ -13,6 +13,7 @@ import {
 import { CrmProposalService } from './services/crm-proposal.service';
 import { CrmProposal } from './entities/crm-proposal.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/proposals')
 export class CrmProposalController {
   constructor(private readonly service: CrmProposalService) {}
@@ -29,12 +30,12 @@ export class CrmProposalController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmProposal>) {
+  create(@Body(new EntityBodyPipe(CrmProposal)) data: Partial<CrmProposal>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmProposal>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmProposal)) data: Partial<CrmProposal>) {
     return this.service.update(id, data);
   }
 

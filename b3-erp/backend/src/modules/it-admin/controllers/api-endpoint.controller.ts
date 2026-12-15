@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ApiEndpointService } from '../services/api-endpoint.service';
 import { ApiEndpoint } from '../entities/api-endpoint.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - API Endpoints')
 @Controller('it-admin/api-endpoints')
 export class ApiEndpointController {
@@ -38,7 +39,7 @@ export class ApiEndpointController {
 
   @Post()
   @ApiOperation({ summary: 'Create API endpoint' })
-  async create(@Body() data: Partial<ApiEndpoint>): Promise<ApiEndpoint> {
+  async create(@Body(new EntityBodyPipe(ApiEndpoint)) data: Partial<ApiEndpoint>): Promise<ApiEndpoint> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class ApiEndpointController {
   @ApiOperation({ summary: 'Update API endpoint' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ApiEndpoint>,
+    @Body(new EntityBodyPipe(ApiEndpoint)) data: Partial<ApiEndpoint>,
   ): Promise<ApiEndpoint> {
     return this.service.update(id, data);
   }

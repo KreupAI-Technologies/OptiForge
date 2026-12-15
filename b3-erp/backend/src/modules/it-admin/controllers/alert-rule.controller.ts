@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AlertRuleService } from '../services/alert-rule.service';
 import { AlertRule } from '../entities/alert-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Alert Rules')
 @Controller('it-admin/alert-rules')
 export class AlertRuleController {
@@ -40,7 +41,7 @@ export class AlertRuleController {
 
   @Post()
   @ApiOperation({ summary: 'Create alert rule' })
-  async create(@Body() data: Partial<AlertRule>): Promise<AlertRule> {
+  async create(@Body(new EntityBodyPipe(AlertRule)) data: Partial<AlertRule>): Promise<AlertRule> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class AlertRuleController {
   @ApiOperation({ summary: 'Update alert rule (e.g. enable/disable toggle)' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<AlertRule>,
+    @Body(new EntityBodyPipe(AlertRule)) data: Partial<AlertRule>,
   ): Promise<AlertRule> {
     return this.service.update(id, data);
   }

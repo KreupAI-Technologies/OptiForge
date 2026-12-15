@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SuccessionPlanService } from '../services/succession-plan.service';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Succession Plans')
 @Controller('hr/succession-plans')
 export class SuccessionPlanController {
@@ -38,7 +39,7 @@ export class SuccessionPlanController {
 
   @Post()
   create(
-    @Body() body: Partial<SuccessionPlan> & { companyId: string; recordType: string },
+    @Body(new EntityBodyPipe(SuccessionPlan)) body: Partial<SuccessionPlan> & { companyId: string; recordType: string },
   ): Promise<SuccessionPlan> {
     return this.service.create({
       ...body,
@@ -50,7 +51,7 @@ export class SuccessionPlanController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SuccessionPlan>,
+    @Body(new EntityBodyPipe(SuccessionPlan)) body: Partial<SuccessionPlan>,
   ): Promise<SuccessionPlan> {
     return this.service.update(id, body);
   }

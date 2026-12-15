@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { EquipmentHealthService } from '../services/equipment-health.service';
 import { EquipmentHealth } from '../entities/equipment-health.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Industry 4.0')
 @Controller('production/equipment-health')
 export class EquipmentHealthController {
@@ -13,7 +14,7 @@ export class EquipmentHealthController {
   @Post()
   @ApiOperation({ summary: 'Create a new equipment health record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
+  async create(@Body(new EntityBodyPipe(EquipmentHealth)) createDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
     return this.equipmentHealthService.create(createDto);
   }
 
@@ -59,7 +60,7 @@ export class EquipmentHealthController {
   @Put(':id')
   @ApiOperation({ summary: 'Update equipment health record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(EquipmentHealth)) updateDto: Partial<EquipmentHealth>): Promise<EquipmentHealth> {
     return this.equipmentHealthService.update(id, updateDto);
   }
 

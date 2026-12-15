@@ -11,6 +11,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CollectionActivityService } from '../services/collection-activity.service';
 import { CollectionActivity } from '../entities/collection-activity.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Collections')
 @Controller('finance/collection-activities')
 export class CollectionActivityController {
@@ -36,7 +37,7 @@ export class CollectionActivityController {
   @Post()
   @ApiOperation({ summary: 'Record a collection activity' })
   create(
-    @Body() dto: Partial<CollectionActivity>,
+    @Body(new EntityBodyPipe(CollectionActivity)) dto: Partial<CollectionActivity>,
   ): Promise<CollectionActivity> {
     return this.service.create(dto);
   }
