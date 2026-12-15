@@ -5,6 +5,7 @@ import {
   isApprovalTransition,
   selfApprovalAllowed,
 } from '../../common/approvals/segregation-of-duties';
+import { scopeArgs } from '../../common/tenancy/prisma-tenant-scope';
 import { TenantContext } from '../../common/tenancy/tenant-context';
 
 function accessor(model: string): string {
@@ -43,6 +44,8 @@ export function separationOfDutiesUpdateHook(base: any) {
 /**
  * The Prisma client, with query hooks for rules that must hold whichever
  * service runs the query:
+ * - company isolation: every query on a model with a companyId is scoped to
+ *   the caller's company (common/tenancy/prisma-tenant-scope.ts);
  * - separation of duties: an update that sets an approval field (approvedBy,
  *   approvedAt, ...) on a row the current user raised is refused.
  *
@@ -58,8 +61,19 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     if (selfApprovalAllowed()) {
       PrismaService.logger.warn('ALLOW_SELF_APPROVAL=true: users can approve their own records');
     }
+    const sod = separationOfDutiesUpdateHook(this);
     return this.$extends({
-      query: { $allModels: { update: separationOfDutiesUpdateHook(this) } },
+      query: {
+        $allModels: {
+          async $allOperations({ model, operation, args, query }) {
+            const scoped = scopeArgs(model, operation, args);
+            if (operation === 'update') {
+              return sod({ model, args: scoped, query });
+            }
+            return query(scoped);
+          },
+        },
+      },
     }) as unknown as PrismaService;
   }
 

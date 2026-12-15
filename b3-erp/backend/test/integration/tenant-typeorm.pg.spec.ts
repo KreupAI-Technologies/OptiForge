@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
-import { Column, DataSource, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, DataSource, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import {
   installTenantQueryFilter,
   TenantContext,
@@ -20,6 +20,20 @@ class Probe {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() name: string;
   @Column({ type: 'varchar', nullable: true }) companyId: string | null;
+}
+
+@Entity('tenant_probe_parent')
+class Parent {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column({ type: 'varchar', nullable: true }) companyId: string | null;
+  @OneToMany(() => Child, (c) => c.parent) children: Child[];
+}
+
+@Entity('tenant_probe_child')
+class Child {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column() label: string;
+  @ManyToOne(() => Parent, (p) => p.children) parent: Parent;
 }
 
 @Entity('tenant_probe_unscoped')
@@ -42,7 +56,7 @@ describePg('tenant isolation on a real PostgreSQL', () => {
     ds = new DataSource({
       type: 'postgres',
       url,
-      entities: [Probe, Unscoped],
+      entities: [Probe, Unscoped, Parent, Child],
       subscribers: [TenantSubscriber],
       synchronize: true,
       dropSchema: true,
@@ -61,6 +75,24 @@ describePg('tenant isolation on a real PostgreSQL', () => {
     const b = await repo.save({ name: 'b-row', companyId: B });
     const shared = await repo.save({ name: 'shared', companyId: null });
     ids = { a: a.id, b: b.id, shared: shared.id };
+  });
+
+  it('scopes findOne with relations (a subquery TypeORM builds from a clone)', async () => {
+    const parents = ds.getRepository(Parent);
+    const mine = await parents.save({ companyId: A });
+    const theirs = await parents.save({ companyId: B });
+    await ds.getRepository(Child).save([
+      { label: 'one', parent: mine },
+      { label: 'two', parent: theirs },
+    ]);
+    const found = await asCompany(A, () =>
+      parents.findOne({ where: { id: mine.id }, relations: ['children'] }),
+    );
+    expect(found?.children.map((c) => c.label)).toEqual(['one']);
+    const other = await asCompany(A, () =>
+      parents.findOne({ where: { id: theirs.id }, relations: ['children'] }),
+    );
+    expect(other).toBeNull();
   });
 
   it('registers the subscriber with the DataSource', () => {
