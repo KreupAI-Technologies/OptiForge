@@ -13,7 +13,8 @@ export interface TestUser {
 export const testUsers: Record<string, TestUser> = {
   admin: {
     username: 'admin',
-    password: 'Admin@123',
+    // Must match INITIAL_ADMIN_PASSWORD in the CI E2E job.
+    password: 'E2e-Admin-Pass-2026!',
     role: 'admin',
   },
   manager: {

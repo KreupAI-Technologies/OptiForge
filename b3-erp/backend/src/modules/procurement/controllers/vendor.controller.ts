@@ -13,6 +13,7 @@ import {
 import { Vendor } from '../entities/vendor.entity';
 import { VendorService } from '../services/vendor.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/vendors')
 export class VendorController {
   constructor(private readonly vendorService: VendorService) {}
@@ -20,7 +21,7 @@ export class VendorController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<Vendor>,
+    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
     return this.vendorService.create(companyId || 'default', data);
   }
@@ -49,7 +50,7 @@ export class VendorController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Vendor>,
+    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
     return this.vendorService.update(companyId || 'default', id, data);
   }
@@ -58,7 +59,7 @@ export class VendorController {
   patch(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Vendor>,
+    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
     return this.vendorService.update(companyId || 'default', id, data);
   }

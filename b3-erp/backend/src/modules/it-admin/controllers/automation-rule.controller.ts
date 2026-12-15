@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { AutomationRuleService } from '../services/automation-rule.service';
 import { AutomationRule } from '../entities/automation-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Automation Rules')
 @Controller('it-admin/automation-rules')
 export class AutomationRuleController {
@@ -40,7 +41,7 @@ export class AutomationRuleController {
 
   @Post()
   @ApiOperation({ summary: 'Create automation rule' })
-  async create(@Body() data: Partial<AutomationRule>): Promise<AutomationRule> {
+  async create(@Body(new EntityBodyPipe(AutomationRule)) data: Partial<AutomationRule>): Promise<AutomationRule> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class AutomationRuleController {
   @ApiOperation({ summary: 'Update automation rule' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<AutomationRule>,
+    @Body(new EntityBodyPipe(AutomationRule)) data: Partial<AutomationRule>,
   ): Promise<AutomationRule> {
     return this.service.update(id, data);
   }

@@ -13,6 +13,7 @@ import {
 import { CrmApprovalWorkflowService } from './services/crm-approval-workflow.service';
 import { CrmApprovalWorkflow } from './entities/crm-approval-workflow.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/approval-workflows')
 export class CrmApprovalWorkflowController {
   constructor(private readonly service: CrmApprovalWorkflowService) {}
@@ -29,12 +30,12 @@ export class CrmApprovalWorkflowController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmApprovalWorkflow>) {
+  create(@Body(new EntityBodyPipe(CrmApprovalWorkflow)) data: Partial<CrmApprovalWorkflow>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmApprovalWorkflow>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmApprovalWorkflow)) data: Partial<CrmApprovalWorkflow>) {
     return this.service.update(id, data);
   }
 

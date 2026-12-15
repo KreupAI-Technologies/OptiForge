@@ -13,6 +13,7 @@ import { RecognitionService } from '../services/recognition.service';
 import { Recognition } from '../entities/recognition.entity';
 import { RecognitionComment } from '../entities/recognition-comment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Recognitions')
 @Controller('hr/recognitions')
 export class RecognitionController {
@@ -37,7 +38,7 @@ export class RecognitionController {
 
   @Post()
   create(
-    @Body() body: Partial<Recognition> & { companyId?: string },
+    @Body(new EntityBodyPipe(Recognition)) body: Partial<Recognition> & { companyId?: string },
   ): Promise<Recognition> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -45,7 +46,7 @@ export class RecognitionController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<Recognition>,
+    @Body(new EntityBodyPipe(Recognition)) body: Partial<Recognition>,
   ): Promise<Recognition> {
     return this.service.update(id, body);
   }
@@ -66,7 +67,7 @@ export class RecognitionController {
   @Post(':id/comments')
   addComment(
     @Param('id') id: string,
-    @Body() body: Partial<RecognitionComment>,
+    @Body(new EntityBodyPipe(RecognitionComment)) body: Partial<RecognitionComment>,
   ): Promise<RecognitionComment> {
     return this.service.addComment(id, body);
   }

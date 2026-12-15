@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ElearningCourseService } from '../services/elearning-course.service';
 import { ElearningCourse } from '../entities/elearning-course.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - ElearningCourse')
 @Controller('hr/elearning-courses')
 export class ElearningCourseController {
@@ -22,7 +23,7 @@ export class ElearningCourseController {
   }
 
   @Post()
-  create(@Body() body: Partial<ElearningCourse> & { companyId: string }): Promise<ElearningCourse> {
+  create(@Body(new EntityBodyPipe(ElearningCourse)) body: Partial<ElearningCourse> & { companyId: string }): Promise<ElearningCourse> {
     return this.service.create({
       ...body,
       companyId: body.companyId || 'company-1',
@@ -32,7 +33,7 @@ export class ElearningCourseController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ElearningCourse>,
+    @Body(new EntityBodyPipe(ElearningCourse)) body: Partial<ElearningCourse>,
   ): Promise<ElearningCourse> {
     return this.service.update(id, body);
   }

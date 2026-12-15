@@ -13,6 +13,7 @@ import {
 import { SalesTeamService } from './services/sales-team.service';
 import { SalesTeam } from './entities/sales-team.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/sales-teams')
 export class SalesTeamController {
   constructor(private readonly service: SalesTeamService) {}
@@ -29,12 +30,12 @@ export class SalesTeamController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<SalesTeam>) {
+  create(@Body(new EntityBodyPipe(SalesTeam)) data: Partial<SalesTeam>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<SalesTeam>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(SalesTeam)) data: Partial<SalesTeam>) {
     return this.service.update(id, data);
   }
 

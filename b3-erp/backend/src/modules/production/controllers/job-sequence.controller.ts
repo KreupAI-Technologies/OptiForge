@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { JobSequenceService } from '../services/job-sequence.service';
 import { JobSequence, SequencingRule } from '../entities/job-sequence.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Job Sequencing')
 @Controller('production/job-sequences')
 export class JobSequenceController {
@@ -13,7 +14,7 @@ export class JobSequenceController {
   @Post()
   @ApiOperation({ summary: 'Create a new job sequence' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<JobSequence>): Promise<JobSequence> {
+  async create(@Body(new EntityBodyPipe(JobSequence)) createDto: Partial<JobSequence>): Promise<JobSequence> {
     return this.jobSequenceService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class JobSequenceController {
   @Put(':id')
   @ApiOperation({ summary: 'Update job sequence' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<JobSequence>): Promise<JobSequence> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(JobSequence)) updateDto: Partial<JobSequence>): Promise<JobSequence> {
     return this.jobSequenceService.update(id, updateDto);
   }
 

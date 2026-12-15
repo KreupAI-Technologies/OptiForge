@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { VehicleService } from '../services/vehicle.service';
 import { Vehicle } from '../entities/vehicle.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Vehicles')
 @Controller('hr/vehicles')
 export class VehicleController {
@@ -29,7 +30,7 @@ export class VehicleController {
 
   @Post()
   create(
-    @Body() body: Partial<Vehicle> & { companyId: string },
+    @Body(new EntityBodyPipe(Vehicle)) body: Partial<Vehicle> & { companyId: string },
   ): Promise<Vehicle> {
     return this.service.create({
       ...body,
@@ -40,7 +41,7 @@ export class VehicleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<Vehicle>,
+    @Body(new EntityBodyPipe(Vehicle)) body: Partial<Vehicle>,
   ): Promise<Vehicle> {
     return this.service.update(id, body);
   }

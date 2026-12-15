@@ -12,6 +12,7 @@ import {
 import { BomReceipt } from '../entities/bom-receipt.entity';
 import { BomReceiptService } from '../services/bom-receipt.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/bom-receipts')
 export class BomReceiptController {
   constructor(private readonly bomReceiptService: BomReceiptService) {}
@@ -19,7 +20,7 @@ export class BomReceiptController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<BomReceipt>,
+    @Body(new EntityBodyPipe(BomReceipt)) data: Partial<BomReceipt>,
   ): Promise<BomReceipt> {
     return this.bomReceiptService.create(companyId, data);
   }
@@ -44,7 +45,7 @@ export class BomReceiptController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<BomReceipt>,
+    @Body(new EntityBodyPipe(BomReceipt)) data: Partial<BomReceipt>,
   ): Promise<BomReceipt> {
     return this.bomReceiptService.update(companyId, id, data);
   }

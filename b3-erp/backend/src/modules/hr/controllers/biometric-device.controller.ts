@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { BiometricDeviceService } from '../services/biometric-device.service';
 import { BiometricDevice } from '../entities/biometric-device.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Biometric Devices')
 @Controller('hr/biometric-devices')
 export class BiometricDeviceController {
@@ -32,7 +33,7 @@ export class BiometricDeviceController {
 
   @Post()
   create(
-    @Body() body: Partial<BiometricDevice> & { companyId?: string },
+    @Body(new EntityBodyPipe(BiometricDevice)) body: Partial<BiometricDevice> & { companyId?: string },
   ): Promise<BiometricDevice> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -40,7 +41,7 @@ export class BiometricDeviceController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<BiometricDevice>,
+    @Body(new EntityBodyPipe(BiometricDevice)) body: Partial<BiometricDevice>,
   ): Promise<BiometricDevice> {
     return this.service.update(id, body);
   }

@@ -13,6 +13,7 @@ import {
 import { CrmSocialAccountService } from './services/crm-social-account.service';
 import { CrmSocialAccount } from './entities/crm-social-account.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/social-accounts')
 export class CrmSocialAccountController {
   constructor(private readonly service: CrmSocialAccountService) {}
@@ -29,12 +30,12 @@ export class CrmSocialAccountController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmSocialAccount>) {
+  create(@Body(new EntityBodyPipe(CrmSocialAccount)) data: Partial<CrmSocialAccount>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmSocialAccount>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmSocialAccount)) data: Partial<CrmSocialAccount>) {
     return this.service.update(id, data);
   }
 

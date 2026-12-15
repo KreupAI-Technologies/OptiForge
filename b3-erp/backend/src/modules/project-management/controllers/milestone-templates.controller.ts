@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { MilestoneTemplatesService } from '../services/milestone-templates.service';
 import { MilestoneTemplateEntity } from '../entities/milestone-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/milestone-templates')
 export class MilestoneTemplatesController {
   constructor(private readonly templatesService: MilestoneTemplatesService) {}
@@ -17,12 +18,12 @@ export class MilestoneTemplatesController {
   }
 
   @Post()
-  create(@Body() body: Partial<MilestoneTemplateEntity>) {
+  create(@Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>) {
     return this.templatesService.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<MilestoneTemplateEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(MilestoneTemplateEntity)) body: Partial<MilestoneTemplateEntity>) {
     return this.templatesService.update(id, body);
   }
 

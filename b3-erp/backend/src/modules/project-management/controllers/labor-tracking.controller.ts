@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { LaborTrackingService } from '../services/labor-tracking.service';
 import { LaborEntryEntity } from '../entities/labor-entry.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/labor-tracking')
 export class LaborTrackingController {
   constructor(private readonly service: LaborTrackingService) {}
@@ -17,12 +18,12 @@ export class LaborTrackingController {
   }
 
   @Post()
-  create(@Body() body: Partial<LaborEntryEntity>) {
+  create(@Body(new EntityBodyPipe(LaborEntryEntity)) body: Partial<LaborEntryEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<LaborEntryEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(LaborEntryEntity)) body: Partial<LaborEntryEntity>) {
     return this.service.update(id, body);
   }
 

@@ -11,6 +11,7 @@ import {
 import { PromotionService } from '../services/promotion.service';
 import { Promotion } from '../entities/promotion.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/pricing/promotions')
 export class PromotionController {
   constructor(private readonly service: PromotionService) {}
@@ -26,12 +27,12 @@ export class PromotionController {
   }
 
   @Post()
-  create(@Body() data: Partial<Promotion>) {
+  create(@Body(new EntityBodyPipe(Promotion)) data: Partial<Promotion>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<Promotion>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(Promotion)) data: Partial<Promotion>) {
     return this.service.update(id, data);
   }
 

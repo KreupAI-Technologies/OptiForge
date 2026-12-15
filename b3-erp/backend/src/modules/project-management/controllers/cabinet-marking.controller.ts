@@ -11,6 +11,7 @@ import {
 import { CabinetMarkingService } from '../services/cabinet-marking.service';
 import { CabinetMarkingTask } from '../entities/cabinet-marking-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('api/project-management/cabinet-marking')
 export class CabinetMarkingController {
   constructor(private readonly service: CabinetMarkingService) {}
@@ -22,7 +23,7 @@ export class CabinetMarkingController {
   }
 
   @Post()
-  async create(@Body() body: Partial<CabinetMarkingTask>) {
+  async create(@Body(new EntityBodyPipe(CabinetMarkingTask)) body: Partial<CabinetMarkingTask>) {
     const data = await this.service.create(body);
     return { success: true, data };
   }
@@ -30,7 +31,7 @@ export class CabinetMarkingController {
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @Body() body: Partial<CabinetMarkingTask>,
+    @Body(new EntityBodyPipe(CabinetMarkingTask)) body: Partial<CabinetMarkingTask>,
   ) {
     const data = await this.service.update(id, body);
     return { success: true, data };

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportTroubleshootingArticleService } from '../services/support-troubleshooting-article.service';
 import { SupportTroubleshootingArticle } from '../entities/support-troubleshooting-article.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Troubleshooting Articles')
 @Controller('support/knowledge/troubleshooting')
 export class SupportTroubleshootingArticleController {
@@ -33,7 +34,7 @@ export class SupportTroubleshootingArticleController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportTroubleshootingArticle> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportTroubleshootingArticle)) body: Partial<SupportTroubleshootingArticle> & { companyId: string },
   ): Promise<SupportTroubleshootingArticle> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -41,7 +42,7 @@ export class SupportTroubleshootingArticleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportTroubleshootingArticle>,
+    @Body(new EntityBodyPipe(SupportTroubleshootingArticle)) body: Partial<SupportTroubleshootingArticle>,
   ): Promise<SupportTroubleshootingArticle> {
     return this.service.update(id, body);
   }

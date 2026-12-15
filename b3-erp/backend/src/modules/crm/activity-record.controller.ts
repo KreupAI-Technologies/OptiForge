@@ -13,6 +13,7 @@ import {
 import { ActivityRecordService } from './services/activity-record.service';
 import { ActivityRecord } from './entities/activity-record.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/activity-records')
 export class ActivityRecordController {
   constructor(private readonly service: ActivityRecordService) {}
@@ -44,12 +45,12 @@ export class ActivityRecordController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<ActivityRecord>) {
+  create(@Body(new EntityBodyPipe(ActivityRecord)) data: Partial<ActivityRecord>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<ActivityRecord>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(ActivityRecord)) data: Partial<ActivityRecord>) {
     return this.service.update(id, data);
   }
 

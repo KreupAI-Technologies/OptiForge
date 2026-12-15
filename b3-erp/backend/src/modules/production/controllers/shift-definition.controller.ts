@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShiftDefinitionService } from '../services/shift-definition.service';
 import { ShiftDefinition } from '../entities/shift-definition.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Settings')
 @Controller('production/shift-definitions')
 export class ShiftDefinitionController {
@@ -13,7 +14,7 @@ export class ShiftDefinitionController {
   @Post()
   @ApiOperation({ summary: 'Create a new shift definition' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShiftDefinition>): Promise<ShiftDefinition> {
+  async create(@Body(new EntityBodyPipe(ShiftDefinition)) createDto: Partial<ShiftDefinition>): Promise<ShiftDefinition> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class ShiftDefinitionController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shift definition' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ShiftDefinition>): Promise<ShiftDefinition> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShiftDefinition)) updateDto: Partial<ShiftDefinition>): Promise<ShiftDefinition> {
     return this.service.update(id, updateDto);
   }
 

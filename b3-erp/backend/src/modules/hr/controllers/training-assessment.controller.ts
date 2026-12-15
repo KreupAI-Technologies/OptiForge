@@ -13,6 +13,7 @@ import { TrainingAssessmentService } from '../services/training-assessment.servi
 import { TrainingAssessment } from '../entities/training-assessment.entity';
 import { TrainingAssessmentAttempt } from '../entities/training-assessment-attempt.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Training Assessments')
 @Controller('hr/training-assessments')
 export class TrainingAssessmentController {
@@ -39,7 +40,7 @@ export class TrainingAssessmentController {
 
   @Post()
   create(
-    @Body() body: Partial<TrainingAssessment> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingAssessment)) body: Partial<TrainingAssessment> & { companyId: string },
   ): Promise<TrainingAssessment> {
     return this.service.create({
       ...body,
@@ -50,7 +51,7 @@ export class TrainingAssessmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<TrainingAssessment>,
+    @Body(new EntityBodyPipe(TrainingAssessment)) body: Partial<TrainingAssessment>,
   ): Promise<TrainingAssessment> {
     return this.service.update(id, body);
   }

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { HrPolicyService } from '../services/hr-policy.service';
 import { HrPolicy } from '../entities/hr-policy.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Policies')
 @Controller('hr/policies')
 export class HrPolicyController {
@@ -33,7 +34,7 @@ export class HrPolicyController {
 
   @Post()
   create(
-    @Body() body: Partial<HrPolicy> & { companyId: string },
+    @Body(new EntityBodyPipe(HrPolicy)) body: Partial<HrPolicy> & { companyId: string },
   ): Promise<HrPolicy> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class HrPolicyController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<HrPolicy>,
+    @Body(new EntityBodyPipe(HrPolicy)) body: Partial<HrPolicy>,
   ): Promise<HrPolicy> {
     return this.service.update(id, body);
   }

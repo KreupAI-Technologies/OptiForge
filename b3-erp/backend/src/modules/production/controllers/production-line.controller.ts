@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ProductionLineService } from '../services/production-line.service';
 import { ProductionLine } from '../entities/production-line.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Settings')
 @Controller('production/production-lines')
 export class ProductionLineController {
@@ -13,7 +14,7 @@ export class ProductionLineController {
   @Post()
   @ApiOperation({ summary: 'Create a new production line' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ProductionLine>): Promise<ProductionLine> {
+  async create(@Body(new EntityBodyPipe(ProductionLine)) createDto: Partial<ProductionLine>): Promise<ProductionLine> {
     return this.productionLineService.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class ProductionLineController {
   @Put(':id')
   @ApiOperation({ summary: 'Update production line' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ProductionLine>): Promise<ProductionLine> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductionLine)) updateDto: Partial<ProductionLine>): Promise<ProductionLine> {
     return this.productionLineService.update(id, updateDto);
   }
 

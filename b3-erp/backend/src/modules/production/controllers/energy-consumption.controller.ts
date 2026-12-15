@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { EnergyConsumptionService } from '../services/energy-consumption.service';
 import { EnergyConsumption, EnergyType } from '../entities/energy-consumption.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Sustainability - Energy Consumption')
 @Controller('production/sustainability/energy-consumption')
 export class EnergyConsumptionController {
@@ -13,7 +14,7 @@ export class EnergyConsumptionController {
   @Post()
   @ApiOperation({ summary: 'Create energy consumption record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<EnergyConsumption>): Promise<EnergyConsumption> {
+  async create(@Body(new EntityBodyPipe(EnergyConsumption)) createDto: Partial<EnergyConsumption>): Promise<EnergyConsumption> {
     return this.energyConsumptionService.create(createDto);
   }
 
@@ -64,7 +65,7 @@ export class EnergyConsumptionController {
   @Put(':id')
   @ApiOperation({ summary: 'Update energy consumption record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<EnergyConsumption>): Promise<EnergyConsumption> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(EnergyConsumption)) updateDto: Partial<EnergyConsumption>): Promise<EnergyConsumption> {
     return this.energyConsumptionService.update(id, updateDto);
   }
 

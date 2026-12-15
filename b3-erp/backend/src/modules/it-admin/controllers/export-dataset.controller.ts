@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ExportDatasetService } from '../services/export-dataset.service';
 import { ExportDataset } from '../entities/export-dataset.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Export Datasets')
 @Controller('it-admin/export-datasets')
 export class ExportDatasetController {
@@ -38,7 +39,7 @@ export class ExportDatasetController {
 
   @Post()
   @ApiOperation({ summary: 'Create export dataset' })
-  async create(@Body() data: Partial<ExportDataset>): Promise<ExportDataset> {
+  async create(@Body(new EntityBodyPipe(ExportDataset)) data: Partial<ExportDataset>): Promise<ExportDataset> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class ExportDatasetController {
   @ApiOperation({ summary: 'Update export dataset' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ExportDataset>,
+    @Body(new EntityBodyPipe(ExportDataset)) data: Partial<ExportDataset>,
   ): Promise<ExportDataset> {
     return this.service.update(id, data);
   }

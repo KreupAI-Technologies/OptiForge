@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ArCustomerAccountService } from '../services/ar-customer-account.service';
 import { ArCustomerAccount } from '../entities/ar-customer-account.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Accounts Receivable')
 @Controller('finance/receivables')
 export class ArCustomerAccountController {
@@ -27,7 +28,7 @@ export class ArCustomerAccountController {
   @Post()
   @ApiOperation({ summary: 'Create AR customer account' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  create(@Body() dto: Partial<ArCustomerAccount>): Promise<ArCustomerAccount> {
+  create(@Body(new EntityBodyPipe(ArCustomerAccount)) dto: Partial<ArCustomerAccount>): Promise<ArCustomerAccount> {
     return this.service.create(dto);
   }
 
@@ -43,7 +44,7 @@ export class ArCustomerAccountController {
   @ApiResponse({ status: HttpStatus.OK })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<ArCustomerAccount>,
+    @Body(new EntityBodyPipe(ArCustomerAccount)) dto: Partial<ArCustomerAccount>,
   ): Promise<ArCustomerAccount> {
     return this.service.update(id, dto);
   }
