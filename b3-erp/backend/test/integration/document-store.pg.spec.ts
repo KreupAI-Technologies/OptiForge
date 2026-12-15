@@ -90,10 +90,44 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
     b.paidAmount = 999;
     await expect(collection.save(b)).rejects.toBeInstanceOf(ConflictException);
     expect((await collection.get(invoice.id)).paidAmount).toBe(1000);
+    // The usual spread update keeps the loaded version and stays checked.
+    const c = await collection.get(invoice.id);
+    const d = await collection.get(invoice.id);
+    await collection.save({ ...c, paidAmount: 10 });
+    await expect(collection.save({ ...d, paidAmount: 20 })).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(JSON.stringify({ ...c })).not.toContain('documentVersion');
+  });
+
+  it('rolls back every write of a failed transaction', async () => {
+    const col = store.collection<any>('tx-probe');
+    await col.insert({ id: 'a', n: 1 });
+    await expect(
+      store.transaction(async (tx) => {
+        const t = tx.collection<any>('tx-probe');
+        const a = await t.get('a');
+        await t.save({ ...a, n: 2 });
+        await t.insert({ id: 'b', n: 1 });
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect((await col.get('a')).n).toBe(1);
+    expect(await col.get('b')).toBeNull();
   });
 
   it('no longer seeds demo warranty claims', async () => {
     const warranties = new WarrantiesService(store);
     expect(await warranties.findAllClaims()).toEqual([]);
+  });
+
+  it('records a warranty claim and its count together', async () => {
+    const svc = new WarrantiesService(store);
+    const w = await svc.create({ customerId: 'C9', productId: 'P1', durationMonths: 12 } as any);
+    const claim = await svc.createClaim(w.id, { issueDescription: 'x' } as any);
+    expect(claim?.id).toMatch(/^CLAIM-/);
+    expect((await svc.findOne(w.id))?.totalClaims).toBe(1);
+    await svc.closeClaim(claim!.id, 'fixed', 'tech', 500);
+    expect((await svc.findOne(w.id))?.totalClaimCost).toBe(500);
   });
 });

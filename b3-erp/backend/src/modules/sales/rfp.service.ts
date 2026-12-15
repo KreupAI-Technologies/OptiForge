@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { v4 as uuidv4 } from 'uuid';
+import { DocumentCollection, DocumentStore } from '../../common/persistence/document-store';
+import { EventBusService } from '../workflow/services/event-bus.service';
 import { CreateRFPDto } from './dto/create-rfp.dto';
 import { UpdateRFPDto } from './dto/update-rfp.dto';
 import { RFP, RFPStatus } from './entities/rfp.entity';
-import { v4 as uuidv4 } from 'uuid';
-import { EventBusService } from '../workflow/services/event-bus.service';
-import { DocumentCollection, DocumentStore } from '../../common/persistence/document-store';
 
 @Injectable()
 export class RFPService {
@@ -33,10 +33,11 @@ export class RFPService {
         ...item,
         id: uuidv4(),
       })),
-      requirements: createRFPDto.requirements?.map((req) => ({
-        ...req,
-        id: uuidv4(),
-      })) || [],
+      requirements:
+        createRFPDto.requirements?.map((req) => ({
+          ...req,
+          id: uuidv4(),
+        })) || [],
       timeline: createRFPDto.timeline || [],
       attachments: [],
       createdAt: now,
@@ -53,7 +54,7 @@ export class RFPService {
       customerId: rfp.customerId || '',
       customerName: rfp.customerName,
       totalAmount: rfp.estimatedBudget,
-      items: rfp.items.map(item => ({
+      items: rfp.items.map((item) => ({
         itemId: item.id,
         itemName: item.itemName,
         quantity: item.quantity,
@@ -77,7 +78,7 @@ export class RFPService {
     toDate?: string;
     search?: string;
   }): Promise<RFP[]> {
-    let rfps = (await this.rfps.all());
+    let rfps = await this.rfps.all();
 
     if (filters) {
       if (filters.status) {
@@ -97,15 +98,11 @@ export class RFPService {
       }
       if (filters.fromDate) {
         const fromDate = new Date(filters.fromDate);
-        rfps = rfps.filter(
-          (rfp) => new Date(rfp.issueDate) >= fromDate,
-        );
+        rfps = rfps.filter((rfp) => new Date(rfp.issueDate) >= fromDate);
       }
       if (filters.toDate) {
         const toDate = new Date(filters.toDate);
-        rfps = rfps.filter(
-          (rfp) => new Date(rfp.issueDate) <= toDate,
-        );
+        rfps = rfps.filter((rfp) => new Date(rfp.issueDate) <= toDate);
       }
       if (filters.search) {
         const searchLower = filters.search.toLowerCase();
@@ -119,10 +116,7 @@ export class RFPService {
       }
     }
 
-    return rfps.sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    return rfps.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
   async findOne(id: string): Promise<RFP> {
@@ -134,9 +128,7 @@ export class RFPService {
   }
 
   async findByNumber(rfpNumber: string): Promise<RFP | undefined> {
-    return (await this.rfps.all()).find(
-      (rfp) => rfp.rfpNumber === rfpNumber,
-    );
+    return (await this.rfps.all()).find((rfp) => rfp.rfpNumber === rfpNumber);
   }
 
   async update(id: string, updateRFPDto: UpdateRFPDto): Promise<RFP> {
@@ -276,13 +268,15 @@ export class RFPService {
       customerId: updatedRFP.customerId || '',
       customerName: updatedRFP.customerName,
       totalAmount: updatedRFP.estimatedBudget || updatedRFP.proposalValue,
-      items: updatedRFP.items.map(item => ({
+      items: updatedRFP.items.map((item) => ({
         itemId: item.id,
         itemName: item.itemName,
         quantity: item.quantity,
         unit: item.unit,
       })),
-      deliveryDate: updatedRFP.expectedCompletionDate ? new Date(updatedRFP.expectedCompletionDate) : undefined,
+      deliveryDate: updatedRFP.expectedCompletionDate
+        ? new Date(updatedRFP.expectedCompletionDate)
+        : undefined,
       status: updatedRFP.status,
       userId: approver,
     });
@@ -313,7 +307,7 @@ export class RFPService {
   }
 
   async getStatistics(): Promise<any> {
-    const rfps = (await this.rfps.all());
+    const rfps = await this.rfps.all();
 
     const stats = {
       total: rfps.length,
@@ -384,31 +378,21 @@ export class RFPService {
   }
 
   async getDashboard(): Promise<any> {
-    const stats = this.getStatistics();
-    const rfps = (await this.rfps.all());
+    const [stats, rfps] = await Promise.all([this.getStatistics(), this.rfps.all()]);
 
     const recentRFPs = rfps
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      )
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10);
 
     const highPriorityRFPs = rfps
       .filter((rfp) => rfp.priority === 'urgent' || rfp.priority === 'high')
-      .filter(
-        (rfp) =>
-          rfp.status !== RFPStatus.APPROVED &&
-          rfp.status !== RFPStatus.REJECTED,
-      );
+      .filter((rfp) => rfp.status !== RFPStatus.APPROVED && rfp.status !== RFPStatus.REJECTED);
 
     const upcomingDeadlines = rfps
       .filter((rfp) => {
         const deadline = new Date(rfp.submissionDeadline);
         const now = new Date();
-        const daysUntil = Math.ceil(
-          (deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-        );
+        const daysUntil = Math.ceil((deadline.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
         return (
           daysUntil > 0 &&
           daysUntil <= 14 &&
@@ -418,8 +402,7 @@ export class RFPService {
       })
       .sort(
         (a, b) =>
-          new Date(a.submissionDeadline).getTime() -
-          new Date(b.submissionDeadline).getTime(),
+          new Date(a.submissionDeadline).getTime() - new Date(b.submissionDeadline).getTime(),
       );
 
     return {

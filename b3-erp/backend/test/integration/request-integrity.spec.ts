@@ -87,7 +87,8 @@ describe('Request integrity (integration)', () => {
         approverName: 'CFO',
       })
       .expect(201);
-    expect(res.body).toEqual({ name: 'x', createdBy: 'user-7', approverName: 'asha' });
+    // version is a business field on many tables; a create never records an approval.
+    expect(res.body).toEqual({ name: 'x', version: 9, createdBy: 'user-7' });
   });
 
   it('drops an id in the body of an update', async () => {

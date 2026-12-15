@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
+import { CreateWarrantyClaimDto } from '../dto/create-warranty-claim.dto';
 import { CreateWarrantyDto } from '../dto/create-warranty.dto';
 import { UpdateWarrantyDto } from '../dto/update-warranty.dto';
-import { CreateWarrantyClaimDto } from '../dto/create-warranty-claim.dto';
 import {
   Warranty,
   WarrantyClaim,
@@ -18,7 +18,7 @@ export class WarrantiesService {
   private readonly warranties: DocumentCollection<Warranty>;
   private readonly claims: DocumentCollection<WarrantyClaim>;
 
-  constructor(store: DocumentStore) {
+  constructor(private readonly store: DocumentStore) {
     this.warranties = store.collection<Warranty>('after-sales.warranties');
     this.claims = store.collection<WarrantyClaim>('after-sales.warranty-claims');
   }
@@ -95,7 +95,9 @@ export class WarrantiesService {
 
   async update(id: string, updateWarrantyDto: UpdateWarrantyDto): Promise<Warranty | null> {
     const existing = await this.warranties.get(id);
-    if (!existing) return null;
+    if (!existing) {
+      return null;
+    }
 
     const updated = {
       ...existing,
@@ -115,7 +117,9 @@ export class WarrantiesService {
     updatedBy: string,
   ): Promise<Warranty | null> {
     const warranty = await this.findOne(id);
-    if (!warranty) return null;
+    if (!warranty) {
+      return null;
+    }
 
     const newEndDate = new Date(warranty.endDate);
     newEndDate.setMonth(newEndDate.getMonth() + durationMonths);
@@ -138,9 +142,11 @@ export class WarrantiesService {
     warranty.status = WarrantyStatus.ACTIVE;
     warranty.updatedBy = updatedBy;
     warranty.updatedAt = new Date();
-    await this.warranties.save(warranty);
-
-    return this.warranties.insert(extendedWarranty);
+    return this.store.transaction(async (tx) => {
+      const warranties = tx.collection<Warranty>(this.warranties.name);
+      await warranties.save(warranty);
+      return warranties.insert(extendedWarranty);
+    });
   }
 
   async transferWarranty(
@@ -151,7 +157,9 @@ export class WarrantiesService {
     transferredBy: string,
   ): Promise<Warranty | null> {
     const warranty = await this.findOne(id);
-    if (!warranty) return null;
+    if (!warranty) {
+      return null;
+    }
 
     warranty.transferredFrom = warranty.customerId;
     warranty.transferredTo = newCustomerId;
@@ -168,7 +176,9 @@ export class WarrantiesService {
 
   async voidWarranty(id: string, reason: string, updatedBy: string): Promise<Warranty | null> {
     const warranty = await this.findOne(id);
-    if (!warranty) return null;
+    if (!warranty) {
+      return null;
+    }
 
     // The entity has no void reason/date fields; status and updatedBy record it.
     warranty.status = WarrantyStatus.CANCELLED;
@@ -194,7 +204,9 @@ export class WarrantiesService {
     createWarrantyClaimDto: CreateWarrantyClaimDto,
   ): Promise<WarrantyClaim | null> {
     const warranty = await this.findOne(warrantyId);
-    if (!warranty) return null;
+    if (!warranty) {
+      return null;
+    }
 
     if (warranty.status !== WarrantyStatus.ACTIVE) {
       throw new Error('Can only create claims for active warranties');
@@ -221,11 +233,14 @@ export class WarrantiesService {
       oemClaim: false,
     } as WarrantyClaim;
 
-    await this.claims.insert(claim);
-
     warranty.totalClaims += 1;
     warranty.updatedAt = new Date();
-    await this.warranties.save(warranty);
+    // One transaction: the claim and the warranty's claim count land together,
+    // and the warranty's version check refuses a count from a stale read.
+    await this.store.transaction(async (tx) => {
+      await tx.collection<Warranty>(this.warranties.name).save(warranty);
+      await tx.collection<WarrantyClaim>(this.claims.name).insert(claim);
+    });
 
     return claim;
   }
@@ -234,9 +249,15 @@ export class WarrantiesService {
     return this.claims.get(claimId);
   }
 
-  async approveClaim(claimId: string, approvedBy: string, approvalNotes?: string): Promise<WarrantyClaim | null> {
+  async approveClaim(
+    claimId: string,
+    approvedBy: string,
+    approvalNotes?: string,
+  ): Promise<WarrantyClaim | null> {
     const claim = await this.findClaim(claimId);
-    if (!claim) return null;
+    if (!claim) {
+      return null;
+    }
 
     claim.status = ClaimStatus.APPROVED;
     claim.approvalDate = new Date();
@@ -247,9 +268,15 @@ export class WarrantiesService {
     return this.claims.save(claim);
   }
 
-  async rejectClaim(claimId: string, rejectedBy: string, rejectionReason: string): Promise<WarrantyClaim | null> {
+  async rejectClaim(
+    claimId: string,
+    rejectedBy: string,
+    rejectionReason: string,
+  ): Promise<WarrantyClaim | null> {
     const claim = await this.findClaim(claimId);
-    if (!claim) return null;
+    if (!claim) {
+      return null;
+    }
 
     claim.status = ClaimStatus.REJECTED;
     claim.rejectionReason = rejectionReason;
@@ -267,24 +294,33 @@ export class WarrantiesService {
     partsReplaced?: string[],
   ): Promise<WarrantyClaim | null> {
     const claim = await this.findClaim(claimId);
-    if (!claim) return null;
+    if (!claim) {
+      return null;
+    }
 
     claim.status = ClaimStatus.CLOSED;
     claim.resolutionDate = new Date();
     claim.resolutionNotes = resolution;
     claim.totalCost = actualCost ?? claim.totalCost;
     if (partsReplaced) {
-      claim.partsReplaced = partsReplaced.map((name) => ({ partId: 'unknown', partName: name, quantity: 1, cost: 0 }));
+      claim.partsReplaced = partsReplaced.map((name) => ({
+        partId: 'unknown',
+        partName: name,
+        quantity: 1,
+        cost: 0,
+      }));
     }
     claim.updatedAt = new Date();
-    await this.claims.save(claim);
-
-    const warranty = await this.findOne(claim.warrantyId);
-    if (warranty && actualCost) {
-      warranty.totalClaimCost += actualCost;
-      warranty.updatedAt = new Date();
-      await this.warranties.save(warranty);
-    }
+    await this.store.transaction(async (tx) => {
+      await tx.collection<WarrantyClaim>(this.claims.name).save(claim);
+      const warranties = tx.collection<Warranty>(this.warranties.name);
+      const warranty = await warranties.get(claim.warrantyId);
+      if (warranty && actualCost) {
+        warranty.totalClaimCost += actualCost;
+        warranty.updatedAt = new Date();
+        await warranties.save(warranty);
+      }
+    });
 
     return claim;
   }
