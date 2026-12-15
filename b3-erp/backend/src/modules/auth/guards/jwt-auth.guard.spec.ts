@@ -55,4 +55,29 @@ describe('JwtAuthGuard', () => {
 
         expect(spy).toHaveBeenCalledWith(IS_PUBLIC_KEY, [ctx.getHandler(), ctx.getClass()]);
     });
+
+    describe('demo mode', () => {
+        const saved = { ...process.env };
+        afterEach(() => {
+            process.env = { ...saved };
+        });
+
+        it('is ignored unless the deployment is labelled demo', () => {
+            process.env.DEMO_MODE = 'true';
+            process.env.DEPLOYMENT_ENV = 'production';
+            const reflector = new Reflector();
+            jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
+            const result = new JwtAuthGuard(reflector).canActivate(makeContext());
+            expect(result).not.toBe(true);
+            Promise.resolve(result as Promise<boolean>).catch(() => undefined);
+        });
+
+        it('lets anonymous callers through on the demo deployment', () => {
+            process.env.DEMO_MODE = 'true';
+            process.env.DEPLOYMENT_ENV = 'demo';
+            const reflector = new Reflector();
+            jest.spyOn(reflector, 'getAllAndOverride').mockReturnValue(false);
+            expect(new JwtAuthGuard(reflector).canActivate(makeContext())).toBe(true);
+        });
+    });
 });
