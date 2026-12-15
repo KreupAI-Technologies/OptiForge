@@ -55,6 +55,10 @@ services:
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL
         value: https://b3-erp-frontend.onrender.com
+      # Render puts one load balancer in front of the service. Trust exactly
+      # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
+      - key: TRUST_PROXY
+        value: "1"
 
   # Frontend (Next.js) — the demo UI, deployed as a prebuilt image from GHCR.
   - type: web
