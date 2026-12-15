@@ -2,10 +2,16 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  NotImplementedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { MESIntegration, IntegrationStatus, IntegrationType } from '../entities/mes-integration.entity';
+import { probeTcp, resolveOutboundHost } from '../../../common/net/outbound-host';
+import {
+  MESIntegration,
+  IntegrationStatus,
+  IntegrationType,
+} from '../entities/mes-integration.entity';
 
 @Injectable()
 export class MESIntegrationService {
@@ -43,7 +49,9 @@ export class MESIntegrationService {
     }
 
     if (filters?.integrationType) {
-      query.andWhere('integration.integrationType = :integrationType', { integrationType: filters.integrationType });
+      query.andWhere('integration.integrationType = :integrationType', {
+        integrationType: filters.integrationType,
+      });
     }
 
     query.orderBy('integration.createdAt', 'DESC');
@@ -86,37 +94,64 @@ export class MESIntegrationService {
     return this.mesIntegrationRepository.save(integration);
   }
 
-  async sync(id: string): Promise<any> {
+  /**
+   * No protocol connector (OPC UA, MQTT, Modbus, ...) is installed yet, so a
+   * sync cannot move any data. Say so instead of reporting a fake success.
+   */
+  async sync(id: string): Promise<never> {
     const integration = await this.findOne(id);
 
     if (integration.status !== 'active') {
       throw new BadRequestException('Integration is not active');
     }
 
-    // Mock sync operation
-    integration.lastSyncAt = new Date();
-    integration.lastSyncStatus = 'success';
-    integration.recordsSynced += 10;
-
-    await this.mesIntegrationRepository.save(integration);
-
-    return {
-      integrationId: integration.id,
-      syncStatus: 'success',
-      recordsSynced: 10,
-      syncedAt: integration.lastSyncAt,
-    };
+    throw new NotImplementedException(
+      `No ${integration.protocol} connector is installed, so ${integration.integrationName} cannot be synced yet`,
+    );
   }
 
-  async testConnection(id: string): Promise<any> {
+  /**
+   * Checks that the configured host and port accept a TCP connection and
+   * times the handshake. It proves the machine is reachable, not that the
+   * protocol or credentials are right.
+   */
+  async testConnection(id: string): Promise<{
+    integrationId: string;
+    host: string;
+    port: number;
+    connectionStatus: 'reachable' | 'unreachable';
+    latencyMs: number | null;
+    error: string | null;
+    testedAt: Date;
+  }> {
     const integration = await this.findOne(id);
+    const host = integration.connectionConfig?.host;
+    const port = Number(integration.connectionConfig?.port);
+    if (!host || !Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new BadRequestException('Integration has no valid host and port configured');
+    }
+    const timeoutMs = Math.min(
+      Math.max(Number(integration.connectionConfig?.timeout) || 5000, 500),
+      15000,
+    );
 
-    // Mock connection test
+    const address = await resolveOutboundHost(host);
+    const probe = await probeTcp(address, port, timeoutMs);
+    const testedAt = new Date();
+
+    if (!probe.reachable) {
+      integration.errorCount = (integration.errorCount ?? 0) + 1;
+      await this.mesIntegrationRepository.save(integration);
+    }
+
     return {
       integrationId: integration.id,
-      connectionStatus: 'connected',
-      latency: Math.round(Math.random() * 100),
-      testedAt: new Date(),
+      host,
+      port,
+      connectionStatus: probe.reachable ? 'reachable' : 'unreachable',
+      latencyMs: probe.latencyMs,
+      error: probe.error,
+      testedAt,
     };
   }
 
