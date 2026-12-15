@@ -27,6 +27,7 @@ import {
   History,
   Send,
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // TypeScript Interfaces
 interface AgingBucket {
@@ -332,7 +333,7 @@ export default function ViewPayablePage() {
     const csv = [headers, ...rows]
       .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

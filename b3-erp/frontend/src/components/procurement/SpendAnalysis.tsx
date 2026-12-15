@@ -82,6 +82,7 @@ import {
   Funnel,
   LabelList
 } from 'recharts'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface SpendData {
   category: string
@@ -301,7 +302,7 @@ export default function SpendAnalysis() {
     const rows = spendByCategory.map((c) =>
       [c.category, c.current, c.previous, c.budget, c.variance, c.suppliers, c.transactions].join(',')
     )
-    triggerDownload(`spend-analysis-${Date.now()}.csv`, 'text/csv', [header, ...rows].join('\n'))
+    triggerDownload(`spend-analysis-${Date.now()}.csv`, 'text/csv', neutralizeCsvFormulas([header, ...rows].join('\n')))
   }
 
   return (

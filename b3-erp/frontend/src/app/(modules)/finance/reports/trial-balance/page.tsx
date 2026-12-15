@@ -13,6 +13,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface TrialBalanceAccount {
   accountCode: string;
@@ -115,7 +116,7 @@ export default function TrialBalancePage() {
     );
     const totalRow = ['Total', '', '', '', totalDebit, totalCredit, ''].map(escape).join(',');
     const csv = [headers.map(escape).join(','), ...rows, totalRow].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

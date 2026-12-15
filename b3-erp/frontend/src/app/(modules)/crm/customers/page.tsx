@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar, TrendingUp, DollarSign, Download, Filter, ArrowUpDown, ChevronLeft, ChevronRight, Upload, Save, Check, X, UserPlus, FileSpreadsheet, MapPin, ShoppingCart, FileText, Video, Users, GitMerge, Zap, Clock, Activity } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Customer {
   id: string;
@@ -478,7 +479,7 @@ export default function CustomersPage() {
       ].join(','))
     ].join('\n');
 
-    const blob = new Blob([csvData], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csvData)], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

@@ -20,6 +20,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface TDSTransaction {
   id: string;
@@ -425,7 +426,7 @@ export default function TDSManagementPage() {
       ]);
 
       const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

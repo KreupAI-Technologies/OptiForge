@@ -21,6 +21,7 @@ import {
   AlertCircle,
   CheckCircle
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CostCenter {
   id: string;
@@ -341,7 +342,7 @@ export default function CostCentersPage() {
       ].join('\n');
 
       // Create blob and download
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
 

@@ -17,6 +17,7 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Currency {
   id: string
@@ -226,7 +227,7 @@ export default function CurrencyManagementPage() {
       headers.join(','),
       ...rows.map(r => headers.map(h => escape((r as Record<string, unknown>)[h])).join(',')),
     ].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

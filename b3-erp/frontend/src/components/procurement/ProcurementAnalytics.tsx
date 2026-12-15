@@ -30,6 +30,7 @@ import {
   procurementReportTemplateService,
   type ProcurementReportTemplate,
 } from '@/services/procurement-report-template.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProcurementAnalyticsProps {}
 
@@ -1007,7 +1008,7 @@ const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
   const exportAnalyticsData = (_options: unknown) => {
     const header = 'Category,Amount,Percentage,Trend';
     const rows = spendByCategory.map((c) => [c.category, c.amount, c.percentage, c.trend].join(','));
-    triggerDownload(`procurement-analytics-${Date.now()}.csv`, 'text/csv', [header, ...rows].join('\n'));
+    triggerDownload(`procurement-analytics-${Date.now()}.csv`, 'text/csv', neutralizeCsvFormulas([header, ...rows].join('\n')));
   };
 
   return (

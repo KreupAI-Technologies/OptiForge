@@ -25,6 +25,7 @@ import {
   X
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Collection {
   id: string;
@@ -232,7 +233,7 @@ export default function CollectionsPage() {
       const csvContent = [headers, ...rows]
         .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
         .join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

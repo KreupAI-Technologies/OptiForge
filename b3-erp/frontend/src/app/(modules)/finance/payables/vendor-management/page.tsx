@@ -25,6 +25,7 @@ import {
   FileText,
   Award
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Vendor {
   recordId: string;
@@ -268,7 +269,7 @@ export default function VendorManagementPage() {
     const csv = [headers, ...rows]
       .map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
