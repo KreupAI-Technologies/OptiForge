@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { WasteRecordService } from '../services/waste-record.service';
 import { WasteRecord, WasteType, DisposalMethod } from '../entities/waste-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Sustainability - Waste Records')
 @Controller('production/sustainability/waste-records')
 export class WasteRecordController {
@@ -13,7 +14,7 @@ export class WasteRecordController {
   @Post()
   @ApiOperation({ summary: 'Create waste record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<WasteRecord>): Promise<WasteRecord> {
+  async create(@Body(new EntityBodyPipe(WasteRecord)) createDto: Partial<WasteRecord>): Promise<WasteRecord> {
     return this.wasteRecordService.create(createDto);
   }
 
@@ -66,7 +67,7 @@ export class WasteRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update waste record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<WasteRecord>): Promise<WasteRecord> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WasteRecord)) updateDto: Partial<WasteRecord>): Promise<WasteRecord> {
     return this.wasteRecordService.update(id, updateDto);
   }
 

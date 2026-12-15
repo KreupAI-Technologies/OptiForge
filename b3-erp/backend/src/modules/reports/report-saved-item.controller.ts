@@ -18,6 +18,7 @@ import {
 import { ReportSavedItemService } from './services/report-saved-item.service';
 import { ReportSavedItem } from './entities/report-saved-item.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 /**
  * User-saved / custom reports ("My Reports" on the custom report builder).
  * Additive TypeORM-backed store, independent of the Prisma SavedReport model.
@@ -49,7 +50,7 @@ export class ReportSavedItemController {
 
   @Post()
   @ApiOperation({ summary: 'Create a saved/custom report' })
-  create(@Body() body: Partial<ReportSavedItem>) {
+  create(@Body(new EntityBodyPipe(ReportSavedItem)) body: Partial<ReportSavedItem>) {
     return this.service.create(body);
   }
 
@@ -58,7 +59,7 @@ export class ReportSavedItemController {
   @ApiParam({ name: 'id' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ReportSavedItem> & { companyId: string },
+    @Body(new EntityBodyPipe(ReportSavedItem)) body: Partial<ReportSavedItem> & { companyId: string },
   ) {
     const { companyId, ...data } = body;
     return this.service.update(id, companyId, data);

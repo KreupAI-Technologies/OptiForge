@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AutomationWorkflowService } from '../services/automation-workflow.service';
 import { AutomationWorkflow } from '../entities/automation-workflow.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Automation')
 @Controller('production/automation-workflows')
 export class AutomationWorkflowController {
@@ -13,7 +14,7 @@ export class AutomationWorkflowController {
   @Post()
   @ApiOperation({ summary: 'Create a new automation workflow' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AutomationWorkflow>): Promise<AutomationWorkflow> {
+  async create(@Body(new EntityBodyPipe(AutomationWorkflow)) createDto: Partial<AutomationWorkflow>): Promise<AutomationWorkflow> {
     return this.automationWorkflowService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class AutomationWorkflowController {
   @Put(':id')
   @ApiOperation({ summary: 'Update automation workflow' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AutomationWorkflow>): Promise<AutomationWorkflow> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AutomationWorkflow)) updateDto: Partial<AutomationWorkflow>): Promise<AutomationWorkflow> {
     return this.automationWorkflowService.update(id, updateDto);
   }
 

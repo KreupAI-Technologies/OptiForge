@@ -13,6 +13,7 @@ import {
 import { SocialIntegrationService } from './services/social-integration.service';
 import { SocialIntegration } from './entities/social-integration.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/social-integrations')
 export class SocialIntegrationController {
   constructor(private readonly integrationService: SocialIntegrationService) {}
@@ -29,12 +30,12 @@ export class SocialIntegrationController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<SocialIntegration>) {
+  create(@Body(new EntityBodyPipe(SocialIntegration)) data: Partial<SocialIntegration>) {
     return this.integrationService.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<SocialIntegration>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(SocialIntegration)) data: Partial<SocialIntegration>) {
     return this.integrationService.update(id, data);
   }
 

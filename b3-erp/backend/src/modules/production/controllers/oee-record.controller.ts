@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { OEERecordService } from '../services/oee-record.service';
 import { OEERecord } from '../entities/oee-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - OEE Analytics')
 @Controller('production/oee-records')
 export class OEERecordController {
@@ -13,7 +14,7 @@ export class OEERecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new OEE record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<OEERecord>): Promise<OEERecord> {
+  async create(@Body(new EntityBodyPipe(OEERecord)) createDto: Partial<OEERecord>): Promise<OEERecord> {
     return this.oeeRecordService.create(createDto);
   }
 
@@ -62,7 +63,7 @@ export class OEERecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update OEE record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<OEERecord>): Promise<OEERecord> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(OEERecord)) updateDto: Partial<OEERecord>): Promise<OEERecord> {
     return this.oeeRecordService.update(id, updateDto);
   }
 

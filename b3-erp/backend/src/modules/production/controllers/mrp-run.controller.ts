@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MRPRunService } from '../services/mrp-run.service';
 import { MRPRun } from '../entities/mrp-run.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - MRP')
 @Controller('production/mrp-runs')
 export class MRPRunController {
@@ -13,7 +14,7 @@ export class MRPRunController {
   @Post()
   @ApiOperation({ summary: 'Create a new MRP run' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MRPRun>): Promise<MRPRun> {
+  async create(@Body(new EntityBodyPipe(MRPRun)) createDto: Partial<MRPRun>): Promise<MRPRun> {
     return this.mrpRunService.create(createDto);
   }
 

@@ -13,6 +13,7 @@ import {
 import { CrmPortalUserService } from './services/crm-portal-user.service';
 import { CrmPortalUser } from './entities/crm-portal-user.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/portal-users')
 export class CrmPortalUserController {
   constructor(private readonly service: CrmPortalUserService) {}
@@ -29,12 +30,12 @@ export class CrmPortalUserController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmPortalUser>) {
+  create(@Body(new EntityBodyPipe(CrmPortalUser)) data: Partial<CrmPortalUser>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmPortalUser>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmPortalUser)) data: Partial<CrmPortalUser>) {
     return this.service.update(id, data);
   }
 

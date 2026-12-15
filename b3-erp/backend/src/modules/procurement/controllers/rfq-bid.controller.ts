@@ -10,6 +10,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { RFQBid } from '../entities/rfq-bid.entity';
 import { RFQBidService } from '../services/rfq-bid.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Procurement - RFQ Bids')
 @Controller('procurement/rfq')
 export class RFQBidController {
@@ -29,7 +30,7 @@ export class RFQBidController {
   create(
     @Headers('x-company-id') companyId: string,
     @Param('id') rfqId: string,
-    @Body() data: Partial<RFQBid>,
+    @Body(new EntityBodyPipe(RFQBid)) data: Partial<RFQBid>,
   ): Promise<RFQBid> {
     return this.bidService.create(companyId, rfqId, data);
   }

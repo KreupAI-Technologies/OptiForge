@@ -39,6 +39,9 @@ export class RolePermissionSeederService implements OnModuleInit {
         // SUPER_ADMIN gets all permissions
         roleCode: 'SUPER_ADMIN',
         permissionCodes: [
+          'PROJECT_VIEW', 'PROJECT_CREATE', 'PROJECT_EDIT', 'PROJECT_DELETE', 'PROJECT_APPROVE',
+          'SERVICE_VIEW', 'SERVICE_CREATE', 'SERVICE_EDIT', 'SERVICE_DELETE',
+          'REPORTS_EDIT', 'REPORTS_DELETE',
           'HR_VIEW', 'HR_CREATE', 'HR_EDIT', 'HR_DELETE', 'HR_APPROVE',
           'SALES_VIEW', 'SALES_CREATE', 'SALES_EDIT', 'SALES_DELETE', 'SALES_APPROVE',
           'FINANCE_VIEW', 'FINANCE_CREATE', 'FINANCE_EDIT', 'FINANCE_DELETE', 'FINANCE_APPROVE',
@@ -55,6 +58,9 @@ export class RolePermissionSeederService implements OnModuleInit {
         // ADMIN gets most permissions except system admin delete
         roleCode: 'ADMIN',
         permissionCodes: [
+          'PROJECT_VIEW', 'PROJECT_CREATE', 'PROJECT_EDIT', 'PROJECT_DELETE', 'PROJECT_APPROVE',
+          'SERVICE_VIEW', 'SERVICE_CREATE', 'SERVICE_EDIT', 'SERVICE_DELETE',
+          'REPORTS_EDIT', 'REPORTS_DELETE',
           'HR_VIEW', 'HR_CREATE', 'HR_EDIT', 'HR_DELETE', 'HR_APPROVE',
           'SALES_VIEW', 'SALES_CREATE', 'SALES_EDIT', 'SALES_DELETE', 'SALES_APPROVE',
           'FINANCE_VIEW', 'FINANCE_CREATE', 'FINANCE_EDIT', 'FINANCE_APPROVE',
@@ -71,6 +77,9 @@ export class RolePermissionSeederService implements OnModuleInit {
         // MANAGER gets view, create, edit, and approve permissions
         roleCode: 'MANAGER',
         permissionCodes: [
+          'PROJECT_VIEW', 'PROJECT_CREATE', 'PROJECT_EDIT', 'PROJECT_APPROVE',
+          'SERVICE_VIEW', 'SERVICE_CREATE', 'SERVICE_EDIT',
+          'REPORTS_EDIT',
           'HR_VIEW', 'HR_CREATE', 'HR_EDIT', 'HR_APPROVE',
           'SALES_VIEW', 'SALES_CREATE', 'SALES_EDIT', 'SALES_APPROVE',
           'FINANCE_VIEW', 'FINANCE_CREATE', 'FINANCE_EDIT', 'FINANCE_APPROVE',
@@ -86,6 +95,8 @@ export class RolePermissionSeederService implements OnModuleInit {
         // SUPERVISOR gets view, create, and edit permissions
         roleCode: 'SUPERVISOR',
         permissionCodes: [
+          'PROJECT_VIEW', 'PROJECT_CREATE', 'PROJECT_EDIT',
+          'SERVICE_VIEW', 'SERVICE_CREATE', 'SERVICE_EDIT',
           'HR_VIEW', 'HR_CREATE', 'HR_EDIT',
           'SALES_VIEW', 'SALES_CREATE', 'SALES_EDIT',
           'PRODUCTION_VIEW', 'PRODUCTION_CREATE', 'PRODUCTION_EDIT',
@@ -99,6 +110,8 @@ export class RolePermissionSeederService implements OnModuleInit {
         // EXECUTIVE gets view, create, and limited edit permissions
         roleCode: 'EXECUTIVE',
         permissionCodes: [
+          'PROJECT_VIEW', 'PROJECT_CREATE', 'PROJECT_EDIT',
+          'SERVICE_VIEW', 'SERVICE_CREATE', 'SERVICE_EDIT',
           'HR_VIEW', 'HR_CREATE', 'HR_EDIT',
           'SALES_VIEW', 'SALES_CREATE', 'SALES_EDIT',
           'PRODUCTION_VIEW', 'PRODUCTION_CREATE', 'PRODUCTION_EDIT',
@@ -112,6 +125,8 @@ export class RolePermissionSeederService implements OnModuleInit {
         // OPERATOR gets view and create for operational modules
         roleCode: 'OPERATOR',
         permissionCodes: [
+          'PROJECT_VIEW',
+          'SERVICE_VIEW', 'SERVICE_CREATE',
           'PRODUCTION_VIEW', 'PRODUCTION_CREATE', 'PRODUCTION_EDIT',
           'INVENTORY_VIEW', 'INVENTORY_CREATE',
           'QUALITY_VIEW', 'QUALITY_CREATE',
@@ -122,6 +137,8 @@ export class RolePermissionSeederService implements OnModuleInit {
         // VIEWER gets only view permissions
         roleCode: 'VIEWER',
         permissionCodes: [
+          'PROJECT_VIEW',
+          'SERVICE_VIEW',
           'HR_VIEW',
           'SALES_VIEW',
           'FINANCE_VIEW',

@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { WorkloadAssignmentService } from '../services/workload-assignment.service';
 import { WorkloadAssignment } from '../entities/workload-assignment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Human-Centric')
 @Controller('production/workload-assignments')
 export class WorkloadAssignmentController {
@@ -13,7 +14,7 @@ export class WorkloadAssignmentController {
   @Post()
   @ApiOperation({ summary: 'Create a new workload assignment' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
+  async create(@Body(new EntityBodyPipe(WorkloadAssignment)) createDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
     return this.workloadAssignmentService.create(createDto);
   }
 
@@ -64,7 +65,7 @@ export class WorkloadAssignmentController {
   @Put(':id')
   @ApiOperation({ summary: 'Update workload assignment' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WorkloadAssignment)) updateDto: Partial<WorkloadAssignment>): Promise<WorkloadAssignment> {
     return this.workloadAssignmentService.update(id, updateDto);
   }
 

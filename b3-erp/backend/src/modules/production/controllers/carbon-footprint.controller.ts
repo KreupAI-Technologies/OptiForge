@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { CarbonFootprintService } from '../services/carbon-footprint.service';
 import { CarbonFootprint, EmissionScope, EmissionSource } from '../entities/carbon-footprint.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Sustainability - Carbon Footprint')
 @Controller('production/sustainability/carbon-footprint')
 export class CarbonFootprintController {
@@ -13,7 +14,7 @@ export class CarbonFootprintController {
   @Post()
   @ApiOperation({ summary: 'Create carbon footprint record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
+  async create(@Body(new EntityBodyPipe(CarbonFootprint)) createDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
     return this.carbonFootprintService.create(createDto);
   }
 
@@ -53,7 +54,7 @@ export class CarbonFootprintController {
   @Put(':id')
   @ApiOperation({ summary: 'Update carbon footprint record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(CarbonFootprint)) updateDto: Partial<CarbonFootprint>): Promise<CarbonFootprint> {
     return this.carbonFootprintService.update(id, updateDto);
   }
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 import { CreateServiceInvoiceDto } from '../dto/create-service-invoice.dto';
 import { UpdateServiceInvoiceDto } from '../dto/update-service-invoice.dto';
 import {
@@ -9,15 +10,20 @@ import {
 
 @Injectable()
 export class ServiceBillingService {
-  private invoices: ServiceInvoice[] = [];
-  private payments: PaymentCollection[] = [];
-  private invoiceIdCounter = 1;
-  private paymentIdCounter = 1;
+  // Stored in app_documents (were process-memory arrays, lost on restart).
+  private readonly invoices: DocumentCollection<ServiceInvoice>;
+  private readonly payments: DocumentCollection<PaymentCollection>;
 
-  createInvoice(createServiceInvoiceDto: CreateServiceInvoiceDto): ServiceInvoice {
+  constructor(store: DocumentStore) {
+    this.invoices = store.collection<ServiceInvoice>('after-sales.service-invoices');
+    this.payments = store.collection<PaymentCollection>('after-sales.service-payments');
+  }
+
+  async createInvoice(createServiceInvoiceDto: CreateServiceInvoiceDto): Promise<ServiceInvoice> {
+    const seq = await this.invoices.nextNumber();
     const invoice: ServiceInvoice = {
-      id: `INV-${String(this.invoiceIdCounter++).padStart(6, '0')}`,
-      invoiceNumber: `SI-${new Date().getFullYear()}-${String(this.invoiceIdCounter).padStart(5, '0')}`,
+      id: `INV-${String(seq).padStart(6, '0')}`,
+      invoiceNumber: `SI-${new Date().getFullYear()}-${String(seq).padStart(5, '0')}`,
       status: InvoiceStatus.DRAFT,
       ...createServiceInvoiceDto,
       lineItems: createServiceInvoiceDto.lineItems.map(item => ({
@@ -57,16 +63,16 @@ export class ServiceBillingService {
       updatedAt: new Date(),
     };
 
-    this.invoices.push(invoice);
-    return invoice;
+    return this.invoices.insert(invoice);
   }
 
-  findAllInvoices(filters?: {
+  async findAllInvoices(filters?: {
     status?: string;
     customerId?: string;
     invoiceType?: string;
-  }): ServiceInvoice[] {
-    let filtered = [...this.invoices];
+  }): Promise<ServiceInvoice[]> {
+    const allInvoices = await this.invoices.all();
+    let filtered = allInvoices;
 
     if (filters?.status) {
       filtered = filtered.filter((i) => i.status === filters.status);
@@ -84,32 +90,27 @@ export class ServiceBillingService {
     return filtered;
   }
 
-  findOneInvoice(id: string): ServiceInvoice | null {
-    const invoice = this.invoices.find((i) => i.id === id) || null;
+  async findOneInvoice(id: string): Promise<ServiceInvoice | null> {
+    const invoice = await this.invoices.get(id);
     if (invoice) {
       this.checkAndUpdateOverdue(invoice);
     }
     return invoice;
   }
 
-  updateInvoice(
+  async updateInvoice(
     id: string,
     updateServiceInvoiceDto: UpdateServiceInvoiceDto,
-  ): ServiceInvoice | null {
-    const index = this.invoices.findIndex((i) => i.id === id);
-    if (index === -1) return null;
+  ): Promise<ServiceInvoice | null> {
+    const existing = await this.invoices.get(id);
+    if (!existing) return null;
 
-    this.invoices[index] = {
-      ...this.invoices[index],
-      ...updateServiceInvoiceDto,
-      updatedAt: new Date(),
-    };
-
-    return this.invoices[index];
+    Object.assign(existing, updateServiceInvoiceDto, { id: existing.id, updatedAt: new Date() });
+    return this.invoices.save(existing);
   }
 
-  sendInvoice(id: string, sentBy: string): ServiceInvoice | null {
-    const invoice = this.findOneInvoice(id);
+  async sendInvoice(id: string, sentBy: string): Promise<ServiceInvoice | null> {
+    const invoice = await this.findOneInvoice(id);
     if (!invoice) return null;
 
     invoice.status = InvoiceStatus.SENT;
@@ -117,10 +118,10 @@ export class ServiceBillingService {
     invoice.sentBy = sentBy;
     invoice.updatedAt = new Date();
 
-    return invoice;
+    return this.invoices.save(invoice);
   }
 
-  recordPayment(
+  async recordPayment(
     id: string,
     paymentData: {
       amount: number;
@@ -130,15 +131,16 @@ export class ServiceBillingService {
       notes?: string;
       recordedBy: string;
     },
-  ): PaymentCollection {
-    const invoice = this.findOneInvoice(id);
+  ): Promise<PaymentCollection> {
+    const invoice = await this.findOneInvoice(id);
     if (!invoice) {
       throw new Error('Invoice not found');
     }
 
+    const seq = await this.payments.nextNumber();
     const payment: PaymentCollection = {
-      id: `PAY-${String(this.paymentIdCounter++).padStart(6, '0')}`,
-      paymentNumber: `PMT-${new Date().getFullYear()}-${String(this.paymentIdCounter).padStart(6, '0')}`,
+      id: `PAY-${String(seq).padStart(6, '0')}`,
+      paymentNumber: `PMT-${new Date().getFullYear()}-${String(seq).padStart(6, '0')}`,
       invoiceId: id,
       invoiceNumber: invoice.invoiceNumber,
       customerId: invoice.customerId,
@@ -156,7 +158,6 @@ export class ServiceBillingService {
       updatedAt: new Date(),
     };
 
-    this.payments.push(payment);
 
     // Update invoice payment status
     invoice.paidAmount = (invoice.paidAmount ?? 0) + paymentData.amount;
@@ -173,11 +174,15 @@ export class ServiceBillingService {
 
     invoice.updatedAt = new Date();
 
-    return payment;
+    // Saving the invoice first: its version check refuses the write if another
+    // payment changed it meanwhile, so no payment is recorded against a stale
+    // balance.
+    await this.invoices.save(invoice);
+    return this.payments.insert(payment);
   }
 
-  voidInvoice(id: string, reason: string, voidedBy: string): ServiceInvoice | null {
-    const invoice = this.findOneInvoice(id);
+  async voidInvoice(id: string, reason: string, voidedBy: string): Promise<ServiceInvoice | null> {
+    const invoice = await this.findOneInvoice(id);
     if (!invoice) return null;
 
     invoice.status = InvoiceStatus.VOID;
@@ -186,15 +191,15 @@ export class ServiceBillingService {
     invoice.updatedBy = voidedBy;
     invoice.updatedAt = new Date();
 
-    return invoice;
+    return this.invoices.save(invoice);
   }
 
-  writeOffInvoice(
+  async writeOffInvoice(
     id: string,
     reason: string,
     approvedBy: string,
-  ): ServiceInvoice | null {
-    const invoice = this.findOneInvoice(id);
+  ): Promise<ServiceInvoice | null> {
+    const invoice = await this.findOneInvoice(id);
     if (!invoice) return null;
 
     invoice.status = InvoiceStatus.WRITTEN_OFF;
@@ -203,15 +208,16 @@ export class ServiceBillingService {
     invoice.writeOffApprovedBy = approvedBy;
     invoice.updatedAt = new Date();
 
-    return invoice;
+    return this.invoices.save(invoice);
   }
 
-  getOverdueInvoices(): ServiceInvoice[] {
+  async getOverdueInvoices(): Promise<ServiceInvoice[]> {
+    const allInvoices = await this.invoices.all();
     const now = new Date();
-    return this.invoices.filter((invoice) => {
+    return allInvoices.filter((invoice) => {
       return (
         [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID].includes(invoice.status) &&
-        invoice.dueDate < now &&
+        new Date(invoice.dueDate) < now &&
         (invoice.balanceAmount ?? 0) > 0
       );
     });
@@ -221,20 +227,20 @@ export class ServiceBillingService {
     const now = new Date();
     if (
       [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID].includes(invoice.status) &&
-      invoice.dueDate < now &&
+      new Date(invoice.dueDate) < now &&
       (invoice.balanceAmount ?? 0) > 0
     ) {
       invoice.isOverdue = true;
 
       // Calculate overdue days
       const daysDiff = Math.floor(
-        (now.getTime() - invoice.dueDate.getTime()) / (1000 * 60 * 60 * 24),
+        (now.getTime() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24),
       );
       invoice.overdueDays = daysDiff;
     }
   }
 
-  generateAMCInvoices(month: number, year: number, generatedBy: string): ServiceInvoice[] {
+  async generateAMCInvoices(month: number, year: number, generatedBy: string): Promise<ServiceInvoice[]> {
     // This would typically fetch active AMC contracts and generate invoices
     // For now, returning empty array as this requires integration with ServiceContractsService
     // In a real implementation, this would:
@@ -250,14 +256,15 @@ export class ServiceBillingService {
     return generatedInvoices;
   }
 
-  getRevenueSummary(startDate?: Date, endDate?: Date) {
-    let filtered = [...this.invoices];
+  async getRevenueSummary(startDate?: Date, endDate?: Date) {
+    const allInvoices = await this.invoices.all();
+    let filtered = allInvoices;
 
     if (startDate) {
-      filtered = filtered.filter((i) => i.invoiceDate >= startDate);
+      filtered = filtered.filter((i) => new Date(i.invoiceDate) >= startDate);
     }
     if (endDate) {
-      filtered = filtered.filter((i) => i.invoiceDate <= endDate);
+      filtered = filtered.filter((i) => new Date(i.invoiceDate) <= endDate);
     }
 
     const totalInvoiced = filtered.reduce((sum, i) => sum + i.totalAmount, 0);
@@ -280,14 +287,15 @@ export class ServiceBillingService {
     };
   }
 
-  getRevenueByType(startDate?: Date, endDate?: Date) {
-    let filtered = [...this.invoices];
+  async getRevenueByType(startDate?: Date, endDate?: Date) {
+    const allInvoices = await this.invoices.all();
+    let filtered = allInvoices;
 
     if (startDate) {
-      filtered = filtered.filter((i) => i.invoiceDate >= startDate);
+      filtered = filtered.filter((i) => new Date(i.invoiceDate) >= startDate);
     }
     if (endDate) {
-      filtered = filtered.filter((i) => i.invoiceDate <= endDate);
+      filtered = filtered.filter((i) => new Date(i.invoiceDate) <= endDate);
     }
 
     const revenueByType: Record<string, { count: number; amount: number }> = {};
@@ -303,38 +311,41 @@ export class ServiceBillingService {
     return revenueByType;
   }
 
-  getPaymentHistory(
+  async getPaymentHistory(
     customerId?: string,
     startDate?: Date,
     endDate?: Date,
-  ): PaymentCollection[] {
-    let filtered = [...this.payments];
+  ): Promise<PaymentCollection[]> {
+    const allPayments = await this.payments.all();
+    let filtered = allPayments;
 
     if (customerId) {
       filtered = filtered.filter((p) => p.customerId === customerId);
     }
     if (startDate) {
-      filtered = filtered.filter((p) => p.paymentDate >= startDate);
+      filtered = filtered.filter((p) => new Date(p.paymentDate) >= startDate);
     }
     if (endDate) {
-      filtered = filtered.filter((p) => p.paymentDate <= endDate);
+      filtered = filtered.filter((p) => new Date(p.paymentDate) <= endDate);
     }
 
     return filtered.sort(
-      (a, b) => b.paymentDate.getTime() - a.paymentDate.getTime(),
+      (a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime(),
     );
   }
 
-  getStatistics() {
-    const total = this.invoices.length;
-    const draft = this.invoices.filter((i) => i.status === InvoiceStatus.DRAFT).length;
-    const sent = this.invoices.filter((i) => i.status === InvoiceStatus.SENT).length;
-    const paid = this.invoices.filter((i) => i.status === InvoiceStatus.PAID).length;
-    const overdue = this.getOverdueInvoices().length;
+  async getStatistics() {
+    const allPayments = await this.payments.all();
+    const allInvoices = await this.invoices.all();
+    const total = allInvoices.length;
+    const draft = allInvoices.filter((i) => i.status === InvoiceStatus.DRAFT).length;
+    const sent = allInvoices.filter((i) => i.status === InvoiceStatus.SENT).length;
+    const paid = allInvoices.filter((i) => i.status === InvoiceStatus.PAID).length;
+    const overdue = (await this.getOverdueInvoices()).length;
 
-    const totalInvoiced = this.invoices.reduce((sum, i) => sum + i.totalAmount, 0);
-    const totalCollected = this.invoices.reduce((sum, i) => sum + (i.paidAmount ?? 0), 0);
-    const totalOutstanding = this.invoices.reduce(
+    const totalInvoiced = allInvoices.reduce((sum, i) => sum + i.totalAmount, 0);
+    const totalCollected = allInvoices.reduce((sum, i) => sum + (i.paidAmount ?? 0), 0);
+    const totalOutstanding = allInvoices.reduce(
       (sum, i) => sum + (i.balanceAmount ?? 0),
       0,
     );
@@ -349,17 +360,14 @@ export class ServiceBillingService {
       totalCollected,
       totalOutstanding,
       collectionRate: totalInvoiced > 0 ? (totalCollected / totalInvoiced) * 100 : 0,
-      totalPayments: this.payments.length,
+      totalPayments: allPayments.length,
     };
   }
 
-  removeInvoice(id: string): { message: string } {
-    const index = this.invoices.findIndex((i) => i.id === id);
-    if (index === -1) {
+  async removeInvoice(id: string): Promise<{ message: string }> {
+    if (!(await this.invoices.remove(id))) {
       return { message: 'Invoice not found' };
     }
-
-    this.invoices.splice(index, 1);
     return { message: 'Invoice deleted successfully' };
   }
 }

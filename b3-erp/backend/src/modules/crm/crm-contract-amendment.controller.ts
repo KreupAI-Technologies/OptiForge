@@ -13,6 +13,7 @@ import {
 import { CrmContractAmendmentService } from './services/crm-contract-amendment.service';
 import { CrmContractAmendment } from './entities/crm-contract-amendment.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/contract-amendments')
 export class CrmContractAmendmentController {
   constructor(private readonly service: CrmContractAmendmentService) {}
@@ -29,12 +30,12 @@ export class CrmContractAmendmentController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmContractAmendment>) {
+  create(@Body(new EntityBodyPipe(CrmContractAmendment)) data: Partial<CrmContractAmendment>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmContractAmendment>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmContractAmendment)) data: Partial<CrmContractAmendment>) {
     return this.service.update(id, data);
   }
 

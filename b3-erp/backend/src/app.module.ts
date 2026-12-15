@@ -1,8 +1,11 @@
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { RequestIntegrityInterceptor } from './common/request-integrity';
+import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
+import { PersistenceModule } from './common/persistence/persistence.module';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -50,6 +53,9 @@ import { SalesModule } from './modules/sales/sales.module';
 import { SupportModule } from './modules/support/support.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
 
+// Scope every TypeORM select/update/delete to the request's company.
+installTenantQueryFilter();
+
 @Module({
   imports: [
     // Configuration
@@ -83,6 +89,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: { rejectUnauthorized: false },
           };
@@ -99,12 +106,14 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
           migrationsTableName: MIGRATIONS_TABLE,
           migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
         };
       },
       inject: [ConfigService],
     }),
+    PersistenceModule,
 
     // Bull Queue
     BullModule.forRootAsync({
@@ -170,6 +179,16 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Tenant isolation: scope every request to the caller's company.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantInterceptor,
+    // A user flagged mustChangePassword (e.g. the initial admin) can only use
+    // the change-password flow until they have changed it.
+    {
+      provide: APP_GUARD,
+      useClass: PasswordChangeRequiredGuard,
     },
     AuditLogger,
   ],

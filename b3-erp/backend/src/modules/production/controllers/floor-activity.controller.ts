@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { FloorActivityService } from '../services/floor-activity.service';
 import { FloorActivity } from '../entities/floor-activity.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Floor Activities')
 @Controller('production/floor-activities')
 export class FloorActivityController {
@@ -13,7 +14,7 @@ export class FloorActivityController {
   @Post()
   @ApiOperation({ summary: 'Create a new floor activity' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<FloorActivity>): Promise<FloorActivity> {
+  async create(@Body(new EntityBodyPipe(FloorActivity)) createDto: Partial<FloorActivity>): Promise<FloorActivity> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class FloorActivityController {
   @Put(':id')
   @ApiOperation({ summary: 'Update floor activity' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<FloorActivity>): Promise<FloorActivity> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(FloorActivity)) updateDto: Partial<FloorActivity>): Promise<FloorActivity> {
     return this.service.update(id, updateDto);
   }
 

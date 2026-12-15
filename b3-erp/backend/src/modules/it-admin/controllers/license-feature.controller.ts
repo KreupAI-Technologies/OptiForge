@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { LicenseFeatureService } from '../services/license-feature.service';
 import { LicenseFeature } from '../entities/license-feature.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - License Features')
 @Controller('it-admin/license-features')
 export class LicenseFeatureController {
@@ -38,7 +39,7 @@ export class LicenseFeatureController {
 
   @Post()
   @ApiOperation({ summary: 'Create license feature' })
-  async create(@Body() data: Partial<LicenseFeature>): Promise<LicenseFeature> {
+  async create(@Body(new EntityBodyPipe(LicenseFeature)) data: Partial<LicenseFeature>): Promise<LicenseFeature> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class LicenseFeatureController {
   @ApiOperation({ summary: 'Update license feature' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<LicenseFeature>,
+    @Body(new EntityBodyPipe(LicenseFeature)) data: Partial<LicenseFeature>,
   ): Promise<LicenseFeature> {
     return this.service.update(id, data);
   }

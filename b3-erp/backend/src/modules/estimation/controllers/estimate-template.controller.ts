@@ -19,6 +19,7 @@ import {
 } from '../entities/estimate-template.entity';
 import { EstimateTemplateService } from '../services/estimate-template.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/templates')
 export class EstimateTemplateController {
   constructor(
@@ -29,7 +30,7 @@ export class EstimateTemplateController {
   @Post()
   createTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimateTemplate>,
+    @Body(new EntityBodyPipe(EstimateTemplate)) data: Partial<EstimateTemplate>,
   ): Promise<EstimateTemplate> {
     return this.estimateTemplateService.createTemplate(companyId, data);
   }
@@ -60,7 +61,7 @@ export class EstimateTemplateController {
   updateTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EstimateTemplate>,
+    @Body(new EntityBodyPipe(EstimateTemplate)) data: Partial<EstimateTemplate>,
   ): Promise<EstimateTemplate> {
     return this.estimateTemplateService.updateTemplate(companyId, id, data);
   }
@@ -77,7 +78,7 @@ export class EstimateTemplateController {
   @Post('boq')
   createBOQTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<BOQTemplate>,
+    @Body(new EntityBodyPipe(BOQTemplate)) data: Partial<BOQTemplate>,
   ): Promise<BOQTemplate> {
     return this.estimateTemplateService.createBOQTemplate(companyId, data);
   }
@@ -106,7 +107,7 @@ export class EstimateTemplateController {
   updateBOQTemplate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<BOQTemplate>,
+    @Body(new EntityBodyPipe(BOQTemplate)) data: Partial<BOQTemplate>,
   ): Promise<BOQTemplate> {
     return this.estimateTemplateService.updateBOQTemplate(companyId, id, data);
   }
@@ -123,7 +124,7 @@ export class EstimateTemplateController {
   @Post('cost-categories')
   createCostCategory(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CostCategory>,
+    @Body(new EntityBodyPipe(CostCategory)) data: Partial<CostCategory>,
   ): Promise<CostCategory> {
     return this.estimateTemplateService.createCostCategory(companyId, data);
   }
@@ -161,7 +162,7 @@ export class EstimateTemplateController {
   updateCostCategory(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CostCategory>,
+    @Body(new EntityBodyPipe(CostCategory)) data: Partial<CostCategory>,
   ): Promise<CostCategory> {
     return this.estimateTemplateService.updateCostCategory(companyId, id, data);
   }
@@ -178,7 +179,7 @@ export class EstimateTemplateController {
   @Post('workflows')
   createWorkflow(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimateApprovalWorkflow>,
+    @Body(new EntityBodyPipe(EstimateApprovalWorkflow)) data: Partial<EstimateApprovalWorkflow>,
   ): Promise<EstimateApprovalWorkflow> {
     return this.estimateTemplateService.createWorkflow(companyId, data);
   }
@@ -220,7 +221,7 @@ export class EstimateTemplateController {
   updateWorkflow(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EstimateApprovalWorkflow>,
+    @Body(new EntityBodyPipe(EstimateApprovalWorkflow)) data: Partial<EstimateApprovalWorkflow>,
   ): Promise<EstimateApprovalWorkflow> {
     return this.estimateTemplateService.updateWorkflow(companyId, id, data);
   }
@@ -237,7 +238,7 @@ export class EstimateTemplateController {
   @Post('versions')
   createVersion(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimateVersion>,
+    @Body(new EntityBodyPipe(EstimateVersion)) data: Partial<EstimateVersion>,
   ): Promise<EstimateVersion> {
     return this.estimateTemplateService.createVersion(companyId, data);
   }

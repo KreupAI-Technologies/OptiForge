@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import { ShopFloorAttendanceService } from '../services/shop-floor-attendance.service';
 import { ShopFloorAttendance } from '../entities/shop-floor-attendance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Shop Floor Attendance')
 @Controller('production/shopfloor/attendance')
 export class ShopFloorAttendanceController {
@@ -13,7 +14,7 @@ export class ShopFloorAttendanceController {
   @Post('start-shift')
   @ApiOperation({ summary: 'Operator start-shift (clock in)' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async startShift(@Body() dto: Partial<ShopFloorAttendance>): Promise<ShopFloorAttendance> {
+  async startShift(@Body(new EntityBodyPipe(ShopFloorAttendance)) dto: Partial<ShopFloorAttendance>): Promise<ShopFloorAttendance> {
     return this.service.startShift(dto);
   }
 
@@ -21,7 +22,7 @@ export class ShopFloorAttendanceController {
   @ApiOperation({ summary: 'Operator end-shift (clock out) with production summary' })
   @ApiResponse({ status: HttpStatus.CREATED })
   async endShift(
-    @Body() dto: Partial<ShopFloorAttendance> & { id?: string },
+    @Body(new EntityBodyPipe(ShopFloorAttendance)) dto: Partial<ShopFloorAttendance> & { id?: string },
   ): Promise<ShopFloorAttendance> {
     return this.service.endShift(dto);
   }

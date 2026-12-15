@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ReworkItemService } from '../services/rework-item.service';
 import { ReworkItem } from '../entities/rework-item.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Quality - Rework Items')
 @Controller('quality/rework-items')
 export class ReworkItemController {
@@ -21,7 +22,7 @@ export class ReworkItemController {
 
   @Post()
   @ApiOperation({ summary: 'Create a rework item' })
-  async create(@Body() data: Partial<ReworkItem>): Promise<ReworkItem> {
+  async create(@Body(new EntityBodyPipe(ReworkItem)) data: Partial<ReworkItem>): Promise<ReworkItem> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class ReworkItemController {
   @ApiOperation({ summary: 'Update rework item' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ReworkItem>,
+    @Body(new EntityBodyPipe(ReworkItem)) data: Partial<ReworkItem>,
   ): Promise<ReworkItem> {
     return this.service.update(id, data);
   }

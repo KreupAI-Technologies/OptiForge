@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShiftHandoffService } from '../services/shift-handoff.service';
 import { ShiftHandoff, HandoffStatus, HandoffShiftType } from '../entities/shift-handoff.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Collaboration - Shift Handoff')
 @Controller('production/collaboration/shift-handoffs')
 export class ShiftHandoffController {
@@ -13,7 +14,7 @@ export class ShiftHandoffController {
   @Post()
   @ApiOperation({ summary: 'Create shift handoff' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
+  async create(@Body(new EntityBodyPipe(ShiftHandoff)) createDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
     return this.shiftHandoffService.create(createDto);
   }
 
@@ -66,7 +67,7 @@ export class ShiftHandoffController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shift handoff' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShiftHandoff)) updateDto: Partial<ShiftHandoff>): Promise<ShiftHandoff> {
     return this.shiftHandoffService.update(id, updateDto);
   }
 

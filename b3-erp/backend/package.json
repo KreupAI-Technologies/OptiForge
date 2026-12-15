@@ -133,10 +133,10 @@
     "coverageDirectory": "./coverage",
     "coverageThreshold": {
       "global": {
-        "statements": 3.5,
+        "statements": 3.7,
         "branches": 3,
-        "functions": 2.5,
-        "lines": 3.5
+        "functions": 2.7,
+        "lines": 3.7
       }
     },
     "testEnvironment": "node",

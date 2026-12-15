@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollStatutoryFilingService } from '../services/payroll-statutory-filing.service';
 import { PayrollStatutoryFiling } from '../entities/payroll-statutory-filing.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Payroll Statutory Filings')
 @Controller('hr/statutory-filings')
 export class PayrollStatutoryFilingController {
@@ -48,7 +49,7 @@ export class PayrollStatutoryFilingController {
   @Post()
   @ApiOperation({ summary: 'Create a statutory filing' })
   create(
-    @Body() body: Partial<PayrollStatutoryFiling> & { companyId?: string },
+    @Body(new EntityBodyPipe(PayrollStatutoryFiling)) body: Partial<PayrollStatutoryFiling> & { companyId?: string },
   ): Promise<PayrollStatutoryFiling> {
     return this.service.create(body);
   }
@@ -57,7 +58,7 @@ export class PayrollStatutoryFilingController {
   @ApiOperation({ summary: 'Update a statutory filing' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PayrollStatutoryFiling>,
+    @Body(new EntityBodyPipe(PayrollStatutoryFiling)) body: Partial<PayrollStatutoryFiling>,
   ): Promise<PayrollStatutoryFiling> {
     return this.service.update(id, body);
   }

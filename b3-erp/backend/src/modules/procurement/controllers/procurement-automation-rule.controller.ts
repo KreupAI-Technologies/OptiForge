@@ -12,6 +12,7 @@ import {
 import { ProcurementAutomationRule } from '../entities/procurement-automation-rule.entity';
 import { ProcurementAutomationRuleService } from '../services/procurement-automation-rule.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/automation-rules')
 export class ProcurementAutomationRuleController {
   constructor(
@@ -21,7 +22,7 @@ export class ProcurementAutomationRuleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementAutomationRule>,
+    @Body(new EntityBodyPipe(ProcurementAutomationRule)) data: Partial<ProcurementAutomationRule>,
   ): Promise<ProcurementAutomationRule> {
     return this.service.create(companyId, data);
   }
@@ -51,7 +52,7 @@ export class ProcurementAutomationRuleController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementAutomationRule>,
+    @Body(new EntityBodyPipe(ProcurementAutomationRule)) data: Partial<ProcurementAutomationRule>,
   ): Promise<ProcurementAutomationRule> {
     return this.service.update(companyId, id, data);
   }

@@ -12,6 +12,7 @@ import {
 import { ProcurementComplianceRecord } from '../entities/procurement-compliance-record.entity';
 import { ProcurementComplianceRecordService } from '../services/procurement-compliance-record.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/compliance-records')
 export class ProcurementComplianceRecordController {
   constructor(
@@ -21,7 +22,7 @@ export class ProcurementComplianceRecordController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementComplianceRecord>,
+    @Body(new EntityBodyPipe(ProcurementComplianceRecord)) data: Partial<ProcurementComplianceRecord>,
   ): Promise<ProcurementComplianceRecord> {
     return this.service.create(companyId, data);
   }
@@ -47,7 +48,7 @@ export class ProcurementComplianceRecordController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementComplianceRecord>,
+    @Body(new EntityBodyPipe(ProcurementComplianceRecord)) data: Partial<ProcurementComplianceRecord>,
   ): Promise<ProcurementComplianceRecord> {
     return this.service.update(companyId, id, data);
   }

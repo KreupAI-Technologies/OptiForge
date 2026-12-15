@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { PlannedOrderService } from '../services/planned-order.service';
 import { PlannedOrder } from '../entities/planned-order.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Planned Orders')
 @Controller('production/planned-orders')
 export class PlannedOrderController {
@@ -13,7 +14,7 @@ export class PlannedOrderController {
   @Post()
   @ApiOperation({ summary: 'Create a new planned order' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<PlannedOrder>): Promise<PlannedOrder> {
+  async create(@Body(new EntityBodyPipe(PlannedOrder)) createDto: Partial<PlannedOrder>): Promise<PlannedOrder> {
     return this.plannedOrderService.create(createDto);
   }
 
@@ -40,7 +41,7 @@ export class PlannedOrderController {
   @Put(':id')
   @ApiOperation({ summary: 'Update planned order' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<PlannedOrder>): Promise<PlannedOrder> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(PlannedOrder)) updateDto: Partial<PlannedOrder>): Promise<PlannedOrder> {
     return this.plannedOrderService.update(id, updateDto);
   }
 
