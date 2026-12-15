@@ -1703,6 +1703,8 @@ export class FinanceService {
     inputTax?: number;
     netTax?: number;
     rows?: any[];
+    ackNo?: string;
+    filedDate?: string;
   }): Promise<any> {
     return this.request<any>('/finance/gst/returns/file', {
       method: 'POST',
@@ -1741,6 +1743,8 @@ export class FinanceService {
     totalDeposited?: number;
     deducteeCount?: number;
     rows?: any[];
+    acknowledgementNumber?: string;
+    filedDate?: string;
   }): Promise<any> {
     return this.request<any>('/finance/tds/returns/file', {
       method: 'POST',

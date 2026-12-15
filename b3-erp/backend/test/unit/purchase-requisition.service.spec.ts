@@ -1,9 +1,12 @@
+import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  PurchaseRequisition,
+  PRStatus,
+} from '../../src/modules/procurement/entities/purchase-requisition.entity';
 import { PurchaseRequisitionService } from '../../src/modules/procurement/services/purchase-requisition.service';
-import { PurchaseRequisition, PRStatus } from '../../src/modules/procurement/entities/purchase-requisition.entity';
 import { createMockRepository } from '../utils/test-setup';
 
 describe('PurchaseRequisitionService', () => {
@@ -30,6 +33,20 @@ describe('PurchaseRequisitionService', () => {
       };
       repo.create.mockImplementation((d: any) => d);
       repo.save.mockImplementation(async (d: any) => d);
+      // Numbering runs in a transaction: advisory lock, then MAX of the series.
+      const m: any = {
+        getRepository: () => repo,
+        query: jest.fn(async () => [{ max: null }]),
+        connection: {
+          getMetadata: () => ({
+            name: 'PurchaseRequisition',
+            tablePath: 'purchase_requisitions',
+            tableName: 'purchase_requisitions',
+            findColumnWithPropertyName: () => ({ databaseName: 'prNumber' }),
+          }),
+        },
+      };
+      (repo as any).manager = { transaction: async (cb: any) => cb(m) };
 
       const result = await service.create(dto);
 
@@ -43,14 +60,18 @@ describe('PurchaseRequisitionService', () => {
   describe('update', () => {
     it('rejects updating a non-draft PR', async () => {
       repo.findOne.mockResolvedValue({ id: 'pr1', status: PRStatus.SUBMITTED } as any);
-      await expect(service.update('pr1', {} as any)).rejects.toThrow('Only draft PRs can be updated');
+      await expect(service.update('pr1', {} as any)).rejects.toThrow(
+        'Only draft PRs can be updated',
+      );
     });
 
     it('recalculates totalAmount when items change', async () => {
       const pr: any = { id: 'pr1', status: PRStatus.DRAFT };
       repo.findOne.mockResolvedValue(pr);
       repo.save.mockImplementation(async (e: any) => e);
-      await service.update('pr1', { items: [{ estimatedTotal: 40 }, { estimatedTotal: 60 }] } as any);
+      await service.update('pr1', {
+        items: [{ estimatedTotal: 40 }, { estimatedTotal: 60 }],
+      } as any);
       expect(pr.totalAmount).toBe(100);
     });
   });
@@ -84,18 +105,18 @@ describe('PurchaseRequisitionService', () => {
 
     it('rejects approving a PR that is not submitted', async () => {
       repo.findOne.mockResolvedValue({ id: 'pr1', status: PRStatus.DRAFT } as any);
-      await expect(
-        service.approve('pr1', { approvedBy: 'u1', approverName: 'A' }),
-      ).rejects.toThrow('Only submitted PRs can be approved');
+      await expect(service.approve('pr1', { approvedBy: 'u1', approverName: 'A' })).rejects.toThrow(
+        'Only submitted PRs can be approved',
+      );
     });
   });
 
   describe('convertToPO', () => {
     it('rejects converting a non-approved PR', async () => {
       repo.findOne.mockResolvedValue({ id: 'pr1', status: PRStatus.SUBMITTED } as any);
-      await expect(
-        service.convertToPO('pr1', { poId: 'po1', poNumber: 'PO-1' }),
-      ).rejects.toThrow('Only approved PRs can be converted to PO');
+      await expect(service.convertToPO('pr1', { poId: 'po1', poNumber: 'PO-1' })).rejects.toThrow(
+        'Only approved PRs can be converted to PO',
+      );
     });
 
     it('appends the PO and flips status to FULLY_ORDERED', async () => {

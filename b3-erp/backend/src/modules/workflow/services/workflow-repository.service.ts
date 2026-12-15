@@ -1,22 +1,23 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, Between, Like } from 'typeorm';
+import { monthlyPrefix, nextSequentialNumber } from '../../../common/numbering';
 import {
   WorkflowDefinition,
   WorkflowType,
   WorkflowStatus,
 } from '../entities/workflow-definition.entity';
 import {
+  WorkflowHistory,
+  HistoryEventType,
+  HistorySeverity,
+} from '../entities/workflow-history.entity';
+import {
   WorkflowInstance,
   InstanceStatus,
   InstancePriority,
 } from '../entities/workflow-instance.entity';
 import { WorkflowStep, StepStatus } from '../entities/workflow-step.entity';
-import {
-  WorkflowHistory,
-  HistoryEventType,
-  HistorySeverity,
-} from '../entities/workflow-history.entity';
 
 @Injectable()
 export class WorkflowRepositoryService {
@@ -31,7 +32,7 @@ export class WorkflowRepositoryService {
     private readonly stepRepository: Repository<WorkflowStep>,
     @InjectRepository(WorkflowHistory)
     private readonly historyRepository: Repository<WorkflowHistory>,
-  ) { }
+  ) {}
 
   // ==================== WORKFLOW DEFINITIONS ====================
 
@@ -101,21 +102,25 @@ export class WorkflowRepositoryService {
     priority?: InstancePriority;
     createdBy?: string;
   }): Promise<WorkflowInstance> {
-    const instanceNumber = `WF-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
-
-    const instance = this.instanceRepository.create({
-      instanceNumber,
-      definitionId: data.definitionId,
-      sourceType: data.sourceType,
-      sourceId: data.sourceId,
-      sourceNumber: data.sourceNumber,
-      context: data.context || {},
-      priority: data.priority || InstancePriority.NORMAL,
-      status: InstanceStatus.PENDING,
-      createdBy: data.createdBy,
+    const saved = await this.instanceRepository.manager.transaction(async (m) => {
+      const instanceNumber = await nextSequentialNumber(m, WorkflowInstance, 'instanceNumber', {
+        prefix: monthlyPrefix('WF'),
+        width: 6,
+      });
+      const instance = m.getRepository(WorkflowInstance).create({
+        instanceNumber,
+        definitionId: data.definitionId,
+        sourceType: data.sourceType,
+        sourceId: data.sourceId,
+        sourceNumber: data.sourceNumber,
+        context: data.context || {},
+        priority: data.priority || InstancePriority.NORMAL,
+        status: InstanceStatus.PENDING,
+        createdBy: data.createdBy,
+      });
+      return m.getRepository(WorkflowInstance).save(instance);
     });
-
-    const saved = await this.instanceRepository.save(instance);
+    const instanceNumber = saved.instanceNumber;
 
     // Log history
     await this.addHistory({
@@ -148,10 +153,7 @@ export class WorkflowRepositoryService {
     });
   }
 
-  async getInstancesBySource(
-    sourceType: string,
-    sourceId: string,
-  ): Promise<WorkflowInstance[]> {
+  async getInstancesBySource(sourceType: string, sourceId: string): Promise<WorkflowInstance[]> {
     return this.instanceRepository.find({
       where: { sourceType, sourceId },
       relations: ['steps'],
@@ -432,7 +434,8 @@ export class WorkflowRepositoryService {
   }
 
   async getHistory(instanceId: string, limit?: number): Promise<WorkflowHistory[]> {
-    const query = this.historyRepository.createQueryBuilder('hist')
+    const query = this.historyRepository
+      .createQueryBuilder('hist')
       .where('hist.instanceId = :instanceId', { instanceId })
       .orderBy('hist.createdAt', 'DESC');
 
@@ -449,7 +452,8 @@ export class WorkflowRepositoryService {
     toDate?: Date,
     limit?: number,
   ): Promise<WorkflowHistory[]> {
-    const query = this.historyRepository.createQueryBuilder('hist')
+    const query = this.historyRepository
+      .createQueryBuilder('hist')
       .where('hist.eventType = :eventType', { eventType });
 
     if (fromDate) {

@@ -451,12 +451,14 @@ export default function GSTManagementPage() {
     setViewReturn(ret);
   };
 
-  // File a GSTR-1 / GSTR-3B return. Persists a Filed record with an Ack number.
+  // Record a GSTR-1 / GSTR-3B filing. The return is filed on the GST portal;
+  // here we record the ARN it issued. Without an ARN it is saved as Ready to File.
   const handleFileReturn = async (ret: GSTReturn) => {
-    const ok = window.confirm(
-      `File ${ret.returnType} for ${ret.period}?\n\nThis records a Filed return with an acknowledgement number.`,
+    const arn = window.prompt(
+      `Record ${ret.returnType} for ${ret.period}.\n\nEnter the ARN the GST portal issued when you filed it.\nLeave empty to save it as Ready to File.`,
+      '',
     );
-    if (!ok) return;
+    if (arn === null) return;
     setActionBusy(true);
     setActionMessage(null);
     try {
@@ -469,10 +471,13 @@ export default function GSTManagementPage() {
         outputTax: ret.outputTax,
         inputTax: ret.inputTax,
         netTax: ret.netTax,
+        ackNo: arn.trim() || undefined,
       });
       setActionMessage({
         type: 'success',
-        text: `${ret.returnType} filed for ${ret.period}. Ack: ${filed?.ackNo ?? '—'}`,
+        text: filed?.ackNo
+          ? `${ret.returnType} for ${ret.period} recorded as filed. ARN: ${filed.ackNo}`
+          : `${ret.returnType} for ${ret.period} saved as Ready to File.`,
       });
       await loadGstReturns();
     } catch (err) {

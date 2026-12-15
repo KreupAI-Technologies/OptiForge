@@ -52,3 +52,17 @@ export async function nextSequentialNumber<T extends ObjectLiteral>(
   const next = Number(rows[0]?.max ?? 0) + 1;
   return `${prefix}${String(next).padStart(width, '0')}`;
 }
+
+/** `CODE-YYYYMM-`, the monthly prefix most document series use. */
+export function monthlyPrefix(code: string, at: Date = new Date()): string {
+  return `${code}-${at.getFullYear()}${String(at.getMonth() + 1).padStart(2, '0')}-`;
+}
+
+/** Purchase requisitions share one series (PR-YYYYMM-NNNNN) wherever they are raised. */
+export function nextPurchaseRequisitionNumber(manager: EntityManager): Promise<string> {
+  // Resolved by entity name so callers outside procurement need not import it.
+  return nextSequentialNumber<any>(manager, 'PurchaseRequisition', 'prNumber', {
+    prefix: monthlyPrefix('PR'),
+    width: 5,
+  });
+}

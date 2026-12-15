@@ -2,15 +2,16 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TdsReturn, TdsChallan } from '../entities/statutory-return.entity';
 import {
   ReportDefinition,
   ReportFormat,
   renderReport,
 } from '../../../common/utils/report-render.util';
+import { TdsReturn, TdsChallan } from '../entities/statutory-return.entity';
 
 export interface FileTdsReturnDto {
   formType: '24Q' | '26Q' | '27Q' | '27EQ' | string;
@@ -22,6 +23,14 @@ export interface FileTdsReturnDto {
   rows?: any[];
   notes?: string;
   createdBy?: string;
+  /**
+   * The token / acknowledgement number TRACES (or the NSDL facilitation
+   * centre) issued for this filing. Without it the return is saved as
+   * "Ready to File", not "Filed".
+   */
+  acknowledgementNumber?: string;
+  /** When it was filed on the portal (defaults to now). */
+  filedDate?: string;
 }
 
 export interface CreateTdsChallanDto {
@@ -88,7 +97,9 @@ export class TdsReturnService {
 
   async findReturn(id: string): Promise<TdsReturn> {
     const rec = await this.returnRepo.findOne({ where: { id } });
-    if (!rec) throw new NotFoundException(`TDS return ${id} not found`);
+    if (!rec) {
+      throw new NotFoundException(`TDS return ${id} not found`);
+    }
     return rec;
   }
 
@@ -96,13 +107,25 @@ export class TdsReturnService {
     if (!dto.formType || !dto.quarter) {
       throw new BadRequestException('formType and quarter are required');
     }
+    // The acknowledgement comes from the portal; it is never made up here.
+    const ack = portalReference(dto.acknowledgementNumber, 'acknowledgementNumber');
+    if (ack) {
+      const dup = await this.returnRepo.findOne({
+        where: { formType: dto.formType, quarter: dto.quarter, status: 'Filed' },
+      });
+      if (dup) {
+        throw new ConflictException(
+          `${dto.formType} for ${dto.quarter} is already recorded as filed (${dup.acknowledgementNumber})`,
+        );
+      }
+    }
     const rec = this.returnRepo.create({
       formType: dto.formType,
       quarter: dto.quarter,
       dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
-      status: 'Filed',
-      filedDate: new Date(),
-      acknowledgementNumber: this.generateAckNo(),
+      status: ack ? 'Filed' : 'Ready to File',
+      filedDate: ack ? filedOn(dto.filedDate) : undefined,
+      acknowledgementNumber: ack ?? undefined,
       totalDeductions: Number(dto.totalDeductions ?? 0),
       totalDeposited: Number(dto.totalDeposited ?? 0),
       deducteeCount: Number(dto.deducteeCount ?? 0),
@@ -147,9 +170,7 @@ export class TdsReturnService {
         'Total Deductions': rec.totalDeductions,
         'Total Deposited': rec.totalDeposited,
         Deductees: rec.deducteeCount,
-        'Filed Date': rec.filedDate
-          ? new Date(rec.filedDate).toISOString().slice(0, 10)
-          : '—',
+        'Filed Date': rec.filedDate ? new Date(rec.filedDate).toISOString().slice(0, 10) : '—',
       },
     };
     const buffer = await renderReport(def, format);
@@ -178,7 +199,9 @@ export class TdsReturnService {
 
   async findChallan(id: string): Promise<TdsChallan> {
     const rec = await this.challanRepo.findOne({ where: { id } });
-    if (!rec) throw new NotFoundException(`TDS challan ${id} not found`);
+    if (!rec) {
+      throw new NotFoundException(`TDS challan ${id} not found`);
+    }
     return rec;
   }
 
@@ -187,7 +210,8 @@ export class TdsReturnService {
       throw new BadRequestException('section is required');
     }
     const rec = this.challanRepo.create({
-      challanNumber: dto.challanNumber || this.generateChallanNumber(),
+      // The challan number comes from the bank (part of the CIN); never invented.
+      challanNumber: portalReference(dto.challanNumber, 'challanNumber', true)!,
       challanDate: dto.challanDate ? new Date(dto.challanDate) : new Date(),
       amount: Number(dto.amount ?? 0),
       section: dto.section,
@@ -219,9 +243,7 @@ export class TdsReturnService {
         { field: 'Challan Number', value: rec.challanNumber },
         {
           field: 'Challan Date',
-          value: rec.challanDate
-            ? new Date(rec.challanDate).toISOString().slice(0, 10)
-            : '',
+          value: rec.challanDate ? new Date(rec.challanDate).toISOString().slice(0, 10) : '',
         },
         { field: 'Amount', value: rec.amount },
         { field: 'Section', value: rec.section },
@@ -276,20 +298,46 @@ export class TdsReturnService {
     const fileBase = `Form16A_${dto.deducteePAN}_${(dto.quarter || 'Q').replace(/[^A-Z0-9-]/gi, '')}`;
     return { buffer, fileBase };
   }
+}
 
-  private generateAckNo(): string {
-    const yr = new Date().getFullYear();
-    const rand = Math.floor(Math.random() * 1e8)
-      .toString()
-      .padStart(8, '0');
-    return `ACK${yr}${rand}`;
+/**
+ * A reference issued by a government portal or bank: trimmed, 5–50 letters,
+ * digits, '/' or '-'. Returns null when absent and not required.
+ */
+export function portalReference(value: unknown, field: string, required = false): string | null {
+  const v =
+    typeof value === 'string'
+      ? value.trim()
+      : value === undefined || value === null
+        ? ''
+        : String(value).trim();
+  if (!v) {
+    if (required) {
+      throw new BadRequestException(
+        `${field} is required: enter the number the portal or bank issued`,
+      );
+    }
+    return null;
   }
+  if (!/^[A-Za-z0-9/-]{5,50}$/.test(v)) {
+    throw new BadRequestException(
+      `${field} should be the 5–50 character reference the portal or bank issued`,
+    );
+  }
+  return v.toUpperCase();
+}
 
-  private generateChallanNumber(): string {
-    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const rand = Math.floor(Math.random() * 1e5)
-      .toString()
-      .padStart(5, '0');
-    return `CH${stamp}${rand}`;
+/** The filing date given (not in the future), or now. */
+export function filedOn(value?: string): Date {
+  if (!value) {
+    return new Date();
   }
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) {
+    throw new BadRequestException('filedDate must be a valid date');
+  }
+  if (d.getTime() > Date.now() + 60_000) {
+    throw new BadRequestException('filedDate cannot be in the future');
+  }
+  return d;
 }

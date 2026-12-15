@@ -487,10 +487,12 @@ export default function TDSManagementPage() {
       });
       return;
     }
-    const ok = window.confirm(
-      `File ${ret.formType} for ${ret.quarter}?\n\nThis records a Filed return with an acknowledgement number.`,
+    // The return is filed on TRACES / NSDL; here we record the token number it issued.
+    const ack = window.prompt(
+      `Record ${ret.formType} for ${ret.quarter}.\n\nEnter the token / acknowledgement number issued when you filed it.\nLeave empty to save it as Ready to File.`,
+      '',
     );
-    if (!ok) return;
+    if (ack === null) return;
     setActionBusy(true);
     setActionMessage(null);
     try {
@@ -501,10 +503,13 @@ export default function TDSManagementPage() {
         totalDeductions: ret.totalDeductions,
         totalDeposited: ret.totalDeposited,
         deducteeCount: ret.deducteeCount,
+        acknowledgementNumber: ack.trim() || undefined,
       });
       setActionMessage({
         type: 'success',
-        text: `${ret.formType} filed for ${ret.quarter}. Ack: ${filed?.acknowledgementNumber ?? '—'}`,
+        text: filed?.acknowledgementNumber
+          ? `${ret.formType} for ${ret.quarter} recorded as filed. Ack: ${filed.acknowledgementNumber}`
+          : `${ret.formType} for ${ret.quarter} saved as Ready to File.`,
       });
       await loadReturnsAndChallans();
     } catch (err) {
