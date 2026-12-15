@@ -6,14 +6,14 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { User, UserStatus } from '../entities/user.entity';
+import { Repository } from 'typeorm';
+import { ChangePasswordDto, ResetPasswordDto } from '../dto/change-password.dto';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
-import { ChangePasswordDto, ResetPasswordDto } from '../dto/change-password.dto';
-import { PasswordHistoryService } from './password-history.service';
+import { User, UserStatus } from '../entities/user.entity';
 import { AuditLogService } from './audit-log.service';
+import { PasswordHistoryService } from './password-history.service';
 import { UserRoleService } from './user-role.service';
 
 @Injectable()
@@ -24,15 +24,12 @@ export class UserService {
     private readonly passwordHistoryService: PasswordHistoryService,
     private readonly auditLogService: AuditLogService,
     private readonly userRoleService: UserRoleService,
-  ) { }
+  ) {}
 
   async create(createDto: CreateUserDto, createdBy?: string): Promise<User> {
     // Check if username or email already exists
     const existing = await this.repository.findOne({
-      where: [
-        { username: createDto.username },
-        { email: createDto.email },
-      ],
+      where: [{ username: createDto.username }, { email: createDto.email }],
     });
 
     if (existing) {
@@ -57,19 +54,11 @@ export class UserService {
     const savedUser = await this.repository.save(user);
 
     // Save password history
-    await this.passwordHistoryService.createHistory(
-      savedUser.id,
-      passwordHash,
-      'FIRST_LOGIN',
-    );
+    await this.passwordHistoryService.createHistory(savedUser.id, passwordHash, 'FIRST_LOGIN');
 
     // Assign roles if provided
     if (createDto.roleIds && createDto.roleIds.length > 0) {
-      await this.userRoleService.assignRoles(
-        savedUser.id,
-        createDto.roleIds,
-        createdBy,
-      );
+      await this.userRoleService.assignRoles(savedUser.id, createDto.roleIds, createdBy);
     }
 
     // Log audit
@@ -139,18 +128,31 @@ export class UserService {
    * reached. Returns the lock expiry when the account is (now) locked.
    */
   async recordFailedLogin(
-    user: Pick<User, 'id' | 'failedLoginAttempts'>,
+    user: Pick<User, 'id'>,
     maxAttempts: number,
     lockoutMinutes: number,
   ): Promise<Date | null> {
-    const attempts = (user.failedLoginAttempts || 0) + 1;
-    const lockedUntil =
-      attempts >= maxAttempts ? new Date(Date.now() + lockoutMinutes * 60_000) : null;
-    await this.repository.update(user.id, {
-      failedLoginAttempts: lockedUntil ? 0 : attempts,
-      ...(lockedUntil ? { lockedUntil } : {}),
-    });
-    return lockedUntil;
+    // One atomic UPDATE, so concurrent wrong passwords can't overwrite each
+    // other's increment and slip past the limit.
+    const reachesLimit = '"failedLoginAttempts" + 1 >= :maxAttempts';
+    const result = await this.repository
+      .createQueryBuilder()
+      .update(User)
+      .set({
+        failedLoginAttempts: () =>
+          `CASE WHEN ${reachesLimit} THEN 0 ELSE "failedLoginAttempts" + 1 END`,
+        lockedUntil: () => `CASE WHEN ${reachesLimit} THEN :lockUntil ELSE "lockedUntil" END`,
+      } as any)
+      .where('id = :id', { id: user.id })
+      .setParameters({ maxAttempts, lockUntil: new Date(Date.now() + lockoutMinutes * 60_000) })
+      .returning(['failedLoginAttempts', 'lockedUntil'])
+      .execute();
+    const row = Array.isArray(result.raw) ? result.raw[0] : undefined;
+    if (!row?.lockedUntil) {
+      return null;
+    }
+    const lockedUntil = new Date(row.lockedUntil);
+    return lockedUntil.getTime() > Date.now() ? lockedUntil : null;
   }
 
   /** Clear failed-attempt counters after a successful login. */
@@ -186,11 +188,7 @@ export class UserService {
     return user;
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateUserDto,
-    updatedBy?: string,
-  ): Promise<User> {
+  async update(id: string, updateDto: UpdateUserDto, updatedBy?: string): Promise<User> {
     const user = await this.findOne(id);
 
     // If email is being changed, check for conflicts
@@ -244,10 +242,7 @@ export class UserService {
     }
 
     // Verify current password
-    const isValid = await bcrypt.compare(
-      changePasswordDto.currentPassword,
-      user.passwordHash,
-    );
+    const isValid = await bcrypt.compare(changePasswordDto.currentPassword, user.passwordHash);
 
     if (!isValid) {
       throw new UnauthorizedException('Current password is incorrect');
@@ -259,15 +254,10 @@ export class UserService {
     }
 
     // Check if new password is same as current
-    const isSame = await bcrypt.compare(
-      changePasswordDto.newPassword,
-      user.passwordHash,
-    );
+    const isSame = await bcrypt.compare(changePasswordDto.newPassword, user.passwordHash);
 
     if (isSame) {
-      throw new BadRequestException(
-        'New password cannot be the same as current password',
-      );
+      throw new BadRequestException('New password cannot be the same as current password');
     }
 
     // Check password history (last 5 passwords)
@@ -293,11 +283,7 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(
-      id,
-      passwordHash,
-      'USER_INITIATED',
-    );
+    await this.passwordHistoryService.createHistory(id, passwordHash, 'USER_INITIATED');
 
     // Log audit
     await this.auditLogService.log({
@@ -338,12 +324,7 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(
-      id,
-      passwordHash,
-      'ADMIN_RESET',
-      resetBy,
-    );
+    await this.passwordHistoryService.createHistory(id, passwordHash, 'ADMIN_RESET', resetBy);
 
     // Log audit
     await this.auditLogService.log({
@@ -384,11 +365,7 @@ export class UserService {
     return updated;
   }
 
-  async deactivate(
-    id: string,
-    reason: string,
-    deactivatedBy?: string,
-  ): Promise<User> {
+  async deactivate(id: string, reason: string, deactivatedBy?: string): Promise<User> {
     const user = await this.findOne(id);
 
     user.status = UserStatus.INACTIVE;

@@ -1,11 +1,11 @@
+import { randomBytes } from 'crypto';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
-import { randomBytes } from 'crypto';
-import { User, UserStatus, UserType } from '../entities/user.entity';
+import { Repository } from 'typeorm';
 import { Role } from '../entities/role.entity';
 import { UserRole, UserRoleStatus } from '../entities/user-role.entity';
+import { User, UserStatus, UserType } from '../entities/user.entity';
 
 /** The password every earlier build seeded; only used to detect it. */
 const LEGACY_DEFAULT_ADMIN_PASSWORD = 'Admin@123';
@@ -21,11 +21,13 @@ export class AdminUserSeederService implements OnModuleInit {
     private readonly roleRepository: Repository<Role>,
     @InjectRepository(UserRole)
     private readonly userRoleRepository: Repository<UserRole>,
-  ) { }
+  ) {}
 
   async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
+    if (process.env.SEED_ON_BOOT === 'false') {
+      return;
+    }
     // Delay to ensure roles are seeded first
     setTimeout(() => this.seedAdminUser(), 3000);
   }
@@ -38,14 +40,10 @@ export class AdminUserSeederService implements OnModuleInit {
     try {
       // Check if admin user already exists
       const existingUser = await this.userRepository.findOne({
-        where: [
-          { email: adminEmail },
-          { username: adminUsername },
-        ],
+        where: [{ email: adminEmail }, { username: adminUsername }],
       });
 
       if (existingUser) {
-        await this.flagLegacyDefaultPassword(existingUser.id);
         if (!existingUser.isSystemAdmin) {
           existingUser.isSystemAdmin = true;
           await this.userRepository.save(existingUser);
@@ -53,6 +51,9 @@ export class AdminUserSeederService implements OnModuleInit {
         } else {
           this.logger.log('Admin user already exists with isSystemAdmin: true, skipping creation');
         }
+        // After the promotion save, so that save can't write back the stale
+        // mustChangePassword it loaded.
+        await this.flagLegacyDefaultPassword(existingUser.id);
         // Proceed to ensure role assignment
         await this.ensureRoleAssignment(existingUser);
         return;
@@ -142,7 +143,9 @@ export class AdminUserSeederService implements OnModuleInit {
       .addSelect('user.passwordHash')
       .where('user.id = :id', { id: userId })
       .getOne();
-    if (!withHash?.passwordHash) return;
+    if (!withHash?.passwordHash) {
+      return;
+    }
     if (await bcrypt.compare(LEGACY_DEFAULT_ADMIN_PASSWORD, withHash.passwordHash)) {
       await this.userRepository.update(userId, { mustChangePassword: true });
       this.logger.warn(
@@ -194,11 +197,7 @@ export class AdminUserSeederService implements OnModuleInit {
       this.logger.log(`Assigned SUPER_ADMIN role to admin user`);
 
       // Update role user count
-      await this.roleRepository.increment(
-        { id: superAdminRole.id },
-        'userCount',
-        1,
-      );
+      await this.roleRepository.increment({ id: superAdminRole.id }, 'userCount', 1);
     }
   }
 }

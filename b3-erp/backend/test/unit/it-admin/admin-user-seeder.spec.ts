@@ -32,3 +32,38 @@ describe('resolveInitialAdminPassword', () => {
     expect(a!.password).not.toBe('Admin@123');
   });
 });
+
+describe('AdminUserSeederService with an existing admin', () => {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const bcrypt = require('bcryptjs');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const {
+    AdminUserSeederService,
+  } = require('../../../src/modules/it-admin/services/admin-user-seeder.service');
+
+  it('flags the legacy default password after the promotion save, so the save cannot undo it', async () => {
+    const calls: string[] = [];
+    const existing = { id: 'admin-1', isSystemAdmin: false, mustChangePassword: false };
+    const legacyHash = await bcrypt.hash('Admin@123', 4);
+    const userRepository: any = {
+      findOne: jest.fn().mockResolvedValue(existing),
+      save: jest.fn(async () => calls.push('save')),
+      update: jest.fn(async (_id: string, patch: any) =>
+        calls.push(`update:${JSON.stringify(patch)}`),
+      ),
+      createQueryBuilder: jest.fn(() => {
+        const qb: any = {};
+        qb.addSelect = jest.fn().mockReturnValue(qb);
+        qb.where = jest.fn().mockReturnValue(qb);
+        qb.getOne = jest.fn().mockResolvedValue({ id: 'admin-1', passwordHash: legacyHash });
+        return qb;
+      }),
+    };
+    const roleRepository: any = { findOne: jest.fn().mockResolvedValue(null) };
+    const seeder = new AdminUserSeederService(userRepository, roleRepository, {} as any);
+
+    await seeder.seedAdminUser();
+
+    expect(calls).toEqual(['save', 'update:{"mustChangePassword":true}']);
+  });
+});
