@@ -1,9 +1,11 @@
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { configureSecurityHeaders, getCorsConfig } from './common/security/security.config';
+import { parseTrustProxy } from './common/security/trust-proxy';
 import cookieParser from 'cookie-parser';
 
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -21,13 +23,17 @@ async function bootstrap() {
   // "Mapped … route" lines at startup, and seeder chatter — all at the 'log'
   // level. Show only warnings/errors by default. Set NEST_VERBOSE=1 to restore
   // full logging (route map, request logs, seeder info, debug/verbose).
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger:
       process.env.NEST_VERBOSE === '1'
         ? ['error', 'warn', 'log', 'debug', 'verbose']
         : ['error', 'warn'],
   });
   const configService = app.get(ConfigService);
+
+  // Which proxies may set X-Forwarded-For (drives req.ip, used by the rate
+  // limiter and audit logs). Unset = none. Behind one load balancer: 1.
+  app.set('trust proxy', parseTrustProxy(configService.get('TRUST_PROXY')));
 
   // Global prefix
   const apiPrefix = configService.get('API_PREFIX') || 'api/v1';
