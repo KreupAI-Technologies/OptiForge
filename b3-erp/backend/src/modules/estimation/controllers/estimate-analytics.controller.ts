@@ -17,6 +17,7 @@ import {
 } from '../entities/estimate-analytics.entity';
 import { EstimateAnalyticsService } from '../services/estimate-analytics.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/analytics')
 export class EstimateAnalyticsController {
   constructor(
@@ -27,7 +28,7 @@ export class EstimateAnalyticsController {
   @Post('win-loss')
   createWinLossRecord(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<WinLossRecord>,
+    @Body(new EntityBodyPipe(WinLossRecord)) data: Partial<WinLossRecord>,
   ): Promise<WinLossRecord> {
     return this.estimateAnalyticsService.createWinLossRecord(companyId, data);
   }
@@ -36,7 +37,7 @@ export class EstimateAnalyticsController {
   updateWinLossRecord(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<WinLossRecord>,
+    @Body(new EntityBodyPipe(WinLossRecord)) data: Partial<WinLossRecord>,
   ): Promise<WinLossRecord> {
     return this.estimateAnalyticsService.updateWinLossRecord(
       companyId,
@@ -62,7 +63,7 @@ export class EstimateAnalyticsController {
   @Post('accuracy')
   createAccuracyRecord(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimateAccuracyRecord>,
+    @Body(new EntityBodyPipe(EstimateAccuracyRecord)) data: Partial<EstimateAccuracyRecord>,
   ): Promise<EstimateAccuracyRecord> {
     return this.estimateAnalyticsService.createAccuracyRecord(companyId, data);
   }
@@ -71,7 +72,7 @@ export class EstimateAnalyticsController {
   updateAccuracyRecord(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EstimateAccuracyRecord>,
+    @Body(new EntityBodyPipe(EstimateAccuracyRecord)) data: Partial<EstimateAccuracyRecord>,
   ): Promise<EstimateAccuracyRecord> {
     return this.estimateAnalyticsService.updateAccuracyRecord(
       companyId,
@@ -97,7 +98,7 @@ export class EstimateAnalyticsController {
   @Post('risk')
   createRiskAnalysis(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<RiskAnalysis>,
+    @Body(new EntityBodyPipe(RiskAnalysis)) data: Partial<RiskAnalysis>,
   ): Promise<RiskAnalysis> {
     return this.estimateAnalyticsService.createRiskAnalysis(companyId, data);
   }
@@ -117,7 +118,7 @@ export class EstimateAnalyticsController {
   updateRiskAnalysis(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<RiskAnalysis>,
+    @Body(new EntityBodyPipe(RiskAnalysis)) data: Partial<RiskAnalysis>,
   ): Promise<RiskAnalysis> {
     return this.estimateAnalyticsService.updateRiskAnalysis(
       companyId,
@@ -183,7 +184,7 @@ export class EstimateAnalyticsController {
   @Post('benchmarks')
   createBenchmark(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<HistoricalBenchmark>,
+    @Body(new EntityBodyPipe(HistoricalBenchmark)) data: Partial<HistoricalBenchmark>,
   ): Promise<HistoricalBenchmark> {
     return this.estimateAnalyticsService.createBenchmark(companyId, data);
   }
@@ -204,7 +205,7 @@ export class EstimateAnalyticsController {
   updateBenchmark(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<HistoricalBenchmark>,
+    @Body(new EntityBodyPipe(HistoricalBenchmark)) data: Partial<HistoricalBenchmark>,
   ): Promise<HistoricalBenchmark> {
     return this.estimateAnalyticsService.updateBenchmark(companyId, id, data);
   }

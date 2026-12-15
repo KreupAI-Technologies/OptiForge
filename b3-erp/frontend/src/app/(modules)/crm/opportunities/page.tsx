@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, DollarSign, Target, Calendar, User, Building2, ChevronLeft, ChevronRight, Phone, Mail, FileText, Video, CheckCircle, X, Download, Upload, Filter, Save, UserPlus, FileSpreadsheet, ArrowUpDown, Check, Trophy, ThumbsDown, MessageSquare } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { OpportunityService, Opportunity, MOCK_OPPORTUNITIES } from '@/services/opportunity.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // Using MOCK_OPPORTUNITIES from service as fallback
 
@@ -377,7 +378,7 @@ export default function OpportunitiesPage() {
       ].join(','))
     ].join('\n');
 
-    const blob = new Blob([csvData], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csvData)], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

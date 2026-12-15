@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Users, Download, Upload, CheckCircle, AlertCircle, Clock, FileText } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface LWFReturn {
   id: string;
@@ -101,7 +102,7 @@ export default function Page() {
     const headers = ['Return Month', 'State', 'Registration Number', 'Due Date', 'Filing Date', 'Status', 'Total Employees', 'Covered Employees', 'Employee Contribution', 'Employer Contribution', 'Total Contribution', 'Challan Number'];
     const row = [r.returnMonth, r.state, r.registrationNumber, r.dueDate, r.filingDate ?? '', r.status, String(r.totalEmployees), String(r.coveredEmployees), String(r.employeeContribution), String(r.employerContribution), String(r.totalContribution), r.challanNumber ?? ''];
     const csv = [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;

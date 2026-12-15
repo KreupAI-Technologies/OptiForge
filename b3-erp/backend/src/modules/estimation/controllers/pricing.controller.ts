@@ -12,6 +12,7 @@ import {
 import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
 import { PricingService } from '../services/pricing.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/pricing')
 export class PricingController {
   constructor(private readonly pricingService: PricingService) {}
@@ -20,7 +21,7 @@ export class PricingController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<Pricing>,
+    @Body(new EntityBodyPipe(Pricing)) data: Partial<Pricing>,
   ): Promise<Pricing> {
     return this.pricingService.create(companyId, data);
   }
@@ -69,7 +70,7 @@ export class PricingController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<Pricing>,
+    @Body(new EntityBodyPipe(Pricing)) data: Partial<Pricing>,
   ): Promise<Pricing> {
     return this.pricingService.update(companyId, id, data);
   }
@@ -139,7 +140,7 @@ export class PricingController {
   @Post('markup-rules')
   createMarkupRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<MarkupRule>,
+    @Body(new EntityBodyPipe(MarkupRule)) data: Partial<MarkupRule>,
   ): Promise<MarkupRule> {
     return this.pricingService.createMarkupRule(companyId, data);
   }
@@ -162,7 +163,7 @@ export class PricingController {
   updateMarkupRule(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<MarkupRule>,
+    @Body(new EntityBodyPipe(MarkupRule)) data: Partial<MarkupRule>,
   ): Promise<MarkupRule> {
     return this.pricingService.updateMarkupRule(companyId, id, data);
   }

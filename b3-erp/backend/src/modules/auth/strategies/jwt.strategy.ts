@@ -19,11 +19,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     async validate(payload: any) {
-        // Access tokens carry no `type`. Refresh and MFA-step tokens do, and
-        // must never authenticate an API call.
-        if (payload?.type) {
-            throw new UnauthorizedException();
-        }
-        return { id: payload.sub, username: payload.username };
+        return {
+            id: payload.sub,
+            username: payload.username,
+            mustChangePassword: payload.mustChangePassword === true,
+        };
     }
 }

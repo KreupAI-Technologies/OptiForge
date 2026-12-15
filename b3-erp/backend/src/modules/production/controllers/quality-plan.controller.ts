@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { QualityPlanService } from '../services/quality-plan.service';
 import { QualityPlan } from '../entities/quality-plan.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Quality Plans')
 @Controller('production/quality-plans')
 export class QualityPlanController {
@@ -13,7 +14,7 @@ export class QualityPlanController {
   @Post()
   @ApiOperation({ summary: 'Create a new quality plan' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<QualityPlan>): Promise<QualityPlan> {
+  async create(@Body(new EntityBodyPipe(QualityPlan)) createDto: Partial<QualityPlan>): Promise<QualityPlan> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class QualityPlanController {
   @Put(':id')
   @ApiOperation({ summary: 'Update quality plan' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<QualityPlan>): Promise<QualityPlan> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(QualityPlan)) updateDto: Partial<QualityPlan>): Promise<QualityPlan> {
     return this.service.update(id, updateDto);
   }
 

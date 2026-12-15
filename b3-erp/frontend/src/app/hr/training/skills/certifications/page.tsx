@@ -22,6 +22,7 @@ import {
   Tooltip as RechartsTooltip,
   Legend
 } from 'recharts';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CertificationRecord {
   id: number | string;
@@ -196,7 +197,7 @@ export default function CertificationsPage() {
       [c.employee, c.role, c.cert, c.provider, c.issued, c.expires, c.status].map(escape).join(','),
     );
     const csv = [header.map(escape).join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

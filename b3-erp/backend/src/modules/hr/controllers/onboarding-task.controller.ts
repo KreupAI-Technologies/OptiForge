@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { OnboardingTaskService } from '../services/onboarding-task.service';
 import { OnboardingTask } from '../entities/onboarding-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Onboarding Tasks')
 @Controller('hr/onboarding-tasks')
 export class OnboardingTaskController {
@@ -43,7 +44,7 @@ export class OnboardingTaskController {
   @Post()
   @ApiOperation({ summary: 'Create an onboarding task record' })
   create(
-    @Body() body: Partial<OnboardingTask> & { companyId?: string },
+    @Body(new EntityBodyPipe(OnboardingTask)) body: Partial<OnboardingTask> & { companyId?: string },
   ): Promise<OnboardingTask> {
     return this.service.create(body);
   }
@@ -52,7 +53,7 @@ export class OnboardingTaskController {
   @ApiOperation({ summary: 'Update an onboarding task record' })
   update(
     @Param('id') id: string,
-    @Body() body: Partial<OnboardingTask>,
+    @Body(new EntityBodyPipe(OnboardingTask)) body: Partial<OnboardingTask>,
   ): Promise<OnboardingTask> {
     return this.service.update(id, body);
   }

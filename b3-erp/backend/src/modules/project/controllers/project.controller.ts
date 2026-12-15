@@ -4,6 +4,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ProjectService } from '../services/project.service';
 import { Project } from '../entities/project.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Projects')
 @Controller('api/projects')
 export class ProjectController {
@@ -12,7 +13,7 @@ export class ProjectController {
     @Post()
     @ApiOperation({ summary: 'Create a new project' })
     @ApiResponse({ status: 201, description: 'The project has been successfully created.' })
-    async create(@Body() createProjectDto: Partial<Project>) {
+    async create(@Body(new EntityBodyPipe(Project)) createProjectDto: Partial<Project>) {
         return this.projectService.createProject(createProjectDto);
     }
 
@@ -34,7 +35,7 @@ export class ProjectController {
     @Put(':id')
     @ApiOperation({ summary: 'Update a project' })
     @ApiResponse({ status: 200, description: 'The project has been successfully updated.' })
-    async update(@Param('id') id: string, @Body() updateProjectDto: Partial<Project>) {
+    async update(@Param('id') id: string, @Body(new EntityBodyPipe(Project)) updateProjectDto: Partial<Project>) {
         return this.projectService.update(id, updateProjectDto);
     }
 

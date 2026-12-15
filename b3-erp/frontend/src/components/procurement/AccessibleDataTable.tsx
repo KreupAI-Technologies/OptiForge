@@ -8,6 +8,7 @@ import {
   ArrowUp, ArrowDown, Keyboard, VolumeX, Volume2
 } from 'lucide-react'
 import { useKeyboardNavigation, useScreenReader } from './Accessibility'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // ============= Enhanced Types with Accessibility =============
 export interface AccessibleColumn<T = any> {
@@ -330,7 +331,7 @@ export function AccessibleDataTable<T extends Record<string, any>>({
     )
 
     const csvContent = [headers, ...rows].join('\n')
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' })
     const link = document.createElement('a')
 
     if (link.download !== undefined) {

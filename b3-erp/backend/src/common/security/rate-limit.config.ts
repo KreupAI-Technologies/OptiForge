@@ -32,23 +32,15 @@ export const rateLimitConfig: ThrottlerModuleOptions = {
 @Injectable()
 export class CustomThrottlerGuard extends ThrottlerGuard {
   /**
-   * Get client IP address for rate limiting
+   * Client IP for rate limiting.
+   *
+   * Uses `req.ip`, which Express derives from X-Forwarded-For only through
+   * proxies listed in TRUST_PROXY (see trust-proxy.ts). Reading the header
+   * directly let any client send a fresh value per request and dodge every
+   * limit, including the login limit.
    */
   protected async getTracker(req: Record<string, any>): Promise<string> {
-    // Try to get real IP from proxy headers
-    const forwardedFor = req.headers['x-forwarded-for'];
-    if (forwardedFor) {
-      const ips = forwardedFor.split(',');
-      return ips[0].trim();
-    }
-
-    const realIp = req.headers['x-real-ip'];
-    if (realIp) {
-      return realIp;
-    }
-
-    // Fall back to connection remote address
-    return req.ip || req.connection?.remoteAddress || 'unknown';
+    return req.ip || req.socket?.remoteAddress || 'unknown';
   }
 
   /**

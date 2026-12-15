@@ -18,6 +18,7 @@ import {
 } from '../entities/guided-selling.entity';
 import { GuidedSellingService } from '../services/guided-selling.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/guided-selling')
 export class GuidedSellingController {
   constructor(private readonly guidedSellingService: GuidedSellingService) {}
@@ -26,7 +27,7 @@ export class GuidedSellingController {
   @Post('playbooks')
   createPlaybook(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SalesPlaybook>,
+    @Body(new EntityBodyPipe(SalesPlaybook)) data: Partial<SalesPlaybook>,
   ): Promise<SalesPlaybook> {
     return this.guidedSellingService.createPlaybook(companyId, data);
   }
@@ -57,7 +58,7 @@ export class GuidedSellingController {
   updatePlaybook(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SalesPlaybook>,
+    @Body(new EntityBodyPipe(SalesPlaybook)) data: Partial<SalesPlaybook>,
   ): Promise<SalesPlaybook> {
     return this.guidedSellingService.updatePlaybook(companyId, id, data);
   }
@@ -82,7 +83,7 @@ export class GuidedSellingController {
   @Post('recommendations')
   createRecommendationRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<RecommendationRule>,
+    @Body(new EntityBodyPipe(RecommendationRule)) data: Partial<RecommendationRule>,
   ): Promise<RecommendationRule> {
     return this.guidedSellingService.createRecommendationRule(companyId, data);
   }
@@ -126,7 +127,7 @@ export class GuidedSellingController {
   updateRecommendationRule(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<RecommendationRule>,
+    @Body(new EntityBodyPipe(RecommendationRule)) data: Partial<RecommendationRule>,
   ): Promise<RecommendationRule> {
     return this.guidedSellingService.updateRecommendationRule(companyId, id, data);
   }
@@ -143,7 +144,7 @@ export class GuidedSellingController {
   @Post('questionnaires')
   createQuestionnaire(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SalesQuestionnaire>,
+    @Body(new EntityBodyPipe(SalesQuestionnaire)) data: Partial<SalesQuestionnaire>,
   ): Promise<SalesQuestionnaire> {
     return this.guidedSellingService.createQuestionnaire(companyId, data);
   }
@@ -174,7 +175,7 @@ export class GuidedSellingController {
   updateQuestionnaire(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SalesQuestionnaire>,
+    @Body(new EntityBodyPipe(SalesQuestionnaire)) data: Partial<SalesQuestionnaire>,
   ): Promise<SalesQuestionnaire> {
     return this.guidedSellingService.updateQuestionnaire(companyId, id, data);
   }
@@ -191,7 +192,7 @@ export class GuidedSellingController {
   @Post('questionnaires/responses')
   submitQuestionnaireResponse(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<QuestionnaireResponse>,
+    @Body(new EntityBodyPipe(QuestionnaireResponse)) data: Partial<QuestionnaireResponse>,
   ): Promise<QuestionnaireResponse> {
     return this.guidedSellingService.submitQuestionnaireResponse(companyId, data);
   }
@@ -219,7 +220,7 @@ export class GuidedSellingController {
   @Post('events')
   recordRecommendationEvent(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<RecommendationEvent>,
+    @Body(new EntityBodyPipe(RecommendationEvent)) data: Partial<RecommendationEvent>,
   ): Promise<RecommendationEvent> {
     return this.guidedSellingService.recordRecommendationEvent(companyId, data);
   }

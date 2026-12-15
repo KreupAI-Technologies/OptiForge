@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, Calendar, TrendingUp, X, Globe, Clock, CheckCircle, MessageSquare, FileText, PhoneCall, Video, Send, Activity, ArrowRight, Circle, ChevronLeft, ChevronRight, Download, RefreshCw, Upload, Filter, Save, Check, UserPlus, MoreVertical, FileSpreadsheet, ArrowUpDown } from 'lucide-react';
 import { DataTable, EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
 import { LeadService, Lead as LeadFromService, LeadActivity } from '@/services/lead.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // Use Lead interface from service - local type alias for component
 type Lead = LeadFromService;
@@ -360,7 +361,7 @@ export default function LeadsPage() {
       ].join(','))
     ].join('\n');
 
-    const blob = new Blob([csvData], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csvData)], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

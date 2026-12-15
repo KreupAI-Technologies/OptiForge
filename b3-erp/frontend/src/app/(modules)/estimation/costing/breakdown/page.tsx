@@ -20,6 +20,7 @@ import {
   estimationCostEstimateLiveService,
   CostEstimateRecord,
 } from '@/services/estimation-cost-estimate-live.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface CostBreakdown {
   id: string
@@ -160,7 +161,7 @@ export default function CostBreakdownPage() {
     const csv = [headers, ...rows]
       .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

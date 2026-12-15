@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { PmWbsService } from '../services/pm-wbs.service';
 import { PmWbsNodeEntity } from '../entities/pm-wbs-node.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/wbs')
 export class PmWbsController {
   constructor(private readonly service: PmWbsService) {}
@@ -17,12 +18,12 @@ export class PmWbsController {
   }
 
   @Post()
-  create(@Body() body: Partial<PmWbsNodeEntity>) {
+  create(@Body(new EntityBodyPipe(PmWbsNodeEntity)) body: Partial<PmWbsNodeEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<PmWbsNodeEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmWbsNodeEntity)) body: Partial<PmWbsNodeEntity>) {
     return this.service.update(id, body);
   }
 

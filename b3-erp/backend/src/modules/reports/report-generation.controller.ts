@@ -1,14 +1,7 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Post,
-  Query,
-  Res,
-  StreamableFile,
-} from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, Res, StreamableFile } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Permissions } from '../../common/decorators/permissions.decorator';
 import {
   contentTypeFor,
   fileExtensionFor,
@@ -35,6 +28,9 @@ const DEFAULT_COMPANY_ID = 'default';
 export class ReportGenerationController {
   constructor(private readonly generation: ReportGenerationService) {}
 
+  // Running a saved report only reads data, so it needs view rights, not the
+  // REPORTS_CREATE a POST would get from the access policy.
+  @Permissions('REPORTS_VIEW')
   @Post('custom/:id/run')
   @ApiOperation({ summary: 'Run a saved custom report and return its rows' })
   run(@Param('id') id: string, @Query('companyId') companyId: string) {
@@ -50,10 +46,7 @@ export class ReportGenerationController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format);
-    const def = await this.generation.buildSavedDefinition(
-      id,
-      companyId || DEFAULT_COMPANY_ID,
-    );
+    const def = await this.generation.buildSavedDefinition(id, companyId || DEFAULT_COMPANY_ID);
     const buffer = await renderReport(def, fmt);
     const filename = `${safeFileName(def.title)}.${fileExtensionFor(fmt)}`;
     res.set({

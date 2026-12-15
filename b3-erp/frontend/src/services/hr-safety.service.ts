@@ -1,3 +1,4 @@
+import { neutralizeCsvFormulas } from '@/lib/csv';
 // HR Safety Service
 // Wires the orphan (previously mock-only) pages under /hr/safety/* to the
 // NestJS domain backend. Plain fetch, mirrors hr-compliance-docs.service.ts.
@@ -401,7 +402,8 @@ export function downloadTextFile(
   mime = 'text/csv;charset=utf-8;',
 ): void {
   if (typeof document === 'undefined') return;
-  const blob = new Blob([content], { type: mime });
+  const safe = mime.startsWith('text/csv') ? neutralizeCsvFormulas(content) : content;
+  const blob = new Blob([safe], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

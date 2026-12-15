@@ -15,6 +15,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { NotificationRuleService } from '../services/notification-rule.service';
 import { NotificationRule } from '../entities/notification-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Notification Rules')
 @Controller('it-admin/notification-rules')
 export class NotificationRuleController {
@@ -50,7 +51,7 @@ export class NotificationRuleController {
   @Post()
   @ApiOperation({ summary: 'Create notification rule' })
   async create(
-    @Body() data: Partial<NotificationRule>,
+    @Body(new EntityBodyPipe(NotificationRule)) data: Partial<NotificationRule>,
   ): Promise<NotificationRule> {
     return this.service.create(data);
   }
@@ -59,7 +60,7 @@ export class NotificationRuleController {
   @ApiOperation({ summary: 'Update notification rule' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<NotificationRule>,
+    @Body(new EntityBodyPipe(NotificationRule)) data: Partial<NotificationRule>,
   ): Promise<NotificationRule> {
     return this.service.update(id, data);
   }

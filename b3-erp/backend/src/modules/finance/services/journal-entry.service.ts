@@ -4,13 +4,19 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, EntityManager } from 'typeorm';
+import { nextSequentialNumber } from '../../../common/numbering';
 import {
   JournalEntry,
   JournalEntryLine,
   JournalStatus,
+  JournalType,
 } from '../entities/journal-entry.entity';
-import { GeneralLedger, TransactionType } from '../entities/general-ledger.entity';
+import {
+  EntryStatus,
+  GeneralLedger,
+  TransactionType,
+} from '../entities/general-ledger.entity';
 import {
   CreateJournalEntryDto,
   UpdateJournalEntryDto,
@@ -48,12 +54,15 @@ export class JournalEntryService {
       );
     }
 
-    return await this.dataSource.transaction(async (manager) => {
+    const createdId = await this.dataSource.transaction(async (manager) => {
       // Generate journal number
-      const journalNumber = await this.generateJournalNumber();
+      const journalNumber = await this.generateJournalNumber(manager);
 
+      // Lines are saved separately below. Leaving them on the header would
+      // make the cascade on JournalEntry.lines insert every line twice.
+      const { lines: _lines, ...header } = createDto;
       const journalEntry = manager.create(JournalEntry, {
-        ...createDto,
+        ...header,
         journalNumber,
         totalDebit,
         totalCredit,
@@ -73,8 +82,11 @@ export class JournalEntryService {
 
       await manager.save(JournalEntryLine, lines);
 
-      return this.findOne(savedJournal.id);
+      return savedJournal.id;
     });
+    // Read after commit: the repository uses its own connection and
+    // would not see this transaction's rows.
+    return this.findOne(createdId);
   }
 
   async findAll(filters?: {
@@ -172,7 +184,7 @@ export class JournalEntryService {
       throw new BadRequestException('Cannot update posted journal entry');
     }
 
-    return await this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async (manager) => {
       // If lines are being updated, delete old lines and create new ones
       if (updateDto.lines) {
         // Validate balance
@@ -207,11 +219,16 @@ export class JournalEntryService {
         journalEntry.isBalanced = true;
       }
 
-      Object.assign(journalEntry, updateDto);
+      // Lines were replaced above; keep them off the header so the cascade
+      // doesn't save them again.
+      const { lines: _lines, ...header } = updateDto;
+      Object.assign(journalEntry, header);
+      delete (journalEntry as Partial<JournalEntry>).lines;
       await manager.save(JournalEntry, journalEntry);
-
-      return this.findOne(id);
     });
+    // Read after commit: the repository uses its own connection and
+    // would not see this transaction's rows.
+    return this.findOne(id);
   }
 
   async remove(id: string): Promise<void> {
@@ -309,70 +326,76 @@ export class JournalEntryService {
   }
 
   async post(id: string, postedBy: string): Promise<JournalEntryResponseDto> {
-    const journalEntry = await this.journalEntryRepository.findOne({
-      where: { id },
-      relations: ['lines'],
+    await this.dataSource.transaction(async (manager) => {
+      // Re-check under a row lock so two concurrent posts can't both write
+      // GL lines.
+      const journalEntry = await this.lockStatus(
+        manager,
+        id,
+        JournalStatus.APPROVED,
+        'post',
+      );
+      await this.postWithin(manager, journalEntry, postedBy);
+    });
+    // Read after commit: the repository uses its own connection and
+    // would not see this transaction's rows.
+    return this.findOne(id);
+  }
+
+  /** Writes GL lines and marks the journal posted, inside `manager`'s transaction. */
+  private async postWithin(
+    manager: EntityManager,
+    journalEntry: JournalEntry,
+    postedBy: string,
+  ): Promise<void> {
+    journalEntry.lines = await manager.find(JournalEntryLine, {
+      where: { journalEntryId: journalEntry.id },
+      order: { lineNumber: 'ASC' },
     });
 
-    if (!journalEntry) {
-      throw new NotFoundException(`Journal Entry with ID ${id} not found`);
+    // Create general ledger entries for each line
+    for (const line of journalEntry.lines) {
+      const glEntry = manager.create(GeneralLedger, {
+        accountId: line.accountId,
+        periodId: journalEntry.periodId,
+        transactionNumber: await this.generateTransactionNumber(manager),
+        transactionType: TransactionType.JOURNAL_ENTRY,
+        postingDate: journalEntry.postingDate,
+        transactionDate: journalEntry.journalDate,
+        debitAmount: line.debitAmount,
+        creditAmount: line.creditAmount,
+        netAmount: line.debitAmount - line.creditAmount,
+        description: line.description,
+        referenceNumber: journalEntry.journalNumber,
+        referenceType: 'Journal Entry',
+        referenceId: journalEntry.id,
+        costCenter: line.costCenter,
+        department: line.department,
+        project: line.project,
+        location: line.location,
+        partyId: line.partyId,
+        partyName: line.partyName,
+        partyType: line.partyType,
+        status: EntryStatus.POSTED,
+        postedBy: postedBy,
+        postedAt: new Date(),
+        journalEntryId: journalEntry.id,
+        lineNumber: line.lineNumber,
+      });
+
+      const savedGLEntry = await manager.save(GeneralLedger, glEntry);
+
+      // Update journal entry line with GL entry reference
+      line.generalLedgerId = savedGLEntry.id;
+      await manager.save(JournalEntryLine, line);
     }
 
-    if (journalEntry.status === JournalStatus.POSTED) {
-      throw new BadRequestException('Journal entry already posted');
-    }
+    // Update journal entry status
+    journalEntry.status = JournalStatus.POSTED;
+    journalEntry.postedBy = postedBy;
+    journalEntry.postedAt = new Date();
 
-    if (journalEntry.status !== JournalStatus.APPROVED) {
-      throw new BadRequestException('Can only post approved journal entries');
-    }
-
-    return await this.dataSource.transaction(async (manager) => {
-      // Create general ledger entries for each line
-      for (const line of journalEntry.lines) {
-        const glEntry = manager.create(GeneralLedger, {
-          accountId: line.accountId,
-          periodId: journalEntry.periodId,
-          transactionNumber: await this.generateTransactionNumber(),
-          transactionType: TransactionType.JOURNAL_ENTRY,
-          postingDate: journalEntry.postingDate,
-          transactionDate: journalEntry.journalDate,
-          debitAmount: line.debitAmount,
-          creditAmount: line.creditAmount,
-          netAmount: line.debitAmount - line.creditAmount,
-          description: line.description,
-          referenceNumber: journalEntry.journalNumber,
-          referenceType: 'Journal Entry',
-          referenceId: journalEntry.id,
-          costCenter: line.costCenter,
-          department: line.department,
-          project: line.project,
-          location: line.location,
-          partyId: line.partyId,
-          partyName: line.partyName,
-          partyType: line.partyType,
-          status: 'Posted' as any,
-          postedBy: postedBy,
-          postedAt: new Date(),
-          journalEntryId: journalEntry.id,
-          lineNumber: line.lineNumber,
-        });
-
-        const savedGLEntry = await manager.save(GeneralLedger, glEntry);
-
-        // Update journal entry line with GL entry reference
-        line.generalLedgerId = savedGLEntry.id;
-        await manager.save(JournalEntryLine, line);
-      }
-
-      // Update journal entry status
-      journalEntry.status = JournalStatus.POSTED;
-      journalEntry.postedBy = postedBy;
-      journalEntry.postedAt = new Date();
-
-      await manager.save(JournalEntry, journalEntry);
-
-      return this.findOne(id);
-    });
+    await manager.save(JournalEntry, journalEntry);
   }
 
   async reverse(
@@ -400,11 +423,17 @@ export class JournalEntryService {
       throw new BadRequestException('Journal entry already reversed');
     }
 
-    return await this.dataSource.transaction(async (manager) => {
+    await this.dataSource.transaction(async (manager) => {
+      // Re-check under a row lock so a journal can't be reversed twice.
+      const current = await this.lockStatus(manager, id, JournalStatus.POSTED, 'reverse');
+      if (current.isReversed) {
+        throw new BadRequestException('Journal entry already reversed');
+      }
+
       // Create reversal journal entry
       const reversalJournal = manager.create(JournalEntry, {
-        journalNumber: await this.generateJournalNumber(),
-        journalType: 'REVERSING' as any,
+        journalNumber: await this.generateJournalNumber(manager),
+        journalType: JournalType.REVERSING,
         periodId: journalEntry.periodId,
         journalDate: new Date(reverseData.reversalDate),
         postingDate: new Date(reverseData.reversalDate),
@@ -442,8 +471,12 @@ export class JournalEntryService {
         await manager.save(JournalEntryLine, reversalLine);
       }
 
-      // Post the reversal journal automatically
-      await this.post(savedReversalJournal.id, reverseData.reversedBy);
+      // Post the reversal journal automatically, in this same transaction
+      await this.postWithin(
+        manager,
+        savedReversalJournal,
+        reverseData.reversedBy,
+      );
 
       // Mark original journal as reversed
       journalEntry.isReversed = true;
@@ -452,9 +485,10 @@ export class JournalEntryService {
       journalEntry.reversalJournalId = savedReversalJournal.id;
 
       await manager.save(JournalEntry, journalEntry);
-
-      return this.findOne(id);
     });
+    // Read after commit: the repository uses its own connection and
+    // would not see this transaction's rows.
+    return this.findOne(id);
   }
 
   async generateRecurring(id: string): Promise<JournalEntryResponseDto> {
@@ -494,18 +528,41 @@ export class JournalEntryService {
     return this.create(newEntry as any);
   }
 
-  private async generateJournalNumber(): Promise<string> {
-    const year = new Date().getFullYear();
-    const count = await this.journalEntryRepository.count({
-      where: { journalNumber: `JE-${year}-%` as any },
+  private async lockStatus(
+    manager: EntityManager,
+    id: string,
+    expected: JournalStatus,
+    action: string,
+  ): Promise<JournalEntry> {
+    const current = await manager.findOne(JournalEntry, {
+      where: { id },
+      lock: { mode: 'pessimistic_write' },
     });
-    return `JE-${year}-${String(count + 1).padStart(6, '0')}`;
+    if (!current) {
+      throw new NotFoundException(`Journal Entry with ID ${id} not found`);
+    }
+    if (current.status !== expected) {
+      throw new BadRequestException(
+        `Cannot ${action} a journal entry in status ${current.status}`,
+      );
+    }
+    return current;
   }
 
-  private async generateTransactionNumber(): Promise<string> {
+  private generateJournalNumber(manager: EntityManager): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.generalLedgerRepository.count();
-    return `TXN-${year}-${String(count + 1).padStart(8, '0')}`;
+    return nextSequentialNumber(manager, JournalEntry, 'journalNumber', {
+      prefix: `JE-${year}-`,
+      width: 6,
+    });
+  }
+
+  private generateTransactionNumber(manager: EntityManager): Promise<string> {
+    const year = new Date().getFullYear();
+    return nextSequentialNumber(manager, GeneralLedger, 'transactionNumber', {
+      prefix: `TXN-${year}-`,
+      width: 8,
+    });
   }
 
   private mapToResponseDto(

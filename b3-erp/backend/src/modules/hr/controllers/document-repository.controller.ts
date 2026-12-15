@@ -10,6 +10,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { DocumentRepositoryService } from '../services/document-repository.service';
 import { HrDocument } from '../entities/hr-document.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Document Repository')
 @Controller('hr/document-repository')
 export class DocumentRepositoryController {
@@ -44,7 +45,7 @@ export class DocumentRepositoryController {
 
   @Post()
   upload(
-    @Body() body: Partial<HrDocument> & { companyId: string },
+    @Body(new EntityBodyPipe(HrDocument)) body: Partial<HrDocument> & { companyId: string },
   ): Promise<HrDocument> {
     return this.service.upload({
       ...body,

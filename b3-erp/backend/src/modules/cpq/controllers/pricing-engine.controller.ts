@@ -19,6 +19,7 @@ import {
 } from '../entities/pricing-engine.entity';
 import { PricingEngineService } from '../services/pricing-engine.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/pricing')
 export class PricingEngineController {
   constructor(private readonly pricingEngineService: PricingEngineService) {}
@@ -27,7 +28,7 @@ export class PricingEngineController {
   @Post('rules')
   createPricingRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<PricingRule>,
+    @Body(new EntityBodyPipe(PricingRule)) data: Partial<PricingRule>,
   ): Promise<PricingRule> {
     return this.pricingEngineService.createPricingRule(companyId, data);
   }
@@ -58,7 +59,7 @@ export class PricingEngineController {
   updatePricingRule(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<PricingRule>,
+    @Body(new EntityBodyPipe(PricingRule)) data: Partial<PricingRule>,
   ): Promise<PricingRule> {
     return this.pricingEngineService.updatePricingRule(companyId, id, data);
   }
@@ -75,7 +76,7 @@ export class PricingEngineController {
   @Post('volume-discounts')
   createVolumeDiscount(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<VolumeDiscount>,
+    @Body(new EntityBodyPipe(VolumeDiscount)) data: Partial<VolumeDiscount>,
   ): Promise<VolumeDiscount> {
     return this.pricingEngineService.createVolumeDiscount(companyId, data);
   }
@@ -113,7 +114,7 @@ export class PricingEngineController {
   updateVolumeDiscount(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<VolumeDiscount>,
+    @Body(new EntityBodyPipe(VolumeDiscount)) data: Partial<VolumeDiscount>,
   ): Promise<VolumeDiscount> {
     return this.pricingEngineService.updateVolumeDiscount(companyId, id, data);
   }
@@ -130,7 +131,7 @@ export class PricingEngineController {
   @Post('customer-pricing')
   createCustomerPricing(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CustomerPricing>,
+    @Body(new EntityBodyPipe(CustomerPricing)) data: Partial<CustomerPricing>,
   ): Promise<CustomerPricing> {
     return this.pricingEngineService.createCustomerPricing(companyId, data);
   }
@@ -152,7 +153,7 @@ export class PricingEngineController {
   updateCustomerPricing(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CustomerPricing>,
+    @Body(new EntityBodyPipe(CustomerPricing)) data: Partial<CustomerPricing>,
   ): Promise<CustomerPricing> {
     return this.pricingEngineService.updateCustomerPricing(companyId, id, data);
   }
@@ -169,7 +170,7 @@ export class PricingEngineController {
   @Post('contract-pricing')
   createContractPricing(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ContractPricing>,
+    @Body(new EntityBodyPipe(ContractPricing)) data: Partial<ContractPricing>,
   ): Promise<ContractPricing> {
     return this.pricingEngineService.createContractPricing(companyId, data);
   }
@@ -205,7 +206,7 @@ export class PricingEngineController {
   updateContractPricing(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ContractPricing>,
+    @Body(new EntityBodyPipe(ContractPricing)) data: Partial<ContractPricing>,
   ): Promise<ContractPricing> {
     return this.pricingEngineService.updateContractPricing(companyId, id, data);
   }
@@ -222,7 +223,7 @@ export class PricingEngineController {
   @Post('promotions')
   createPromotionalPricing(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<PromotionalPricing>,
+    @Body(new EntityBodyPipe(PromotionalPricing)) data: Partial<PromotionalPricing>,
   ): Promise<PromotionalPricing> {
     return this.pricingEngineService.createPromotionalPricing(companyId, data);
   }
@@ -267,7 +268,7 @@ export class PricingEngineController {
   updatePromotionalPricing(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<PromotionalPricing>,
+    @Body(new EntityBodyPipe(PromotionalPricing)) data: Partial<PromotionalPricing>,
   ): Promise<PromotionalPricing> {
     return this.pricingEngineService.updatePromotionalPricing(companyId, id, data);
   }
@@ -284,7 +285,7 @@ export class PricingEngineController {
   @Post('dynamic')
   createDynamicPricingRule(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<DynamicPricingRule>,
+    @Body(new EntityBodyPipe(DynamicPricingRule)) data: Partial<DynamicPricingRule>,
   ): Promise<DynamicPricingRule> {
     return this.pricingEngineService.createDynamicPricingRule(companyId, data);
   }
@@ -305,7 +306,7 @@ export class PricingEngineController {
   updateDynamicPricingRule(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<DynamicPricingRule>,
+    @Body(new EntityBodyPipe(DynamicPricingRule)) data: Partial<DynamicPricingRule>,
   ): Promise<DynamicPricingRule> {
     return this.pricingEngineService.updateDynamicPricingRule(companyId, id, data);
   }

@@ -87,10 +87,10 @@ export class SalaryStructure {
   @Column({ default: true })
   isESIApplicable: boolean;
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0.75 })
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: () => '0.75' })
   esiEmployeeRate: number;
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 3.25 })
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: () => '3.25' })
   esiEmployerRate: number;
 
   @Column({ type: 'decimal', precision: 15, scale: 2, nullable: true })

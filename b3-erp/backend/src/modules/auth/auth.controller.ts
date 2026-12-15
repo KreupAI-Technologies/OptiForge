@@ -7,11 +7,7 @@ import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { Public } from '../../common/decorators/public.decorator';
-import { MfaService } from './mfa/mfa.service';
-import { MfaCodeDto, MfaEnableDto, MfaSetupDto, MfaVerifyDto } from './mfa/mfa.dto';
-
-/** Tighter limit for second-factor endpoints (per client IP). */
-const MFA_THROTTLE = { long: { limit: 10, ttl: 60_000 } };
+import { AllowPasswordChangePending } from '../../common/decorators/allow-password-change-pending.decorator';
 
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';
@@ -19,6 +15,7 @@ const ACCESS_MAX_AGE = 60 * 60 * 1000; // 1 hour
 const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 @ApiTags('Authentication')
+@AllowPasswordChangePending()
 @Controller('auth')
 export class AuthController {
     constructor(

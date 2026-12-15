@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { ContractModal, FilterModal, ContractPricing } from '@/components/cpq/ContractPricingModals'
 import { cpqPricingService } from '@/services/cpq'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 export default function CPQPricingContractsPage() {
   const router = useRouter()
@@ -129,7 +130,7 @@ export default function CPQPricingContractsPage() {
     ])
 
     const csv = [headers, ...csvData].map(row => row.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { FuelRecordService } from '../services/fuel-record.service';
 import { FuelRecord } from '../entities/fuel-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Logistics - Fuel Records')
 @Controller('logistics/fuel-records')
 export class FuelRecordController {
@@ -21,7 +22,7 @@ export class FuelRecordController {
 
   @Post()
   @ApiOperation({ summary: 'Create a fuel record' })
-  async create(@Body() data: Partial<FuelRecord>): Promise<FuelRecord> {
+  async create(@Body(new EntityBodyPipe(FuelRecord)) data: Partial<FuelRecord>): Promise<FuelRecord> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class FuelRecordController {
   @ApiOperation({ summary: 'Update fuel record' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<FuelRecord>,
+    @Body(new EntityBodyPipe(FuelRecord)) data: Partial<FuelRecord>,
   ): Promise<FuelRecord> {
     return this.service.update(id, data);
   }

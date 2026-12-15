@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { ViewVersionModal, CompareVersionsModal, VersionTimelineModal, FilterModal } from '@/components/cpq/QuoteVersionModals'
 import { cpqQuoteVersionService } from '@/services/cpq/cpq-orphans.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QuoteVersion {
   id: string
@@ -126,7 +127,7 @@ export default function CPQQuotesVersionsPage() {
       ].join(','))
     ].join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

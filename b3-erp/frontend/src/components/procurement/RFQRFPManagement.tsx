@@ -83,6 +83,7 @@ import {
   RFQData,
   BidResponse as ModalBidResponse
 } from '@/components/procurement/RFQModals'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface RFQ {
   id: string
@@ -142,7 +143,7 @@ function exportRfqsToCsv(rows: RFQ[]) {
   const body = rows.map(row => columns.map(c => escape(row[c.key])).join(',')).join('\n')
   const csv = `${header}\n${body}`
 
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

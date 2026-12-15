@@ -13,6 +13,7 @@ import {
 import { ContractTemplateService } from './services/contract-template.service';
 import { ContractTemplate } from './entities/contract-template.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/contract-templates')
 export class ContractTemplateController {
   constructor(private readonly service: ContractTemplateService) {}
@@ -29,12 +30,12 @@ export class ContractTemplateController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<ContractTemplate>) {
+  create(@Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<ContractTemplate>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>) {
     return this.service.update(id, data);
   }
 

@@ -13,6 +13,7 @@ import { SupplierPortalInvoice } from '../entities/supplier-portal-invoice.entit
 import { SupplierPortalQuote } from '../entities/supplier-portal-quote.entity';
 import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-item.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Supplier Portal endpoints:
 //  - suppliers derived from real vendor data
 //  - messages/documents backed by dedicated additive tables (list + create)
@@ -36,7 +37,7 @@ export class SupplierPortalController {
   @Post('messages')
   createMessage(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupplierPortalMessage>,
+    @Body(new EntityBodyPipe(SupplierPortalMessage)) data: Partial<SupplierPortalMessage>,
   ) {
     return this.service.createMessage(companyId, data);
   }
@@ -52,7 +53,7 @@ export class SupplierPortalController {
   @Post('documents')
   createDocument(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupplierPortalDocument>,
+    @Body(new EntityBodyPipe(SupplierPortalDocument)) data: Partial<SupplierPortalDocument>,
   ) {
     return this.service.createDocument(companyId, data);
   }
@@ -75,7 +76,7 @@ export class SupplierPortalController {
   @Post('invoices')
   createInvoice(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupplierPortalInvoice>,
+    @Body(new EntityBodyPipe(SupplierPortalInvoice)) data: Partial<SupplierPortalInvoice>,
   ) {
     return this.service.createInvoice(companyId, data);
   }
@@ -92,7 +93,7 @@ export class SupplierPortalController {
   @Post('quotes')
   createQuote(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupplierPortalQuote>,
+    @Body(new EntityBodyPipe(SupplierPortalQuote)) data: Partial<SupplierPortalQuote>,
   ) {
     return this.service.createQuote(companyId, data);
   }
@@ -109,7 +110,7 @@ export class SupplierPortalController {
   @Post('catalog')
   upsertCatalogItem(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SupplierPortalCatalogItem>,
+    @Body(new EntityBodyPipe(SupplierPortalCatalogItem)) data: Partial<SupplierPortalCatalogItem>,
   ) {
     return this.service.upsertCatalogItem(companyId, data);
   }

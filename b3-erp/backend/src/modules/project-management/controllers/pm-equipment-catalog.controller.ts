@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { PmEquipmentCatalogService } from '../services/pm-equipment-catalog.service';
 import { PmEquipmentCatalogEntity } from '../entities/pm-equipment-catalog.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/equipment-catalog')
 export class PmEquipmentCatalogController {
   constructor(private readonly service: PmEquipmentCatalogService) {}
@@ -17,12 +18,12 @@ export class PmEquipmentCatalogController {
   }
 
   @Post()
-  create(@Body() body: Partial<PmEquipmentCatalogEntity>) {
+  create(@Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<PmEquipmentCatalogEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmEquipmentCatalogEntity)) body: Partial<PmEquipmentCatalogEntity>) {
     return this.service.update(id, body);
   }
 

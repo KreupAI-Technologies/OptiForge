@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { PmKanbanService } from '../services/pm-kanban.service';
 import { PmKanbanCardEntity } from '../entities/pm-kanban-card.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/kanban')
 export class PmKanbanController {
   constructor(private readonly service: PmKanbanService) {}
@@ -17,12 +18,12 @@ export class PmKanbanController {
   }
 
   @Post()
-  create(@Body() body: Partial<PmKanbanCardEntity>) {
+  create(@Body(new EntityBodyPipe(PmKanbanCardEntity)) body: Partial<PmKanbanCardEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<PmKanbanCardEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmKanbanCardEntity)) body: Partial<PmKanbanCardEntity>) {
     return this.service.update(id, body);
   }
 

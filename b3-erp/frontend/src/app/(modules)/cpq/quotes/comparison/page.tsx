@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { AddQuoteModal, ViewQuoteDetailsModal, ItemComparisonModal, ExportComparisonModal } from '@/components/cpq/QuoteComparisonModals'
 import { exportToCsv } from '@/lib/export'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QuoteForComparison {
   id: string
@@ -132,7 +133,7 @@ export default function CPQQuotesComparisonPage() {
         ['Created Date', ...selectedQuoteObjects.map(q => q.createdDate)].join(',')
       ].join('\n')
 
-      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

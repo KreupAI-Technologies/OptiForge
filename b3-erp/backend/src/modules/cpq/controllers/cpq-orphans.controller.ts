@@ -26,6 +26,7 @@ import {
   CPQRecommendationService,
 } from '../services/cpq-orphans.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/config-rules')
 export class CPQConfigRuleItemController {
   constructor(private readonly service: CPQConfigRuleItemService) {}
@@ -42,7 +43,7 @@ export class CPQConfigRuleItemController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQConfigRuleItem>,
+    @Body(new EntityBodyPipe(CPQConfigRuleItem)) data: Partial<CPQConfigRuleItem>,
   ): Promise<CPQConfigRuleItem> {
     return this.service.create(companyId, data);
   }
@@ -51,7 +52,7 @@ export class CPQConfigRuleItemController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQConfigRuleItem>,
+    @Body(new EntityBodyPipe(CPQConfigRuleItem)) data: Partial<CPQConfigRuleItem>,
   ): Promise<CPQConfigRuleItem> {
     return this.service.update(companyId, id, data);
   }
@@ -79,7 +80,7 @@ export class CPQCompatibilityEntryController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQCompatibilityEntry>,
+    @Body(new EntityBodyPipe(CPQCompatibilityEntry)) data: Partial<CPQCompatibilityEntry>,
   ): Promise<CPQCompatibilityEntry> {
     return this.service.create(companyId, data);
   }
@@ -107,7 +108,7 @@ export class CPQCrossSellRuleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQCrossSellRule>,
+    @Body(new EntityBodyPipe(CPQCrossSellRule)) data: Partial<CPQCrossSellRule>,
   ): Promise<CPQCrossSellRule> {
     return this.service.create(companyId, data);
   }
@@ -137,7 +138,7 @@ export class CPQRecommendationController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQRecommendation>,
+    @Body(new EntityBodyPipe(CPQRecommendation)) data: Partial<CPQRecommendation>,
   ): Promise<CPQRecommendation> {
     return this.service.create(companyId, data);
   }
@@ -166,7 +167,7 @@ export class CPQCodeListItemController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQCodeListItem>,
+    @Body(new EntityBodyPipe(CPQCodeListItem)) data: Partial<CPQCodeListItem>,
   ): Promise<CPQCodeListItem> {
     return this.service.create(companyId, data);
   }
@@ -175,7 +176,7 @@ export class CPQCodeListItemController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQCodeListItem>,
+    @Body(new EntityBodyPipe(CPQCodeListItem)) data: Partial<CPQCodeListItem>,
   ): Promise<CPQCodeListItem> {
     return this.service.update(companyId, id, data);
   }
@@ -205,7 +206,7 @@ export class CPQIntegrationSyncLogController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQIntegrationSyncLog>,
+    @Body(new EntityBodyPipe(CPQIntegrationSyncLog)) data: Partial<CPQIntegrationSyncLog>,
   ): Promise<CPQIntegrationSyncLog> {
     return this.service.create(companyId, data);
   }

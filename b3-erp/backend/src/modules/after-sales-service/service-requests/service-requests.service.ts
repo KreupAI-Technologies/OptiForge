@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 import { CreateServiceRequestDto } from '../dto/create-service-request.dto';
 import { UpdateServiceRequestDto } from '../dto/update-service-request.dto';
 import {
@@ -9,8 +10,12 @@ import {
 
 @Injectable()
 export class ServiceRequestsService {
-  private requests: ServiceRequest[] = [];
-  private idCounter = 1;
+  // Stored in app_documents (was a process-memory array, lost on restart).
+  private readonly requests: DocumentCollection<ServiceRequest>;
+
+  constructor(store: DocumentStore) {
+    this.requests = store.collection<ServiceRequest>('after-sales.service-requests');
+  }
 
   // SLA times in hours based on priority
   private readonly SLA_RESPONSE_TIMES = {
@@ -27,8 +32,9 @@ export class ServiceRequestsService {
     [ServiceRequestPriority.P4_LOW]: 72,
   };
 
-  create(createServiceRequestDto: CreateServiceRequestDto): ServiceRequest {
+  async create(createServiceRequestDto: CreateServiceRequestDto): Promise<ServiceRequest> {
     const now = new Date();
+    const seq = await this.requests.nextNumber();
     const priority =
       (createServiceRequestDto.priority as ServiceRequestPriority) || ServiceRequestPriority.P3_MEDIUM;
 
@@ -45,8 +51,8 @@ export class ServiceRequestsService {
 
     const request: ServiceRequest = {
       ...createServiceRequestDto,
-      id: `SR-${String(this.idCounter++).padStart(6, '0')}`,
-      requestNumber: `SR-${new Date().getFullYear()}-${String(this.idCounter).padStart(6, '0')}`,
+      id: `SR-${String(seq).padStart(6, '0')}`,
+      requestNumber: `SR-${now.getFullYear()}-${String(seq).padStart(6, '0')}`,
       status: ServiceRequestStatus.OPEN,
       priority,
       responseDeadline,
@@ -77,18 +83,17 @@ export class ServiceRequestsService {
       requestedDate: now,
     };
 
-    this.requests.push(request);
     this.checkAndUpdateSLAStatus(request);
-    return request;
+    return this.requests.insert(request);
   }
 
-  findAll(filters?: {
+  async findAll(filters?: {
     status?: string;
     priority?: string;
     customerId?: string;
     assignedTo?: string;
-  }): ServiceRequest[] {
-    let filtered = [...this.requests];
+  }): Promise<ServiceRequest[]> {
+    let filtered = await this.requests.all();
 
     if (filters?.status) {
       filtered = filtered.filter((r) => r.status === filters.status);
@@ -109,39 +114,40 @@ export class ServiceRequestsService {
     return filtered;
   }
 
-  findOne(id: string): ServiceRequest | null {
-    const request = this.requests.find((r) => r.id === id) || null;
+  async findOne(id: string): Promise<ServiceRequest | null> {
+    const request = await this.requests.get(id);
     if (request) {
       this.checkAndUpdateSLAStatus(request);
     }
     return request;
   }
 
-  update(
+  async update(
     id: string,
     updateServiceRequestDto: UpdateServiceRequestDto,
-  ): ServiceRequest | null {
-    const index = this.requests.findIndex((r) => r.id === id);
-    if (index === -1) return null;
+  ): Promise<ServiceRequest | null> {
+    const existing = await this.requests.get(id);
+    if (!existing) return null;
 
-    this.requests[index] = {
-      ...this.requests[index],
+    const updated: ServiceRequest = {
+      ...existing,
       ...updateServiceRequestDto,
-      priority: (updateServiceRequestDto.priority as ServiceRequestPriority) || this.requests[index].priority,
+      id: existing.id,
+      priority: (updateServiceRequestDto.priority as ServiceRequestPriority) || existing.priority,
       updatedAt: new Date(),
-    };
+    } as ServiceRequest;
 
-    this.checkAndUpdateSLAStatus(this.requests[index]);
-    return this.requests[index];
+    this.checkAndUpdateSLAStatus(updated);
+    return this.requests.save(updated);
   }
 
-  assignRequest(
+  async assignRequest(
     id: string,
     assignedTo: string,
     assignedToName: string,
     assignedBy: string,
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     request.assignedTo = assignedTo;
@@ -151,14 +157,14 @@ export class ServiceRequestsService {
     request.updatedAt = new Date();
 
     this.checkAndUpdateSLAStatus(request);
-    return request;
+    return this.requests.save(request);
   }
 
-  acknowledgeRequest(
+  async acknowledgeRequest(
     id: string,
     acknowledgedBy: string,
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     const now = new Date();
@@ -180,11 +186,11 @@ export class ServiceRequestsService {
     }
 
     this.checkAndUpdateSLAStatus(request);
-    return request;
+    return this.requests.save(request);
   }
 
-  startWork(id: string, startedBy: string): ServiceRequest | null {
-    const request = this.findOne(id);
+  async startWork(id: string, startedBy: string): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     request.status = ServiceRequestStatus.IN_PROGRESS;
@@ -193,17 +199,17 @@ export class ServiceRequestsService {
     request.updatedAt = new Date();
 
     this.checkAndUpdateSLAStatus(request);
-    return request;
+    return this.requests.save(request);
   }
 
-  resolveRequest(
+  async resolveRequest(
     id: string,
     resolution: string,
     resolvedBy: string,
     rootCause?: string,
     partsUsed?: string[],
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     const now = new Date();
@@ -230,15 +236,15 @@ export class ServiceRequestsService {
     }
 
     this.checkAndUpdateSLAStatus(request);
-    return request;
+    return this.requests.save(request);
   }
 
-  closeRequest(
+  async closeRequest(
     id: string,
     closedBy: string,
     closureNotes?: string,
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     request.status = ServiceRequestStatus.CLOSED;
@@ -247,17 +253,17 @@ export class ServiceRequestsService {
     request.updatedBy = closedBy;
     request.updatedAt = new Date();
 
-    return request;
+    return this.requests.save(request);
   }
 
-  escalateRequest(
+  async escalateRequest(
     id: string,
     escalationLevel: number,
     escalationReason: string,
     escalatedBy: string,
     escalatedTo?: string,
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     request.escalationLevel = escalationLevel;
@@ -267,15 +273,15 @@ export class ServiceRequestsService {
     request.updatedBy = escalatedBy;
     request.updatedAt = new Date();
 
-    return request;
+    return this.requests.save(request);
   }
 
-  cancelRequest(
+  async cancelRequest(
     id: string,
     cancellationReason: string,
     cancelledBy: string,
-  ): ServiceRequest | null {
-    const request = this.findOne(id);
+  ): Promise<ServiceRequest | null> {
+    const request = await this.findOne(id);
     if (!request) return null;
 
     request.status = ServiceRequestStatus.CANCELLED;
@@ -284,12 +290,12 @@ export class ServiceRequestsService {
     request.updatedBy = cancelledBy;
     request.updatedAt = new Date();
 
-    return request;
+    return this.requests.save(request);
   }
 
-  getOverdueRequests(): ServiceRequest[] {
+  async getOverdueRequests(): Promise<ServiceRequest[]> {
     const now = new Date();
-    return this.requests.filter((request) => {
+    return (await this.requests.all()).filter((request) => {
       const isOpen = [
         ServiceRequestStatus.OPEN,
         ServiceRequestStatus.ACKNOWLEDGED,
@@ -322,12 +328,12 @@ export class ServiceRequestsService {
     }
   }
 
-  getSLADashboard() {
-    const allRequests = this.requests;
+  async getSLADashboard() {
+    const allRequests = await this.requests.all();
     const openRequests = allRequests.filter(
       (r) => r.status === ServiceRequestStatus.OPEN,
     );
-    const overdueRequests = this.getOverdueRequests();
+    const overdueRequests = await this.getOverdueRequests();
 
     const totalClosed = allRequests.filter(
       (r) => r.status === ServiceRequestStatus.CLOSED,
@@ -345,8 +351,8 @@ export class ServiceRequestsService {
         'resolutionTime',
         allRequests,
       ),
-      byPriority: this.getRequestsByPriority(),
-      byStatus: this.getRequestsByStatus(),
+      byPriority: this.getRequestsByPriority(allRequests),
+      byStatus: this.getRequestsByStatus(allRequests),
     };
   }
 
@@ -361,57 +367,54 @@ export class ServiceRequestsService {
     return total / validRequests.length;
   }
 
-  private getRequestsByPriority() {
+  private getRequestsByPriority(requests: ServiceRequest[]) {
     return {
-      p1_critical: this.requests.filter(
+      p1_critical: requests.filter(
         (r) => r.priority === ServiceRequestPriority.P1_CRITICAL,
       ).length,
-      p2_high: this.requests.filter(
+      p2_high: requests.filter(
         (r) => r.priority === ServiceRequestPriority.P2_HIGH,
       ).length,
-      p3_medium: this.requests.filter(
+      p3_medium: requests.filter(
         (r) => r.priority === ServiceRequestPriority.P3_MEDIUM,
       ).length,
-      p4_low: this.requests.filter(
+      p4_low: requests.filter(
         (r) => r.priority === ServiceRequestPriority.P4_LOW,
       ).length,
     };
   }
 
-  private getRequestsByStatus() {
+  private getRequestsByStatus(requests: ServiceRequest[]) {
     return {
-      open: this.requests.filter(
+      open: requests.filter(
         (r) => r.status === ServiceRequestStatus.OPEN,
       ).length,
-      acknowledged: this.requests.filter(
+      acknowledged: requests.filter(
         (r) => r.status === ServiceRequestStatus.ACKNOWLEDGED,
       ).length,
-      in_progress: this.requests.filter(
+      in_progress: requests.filter(
         (r) => r.status === ServiceRequestStatus.IN_PROGRESS,
       ).length,
-      resolved: this.requests.filter(
+      resolved: requests.filter(
         (r) => r.status === ServiceRequestStatus.RESOLVED,
       ).length,
-      closed: this.requests.filter(
+      closed: requests.filter(
         (r) => r.status === ServiceRequestStatus.CLOSED,
       ).length,
-      cancelled: this.requests.filter(
+      cancelled: requests.filter(
         (r) => r.status === ServiceRequestStatus.CANCELLED,
       ).length,
     };
   }
 
-  getStatistics() {
+  async getStatistics() {
     return this.getSLADashboard();
   }
 
-  remove(id: string): { message: string } {
-    const index = this.requests.findIndex((r) => r.id === id);
-    if (index === -1) {
+  async remove(id: string): Promise<{ message: string }> {
+    if (!(await this.requests.remove(id))) {
       return { message: 'Service request not found' };
     }
-
-    this.requests.splice(index, 1);
     return { message: 'Service request deleted successfully' };
   }
   async checkSpareAvailability(partId: string, siteId: string): Promise<{

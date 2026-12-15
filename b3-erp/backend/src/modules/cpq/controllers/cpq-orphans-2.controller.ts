@@ -26,6 +26,7 @@ import {
   CPQWorkflowRequestService,
 } from '../services/cpq-orphans-2.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/workflow-requests')
 export class CPQWorkflowRequestController {
   constructor(private readonly service: CPQWorkflowRequestService) {}
@@ -42,7 +43,7 @@ export class CPQWorkflowRequestController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQWorkflowRequest>,
+    @Body(new EntityBodyPipe(CPQWorkflowRequest)) data: Partial<CPQWorkflowRequest>,
   ): Promise<CPQWorkflowRequest> {
     return this.service.create(companyId, data);
   }
@@ -51,7 +52,7 @@ export class CPQWorkflowRequestController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQWorkflowRequest>,
+    @Body(new EntityBodyPipe(CPQWorkflowRequest)) data: Partial<CPQWorkflowRequest>,
   ): Promise<CPQWorkflowRequest> {
     return this.service.update(companyId, id, data);
   }
@@ -81,7 +82,7 @@ export class CPQQuoteVersionRowController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQQuoteVersionRow>,
+    @Body(new EntityBodyPipe(CPQQuoteVersionRow)) data: Partial<CPQQuoteVersionRow>,
   ): Promise<CPQQuoteVersionRow> {
     return this.service.create(companyId, data);
   }
@@ -110,7 +111,7 @@ export class CPQNotificationSettingRowController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQNotificationSettingRow>,
+    @Body(new EntityBodyPipe(CPQNotificationSettingRow)) data: Partial<CPQNotificationSettingRow>,
   ): Promise<CPQNotificationSettingRow> {
     return this.service.create(companyId, data);
   }
@@ -119,7 +120,7 @@ export class CPQNotificationSettingRowController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQNotificationSettingRow>,
+    @Body(new EntityBodyPipe(CPQNotificationSettingRow)) data: Partial<CPQNotificationSettingRow>,
   ): Promise<CPQNotificationSettingRow> {
     return this.service.update(companyId, id, data);
   }
@@ -147,7 +148,7 @@ export class CPQPermissionRoleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQPermissionRole>,
+    @Body(new EntityBodyPipe(CPQPermissionRole)) data: Partial<CPQPermissionRole>,
   ): Promise<CPQPermissionRole> {
     return this.service.create(companyId, data);
   }
@@ -156,7 +157,7 @@ export class CPQPermissionRoleController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQPermissionRole>,
+    @Body(new EntityBodyPipe(CPQPermissionRole)) data: Partial<CPQPermissionRole>,
   ): Promise<CPQPermissionRole> {
     return this.service.update(companyId, id, data);
   }
@@ -186,7 +187,7 @@ export class CPQIntegrationEndpointController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQIntegrationEndpoint>,
+    @Body(new EntityBodyPipe(CPQIntegrationEndpoint)) data: Partial<CPQIntegrationEndpoint>,
   ): Promise<CPQIntegrationEndpoint> {
     return this.service.create(companyId, data);
   }
@@ -195,7 +196,7 @@ export class CPQIntegrationEndpointController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQIntegrationEndpoint>,
+    @Body(new EntityBodyPipe(CPQIntegrationEndpoint)) data: Partial<CPQIntegrationEndpoint>,
   ): Promise<CPQIntegrationEndpoint> {
     return this.service.update(companyId, id, data);
   }
@@ -223,7 +224,7 @@ export class CPQConfigStepController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQConfigStep>,
+    @Body(new EntityBodyPipe(CPQConfigStep)) data: Partial<CPQConfigStep>,
   ): Promise<CPQConfigStep> {
     return this.service.create(companyId, data);
   }

@@ -6,6 +6,7 @@ import DataTable from '@/components/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { toast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProcessingReimbursement {
   id: string;
@@ -160,7 +161,7 @@ export default function Page() {
     ]);
 
     const csv = [headers, ...csvData].map(row => row.join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

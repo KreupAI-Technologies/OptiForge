@@ -6,6 +6,7 @@ import { ProcurementReportTemplate } from '../entities/procurement-report-templa
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { Vendor } from '../entities/vendor.entity';
 import { EmailService } from '../../notifications/services/email.service';
+import { csvCell } from '../../../common/utils/csv.util';
 
 /**
  * ProcurementReportSchedulerService — runs active scheduled report templates.
@@ -216,11 +217,7 @@ export class ProcurementReportSchedulerService {
   }
 
   private csvEscape(value: string): string {
-    const s = String(value ?? '');
-    if (/[",\n]/.test(s)) {
-      return `"${s.replace(/"/g, '""')}"`;
-    }
-    return s;
+    return csvCell(String(value ?? ''));
   }
 
   private htmlEscape(value: string): string {

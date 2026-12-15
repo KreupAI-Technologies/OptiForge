@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { PolicyAcknowledgmentService } from '../services/policy-acknowledgment.service';
 import { PolicyAcknowledgment } from '../entities/policy-acknowledgment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - PolicyAcknowledgment')
 @Controller('hr/policy-acknowledgments')
 export class PolicyAcknowledgmentController {
@@ -23,7 +24,7 @@ export class PolicyAcknowledgmentController {
 
   @Post()
   create(
-    @Body() body: Partial<PolicyAcknowledgment> & { companyId: string },
+    @Body(new EntityBodyPipe(PolicyAcknowledgment)) body: Partial<PolicyAcknowledgment> & { companyId: string },
   ): Promise<PolicyAcknowledgment> {
     return this.service.create({
       ...body,
@@ -34,7 +35,7 @@ export class PolicyAcknowledgmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PolicyAcknowledgment>,
+    @Body(new EntityBodyPipe(PolicyAcknowledgment)) body: Partial<PolicyAcknowledgment>,
   ): Promise<PolicyAcknowledgment> {
     return this.service.update(id, body);
   }

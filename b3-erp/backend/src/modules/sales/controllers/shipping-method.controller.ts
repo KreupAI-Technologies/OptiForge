@@ -11,6 +11,7 @@ import {
 import { ShippingMethodService } from '../services/shipping-method.service';
 import { ShippingMethod } from '../entities/shipping-method.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/settings/shipping')
 export class ShippingMethodController {
   constructor(private readonly service: ShippingMethodService) {}
@@ -26,12 +27,12 @@ export class ShippingMethodController {
   }
 
   @Post()
-  create(@Body() data: Partial<ShippingMethod>) {
+  create(@Body(new EntityBodyPipe(ShippingMethod)) data: Partial<ShippingMethod>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<ShippingMethod>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(ShippingMethod)) data: Partial<ShippingMethod>) {
     return this.service.update(id, data);
   }
 

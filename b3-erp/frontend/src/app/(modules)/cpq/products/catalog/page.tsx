@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { ProductModal, ViewProductModal, FilterModal, Product } from '@/components/cpq/ProductCatalogModals'
 import { cpqProductService } from '@/services/cpq'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 export default function CPQProductsCatalogPage() {
   const router = useRouter()
@@ -159,7 +160,7 @@ export default function CPQProductsCatalogPage() {
       ...data.map(row => Object.values(row).join(','))
     ].join('\n')
 
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
