@@ -7,10 +7,14 @@ import { AuthController } from './auth.controller';
 import { ItAdminModule } from '../it-admin/it-admin.module';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { User } from '../it-admin/entities/user.entity';
+import { MfaService } from './mfa/mfa.service';
 
 @Module({
     imports: [
         ItAdminModule,
+        TypeOrmModule.forFeature([User]),
         PassportModule,
         JwtModule.registerAsync({
             imports: [ConfigModule],
@@ -28,7 +32,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
             inject: [ConfigService],
         }),
     ],
-    providers: [AuthService, LocalStrategy, JwtStrategy],
+    providers: [AuthService, MfaService, LocalStrategy, JwtStrategy],
     controllers: [AuthController],
     exports: [AuthService],
 })
