@@ -1,6 +1,8 @@
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
+import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
@@ -50,6 +52,9 @@ import { SalesModule } from './modules/sales/sales.module';
 import { SupportModule } from './modules/support/support.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
 
+// Scope every TypeORM select/update/delete to the request's company.
+installTenantQueryFilter();
+
 @Module({
   imports: [
     // Configuration
@@ -80,6 +85,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
             url,
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: { rejectUnauthorized: false },
           };
@@ -93,6 +99,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
           database: configService.get('DB_DATABASE', 'manufacturing_erp'),
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
         };
@@ -165,10 +172,15 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
-    // Write-request hygiene: server-owned fields, actor fields, prototype keys.
+    // Tenant isolation: scope every request to the caller's company.
     {
       provide: APP_INTERCEPTOR,
-      useClass: RequestIntegrityInterceptor,
+      useClass: TenantInterceptor,
+    // A user flagged mustChangePassword (e.g. the initial admin) can only use
+    // the change-password flow until they have changed it.
+    {
+      provide: APP_GUARD,
+      useClass: PasswordChangeRequiredGuard,
     },
     AuditLogger,
   ],

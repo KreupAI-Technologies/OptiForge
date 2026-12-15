@@ -15,6 +15,7 @@ export interface User {
     companyId: string;         // required for multi-tenant API calls
     isSystemAdmin?: boolean;
     permissions?: string[];
+    mustChangePassword?: boolean;  // set for the initial admin until changed
 }
 
 interface AuthContextType {
@@ -115,7 +116,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // in localStorage, so they are not reachable by injected scripts.
         localStorage.setItem('user', JSON.stringify(userData));
         setUser(userData);
-        router.push('/dashboard');
+        router.push(userData.mustChangePassword ? '/change-password' : '/dashboard');
     };
 
     const hasPermission = (permission: string): boolean => {

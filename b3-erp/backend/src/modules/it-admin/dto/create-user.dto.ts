@@ -9,6 +9,7 @@ import {
   IsNotEmpty,
   Matches,
   IsPhoneNumber,
+  IsUUID,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { UserStatus, UserType } from '../entities/user.entity';
@@ -85,6 +86,13 @@ export class CreateUserDto {
   @IsOptional()
   @MaxLength(100)
   location?: string;
+
+  @ApiPropertyOptional({
+    description: 'Company the user belongs to. Ignored for non-admin callers, whose own company is used.',
+  })
+  @IsUUID()
+  @IsOptional()
+  companyId?: string;
 
   @ApiPropertyOptional({ description: 'Is system admin', default: false })
   @IsBoolean()
