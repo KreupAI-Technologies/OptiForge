@@ -1,8 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 
 @Injectable()
 export class GatePassService {
-    private gatePasses: any[] = []; // Mock database
+    // Stored in app_documents (was a process-memory array, lost on restart).
+    private readonly gatePasses: DocumentCollection<any>;
+
+    constructor(store: DocumentStore) {
+        this.gatePasses = store.collection<any>('logistics.gate-passes');
+    }
 
     async createGatePass(data: {
         type: 'returnable' | 'non-returnable';
@@ -13,53 +19,52 @@ export class GatePassService {
         issuedBy: string;
     }): Promise<any> {
         const gatePass = {
-            id: `GP-${Date.now()}`,
+            id: `GP-${String(await this.gatePasses.nextNumber()).padStart(6, '0')}`,
             ...data,
             status: 'Issued',
             checkOutTime: null,
             checkInTime: null,
             createdAt: new Date(),
         };
-        this.gatePasses.push(gatePass);
-        return gatePass;
+        return this.gatePasses.insert(gatePass);
     }
 
     async recordCheckOut(gatePassId: string, securityGuardId: string): Promise<any> {
-        const pass = this.gatePasses.find(gp => gp.id === gatePassId);
+        const pass = await this.gatePasses.get(gatePassId);
         if (!pass) {
             throw new NotFoundException(`Gate Pass with ID ${gatePassId} not found`);
         }
 
         if (pass.status !== 'Issued') {
-            throw new Error(`Gate Pass ${gatePassId} is not in Issued state`);
+            throw new BadRequestException(`Gate Pass ${gatePassId} is not in Issued state`);
         }
 
         pass.status = 'Checked Out';
         pass.checkOutTime = new Date();
         pass.securityGuardOut = securityGuardId;
 
-        return pass;
+        return this.gatePasses.save(pass);
     }
 
     async recordCheckIn(gatePassId: string, securityGuardId: string): Promise<any> {
-        const pass = this.gatePasses.find(gp => gp.id === gatePassId);
+        const pass = await this.gatePasses.get(gatePassId);
         if (!pass) {
             throw new NotFoundException(`Gate Pass with ID ${gatePassId} not found`);
         }
 
         if (pass.type !== 'returnable') {
-            throw new Error(`Gate Pass ${gatePassId} is non-returnable`);
+            throw new BadRequestException(`Gate Pass ${gatePassId} is non-returnable`);
         }
 
         pass.status = 'Returned';
         pass.checkInTime = new Date();
         pass.securityGuardIn = securityGuardId;
 
-        return pass;
+        return this.gatePasses.save(pass);
     }
 
     async getGatePass(id: string): Promise<any> {
-        const pass = this.gatePasses.find(gp => gp.id === id);
+        const pass = await this.gatePasses.get(id);
         if (!pass) {
             throw new NotFoundException(`Gate Pass with ID ${id} not found`);
         }

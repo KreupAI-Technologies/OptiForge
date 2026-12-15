@@ -9,6 +9,7 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  Req,
 } from '@nestjs/common';
 import { OrderService } from '../services/order.service';
 import { ApprovalWorkflowService } from '../services/approval-workflow.service';
@@ -175,16 +176,17 @@ export class OrderController {
       referenceId: string;
       referenceNumber: string;
       requestValue: number;
-      requestedBy: string;
       reason: string;
     },
+    @Req() req: any,
   ) {
+    // The requester and approver are the logged-in user, never a body field.
     return this.approvalWorkflowService.createApprovalRequest(
       requestData.requestType,
       requestData.referenceId,
       requestData.referenceNumber,
       requestData.requestValue,
-      requestData.requestedBy,
+      req.user?.id,
       requestData.reason,
     );
   }
@@ -192,11 +194,12 @@ export class OrderController {
   @Patch('approvals/:requestId/approve')
   async approveRequest(
     @Param('requestId') requestId: string,
-    @Body() approvalData: { approverId: string; comments?: string },
+    @Body() approvalData: { comments?: string },
+    @Req() req: any,
   ) {
     return this.approvalWorkflowService.approveRequest(
       requestId,
-      approvalData.approverId,
+      req.user?.id,
       approvalData.comments,
     );
   }
@@ -204,11 +207,12 @@ export class OrderController {
   @Patch('approvals/:requestId/reject')
   async rejectRequest(
     @Param('requestId') requestId: string,
-    @Body() rejectionData: { approverId: string; comments: string },
+    @Body() rejectionData: { comments: string },
+    @Req() req: any,
   ) {
     return this.approvalWorkflowService.rejectRequest(
       requestId,
-      rejectionData.approverId,
+      req.user?.id,
       rejectionData.comments,
     );
   }
