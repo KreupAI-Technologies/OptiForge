@@ -1,9 +1,19 @@
 import {
-  Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Req,
+  Query,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
-import { SimulationScenarioService } from '../services/simulation-scenario.service';
 import { SimulationScenario } from '../entities/simulation-scenario.entity';
+import { SimulationScenarioService } from '../services/simulation-scenario.service';
 
 @ApiTags('Production - Industry 4.0')
 @Controller('production/simulation-scenarios')
@@ -38,7 +48,10 @@ export class SimulationScenarioController {
   @Put(':id')
   @ApiOperation({ summary: 'Update simulation scenario' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
+  async update(
+    @Param('id') id: string,
+    @Body() updateDto: Partial<SimulationScenario>,
+  ): Promise<SimulationScenario> {
     return this.simulationScenarioService.update(id, updateDto);
   }
 
@@ -53,8 +66,9 @@ export class SimulationScenarioController {
   @Post(':id/run')
   @ApiOperation({ summary: 'Run simulation' })
   @ApiParam({ name: 'id' })
-  async runSimulation(@Param('id') id: string, @Body('runBy') runBy: string): Promise<SimulationScenario> {
-    return this.simulationScenarioService.runSimulation(id, runBy);
+  async runSimulation(@Param('id') id: string, @Req() req: any): Promise<SimulationScenario> {
+    // Who ran it comes from the session, not the request body.
+    return this.simulationScenarioService.runSimulation(id, req.user?.username ?? req.user?.id);
   }
 
   @Post('compare')
