@@ -1,6 +1,7 @@
-import { AccessGuard } from './common/access';
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
@@ -50,6 +51,9 @@ import { SalesModule } from './modules/sales/sales.module';
 import { SupportModule } from './modules/support/support.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
 
+// Scope every TypeORM select/update/delete to the request's company.
+installTenantQueryFilter();
+
 @Module({
   imports: [
     // Configuration
@@ -80,6 +84,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
             url,
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: { rejectUnauthorized: false },
           };
@@ -93,6 +98,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
           database: configService.get('DB_DATABASE', 'manufacturing_erp'),
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
         };
@@ -165,11 +171,15 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
     },
-    // Authorisation: every authenticated route needs the permission its
-    // module and HTTP method call for (see common/access/access-policy.ts).
+    // Tenant isolation: scope every request to the caller's company.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantInterceptor,
+    // A user flagged mustChangePassword (e.g. the initial admin) can only use
+    // the change-password flow until they have changed it.
     {
       provide: APP_GUARD,
-      useClass: AccessGuard,
+      useClass: PasswordChangeRequiredGuard,
     },
     AuditLogger,
   ],
