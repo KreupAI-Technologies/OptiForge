@@ -75,7 +75,7 @@ export class Shift {
   @Column({ default: true })
   allowOvertime: boolean;
 
-  @Column({ type: 'decimal', precision: 4, scale: 2, default: 1.5 })
+  @Column({ type: 'decimal', precision: 4, scale: 2, default: () => '1.5' })
   overtimeMultiplier: number;
 
   @Column({ default: false })

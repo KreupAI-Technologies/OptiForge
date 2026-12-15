@@ -2,6 +2,7 @@ import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -78,6 +79,9 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
             type: 'postgres',
             url,
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
+            migrations: [MIGRATIONS_GLOB],
+            migrationsTableName: MIGRATIONS_TABLE,
+            migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: { rejectUnauthorized: false },
@@ -91,6 +95,9 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
           password: configService.get('DB_PASSWORD', 'postgres'),
           database: configService.get('DB_DATABASE', 'manufacturing_erp'),
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
+          migrations: [MIGRATIONS_GLOB],
+          migrationsTableName: MIGRATIONS_TABLE,
+          migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,

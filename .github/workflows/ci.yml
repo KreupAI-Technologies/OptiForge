@@ -53,6 +53,14 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Migrations build the schema the entities expect
+        # Runs every migration on the empty service database, then fails if any
+        # entity change has no migration (see docs/database-migrations.md).
+        run: npm run migration:check
+        env:
+          DATABASE_URL: postgres://test:test@localhost:5432/test_db
+          DB_SSL: 'false'
+
       - name: Run unit tests
         run: npm test -- --coverage
         env:
