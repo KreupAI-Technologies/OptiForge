@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { TimesheetService } from '../services/timesheet.service';
 import { Timesheet } from '../entities/timesheet.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Timesheet')
 @Controller('hr/timesheets')
 export class TimesheetController {
@@ -22,7 +23,7 @@ export class TimesheetController {
   }
 
   @Post()
-  create(@Body() body: Partial<Timesheet> & { companyId: string }): Promise<Timesheet> {
+  create(@Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet> & { companyId: string }): Promise<Timesheet> {
     return this.service.create({
       ...body,
       companyId: body.companyId || 'company-1',
@@ -30,7 +31,7 @@ export class TimesheetController {
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<Timesheet>): Promise<Timesheet> {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet>): Promise<Timesheet> {
     return this.service.update(id, body);
   }
 

@@ -12,6 +12,7 @@ import {
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SavingsInitiativeService } from '../services/savings-initiative.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/savings-initiatives')
 export class SavingsInitiativeController {
   constructor(
@@ -21,7 +22,7 @@ export class SavingsInitiativeController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SavingsInitiative>,
+    @Body(new EntityBodyPipe(SavingsInitiative)) data: Partial<SavingsInitiative>,
   ): Promise<SavingsInitiative> {
     return this.savingsInitiativeService.create(companyId, data);
   }
@@ -52,7 +53,7 @@ export class SavingsInitiativeController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SavingsInitiative>,
+    @Body(new EntityBodyPipe(SavingsInitiative)) data: Partial<SavingsInitiative>,
   ): Promise<SavingsInitiative> {
     return this.savingsInitiativeService.update(companyId, id, data);
   }

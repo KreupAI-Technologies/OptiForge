@@ -25,6 +25,7 @@ import {
   safeFileName,
 } from '../../../common/utils/report-render.util';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/cost-estimates')
 export class CostEstimateController {
   constructor(private readonly costEstimateService: CostEstimateService) {}
@@ -124,7 +125,7 @@ export class CostEstimateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CostEstimate>,
+    @Body(new EntityBodyPipe(CostEstimate)) data: Partial<CostEstimate>,
   ): Promise<CostEstimate> {
     return this.costEstimateService.update(companyId, id, data);
   }

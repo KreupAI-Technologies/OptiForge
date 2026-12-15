@@ -13,6 +13,7 @@ import {
 import { CampaignTemplateService } from './services/campaign-template.service';
 import { CampaignTemplate } from './entities/campaign-template.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/campaign-templates')
 export class CampaignTemplateController {
   constructor(private readonly service: CampaignTemplateService) {}
@@ -29,12 +30,12 @@ export class CampaignTemplateController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CampaignTemplate>) {
+  create(@Body(new EntityBodyPipe(CampaignTemplate)) data: Partial<CampaignTemplate>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CampaignTemplate>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CampaignTemplate)) data: Partial<CampaignTemplate>) {
     return this.service.update(id, data);
   }
 

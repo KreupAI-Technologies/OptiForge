@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MasterScheduleService } from '../services/master-schedule.service';
 import { MasterSchedule } from '../entities/master-schedule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Master Schedule')
 @Controller('production/master-schedules')
 export class MasterScheduleController {
@@ -13,7 +14,7 @@ export class MasterScheduleController {
   @Post()
   @ApiOperation({ summary: 'Create a new master schedule' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
+  async create(@Body(new EntityBodyPipe(MasterSchedule)) createDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
     return this.masterScheduleService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class MasterScheduleController {
   @Put(':id')
   @ApiOperation({ summary: 'Update master schedule' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MasterSchedule)) updateDto: Partial<MasterSchedule>): Promise<MasterSchedule> {
     return this.masterScheduleService.update(id, updateDto);
   }
 

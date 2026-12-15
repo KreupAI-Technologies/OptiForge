@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { SupplyChainRiskService } from '../services/supply-chain-risk.service';
 import { SupplyChainRisk, RiskLevel, RiskCategory } from '../entities/supply-chain-risk.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resilience - Supply Chain Risk')
 @Controller('production/resilience/supply-chain-risks')
 export class SupplyChainRiskController {
@@ -13,7 +14,7 @@ export class SupplyChainRiskController {
   @Post()
   @ApiOperation({ summary: 'Create supply chain risk' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
+  async create(@Body(new EntityBodyPipe(SupplyChainRisk)) createDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
     return this.supplyChainRiskService.create(createDto);
   }
 
@@ -56,7 +57,7 @@ export class SupplyChainRiskController {
   @Put(':id')
   @ApiOperation({ summary: 'Update supply chain risk' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SupplyChainRisk)) updateDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
     return this.supplyChainRiskService.update(id, updateDto);
   }
 

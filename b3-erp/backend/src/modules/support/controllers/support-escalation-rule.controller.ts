@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportEscalationRuleService } from '../services/support-escalation-rule.service';
 import { SupportEscalationRule } from '../entities/support-escalation-rule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Escalation Rules')
 @Controller('support/automation/escalation')
 export class SupportEscalationRuleController {
@@ -31,7 +32,7 @@ export class SupportEscalationRuleController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportEscalationRule> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportEscalationRule)) body: Partial<SupportEscalationRule> & { companyId: string },
   ): Promise<SupportEscalationRule> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -39,7 +40,7 @@ export class SupportEscalationRuleController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportEscalationRule>,
+    @Body(new EntityBodyPipe(SupportEscalationRule)) body: Partial<SupportEscalationRule>,
   ): Promise<SupportEscalationRule> {
     return this.service.update(id, body);
   }

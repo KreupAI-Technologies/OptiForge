@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { BusinessContinuityService } from '../services/business-continuity.service';
 import { BusinessContinuity, BCPHealthStatus, ProcessCategory, RecoveryPriority } from '../entities/business-continuity.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resilience - Business Continuity')
 @Controller('production/resilience/business-continuity')
 export class BusinessContinuityController {
@@ -13,7 +14,7 @@ export class BusinessContinuityController {
   @Post()
   @ApiOperation({ summary: 'Create BCP record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
+  async create(@Body(new EntityBodyPipe(BusinessContinuity)) createDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
     return this.businessContinuityService.create(createDto);
   }
 
@@ -67,7 +68,7 @@ export class BusinessContinuityController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BCP record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BusinessContinuity)) updateDto: Partial<BusinessContinuity>): Promise<BusinessContinuity> {
     return this.businessContinuityService.update(id, updateDto);
   }
 

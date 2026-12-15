@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ESGScoreService } from '../services/esg-score.service';
 import { ESGScore, ReportingPeriod } from '../entities/esg-score.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Sustainability - ESG Scores')
 @Controller('production/sustainability/esg-scores')
 export class ESGScoreController {
@@ -13,7 +14,7 @@ export class ESGScoreController {
   @Post()
   @ApiOperation({ summary: 'Create ESG score record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ESGScore>): Promise<ESGScore> {
+  async create(@Body(new EntityBodyPipe(ESGScore)) createDto: Partial<ESGScore>): Promise<ESGScore> {
     return this.esgScoreService.create(createDto);
   }
 
@@ -65,7 +66,7 @@ export class ESGScoreController {
   @Put(':id')
   @ApiOperation({ summary: 'Update ESG score' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ESGScore>): Promise<ESGScore> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ESGScore)) updateDto: Partial<ESGScore>): Promise<ESGScore> {
     return this.esgScoreService.update(id, updateDto);
   }
 

@@ -12,6 +12,7 @@ import {
 import { ProcurementCategory } from '../entities/procurement-category.entity';
 import { ProcurementCategoryService } from '../services/procurement-category.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/categories')
 export class ProcurementCategoryController {
   constructor(
@@ -21,7 +22,7 @@ export class ProcurementCategoryController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementCategory>,
+    @Body(new EntityBodyPipe(ProcurementCategory)) data: Partial<ProcurementCategory>,
   ): Promise<ProcurementCategory> {
     return this.procurementCategoryService.create(companyId, data);
   }
@@ -50,7 +51,7 @@ export class ProcurementCategoryController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementCategory>,
+    @Body(new EntityBodyPipe(ProcurementCategory)) data: Partial<ProcurementCategory>,
   ): Promise<ProcurementCategory> {
     return this.procurementCategoryService.update(companyId, id, data);
   }

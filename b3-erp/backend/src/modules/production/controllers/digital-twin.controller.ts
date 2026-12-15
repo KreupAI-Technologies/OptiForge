@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { DigitalTwinService } from '../services/digital-twin.service';
 import { DigitalTwin } from '../entities/digital-twin.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Industry 4.0')
 @Controller('production/digital-twins')
 export class DigitalTwinController {
@@ -13,7 +14,7 @@ export class DigitalTwinController {
   @Post()
   @ApiOperation({ summary: 'Create a new digital twin' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
+  async create(@Body(new EntityBodyPipe(DigitalTwin)) createDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
     return this.digitalTwinService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class DigitalTwinController {
   @Put(':id')
   @ApiOperation({ summary: 'Update digital twin' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DigitalTwin)) updateDto: Partial<DigitalTwin>): Promise<DigitalTwin> {
     return this.digitalTwinService.update(id, updateDto);
   }
 

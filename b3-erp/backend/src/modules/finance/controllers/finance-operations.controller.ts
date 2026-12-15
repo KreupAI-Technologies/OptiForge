@@ -9,6 +9,10 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { StandardCost, VarianceAnalysis, WIPAccounting } from '../entities/cost-accounting.entity';
+import { AnticipatedReceipt, AnticipatedPayment } from '../entities/cash-flow.entity';
+import { FinancialYear, FinancialPeriod } from '../entities/financial-period.entity';
 import { FinanceOperationsService } from '../services/finance-operations.service';
 
 @ApiTags('Finance - Operations')
@@ -22,9 +26,9 @@ export class FinanceOperationsController {
   @Get('standard-costs/:id')
   getStandardCost(@Param('id') id: string) { return this.service.getStandardCost(id); }
   @Post('standard-costs')
-  createStandardCost(@Body() b: any) { return this.service.createStandardCost(b); }
+  createStandardCost(@Body(new EntityBodyPipe(StandardCost)) b: any) { return this.service.createStandardCost(b); }
   @Put('standard-costs/:id')
-  updateStandardCost(@Param('id') id: string, @Body() b: any) { return this.service.updateStandardCost(id, b); }
+  updateStandardCost(@Param('id') id: string, @Body(new EntityBodyPipe(StandardCost)) b: any) { return this.service.updateStandardCost(id, b); }
   @Delete('standard-costs/:id')
   deleteStandardCost(@Param('id') id: string) { return this.service.deleteStandardCost(id); }
 
@@ -34,9 +38,9 @@ export class FinanceOperationsController {
   @Get('variance-analysis/:id')
   getVariance(@Param('id') id: string) { return this.service.getVariance(id); }
   @Post('variance-analysis')
-  createVariance(@Body() b: any) { return this.service.createVariance(b); }
+  createVariance(@Body(new EntityBodyPipe(VarianceAnalysis)) b: any) { return this.service.createVariance(b); }
   @Put('variance-analysis/:id')
-  updateVariance(@Param('id') id: string, @Body() b: any) { return this.service.updateVariance(id, b); }
+  updateVariance(@Param('id') id: string, @Body(new EntityBodyPipe(VarianceAnalysis)) b: any) { return this.service.updateVariance(id, b); }
   @Delete('variance-analysis/:id')
   deleteVariance(@Param('id') id: string) { return this.service.deleteVariance(id); }
 
@@ -46,9 +50,9 @@ export class FinanceOperationsController {
   @Get('wip-accounting/:id')
   getWip(@Param('id') id: string) { return this.service.getWip(id); }
   @Post('wip-accounting')
-  createWip(@Body() b: any) { return this.service.createWip(b); }
+  createWip(@Body(new EntityBodyPipe(WIPAccounting)) b: any) { return this.service.createWip(b); }
   @Put('wip-accounting/:id')
-  updateWip(@Param('id') id: string, @Body() b: any) { return this.service.updateWip(id, b); }
+  updateWip(@Param('id') id: string, @Body(new EntityBodyPipe(WIPAccounting)) b: any) { return this.service.updateWip(id, b); }
   @Delete('wip-accounting/:id')
   deleteWip(@Param('id') id: string) { return this.service.deleteWip(id); }
 
@@ -62,9 +66,9 @@ export class FinanceOperationsController {
   @Get('anticipated-receipts/:id')
   getAnticipatedReceipt(@Param('id') id: string) { return this.service.getAnticipatedReceipt(id); }
   @Post('anticipated-receipts')
-  createAnticipatedReceipt(@Body() b: any) { return this.service.createAnticipatedReceipt(b); }
+  createAnticipatedReceipt(@Body(new EntityBodyPipe(AnticipatedReceipt)) b: any) { return this.service.createAnticipatedReceipt(b); }
   @Put('anticipated-receipts/:id')
-  updateAnticipatedReceipt(@Param('id') id: string, @Body() b: any) { return this.service.updateAnticipatedReceipt(id, b); }
+  updateAnticipatedReceipt(@Param('id') id: string, @Body(new EntityBodyPipe(AnticipatedReceipt)) b: any) { return this.service.updateAnticipatedReceipt(id, b); }
   @Delete('anticipated-receipts/:id')
   deleteAnticipatedReceipt(@Param('id') id: string) { return this.service.deleteAnticipatedReceipt(id); }
 
@@ -74,9 +78,9 @@ export class FinanceOperationsController {
   @Get('anticipated-payments/:id')
   getAnticipatedPayment(@Param('id') id: string) { return this.service.getAnticipatedPayment(id); }
   @Post('anticipated-payments')
-  createAnticipatedPayment(@Body() b: any) { return this.service.createAnticipatedPayment(b); }
+  createAnticipatedPayment(@Body(new EntityBodyPipe(AnticipatedPayment)) b: any) { return this.service.createAnticipatedPayment(b); }
   @Put('anticipated-payments/:id')
-  updateAnticipatedPayment(@Param('id') id: string, @Body() b: any) { return this.service.updateAnticipatedPayment(id, b); }
+  updateAnticipatedPayment(@Param('id') id: string, @Body(new EntityBodyPipe(AnticipatedPayment)) b: any) { return this.service.updateAnticipatedPayment(id, b); }
   @Delete('anticipated-payments/:id')
   deleteAnticipatedPayment(@Param('id') id: string) { return this.service.deleteAnticipatedPayment(id); }
 
@@ -86,9 +90,9 @@ export class FinanceOperationsController {
   @Get('financial-years/:id')
   getFinancialYear(@Param('id') id: string) { return this.service.getFinancialYear(id); }
   @Post('financial-years')
-  createFinancialYear(@Body() b: any) { return this.service.createFinancialYear(b); }
+  createFinancialYear(@Body(new EntityBodyPipe(FinancialYear)) b: any) { return this.service.createFinancialYear(b); }
   @Put('financial-years/:id')
-  updateFinancialYear(@Param('id') id: string, @Body() b: any) { return this.service.updateFinancialYear(id, b); }
+  updateFinancialYear(@Param('id') id: string, @Body(new EntityBodyPipe(FinancialYear)) b: any) { return this.service.updateFinancialYear(id, b); }
   @Delete('financial-years/:id')
   deleteFinancialYear(@Param('id') id: string) { return this.service.deleteFinancialYear(id); }
 
@@ -98,9 +102,9 @@ export class FinanceOperationsController {
   @Get('financial-periods/:id')
   getFinancialPeriod(@Param('id') id: string) { return this.service.getFinancialPeriod(id); }
   @Post('financial-periods')
-  createFinancialPeriod(@Body() b: any) { return this.service.createFinancialPeriod(b); }
+  createFinancialPeriod(@Body(new EntityBodyPipe(FinancialPeriod)) b: any) { return this.service.createFinancialPeriod(b); }
   @Put('financial-periods/:id')
-  updateFinancialPeriod(@Param('id') id: string, @Body() b: any) { return this.service.updateFinancialPeriod(id, b); }
+  updateFinancialPeriod(@Param('id') id: string, @Body(new EntityBodyPipe(FinancialPeriod)) b: any) { return this.service.updateFinancialPeriod(id, b); }
   @Delete('financial-periods/:id')
   deleteFinancialPeriod(@Param('id') id: string) { return this.service.deleteFinancialPeriod(id); }
 

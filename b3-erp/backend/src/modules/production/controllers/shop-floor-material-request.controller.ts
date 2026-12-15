@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShopFloorMaterialRequestService } from '../services/shop-floor-material-request.service';
 import { ShopFloorMaterialRequest } from '../entities/shop-floor-material-request.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Shop Floor Material Requests')
 @Controller('production/shopfloor/material-requests')
 export class ShopFloorMaterialRequestController {
@@ -13,7 +14,7 @@ export class ShopFloorMaterialRequestController {
   @Post()
   @ApiOperation({ summary: 'Raise a material pull request from the shop floor' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShopFloorMaterialRequest>): Promise<ShopFloorMaterialRequest> {
+  async create(@Body(new EntityBodyPipe(ShopFloorMaterialRequest)) createDto: Partial<ShopFloorMaterialRequest>): Promise<ShopFloorMaterialRequest> {
     return this.service.create(createDto);
   }
 
@@ -42,7 +43,7 @@ export class ShopFloorMaterialRequestController {
   @ApiParam({ name: 'id' })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: Partial<ShopFloorMaterialRequest>,
+    @Body(new EntityBodyPipe(ShopFloorMaterialRequest)) updateDto: Partial<ShopFloorMaterialRequest>,
   ): Promise<ShopFloorMaterialRequest> {
     return this.service.update(id, updateDto);
   }

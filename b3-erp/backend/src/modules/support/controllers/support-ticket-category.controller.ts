@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportTicketCategoryService } from '../services/support-ticket-category.service';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Ticket Categories')
 @Controller('support/tickets/categories')
 export class SupportTicketCategoryController {
@@ -31,7 +32,7 @@ export class SupportTicketCategoryController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportTicketCategory> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportTicketCategory)) body: Partial<SupportTicketCategory> & { companyId: string },
   ): Promise<SupportTicketCategory> {
     return this.service.create({
       ...body,
@@ -42,7 +43,7 @@ export class SupportTicketCategoryController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportTicketCategory>,
+    @Body(new EntityBodyPipe(SupportTicketCategory)) body: Partial<SupportTicketCategory>,
   ): Promise<SupportTicketCategory> {
     return this.service.update(id, body);
   }

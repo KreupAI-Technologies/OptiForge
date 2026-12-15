@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { NcrService } from '../services/ncr.service';
 import { Ncr } from '../entities/ncr.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - NCRs')
 @Controller('production/ncrs')
 export class NcrController {
@@ -13,7 +14,7 @@ export class NcrController {
   @Post()
   @ApiOperation({ summary: 'Create a new non-conformance report' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<Ncr>): Promise<Ncr> {
+  async create(@Body(new EntityBodyPipe(Ncr)) createDto: Partial<Ncr>): Promise<Ncr> {
     return this.service.create(createDto);
   }
 
@@ -40,7 +41,7 @@ export class NcrController {
   @Put(':id')
   @ApiOperation({ summary: 'Update NCR' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<Ncr>): Promise<Ncr> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(Ncr)) updateDto: Partial<Ncr>): Promise<Ncr> {
     return this.service.update(id, updateDto);
   }
 

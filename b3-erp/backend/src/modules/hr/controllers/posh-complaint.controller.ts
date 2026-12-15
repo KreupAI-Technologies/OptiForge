@@ -3,6 +3,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { PoshComplaintService } from '../services/posh-complaint.service';
 import { PoshComplaint } from '../entities/posh-complaint.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - POSH Complaints')
 @Controller('hr/posh-complaints')
 export class PoshComplaintController {
@@ -23,7 +24,7 @@ export class PoshComplaintController {
 
   @Post()
   create(
-    @Body() body: Partial<PoshComplaint> & { companyId: string },
+    @Body(new EntityBodyPipe(PoshComplaint)) body: Partial<PoshComplaint> & { companyId: string },
   ): Promise<PoshComplaint> {
     return this.service.create({
       ...body,
@@ -34,7 +35,7 @@ export class PoshComplaintController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PoshComplaint>,
+    @Body(new EntityBodyPipe(PoshComplaint)) body: Partial<PoshComplaint>,
   ): Promise<PoshComplaint> {
     return this.service.update(id, body);
   }

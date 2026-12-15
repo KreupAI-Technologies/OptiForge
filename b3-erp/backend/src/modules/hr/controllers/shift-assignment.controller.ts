@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ShiftAssignmentService } from '../services/shift-assignment.service';
 import { ShiftAssignment } from '../entities/shift-assignment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Shift Assignments')
 @Controller('hr/shift-assignments')
 export class ShiftAssignmentController {
@@ -29,7 +30,7 @@ export class ShiftAssignmentController {
 
   @Post()
   create(
-    @Body() body: Partial<ShiftAssignment> & { companyId: string },
+    @Body(new EntityBodyPipe(ShiftAssignment)) body: Partial<ShiftAssignment> & { companyId: string },
   ): Promise<ShiftAssignment> {
     return this.service.create({
       ...body,
@@ -40,7 +41,7 @@ export class ShiftAssignmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ShiftAssignment>,
+    @Body(new EntityBodyPipe(ShiftAssignment)) body: Partial<ShiftAssignment>,
   ): Promise<ShiftAssignment> {
     return this.service.update(id, body);
   }

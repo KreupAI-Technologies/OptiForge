@@ -13,6 +13,7 @@ import {
 import { ContactListService } from './services/contact-list.service';
 import { ContactList } from './entities/contact-list.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/contact-lists')
 export class ContactListController {
   constructor(private readonly service: ContactListService) {}
@@ -29,12 +30,12 @@ export class ContactListController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<ContactList>) {
+  create(@Body(new EntityBodyPipe(ContactList)) data: Partial<ContactList>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<ContactList>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(ContactList)) data: Partial<ContactList>) {
     return this.service.update(id, data);
   }
 

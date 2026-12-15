@@ -11,6 +11,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { CurrencyMasterService } from '../services/currency-master.service';
 import { CurrencyMaster } from '../entities/currency-master.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Currency Master')
 @Controller('finance/currency-master')
 export class CurrencyMasterController {
@@ -30,7 +31,7 @@ export class CurrencyMasterController {
 
   @Post()
   @ApiOperation({ summary: 'Create currency' })
-  create(@Body() dto: Partial<CurrencyMaster>): Promise<CurrencyMaster> {
+  create(@Body(new EntityBodyPipe(CurrencyMaster)) dto: Partial<CurrencyMaster>): Promise<CurrencyMaster> {
     return this.service.create(dto);
   }
 
@@ -38,7 +39,7 @@ export class CurrencyMasterController {
   @ApiOperation({ summary: 'Update currency' })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<CurrencyMaster>,
+    @Body(new EntityBodyPipe(CurrencyMaster)) dto: Partial<CurrencyMaster>,
   ): Promise<CurrencyMaster> {
     return this.service.update(id, dto);
   }

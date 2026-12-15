@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MESIntegrationService } from '../services/mes-integration.service';
 import { MESIntegration } from '../entities/mes-integration.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Automation')
 @Controller('production/mes-integrations')
 export class MESIntegrationController {
@@ -13,7 +14,7 @@ export class MESIntegrationController {
   @Post()
   @ApiOperation({ summary: 'Create a new MES integration' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MESIntegration>): Promise<MESIntegration> {
+  async create(@Body(new EntityBodyPipe(MESIntegration)) createDto: Partial<MESIntegration>): Promise<MESIntegration> {
     return this.mesIntegrationService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class MESIntegrationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update MES integration' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<MESIntegration>): Promise<MESIntegration> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MESIntegration)) updateDto: Partial<MESIntegration>): Promise<MESIntegration> {
     return this.mesIntegrationService.update(id, updateDto);
   }
 

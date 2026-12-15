@@ -1,16 +1,21 @@
+import {
+  ConflictException,
+  NotFoundException,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { ConflictException, NotFoundException, UnauthorizedException, BadRequestException } from '@nestjs/common';
-import { UserService } from '../../src/modules/it-admin/services/user.service';
-import { User } from '../../src/modules/it-admin/entities/user.entity';
-import { PasswordHistoryService } from '../../src/modules/it-admin/services/password-history.service';
-import { AuditLogService } from '../../src/modules/it-admin/services/audit-log.service';
-import { UserRoleService } from '../../src/modules/it-admin/services/user-role.service';
-import { createMockRepository, createMockService } from '../utils/test-setup';
-import { UserFactory, UserStatus } from '../factories/user.factory';
 import { AuditLog } from '../../src/modules/it-admin/entities/audit-log.entity';
 import { PasswordHistory } from '../../src/modules/it-admin/entities/password-history.entity';
 import { UserRole } from '../../src/modules/it-admin/entities/user-role.entity';
+import { User } from '../../src/modules/it-admin/entities/user.entity';
+import { AuditLogService } from '../../src/modules/it-admin/services/audit-log.service';
+import { PasswordHistoryService } from '../../src/modules/it-admin/services/password-history.service';
+import { UserRoleService } from '../../src/modules/it-admin/services/user-role.service';
+import { UserService } from '../../src/modules/it-admin/services/user.service';
+import { UserFactory, UserStatus } from '../factories/user.factory';
+import { createMockRepository, createMockService } from '../utils/test-setup';
 
 describe('UserService', () => {
   let service: UserService;
@@ -88,12 +93,8 @@ describe('UserService', () => {
 
       mockRepository.findOne.mockResolvedValue(existingUser as any);
 
-      await expect(service.create(createDto as any)).rejects.toThrow(
-        ConflictException,
-      );
-      await expect(service.create(createDto as any)).rejects.toThrow(
-        'Username already exists',
-      );
+      await expect(service.create(createDto as any)).rejects.toThrow(ConflictException);
+      await expect(service.create(createDto as any)).rejects.toThrow('Username already exists');
     });
 
     it('should throw ConflictException if email already exists', async () => {
@@ -105,9 +106,7 @@ describe('UserService', () => {
 
       mockRepository.findOne.mockResolvedValue(existingUser as any);
 
-      await expect(service.create(createDto as any)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.create(createDto as any)).rejects.toThrow(ConflictException);
     });
 
     it('should assign roles if roleIds provided', async () => {
@@ -159,10 +158,9 @@ describe('UserService', () => {
       const result = await service.findAll({ status: UserStatus.ACTIVE });
 
       expect(result).toEqual(activeUsers);
-      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith(
-        'user.status = :status',
-        { status: UserStatus.ACTIVE },
-      );
+      expect(mockQueryBuilder.andWhere).toHaveBeenCalledWith('user.status = :status', {
+        status: UserStatus.ACTIVE,
+      });
     });
 
     it('should filter users by search term', async () => {
@@ -198,15 +196,12 @@ describe('UserService', () => {
           'userRoles.role.rolePermissions.permission',
         ],
       });
-
     });
 
     it('should throw NotFoundException if user not found', async () => {
       mockRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.findOne('non-existent-id')).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -233,9 +228,7 @@ describe('UserService', () => {
       };
       mockRepository.createQueryBuilder.mockReturnValue(mockQueryBuilder as any);
 
-      await expect(service.findByUsername('nonexistent')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(service.findByUsername('nonexistent')).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -265,9 +258,7 @@ describe('UserService', () => {
         .mockResolvedValueOnce(user as any)
         .mockResolvedValueOnce(existingUser as any);
 
-      await expect(service.update(user.id, updateDto as any)).rejects.toThrow(
-        ConflictException,
-      );
+      await expect(service.update(user.id, updateDto as any)).rejects.toThrow(ConflictException);
     });
   });
 
@@ -344,8 +335,49 @@ describe('UserService', () => {
     it('should throw NotFoundException if user not found', async () => {
       mockRepository.findOne.mockResolvedValue(null);
 
-      await expect(service.remove('non-existent-id')).rejects.toThrow(
-        NotFoundException,
+      await expect(service.remove('non-existent-id')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('login lockout bookkeeping', () => {
+    function mockUpdateReturning(row: Record<string, unknown> | undefined) {
+      const qb: any = {};
+      for (const m of ['update', 'set', 'where', 'setParameters', 'returning']) {
+        qb[m] = jest.fn().mockReturnValue(qb);
+      }
+      qb.execute = jest.fn().mockResolvedValue({ raw: row ? [row] : [] });
+      mockRepository.createQueryBuilder.mockReturnValue(qb);
+      return qb;
+    }
+
+    it('increments the counter in one atomic UPDATE and reports no lock below the limit', async () => {
+      const qb = mockUpdateReturning({ failedLoginAttempts: 3, lockedUntil: null });
+      const lockedUntil = await service.recordFailedLogin({ id: 'u1' } as any, 5, 15);
+      expect(lockedUntil).toBeNull();
+      expect(qb.where).toHaveBeenCalledWith('id = :id', { id: 'u1' });
+      const set = qb.set.mock.calls[0][0];
+      expect(set.failedLoginAttempts()).toContain('"failedLoginAttempts" + 1');
+      expect(qb.setParameters).toHaveBeenCalledWith(expect.objectContaining({ maxAttempts: 5 }));
+      expect(mockRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('returns the lock time when the database locked the account', async () => {
+      const until = new Date(Date.now() + 15 * 60_000);
+      mockUpdateReturning({ failedLoginAttempts: 0, lockedUntil: until });
+      const lockedUntil = await service.recordFailedLogin({ id: 'u1' } as any, 5, 15);
+      expect(lockedUntil!.getTime()).toBe(until.getTime());
+    });
+
+    it('ignores an expired lock left on the row', async () => {
+      mockUpdateReturning({ failedLoginAttempts: 1, lockedUntil: new Date(Date.now() - 60_000) });
+      expect(await service.recordFailedLogin({ id: 'u1' } as any, 5, 15)).toBeNull();
+    });
+
+    it('clears the counter and lock after a successful login', async () => {
+      await service.recordSuccessfulLogin('u1');
+      expect(mockRepository.update).toHaveBeenCalledWith(
+        'u1',
+        expect.objectContaining({ failedLoginAttempts: 0, lockedUntil: null }),
       );
     });
   });

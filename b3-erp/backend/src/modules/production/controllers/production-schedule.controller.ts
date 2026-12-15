@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ProductionScheduleService } from '../services/production-schedule.service';
 import { ProductionSchedule } from '../entities/production-schedule.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Scheduling')
 @Controller('production/production-schedules')
 export class ProductionScheduleController {
@@ -13,7 +14,7 @@ export class ProductionScheduleController {
   @Post()
   @ApiOperation({ summary: 'Create a new production schedule' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
+  async create(@Body(new EntityBodyPipe(ProductionSchedule)) createDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
     return this.productionScheduleService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class ProductionScheduleController {
   @Put(':id')
   @ApiOperation({ summary: 'Update production schedule' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProductionSchedule)) updateDto: Partial<ProductionSchedule>): Promise<ProductionSchedule> {
     return this.productionScheduleService.update(id, updateDto);
   }
 

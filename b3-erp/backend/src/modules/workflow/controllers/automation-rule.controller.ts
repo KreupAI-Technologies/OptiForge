@@ -12,6 +12,7 @@ import {
 import { AutomationRule } from '../entities/automation-rule.entity';
 import { AutomationRuleService } from '../services/automation-rule.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('workflow/automation-rules')
 export class AutomationRuleController {
   constructor(private readonly automationRuleService: AutomationRuleService) {}
@@ -19,7 +20,7 @@ export class AutomationRuleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<AutomationRule>,
+    @Body(new EntityBodyPipe(AutomationRule)) data: Partial<AutomationRule>,
   ): Promise<AutomationRule> {
     return this.automationRuleService.create(companyId, data);
   }
@@ -45,7 +46,7 @@ export class AutomationRuleController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<AutomationRule>,
+    @Body(new EntityBodyPipe(AutomationRule)) data: Partial<AutomationRule>,
   ): Promise<AutomationRule> {
     return this.automationRuleService.update(companyId, id, data);
   }

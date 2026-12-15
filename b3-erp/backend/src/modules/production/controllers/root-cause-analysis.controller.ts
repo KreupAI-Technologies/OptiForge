@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { RootCauseAnalysisService } from '../services/root-cause-analysis.service';
 import { RootCauseAnalysis } from '../entities/root-cause-analysis.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Root Cause Analysis')
 @Controller('production/root-cause-analyses')
 export class RootCauseAnalysisController {
@@ -13,7 +14,7 @@ export class RootCauseAnalysisController {
   @Post()
   @ApiOperation({ summary: 'Create a new RCA' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
+  async create(@Body(new EntityBodyPipe(RootCauseAnalysis)) createDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class RootCauseAnalysisController {
   @Put(':id')
   @ApiOperation({ summary: 'Update RCA' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(RootCauseAnalysis)) updateDto: Partial<RootCauseAnalysis>): Promise<RootCauseAnalysis> {
     return this.rootCauseAnalysisService.update(id, updateDto);
   }
 

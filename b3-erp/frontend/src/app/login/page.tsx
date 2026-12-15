@@ -27,7 +27,7 @@ export default function LoginPage() {
             });
 
             if (!response.ok) {
-                throw new Error('Invalid credentials');
+                throw new Error('Invalid username or password. After 5 failed attempts the account is locked for 15 minutes.');
             }
 
             const data = await response.json();

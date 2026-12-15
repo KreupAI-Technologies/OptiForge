@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { BomVerificationService } from '../services/bom-verification.service';
 import { BomVerification } from '../entities/bom-verification.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - BOM Verifications')
 @Controller('production/bom-verifications')
 export class BomVerificationController {
@@ -13,7 +14,7 @@ export class BomVerificationController {
   @Post()
   @ApiOperation({ summary: 'Create a new BOM verification' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<BomVerification>): Promise<BomVerification> {
+  async create(@Body(new EntityBodyPipe(BomVerification)) createDto: Partial<BomVerification>): Promise<BomVerification> {
     return this.service.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class BomVerificationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update BOM verification' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<BomVerification>): Promise<BomVerification> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(BomVerification)) updateDto: Partial<BomVerification>): Promise<BomVerification> {
     return this.service.update(id, updateDto);
   }
 

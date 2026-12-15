@@ -12,6 +12,7 @@ import {
 import { ReportSchedule } from '../entities/report-schedule.entity';
 import { ReportScheduleService } from '../services/report-schedule.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/report-schedules')
 export class ReportScheduleController {
   constructor(private readonly reportScheduleService: ReportScheduleService) {}
@@ -19,7 +20,7 @@ export class ReportScheduleController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ReportSchedule>,
+    @Body(new EntityBodyPipe(ReportSchedule)) data: Partial<ReportSchedule>,
   ): Promise<ReportSchedule> {
     return this.reportScheduleService.create(companyId, data);
   }
@@ -48,7 +49,7 @@ export class ReportScheduleController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ReportSchedule>,
+    @Body(new EntityBodyPipe(ReportSchedule)) data: Partial<ReportSchedule>,
   ): Promise<ReportSchedule> {
     return this.reportScheduleService.update(companyId, id, data);
   }

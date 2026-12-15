@@ -10,11 +10,15 @@ import cookieParser from 'cookie-parser';
 
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
+import { assertDemoModeAllowed } from './common/config/demo-mode';
 
 
 
 
 async function bootstrap() {
+  // Fail fast if the auth bypass is switched on outside the demo deployment.
+  assertDemoModeAllowed();
+
   // Dev output was extremely noisy: a per-request HTTP log, hundreds of
   // "Mapped … route" lines at startup, and seeder chatter — all at the 'log'
   // level. Show only warnings/errors by default. Set NEST_VERBOSE=1 to restore

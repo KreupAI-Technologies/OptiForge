@@ -11,6 +11,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { ForecastScenarioService } from '../services/forecast-scenario.service';
 import { ForecastScenario } from '../entities/forecast-scenario.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Forecast Scenarios')
 @Controller('finance/forecast-scenarios')
 export class ForecastScenarioController {
@@ -30,7 +31,7 @@ export class ForecastScenarioController {
 
   @Post()
   @ApiOperation({ summary: 'Create/save forecast scenario' })
-  create(@Body() dto: Partial<ForecastScenario>): Promise<ForecastScenario> {
+  create(@Body(new EntityBodyPipe(ForecastScenario)) dto: Partial<ForecastScenario>): Promise<ForecastScenario> {
     return this.service.create(dto);
   }
 
@@ -38,7 +39,7 @@ export class ForecastScenarioController {
   @ApiOperation({ summary: 'Update forecast scenario' })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<ForecastScenario>,
+    @Body(new EntityBodyPipe(ForecastScenario)) dto: Partial<ForecastScenario>,
   ): Promise<ForecastScenario> {
     return this.service.update(id, dto);
   }

@@ -12,6 +12,7 @@ import {
 import { EstimateComment } from '../entities/estimate-comment.entity';
 import { EstimateCommentService } from '../services/estimate-comment.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/comments')
 export class EstimateCommentController {
   constructor(private readonly estimateCommentService: EstimateCommentService) {}
@@ -19,7 +20,7 @@ export class EstimateCommentController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimateComment>,
+    @Body(new EntityBodyPipe(EstimateComment)) data: Partial<EstimateComment>,
   ): Promise<EstimateComment> {
     return this.estimateCommentService.create(companyId, data);
   }
@@ -44,7 +45,7 @@ export class EstimateCommentController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EstimateComment>,
+    @Body(new EntityBodyPipe(EstimateComment)) data: Partial<EstimateComment>,
   ): Promise<EstimateComment> {
     return this.estimateCommentService.update(companyId, id, data);
   }

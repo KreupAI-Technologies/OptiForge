@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportKnownErrorService } from '../services/support-known-error.service';
 import { SupportKnownError } from '../entities/support-known-error.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Known Errors')
 @Controller('support/problems/known-errors')
 export class SupportKnownErrorController {
@@ -29,7 +30,7 @@ export class SupportKnownErrorController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportKnownError> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportKnownError)) body: Partial<SupportKnownError> & { companyId: string },
   ): Promise<SupportKnownError> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -37,7 +38,7 @@ export class SupportKnownErrorController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportKnownError>,
+    @Body(new EntityBodyPipe(SupportKnownError)) body: Partial<SupportKnownError>,
   ): Promise<SupportKnownError> {
     return this.service.update(id, body);
   }

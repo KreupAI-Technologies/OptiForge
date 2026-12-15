@@ -8,6 +8,7 @@ import {
   CPQMarginGuardrailService,
 } from '../services/cpq-advanced2.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Guided-selling tab of cpq/advanced-features.
 @Controller('cpq/advanced/guided-selling')
 export class CPQGuidedSellingQuestionController {
@@ -25,7 +26,7 @@ export class CPQGuidedSellingQuestionController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQGuidedSellingQuestion>,
+    @Body(new EntityBodyPipe(CPQGuidedSellingQuestion)) data: Partial<CPQGuidedSellingQuestion>,
   ): Promise<CPQGuidedSellingQuestion> {
     return this.guidedSellingService.create(companyId, data);
   }
@@ -48,7 +49,7 @@ export class CPQMarginGuardrailController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQMarginGuardrail>,
+    @Body(new EntityBodyPipe(CPQMarginGuardrail)) data: Partial<CPQMarginGuardrail>,
   ): Promise<CPQMarginGuardrail> {
     return this.marginGuardrailService.create(companyId, data);
   }
