@@ -132,6 +132,7 @@ export class AuthService {
             username: decoded.username,
             sub: decoded.sub,
             isSystemAdmin: fullUser.isSystemAdmin,
+            companyId: fullUser.companyId,
             permissions: fullUser.permissions,
             mustChangePassword: fullUser.mustChangePassword,
         };
@@ -178,6 +179,7 @@ export class AuthService {
             fullName: user.fullName,
             userType: user.userType,
             isSystemAdmin: isSystemAdmin,
+            companyId: user.companyId ?? null,
             roles,
             permissions: Array.from(permissions),
             mustChangePassword: !!user.mustChangePassword,
