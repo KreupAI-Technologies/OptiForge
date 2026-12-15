@@ -23,9 +23,10 @@ WORKDIR /app
 # NestJS backend; CI overrides via --build-arg if the URL changes.
 ARG NEXT_PUBLIC_API_URL=https://b3-erp-backend.onrender.com/api/v1
 ARG NEXT_PUBLIC_DOMAIN_API_URL=https://b3-erp-backend.onrender.com/api/v1
-# Demo build bypasses login and lands on the dashboard. Set to "false" for a
-# real auth build (requires same-domain frontend/backend for the cookie).
-ARG NEXT_PUBLIC_DEMO_MODE=true
+# Demo build bypasses login and lands on the dashboard. Off by default so any
+# build that doesn't explicitly ask for the demo gets the real login gate; the
+# demo image workflow (.github/workflows/frontend-image.yml) passes "true".
+ARG NEXT_PUBLIC_DEMO_MODE=false
 # Tenant scoping: the B3 MACBIS company row. Used by the shared client's
 # x-company-id header and companyId query params so seeded data is visible.
 ARG NEXT_PUBLIC_DEFAULT_COMPANY_ID=b3000000-0000-4000-8000-000000000001
