@@ -1,170 +1,296 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import * as crypto from 'crypto';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { DiscrepancyLog, DiscrepancyStatus, DiscrepancySeverity } from '../../project/entities/discrepancy-log.entity';
-import { SiteSurvey } from '../../project/entities/site-survey.entity';
+import { BOQItem } from '../../project/entities/boq-item.entity';
+import {
+  DiscrepancyLog,
+  DiscrepancyStatus,
+  DiscrepancySeverity,
+  DiscrepancyType,
+} from '../../project/entities/discrepancy-log.entity';
 import { ExternalApproval, ApprovalStatus } from '../../project/entities/external-approval.entity';
 import { Project } from '../../project/entities/project.entity';
-import { BOQItem } from '../../project/entities/boq-item.entity';
+import { SiteSurvey } from '../../project/entities/site-survey.entity';
 import { DrawingVerification } from '../entities/drawing-verification.entity';
-import * as crypto from 'crypto';
 
 @Injectable()
 export class DesignVerificationService {
-    constructor(
-        @InjectRepository(DiscrepancyLog)
-        private discrepancyRepository: Repository<DiscrepancyLog>,
-        @InjectRepository(SiteSurvey)
-        private surveyRepository: Repository<SiteSurvey>,
-        @InjectRepository(ExternalApproval)
-        private approvalRepository: Repository<ExternalApproval>,
-        @InjectRepository(Project)
-        private projectRepository: Repository<Project>,
-        @InjectRepository(BOQItem)
-        private boqItemRepository: Repository<BOQItem>,
-        @InjectRepository(DrawingVerification)
-        private drawingVerificationRepository: Repository<DrawingVerification>,
-    ) { }
+  constructor(
+    @InjectRepository(DiscrepancyLog)
+    private discrepancyRepository: Repository<DiscrepancyLog>,
+    @InjectRepository(SiteSurvey)
+    private surveyRepository: Repository<SiteSurvey>,
+    @InjectRepository(ExternalApproval)
+    private approvalRepository: Repository<ExternalApproval>,
+    @InjectRepository(Project)
+    private projectRepository: Repository<Project>,
+    @InjectRepository(BOQItem)
+    private boqItemRepository: Repository<BOQItem>,
+    @InjectRepository(DrawingVerification)
+    private drawingVerificationRepository: Repository<DrawingVerification>,
+  ) {}
 
-    /**
-     * Record (upsert) a verify/reject decision for a drawing. Returns the saved
-     * row so the client can reflect persisted status.
-     */
-    async verifyDrawing(
-        drawingId: string,
-        data: { status?: string; notes?: string; verifiedBy?: string; projectId?: string },
-    ): Promise<DrawingVerification> {
-        let row = await this.drawingVerificationRepository.findOne({ where: { drawingId } });
-        if (!row) {
-            row = this.drawingVerificationRepository.create({ drawingId });
-        }
-        row.status = data.status ?? 'Verified';
-        if (data.notes !== undefined) row.notes = data.notes;
-        if (data.verifiedBy !== undefined) row.verifiedBy = data.verifiedBy;
-        if (data.projectId !== undefined) row.projectId = data.projectId;
-        return this.drawingVerificationRepository.save(row);
+  /**
+   * Record (upsert) a verify/reject decision for a drawing. Returns the saved
+   * row so the client can reflect persisted status.
+   */
+  async verifyDrawing(
+    drawingId: string,
+    data: { status?: string; notes?: string; verifiedBy?: string; projectId?: string },
+  ): Promise<DrawingVerification> {
+    let row = await this.drawingVerificationRepository.findOne({ where: { drawingId } });
+    if (!row) {
+      row = this.drawingVerificationRepository.create({ drawingId });
+    }
+    row.status = data.status ?? 'Verified';
+    if (data.notes !== undefined) {
+      row.notes = data.notes;
+    }
+    if (data.verifiedBy !== undefined) {
+      row.verifiedBy = data.verifiedBy;
+    }
+    if (data.projectId !== undefined) {
+      row.projectId = data.projectId;
+    }
+    return this.drawingVerificationRepository.save(row);
+  }
+
+  async getDrawingVerifications(projectId: string): Promise<DrawingVerification[]> {
+    return this.drawingVerificationRepository.find({
+      where: { projectId },
+      order: { updatedAt: 'DESC' },
+    });
+  }
+
+  // --- Discrepancy Log Methods ---
+
+  async getDiscrepancies(projectId: string): Promise<DiscrepancyLog[]> {
+    return this.discrepancyRepository.find({
+      where: { projectId },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async createDiscrepancy(data: Partial<DiscrepancyLog>): Promise<DiscrepancyLog> {
+    const log = this.discrepancyRepository.create(data);
+    return this.discrepancyRepository.save(log);
+  }
+
+  async resolveDiscrepancy(id: string, resolvedBy: string, notes: string): Promise<DiscrepancyLog> {
+    const log = await this.discrepancyRepository.findOne({ where: { id } });
+    if (!log) {
+      throw new NotFoundException('Discrepancy log not found');
     }
 
-    async getDrawingVerifications(projectId: string): Promise<DrawingVerification[]> {
-        return this.drawingVerificationRepository.find({
-            where: { projectId },
-            order: { updatedAt: 'DESC' },
-        });
+    log.status = DiscrepancyStatus.RESOLVED;
+    log.resolvedBy = resolvedBy;
+    log.resolvedAt = new Date();
+    log.resolutionNotes = notes;
+
+    return this.discrepancyRepository.save(log);
+  }
+
+  // --- Site Survey Methods ---
+
+  async getSurveys(projectId: string): Promise<SiteSurvey[]> {
+    return this.surveyRepository.find({
+      where: { projectId },
+      order: { date: 'DESC' },
+    });
+  }
+
+  async createSurvey(data: Partial<SiteSurvey>): Promise<SiteSurvey> {
+    const survey = this.surveyRepository.create(data);
+    return this.surveyRepository.save(survey);
+  }
+
+  // --- External Approval Methods ---
+
+  async createApprovalRequest(
+    projectId: string,
+    attachmentId: string,
+    clientEmail: string,
+  ): Promise<ExternalApproval> {
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date();
+    expiresAt.setHours(expiresAt.getHours() + 48); // 48 hour expiry
+
+    const approval = this.approvalRepository.create({
+      projectId,
+      attachmentId,
+      clientEmail,
+      magicToken: token, // Changed from 'token' to 'magicToken' to match entity property
+      expiresAt,
+      status: ApprovalStatus.SENT,
+    });
+
+    const savedApproval = await this.approvalRepository.save(approval);
+
+    // Simulate sending email
+    console.log(`[EMAIL SIMULATION] Sending magic link to ${clientEmail}`);
+    console.log(`URL: http://localhost:3000/public/approval/${token}`);
+
+    return savedApproval;
+  }
+
+  async getApprovalByToken(token: string): Promise<ExternalApproval> {
+    const approval = await this.approvalRepository.findOne({
+      where: { magicToken: token },
+      relations: ['project'],
+    });
+
+    if (!approval) {
+      throw new NotFoundException('Invalid or expired approval token');
     }
 
-    // --- Discrepancy Log Methods ---
-
-    async getDiscrepancies(projectId: string): Promise<DiscrepancyLog[]> {
-        return this.discrepancyRepository.find({
-            where: { projectId },
-            order: { createdAt: 'DESC' },
-        });
+    if (approval.status === ApprovalStatus.SENT) {
+      approval.status = ApprovalStatus.VIEWED;
+      await this.approvalRepository.save(approval);
     }
 
-    async createDiscrepancy(data: Partial<DiscrepancyLog>): Promise<DiscrepancyLog> {
-        const log = this.discrepancyRepository.create(data);
-        return this.discrepancyRepository.save(log);
+    return approval;
+  }
+
+  async submitApproval(
+    token: string,
+    status: ApprovalStatus,
+    signatureUrl?: string,
+    comments?: string,
+  ): Promise<ExternalApproval> {
+    const approval = await this.approvalRepository.findOne({ where: { magicToken: token } });
+    if (!approval) {
+      throw new NotFoundException('Invalid token');
     }
 
-    async resolveDiscrepancy(id: string, resolvedBy: string, notes: string): Promise<DiscrepancyLog> {
-        const log = await this.discrepancyRepository.findOne({ where: { id } });
-        if (!log) throw new NotFoundException('Discrepancy log not found');
+    approval.status = status;
+    approval.signatureUrl = signatureUrl;
+    approval.comments = comments;
 
-        log.status = DiscrepancyStatus.RESOLVED;
-        log.resolvedBy = resolvedBy;
-        log.resolvedAt = new Date();
-        log.resolutionNotes = notes;
+    return this.approvalRepository.save(approval);
+  }
 
-        return this.discrepancyRepository.save(log);
+  // --- Automated Detection ---
+
+  /**
+   * Compares the project's BOQ with the quantities read off a drawing and
+   * logs a BOQ-vs-drawing discrepancy for each line that differs, each BOQ
+   * line the drawing doesn't show, and each drawing line the BOQ doesn't
+   * have. Lines match on BOQ item id, else item code, else description.
+   *
+   * It used to invent a drawing quantity (the BOQ quantity ±2 at random) and
+   * log fake mismatches; and its type value wasn't a valid enum, so on
+   * PostgreSQL it failed. There is no drawing-takeoff source in the system,
+   * so the caller supplies the drawing quantities. Running it again for the
+   * same drawing doesn't duplicate open discrepancies.
+   */
+  async detectDiscrepancies(
+    projectId: string,
+    input: { drawingRef?: string; lines?: DrawingLine[] } = {},
+  ): Promise<{ checked: number; found: number; created: number; discrepancies: DiscrepancyLog[] }> {
+    const lines = Array.isArray(input.lines) ? input.lines : [];
+    if (!lines.length) {
+      throw new BadRequestException(
+        'Send the drawing quantities to compare: { drawingRef, lines: [{ boqItemId | itemCode | description, quantity }] }',
+      );
+    }
+    for (const l of lines) {
+      const q = Number(l?.quantity);
+      if (!Number.isFinite(q) || q < 0) {
+        throw new BadRequestException('Each drawing line needs a quantity of zero or more');
+      }
+      if (!l.boqItemId && !l.itemCode && !l.description) {
+        throw new BadRequestException(
+          'Each drawing line needs a boqItemId, itemCode or description',
+        );
+      }
+    }
+    const project = await this.projectRepository.findOne({ where: { id: projectId } });
+    if (!project) {
+      throw new NotFoundException('Project not found');
     }
 
-    // --- Site Survey Methods ---
-
-    async getSurveys(projectId: string): Promise<SiteSurvey[]> {
-        return this.surveyRepository.find({
-            where: { projectId },
-            order: { date: 'DESC' },
-        });
+    const boqItems = await this.boqItemRepository.find({ where: { boq: { projectId } } });
+    if (!boqItems.length) {
+      throw new BadRequestException('The project has no BOQ to compare against');
     }
 
-    async createSurvey(data: Partial<SiteSurvey>): Promise<SiteSurvey> {
-        const survey = this.surveyRepository.create(data);
-        return this.surveyRepository.save(survey);
+    const ref = input.drawingRef ? `Drawing ${input.drawingRef}` : 'Drawing';
+    const norm = (v?: string | null) => (v ?? '').trim().toLowerCase();
+    const used = new Set<number>();
+    const findLine = (b: BOQItem) => {
+      const i = lines.findIndex(
+        (l, k) =>
+          !used.has(k) &&
+          ((l.boqItemId && l.boqItemId === b.id) ||
+            (!l.boqItemId && l.itemCode && b.itemCode && norm(l.itemCode) === norm(b.itemCode)) ||
+            (!l.boqItemId && !l.itemCode && norm(l.description) === norm(b.description))),
+      );
+      if (i >= 0) {
+        used.add(i);
+      }
+      return i >= 0 ? lines[i] : null;
+    };
+
+    const findings: string[] = [];
+    const severities: DiscrepancySeverity[] = [];
+    for (const b of boqItems) {
+      const label = b.itemCode ? `${b.itemCode} ${b.description}` : b.description;
+      const line = findLine(b);
+      const boqQty = Number(b.quantity);
+      if (!line) {
+        findings.push(`BOQ item ${label}: BOQ qty ${boqQty}, not on ${ref}.`);
+        severities.push(DiscrepancySeverity.HIGH);
+        continue;
+      }
+      const dwgQty = Number(line.quantity);
+      if (dwgQty !== boqQty) {
+        findings.push(`BOQ item ${label}: BOQ qty ${boqQty}, ${ref} qty ${dwgQty}.`);
+        // More on the drawing than quoted is under-quoted scope.
+        severities.push(
+          dwgQty > boqQty ? DiscrepancySeverity.CRITICAL : DiscrepancySeverity.MEDIUM,
+        );
+      }
     }
+    lines.forEach((l, k) => {
+      if (used.has(k)) {
+        return;
+      }
+      const label = l.itemCode ?? l.description ?? l.boqItemId;
+      findings.push(`${ref} item ${label}: qty ${Number(l.quantity)}, not in the BOQ.`);
+      severities.push(DiscrepancySeverity.CRITICAL);
+    });
 
-    // --- External Approval Methods ---
-
-    async createApprovalRequest(projectId: string, attachmentId: string, clientEmail: string): Promise<ExternalApproval> {
-        const token = crypto.randomBytes(32).toString('hex');
-        const expiresAt = new Date();
-        expiresAt.setHours(expiresAt.getHours() + 48); // 48 hour expiry
-
-        const approval = this.approvalRepository.create({
-            projectId,
-            attachmentId,
-            clientEmail,
-            magicToken: token, // Changed from 'token' to 'magicToken' to match entity property
-            expiresAt,
-            status: ApprovalStatus.SENT,
-        });
-
-        const savedApproval = await this.approvalRepository.save(approval);
-
-        // Simulate sending email
-        console.log(`[EMAIL SIMULATION] Sending magic link to ${clientEmail}`);
-        console.log(`URL: http://localhost:3000/public/approval/${token}`);
-
-        return savedApproval;
+    const open = await this.discrepancyRepository.find({
+      where: { projectId, type: DiscrepancyType.BOQ_VS_DWG, status: DiscrepancyStatus.OPEN },
+    });
+    const already = new Set(open.map((d) => d.description));
+    const created: DiscrepancyLog[] = [];
+    for (let i = 0; i < findings.length; i++) {
+      if (already.has(findings[i])) {
+        continue;
+      }
+      created.push(
+        await this.createDiscrepancy({
+          projectId,
+          type: DiscrepancyType.BOQ_VS_DWG,
+          description: findings[i],
+          severity: severities[i],
+        }),
+      );
     }
+    return {
+      checked: boqItems.length,
+      found: findings.length,
+      created: created.length,
+      discrepancies: created,
+    };
+  }
+}
 
-    async getApprovalByToken(token: string): Promise<ExternalApproval> {
-        const approval = await this.approvalRepository.findOne({
-            where: { magicToken: token },
-            relations: ['project'],
-        });
-
-        if (!approval) throw new NotFoundException('Invalid or expired approval token');
-
-        if (approval.status === ApprovalStatus.SENT) {
-            approval.status = ApprovalStatus.VIEWED;
-            await this.approvalRepository.save(approval);
-        }
-
-        return approval;
-    }
-
-    async submitApproval(token: string, status: ApprovalStatus, signatureUrl?: string, comments?: string): Promise<ExternalApproval> {
-        const approval = await this.approvalRepository.findOne({ where: { magicToken: token } });
-        if (!approval) throw new NotFoundException('Invalid token');
-
-        approval.status = status;
-        approval.signatureUrl = signatureUrl;
-        approval.comments = comments;
-
-        return this.approvalRepository.save(approval);
-    }
-
-    // --- Automated Detection (Simplified) ---
-
-    async detectDiscrepancies(projectId: string): Promise<number> {
-        const boqItems = await this.boqItemRepository.find({ where: { boq: { projectId } } });
-        // In a real app, you'd fetch drawing quantities from an Engineering module
-        // Here we simulate the mismatch detection logic
-        let found = 0;
-        for (const item of boqItems) {
-            // Simulated drawing quantity (randomly +/- 2)
-            const drawingQty = Math.max(0, item.quantity + (Math.random() > 0.7 ? (Math.random() > 0.5 ? 2 : -2) : 0));
-
-            if (drawingQty !== item.quantity) {
-                await this.createDiscrepancy({
-                    projectId,
-                    type: 'QUANTITY_MISMATCH' as any,
-                    description: `BOQ Item: ${item.description}. BOQ Qty: ${item.quantity}, Drawing Qty: ${drawingQty}.`,
-                    severity: drawingQty > item.quantity ? DiscrepancySeverity.CRITICAL : DiscrepancySeverity.MEDIUM,
-                });
-                found++;
-            }
-        }
-        return found;
-    }
+export interface DrawingLine {
+  boqItemId?: string;
+  itemCode?: string;
+  description?: string;
+  quantity: number;
 }
