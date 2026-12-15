@@ -169,6 +169,8 @@ const MIGRATION_ORDER: string[] = [
     // catalog upsert) + procurement Quality Assurance (inspections, templates, NCRs)
     '2026_07_procurement_supplier_portal_txn.sql',
     '2026_07_procurement_quality.sql',
+    // Durable storage for formerly in-memory services (GAP-06)
+    '2026_12_app_documents.sql',
 ];
 
 function buildDataSourceOptions(): DataSourceOptions {

@@ -2,6 +2,7 @@ import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PersistenceModule } from './common/persistence/persistence.module';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -98,6 +99,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
       },
       inject: [ConfigService],
     }),
+    PersistenceModule,
 
     // Bull Queue
     BullModule.forRootAsync({

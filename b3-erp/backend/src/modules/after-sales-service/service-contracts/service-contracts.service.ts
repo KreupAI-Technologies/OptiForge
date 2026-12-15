@@ -1,17 +1,29 @@
 import { Injectable } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 import { CreateServiceContractDto } from '../dto/create-service-contract.dto';
 import { UpdateServiceContractDto } from '../dto/update-service-contract.dto';
 import { ServiceContract, ContractStatus } from '../entities/service-contract.entity';
 
 @Injectable()
 export class ServiceContractsService {
-  private contracts: ServiceContract[] = [];
-  private idCounter = 1;
+  // Stored in app_documents (was a process-memory array, lost on restart).
+  private readonly contracts: DocumentCollection<ServiceContract>;
 
-  create(createServiceContractDto: CreateServiceContractDto): ServiceContract {
+  constructor(store: DocumentStore) {
+    this.contracts = store.collection<ServiceContract>('after-sales.service-contracts');
+  }
+
+  private async nextIds(): Promise<{ id: string; contractNumber: string }> {
+    const seq = await this.contracts.nextNumber();
+    return {
+      id: `CONTRACT-${String(seq).padStart(6, '0')}`,
+      contractNumber: `AMC-${new Date().getFullYear()}-${String(seq).padStart(4, '0')}`,
+    };
+  }
+
+  async create(createServiceContractDto: CreateServiceContractDto): Promise<ServiceContract> {
     const contract: ServiceContract = {
-      id: `CONTRACT-${String(this.idCounter++).padStart(6, '0')}`,
-      contractNumber: `AMC-${new Date().getFullYear()}-${String(this.idCounter).padStart(4, '0')}`,
+      ...(await this.nextIds()),
       status: ContractStatus.DRAFT,
       ...createServiceContractDto,
       renewalCount: 0,
@@ -23,16 +35,15 @@ export class ServiceContractsService {
       updatedAt: new Date(),
     };
 
-    this.contracts.push(contract);
-    return contract;
+    return this.contracts.insert(contract);
   }
 
-  findAll(filters?: {
+  async findAll(filters?: {
     status?: string;
     customerId?: string;
     contractType?: string;
-  }): ServiceContract[] {
-    let filtered = [...this.contracts];
+  }): Promise<ServiceContract[]> {
+    let filtered = await this.contracts.all();
 
     if (filters?.status) {
       filtered = filtered.filter((c) => c.status === filters.status);
@@ -47,35 +58,34 @@ export class ServiceContractsService {
     return filtered;
   }
 
-  findOne(id: string): ServiceContract | null {
-    return this.contracts.find((c) => c.id === id) || null;
+  findOne(id: string): Promise<ServiceContract | null> {
+    return this.contracts.get(id);
   }
 
-  update(
+  async update(
     id: string,
     updateServiceContractDto: UpdateServiceContractDto,
-  ): ServiceContract | null {
-    const index = this.contracts.findIndex((c) => c.id === id);
-    if (index === -1) return null;
+  ): Promise<ServiceContract | null> {
+    const existing = await this.contracts.get(id);
+    if (!existing) return null;
 
-    this.contracts[index] = {
-      ...this.contracts[index],
+    return this.contracts.save({
+      ...existing,
       ...updateServiceContractDto,
-      contractType: (updateServiceContractDto.contractType as any) || this.contracts[index].contractType,
-      pricingTier: (updateServiceContractDto.pricingTier as any) || this.contracts[index].pricingTier,
+      id: existing.id,
+      contractType: (updateServiceContractDto.contractType as any) || existing.contractType,
+      pricingTier: (updateServiceContractDto.pricingTier as any) || existing.pricingTier,
       updatedAt: new Date(),
-    };
-
-    return this.contracts[index];
+    } as ServiceContract);
   }
 
-  renewContract(
+  async renewContract(
     id: string,
     duration: number,
     startDate: Date,
     updatedBy: string,
-  ): ServiceContract | null {
-    const contract = this.findOne(id);
+  ): Promise<ServiceContract | null> {
+    const contract = await this.findOne(id);
     if (!contract) return null;
 
     // Create new contract for renewal
@@ -84,8 +94,7 @@ export class ServiceContractsService {
 
     const renewedContract: ServiceContract = {
       ...contract,
-      id: `CONTRACT-${String(this.idCounter++).padStart(6, '0')}`,
-      contractNumber: `AMC-${new Date().getFullYear()}-${String(this.idCounter).padStart(4, '0')}`,
+      ...(await this.nextIds()),
       status: ContractStatus.DRAFT,
       startDate,
       endDate,
@@ -106,12 +115,12 @@ export class ServiceContractsService {
     contract.updatedBy = updatedBy;
     contract.updatedAt = new Date();
 
-    this.contracts.push(renewedContract);
-    return renewedContract;
+    await this.contracts.save(contract);
+    return this.contracts.insert(renewedContract);
   }
 
-  activateContract(id: string, updatedBy: string): ServiceContract | null {
-    const contract = this.findOne(id);
+  async activateContract(id: string, updatedBy: string): Promise<ServiceContract | null> {
+    const contract = await this.findOne(id);
     if (!contract) return null;
 
     contract.status = ContractStatus.ACTIVE;
@@ -119,15 +128,15 @@ export class ServiceContractsService {
     contract.updatedBy = updatedBy;
     contract.updatedAt = new Date();
 
-    return contract;
+    return this.contracts.save(contract);
   }
 
-  suspendContract(
+  async suspendContract(
     id: string,
     reason: string,
     updatedBy: string,
-  ): ServiceContract | null {
-    const contract = this.findOne(id);
+  ): Promise<ServiceContract | null> {
+    const contract = await this.findOne(id);
     if (!contract) return null;
 
     contract.status = ContractStatus.SUSPENDED;
@@ -136,15 +145,15 @@ export class ServiceContractsService {
     contract.updatedBy = updatedBy;
     contract.updatedAt = new Date();
 
-    return contract;
+    return this.contracts.save(contract);
   }
 
-  terminateContract(
+  async terminateContract(
     id: string,
     reason: string,
     updatedBy: string,
-  ): ServiceContract | null {
-    const contract = this.findOne(id);
+  ): Promise<ServiceContract | null> {
+    const contract = await this.findOne(id);
     if (!contract) return null;
 
     contract.status = ContractStatus.TERMINATED;
@@ -153,30 +162,28 @@ export class ServiceContractsService {
     contract.updatedBy = updatedBy;
     contract.updatedAt = new Date();
 
-    return contract;
+    return this.contracts.save(contract);
   }
 
-  getExpiringContracts(days: number): ServiceContract[] {
+  async getExpiringContracts(days: number): Promise<ServiceContract[]> {
     const now = new Date();
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + days);
 
-    return this.contracts.filter((contract) => {
-      return (
-        contract.status === ContractStatus.ACTIVE &&
-        contract.endDate >= now &&
-        contract.endDate <= futureDate
-      );
+    return (await this.contracts.all()).filter((contract) => {
+      const end = new Date(contract.endDate);
+      return contract.status === ContractStatus.ACTIVE && end >= now && end <= futureDate;
     });
   }
 
-  getStatistics() {
-    const total = this.contracts.length;
-    const active = this.contracts.filter(
+  async getStatistics() {
+    const contracts = await this.contracts.all();
+    const total = contracts.length;
+    const active = contracts.filter(
       (c) => c.status === ContractStatus.ACTIVE,
     ).length;
-    const expiring30Days = this.getExpiringContracts(30).length;
-    const totalValue = this.contracts
+    const expiring30Days = (await this.getExpiringContracts(30)).length;
+    const totalValue = contracts
       .filter((c) => c.status === ContractStatus.ACTIVE)
       .reduce((sum, c) => sum + c.contractValue, 0);
 
@@ -187,7 +194,7 @@ export class ServiceContractsService {
       totalActiveValue: totalValue,
       renewalRate:
         total > 0
-          ? (this.contracts.filter((c) => c.status === ContractStatus.RENEWED)
+          ? (contracts.filter((c) => c.status === ContractStatus.RENEWED)
             .length /
             total) *
           100
@@ -195,13 +202,10 @@ export class ServiceContractsService {
     };
   }
 
-  remove(id: string): { message: string } {
-    const index = this.contracts.findIndex((c) => c.id === id);
-    if (index === -1) {
+  async remove(id: string): Promise<{ message: string }> {
+    if (!(await this.contracts.remove(id))) {
       return { message: 'Contract not found' };
     }
-
-    this.contracts.splice(index, 1);
     return { message: 'Contract deleted successfully' };
   }
 }

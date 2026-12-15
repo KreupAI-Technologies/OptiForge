@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
 import { CreateWarrantyDto } from '../dto/create-warranty.dto';
 import { UpdateWarrantyDto } from '../dto/update-warranty.dto';
 import { CreateWarrantyClaimDto } from '../dto/create-warranty-claim.dto';
@@ -11,103 +12,31 @@ import {
 
 @Injectable()
 export class WarrantiesService {
-  private warranties: Warranty[] = [];
-  private claims: WarrantyClaim[] = [];
-  private warrantyIdCounter = 1;
-  private claimIdCounter = 1;
+  // Stored in app_documents (were process-memory arrays, lost on restart).
+  // The demo claims that used to be seeded here on every boot are gone: they
+  // would have shown up as real claims once stored.
+  private readonly warranties: DocumentCollection<Warranty>;
+  private readonly claims: DocumentCollection<WarrantyClaim>;
 
-  constructor() {
-    this.seedClaims();
+  constructor(store: DocumentStore) {
+    this.warranties = store.collection<Warranty>('after-sales.warranties');
+    this.claims = store.collection<WarrantyClaim>('after-sales.warranty-claims');
   }
 
-  private seedClaims(): void {
-    if (this.claims.length > 0) return;
-    const now = new Date();
-    const seed: Array<Partial<WarrantyClaim>> = [
-      {
-        warrantyId: 'WARRANTY-000001',
-        equipmentId: 'MK-SS304-2025-001',
-        faultDescription:
-          'Gas burner ignition system failure - requires control valve replacement',
-        faultCategory: 'Component Failure',
-        customerId: 'CUST001',
-        customerName: 'Sharma Modular Kitchens Pvt Ltd',
-        contactPhone: '+91-98765-43210',
-        claimReason: 'Manufacturing defect in control valve',
-        actionRequired: 'Replace control valve',
-        status: ClaimStatus.SUBMITTED,
-        eligibilityStatus: 'eligible',
-        partsCost: 8000,
-        laborCost: 4500,
-        totalCost: 12500,
-        createdBy: 'system',
-      },
-      {
-        warrantyId: 'WARRANTY-000002',
-        equipmentId: 'HB-4B-2024-234',
-        faultDescription: 'Gas leak from main supply line connection',
-        faultCategory: 'Safety Issue',
-        customerId: 'CUST002',
-        customerName: 'Prestige Developers Bangalore',
-        contactPhone: '+91-98765-54321',
-        claimReason: 'Installation-related safety hazard',
-        actionRequired: 'Investigate and reseal supply line',
-        status: ClaimStatus.UNDER_REVIEW,
-        eligibilityStatus: 'partial',
-        partsCost: 15000,
-        laborCost: 7000,
-        totalCost: 22000,
-        createdBy: 'system',
-      },
-      {
-        warrantyId: 'WARRANTY-000003',
-        equipmentId: 'DW-14PS-2023-890',
-        faultDescription: 'Water pump motor failure causing drainage issues',
-        faultCategory: 'Motor Failure',
-        customerId: 'CUST005',
-        customerName: 'DLF Universal Projects',
-        contactPhone: '+91-98765-11111',
-        claimReason: 'Normal wear motor failure under warranty',
-        actionRequired: 'Replace water pump motor',
-        status: ClaimStatus.APPROVED,
-        eligibilityStatus: 'eligible',
-        approvedBy: 'Rohit Sharma',
-        approvalDate: now,
-        partsCost: 12000,
-        laborCost: 4500,
-        totalCost: 16500,
-        createdBy: 'system',
-      },
-    ];
-
-    for (const s of seed) {
-      const defaults: Partial<WarrantyClaim> = {
-        faultDate: now,
-        claimDate: now,
-        eligibilityChecked: true,
-        approvalRequired: true,
-        customerCharge: 0,
-        companyBearing: 0,
-        oemClaim: false,
-        createdAt: now,
-        updatedAt: now,
-      };
-      const claim = {
-        ...defaults,
-        ...s,
-        id: `CLAIM-${String(this.claimIdCounter++).padStart(6, '0')}`,
-        claimNumber: `WCL-${now.getFullYear()}-${String(this.claimIdCounter).padStart(5, '0')}`,
-      } as WarrantyClaim;
-      this.claims.push(claim);
-    }
+  private async nextWarrantyIds(): Promise<{ id: string; warrantyNumber: string }> {
+    const seq = await this.warranties.nextNumber();
+    return {
+      id: `WARRANTY-${String(seq).padStart(6, '0')}`,
+      warrantyNumber: `WRN-${new Date().getFullYear()}-${String(seq).padStart(5, '0')}`,
+    };
   }
 
-  findAllClaims(filters?: {
+  async findAllClaims(filters?: {
     status?: string;
     customerId?: string;
     warrantyId?: string;
-  }): WarrantyClaim[] {
-    let result = [...this.claims];
+  }): Promise<WarrantyClaim[]> {
+    let result = await this.claims.all();
     if (filters?.status) {
       result = result.filter((c) => c.status === filters.status);
     }
@@ -120,16 +49,13 @@ export class WarrantiesService {
     return result;
   }
 
-  create(createWarrantyDto: CreateWarrantyDto): Warranty {
+  async create(createWarrantyDto: CreateWarrantyDto): Promise<Warranty> {
     const warranty: Warranty = {
-      id: `WARRANTY-${String(this.warrantyIdCounter++).padStart(6, '0')}`,
-      warrantyNumber: `WRN-${new Date().getFullYear()}-${String(this.warrantyIdCounter).padStart(5, '0')}`,
+      ...(await this.nextWarrantyIds()),
       status: WarrantyStatus.ACTIVE,
       ...createWarrantyDto,
       totalClaims: 0,
       totalClaimCost: 0,
-      // remainingCoverage: 100, // Not in entity
-      // transferHistory: [], // Not in entity
       extensionOfferSent: false,
       approvedClaims: 0,
       rejectedClaims: 0,
@@ -138,18 +64,17 @@ export class WarrantiesService {
       manufacturerWarranty: false,
       createdAt: new Date(),
       updatedAt: new Date(),
-    };
+    } as Warranty;
 
-    this.warranties.push(warranty);
-    return warranty;
+    return this.warranties.insert(warranty);
   }
 
-  findAll(filters?: {
+  async findAll(filters?: {
     status?: string;
     customerId?: string;
     warrantyType?: string;
-  }): Warranty[] {
-    let filtered = [...this.warranties];
+  }): Promise<Warranty[]> {
+    let filtered = await this.warranties.all();
 
     if (filters?.status) {
       filtered = filtered.filter((w) => w.status === filters.status);
@@ -158,94 +83,76 @@ export class WarrantiesService {
       filtered = filtered.filter((w) => w.customerId === filters.customerId);
     }
     if (filters?.warrantyType) {
-      filtered = filtered.filter(
-        (w) => w.warrantyType === filters.warrantyType,
-      );
+      filtered = filtered.filter((w) => w.warrantyType === filters.warrantyType);
     }
 
     return filtered;
   }
 
-  findOne(id: string): Warranty | null {
-    return this.warranties.find((w) => w.id === id) || null;
+  findOne(id: string): Promise<Warranty | null> {
+    return this.warranties.get(id);
   }
 
-  update(
-    id: string,
-    updateWarrantyDto: UpdateWarrantyDto,
-  ): Warranty | null {
-    const index = this.warranties.findIndex((w) => w.id === id);
-    if (index === -1) return null;
+  async update(id: string, updateWarrantyDto: UpdateWarrantyDto): Promise<Warranty | null> {
+    const existing = await this.warranties.get(id);
+    if (!existing) return null;
 
-    this.warranties[index] = {
-      ...this.warranties[index],
+    const updated = {
+      ...existing,
       ...updateWarrantyDto,
-      status: updateWarrantyDto.status as WarrantyStatus || this.warranties[index].status,
+      id: existing.id,
+      status: (updateWarrantyDto.status as WarrantyStatus) || existing.status,
       updatedAt: new Date(),
-    };
+    } as Warranty;
 
-    return this.warranties[index];
+    return this.warranties.save(updated);
   }
 
-  extendWarranty(
+  async extendWarranty(
     id: string,
     durationMonths: number,
     extensionValue: number,
     updatedBy: string,
-  ): Warranty | null {
-    const warranty = this.findOne(id);
+  ): Promise<Warranty | null> {
+    const warranty = await this.findOne(id);
     if (!warranty) return null;
 
-    // Calculate new end date
     const newEndDate = new Date(warranty.endDate);
     newEndDate.setMonth(newEndDate.getMonth() + durationMonths);
 
-    // Create extended warranty
     const extendedWarranty: Warranty = {
       ...warranty,
-      id: `WARRANTY-${String(this.warrantyIdCounter++).padStart(6, '0')}`,
-      warrantyNumber: `WRN-${new Date().getFullYear()}-${String(this.warrantyIdCounter).padStart(5, '0')}`,
+      ...(await this.nextWarrantyIds()),
       status: WarrantyStatus.ACTIVE,
       endDate: newEndDate,
       durationMonths: warranty.durationMonths + durationMonths,
       isExtended: true,
       baseWarrantyId: warranty.isExtended ? warranty.baseWarrantyId : id,
       extendedCost: extensionValue,
-      // remainingCoverage: 100, // Not in entity
       updatedBy,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    // Mark original warranty as extended
-    // warranty.status = WarrantyStatus.EXTENDED; // EXTENDED not in enum, keeping ACTIVE or adding to enum if needed. Assuming ACTIVE for now as it is extended.
-    // actually let's check if EXTENDED is in enum. It is NOT in the file I viewed.
-    // But wait, WarrantyType has EXTENDED. WarrantyStatus has ACTIVE, EXPIRED, CLAIMED, TRANSFERRED, CANCELLED.
-    // I will use ACTIVE for now.
+    // WarrantyStatus has no EXTENDED; the original stays ACTIVE.
     warranty.status = WarrantyStatus.ACTIVE;
     warranty.updatedBy = updatedBy;
     warranty.updatedAt = new Date();
+    await this.warranties.save(warranty);
 
-    this.warranties.push(extendedWarranty);
-    return extendedWarranty;
+    return this.warranties.insert(extendedWarranty);
   }
 
-  transferWarranty(
+  async transferWarranty(
     id: string,
     newCustomerId: string,
     newCustomerName: string,
     transferReason: string,
     transferredBy: string,
-  ): Warranty | null {
-    const warranty = this.findOne(id);
+  ): Promise<Warranty | null> {
+    const warranty = await this.findOne(id);
     if (!warranty) return null;
 
-    // Record transfer history - Entity only supports current transfer details
-    // const transferRecord = { ... };
-    // warranty.transferHistory = warranty.transferHistory || [];
-    // warranty.transferHistory.push(transferRecord);
-
-    // Update customer details
     warranty.transferredFrom = warranty.customerId;
     warranty.transferredTo = newCustomerId;
     warranty.transferDate = new Date();
@@ -256,65 +163,51 @@ export class WarrantiesService {
     warranty.updatedBy = transferredBy;
     warranty.updatedAt = new Date();
 
-    return warranty;
+    return this.warranties.save(warranty);
   }
 
-  voidWarranty(
-    id: string,
-    reason: string,
-    updatedBy: string,
-  ): Warranty | null {
-    const warranty = this.findOne(id);
+  async voidWarranty(id: string, reason: string, updatedBy: string): Promise<Warranty | null> {
+    const warranty = await this.findOne(id);
     if (!warranty) return null;
 
+    // The entity has no void reason/date fields; status and updatedBy record it.
     warranty.status = WarrantyStatus.CANCELLED;
-    // warranty.voidDate = new Date(); // Not in entity
-    // warranty.voidReason = reason; // Not in entity
-    // We can use cancellation fields if they existed, or just update status and notes
-    // warranty.internalNotes = reason; // internalNotes not in entity either?
-    // Let's just update status and updatedBy
     warranty.updatedBy = updatedBy;
     warranty.updatedAt = new Date();
 
-    return warranty;
+    return this.warranties.save(warranty);
   }
 
-  getExpiringWarranties(days: number): Warranty[] {
+  async getExpiringWarranties(days: number): Promise<Warranty[]> {
     const now = new Date();
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + days);
 
-    return this.warranties.filter((warranty) => {
-      return (
-        warranty.status === WarrantyStatus.ACTIVE &&
-        warranty.endDate >= now &&
-        warranty.endDate <= futureDate
-      );
+    return (await this.warranties.all()).filter((warranty) => {
+      const end = new Date(warranty.endDate);
+      return warranty.status === WarrantyStatus.ACTIVE && end >= now && end <= futureDate;
     });
   }
 
-  createClaim(
+  async createClaim(
     warrantyId: string,
     createWarrantyClaimDto: CreateWarrantyClaimDto,
-  ): WarrantyClaim | null {
-    const warranty = this.findOne(warrantyId);
+  ): Promise<WarrantyClaim | null> {
+    const warranty = await this.findOne(warrantyId);
     if (!warranty) return null;
 
     if (warranty.status !== WarrantyStatus.ACTIVE) {
       throw new Error('Can only create claims for active warranties');
     }
 
+    const seq = await this.claims.nextNumber();
     const claim: WarrantyClaim = {
       ...createWarrantyClaimDto,
-      id: `CLAIM-${String(this.claimIdCounter++).padStart(6, '0')}`,
-      claimNumber: `WCL-${new Date().getFullYear()}-${String(this.claimIdCounter).padStart(5, '0')}`,
+      id: `CLAIM-${String(seq).padStart(6, '0')}`,
+      claimNumber: `WCL-${new Date().getFullYear()}-${String(seq).padStart(5, '0')}`,
       warrantyId,
-      // warrantyNumber: warranty.warrantyNumber, // Not in entity
       status: ClaimStatus.SUBMITTED,
-      // evaluationDate: undefined, // Not in entity
       approvalDate: undefined,
-      // rejectionDate: null, // Not in entity
-      // completionDate: null, // Not in entity
       createdAt: new Date(),
       updatedAt: new Date(),
       eligibilityChecked: false,
@@ -326,28 +219,23 @@ export class WarrantiesService {
       customerCharge: 0,
       companyBearing: 0,
       oemClaim: false,
-    };
+    } as WarrantyClaim;
 
-    this.claims.push(claim);
+    await this.claims.insert(claim);
 
-    // Update warranty claim count
     warranty.totalClaims += 1;
-    // warranty.lastClaimDate = new Date(); // Not in entity
     warranty.updatedAt = new Date();
+    await this.warranties.save(warranty);
 
     return claim;
   }
 
-  findClaim(claimId: string): WarrantyClaim | null {
-    return this.claims.find((c) => c.id === claimId) || null;
+  findClaim(claimId: string): Promise<WarrantyClaim | null> {
+    return this.claims.get(claimId);
   }
 
-  approveClaim(
-    claimId: string,
-    approvedBy: string,
-    approvalNotes?: string,
-  ): WarrantyClaim | null {
-    const claim = this.findClaim(claimId);
+  async approveClaim(claimId: string, approvedBy: string, approvalNotes?: string): Promise<WarrantyClaim | null> {
+    const claim = await this.findClaim(claimId);
     if (!claim) return null;
 
     claim.status = ClaimStatus.APPROVED;
@@ -356,93 +244,79 @@ export class WarrantiesService {
     claim.approvalNotes = approvalNotes;
     claim.updatedAt = new Date();
 
-    return claim;
+    return this.claims.save(claim);
   }
 
-  rejectClaim(
-    claimId: string,
-    rejectedBy: string,
-    rejectionReason: string,
-  ): WarrantyClaim | null {
-    const claim = this.findClaim(claimId);
+  async rejectClaim(claimId: string, rejectedBy: string, rejectionReason: string): Promise<WarrantyClaim | null> {
+    const claim = await this.findClaim(claimId);
     if (!claim) return null;
 
     claim.status = ClaimStatus.REJECTED;
-    // claim.rejectionDate = new Date(); // Not in entity
-    // claim.rejectedBy = rejectedBy; // Not in entity
     claim.rejectionReason = rejectionReason;
-    claim.reviewedBy = rejectedBy; // Use reviewedBy instead
+    claim.reviewedBy = rejectedBy;
     claim.updatedAt = new Date();
 
-    return claim;
+    return this.claims.save(claim);
   }
 
-  closeClaim(
+  async closeClaim(
     claimId: string,
     resolution: string,
     closedBy: string,
     actualCost?: number,
     partsReplaced?: string[],
-  ): WarrantyClaim | null {
-    const claim = this.findClaim(claimId);
+  ): Promise<WarrantyClaim | null> {
+    const claim = await this.findClaim(claimId);
     if (!claim) return null;
 
     claim.status = ClaimStatus.CLOSED;
     claim.resolutionDate = new Date();
     claim.resolutionNotes = resolution;
     claim.totalCost = actualCost ?? claim.totalCost;
-    // claim.partsReplaced = partsReplaced; // Type mismatch. Service receives string[], entity expects object[].
-    // We need to map string[] to object[] or change service signature.
-    // For now, let's assume partsReplaced in service is just names and map to basic objects.
     if (partsReplaced) {
-      claim.partsReplaced = partsReplaced.map(name => ({ partId: 'unknown', partName: name, quantity: 1, cost: 0 }));
+      claim.partsReplaced = partsReplaced.map((name) => ({ partId: 'unknown', partName: name, quantity: 1, cost: 0 }));
     }
     claim.updatedAt = new Date();
+    await this.claims.save(claim);
 
-    // Update warranty total claim value
-    const warranty = this.findOne(claim.warrantyId);
+    const warranty = await this.findOne(claim.warrantyId);
     if (warranty && actualCost) {
       warranty.totalClaimCost += actualCost;
       warranty.updatedAt = new Date();
+      await this.warranties.save(warranty);
     }
 
     return claim;
   }
 
-  getStatistics() {
-    const total = this.warranties.length;
-    const active = this.warranties.filter(
-      (w) => w.status === WarrantyStatus.ACTIVE,
-    ).length;
-    const expiring30Days = this.getExpiringWarranties(30).length;
-    const totalClaims = this.claims.length;
-    const pendingClaims = this.claims.filter(
-      (c) => c.status === ClaimStatus.SUBMITTED,
-    ).length;
-    const approvedClaims = this.claims.filter(
-      (c) => c.status === ClaimStatus.APPROVED,
-    ).length;
+  async getStatistics() {
+    const [warranties, claims, expiring] = await Promise.all([
+      this.warranties.all(),
+      this.claims.all(),
+      this.getExpiringWarranties(30),
+    ]);
+    const total = warranties.length;
+    const active = warranties.filter((w) => w.status === WarrantyStatus.ACTIVE).length;
+    const totalClaims = claims.length;
+    const pendingClaims = claims.filter((c) => c.status === ClaimStatus.SUBMITTED).length;
+    const approvedClaims = claims.filter((c) => c.status === ClaimStatus.APPROVED).length;
 
     return {
       totalWarranties: total,
       activeWarranties: active,
-      expiringIn30Days: expiring30Days,
+      expiringIn30Days: expiring.length,
       totalClaims,
       pendingClaims,
       approvedClaims,
-      claimApprovalRate:
-        totalClaims > 0 ? (approvedClaims / totalClaims) * 100 : 0,
+      claimApprovalRate: totalClaims > 0 ? (approvedClaims / totalClaims) * 100 : 0,
       averageClaimsPerWarranty: total > 0 ? totalClaims / total : 0,
     };
   }
 
-  remove(id: string): { message: string } {
-    const index = this.warranties.findIndex((w) => w.id === id);
-    if (index === -1) {
+  async remove(id: string): Promise<{ message: string }> {
+    if (!(await this.warranties.remove(id))) {
       return { message: 'Warranty not found' };
     }
-
-    this.warranties.splice(index, 1);
     return { message: 'Warranty deleted successfully' };
   }
 }
