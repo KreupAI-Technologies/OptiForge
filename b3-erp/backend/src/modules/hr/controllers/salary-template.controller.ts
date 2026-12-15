@@ -17,6 +17,8 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { SalaryTemplateService } from '../services/salary-template.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SalaryTemplate } from '../entities/salary-template.entity';
 
 @ApiTags('HR - SalaryTemplate')
 @Controller('hr/salary-templates')
@@ -29,7 +31,7 @@ export class SalaryTemplateController {
     status: HttpStatus.CREATED,
     description: 'SalaryTemplate created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(SalaryTemplate)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -64,7 +66,7 @@ export class SalaryTemplateController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(SalaryTemplate)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

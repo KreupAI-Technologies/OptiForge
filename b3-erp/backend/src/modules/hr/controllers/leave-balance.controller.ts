@@ -18,6 +18,8 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { LeaveBalanceService } from '../services/leave-balance.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { LeaveBalance } from '../entities/leave-balance.entity';
 
 @ApiTags('HR - LeaveBalance')
 @Controller('hr/leave-balances')
@@ -30,7 +32,7 @@ export class LeaveBalanceController {
     status: HttpStatus.CREATED,
     description: 'LeaveBalance created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(LeaveBalance)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -67,7 +69,7 @@ export class LeaveBalanceController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(LeaveBalance)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

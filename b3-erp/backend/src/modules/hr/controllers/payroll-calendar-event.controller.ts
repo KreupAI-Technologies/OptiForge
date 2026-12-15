@@ -17,6 +17,8 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { PayrollCalendarEventService } from '../services/payroll-calendar-event.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { PayrollCalendarEvent } from '../entities/payroll-calendar-event.entity';
 
 @ApiTags('HR - PayrollCalendarEvent')
 @Controller('hr/payroll-calendar')
@@ -29,7 +31,7 @@ export class PayrollCalendarEventController {
     status: HttpStatus.CREATED,
     description: 'PayrollCalendarEvent created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(PayrollCalendarEvent)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -64,7 +66,7 @@ export class PayrollCalendarEventController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(PayrollCalendarEvent)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

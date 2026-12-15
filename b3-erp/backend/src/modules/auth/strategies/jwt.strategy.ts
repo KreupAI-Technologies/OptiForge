@@ -28,6 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
             id: payload.sub,
             username: payload.username,
             companyId: payload.companyId ?? null,
+            employeeId: payload.employeeId ?? null,
             isSystemAdmin: payload.isSystemAdmin === true,
             permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
             mustChangePassword: payload.mustChangePassword === true,

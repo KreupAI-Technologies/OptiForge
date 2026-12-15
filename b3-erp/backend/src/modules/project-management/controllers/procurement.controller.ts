@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { ProcurementService } from '../services/procurement.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { GRN } from '../entities/grn.entity';
 
 @Controller('api/procurement')
 export class ProcurementController {
@@ -31,7 +33,7 @@ export class ProcurementController {
     }
 
     @Post('grn')
-    createGRN(@Body() data: { purchaseOrderId: string; receivedBy: string; deliveryNoteRef: string }) {
+    createGRN(@Body(new EntityBodyPipe(GRN)) data: { purchaseOrderId: string; receivedBy: string; deliveryNoteRef: string }) {
         return this.service.createGRN(data.purchaseOrderId, data.receivedBy, data.deliveryNoteRef);
     }
 

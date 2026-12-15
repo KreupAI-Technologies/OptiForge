@@ -1,6 +1,9 @@
 import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
 import { ApprovalStatus } from '../../project/entities/external-approval.entity';
 import { DesignVerificationService, DrawingLine } from '../services/design-verification.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { DiscrepancyLog } from '../../project/entities/discrepancy-log.entity';
+import { SiteSurvey } from '../../project/entities/site-survey.entity';
 
 @Controller('api/design-verification')
 export class DesignVerificationController {
@@ -12,7 +15,7 @@ export class DesignVerificationController {
   }
 
   @Post('discrepancies')
-  createDiscrepancy(@Body() data: any) {
+  createDiscrepancy(@Body(new EntityBodyPipe(DiscrepancyLog)) data: any) {
     return this.service.createDiscrepancy(data);
   }
 
@@ -41,7 +44,7 @@ export class DesignVerificationController {
   }
 
   @Post('surveys')
-  createSurvey(@Body() data: any) {
+  createSurvey(@Body(new EntityBodyPipe(SiteSurvey)) data: any) {
     return this.service.createSurvey(data);
   }
 

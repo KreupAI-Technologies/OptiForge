@@ -11,6 +11,7 @@ import {
     Headers,
 } from '@nestjs/common';
 import { SalesMastersService } from '../services/sales-masters.service';
+import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 @Controller('sales-masters')
 export class SalesMastersController {
@@ -59,7 +60,7 @@ export class SalesMastersController {
     @Post('invoices')
     async createInvoice(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesInvoice')) data: any,
     ) {
         return this.salesMastersService.createInvoice({ ...data, companyId });
     }
@@ -97,7 +98,7 @@ export class SalesMastersController {
     async recordPayment(
         @Param('id') invoiceId: string,
         @Headers('x-company-id') companyId: string,
-        @Body() paymentData: any,
+        @Body(new PrismaBodyPipe('InvoicePayment')) paymentData: any,
     ) {
         return this.salesMastersService.recordPayment(invoiceId, { ...paymentData, companyId });
     }
@@ -139,7 +140,7 @@ export class SalesMastersController {
     @Post('delivery-notes')
     async createDeliveryNote(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('DeliveryNote')) data: any,
     ) {
         return this.salesMastersService.createDeliveryNote({ ...data, companyId });
     }
@@ -197,13 +198,13 @@ export class SalesMastersController {
     @Post('shipments')
     async createShipment(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('Shipment')) data: any,
     ) {
         return this.salesMastersService.createShipment({ ...data, companyId });
     }
 
     @Put('shipments/:id')
-    async updateShipment(@Param('id') id: string, @Body() data: any) {
+    async updateShipment(@Param('id') id: string, @Body(new PrismaBodyPipe('Shipment')) data: any) {
         return this.salesMastersService.updateShipment(id, data);
     }
 
@@ -256,7 +257,7 @@ export class SalesMastersController {
     @Post('returns')
     async createReturn(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesReturn')) data: any,
     ) {
         return this.salesMastersService.createReturn({ ...data, companyId });
     }
@@ -327,13 +328,13 @@ export class SalesMastersController {
     @Post('pricing')
     async createPricing(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesPricing')) data: any,
     ) {
         return this.salesMastersService.createPricing({ ...data, companyId });
     }
 
     @Put('pricing/:id')
-    async updatePricing(@Param('id') id: string, @Body() data: any) {
+    async updatePricing(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesPricing')) data: any) {
         return this.salesMastersService.updatePricing(id, data);
     }
 
@@ -369,13 +370,13 @@ export class SalesMastersController {
     @Post('promotions')
     async createPromotion(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesPromotion')) data: any,
     ) {
         return this.salesMastersService.createPromotion({ ...data, companyId });
     }
 
     @Put('promotions/:id')
-    async updatePromotion(@Param('id') id: string, @Body() data: any) {
+    async updatePromotion(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesPromotion')) data: any) {
         return this.salesMastersService.updatePromotion(id, data);
     }
 
@@ -407,13 +408,13 @@ export class SalesMastersController {
     @Post('targets')
     async createTarget(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesTarget')) data: any,
     ) {
         return this.salesMastersService.createTarget({ ...data, companyId });
     }
 
     @Put('targets/:id')
-    async updateTarget(@Param('id') id: string, @Body() data: any) {
+    async updateTarget(@Param('id') id: string, @Body(new PrismaBodyPipe('SalesTarget')) data: any) {
         return this.salesMastersService.updateTarget(id, data);
     }
 
@@ -467,7 +468,7 @@ export class SalesMastersController {
     @Post('quotations-v2')
     async createQuotationPrisma(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesQuotation')) data: any,
     ) {
         return this.salesMastersService.createQuotationPrisma({ ...data, companyId });
     }
@@ -507,7 +508,7 @@ export class SalesMastersController {
     @Post('orders-v2')
     async createOrderPrisma(
         @Headers('x-company-id') companyId: string,
-        @Body() data: any,
+        @Body(new PrismaBodyPipe('SalesOrder')) data: any,
     ) {
         return this.salesMastersService.createOrderPrisma({ ...data, companyId });
     }

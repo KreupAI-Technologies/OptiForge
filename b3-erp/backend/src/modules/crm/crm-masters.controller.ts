@@ -12,6 +12,7 @@ import {
     HttpStatus,
 } from '@nestjs/common';
 import { CrmMastersService } from './crm-masters.service';
+import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 // Default company ID for development
 const DEFAULT_COMPANY_ID = 'default-company-id';
@@ -50,13 +51,13 @@ export class CrmMastersController {
 
     @Post('contacts')
     @HttpCode(HttpStatus.CREATED)
-    async createContact(@Body() data: any) {
+    async createContact(@Body(new PrismaBodyPipe('CrmContact')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createContact(data);
     }
 
     @Put('contacts/:id')
-    async updateContact(@Param('id') id: string, @Body() data: any) {
+    async updateContact(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmContact')) data: any) {
         return this.crmMastersService.updateContact(id, data);
     }
 
@@ -102,13 +103,13 @@ export class CrmMastersController {
 
     @Post('opportunities')
     @HttpCode(HttpStatus.CREATED)
-    async createOpportunity(@Body() data: any) {
+    async createOpportunity(@Body(new PrismaBodyPipe('CrmOpportunity')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createOpportunity(data);
     }
 
     @Put('opportunities/:id')
-    async updateOpportunity(@Param('id') id: string, @Body() data: any) {
+    async updateOpportunity(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmOpportunity')) data: any) {
         return this.crmMastersService.updateOpportunity(id, data);
     }
 
@@ -151,13 +152,13 @@ export class CrmMastersController {
 
     @Post('activities')
     @HttpCode(HttpStatus.CREATED)
-    async createActivity(@Body() data: any) {
+    async createActivity(@Body(new PrismaBodyPipe('CrmActivity')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createActivity(data);
     }
 
     @Put('activities/:id')
-    async updateActivity(@Param('id') id: string, @Body() data: any) {
+    async updateActivity(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmActivity')) data: any) {
         return this.crmMastersService.updateActivity(id, data);
     }
 
@@ -247,13 +248,13 @@ export class CrmMastersController {
 
     @Post('quotes')
     @HttpCode(HttpStatus.CREATED)
-    async createQuote(@Body() data: any) {
+    async createQuote(@Body(new PrismaBodyPipe('CrmQuote')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createQuote(data);
     }
 
     @Put('quotes/:id')
-    async updateQuote(@Param('id') id: string, @Body() data: any) {
+    async updateQuote(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmQuote')) data: any) {
         return this.crmMastersService.updateQuote(id, data);
     }
 
@@ -303,13 +304,13 @@ export class CrmMastersController {
 
     @Post('contracts')
     @HttpCode(HttpStatus.CREATED)
-    async createContract(@Body() data: any) {
+    async createContract(@Body(new PrismaBodyPipe('CrmContract')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createContract(data);
     }
 
     @Put('contracts/:id')
-    async updateContract(@Param('id') id: string, @Body() data: any) {
+    async updateContract(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmContract')) data: any) {
         return this.crmMastersService.updateContract(id, data);
     }
 
@@ -356,13 +357,13 @@ export class CrmMastersController {
 
     @Post('tickets')
     @HttpCode(HttpStatus.CREATED)
-    async createTicket(@Body() data: any) {
+    async createTicket(@Body(new PrismaBodyPipe('CrmSupportTicket')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createTicket(data);
     }
 
     @Put('tickets/:id')
-    async updateTicket(@Param('id') id: string, @Body() data: any) {
+    async updateTicket(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmSupportTicket')) data: any) {
         return this.crmMastersService.updateTicket(id, data);
     }
 
@@ -397,13 +398,13 @@ export class CrmMastersController {
 
     @Post('slas')
     @HttpCode(HttpStatus.CREATED)
-    async createSla(@Body() data: any) {
+    async createSla(@Body(new PrismaBodyPipe('CrmSla')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createSla(data);
     }
 
     @Put('slas/:id')
-    async updateSla(@Param('id') id: string, @Body() data: any) {
+    async updateSla(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmSla')) data: any) {
         return this.crmMastersService.updateSla(id, data);
     }
 
@@ -439,13 +440,13 @@ export class CrmMastersController {
 
     @Post('knowledge-articles')
     @HttpCode(HttpStatus.CREATED)
-    async createKnowledgeArticle(@Body() data: any) {
+    async createKnowledgeArticle(@Body(new PrismaBodyPipe('CrmKnowledgeArticle')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createKnowledgeArticle(data);
     }
 
     @Put('knowledge-articles/:id')
-    async updateKnowledgeArticle(@Param('id') id: string, @Body() data: any) {
+    async updateKnowledgeArticle(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmKnowledgeArticle')) data: any) {
         return this.crmMastersService.updateKnowledgeArticle(id, data);
     }
 
@@ -485,13 +486,13 @@ export class CrmMastersController {
 
     @Post('interactions-v2')
     @HttpCode(HttpStatus.CREATED)
-    async createInteraction(@Body() data: any) {
+    async createInteraction(@Body(new PrismaBodyPipe('CrmInteraction')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createInteraction(data);
     }
 
     @Put('interactions-v2/:id')
-    async updateInteraction(@Param('id') id: string, @Body() data: any) {
+    async updateInteraction(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmInteraction')) data: any) {
         return this.crmMastersService.updateInteraction(id, data);
     }
 
@@ -517,13 +518,13 @@ export class CrmMastersController {
 
     @Post('sales-territories')
     @HttpCode(HttpStatus.CREATED)
-    async createSalesTerritory(@Body() data: any) {
+    async createSalesTerritory(@Body(new PrismaBodyPipe('CrmSalesTerritory')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createSalesTerritory(data);
     }
 
     @Put('sales-territories/:id')
-    async updateSalesTerritory(@Param('id') id: string, @Body() data: any) {
+    async updateSalesTerritory(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmSalesTerritory')) data: any) {
         return this.crmMastersService.updateSalesTerritory(id, data);
     }
 
@@ -547,13 +548,13 @@ export class CrmMastersController {
 
     @Post('pipeline-stages')
     @HttpCode(HttpStatus.CREATED)
-    async createPipelineStage(@Body() data: any) {
+    async createPipelineStage(@Body(new PrismaBodyPipe('CrmPipelineStage')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createPipelineStage(data);
     }
 
     @Put('pipeline-stages/:id')
-    async updatePipelineStage(@Param('id') id: string, @Body() data: any) {
+    async updatePipelineStage(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmPipelineStage')) data: any) {
         return this.crmMastersService.updatePipelineStage(id, data);
     }
 
@@ -574,13 +575,13 @@ export class CrmMastersController {
 
     @Post('lead-statuses')
     @HttpCode(HttpStatus.CREATED)
-    async createLeadStatus(@Body() data: any) {
+    async createLeadStatus(@Body(new PrismaBodyPipe('CrmLeadStatus')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createLeadStatus(data);
     }
 
     @Put('lead-statuses/:id')
-    async updateLeadStatus(@Param('id') id: string, @Body() data: any) {
+    async updateLeadStatus(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmLeadStatus')) data: any) {
         return this.crmMastersService.updateLeadStatus(id, data);
     }
 
@@ -601,13 +602,13 @@ export class CrmMastersController {
 
     @Post('lead-sources')
     @HttpCode(HttpStatus.CREATED)
-    async createLeadSource(@Body() data: any) {
+    async createLeadSource(@Body(new PrismaBodyPipe('CrmLeadSource')) data: any) {
         if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
         return this.crmMastersService.createLeadSource(data);
     }
 
     @Put('lead-sources/:id')
-    async updateLeadSource(@Param('id') id: string, @Body() data: any) {
+    async updateLeadSource(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmLeadSource')) data: any) {
         return this.crmMastersService.updateLeadSource(id, data);
     }
 

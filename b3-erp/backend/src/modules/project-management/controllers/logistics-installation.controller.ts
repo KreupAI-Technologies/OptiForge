@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { LogisticsInstallationService } from '../services/logistics-installation.service';
 import { HandoverStepStatus } from '../entities/handover-checklist-step.entity';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { DispatchRecord } from '../entities/dispatch-record.entity';
 
 @Controller('api/logistics-installation')
 export class LogisticsInstallationController {
@@ -17,7 +19,7 @@ export class LogisticsInstallationController {
     }
 
     @Post('dispatch')
-    createDispatch(@Body() data: any) {
+    createDispatch(@Body(new EntityBodyPipe(DispatchRecord)) data: any) {
         return this.service.createDispatch(data);
     }
 

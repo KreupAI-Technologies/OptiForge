@@ -5,6 +5,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { UntypedBodyPipe } from './common/validation/untyped-body.pipe';
 import { assertDemoModeAllowed } from './common/config/demo-mode';
 import { assertSecretsSafe } from './common/config/secrets-check';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -67,6 +68,10 @@ async function bootstrap() {
       transform: true,
       forbidNonWhitelisted: true,
     }),
+    // Bodies without a DTO class (any / Partial<T> / inline types) are not seen
+    // by ValidationPipe; this strips prototype keys, nested ORM writes and
+    // unbounded nesting from them.
+    new UntypedBodyPipe(),
   );
 
   const port = configService.get('PORT') || 8000;

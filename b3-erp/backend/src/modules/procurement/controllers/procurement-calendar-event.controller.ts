@@ -14,6 +14,8 @@ import {
   ProcurementCalendarEventService,
   UpsertCalendarEventDto,
 } from '../services/procurement-calendar-event.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { ProcurementCalendarEvent } from '../entities/procurement-calendar-event.entity';
 
 @Controller('procurement/calendar-events')
 export class ProcurementCalendarEventController {
@@ -38,7 +40,7 @@ export class ProcurementCalendarEventController {
   @HttpCode(HttpStatus.OK)
   async update(
     @Param('id') id: string,
-    @Body() dto: Partial<UpsertCalendarEventDto>,
+    @Body(new EntityBodyPipe(ProcurementCalendarEvent)) dto: Partial<UpsertCalendarEventDto>,
   ) {
     return this.service.update(id, dto);
   }

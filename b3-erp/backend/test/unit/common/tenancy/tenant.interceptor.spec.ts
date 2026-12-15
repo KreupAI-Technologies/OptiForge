@@ -10,6 +10,8 @@ describe('resolveTenant', () => {
     expect(resolveTenant({ id: 'u1', companyId: A }, B)).toEqual({
       companyId: A,
       userId: 'u1',
+      username: undefined,
+      employeeId: null,
       isSystemAdmin: false,
     });
   });
@@ -55,7 +57,7 @@ describe('TenantInterceptor', () => {
     expect(req.query).toEqual({ companyId: A, status: 'open' });
     expect(req.headers['x-company-id']).toBe(A);
     expect(req.body.companyId).toBe(A);
-    expect(seen).toEqual({ companyId: A, userId: 'u1', isSystemAdmin: false });
+    expect(seen).toMatchObject({ companyId: A, userId: 'u1', isSystemAdmin: false });
   });
 
   it('does not add companyId where the client sent none (DTO whitelists stay happy)', async () => {

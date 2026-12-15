@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { TechnicalDesignService } from '../services/technical-design.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { BOMHeader } from '../entities/bom-header.entity';
 
 @Controller('api/technical-design')
 export class TechnicalDesignController {
@@ -11,7 +13,7 @@ export class TechnicalDesignController {
     }
 
     @Post('bom')
-    createBOM(@Body() data: { projectId: string; name: string }) {
+    createBOM(@Body(new EntityBodyPipe(BOMHeader)) data: { projectId: string; name: string }) {
         return this.service.createBOMHeader(data.projectId, data.name);
     }
 

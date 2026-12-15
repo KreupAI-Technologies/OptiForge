@@ -17,6 +17,8 @@ import {
   ApiParam,
 } from '@nestjs/swagger';
 import { AttendancePolicyService } from '../services/attendance-policy.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { AttendancePolicy } from '../entities/attendance-policy.entity';
 
 @ApiTags('HR - AttendancePolicy')
 @Controller('hr/attendance-policies')
@@ -29,7 +31,7 @@ export class AttendancePolicyController {
     status: HttpStatus.CREATED,
     description: 'AttendancePolicy created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(AttendancePolicy)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -64,7 +66,7 @@ export class AttendancePolicyController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(AttendancePolicy)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

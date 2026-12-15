@@ -16,6 +16,8 @@ import {
   SourcingContext,
 } from '../services/sourcing-integration.service';
 import { SourcingRuleStatus } from '../entities/sourcing-rule.entity';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { SourcingRule } from '../entities/sourcing-rule.entity';
 
 @Controller('procurement/sourcing')
 export class SourcingIntegrationController {
@@ -52,7 +54,7 @@ export class SourcingIntegrationController {
   @HttpCode(HttpStatus.OK)
   async updateRule(
     @Param('id') id: string,
-    @Body() dto: Partial<CreateSourcingRuleDto>,
+    @Body(new EntityBodyPipe(SourcingRule)) dto: Partial<CreateSourcingRuleDto>,
   ) {
     return this.sourcingService.updateRule(id, dto);
   }

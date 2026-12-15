@@ -19,6 +19,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * - a system admin: the company in the x-company-id header if given, else
  *   their own company, else unscoped (null).
  */
+function actor(user: any): Pick<TenantContextValue, 'userId' | 'username' | 'employeeId'> {
+  return { userId: user.id, username: user.username, employeeId: user.employeeId ?? null };
+}
+
 export function resolveTenant(user: any, headerValue?: string | string[]): TenantContextValue {
   const header = Array.isArray(headerValue) ? headerValue[0] : headerValue;
   const isSystemAdmin = !!user?.isSystemAdmin;
@@ -28,9 +32,9 @@ export function resolveTenant(user: any, headerValue?: string | string[]): Tenan
       if (!UUID_RE.test(header)) {
         throw new ForbiddenException(`Invalid ${COMPANY_HEADER} header`);
       }
-      return { companyId: header, userId: user.id, isSystemAdmin };
+      return { companyId: header, ...actor(user), isSystemAdmin };
     }
-    return { companyId: user.companyId ?? null, userId: user.id, isSystemAdmin };
+    return { companyId: user.companyId ?? null, ...actor(user), isSystemAdmin };
   }
 
   if (!user.companyId) {
@@ -38,7 +42,7 @@ export function resolveTenant(user: any, headerValue?: string | string[]): Tenan
       'Your account is not assigned to a company. Ask an administrator to assign one.',
     );
   }
-  return { companyId: user.companyId, userId: user.id, isSystemAdmin };
+  return { companyId: user.companyId, ...actor(user), isSystemAdmin };
 }
 
 function overwriteCompany(value: unknown, companyId: string): void {

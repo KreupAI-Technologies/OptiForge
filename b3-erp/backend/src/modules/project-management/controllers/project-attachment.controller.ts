@@ -1,12 +1,14 @@
 import { Controller, Get, Post, Delete, Body, Param, Query } from '@nestjs/common';
 import { ProjectAttachmentService } from '../services/project-attachment.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { ProjectAttachment } from '../../project/entities/project-attachment.entity';
 
 @Controller('api/project-attachments')
 export class ProjectAttachmentController {
     constructor(private readonly service: ProjectAttachmentService) { }
 
     @Post(':projectId')
-    create(@Param('projectId') projectId: string, @Body() data: any) {
+    create(@Param('projectId') projectId: string, @Body(new EntityBodyPipe(ProjectAttachment)) data: any) {
         return this.service.createAttachment(projectId, data);
     }
 

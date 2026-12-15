@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { BankAccountService } from '../services/bank-account.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { BankTransaction } from '../entities/bank-transaction.entity';
 
 @Controller('api/accounts/banks')
 export class BankAccountController {
@@ -54,7 +56,7 @@ export class BankAccountController {
     }
 
     @Post(':id/transactions')
-    async addTransaction(@Param('id') id: string, @Body() data: any) {
+    async addTransaction(@Param('id') id: string, @Body(new EntityBodyPipe(BankTransaction)) data: any) {
         const transaction = await this.bankAccountService.addTransaction({ ...data, bankAccountId: id });
         return { success: true, data: transaction, message: 'Transaction added successfully' };
     }

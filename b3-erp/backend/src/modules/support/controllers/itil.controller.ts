@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ITILService } from '../services/itil.service';
+import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 const DEFAULT_COMPANY = 'default-company-id';
 
@@ -144,7 +145,7 @@ export class ITILController {
   @Post('changes/:id/approve')
   async approveChange(
     @Param('id') id: string,
-    @Body() body: { approver?: string; notes?: string },
+    @Body(new PrismaBodyPipe('ITILChange')) body: { approver?: string; notes?: string },
   ) {
     // Mark the change approved (single-step approval used by the CAB UI).
     return this.service.updateChange(id, {

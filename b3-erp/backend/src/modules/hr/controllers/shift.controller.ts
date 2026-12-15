@@ -18,6 +18,8 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { ShiftService } from '../services/shift.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { Shift } from '../entities/shift.entity';
 
 @ApiTags('HR - Shift')
 @Controller('hr/shifts')
@@ -30,7 +32,7 @@ export class ShiftController {
     status: HttpStatus.CREATED,
     description: 'Shift created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(Shift)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -67,7 +69,7 @@ export class ShiftController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(Shift)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

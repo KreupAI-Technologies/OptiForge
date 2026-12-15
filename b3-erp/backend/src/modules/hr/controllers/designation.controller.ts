@@ -18,6 +18,8 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { DesignationService } from '../services/designation.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { Designation } from '../entities/designation.entity';
 
 @ApiTags('HR - Designation')
 @Controller('hr/designations')
@@ -30,7 +32,7 @@ export class DesignationController {
     status: HttpStatus.CREATED,
     description: 'Designation created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(Designation)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -67,7 +69,7 @@ export class DesignationController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(Designation)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

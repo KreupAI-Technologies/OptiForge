@@ -12,6 +12,9 @@ import { AsyncLocalStorage } from 'async_hooks';
 export interface TenantContextValue {
   companyId: string | null;
   userId?: string;
+  /** Login name and linked employee record, for separation-of-duties checks. */
+  username?: string;
+  employeeId?: string | null;
   isSystemAdmin: boolean;
 }
 

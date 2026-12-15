@@ -1,17 +1,20 @@
 import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { QCPackagingService } from '../services/qc-packaging.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { QCRecord } from '../entities/qc-record.entity';
+import { PackagingCrate } from '../entities/packaging-crate.entity';
 
 @Controller('api/qc-packaging')
 export class QCPackagingController {
     constructor(private readonly service: QCPackagingService) { }
 
     @Post('qc')
-    recordQC(@Body() data: any) {
+    recordQC(@Body(new EntityBodyPipe(QCRecord)) data: any) {
         return this.service.recordQC(data);
     }
 
     @Post('crate')
-    createCrate(@Body() data: { projectId: string; crateNumber: string; designWeight: number }) {
+    createCrate(@Body(new EntityBodyPipe(PackagingCrate)) data: { projectId: string; crateNumber: string; designWeight: number }) {
         return this.service.createCrate(data.projectId, data.crateNumber, data.designWeight);
     }
 
