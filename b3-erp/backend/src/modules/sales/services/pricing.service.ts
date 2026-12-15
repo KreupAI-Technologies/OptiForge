@@ -108,9 +108,10 @@ export class PricingService {
     customerId: string,
     date: Date = new Date(),
   ): Promise<PriceCalculation> {
-    if (!(Number(quantity) > 0))
+    if (!(Number(quantity) > 0)) {
       throw new BadRequestException('Quantity must be greater than zero');
-    const item = await this.findPriceListItem(itemId);
+    }
+    const item = await this.findPriceListItem(itemId, date);
     const basePrice = num(item.currentPrice) || num(item.basePrice);
     const breakdown: PriceCalculation['breakdown'] = [
       { component: 'Base Price', value: basePrice, type: 'addition' },
@@ -143,12 +144,16 @@ export class PricingService {
     let promotionalDiscount = 0;
     const lineValue = unit * quantity;
     for (const promo of await this.livePromotions(date, item)) {
-      if (promo.minimumOrderValue && lineValue < promo.minimumOrderValue) continue;
+      if (promo.minimumOrderValue && lineValue < promo.minimumOrderValue) {
+        continue;
+      }
       let perUnit =
         promo.discountType === 'percentage'
           ? unit * (promo.discountValue / 100)
           : promo.discountValue / quantity;
-      if (promo.maximumDiscount) perUnit = Math.min(perUnit, promo.maximumDiscount / quantity);
+      if (promo.maximumDiscount) {
+        perUnit = Math.min(perUnit, promo.maximumDiscount / quantity);
+      }
       perUnit = Math.min(perUnit, unit);
       unit -= perUnit;
       promotionalDiscount += perUnit;
@@ -174,22 +179,26 @@ export class PricingService {
     };
   }
 
-  /** Volume discounts that apply to the item, as quantity breaks. */
-  async getQuantityBreaks(itemId: string): Promise<QuantityBreak[]> {
-    const item = await this.findPriceListItem(itemId);
+  /**
+   * Volume discounts that apply to the item, as quantity breaks. Each break's
+   * price is what calculatePrice gives at that break's minimum quantity (same
+   * eligibility, fixed discounts spread over the quantity, maxDiscount and
+   * minOrderValue applied), so the two endpoints agree.
+   */
+  async getQuantityBreaks(itemId: string, date: Date = new Date()): Promise<QuantityBreak[]> {
+    const item = await this.findPriceListItem(itemId, date);
     const unit = num(item.currentPrice) || num(item.basePrice);
-    const tiers = (await this.liveDiscounts(item, new Date()))
-      .filter((d) => num(d.minQuantity) > 0)
-      .sort((a, b) => num(a.minQuantity) - num(b.minQuantity));
-    return tiers.map((d, i) => {
-      const pct =
-        d.type === 'percentage' ? num(d.value) : unit > 0 ? (num(d.value) / unit) * 100 : 0;
+    const discounts = await this.liveDiscounts(item, date);
+    const starts = [...new Set(discounts.map((d) => num(d.minQuantity)).filter((q) => q > 0))].sort(
+      (a, b) => a - b,
+    );
+    return starts.map((minQuantity, i) => {
+      const perUnit = this.bestVolumeDiscount(discounts, minQuantity, unit)?.perUnit ?? 0;
       return {
-        minQuantity: num(d.minQuantity),
-        maxQuantity:
-          i + 1 < tiers.length ? num(tiers[i + 1].minQuantity) - 1 : Number.MAX_SAFE_INTEGER,
-        discountPercentage: round2(pct),
-        pricePerUnit: round2(unit * (1 - pct / 100)),
+        minQuantity,
+        maxQuantity: i + 1 < starts.length ? starts[i + 1] - 1 : Number.MAX_SAFE_INTEGER,
+        discountPercentage: unit > 0 ? round2((perUnit / unit) * 100) : 0,
+        pricePerUnit: round2(unit - perUnit),
       };
     });
   }
@@ -199,7 +208,9 @@ export class PricingService {
    * made-up category discount derived from a hash of the customer id.
    */
   async getCustomerCategoryDiscount(customerId: string, itemId?: string): Promise<number> {
-    if (!itemId) return 0;
+    if (!itemId) {
+      return 0;
+    }
     const item = await this.findPriceListItem(itemId);
     const special = await this.findSpecialPrice(item, customerId, 1, new Date());
     return special ? num(special.discountPercent) / 100 : 0;
@@ -278,16 +289,22 @@ export class PricingService {
 
   // ---- lookups --------------------------------------------------------------
 
-  private async findPriceListItem(key: string): Promise<PriceListItemEntity> {
+  /** The list price in effect on `date` (a quote may be dated in the past or future). */
+  private async findPriceListItem(
+    key: string,
+    date: Date = new Date(),
+  ): Promise<PriceListItemEntity> {
     const qb = this.priceList
       .createQueryBuilder('p')
       .where('(p."productCode" = :key OR p.id::text = :key)', { key })
       .andWhere(`LOWER(p.status) = 'active'`)
-      .andWhere('(p."effectiveFrom" IS NULL OR p."effectiveFrom" <= now())')
+      .andWhere('(p."effectiveFrom" IS NULL OR p."effectiveFrom" <= :date)', { date })
       .orderBy('p."effectiveFrom"', 'DESC', 'NULLS LAST')
       .limit(1);
     const item = await qb.getOne();
-    if (!item) throw new NotFoundException(`No active price for item ${key}`);
+    if (!item) {
+      throw new NotFoundException(`No active price for item ${key}`);
+    }
     return item;
   }
 
@@ -297,7 +314,9 @@ export class PricingService {
     quantity: number,
     date: Date,
   ): Promise<SpecialPrice | null> {
-    if (!customerId) return null;
+    if (!customerId) {
+      return null;
+    }
     // Special prices are keyed by customer name; resolve an id to its name.
     const customer = await this.customers
       .createQueryBuilder('c')
@@ -339,10 +358,16 @@ export class PricingService {
   ): { perUnit: number; label: string } | null {
     let best: { perUnit: number; label: string } | null = null;
     for (const d of discounts) {
-      if (num(d.minQuantity) <= 0 || quantity < num(d.minQuantity)) continue;
-      if (num(d.minOrderValue) > 0 && unit * quantity < num(d.minOrderValue)) continue;
+      if (num(d.minQuantity) <= 0 || quantity < num(d.minQuantity)) {
+        continue;
+      }
+      if (num(d.minOrderValue) > 0 && unit * quantity < num(d.minOrderValue)) {
+        continue;
+      }
       let perUnit = d.type === 'percentage' ? unit * (num(d.value) / 100) : num(d.value) / quantity;
-      if (num(d.maxDiscount) > 0) perUnit = Math.min(perUnit, num(d.maxDiscount) / quantity);
+      if (num(d.maxDiscount) > 0) {
+        perUnit = Math.min(perUnit, num(d.maxDiscount) / quantity);
+      }
       perUnit = Math.min(perUnit, unit);
       if (!best || perUnit > best.perUnit) {
         best = {
@@ -396,6 +421,8 @@ function round2(v: number): number {
 }
 
 function toDate(d: Date | string | null | undefined): string {
-  if (!d) return '';
+  if (!d) {
+    return '';
+  }
   return (d instanceof Date ? d.toISOString() : String(d)).substring(0, 10);
 }

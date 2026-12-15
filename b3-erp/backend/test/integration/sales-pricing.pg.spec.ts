@@ -123,6 +123,15 @@ describePg('Sales PricingService on a real PostgreSQL', () => {
         status: 'active',
       },
       {
+        code: 'FX',
+        name: 'Sink 4+ fixed',
+        type: 'fixed',
+        value: 100,
+        minQuantity: 4,
+        applicableProducts: ['SINK'],
+        status: 'active',
+      },
+      {
         code: 'OLD',
         name: 'expired',
         type: 'percentage',
@@ -166,6 +175,8 @@ describePg('Sales PricingService on a real PostgreSQL', () => {
     const p = await service.calculatePrice('OVEN', 1, '', day('2026-06-01'));
     expect(p.basePrice).toBe(1000);
     expect(p.finalPrice).toBe(1000);
+    // A quote dated before the 2026 increase gets the 2025 list price.
+    expect((await service.calculatePrice('OVEN', 1, '', day('2025-06-01'))).basePrice).toBe(900);
     await expect(service.calculatePrice('GONE', 1, '', day('2026-06-01'))).rejects.toBeInstanceOf(
       NotFoundException,
     );
@@ -201,6 +212,15 @@ describePg('Sales PricingService on a real PostgreSQL', () => {
       [10, 5],
       [50, 10],
     ]);
+    // A fixed discount is spread over the quantity, as calculatePrice does:
+    // 100 off from 4 units is 25 per unit (175), not 100 per unit.
+    const sinkBreak = (await service.getQuantityBreaks('SINK', day('2026-06-01')))[0];
+    expect(sinkBreak).toMatchObject({
+      minQuantity: 4,
+      pricePerUnit: 175,
+      discountPercentage: 12.5,
+    });
+    expect((await service.calculatePrice('SINK', 4, '', day('2026-06-01'))).finalPrice).toBe(175);
     expect(
       (await service.getActivePromotions(day('2026-10-10'), 'OVEN')).map((p) => p.name),
     ).toEqual(['Diwali']);

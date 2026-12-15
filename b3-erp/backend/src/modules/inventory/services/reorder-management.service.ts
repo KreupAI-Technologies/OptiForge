@@ -127,8 +127,14 @@ export class ReorderManagementService {
           sq
             .select('m."itemId"', 'itemId')
             .addSelect('SUM(m.qty)', 'annual')
-            .addSelect('AVG(m.qty)', 'mean')
-            .addSelect('STDDEV_POP(m.qty)', 'sd')
+            // Mean and spread over all 12 months of the window, months with
+            // no issues counting as zero (AVG/STDDEV over the issue months
+            // alone would call a once-a-year item perfectly steady).
+            .addSelect('SUM(m.qty) / 12.0', 'mean')
+            .addSelect(
+              'SQRT(GREATEST(SUM(m.qty * m.qty) / 12.0 - POWER(SUM(m.qty) / 12.0, 2), 0))',
+              'sd',
+            )
             .from(
               `(SELECT l."itemId", date_trunc('month', e."postingDate") AS month, SUM(l.quantity) AS qty
                   FROM stock_entry_lines l
@@ -334,6 +340,29 @@ export class ReorderManagementService {
     }
     const today = new Date().toISOString().substring(0, 10);
     return this.dataSource.transaction(async (m) => {
+      // Idempotent per item: a retried call (lost response, double click)
+      // returns the open replenishment requisition instead of ordering the
+      // full quantity again. The item row lock serialises concurrent calls.
+      await m
+        .getRepository(Item)
+        .createQueryBuilder('i')
+        .setLock('pessimistic_write')
+        .where('i.id = :id', { id: item.id })
+        .getOne();
+      const open = await m
+        .getRepository(PurchaseRequisition)
+        .createQueryBuilder('pr')
+        .where('pr.status IN (:...open)', {
+          open: [PRStatus.DRAFT, PRStatus.SUBMITTED, PRStatus.APPROVED],
+        })
+        .andWhere(`pr.purpose LIKE 'Replenishment:%'`)
+        .andWhere('pr.items::jsonb @> :line::jsonb', {
+          line: JSON.stringify([{ itemId: item.id }]),
+        })
+        .getOne();
+      if (open) {
+        return open.id;
+      }
       const prNumber = await nextPurchaseRequisitionNumber(m);
       const pr = await m.save(
         m.create(PurchaseRequisition, {

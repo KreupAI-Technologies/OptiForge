@@ -31,6 +31,8 @@ describePg('SpendAnalysisService on a real PostgreSQL', () => {
     status?: POStatus;
     type?: POType;
     lines: Array<{ item?: string; amount: number }>;
+    currency?: string;
+    exchangeRate?: number;
   }) => {
     n++;
     const order = await ds.getRepository(PurchaseOrder).save({
@@ -45,6 +47,8 @@ describePg('SpendAnalysisService on a real PostgreSQL', () => {
       department: 'Production',
       status: p.status ?? POStatus.APPROVED,
       poType: p.type ?? POType.STANDARD,
+      currency: p.currency ?? 'INR',
+      exchangeRate: p.exchangeRate ?? 1,
     } as any);
     await ds.getRepository(PurchaseOrderItem).save(
       p.lines.map((l, i) => ({
@@ -152,6 +156,44 @@ describePg('SpendAnalysisService on a real PostgreSQL', () => {
     const m = await service.getMaverickSpending('2026-07-01', '2026-09-30');
     expect(m.totalMaverickSpend).toBe(400);
     expect(m.byReason.no_contract.count).toBe(2);
+  });
+
+  it('converts to base currency, keeps item categories apart, judges contracts as of the PO date', async () => {
+    const copper = await ds.getRepository(Item).save({
+      itemCode: 'CU',
+      itemName: 'Copper',
+      itemType: ItemType.RAW_MATERIAL,
+      category: 'Copper',
+    } as any);
+    const steel = await ds.getRepository(Item).findOneByOrFail({ itemCode: 'STEEL' });
+    await ds.getRepository(VendorContract).save({
+      contractNumber: 'C-2',
+      title: 'Copper supply',
+      vendorId: 'D',
+      vendorName: 'Vendor D',
+      status: ContractStatus.TERMINATED,
+      startDate: new Date('2027-01-01'),
+      endDate: new Date('2027-12-31'),
+      terminationDate: new Date('2027-06-01'),
+    } as any);
+    await po({
+      vendor: 'D',
+      date: '2027-03-01',
+      currency: 'USD',
+      exchangeRate: 83,
+      lines: [{ item: copper.id, amount: 100 }],
+    });
+    await po({ vendor: 'D', date: '2027-07-01', lines: [{ item: steel.id, amount: 700 }] });
+
+    const o = await service.getSpendOverview('2027-01-01', '2027-12-31');
+    expect(o.totalSpend).toBe(8300 + 700); // USD 100 at 83, not 100 + 700
+    // In force on 2027-03-01, terminated before 2027-07-01.
+    expect(o.contractCompliance).toBe(50);
+    const cats = await service.getCategoryAnalysis('2027-01-01', '2027-12-31');
+    expect(cats.map((c) => [c.categoryName, c.totalSpend])).toEqual([
+      ['Copper', 8300],
+      ['Sheet Metal', 700],
+    ]);
   });
 
   it('is empty, not random, when there are no POs', async () => {

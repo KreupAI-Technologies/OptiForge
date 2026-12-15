@@ -61,7 +61,15 @@ export default function LoginPage() {
         try {
             await fn();
         } catch (err: any) {
-            setError(err.message);
+            if (/expired/i.test(err.message ?? '') && step.kind !== 'password') {
+                // The sign-in or enrolment token ran out (10 minutes): start
+                // over from the password, which issues a fresh one.
+                setStep({ kind: 'password' });
+                setCode('');
+                setError('That took too long and the sign-in step expired. Please sign in again.');
+            } else {
+                setError(err.message);
+            }
         } finally {
             setBusy(false);
         }
@@ -225,6 +233,9 @@ export default function LoginPage() {
                         {error && <div className="text-red-500 text-sm text-center">{error}</div>}
                         <button type="submit" disabled={busy} className={buttonClass}>
                             Turn on two-factor sign-in
+                        </button>
+                        <button type="button" onClick={backToPassword} className="w-full text-sm text-gray-600 hover:underline">
+                            Start again
                         </button>
                     </form>
                 )}

@@ -329,4 +329,24 @@ describePg('ConsolidationService on a real PostgreSQL', () => {
     expect(report.avgSavingsPercent).toBe(25);
     expect(report.byType).toEqual({ same_customer: 1 });
   });
+
+  it('compares in kg and m3 and does not let an unknown volume hide a known one', async () => {
+    const c = { destinationId: 'cust-c', destinationName: 'Customer C', destinationCity: 'Salem' };
+    const twoTonnes = await shipment({ ...c, totalWeight: 2, weightUnit: 't' } as any);
+    const light = await shipment({ ...c, totalWeight: 10, weightUnit: 'kg' } as any);
+    const plan = (ids: string[]) =>
+      service.consolidateOrders({
+        shipmentIds: ids,
+        vehicleId: small.id, // 500 kg, 5 m3
+        driverId: driver.id,
+        plannedStartTime: '2027-01-11T03:00:00Z',
+      });
+    // 2 t is 2,000 kg, not "2" on a 500 kg van.
+    await expect(plan([twoTonnes.id, light.id])).rejects.toThrow(/2010 kg exceeds/);
+    const bulky = await shipment({ ...c, totalWeight: 10, totalVolume: 20 } as any);
+    const unknown = await shipment({ ...c, totalWeight: 10, totalVolume: null } as any);
+    await expect(plan([bulky.id, unknown.id])).rejects.toThrow(/Volume 20 m3 exceeds/);
+    const odd = await shipment({ ...c, totalWeight: 10, weightUnit: 'stone' } as any);
+    await expect(plan([odd.id, light.id])).rejects.toThrow(/unknown weight unit/);
+  });
 });
