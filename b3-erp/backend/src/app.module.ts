@@ -1,6 +1,6 @@
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { TenantInterceptor, TenantSubscriber } from './common/tenancy';
+import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
@@ -49,6 +49,9 @@ import { AdvancedFeaturesModule } from './modules/advanced-features/advanced-fea
 import { SalesModule } from './modules/sales/sales.module';
 import { SupportModule } from './modules/support/support.module';
 import { WorkflowModule } from './modules/workflow/workflow.module';
+
+// Scope every TypeORM select/update/delete to the request's company.
+installTenantQueryFilter();
 
 @Module({
   imports: [

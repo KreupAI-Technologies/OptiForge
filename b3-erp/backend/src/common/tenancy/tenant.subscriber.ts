@@ -1,5 +1,5 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { EntitySubscriberInterface, InsertEvent, LoadEvent, UpdateEvent } from 'typeorm';
+import { EntitySubscriberInterface, EventSubscriber, InsertEvent, LoadEvent, UpdateEvent } from 'typeorm';
 import { TenantContext } from './tenant-context';
 
 const COMPANY_PROPERTY = 'companyId';
@@ -20,9 +20,18 @@ function hasCompanyColumn(metadata: any): boolean {
  * Rows with a null companyId are shared reference data and stay visible.
  * Outside a request, or for an unscoped system admin, nothing is enforced.
  *
- * Known limits (tracked in the gap catalogue): Repository.update()/delete()
- * by criteria, raw SQL and Prisma queries don't pass through here.
+ * Collection reads and bulk update/delete are scoped in SQL by
+ * installTenantQueryFilter, so afterLoad only fires for a foreign row when
+ * something bypassed that filter (a join, a raw query mapped to entities); it
+ * stays as a defensive check.
+ *
+ * Known limits (tracked in the gap catalogue): raw SQL and Prisma queries
+ * don't pass through here.
+ *
+ * @EventSubscriber() is required: TypeORM ignores classes listed in
+ * `subscribers` that don't carry it.
  */
+@EventSubscriber()
 export class TenantSubscriber implements EntitySubscriberInterface<any> {
   afterLoad(entity: any, event?: LoadEvent<any>): void {
     const companyId = TenantContext.companyId();
