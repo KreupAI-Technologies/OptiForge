@@ -1,5 +1,11 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
-import { EntitySubscriberInterface, EventSubscriber, InsertEvent, LoadEvent, UpdateEvent } from 'typeorm';
+import {
+  EntitySubscriberInterface,
+  EventSubscriber,
+  InsertEvent,
+  LoadEvent,
+  UpdateEvent,
+} from 'typeorm';
 import { TenantContext } from './tenant-context';
 
 const COMPANY_PROPERTY = 'companyId';

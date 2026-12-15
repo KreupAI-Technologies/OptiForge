@@ -28,7 +28,9 @@ export function installTenantQueryFilter(): void {
   }
   const original = proto.createWhereExpression;
   if (typeof original !== 'function') {
-    throw new Error('TypeORM QueryBuilder.createWhereExpression not found; tenant filter cannot be installed');
+    throw new Error(
+      'TypeORM QueryBuilder.createWhereExpression not found; tenant filter cannot be installed',
+    );
   }
 
   proto.createWhereExpression = function tenantScopedWhereExpression(this: any): string {

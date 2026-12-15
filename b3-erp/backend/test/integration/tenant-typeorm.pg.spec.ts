@@ -1,7 +1,11 @@
 import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import { Column, DataSource, Entity, PrimaryGeneratedColumn } from 'typeorm';
-import { installTenantQueryFilter, TenantContext, TenantSubscriber } from '../../src/common/tenancy';
+import {
+  installTenantQueryFilter,
+  TenantContext,
+  TenantSubscriber,
+} from '../../src/common/tenancy';
 
 /**
  * Runs the tenant subscriber and query filter against a real PostgreSQL.
@@ -72,7 +76,11 @@ describePg('tenant isolation on a real PostgreSQL', () => {
 
   it('keeps OR conditions in the caller where-clause inside the company', async () => {
     const rows = await asCompany(A, () =>
-      ds.getRepository(Probe).createQueryBuilder('p').where('p.name = :x OR p.name = :y', { x: 'a-row', y: 'b-row' }).getMany(),
+      ds
+        .getRepository(Probe)
+        .createQueryBuilder('p')
+        .where('p.name = :x OR p.name = :y', { x: 'a-row', y: 'b-row' })
+        .getMany(),
     );
     expect(rows.map((r) => r.name)).toEqual(['a-row']);
   });
@@ -92,15 +100,17 @@ describePg('tenant isolation on a real PostgreSQL', () => {
   it('stamps the company on insert and refuses another company', async () => {
     const saved = await asCompany(A, () => ds.getRepository(Probe).save({ name: 'new' }));
     expect(saved.companyId).toBe(A);
-    await expect(asCompany(A, () => ds.getRepository(Probe).save({ name: 'x', companyId: B }))).rejects.toThrow(
-      'another company',
-    );
+    await expect(
+      asCompany(A, () => ds.getRepository(Probe).save({ name: 'x', companyId: B })),
+    ).rejects.toThrow('another company');
   });
 
   it('still throws if a foreign row reaches afterLoad by bypassing the filter', async () => {
     const raw = await ds.query('SELECT * FROM tenant_probe WHERE id = $1', [ids.b]);
     await expect(
-      asCompany(A, async () => new TenantSubscriber().afterLoad(raw[0], { metadata: ds.getMetadata(Probe) } as any)),
+      asCompany(A, async () =>
+        new TenantSubscriber().afterLoad(raw[0], { metadata: ds.getMetadata(Probe) } as any),
+      ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
