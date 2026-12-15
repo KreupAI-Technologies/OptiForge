@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Put, Param, Body, Query } from '@nestjs/common';
 import { ExpenseClaimService } from '../services/expense-claim.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { ExpenseClaim } from '../entities/expense-claim.entity';
 
 @Controller('api/accounts/expense-claims')
 export class ExpenseClaimController {
@@ -18,13 +20,13 @@ export class ExpenseClaimController {
     }
 
     @Post()
-    async create(@Body() data: any) {
+    async create(@Body(new EntityBodyPipe(ExpenseClaim)) data: any) {
         const claim = await this.expenseClaimService.create(data);
         return { success: true, data: claim, message: 'Expense claim created successfully' };
     }
 
     @Put(':id')
-    async update(@Param('id') id: string, @Body() data: any) {
+    async update(@Param('id') id: string, @Body(new EntityBodyPipe(ExpenseClaim)) data: any) {
         const claim = await this.expenseClaimService.update(id, data);
         return { success: true, data: claim, message: 'Expense claim updated successfully' };
     }

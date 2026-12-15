@@ -22,6 +22,7 @@ import {
     ApiBearerAuth,
 } from '@nestjs/swagger';
 import { ReportsManagementService } from './services/reports-management.service';
+import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 @ApiTags('Reports')
 @ApiBearerAuth()
@@ -115,7 +116,7 @@ export class ReportsController {
     @ApiParam({ name: 'id', description: 'Saved report UUID' })
     updateSavedReport(
         @Param('id') id: string,
-        @Body() body: any,
+        @Body(new PrismaBodyPipe('SavedReport')) body: any,
     ) {
         const { companyId, ...data } = body;
         return this.reportsService.updateSavedReport(id, companyId, data);
@@ -166,7 +167,7 @@ export class ReportsController {
 
     @Put('schedules/:id')
     @ApiOperation({ summary: 'Update a report schedule' })
-    updateSchedule(@Param('id') id: string, @Body() body: any) {
+    updateSchedule(@Param('id') id: string, @Body(new PrismaBodyPipe('ReportSchedule')) body: any) {
         const { companyId, ...data } = body;
         return this.reportsService.updateReportSchedule(id, companyId, data);
     }
@@ -233,7 +234,7 @@ export class ReportsController {
 
     @Put('dashboards/:id')
     @ApiOperation({ summary: 'Update an analytics dashboard' })
-    updateDashboard(@Param('id') id: string, @Body() body: any) {
+    updateDashboard(@Param('id') id: string, @Body(new PrismaBodyPipe('AnalyticsDashboard')) body: any) {
         const { companyId, ...data } = body;
         return this.reportsService.updateAnalyticsDashboard(id, companyId, data);
     }

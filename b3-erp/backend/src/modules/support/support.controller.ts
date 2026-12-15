@@ -25,6 +25,7 @@ import { SupportManagementService } from './services/support-management.service'
 import { KnowledgeBaseService } from './services/knowledge-base.service';
 import { SLATrackingService } from './services/sla-tracking.service';
 import { CSATService } from './services/csat.service';
+import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 @ApiTags('Support')
 @ApiBearerAuth()
@@ -77,7 +78,7 @@ export class SupportController {
     @Put('tickets/:id')
     @ApiOperation({ summary: 'Update a support ticket' })
     @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    updateTicket(@Param('id') id: string, @Body() body: any) {
+    updateTicket(@Param('id') id: string, @Body(new PrismaBodyPipe('SupportTicket')) body: any) {
         const { companyId, ...data } = body;
         return this.supportService.updateTicket(id, companyId, data);
     }
@@ -191,7 +192,7 @@ export class SupportController {
 
     @Put('sla/policies/:id')
     @ApiOperation({ summary: 'Update an SLA policy' })
-    updateSLAPolicy(@Param('id') id: string, @Body() body: any) {
+    updateSLAPolicy(@Param('id') id: string, @Body(new PrismaBodyPipe('SLAPolicy')) body: any) {
         const { companyId, ...data } = body;
         return this.supportService.updateSLAPolicy(id, companyId, data);
     }
@@ -245,7 +246,7 @@ export class SupportController {
 
     @Put('assets/:id')
     @ApiOperation({ summary: 'Update IT asset details' })
-    updateAsset(@Param('id') id: string, @Body() body: any) {
+    updateAsset(@Param('id') id: string, @Body(new PrismaBodyPipe('ITAsset')) body: any) {
         const { companyId, ...data } = body;
         return this.supportService.updateITAsset(id, companyId, data);
     }

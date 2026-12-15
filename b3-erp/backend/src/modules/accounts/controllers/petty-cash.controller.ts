@@ -1,5 +1,7 @@
 import { Controller, Get, Post, Put, Param, Body, Query } from '@nestjs/common';
 import { PettyCashService } from '../services/petty-cash.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { PettyCash } from '../entities/petty-cash.entity';
 
 @Controller('api/accounts/petty-cash')
 export class PettyCashController {
@@ -18,13 +20,13 @@ export class PettyCashController {
     }
 
     @Post()
-    async create(@Body() data: any) {
+    async create(@Body(new EntityBodyPipe(PettyCash)) data: any) {
         const transaction = await this.pettyCashService.create(data);
         return { success: true, data: transaction, message: 'Petty cash transaction created successfully' };
     }
 
     @Put(':id')
-    async update(@Param('id') id: string, @Body() data: any) {
+    async update(@Param('id') id: string, @Body(new EntityBodyPipe(PettyCash)) data: any) {
         const transaction = await this.pettyCashService.update(id, data);
         return { success: true, data: transaction, message: 'Petty cash transaction updated successfully' };
     }

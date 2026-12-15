@@ -152,7 +152,7 @@ export class QuoteController {
   createVersion(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { createdBy: string; changeDescription?: string },
+    @Body(new EntityBodyPipe(QuoteVersion)) body: { createdBy: string; changeDescription?: string },
   ): Promise<Quote> {
     return this.quoteService.createVersion(
       companyId,

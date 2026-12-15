@@ -15,6 +15,7 @@ import { CorrelationIdMiddleware } from './common/middleware/correlation-id.midd
 import { PersistenceModule } from './common/persistence/persistence.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
+import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
 import { databaseSsl, stripSslParams } from './database/db-ssl';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -94,7 +95,7 @@ installAuditQueryHooks();
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-            subscribers: [TenantSubscriber, AuditSubscriber],
+            subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
           };
@@ -111,7 +112,7 @@ installAuditQueryHooks();
           migrationsTableName: MIGRATIONS_TABLE,
           migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-          subscribers: [TenantSubscriber, AuditSubscriber],
+          subscribers: [TenantSubscriber, AuditSubscriber, SegregationOfDutiesSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),
         };

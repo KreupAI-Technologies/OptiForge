@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { CommonMastersService } from './common-masters.service';
+import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 @Controller('common-masters')
 export class CommonMastersController {
@@ -28,7 +29,7 @@ export class CommonMastersController {
     }
 
     @Post('currencies')
-    createCurrency(@Body() data: { code: string; name: string; symbol?: string; decimalDigits?: number }) {
+    createCurrency(@Body(new PrismaBodyPipe('Currency')) data: { code: string; name: string; symbol?: string; decimalDigits?: number }) {
         return this.commonMastersService.createCurrency({
             code: data.code,
             name: data.name,
@@ -38,7 +39,7 @@ export class CommonMastersController {
     }
 
     @Put('currencies/:id')
-    updateCurrency(@Param('id') id: string, @Body() data: { code?: string; name?: string; symbol?: string; decimalDigits?: number; isActive?: boolean }) {
+    updateCurrency(@Param('id') id: string, @Body(new PrismaBodyPipe('Currency')) data: { code?: string; name?: string; symbol?: string; decimalDigits?: number; isActive?: boolean }) {
         return this.commonMastersService.updateCurrency(id, data);
     }
 
@@ -48,12 +49,12 @@ export class CommonMastersController {
     }
 
     @Post('countries')
-    createCountry(@Body() data: { code: string; name: string; currency?: string; phoneCode?: string }) {
+    createCountry(@Body(new PrismaBodyPipe('Country')) data: { code: string; name: string; currency?: string; phoneCode?: string }) {
         return this.commonMastersService.createCountry(data);
     }
 
     @Put('countries/:id')
-    updateCountry(@Param('id') id: string, @Body() data: { code?: string; name?: string; currency?: string; phoneCode?: string; isActive?: boolean }) {
+    updateCountry(@Param('id') id: string, @Body(new PrismaBodyPipe('Country')) data: { code?: string; name?: string; currency?: string; phoneCode?: string; isActive?: boolean }) {
         return this.commonMastersService.updateCountry(id, data);
     }
 
@@ -68,12 +69,12 @@ export class CommonMastersController {
     }
 
     @Post('departments')
-    createDepartment(@Body() data: { name: string; companyId: string; branchId?: string }) {
+    createDepartment(@Body(new PrismaBodyPipe('Department')) data: { name: string; companyId: string; branchId?: string }) {
         return this.commonMastersService.createDepartment(data);
     }
 
     @Put('departments/:id')
-    updateDepartment(@Param('id') id: string, @Body() data: { name?: string; branchId?: string; isActive?: boolean }) {
+    updateDepartment(@Param('id') id: string, @Body(new PrismaBodyPipe('Department')) data: { name?: string; branchId?: string; isActive?: boolean }) {
         return this.commonMastersService.updateDepartment(id, data);
     }
 
@@ -103,7 +104,7 @@ export class CommonMastersController {
     }
 
     @Post('holidays')
-    createHoliday(@Body() data: { name: string; date: string; companyId: string; type?: string; description?: string }) {
+    createHoliday(@Body(new PrismaBodyPipe('Holiday')) data: { name: string; date: string; companyId: string; type?: string; description?: string }) {
         return this.commonMastersService.createHoliday({
             name: data.name,
             date: new Date(data.date),
@@ -114,7 +115,7 @@ export class CommonMastersController {
     }
 
     @Put('holidays/:id')
-    updateHoliday(@Param('id') id: string, @Body() data: { name?: string; date?: string; type?: string; description?: string; isActive?: boolean }) {
+    updateHoliday(@Param('id') id: string, @Body(new PrismaBodyPipe('Holiday')) data: { name?: string; date?: string; type?: string; description?: string; isActive?: boolean }) {
         return this.commonMastersService.updateHoliday(id, {
             name: data.name,
             date: data.date ? new Date(data.date) : undefined,
@@ -364,12 +365,12 @@ export class CommonMastersController {
     // DESIGNATION CRUD
     // ===========================
     @Post('designations')
-    createDesignation(@Body() data: { code: string; name: string; level?: number; grade?: string; companyId: string }) {
+    createDesignation(@Body(new PrismaBodyPipe('Designation')) data: { code: string; name: string; level?: number; grade?: string; companyId: string }) {
         return this.commonMastersService.createDesignation(data);
     }
 
     @Put('designations/:id')
-    updateDesignation(@Param('id') id: string, @Body() data: { code?: string; name?: string; level?: number; grade?: string; isActive?: boolean }) {
+    updateDesignation(@Param('id') id: string, @Body(new PrismaBodyPipe('Designation')) data: { code?: string; name?: string; level?: number; grade?: string; isActive?: boolean }) {
         return this.commonMastersService.updateDesignation(id, data);
     }
 
@@ -382,12 +383,12 @@ export class CommonMastersController {
     // COST CENTER CRUD
     // ===========================
     @Post('cost-centers')
-    createCostCenter(@Body() data: { code: string; name: string; companyId: string }) {
+    createCostCenter(@Body(new PrismaBodyPipe('CostCenter')) data: { code: string; name: string; companyId: string }) {
         return this.commonMastersService.createCostCenter(data);
     }
 
     @Put('cost-centers/:id')
-    updateCostCenter(@Param('id') id: string, @Body() data: { code?: string; name?: string; isActive?: boolean }) {
+    updateCostCenter(@Param('id') id: string, @Body(new PrismaBodyPipe('CostCenter')) data: { code?: string; name?: string; isActive?: boolean }) {
         return this.commonMastersService.updateCostCenter(id, data);
     }
 
@@ -400,12 +401,12 @@ export class CommonMastersController {
     // PLANT CRUD
     // ===========================
     @Post('plants')
-    createPlant(@Body() data: { code: string; name: string; companyId: string; branchId?: string }) {
+    createPlant(@Body(new PrismaBodyPipe('Plant')) data: { code: string; name: string; companyId: string; branchId?: string }) {
         return this.commonMastersService.createPlant(data);
     }
 
     @Put('plants/:id')
-    updatePlant(@Param('id') id: string, @Body() data: { code?: string; name?: string; branchId?: string; isActive?: boolean }) {
+    updatePlant(@Param('id') id: string, @Body(new PrismaBodyPipe('Plant')) data: { code?: string; name?: string; branchId?: string; isActive?: boolean }) {
         return this.commonMastersService.updatePlant(id, data);
     }
 
@@ -436,12 +437,12 @@ export class CommonMastersController {
     // UOM CRUD
     // ===========================
     @Post('uoms')
-    createUom(@Body() data: { code: string; name: string; companyId: string }) {
+    createUom(@Body(new PrismaBodyPipe('Uom')) data: { code: string; name: string; companyId: string }) {
         return this.commonMastersService.createUom(data);
     }
 
     @Put('uoms/:id')
-    updateUom(@Param('id') id: string, @Body() data: { code?: string; name?: string; isActive?: boolean }) {
+    updateUom(@Param('id') id: string, @Body(new PrismaBodyPipe('Uom')) data: { code?: string; name?: string; isActive?: boolean }) {
         return this.commonMastersService.updateUom(id, data);
     }
 
@@ -459,12 +460,12 @@ export class CommonMastersController {
     }
 
     @Post('uom-conversions')
-    createUomConversion(@Body() data: { fromUomId: string; toUomId: string; factor: number; companyId: string }) {
+    createUomConversion(@Body(new PrismaBodyPipe('UomConversion')) data: { fromUomId: string; toUomId: string; factor: number; companyId: string }) {
         return this.commonMastersService.createUomConversion(data);
     }
 
     @Put('uom-conversions/:id')
-    updateUomConversion(@Param('id') id: string, @Body() data: { factor?: number }) {
+    updateUomConversion(@Param('id') id: string, @Body(new PrismaBodyPipe('UomConversion')) data: { factor?: number }) {
         return this.commonMastersService.updateUomConversion(id, data);
     }
 
@@ -477,12 +478,12 @@ export class CommonMastersController {
     // ITEM CATEGORY CRUD
     // ===========================
     @Post('item-categories')
-    createItemCategory(@Body() data: { name: string; companyId: string }) {
+    createItemCategory(@Body(new PrismaBodyPipe('ItemCategory')) data: { name: string; companyId: string }) {
         return this.commonMastersService.createItemCategory(data);
     }
 
     @Put('item-categories/:id')
-    updateItemCategory(@Param('id') id: string, @Body() data: { name?: string; isActive?: boolean }) {
+    updateItemCategory(@Param('id') id: string, @Body(new PrismaBodyPipe('ItemCategory')) data: { name?: string; isActive?: boolean }) {
         return this.commonMastersService.updateItemCategory(id, data);
     }
 
@@ -495,12 +496,12 @@ export class CommonMastersController {
     // ITEM GROUP CRUD
     // ===========================
     @Post('item-groups')
-    createItemGroup(@Body() data: { name: string; categoryId: string; companyId: string }) {
+    createItemGroup(@Body(new PrismaBodyPipe('ItemGroup')) data: { name: string; categoryId: string; companyId: string }) {
         return this.commonMastersService.createItemGroup(data);
     }
 
     @Put('item-groups/:id')
-    updateItemGroup(@Param('id') id: string, @Body() data: { name?: string; categoryId?: string; isActive?: boolean }) {
+    updateItemGroup(@Param('id') id: string, @Body(new PrismaBodyPipe('ItemGroup')) data: { name?: string; categoryId?: string; isActive?: boolean }) {
         return this.commonMastersService.updateItemGroup(id, data);
     }
 
@@ -513,12 +514,12 @@ export class CommonMastersController {
     // BRAND CRUD
     // ===========================
     @Post('brands')
-    createBrand(@Body() data: { name: string; companyId: string }) {
+    createBrand(@Body(new PrismaBodyPipe('Brand')) data: { name: string; companyId: string }) {
         return this.commonMastersService.createBrand(data);
     }
 
     @Put('brands/:id')
-    updateBrand(@Param('id') id: string, @Body() data: { name?: string; isActive?: boolean }) {
+    updateBrand(@Param('id') id: string, @Body(new PrismaBodyPipe('Brand')) data: { name?: string; isActive?: boolean }) {
         return this.commonMastersService.updateBrand(id, data);
     }
 
@@ -531,12 +532,12 @@ export class CommonMastersController {
     // HSN/SAC CRUD
     // ===========================
     @Post('hsn-sacs')
-    createHsnSac(@Body() data: { code: string; description?: string; gstPercentage?: number; companyId: string }) {
+    createHsnSac(@Body(new PrismaBodyPipe('HsnSac')) data: { code: string; description?: string; gstPercentage?: number; companyId: string }) {
         return this.commonMastersService.createHsnSac(data);
     }
 
     @Put('hsn-sacs/:id')
-    updateHsnSac(@Param('id') id: string, @Body() data: { code?: string; description?: string; gstPercentage?: number; isActive?: boolean }) {
+    updateHsnSac(@Param('id') id: string, @Body(new PrismaBodyPipe('HsnSac')) data: { code?: string; description?: string; gstPercentage?: number; isActive?: boolean }) {
         return this.commonMastersService.updateHsnSac(id, data);
     }
 
@@ -549,12 +550,12 @@ export class CommonMastersController {
     // ITEM CRUD
     // ===========================
     @Post('items')
-    createItem(@Body() data: any) {
+    createItem(@Body(new PrismaBodyPipe('Item')) data: any) {
         return this.commonMastersService.createItem(data);
     }
 
     @Put('items/:id')
-    updateItem(@Param('id') id: string, @Body() data: any) {
+    updateItem(@Param('id') id: string, @Body(new PrismaBodyPipe('Item')) data: any) {
         return this.commonMastersService.updateItem(id, data);
     }
 
@@ -567,12 +568,12 @@ export class CommonMastersController {
     // CUSTOMER CATEGORY CRUD
     // ===========================
     @Post('customer-categories')
-    createCustomerCategory(@Body() data: any) {
+    createCustomerCategory(@Body(new PrismaBodyPipe('CustomerCategory')) data: any) {
         return this.commonMastersService.createCustomerCategory(data);
     }
 
     @Put('customer-categories/:id')
-    updateCustomerCategory(@Param('id') id: string, @Body() data: any) {
+    updateCustomerCategory(@Param('id') id: string, @Body(new PrismaBodyPipe('CustomerCategory')) data: any) {
         return this.commonMastersService.updateCustomerCategory(id, data);
     }
 
@@ -585,12 +586,12 @@ export class CommonMastersController {
     // CUSTOMER CRUD
     // ===========================
     @Post('customers')
-    createCustomer(@Body() data: any) {
+    createCustomer(@Body(new PrismaBodyPipe('Customer')) data: any) {
         return this.commonMastersService.createCustomer(data);
     }
 
     @Put('customers/:id')
-    updateCustomer(@Param('id') id: string, @Body() data: any) {
+    updateCustomer(@Param('id') id: string, @Body(new PrismaBodyPipe('Customer')) data: any) {
         return this.commonMastersService.updateCustomer(id, data);
     }
 
@@ -603,12 +604,12 @@ export class CommonMastersController {
     // VENDOR CATEGORY CRUD
     // ===========================
     @Post('vendor-categories')
-    createVendorCategory(@Body() data: { name: string; description?: string; companyId: string }) {
+    createVendorCategory(@Body(new PrismaBodyPipe('VendorCategory')) data: { name: string; description?: string; companyId: string }) {
         return this.commonMastersService.createVendorCategory(data);
     }
 
     @Put('vendor-categories/:id')
-    updateVendorCategory(@Param('id') id: string, @Body() data: { name?: string; description?: string; isActive?: boolean }) {
+    updateVendorCategory(@Param('id') id: string, @Body(new PrismaBodyPipe('VendorCategory')) data: { name?: string; description?: string; isActive?: boolean }) {
         return this.commonMastersService.updateVendorCategory(id, data);
     }
 
@@ -621,12 +622,12 @@ export class CommonMastersController {
     // VENDOR CRUD
     // ===========================
     @Post('vendors')
-    createVendor(@Body() data: any) {
+    createVendor(@Body(new PrismaBodyPipe('Vendor')) data: any) {
         return this.commonMastersService.createVendor(data);
     }
 
     @Put('vendors/:id')
-    updateVendor(@Param('id') id: string, @Body() data: any) {
+    updateVendor(@Param('id') id: string, @Body(new PrismaBodyPipe('Vendor')) data: any) {
         return this.commonMastersService.updateVendor(id, data);
     }
 
@@ -639,12 +640,12 @@ export class CommonMastersController {
     // TAX CRUD
     // ===========================
     @Post('taxes')
-    createTax(@Body() data: any) {
+    createTax(@Body(new PrismaBodyPipe('Tax')) data: any) {
         return this.commonMastersService.createTax(data);
     }
 
     @Put('taxes/:id')
-    updateTax(@Param('id') id: string, @Body() data: any) {
+    updateTax(@Param('id') id: string, @Body(new PrismaBodyPipe('Tax')) data: any) {
         return this.commonMastersService.updateTax(id, data);
     }
 
@@ -657,12 +658,12 @@ export class CommonMastersController {
     // PAYMENT TERMS CRUD
     // ===========================
     @Post('payment-terms')
-    createPaymentTerm(@Body() data: any) {
+    createPaymentTerm(@Body(new PrismaBodyPipe('PaymentTerm')) data: any) {
         return this.commonMastersService.createPaymentTerm(data);
     }
 
     @Put('payment-terms/:id')
-    updatePaymentTerm(@Param('id') id: string, @Body() data: any) {
+    updatePaymentTerm(@Param('id') id: string, @Body(new PrismaBodyPipe('PaymentTerm')) data: any) {
         return this.commonMastersService.updatePaymentTerm(id, data);
     }
 
@@ -675,12 +676,12 @@ export class CommonMastersController {
     // EMPLOYEE CRUD
     // ===========================
     @Post('employees')
-    createEmployee(@Body() data: any) {
+    createEmployee(@Body(new PrismaBodyPipe('Employee')) data: any) {
         return this.commonMastersService.createEmployee(data);
     }
 
     @Put('employees/:id')
-    updateEmployee(@Param('id') id: string, @Body() data: any) {
+    updateEmployee(@Param('id') id: string, @Body(new PrismaBodyPipe('Employee')) data: any) {
         return this.commonMastersService.updateEmployee(id, data);
     }
 
@@ -693,12 +694,12 @@ export class CommonMastersController {
     // SHIFT CRUD
     // ===========================
     @Post('shifts')
-    createShift(@Body() data: { code: string; name: string; companyId: string; startTime?: string; endTime?: string }) {
+    createShift(@Body(new PrismaBodyPipe('Shift')) data: { code: string; name: string; companyId: string; startTime?: string; endTime?: string }) {
         return this.commonMastersService.createShift(data);
     }
 
     @Put('shifts/:id')
-    updateShift(@Param('id') id: string, @Body() data: { code?: string; name?: string; startTime?: string; endTime?: string; isActive?: boolean }) {
+    updateShift(@Param('id') id: string, @Body(new PrismaBodyPipe('Shift')) data: { code?: string; name?: string; startTime?: string; endTime?: string; isActive?: boolean }) {
         return this.commonMastersService.updateShift(id, data);
     }
 
@@ -711,12 +712,12 @@ export class CommonMastersController {
     // MACHINE CRUD
     // ===========================
     @Post('machines')
-    createMachine(@Body() data: any) {
+    createMachine(@Body(new PrismaBodyPipe('Machine')) data: any) {
         return this.commonMastersService.createMachine(data);
     }
 
     @Put('machines/:id')
-    updateMachine(@Param('id') id: string, @Body() data: any) {
+    updateMachine(@Param('id') id: string, @Body(new PrismaBodyPipe('Machine')) data: any) {
         return this.commonMastersService.updateMachine(id, data);
     }
 
@@ -729,12 +730,12 @@ export class CommonMastersController {
     // WORK CENTER CRUD
     // ===========================
     @Post('work-centers')
-    createWorkCenter(@Body() data: any) {
+    createWorkCenter(@Body(new PrismaBodyPipe('WorkCenter')) data: any) {
         return this.commonMastersService.createWorkCenter(data);
     }
 
     @Put('work-centers/:id')
-    updateWorkCenter(@Param('id') id: string, @Body() data: any) {
+    updateWorkCenter(@Param('id') id: string, @Body(new PrismaBodyPipe('WorkCenter')) data: any) {
         return this.commonMastersService.updateWorkCenter(id, data);
     }
 
@@ -747,12 +748,12 @@ export class CommonMastersController {
     // OPERATION CRUD
     // ===========================
     @Post('operations')
-    createOperation(@Body() data: any) {
+    createOperation(@Body(new PrismaBodyPipe('Operation')) data: any) {
         return this.commonMastersService.createOperation(data);
     }
 
     @Put('operations/:id')
-    updateOperation(@Param('id') id: string, @Body() data: any) {
+    updateOperation(@Param('id') id: string, @Body(new PrismaBodyPipe('Operation')) data: any) {
         return this.commonMastersService.updateOperation(id, data);
     }
 
@@ -765,12 +766,12 @@ export class CommonMastersController {
     // TOOL CRUD
     // ===========================
     @Post('tools')
-    createTool(@Body() data: { code: string; name: string; companyId: string; description?: string; category?: string }) {
+    createTool(@Body(new PrismaBodyPipe('Tool')) data: { code: string; name: string; companyId: string; description?: string; category?: string }) {
         return this.commonMastersService.createTool(data);
     }
 
     @Put('tools/:id')
-    updateTool(@Param('id') id: string, @Body() data: { code?: string; name?: string; description?: string; category?: string; status?: string; isActive?: boolean }) {
+    updateTool(@Param('id') id: string, @Body(new PrismaBodyPipe('Tool')) data: { code?: string; name?: string; description?: string; category?: string; status?: string; isActive?: boolean }) {
         return this.commonMastersService.updateTool(id, data);
     }
 
@@ -783,12 +784,12 @@ export class CommonMastersController {
     // QUALITY PARAMETER CRUD
     // ===========================
     @Post('quality-parameters')
-    createQualityParameter(@Body() data: any) {
+    createQualityParameter(@Body(new PrismaBodyPipe('QualityParameter')) data: any) {
         return this.commonMastersService.createQualityParameter(data);
     }
 
     @Put('quality-parameters/:id')
-    updateQualityParameter(@Param('id') id: string, @Body() data: any) {
+    updateQualityParameter(@Param('id') id: string, @Body(new PrismaBodyPipe('QualityParameter')) data: any) {
         return this.commonMastersService.updateQualityParameter(id, data);
     }
 
@@ -801,12 +802,12 @@ export class CommonMastersController {
     // TERRITORY CRUD
     // ===========================
     @Post('territories')
-    createTerritory(@Body() data: { code: string; name: string; companyId: string }) {
+    createTerritory(@Body(new PrismaBodyPipe('Territory')) data: { code: string; name: string; companyId: string }) {
         return this.commonMastersService.createTerritory(data);
     }
 
     @Put('territories/:id')
-    updateTerritory(@Param('id') id: string, @Body() data: { code?: string; name?: string; isActive?: boolean }) {
+    updateTerritory(@Param('id') id: string, @Body(new PrismaBodyPipe('Territory')) data: { code?: string; name?: string; isActive?: boolean }) {
         return this.commonMastersService.updateTerritory(id, data);
     }
 
@@ -819,12 +820,12 @@ export class CommonMastersController {
     // STATE CRUD
     // ===========================
     @Post('states')
-    createState(@Body() data: { code: string; name: string; countryId: string }) {
+    createState(@Body(new PrismaBodyPipe('State')) data: { code: string; name: string; countryId: string }) {
         return this.commonMastersService.createState(data);
     }
 
     @Put('states/:id')
-    updateState(@Param('id') id: string, @Body() data: { code?: string; name?: string; countryId?: string; isActive?: boolean }) {
+    updateState(@Param('id') id: string, @Body(new PrismaBodyPipe('State')) data: { code?: string; name?: string; countryId?: string; isActive?: boolean }) {
         return this.commonMastersService.updateState(id, data);
     }
 
@@ -837,12 +838,12 @@ export class CommonMastersController {
     // CITY CRUD
     // ===========================
     @Post('cities')
-    createCity(@Body() data: { name: string; stateId: string; pincode?: string }) {
+    createCity(@Body(new PrismaBodyPipe('City')) data: { name: string; stateId: string; pincode?: string }) {
         return this.commonMastersService.createCity(data);
     }
 
     @Put('cities/:id')
-    updateCity(@Param('id') id: string, @Body() data: { name?: string; stateId?: string; pincode?: string; isActive?: boolean }) {
+    updateCity(@Param('id') id: string, @Body(new PrismaBodyPipe('City')) data: { name?: string; stateId?: string; pincode?: string; isActive?: boolean }) {
         return this.commonMastersService.updateCity(id, data);
     }
 
@@ -855,7 +856,7 @@ export class CommonMastersController {
     // HR GRADE CRUD
     // ===========================
     @Post('grades')
-    createHrGrade(@Body() data: {
+    createHrGrade(@Body(new PrismaBodyPipe('HrGrade')) data: {
         gradeCode: string;
         gradeName: string;
         companyId: string;
@@ -877,7 +878,7 @@ export class CommonMastersController {
     }
 
     @Put('grades/:id')
-    updateHrGrade(@Param('id') id: string, @Body() data: any) {
+    updateHrGrade(@Param('id') id: string, @Body(new PrismaBodyPipe('HrGrade')) data: any) {
         return this.commonMastersService.updateHrGrade(id, data);
     }
 
@@ -900,12 +901,12 @@ export class CommonMastersController {
     }
 
     @Post('branches')
-    createBranch(@Body() data: any) {
+    createBranch(@Body(new PrismaBodyPipe('Branch')) data: any) {
         return this.commonMastersService.createBranch(data);
     }
 
     @Put('branches/:id')
-    updateBranch(@Param('id') id: string, @Body() data: any) {
+    updateBranch(@Param('id') id: string, @Body(new PrismaBodyPipe('Branch')) data: any) {
         return this.commonMastersService.updateBranch(id, data);
     }
 
@@ -946,12 +947,12 @@ export class CommonMastersController {
     }
 
     @Post('counter-materials')
-    createCounterMaterial(@Body() data: any) {
+    createCounterMaterial(@Body(new PrismaBodyPipe('CounterMaterial')) data: any) {
         return this.commonMastersService.createCounterMaterial(data);
     }
 
     @Put('counter-materials/:id')
-    updateCounterMaterial(@Param('id') id: string, @Body() data: any) {
+    updateCounterMaterial(@Param('id') id: string, @Body(new PrismaBodyPipe('CounterMaterial')) data: any) {
         return this.commonMastersService.updateCounterMaterial(id, data);
     }
 
@@ -974,12 +975,12 @@ export class CommonMastersController {
     }
 
     @Post('locations')
-    createLocation(@Body() data: any) {
+    createLocation(@Body(new PrismaBodyPipe('Location')) data: any) {
         return this.commonMastersService.createLocation(data);
     }
 
     @Put('locations/:id')
-    updateLocation(@Param('id') id: string, @Body() data: any) {
+    updateLocation(@Param('id') id: string, @Body(new PrismaBodyPipe('Location')) data: any) {
         return this.commonMastersService.updateLocation(id, data);
     }
 
@@ -993,23 +994,23 @@ export class CommonMastersController {
     // ===========================
 
     @Post('skills')
-    createSkill(@Body() data: any) { return this.commonMastersService.createSkill(data); }
+    createSkill(@Body(new PrismaBodyPipe('Skill')) data: any) { return this.commonMastersService.createSkill(data); }
     @Put('skills/:id')
-    updateSkill(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateSkill(id, data); }
+    updateSkill(@Param('id') id: string, @Body(new PrismaBodyPipe('Skill')) data: any) { return this.commonMastersService.updateSkill(id, data); }
     @Delete('skills/:id')
     deleteSkill(@Param('id') id: string) { return this.commonMastersService.deleteSkill(id); }
 
     @Post('batches')
-    createBatch(@Body() data: any) { return this.commonMastersService.createBatch(data); }
+    createBatch(@Body(new PrismaBodyPipe('Batch')) data: any) { return this.commonMastersService.createBatch(data); }
     @Put('batches/:id')
-    updateBatch(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateBatch(id, data); }
+    updateBatch(@Param('id') id: string, @Body(new PrismaBodyPipe('Batch')) data: any) { return this.commonMastersService.updateBatch(id, data); }
     @Delete('batches/:id')
     deleteBatch(@Param('id') id: string) { return this.commonMastersService.deleteBatch(id); }
 
     @Post('routings')
-    createRouting(@Body() data: any) { return this.commonMastersService.createRouting(data); }
+    createRouting(@Body(new PrismaBodyPipe('Routing')) data: any) { return this.commonMastersService.createRouting(data); }
     @Put('routings/:id')
-    updateRouting(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateRouting(id, data); }
+    updateRouting(@Param('id') id: string, @Body(new PrismaBodyPipe('Routing')) data: any) { return this.commonMastersService.updateRouting(id, data); }
     @Delete('routings/:id')
     deleteRouting(@Param('id') id: string) { return this.commonMastersService.deleteRouting(id); }
 
@@ -1018,51 +1019,51 @@ export class CommonMastersController {
     // ===========================
 
     @Post('cabinet-types')
-    createCabinetType(@Body() data: any) { return this.commonMastersService.createCabinetType(data); }
+    createCabinetType(@Body(new PrismaBodyPipe('CabinetType')) data: any) { return this.commonMastersService.createCabinetType(data); }
     @Put('cabinet-types/:id')
-    updateCabinetType(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateCabinetType(id, data); }
+    updateCabinetType(@Param('id') id: string, @Body(new PrismaBodyPipe('CabinetType')) data: any) { return this.commonMastersService.updateCabinetType(id, data); }
     @Delete('cabinet-types/:id')
     deleteCabinetType(@Param('id') id: string) { return this.commonMastersService.deleteCabinetType(id); }
 
     @Post('kitchen-hardware')
-    createKitchenHardware(@Body() data: any) { return this.commonMastersService.createKitchenHardware(data); }
+    createKitchenHardware(@Body(new PrismaBodyPipe('KitchenHardware')) data: any) { return this.commonMastersService.createKitchenHardware(data); }
     @Put('kitchen-hardware/:id')
-    updateKitchenHardware(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateKitchenHardware(id, data); }
+    updateKitchenHardware(@Param('id') id: string, @Body(new PrismaBodyPipe('KitchenHardware')) data: any) { return this.commonMastersService.updateKitchenHardware(id, data); }
     @Delete('kitchen-hardware/:id')
     deleteKitchenHardware(@Param('id') id: string) { return this.commonMastersService.deleteKitchenHardware(id); }
 
     @Post('kitchen-finishes')
-    createKitchenFinish(@Body() data: any) { return this.commonMastersService.createKitchenFinish(data); }
+    createKitchenFinish(@Body(new PrismaBodyPipe('KitchenFinish')) data: any) { return this.commonMastersService.createKitchenFinish(data); }
     @Put('kitchen-finishes/:id')
-    updateKitchenFinish(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateKitchenFinish(id, data); }
+    updateKitchenFinish(@Param('id') id: string, @Body(new PrismaBodyPipe('KitchenFinish')) data: any) { return this.commonMastersService.updateKitchenFinish(id, data); }
     @Delete('kitchen-finishes/:id')
     deleteKitchenFinish(@Param('id') id: string) { return this.commonMastersService.deleteKitchenFinish(id); }
 
     @Post('material-grades')
-    createMaterialGrade(@Body() data: any) { return this.commonMastersService.createMaterialGrade(data); }
+    createMaterialGrade(@Body(new PrismaBodyPipe('MaterialGrade')) data: any) { return this.commonMastersService.createMaterialGrade(data); }
     @Put('material-grades/:id')
-    updateMaterialGrade(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateMaterialGrade(id, data); }
+    updateMaterialGrade(@Param('id') id: string, @Body(new PrismaBodyPipe('MaterialGrade')) data: any) { return this.commonMastersService.updateMaterialGrade(id, data); }
     @Delete('material-grades/:id')
     deleteMaterialGrade(@Param('id') id: string) { return this.commonMastersService.deleteMaterialGrade(id); }
 
     @Post('kitchen-layouts')
-    createKitchenLayout(@Body() data: any) { return this.commonMastersService.createKitchenLayout(data); }
+    createKitchenLayout(@Body(new PrismaBodyPipe('KitchenLayout')) data: any) { return this.commonMastersService.createKitchenLayout(data); }
     @Put('kitchen-layouts/:id')
-    updateKitchenLayout(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateKitchenLayout(id, data); }
+    updateKitchenLayout(@Param('id') id: string, @Body(new PrismaBodyPipe('KitchenLayout')) data: any) { return this.commonMastersService.updateKitchenLayout(id, data); }
     @Delete('kitchen-layouts/:id')
     deleteKitchenLayout(@Param('id') id: string) { return this.commonMastersService.deleteKitchenLayout(id); }
 
     @Post('installation-types')
-    createInstallationType(@Body() data: any) { return this.commonMastersService.createInstallationType(data); }
+    createInstallationType(@Body(new PrismaBodyPipe('InstallationType')) data: any) { return this.commonMastersService.createInstallationType(data); }
     @Put('installation-types/:id')
-    updateInstallationType(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateInstallationType(id, data); }
+    updateInstallationType(@Param('id') id: string, @Body(new PrismaBodyPipe('InstallationType')) data: any) { return this.commonMastersService.updateInstallationType(id, data); }
     @Delete('installation-types/:id')
     deleteInstallationType(@Param('id') id: string) { return this.commonMastersService.deleteInstallationType(id); }
 
     @Post('kitchen-appliances')
-    createKitchenAppliance(@Body() data: any) { return this.commonMastersService.createKitchenAppliance(data); }
+    createKitchenAppliance(@Body(new PrismaBodyPipe('KitchenAppliance')) data: any) { return this.commonMastersService.createKitchenAppliance(data); }
     @Put('kitchen-appliances/:id')
-    updateKitchenAppliance(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateKitchenAppliance(id, data); }
+    updateKitchenAppliance(@Param('id') id: string, @Body(new PrismaBodyPipe('KitchenAppliance')) data: any) { return this.commonMastersService.updateKitchenAppliance(id, data); }
     @Delete('kitchen-appliances/:id')
     deleteKitchenAppliance(@Param('id') id: string) { return this.commonMastersService.deleteKitchenAppliance(id); }
 
@@ -1071,23 +1072,23 @@ export class CommonMastersController {
     // ===========================
 
     @Post('exchange-rates')
-    createExchangeRate(@Body() data: any) { return this.commonMastersService.createExchangeRate(data); }
+    createExchangeRate(@Body(new PrismaBodyPipe('ExchangeRate')) data: any) { return this.commonMastersService.createExchangeRate(data); }
     @Put('exchange-rates/:id')
-    updateExchangeRate(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateExchangeRate(id, data); }
+    updateExchangeRate(@Param('id') id: string, @Body(new PrismaBodyPipe('ExchangeRate')) data: any) { return this.commonMastersService.updateExchangeRate(id, data); }
     @Delete('exchange-rates/:id')
     deleteExchangeRate(@Param('id') id: string) { return this.commonMastersService.deleteExchangeRate(id); }
 
     @Post('bank-accounts')
-    createBankAccount(@Body() data: any) { return this.commonMastersService.createBankAccount(data); }
+    createBankAccount(@Body(new PrismaBodyPipe('BankAccount')) data: any) { return this.commonMastersService.createBankAccount(data); }
     @Put('bank-accounts/:id')
-    updateBankAccount(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateBankAccount(id, data); }
+    updateBankAccount(@Param('id') id: string, @Body(new PrismaBodyPipe('BankAccount')) data: any) { return this.commonMastersService.updateBankAccount(id, data); }
     @Delete('bank-accounts/:id')
     deleteBankAccount(@Param('id') id: string) { return this.commonMastersService.deleteBankAccount(id); }
 
     @Post('price-lists')
-    createPriceList(@Body() data: any) { return this.commonMastersService.createPriceList(data); }
+    createPriceList(@Body(new PrismaBodyPipe('PriceList')) data: any) { return this.commonMastersService.createPriceList(data); }
     @Put('price-lists/:id')
-    updatePriceList(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updatePriceList(id, data); }
+    updatePriceList(@Param('id') id: string, @Body(new PrismaBodyPipe('PriceList')) data: any) { return this.commonMastersService.updatePriceList(id, data); }
     @Delete('price-lists/:id')
     deletePriceList(@Param('id') id: string) { return this.commonMastersService.deletePriceList(id); }
 
@@ -1096,16 +1097,16 @@ export class CommonMastersController {
     // ===========================
 
     @Post('document-types')
-    createDocumentType(@Body() data: any) { return this.commonMastersService.createDocumentType(data); }
+    createDocumentType(@Body(new PrismaBodyPipe('DocumentType')) data: any) { return this.commonMastersService.createDocumentType(data); }
     @Put('document-types/:id')
-    updateDocumentType(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateDocumentType(id, data); }
+    updateDocumentType(@Param('id') id: string, @Body(new PrismaBodyPipe('DocumentType')) data: any) { return this.commonMastersService.updateDocumentType(id, data); }
     @Delete('document-types/:id')
     deleteDocumentType(@Param('id') id: string) { return this.commonMastersService.deleteDocumentType(id); }
 
     @Post('number-series')
-    createNumberSeries(@Body() data: any) { return this.commonMastersService.createNumberSeries(data); }
+    createNumberSeries(@Body(new PrismaBodyPipe('NumberSeries')) data: any) { return this.commonMastersService.createNumberSeries(data); }
     @Put('number-series/:id')
-    updateNumberSeries(@Param('id') id: string, @Body() data: any) { return this.commonMastersService.updateNumberSeries(id, data); }
+    updateNumberSeries(@Param('id') id: string, @Body(new PrismaBodyPipe('NumberSeries')) data: any) { return this.commonMastersService.updateNumberSeries(id, data); }
     @Delete('number-series/:id')
     deleteNumberSeries(@Param('id') id: string) { return this.commonMastersService.deleteNumberSeries(id); }
 

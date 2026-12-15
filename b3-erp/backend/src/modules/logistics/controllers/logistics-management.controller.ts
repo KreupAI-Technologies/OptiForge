@@ -9,6 +9,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { LogisticsManagementService } from '../services/logistics-management.service';
+import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 // Exposes the (previously unrouted) LogisticsManagementService methods that
 // power the fleet-maintenance, driver-compliance, load-planning, dispatch,
@@ -39,7 +40,7 @@ export class LogisticsManagementController {
   @Post('vehicle-maintenance')
   createVehicleMaintenance(
     @Headers('x-company-id') companyId: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('VehicleMaintenance')) data: any,
   ) {
     return this.service.createVehicleMaintenance({
       companyId: this.company(companyId),
@@ -51,7 +52,7 @@ export class LogisticsManagementController {
   updateVehicleMaintenance(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('VehicleMaintenance')) data: any,
   ) {
     return this.service.updateVehicleMaintenance(id, this.company(companyId), data);
   }
@@ -74,7 +75,7 @@ export class LogisticsManagementController {
   @Post('driver-compliance')
   createDriverCompliance(
     @Headers('x-company-id') companyId: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('DriverCompliance')) data: any,
   ) {
     return this.service.createDriverCompliance({
       companyId: this.company(companyId),
@@ -86,7 +87,7 @@ export class LogisticsManagementController {
   updateDriverCompliance(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('DriverCompliance')) data: any,
   ) {
     return this.service.updateDriverCompliance(id, this.company(companyId), data);
   }
@@ -107,7 +108,7 @@ export class LogisticsManagementController {
   @Post('load-plans')
   createLoadPlan(
     @Headers('x-company-id') companyId: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('LoadPlan')) data: any,
   ) {
     return this.service.createLoadPlan({
       companyId: this.company(companyId),
@@ -119,7 +120,7 @@ export class LogisticsManagementController {
   updateLoadPlan(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: any,
+    @Body(new PrismaBodyPipe('LoadPlan')) data: any,
   ) {
     return this.service.updateLoadPlan(id, this.company(companyId), data);
   }

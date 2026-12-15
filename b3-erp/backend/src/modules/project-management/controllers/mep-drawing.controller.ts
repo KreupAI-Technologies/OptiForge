@@ -1,3 +1,5 @@
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { MepDrawingEntity } from '../entities/mep-drawing.entity';
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query } from '@nestjs/common';
 import { MepDrawingService } from '../services/mep-drawing.service';
 
@@ -13,7 +15,7 @@ export class MepDrawingController {
 
   @Post()
   async create(
-    @Body()
+    @Body(new EntityBodyPipe(MepDrawingEntity))
     body: {
       projectId: string;
       drawingName?: string;
@@ -34,7 +36,7 @@ export class MepDrawingController {
   @Patch(':id')
   async update(
     @Param('id') id: string,
-    @Body()
+    @Body(new EntityBodyPipe(MepDrawingEntity))
     body: {
       status?: string;
       revision?: string;

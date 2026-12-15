@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { OnboardingService } from '../services/onboarding.service';
+import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 const DEFAULT_COMPANY = 'default-company-id';
 
@@ -30,7 +31,7 @@ export class OnboardingController {
   }
 
   @Post('offers')
-  createOffer(@Body() body: any) {
+  createOffer(@Body(new PrismaBodyPipe('OfferManagement')) body: any) {
     return this.service.createOffer({
       companyId: body.companyId || DEFAULT_COMPANY,
       candidateName: body.candidateName,

@@ -14,6 +14,8 @@ import {
   ProcurementBudgetService,
   UpsertBudgetDto,
 } from '../services/procurement-budget.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { ProcurementBudget } from '../entities/procurement-budget.entity';
 
 @Controller('procurement/budgets')
 export class ProcurementBudgetController {
@@ -46,7 +48,7 @@ export class ProcurementBudgetController {
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
-  async update(@Param('id') id: string, @Body() dto: Partial<UpsertBudgetDto>) {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProcurementBudget)) dto: Partial<UpsertBudgetDto>) {
     return this.service.update(id, dto);
   }
 

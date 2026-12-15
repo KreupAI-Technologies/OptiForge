@@ -18,6 +18,8 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { PerformanceReviewService } from '../services/performance-review.service';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { PerformanceReview } from '../entities/performance-review.entity';
 
 @ApiTags('HR - PerformanceReview')
 @Controller('hr/performance-reviews')
@@ -30,7 +32,7 @@ export class PerformanceReviewController {
     status: HttpStatus.CREATED,
     description: 'PerformanceReview created successfully',
   })
-  async create(@Body() createDto: any): Promise<any> {
+  async create(@Body(new EntityBodyPipe(PerformanceReview)) createDto: any): Promise<any> {
     return this.service.create(createDto);
   }
 
@@ -67,7 +69,7 @@ export class PerformanceReviewController {
   })
   async update(
     @Param('id') id: string,
-    @Body() updateDto: any,
+    @Body(new EntityBodyPipe(PerformanceReview)) updateDto: any,
   ): Promise<any> {
     return this.service.update(id, updateDto);
   }

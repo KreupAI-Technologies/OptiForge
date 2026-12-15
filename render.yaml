@@ -38,6 +38,10 @@ services:
         value: "true"
       - key: DEPLOYMENT_ENV
         value: demo
+      # The demo has one shared login, so it may approve what it created.
+      # Real deployments keep separation of duties on (the default).
+      - key: ALLOW_SELF_APPROVAL
+        value: "true"
       # DB is already populated; boot-time seeders re-run Prisma against tables
       # that don't exist and crash boot once a company row exists. Keep them off.
       - key: SEED_ON_BOOT
