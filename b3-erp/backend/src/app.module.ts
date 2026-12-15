@@ -5,6 +5,7 @@ import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { PersistenceModule } from './common/persistence/persistence.module';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { rateLimitConfig, CustomThrottlerGuard } from './common/security/rate-limit.config';
@@ -106,6 +107,7 @@ installTenantQueryFilter();
       },
       inject: [ConfigService],
     }),
+    PersistenceModule,
 
     // Bull Queue
     BullModule.forRootAsync({
