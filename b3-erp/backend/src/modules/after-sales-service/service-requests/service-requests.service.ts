@@ -36,13 +36,12 @@ export class ServiceRequestsService {
     const now = new Date();
     const seq = await this.requests.nextNumber();
     const priority =
-      (createServiceRequestDto.priority as ServiceRequestPriority) || ServiceRequestPriority.P3_MEDIUM;
+      (createServiceRequestDto.priority as ServiceRequestPriority) ||
+      ServiceRequestPriority.P3_MEDIUM;
 
     // Calculate SLA deadlines
     const responseDeadline = new Date(now);
-    responseDeadline.setHours(
-      responseDeadline.getHours() + this.SLA_RESPONSE_TIMES[priority],
-    );
+    responseDeadline.setHours(responseDeadline.getHours() + this.SLA_RESPONSE_TIMES[priority]);
 
     const resolutionDeadline = new Date(now);
     resolutionDeadline.setHours(
@@ -73,8 +72,8 @@ export class ServiceRequestsService {
       underContract: false,
       subject: createServiceRequestDto.description || 'Service Request',
       description: createServiceRequestDto.description || '',
-      channel: createServiceRequestDto.channel as any || 'web_portal', // Cast or default
-      serviceType: createServiceRequestDto.serviceType as any || 'repair', // Cast or default
+      channel: (createServiceRequestDto.channel as any) || 'web_portal', // Cast or default
+      serviceType: (createServiceRequestDto.serviceType as any) || 'repair', // Cast or default
       customerId: createServiceRequestDto.customerId || 'unknown',
       customerName: 'Unknown', // Should fetch customer
       contactPerson: 'Unknown',
@@ -127,7 +126,9 @@ export class ServiceRequestsService {
     updateServiceRequestDto: UpdateServiceRequestDto,
   ): Promise<ServiceRequest | null> {
     const existing = await this.requests.get(id);
-    if (!existing) return null;
+    if (!existing) {
+      return null;
+    }
 
     const updated: ServiceRequest = {
       ...existing,
@@ -148,7 +149,9 @@ export class ServiceRequestsService {
     assignedBy: string,
   ): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     request.assignedTo = assignedTo;
     request.assignedToName = assignedToName;
@@ -160,12 +163,11 @@ export class ServiceRequestsService {
     return this.requests.save(request);
   }
 
-  async acknowledgeRequest(
-    id: string,
-    acknowledgedBy: string,
-  ): Promise<ServiceRequest | null> {
+  async acknowledgeRequest(id: string, acknowledgedBy: string): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     const now = new Date();
     request.status = ServiceRequestStatus.ACKNOWLEDGED;
@@ -174,8 +176,7 @@ export class ServiceRequestsService {
     request.updatedAt = now;
 
     // Calculate response time
-    const responseTime =
-      (now.getTime() - request.createdAt.getTime()) / (1000 * 60 * 60); // in hours
+    const responseTime = (now.getTime() - request.createdAt.getTime()) / (1000 * 60 * 60); // in hours
     request.responseTime = responseTime;
 
     // Check if response SLA was met
@@ -191,7 +192,9 @@ export class ServiceRequestsService {
 
   async startWork(id: string, startedBy: string): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     request.status = ServiceRequestStatus.IN_PROGRESS;
     request.workStartDate = new Date();
@@ -210,7 +213,9 @@ export class ServiceRequestsService {
     partsUsed?: string[],
   ): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     const now = new Date();
     request.status = ServiceRequestStatus.RESOLVED;
@@ -222,8 +227,7 @@ export class ServiceRequestsService {
     request.updatedAt = now;
 
     // Calculate resolution time
-    const resolutionTime =
-      (now.getTime() - request.createdAt.getTime()) / (1000 * 60 * 60); // in hours
+    const resolutionTime = (now.getTime() - request.createdAt.getTime()) / (1000 * 60 * 60); // in hours
     request.resolutionTime = resolutionTime;
 
     // Check if resolution SLA was met
@@ -245,7 +249,9 @@ export class ServiceRequestsService {
     closureNotes?: string,
   ): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     request.status = ServiceRequestStatus.CLOSED;
     request.closureDate = new Date();
@@ -264,7 +270,9 @@ export class ServiceRequestsService {
     escalatedTo?: string,
   ): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     request.escalationLevel = escalationLevel;
     request.escalationDate = new Date();
@@ -282,7 +290,9 @@ export class ServiceRequestsService {
     cancelledBy: string,
   ): Promise<ServiceRequest | null> {
     const request = await this.findOne(id);
-    if (!request) return null;
+    if (!request) {
+      return null;
+    }
 
     request.status = ServiceRequestStatus.CANCELLED;
     request.cancellationDate = new Date();
@@ -330,14 +340,10 @@ export class ServiceRequestsService {
 
   async getSLADashboard() {
     const allRequests = await this.requests.all();
-    const openRequests = allRequests.filter(
-      (r) => r.status === ServiceRequestStatus.OPEN,
-    );
+    const openRequests = allRequests.filter((r) => r.status === ServiceRequestStatus.OPEN);
     const overdueRequests = await this.getOverdueRequests();
 
-    const totalClosed = allRequests.filter(
-      (r) => r.status === ServiceRequestStatus.CLOSED,
-    ).length;
+    const totalClosed = allRequests.filter((r) => r.status === ServiceRequestStatus.CLOSED).length;
     const slaMetCount = allRequests.filter((r) => r.slaStatus === 'met').length;
 
     return {
@@ -345,12 +351,8 @@ export class ServiceRequestsService {
       openRequests: openRequests.length,
       overdueRequests: overdueRequests.length,
       slaComplianceRate: totalClosed > 0 ? (slaMetCount / totalClosed) * 100 : 0,
-      averageResponseTime:
-        this.calculateAverageTime('responseTime', allRequests),
-      averageResolutionTime: this.calculateAverageTime(
-        'resolutionTime',
-        allRequests,
-      ),
+      averageResponseTime: this.calculateAverageTime('responseTime', allRequests),
+      averageResolutionTime: this.calculateAverageTime('resolutionTime', allRequests),
       byPriority: this.getRequestsByPriority(allRequests),
       byStatus: this.getRequestsByStatus(allRequests),
     };
@@ -361,7 +363,9 @@ export class ServiceRequestsService {
     requests: ServiceRequest[],
   ): number {
     const validRequests = requests.filter((r) => r[field] !== undefined);
-    if (validRequests.length === 0) return 0;
+    if (validRequests.length === 0) {
+      return 0;
+    }
 
     const total = validRequests.reduce((sum, r) => sum + (r[field] || 0), 0);
     return total / validRequests.length;
@@ -369,41 +373,21 @@ export class ServiceRequestsService {
 
   private getRequestsByPriority(requests: ServiceRequest[]) {
     return {
-      p1_critical: requests.filter(
-        (r) => r.priority === ServiceRequestPriority.P1_CRITICAL,
-      ).length,
-      p2_high: requests.filter(
-        (r) => r.priority === ServiceRequestPriority.P2_HIGH,
-      ).length,
-      p3_medium: requests.filter(
-        (r) => r.priority === ServiceRequestPriority.P3_MEDIUM,
-      ).length,
-      p4_low: requests.filter(
-        (r) => r.priority === ServiceRequestPriority.P4_LOW,
-      ).length,
+      p1_critical: requests.filter((r) => r.priority === ServiceRequestPriority.P1_CRITICAL).length,
+      p2_high: requests.filter((r) => r.priority === ServiceRequestPriority.P2_HIGH).length,
+      p3_medium: requests.filter((r) => r.priority === ServiceRequestPriority.P3_MEDIUM).length,
+      p4_low: requests.filter((r) => r.priority === ServiceRequestPriority.P4_LOW).length,
     };
   }
 
   private getRequestsByStatus(requests: ServiceRequest[]) {
     return {
-      open: requests.filter(
-        (r) => r.status === ServiceRequestStatus.OPEN,
-      ).length,
-      acknowledged: requests.filter(
-        (r) => r.status === ServiceRequestStatus.ACKNOWLEDGED,
-      ).length,
-      in_progress: requests.filter(
-        (r) => r.status === ServiceRequestStatus.IN_PROGRESS,
-      ).length,
-      resolved: requests.filter(
-        (r) => r.status === ServiceRequestStatus.RESOLVED,
-      ).length,
-      closed: requests.filter(
-        (r) => r.status === ServiceRequestStatus.CLOSED,
-      ).length,
-      cancelled: requests.filter(
-        (r) => r.status === ServiceRequestStatus.CANCELLED,
-      ).length,
+      open: requests.filter((r) => r.status === ServiceRequestStatus.OPEN).length,
+      acknowledged: requests.filter((r) => r.status === ServiceRequestStatus.ACKNOWLEDGED).length,
+      in_progress: requests.filter((r) => r.status === ServiceRequestStatus.IN_PROGRESS).length,
+      resolved: requests.filter((r) => r.status === ServiceRequestStatus.RESOLVED).length,
+      closed: requests.filter((r) => r.status === ServiceRequestStatus.CLOSED).length,
+      cancelled: requests.filter((r) => r.status === ServiceRequestStatus.CANCELLED).length,
     };
   }
 
@@ -416,26 +400,5 @@ export class ServiceRequestsService {
       return { message: 'Service request not found' };
     }
     return { message: 'Service request deleted successfully' };
-  }
-  async checkSpareAvailability(partId: string, siteId: string): Promise<{
-    available: boolean;
-    source: 'site' | 'factory' | 'oem' | 'none';
-    quantity: number;
-    leadTime: number; // in hours
-  }> {
-    // 1. Check Site Inventory
-    // Mock: 30% chance available at site
-    if (Math.random() > 0.7) {
-      return { available: true, source: 'site', quantity: 5, leadTime: 0 };
-    }
-
-    // 2. Check Factory Store
-    // Mock: 50% chance available at factory
-    if (Math.random() > 0.5) {
-      return { available: true, source: 'factory', quantity: 20, leadTime: 24 }; // 24h shipping
-    }
-
-    // 3. Check OEM Procurement (or assume available to order)
-    return { available: true, source: 'oem', quantity: 100, leadTime: 168 }; // 7 days
   }
 }
