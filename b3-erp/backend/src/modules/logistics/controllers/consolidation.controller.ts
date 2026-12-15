@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, ParseUUIDPipe, Req } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { ConsolidationService } from '../services/consolidation.service';
+import { ConsolidationService, ConsolidateRequest } from '../services/consolidation.service';
 
 @ApiTags('Logistics - Consolidation')
 @Controller('logistics/consolidation')
@@ -8,57 +8,35 @@ export class ConsolidationController {
   constructor(private readonly consolidationService: ConsolidationService) {}
 
   @Get('opportunities')
-  @ApiOperation({ summary: 'Find consolidation opportunities' })
-  async opportunities() {
-    try {
-      return await this.consolidationService.findConsolidationOpportunities();
-    } catch {
-      return [];
-    }
+  @ApiOperation({ summary: 'Find consolidation opportunities among pending outbound shipments' })
+  opportunities() {
+    return this.consolidationService.findConsolidationOpportunities();
   }
 
   @Get('pending-orders')
-  @ApiOperation({ summary: 'Get pending (unconsolidated) orders' })
-  async pendingOrders() {
-    try {
-      return await this.consolidationService.getPendingOrders();
-    } catch {
-      return [];
-    }
+  @ApiOperation({ summary: 'Pending outbound road shipments not yet on a trip' })
+  pendingOrders() {
+    return this.consolidationService.getPendingOrders();
   }
 
   @Get('report')
-  @ApiOperation({ summary: 'Get consolidation savings report' })
-  async report() {
-    try {
-      return await this.consolidationService.getConsolidationReport();
-    } catch {
-      return null;
-    }
+  @ApiOperation({ summary: 'Consolidated trips: counts, utilisation and measured savings' })
+  report() {
+    return this.consolidationService.getConsolidationReport();
   }
 
   @Post('consolidate')
-  @ApiOperation({ summary: 'Consolidate a set of orders' })
-  async consolidate(
-    @Body()
-    body: {
-      orderIds: string[];
-      type?: any;
-      vehicleType?: string;
-      scheduledDispatch?: string;
-    },
-  ) {
+  @ApiOperation({ summary: 'Put shipments on one trip with a chosen vehicle and driver' })
+  consolidate(@Body() body: ConsolidateRequest & { orderIds?: string[] }, @Req() req: any) {
     return this.consolidationService.consolidateOrders(
-      body.orderIds || [],
-      body.type || 'same_route',
-      body.vehicleType || 'Truck (10 Ton)',
-      body.scheduledDispatch || new Date().toISOString(),
+      { ...body, shipmentIds: body.shipmentIds ?? body.orderIds ?? [] },
+      req.user,
     );
   }
 
   @Post(':id/dispatch')
-  @ApiOperation({ summary: 'Dispatch a consolidation' })
-  async dispatch(@Param('id') id: string) {
-    return this.consolidationService.dispatchConsolidation(id);
+  @ApiOperation({ summary: 'Start a consolidated trip and dispatch its shipments' })
+  dispatch(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
+    return this.consolidationService.dispatchConsolidation(id, req.user);
   }
 }
