@@ -42,7 +42,7 @@ services:
       # that don't exist and crash boot once a company row exists. Keep them off.
       - key: SEED_ON_BOOT
         value: "false"
-      # TypeORM uses DATABASE_URL directly (ssl: rejectUnauthorized=false → Neon OK)
+      # TypeORM uses DATABASE_URL with TLS and verifies Neon's certificate (public CA)
       # Secret — set in the Render dashboard, never committed. (The Neon
       # password was previously in plaintext here; rotate it and set the new
       # value in the dashboard. Render keeps the dashboard value on sync.)

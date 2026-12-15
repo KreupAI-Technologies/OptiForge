@@ -7,6 +7,7 @@ import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from '.
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MIGRATIONS_GLOB, MIGRATIONS_TABLE } from './database/data-source';
+import { databaseSsl, stripSslParams } from './database/db-ssl';
 import { PersistenceModule } from './common/persistence/persistence.module';
 import { BullModule } from '@nestjs/bull';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -85,7 +86,7 @@ installTenantQueryFilter();
         if (url) {
           return {
             type: 'postgres',
-            url,
+            url: stripSslParams(url),
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             migrations: [MIGRATIONS_GLOB],
             migrationsTableName: MIGRATIONS_TABLE,
@@ -93,7 +94,7 @@ installTenantQueryFilter();
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
           subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
-            ssl: { rejectUnauthorized: false },
+            ssl: databaseSsl(process.env, true),
           };
         }
         return {
@@ -110,7 +111,7 @@ installTenantQueryFilter();
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
           subscribers: [TenantSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
-          ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
+          ssl: databaseSsl(process.env, false),
         };
       },
       inject: [ConfigService],

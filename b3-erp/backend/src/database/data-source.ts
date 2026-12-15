@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import * as path from 'path';
 import * as dotenv from 'dotenv';
 import { DataSource, DataSourceOptions } from 'typeorm';
+import { databaseSsl, stripSslParams } from './db-ssl';
 
 dotenv.config();
 
@@ -27,8 +28,8 @@ export function databaseOptions(env: NodeJS.ProcessEnv = process.env): DataSourc
   if (env.DATABASE_URL) {
     return {
       ...common,
-      url: env.DATABASE_URL,
-      ssl: env.DB_SSL === 'false' ? false : { rejectUnauthorized: false },
+      url: stripSslParams(env.DATABASE_URL),
+      ssl: databaseSsl(env, true),
     };
   }
   return {
@@ -38,7 +39,7 @@ export function databaseOptions(env: NodeJS.ProcessEnv = process.env): DataSourc
     username: env.DB_USERNAME || 'postgres',
     password: env.DB_PASSWORD || 'postgres',
     database: env.DB_DATABASE || 'manufacturing_erp',
-    ssl: env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+    ssl: databaseSsl(env, false),
   };
 }
 
