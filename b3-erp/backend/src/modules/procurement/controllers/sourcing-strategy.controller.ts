@@ -12,6 +12,7 @@ import {
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { SourcingStrategyService } from '../services/sourcing-strategy.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/sourcing-strategies')
 export class SourcingStrategyController {
   constructor(
@@ -21,7 +22,7 @@ export class SourcingStrategyController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SourcingStrategy>,
+    @Body(new EntityBodyPipe(SourcingStrategy)) data: Partial<SourcingStrategy>,
   ): Promise<SourcingStrategy> {
     return this.sourcingStrategyService.create(companyId || 'default', data);
   }
@@ -52,7 +53,7 @@ export class SourcingStrategyController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SourcingStrategy>,
+    @Body(new EntityBodyPipe(SourcingStrategy)) data: Partial<SourcingStrategy>,
   ): Promise<SourcingStrategy> {
     return this.sourcingStrategyService.update(companyId || 'default', id, data);
   }

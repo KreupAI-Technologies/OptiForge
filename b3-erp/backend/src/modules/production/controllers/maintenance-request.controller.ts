@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MaintenanceRequestService } from '../services/maintenance-request.service';
 import { MaintenanceRequest } from '../entities/maintenance-request.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Maintenance Requests')
 @Controller('production/maintenance-requests')
 export class MaintenanceRequestController {
@@ -13,7 +14,7 @@ export class MaintenanceRequestController {
   @Post()
   @ApiOperation({ summary: 'Create a new maintenance request' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MaintenanceRequest>): Promise<MaintenanceRequest> {
+  async create(@Body(new EntityBodyPipe(MaintenanceRequest)) createDto: Partial<MaintenanceRequest>): Promise<MaintenanceRequest> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class MaintenanceRequestController {
   @Put(':id')
   @ApiOperation({ summary: 'Update maintenance request' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<MaintenanceRequest>): Promise<MaintenanceRequest> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MaintenanceRequest)) updateDto: Partial<MaintenanceRequest>): Promise<MaintenanceRequest> {
     return this.service.update(id, updateDto);
   }
 

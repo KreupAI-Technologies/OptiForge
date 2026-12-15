@@ -13,6 +13,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportAgentService } from '../services/support-agent.service';
 import { SupportAgent } from '../entities/support-agent.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Agents')
 @Controller('support/team/agents')
 export class SupportAgentController {
@@ -33,7 +34,7 @@ export class SupportAgentController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportAgent> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportAgent)) body: Partial<SupportAgent> & { companyId: string },
   ): Promise<SupportAgent> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -41,7 +42,7 @@ export class SupportAgentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportAgent>,
+    @Body(new EntityBodyPipe(SupportAgent)) body: Partial<SupportAgent>,
   ): Promise<SupportAgent> {
     return this.service.update(id, body);
   }

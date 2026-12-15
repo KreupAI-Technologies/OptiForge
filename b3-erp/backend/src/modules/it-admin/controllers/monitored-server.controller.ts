@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { MonitoredServerService } from '../services/monitored-server.service';
 import { MonitoredServer } from '../entities/monitored-server.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Monitored Servers')
 @Controller('it-admin/monitored-servers')
 export class MonitoredServerController {
@@ -41,7 +42,7 @@ export class MonitoredServerController {
   @Post()
   @ApiOperation({ summary: 'Create monitored server' })
   async create(
-    @Body() data: Partial<MonitoredServer>,
+    @Body(new EntityBodyPipe(MonitoredServer)) data: Partial<MonitoredServer>,
   ): Promise<MonitoredServer> {
     return this.service.create(data);
   }
@@ -50,7 +51,7 @@ export class MonitoredServerController {
   @ApiOperation({ summary: 'Update monitored server' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<MonitoredServer>,
+    @Body(new EntityBodyPipe(MonitoredServer)) data: Partial<MonitoredServer>,
   ): Promise<MonitoredServer> {
     return this.service.update(id, data);
   }

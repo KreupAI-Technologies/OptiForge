@@ -19,6 +19,7 @@ import {
 } from '../entities/cpq-settings.entity';
 import { CPQSettingsService } from '../services/cpq-settings.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/settings')
 export class CPQSettingsController {
   constructor(private readonly cpqSettingsService: CPQSettingsService) {}
@@ -34,7 +35,7 @@ export class CPQSettingsController {
   @Patch()
   updateSettings(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQSettings>,
+    @Body(new EntityBodyPipe(CPQSettings)) data: Partial<CPQSettings>,
   ): Promise<CPQSettings> {
     return this.cpqSettingsService.updateSettings(companyId, data);
   }
@@ -59,7 +60,7 @@ export class CPQSettingsController {
   setUserPermissions(
     @Headers('x-company-id') companyId: string,
     @Param('userId') userId: string,
-    @Body() data: Partial<CPQUserPermission>,
+    @Body(new EntityBodyPipe(CPQUserPermission)) data: Partial<CPQUserPermission>,
   ): Promise<CPQUserPermission> {
     return this.cpqSettingsService.setUserPermissions(companyId, userId, data);
   }
@@ -103,7 +104,7 @@ export class CPQSettingsController {
   @Post('workflows')
   createWorkflow(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQApprovalWorkflow>,
+    @Body(new EntityBodyPipe(CPQApprovalWorkflow)) data: Partial<CPQApprovalWorkflow>,
   ): Promise<CPQApprovalWorkflow> {
     return this.cpqSettingsService.createWorkflow(companyId, data);
   }
@@ -148,7 +149,7 @@ export class CPQSettingsController {
   updateWorkflow(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQApprovalWorkflow>,
+    @Body(new EntityBodyPipe(CPQApprovalWorkflow)) data: Partial<CPQApprovalWorkflow>,
   ): Promise<CPQApprovalWorkflow> {
     return this.cpqSettingsService.updateWorkflow(companyId, id, data);
   }
@@ -165,7 +166,7 @@ export class CPQSettingsController {
   @Post('approval-requests')
   createApprovalRequest(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQApprovalRequest>,
+    @Body(new EntityBodyPipe(CPQApprovalRequest)) data: Partial<CPQApprovalRequest>,
   ): Promise<CPQApprovalRequest> {
     return this.cpqSettingsService.createApprovalRequest(companyId, data);
   }
@@ -236,7 +237,7 @@ export class CPQSettingsController {
     @Headers('x-company-id') companyId: string,
     @Param('userId') userId: string,
     @Param('notificationType') notificationType: string,
-    @Body() data: Partial<CPQNotificationSetting>,
+    @Body(new EntityBodyPipe(CPQNotificationSetting)) data: Partial<CPQNotificationSetting>,
   ): Promise<CPQNotificationSetting> {
     return this.cpqSettingsService.updateNotificationSetting(
       companyId,
@@ -250,7 +251,7 @@ export class CPQSettingsController {
   @Post('integrations')
   createIntegration(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQIntegration>,
+    @Body(new EntityBodyPipe(CPQIntegration)) data: Partial<CPQIntegration>,
   ): Promise<CPQIntegration> {
     return this.cpqSettingsService.createIntegration(companyId, data);
   }
@@ -279,7 +280,7 @@ export class CPQSettingsController {
   updateIntegration(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQIntegration>,
+    @Body(new EntityBodyPipe(CPQIntegration)) data: Partial<CPQIntegration>,
   ): Promise<CPQIntegration> {
     return this.cpqSettingsService.updateIntegration(companyId, id, data);
   }

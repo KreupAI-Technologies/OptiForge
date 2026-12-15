@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { HrGrievanceService } from '../services/hr-grievance.service';
 import { HrGrievance } from '../entities/hr-grievance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Grievances')
 @Controller('hr/grievances')
 export class HrGrievanceController {
@@ -32,7 +33,7 @@ export class HrGrievanceController {
 
   @Post()
   create(
-    @Body() body: Partial<HrGrievance> & { companyId: string },
+    @Body(new EntityBodyPipe(HrGrievance)) body: Partial<HrGrievance> & { companyId: string },
   ): Promise<HrGrievance> {
     return this.service.create({
       ...body,
@@ -43,7 +44,7 @@ export class HrGrievanceController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<HrGrievance>,
+    @Body(new EntityBodyPipe(HrGrievance)) body: Partial<HrGrievance>,
   ): Promise<HrGrievance> {
     return this.service.update(id, body);
   }

@@ -3,6 +3,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PaymentReminderService } from '../services/payment-reminder.service';
 import { PaymentReminder } from '../entities/payment-reminder.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Reminders')
 @Controller('finance/reminders')
 export class PaymentReminderController {
@@ -25,7 +26,7 @@ export class PaymentReminderController {
 
   @Post()
   @ApiOperation({ summary: 'Send/create a reminder' })
-  create(@Body() dto: Partial<PaymentReminder>): Promise<PaymentReminder> {
+  create(@Body(new EntityBodyPipe(PaymentReminder)) dto: Partial<PaymentReminder>): Promise<PaymentReminder> {
     return this.service.create(dto);
   }
 }

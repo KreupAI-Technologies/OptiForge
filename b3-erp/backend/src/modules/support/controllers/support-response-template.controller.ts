@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportResponseTemplateService } from '../services/support-response-template.service';
 import { SupportResponseTemplate } from '../entities/support-response-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Response Templates')
 @Controller('support/automation/responses')
 export class SupportResponseTemplateController {
@@ -36,7 +37,7 @@ export class SupportResponseTemplateController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportResponseTemplate> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportResponseTemplate)) body: Partial<SupportResponseTemplate> & { companyId: string },
   ): Promise<SupportResponseTemplate> {
     return this.service.create({
       ...body,
@@ -47,7 +48,7 @@ export class SupportResponseTemplateController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportResponseTemplate>,
+    @Body(new EntityBodyPipe(SupportResponseTemplate)) body: Partial<SupportResponseTemplate>,
   ): Promise<SupportResponseTemplate> {
     return this.service.update(id, body);
   }

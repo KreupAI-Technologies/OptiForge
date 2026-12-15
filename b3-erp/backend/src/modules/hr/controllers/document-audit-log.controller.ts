@@ -10,6 +10,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { DocumentAuditLogService } from '../services/document-audit-log.service';
 import { DocumentAuditLog } from '../entities/document-audit-log.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Document Audit Logs')
 @Controller('hr/document-audit-logs')
 export class DocumentAuditLogController {
@@ -30,7 +31,7 @@ export class DocumentAuditLogController {
 
   @Post()
   create(
-    @Body() body: Partial<DocumentAuditLog> & { companyId: string },
+    @Body(new EntityBodyPipe(DocumentAuditLog)) body: Partial<DocumentAuditLog> & { companyId: string },
   ): Promise<DocumentAuditLog> {
     return this.service.create({
       ...body,

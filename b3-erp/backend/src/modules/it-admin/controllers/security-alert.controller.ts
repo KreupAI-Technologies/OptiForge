@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { SecurityAlertService } from '../services/security-alert.service';
 import { SecurityAlert } from '../entities/security-alert.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Security Alerts')
 @Controller('it-admin/security-alerts')
 export class SecurityAlertController {
@@ -42,7 +43,7 @@ export class SecurityAlertController {
 
   @Post()
   @ApiOperation({ summary: 'Create security alert' })
-  async create(@Body() data: Partial<SecurityAlert>): Promise<SecurityAlert> {
+  async create(@Body(new EntityBodyPipe(SecurityAlert)) data: Partial<SecurityAlert>): Promise<SecurityAlert> {
     return this.service.create(data);
   }
 
@@ -50,7 +51,7 @@ export class SecurityAlertController {
   @ApiOperation({ summary: 'Update security alert' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<SecurityAlert>,
+    @Body(new EntityBodyPipe(SecurityAlert)) data: Partial<SecurityAlert>,
   ): Promise<SecurityAlert> {
     return this.service.update(id, data);
   }

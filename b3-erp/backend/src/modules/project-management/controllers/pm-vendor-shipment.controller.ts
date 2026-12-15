@@ -2,6 +2,7 @@ import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common
 import { PmVendorShipmentService } from '../services/pm-vendor-shipment.service';
 import { PmVendorShipmentEntity } from '../entities/pm-vendor-shipment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('api/project-management/vendor-shipments')
 export class PmVendorShipmentController {
   constructor(private readonly service: PmVendorShipmentService) {}
@@ -13,7 +14,7 @@ export class PmVendorShipmentController {
   }
 
   @Post()
-  async create(@Body() body: Partial<PmVendorShipmentEntity>) {
+  async create(@Body(new EntityBodyPipe(PmVendorShipmentEntity)) body: Partial<PmVendorShipmentEntity>) {
     const data = await this.service.create(body);
     return { success: true, data };
   }
@@ -21,7 +22,7 @@ export class PmVendorShipmentController {
   @Patch(':id')
   async updateTracking(
     @Param('id') id: string,
-    @Body() body: Partial<PmVendorShipmentEntity> & { location?: string; event?: string },
+    @Body(new EntityBodyPipe(PmVendorShipmentEntity)) body: Partial<PmVendorShipmentEntity> & { location?: string; event?: string },
   ) {
     const data = await this.service.updateTracking(id, body);
     return { success: true, data };

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { IotDeviceService } from '../services/iot-device.service';
 import { IotDevice } from '../entities/iot-device.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IoT Devices')
 @Controller('iot/devices')
 export class IotDeviceController {
@@ -33,7 +34,7 @@ export class IotDeviceController {
 
   @Post()
   create(
-    @Body() body: Partial<IotDevice> & { companyId: string },
+    @Body(new EntityBodyPipe(IotDevice)) body: Partial<IotDevice> & { companyId: string },
   ): Promise<IotDevice> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class IotDeviceController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<IotDevice>,
+    @Body(new EntityBodyPipe(IotDevice)) body: Partial<IotDevice>,
   ): Promise<IotDevice> {
     return this.service.update(id, body);
   }

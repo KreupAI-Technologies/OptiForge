@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { WaterUsageService } from '../services/water-usage.service';
 import { WaterUsage, WaterSource, WaterUseType } from '../entities/water-usage.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Sustainability - Water Usage')
 @Controller('production/sustainability/water-usage')
 export class WaterUsageController {
@@ -13,7 +14,7 @@ export class WaterUsageController {
   @Post()
   @ApiOperation({ summary: 'Create water usage record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<WaterUsage>): Promise<WaterUsage> {
+  async create(@Body(new EntityBodyPipe(WaterUsage)) createDto: Partial<WaterUsage>): Promise<WaterUsage> {
     return this.waterUsageService.create(createDto);
   }
 
@@ -60,7 +61,7 @@ export class WaterUsageController {
   @Put(':id')
   @ApiOperation({ summary: 'Update water usage record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<WaterUsage>): Promise<WaterUsage> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(WaterUsage)) updateDto: Partial<WaterUsage>): Promise<WaterUsage> {
     return this.waterUsageService.update(id, updateDto);
   }
 

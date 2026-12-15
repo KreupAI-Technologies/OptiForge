@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportScheduledChangeService } from '../services/support-scheduled-change.service';
 import { SupportScheduledChange } from '../entities/support-scheduled-change.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Support Scheduled Changes')
 @Controller('support/changes/scheduled')
 export class SupportScheduledChangeController {
@@ -31,7 +32,7 @@ export class SupportScheduledChangeController {
 
   @Post()
   create(
-    @Body() body: Partial<SupportScheduledChange> & { companyId: string },
+    @Body(new EntityBodyPipe(SupportScheduledChange)) body: Partial<SupportScheduledChange> & { companyId: string },
   ): Promise<SupportScheduledChange> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -39,7 +40,7 @@ export class SupportScheduledChangeController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<SupportScheduledChange>,
+    @Body(new EntityBodyPipe(SupportScheduledChange)) body: Partial<SupportScheduledChange>,
   ): Promise<SupportScheduledChange> {
     return this.service.update(id, body);
   }

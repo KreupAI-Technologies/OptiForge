@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AnomalyRecordService } from '../services/anomaly-record.service';
 import { AnomalyRecord } from '../entities/anomaly-record.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Smart AI')
 @Controller('production/anomaly-records')
 export class AnomalyRecordController {
@@ -13,7 +14,7 @@ export class AnomalyRecordController {
   @Post()
   @ApiOperation({ summary: 'Create a new anomaly record' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
+  async create(@Body(new EntityBodyPipe(AnomalyRecord)) createDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
     return this.anomalyRecordService.create(createDto);
   }
 
@@ -47,7 +48,7 @@ export class AnomalyRecordController {
   @Put(':id')
   @ApiOperation({ summary: 'Update anomaly record' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AnomalyRecord)) updateDto: Partial<AnomalyRecord>): Promise<AnomalyRecord> {
     return this.anomalyRecordService.update(id, updateDto);
   }
 

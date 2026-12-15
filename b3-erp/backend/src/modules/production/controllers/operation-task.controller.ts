@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { OperationTaskService } from '../services/operation-task.service';
 import { OperationTask } from '../entities/operation-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Operations')
 @Controller('production/operation-tasks')
 export class OperationTaskController {
@@ -13,7 +14,7 @@ export class OperationTaskController {
   @Post()
   @ApiOperation({ summary: 'Create a new operation task' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<OperationTask>): Promise<OperationTask> {
+  async create(@Body(new EntityBodyPipe(OperationTask)) createDto: Partial<OperationTask>): Promise<OperationTask> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class OperationTaskController {
   @Put(':id')
   @ApiOperation({ summary: 'Update operation task' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<OperationTask>): Promise<OperationTask> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(OperationTask)) updateDto: Partial<OperationTask>): Promise<OperationTask> {
     return this.service.update(id, updateDto);
   }
 

@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { SparePartService } from '../services/spare-part.service';
 import { SparePart } from '../entities/spare-part.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Spare Parts')
 @Controller('production/spare-parts')
 export class SparePartController {
@@ -13,7 +14,7 @@ export class SparePartController {
   @Post()
   @ApiOperation({ summary: 'Create a new spare part' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<SparePart>): Promise<SparePart> {
+  async create(@Body(new EntityBodyPipe(SparePart)) createDto: Partial<SparePart>): Promise<SparePart> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class SparePartController {
   @Put(':id')
   @ApiOperation({ summary: 'Update spare part' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<SparePart>): Promise<SparePart> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SparePart)) updateDto: Partial<SparePart>): Promise<SparePart> {
     return this.service.update(id, updateDto);
   }
 

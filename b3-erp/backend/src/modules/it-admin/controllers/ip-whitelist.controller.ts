@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { IpWhitelistService } from '../services/ip-whitelist.service';
 import { IpWhitelistEntry } from '../entities/ip-whitelist-entry.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - IP Whitelist')
 @Controller('it-admin/ip-whitelist')
 export class IpWhitelistController {
@@ -41,7 +42,7 @@ export class IpWhitelistController {
   @Post()
   @ApiOperation({ summary: 'Create IP whitelist entry' })
   async create(
-    @Body() data: Partial<IpWhitelistEntry>,
+    @Body(new EntityBodyPipe(IpWhitelistEntry)) data: Partial<IpWhitelistEntry>,
   ): Promise<IpWhitelistEntry> {
     return this.service.create(data);
   }
@@ -50,7 +51,7 @@ export class IpWhitelistController {
   @ApiOperation({ summary: 'Update IP whitelist entry' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<IpWhitelistEntry>,
+    @Body(new EntityBodyPipe(IpWhitelistEntry)) data: Partial<IpWhitelistEntry>,
   ): Promise<IpWhitelistEntry> {
     return this.service.update(id, data);
   }

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CertificateRequestService } from '../services/certificate-request.service';
 import { CertificateRequest } from '../entities/certificate-request.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Certificate Requests')
 @Controller('hr/certificate-requests')
 export class CertificateRequestController {
@@ -32,7 +33,7 @@ export class CertificateRequestController {
 
   @Post()
   create(
-    @Body() body: Partial<CertificateRequest> & { companyId: string },
+    @Body(new EntityBodyPipe(CertificateRequest)) body: Partial<CertificateRequest> & { companyId: string },
   ): Promise<CertificateRequest> {
     return this.service.create({
       ...body,
@@ -43,7 +44,7 @@ export class CertificateRequestController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<CertificateRequest>,
+    @Body(new EntityBodyPipe(CertificateRequest)) body: Partial<CertificateRequest>,
   ): Promise<CertificateRequest> {
     return this.service.update(id, body);
   }

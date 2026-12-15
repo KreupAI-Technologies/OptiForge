@@ -11,6 +11,7 @@ import {
 import { TaxRateService } from '../services/tax-rate.service';
 import { TaxRate } from '../entities/tax-rate.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/settings/tax')
 export class TaxRateController {
   constructor(private readonly service: TaxRateService) {}
@@ -26,12 +27,12 @@ export class TaxRateController {
   }
 
   @Post()
-  create(@Body() data: Partial<TaxRate>) {
+  create(@Body(new EntityBodyPipe(TaxRate)) data: Partial<TaxRate>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<TaxRate>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(TaxRate)) data: Partial<TaxRate>) {
     return this.service.update(id, data);
   }
 

@@ -12,6 +12,7 @@ import {
 import { ProjectPlanEntity } from '../entities/project-plan.entity';
 import { ProjectPlansService } from '../services/project-plans.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/project-plans')
 export class ProjectPlansController {
   constructor(private readonly projectPlansService: ProjectPlansService) {}
@@ -19,7 +20,7 @@ export class ProjectPlansController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProjectPlanEntity>,
+    @Body(new EntityBodyPipe(ProjectPlanEntity)) data: Partial<ProjectPlanEntity>,
   ): Promise<ProjectPlanEntity> {
     return this.projectPlansService.create(companyId || 'default', data);
   }
@@ -50,7 +51,7 @@ export class ProjectPlansController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProjectPlanEntity>,
+    @Body(new EntityBodyPipe(ProjectPlanEntity)) data: Partial<ProjectPlanEntity>,
   ): Promise<ProjectPlanEntity> {
     return this.projectPlansService.update(companyId || 'default', id, data);
   }
