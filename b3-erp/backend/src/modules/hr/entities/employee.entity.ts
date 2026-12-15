@@ -198,7 +198,8 @@ export class Employee {
   costCenter: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: EmployeeStatus,
     default: EmployeeStatus.ON_PROBATION,
   })

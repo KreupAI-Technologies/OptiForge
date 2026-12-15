@@ -58,11 +58,12 @@ export class Vehicle {
   @Column({ unique: true, length: 50 })
   registrationNumber: string;
 
-  @Column({ length: 100 })
+  @Column({ nullable: true, length: 100 })
   vehicleName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: VehicleType,
     default: VehicleType.TRUCK,
   })
@@ -76,7 +77,8 @@ export class Vehicle {
   status: VehicleStatus;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: OwnershipType,
     default: OwnershipType.OWN,
   })
@@ -89,7 +91,7 @@ export class Vehicle {
   @Column({ length: 100 })
   model: string;
 
-  @Column({ type: 'int' })
+  @Column({ nullable: true, type: 'int' })
   year: number;
 
   @Column({ nullable: true, length: 50 })
@@ -102,7 +104,8 @@ export class Vehicle {
   engineNumber: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: FuelType,
     default: FuelType.DIESEL,
   })
@@ -138,10 +141,10 @@ export class Vehicle {
   dimensionUnit: string;
 
   // Registration and Insurance
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   registrationDate: Date;
 
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   registrationExpiryDate: Date;
 
   @Column({ nullable: true, length: 100 })

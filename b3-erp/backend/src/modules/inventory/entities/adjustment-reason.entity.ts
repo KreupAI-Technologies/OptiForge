@@ -32,14 +32,16 @@ export class AdjustmentReason {
   description: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: AdjustmentReasonType,
     default: AdjustmentReasonType.BOTH,
   })
   reasonType: AdjustmentReasonType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: AdjustmentReasonStatus,
     default: AdjustmentReasonStatus.ACTIVE,
   })

@@ -45,10 +45,10 @@ export class PolicyViolation {
   @Column({ type: 'varchar', nullable: true })
   severity: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   violationDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   reportedDate: string;
 
   @Column({ type: 'varchar', nullable: true })

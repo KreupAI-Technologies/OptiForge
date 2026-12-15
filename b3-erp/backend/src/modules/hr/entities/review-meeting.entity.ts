@@ -44,14 +44,14 @@ export class ReviewMeeting {
   @Column({ type: 'varchar', nullable: true })
   type: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   scheduledDate: string;
 
   @Column({ type: 'varchar', nullable: true })
   scheduledTime: string;
 
-  @Column({ type: 'varchar', nullable: true })
-  duration: string;
+  @Column({ type: 'int', nullable: true })
+  duration: number;
 
   @Column({ type: 'varchar', nullable: true })
   location: string;

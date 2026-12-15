@@ -48,10 +48,10 @@ export class AssetAllocation {
   @Column({ type: 'varchar', nullable: true })
   allocationDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   expectedReturnDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   actualReturnDate: string;
 
   @Column({ type: 'varchar', default: 'allocated' })

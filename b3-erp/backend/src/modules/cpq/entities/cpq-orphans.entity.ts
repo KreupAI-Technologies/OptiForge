@@ -33,7 +33,8 @@ export class CPQConfigRuleItem {
   name: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['compatibility', 'dependency', 'constraint', 'pricing'],
     default: 'compatibility',
   })
@@ -49,7 +50,8 @@ export class CPQConfigRuleItem {
   priority: number;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['active', 'inactive'],
     default: 'active',
   })
@@ -90,7 +92,8 @@ export class CPQCompatibilityEntry {
   reason: string | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['critical', 'warning', 'info'],
     nullable: true,
   })
@@ -133,7 +136,8 @@ export class CPQCrossSellRule {
   } | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['complement', 'essential', 'upgrade', 'bundle'],
     default: 'complement',
   })
@@ -155,7 +159,8 @@ export class CPQCrossSellRule {
   totalOpportunityValue: number;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['strong', 'medium', 'weak'],
     default: 'medium',
   })
@@ -203,22 +208,12 @@ export class CPQRecommendation {
   category: string | null;
 
   @Column({
-    type: 'enum',
-    enum: [
-      'best-match',
-      'upgrade',
-      'alternative',
-      'frequently-bought',
-      'trending',
-    ],
+    type: 'varchar',
+    length: 50,
+    enum: ['best-match', 'upgrade', 'alternative', 'frequently-bought', 'trending'],
     default: 'best-match',
   })
-  recommendationType:
-    | 'best-match'
-    | 'upgrade'
-    | 'alternative'
-    | 'frequently-bought'
-    | 'trending';
+  recommendationType: 'best-match' | 'upgrade' | 'alternative' | 'frequently-bought' | 'trending';
 
   @Column({ type: 'decimal', precision: 6, scale: 2, default: 0 })
   confidenceScore: number;
@@ -233,7 +228,8 @@ export class CPQRecommendation {
   basedOn: string | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['high', 'medium', 'low'],
     default: 'medium',
   })
@@ -269,7 +265,8 @@ export class CPQCodeListItem {
   companyId: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['branch', 'category'],
     default: 'branch',
   })
@@ -314,7 +311,8 @@ export class CPQIntegrationSyncLog {
   records: number;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['success', 'error', 'warning'],
     default: 'success',
   })

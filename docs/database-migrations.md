@@ -1,7 +1,7 @@
 # Database migrations (NestJS backend)
 
 Since 2026-12-15 the schema of `b3-erp/backend` is managed only by TypeORM
-migrations. Before that it was built by `DB_SYNCHRONIZE=true` plus ~100
+migrations, including the tables that only Prisma reads and writes. Before that it was built by `DB_SYNCHRONIZE=true` plus ~100
 hand-written SQL files in `prisma/manual/`, so no two databases were guaranteed
 to match and a new one couldn't be rebuilt from the repository alone.
 
@@ -13,11 +13,15 @@ to match and a new one couldn't be rebuilt from the repository alone.
 | Migrations | `src/database/migrations/` |
 | Baseline (every table as of 2026-12-15) | `src/database/migrations/1797292800000-Baseline.ts` |
 | Migrations table | `typeorm_migrations` |
+| Tables, columns and foreign keys only Prisma uses | `src/database/migrations/1797366800000-PrismaOwnedSchema.ts` |
+| Prisma connection URL (built from the same variables) | `src/database/prisma-url.ts` |
 | Old, unused migration files | `src/database/legacy-migrations/` |
 
 `DATABASE_URL` is used when set. Otherwise the `DB_HOST`, `DB_PORT`,
 `DB_USERNAME`, `DB_PASSWORD` and `DB_DATABASE` variables are used. Set
-`DB_SSL=false` for a local database reached through `DATABASE_URL`.
+`DB_SSL=false` for a local database reached through `DATABASE_URL`. Prisma
+uses the same variables (`prismaDatabaseUrl()`), so a deployment that only sets
+`DB_*` works for both data layers; TLS follows `DB_SSL` / `DB_SSL_CA_FILE`.
 
 ## Everyday commands
 
@@ -30,9 +34,27 @@ npm run migration:generate -- src/database/migrations/AddInvoiceDueIndex
 npm run migration:check                  # on an EMPTY database: run all, then compare with the entities
 ```
 
-Changing an entity? Generate a migration in the same PR. CI runs
-`migration:check` on an empty database and fails when an entity change has no
-migration.
+Changing an entity? Generate a migration in the same PR. `migration:check`
+runs on an empty database and fails when an entity change has no migration. It
+then checks every Prisma model against the resulting schema: the table and
+each column must exist with a type Prisma can read and write, and no required
+column may be missing from the model.
+
+## Prisma and TypeORM share the database
+
+About half the data access goes through Prisma (`prisma/schema.prisma`), on
+the same database. Prisma does **not** migrate it: never run `prisma migrate`
+or `prisma db push` against a real database.
+
+- Changing a Prisma model? Write a TypeORM migration for the table change
+  (`npm run migration:create -- src/database/migrations/<Name>`), then run
+  `migration:check` on an empty database.
+- `prisma migrate diff --from-url <db> --to-schema-datamodel prisma/schema.prisma --script`
+  shows the SQL Prisma would want; copy only the statements you need.
+- Where both layers map the same table, use the database's column names
+  (`@map`) and types (`@db.Date`, `@db.Time(6)`, `Int` for integer columns).
+- `migration:generate` lists the Prisma-only columns as drops: delete those
+  lines (the schema check in `migration:check` already ignores them).
 
 ## New database
 
@@ -40,8 +62,7 @@ migration.
 npm run migration:run
 ```
 
-This creates all 682 tables from the baseline and then applies later
-migrations. Seeders run on boot as before.
+This creates every table (TypeORM and Prisma) from the migrations. Seeders run on boot as before.
 
 ## Existing database (demo on Neon, anything built with synchronize or prisma/manual)
 
@@ -56,7 +77,10 @@ Do **not** run the baseline there: its tables already exist. Instead:
    and records nothing if there are any. Review them. Then either fix them with a
    migration, or re-run with `-- --force` to record the baseline anyway and fix
    them afterwards.
-3. From then on, use `npm run migration:run` for every deploy.
+3. From then on, use `npm run migration:run` for every deploy. The migrations
+   after the baseline are written to run on such a database too: the Prisma
+   tables and columns are created only where missing, and column type changes
+   keep the data (a value that isn't a valid date or number becomes NULL).
 
 ## Running migrations on deploy
 

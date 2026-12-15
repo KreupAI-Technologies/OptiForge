@@ -45,19 +45,22 @@ export class CashFlowTransaction {
   transactionDate: Date;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: CashFlowCategory,
   })
   category: CashFlowCategory;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: CashFlowType,
   })
   flowType: CashFlowType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: TransactionSource,
     default: TransactionSource.ACTUAL,
   })

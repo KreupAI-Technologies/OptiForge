@@ -30,7 +30,7 @@ export class SkillAssessment {
   skillName: string;
   @Column({ type: 'varchar', nullable: true })
   category: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   assessmentDate: string;
   @Column({ type: 'varchar', nullable: true })
   assessor: string;

@@ -37,6 +37,8 @@ interface FieldRule {
   isList: boolean;
   isRequired: boolean;
   enumValues?: string[];
+  /** Database type from `@db.*`, e.g. 'Time' for a time-of-day column. */
+  nativeType?: string;
 }
 
 const SERVER_OWNED_NAMES = new Set(['createdAt', 'deletedAt']);
@@ -91,11 +93,24 @@ export function prismaFieldRules(model: string): Map<string, FieldRule> {
         kind: 'scalar',
         isList: f.isList,
         isRequired: f.isRequired,
+        nativeType: (f.nativeType as [string, unknown] | null | undefined)?.[0],
       });
     }
   }
   ruleCache.set(name, rules);
   return rules;
+}
+
+const TIME_OF_DAY = /^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(\.\d{1,6})?)?$/;
+
+/** 'HH:MM[:SS]' as the Date Prisma expects for a `@db.Time` field (UTC, 1970-01-01). */
+export function timeOfDay(value: string): Date | null {
+  return TIME_OF_DAY.test(value.trim()) ? new Date(`1970-01-01T${value.trim()}Z`) : null;
+}
+
+/** A `@db.Time` value read through Prisma, back as 'HH:MM:SS'. */
+export function formatTimeOfDay(value: Date | null | undefined): string | null {
+  return value instanceof Date ? value.toISOString().slice(11, 19) : (value ?? null);
 }
 
 function convert(rule: FieldRule, value: unknown): { value?: unknown; error?: string } {
@@ -144,6 +159,10 @@ function convert(rule: FieldRule, value: unknown): { value?: unknown; error?: st
       }
       return typeof value === 'boolean' ? { value } : { error: 'must be true or false' };
     case 'DateTime': {
+      if (rule.nativeType === 'Time' && typeof value === 'string') {
+        const t = timeOfDay(value);
+        return t ? { value: t } : { error: 'must be a time of day (HH:MM or HH:MM:SS)' };
+      }
       if (!(typeof value === 'string' || value instanceof Date)) {
         return { error: 'must be a date' };
       }

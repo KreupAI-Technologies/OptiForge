@@ -35,24 +35,26 @@ export class Route {
   routeName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: RouteType,
     default: RouteType.DIRECT,
   })
   routeType: RouteType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: RouteStatus,
     default: RouteStatus.ACTIVE,
   })
   status: RouteStatus;
 
   // Origin
-  @Column({ length: 200 })
+  @Column({ nullable: true, length: 200 })
   originName: string;
 
-  @Column({ type: 'text' })
+  @Column({ nullable: true, type: 'text' })
   originAddress: string;
 
   @Column({ nullable: true, length: 100 })
@@ -74,10 +76,10 @@ export class Route {
   originLongitude: number;
 
   // Destination
-  @Column({ length: 200 })
+  @Column({ nullable: true, length: 200 })
   destinationName: string;
 
-  @Column({ type: 'text' })
+  @Column({ nullable: true, type: 'text' })
   destinationAddress: string;
 
   @Column({ nullable: true, length: 100 })
@@ -105,7 +107,7 @@ export class Route {
   @Column({ length: 50, default: 'km' })
   distanceUnit: string;
 
-  @Column({ type: 'int' })
+  @Column({ nullable: true, type: 'int' })
   estimatedDurationMinutes: number;
 
   @Column({ type: 'int', default: 0 })

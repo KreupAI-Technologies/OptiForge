@@ -26,10 +26,10 @@ export class CrmCampaign {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   startDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   endDate: string;
 
   @Column({ type: 'json', nullable: true })

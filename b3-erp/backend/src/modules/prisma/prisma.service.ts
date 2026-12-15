@@ -6,6 +6,7 @@ import {
   selfApprovalAllowed,
 } from '../../common/approvals/segregation-of-duties';
 import { scopeArgs } from '../../common/tenancy/prisma-tenant-scope';
+import { prismaDatabaseUrl } from '../../database/prisma-url';
 import { TenantContext } from '../../common/tenancy/tenant-context';
 
 function accessor(model: string): string {
@@ -57,7 +58,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private static readonly logger = new Logger('PrismaService');
 
   constructor() {
-    super();
+    // Same connection settings as TypeORM (DATABASE_URL or DB_*).
+    super({ datasources: { db: { url: prismaDatabaseUrl() } } });
     if (selfApprovalAllowed()) {
       PrismaService.logger.warn('ALLOW_SELF_APPROVAL=true: users can approve their own records');
     }

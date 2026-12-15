@@ -29,7 +29,7 @@ export class ProbationReview {
 
   /** Sub-feature discriminator, e.g. 'tracking', 'review', 'feedback',
    *  'confirmation'. */
-  @Column({ type: 'varchar' })
+  @Column({ nullable: true, type: 'varchar' })
   recordType: string;
 
   @Column({ type: 'varchar', nullable: true })

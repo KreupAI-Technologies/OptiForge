@@ -47,7 +47,7 @@ export class PerformanceReview {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ nullable: true, unique: true, length: 50 })
   reviewNumber: string;
 
   @Column()
@@ -64,7 +64,8 @@ export class PerformanceReview {
   reviewerName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ReviewType,
     default: ReviewType.PERFORMANCE,
   })
@@ -77,20 +78,21 @@ export class PerformanceReview {
   })
   cycle: ReviewCycle;
 
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   reviewPeriodFrom: Date;
 
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   reviewPeriodTo: Date;
 
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   reviewDate: Date;
 
   @Column({ type: 'date', nullable: true })
   scheduledDate: Date;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ReviewStatus,
     default: ReviewStatus.SCHEDULED,
   })

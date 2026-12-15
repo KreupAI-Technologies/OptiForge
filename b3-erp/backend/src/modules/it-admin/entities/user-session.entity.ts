@@ -40,7 +40,8 @@ export class UserSession {
   refreshToken: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: SessionStatus,
     default: SessionStatus.ACTIVE,
   })

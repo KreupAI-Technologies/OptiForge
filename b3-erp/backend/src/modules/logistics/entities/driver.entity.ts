@@ -38,20 +38,21 @@ export class Driver {
   @Column({ type: 'varchar', nullable: true })
   employeeId: string;
 
-  @Column({ length: 100 })
+  @Column({ nullable: true, length: 100 })
   firstName: string;
 
   @Column({ length: 100, nullable: true })
   middleName: string;
 
-  @Column({ length: 100 })
+  @Column({ nullable: true, length: 100 })
   lastName: string;
 
   @Column({ length: 200 })
   fullName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: DriverStatus,
     default: DriverStatus.ACTIVE,
   })
@@ -80,7 +81,7 @@ export class Driver {
   @Column({ length: 20, nullable: true })
   alternateNumber: string;
 
-  @Column({ type: 'text' })
+  @Column({ nullable: true, type: 'text' })
   currentAddress: string;
 
   @Column({ nullable: true, length: 100 })
@@ -100,12 +101,13 @@ export class Driver {
   licenseNumber: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: LicenseType,
   })
   licenseType: LicenseType;
 
-  @Column({ type: 'date' })
+  @Column({ nullable: true, type: 'date' })
   licenseIssueDate: Date;
 
   @Column({ type: 'date' })
@@ -152,7 +154,7 @@ export class Driver {
   currentVehicleNumber: string;
 
   // Experience and Training
-  @Column({ type: 'int' })
+  @Column({ nullable: true, type: 'int' })
   experienceYears: number;
 
   @Column({ type: 'json', nullable: true })

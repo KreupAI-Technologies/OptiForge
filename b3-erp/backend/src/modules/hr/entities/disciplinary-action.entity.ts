@@ -38,7 +38,7 @@ export class DisciplinaryAction {
   @Column({ type: 'varchar', nullable: true })
   violationCategory: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   incidentDate: string;
 
   @Column({ type: 'varchar', nullable: true })

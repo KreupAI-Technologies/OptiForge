@@ -273,8 +273,8 @@ model Plant {
 
 model Warehouse {
   id            String  @id @default(uuid())
-  warehouseCode String  @unique @map("code")
-  warehouseName String  @map("name")
+  warehouseCode String  @unique @map("warehouseCode")
+  warehouseName String  @map("warehouseName")
   companyId     String
   company       Company @relation(fields: [companyId], references: [id])
   branchId      String?
@@ -873,16 +873,16 @@ model Employee {
 }
 
 model Shift {
-  id        String   @id @default(uuid())
+  id        String    @id @default(uuid())
   code      String
   name      String
-  startTime String? // e.g., "09:00"
-  endTime   String? // e.g., "18:00"
+  startTime DateTime? @db.Time(6) // e.g., "09:00"
+  endTime   DateTime? @db.Time(6) // e.g., "18:00"
   companyId String
-  company   Company  @relation(fields: [companyId], references: [id])
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  company   Company   @relation(fields: [companyId], references: [id])
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@unique([code, companyId])
   @@map("hr_shifts")
@@ -1891,12 +1891,12 @@ model CrmCampaign {
   // Campaign Details
   type      String // Email, Trade Show, Webinar, Advertisement, Referral Program, Social Media, Direct Mail, Other
   status    String   @default("Draft") // Draft, Scheduled, Active, Paused, Completed, Cancelled
-  startDate DateTime
-  endDate   DateTime
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
 
   description    String?
   objective      String?
-  targetAudience String?
+  targetAudience Json?
 
   // Budget & Costs
   budget          Float  @default(0)
@@ -1921,7 +1921,7 @@ model CrmCampaign {
   childCampaigns   CrmCampaign[] @relation("CampaignHierarchy")
 
   // Metadata
-  tags  String[]
+  tags  String?
   notes String?
 
   companyId String
@@ -2494,6 +2494,11 @@ model SalesQuotationItem {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  productId   String // required by the TypeORM entity on the same table
+  productCode String // required by the TypeORM entity on the same table
+  productName String // required by the TypeORM entity on the same table
+  totalAmount Decimal // required by the TypeORM entity on the same table
 
   @@map("sales_quotation_items")
 }
@@ -4983,7 +4988,7 @@ model AssetReturn {
   assetName      String
   assetTag       String?
   serialNumber   String?
-  assignedDate   DateTime?
+  assignedDate   DateTime?     @db.Date
   condition      String? // good, damaged, missing
   status         String        @default("pending") // pending, returned, damaged, not_returned, written_off
   returnedAt     DateTime?
@@ -5385,8 +5390,8 @@ model AssetAllocation {
   // Allocation details
   allocationType     String    @default("permanent") // permanent, temporary, project_based
   allocatedDate      DateTime
-  expectedReturnDate DateTime?
-  actualReturnDate   DateTime?
+  expectedReturnDate DateTime? @db.Date
+  actualReturnDate   DateTime? @db.Date
   returnedBy         String?
 
   // Status
@@ -5436,9 +5441,9 @@ model AssetRequest {
   specifications Json?
 
   // Timeline
-  requestDate     DateTime  @default(now())
+  requestDate     DateTime  @default(now()) @db.Date
   requiredByDate  DateTime?
-  fulfillmentDate DateTime?
+  fulfillmentDate DateTime? @db.Date
 
   // Status
   status String @default("pending") // pending, under_review, approved, rejected, fulfilled, cancelled
@@ -5584,8 +5589,8 @@ model PreventiveMaintenance {
   // Schedule details
   frequency           String // daily, weekly, monthly, quarterly, semi_annual, annual
   intervalDays        Int?
-  lastMaintenanceDate DateTime?
-  nextMaintenanceDate DateTime
+  lastMaintenanceDate DateTime? @db.Date
+  nextMaintenanceDate DateTime  @db.Date
 
   // Checklist
   maintenanceChecklist Json?
@@ -5630,8 +5635,8 @@ model AMCContract {
 
   // Contract details
   contractType String // comprehensive, non_comprehensive, labor_only, parts_only
-  startDate    DateTime
-  endDate      DateTime
+  startDate    DateTime @db.Date
+  endDate      DateTime @db.Date
   autoRenewal  Boolean  @default(false)
 
   // Coverage
@@ -5979,7 +5984,7 @@ model ComplianceDocument {
 model HRPolicy {
   id             String @id @default(uuid())
   policyCode     String
-  policyName     String
+  policyName     String @map("title")
   policyCategory String // employee_handbook, leave_policy, attendance_policy, expense_policy, code_of_conduct, other
 
   // Content
@@ -6125,7 +6130,7 @@ model CertificateRequest {
   customContent   String?
 
   // Timeline
-  requestDate    DateTime  @default(now())
+  requestDate    DateTime  @default(now()) @db.Date
   requiredByDate DateTime?
   issuedDate     DateTime?
 
@@ -6501,7 +6506,7 @@ model ReviewMeeting {
 
   // Meeting details
   meetingType   String // goal_setting, mid_cycle, final_review, feedback
-  scheduledDate DateTime
+  scheduledDate DateTime @db.Date
   scheduledTime String?
   duration      Int? // minutes
   location      String?
@@ -7025,8 +7030,8 @@ model TrainingSchedule {
 
   // Schedule details
   batchName String?
-  startDate DateTime
-  endDate   DateTime
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
   startTime String?
   endTime   String?
   timezone  String   @default("Asia/Kolkata")
@@ -7247,7 +7252,7 @@ model SkillAssessment {
   // Assessment details
   assessmentType    String // self, manager, peer, technical_panel
   assessmentPurpose String // baseline, periodic, promotion, project
-  assessmentDate    DateTime
+  assessmentDate    DateTime @db.Date
 
   // Skill ratings
   skillRatings  Json // [{skillId, skillName, category, currentLevel, targetLevel, gap}]
@@ -7309,7 +7314,7 @@ model CertificationTracking {
 
   // Dates
   earnedDate  DateTime?
-  expiryDate  DateTime?
+  expiryDate  DateTime? @db.Date
   renewalDate DateTime?
 
   // Status
@@ -7365,11 +7370,11 @@ model TrainingFeedback {
 
   // Overall ratings
   overallRating   Decimal // 1-5
-  contentRating   Decimal?
+  contentRating   Int?
   trainerRating   Decimal?
   materialRating  Decimal?
   venueRating     Decimal?
-  relevanceRating Decimal?
+  relevanceRating Int?
 
   // Detailed feedback
   detailedRatings Json? // Custom rating questions
@@ -7415,8 +7420,8 @@ model TrainingAssessment {
 
   // Configuration
   totalQuestions   Int
-  totalMarks       Decimal
-  passingMarks     Decimal
+  totalMarks       Int
+  passingMarks     Int
   passingPercent   Decimal?
   duration         Int? // minutes
   maxAttempts      Int      @default(1)
@@ -7467,7 +7472,7 @@ model TrainingAssessmentAttempt {
   responses Json? // [{questionId, response, isCorrect, marksObtained}]
 
   // Results
-  totalMarks    Decimal
+  totalMarks    Int
   marksObtained Decimal?
   percentage    Decimal?
   isPassed      Boolean?
@@ -8332,9 +8337,9 @@ model ComplianceCertificate {
   applicationNumber String?
 
   // Validity
-  issueDate   DateTime
-  validFrom   DateTime
-  validTo     DateTime?
+  issueDate   DateTime  @db.Date
+  validFrom   DateTime  @db.Date
+  validTo     DateTime? @db.Date
   isPermanent Boolean   @default(false)
 
   // Status
@@ -8383,8 +8388,8 @@ model PolicyViolation {
   policyName     String
   policyCategory String // attendance, leave, code_of_conduct, safety, harassment, data_security, expense
   violationType  String // minor, moderate, major, severe
-  violationDate  DateTime
-  reportedDate   DateTime @default(now())
+  violationDate  DateTime @db.Date
+  reportedDate   DateTime @default(now()) @db.Date
 
   // Description
   description         String
@@ -8457,7 +8462,7 @@ model DisciplinaryAction {
   violationId         String?
   reason              String
   violationType       String // misconduct, poor_performance, policy_violation, attendance, insubordination, harassment, theft, other
-  incidentDate        DateTime?
+  incidentDate        DateTime? @db.Date
   incidentDescription String?
 
   // Action type
@@ -8699,7 +8704,7 @@ model Grievance {
   severity         String    @default("medium") // low, medium, high, critical
   subject          String
   description      String
-  incidentDate     DateTime?
+  incidentDate     DateTime? @db.Date
   incidentLocation String?
 
   // Against (if applicable)
@@ -8803,7 +8808,7 @@ model POSHComplaint {
   respondentType        String? // employee, supervisor, third_party, visitor
 
   // Complaint details
-  incidentDate        DateTime
+  incidentDate        DateTime @db.Date
   incidentTime        String?
   incidentLocation    String
   incidentDescription String
@@ -8817,7 +8822,7 @@ model POSHComplaint {
   attachments Json? // [{fileName, fileUrl, description}]
 
   // Filing
-  filingDate DateTime @default(now())
+  filingDate DateTime @default(now()) @db.Date
   filingMode String   @default("written") // written, email, online, verbal_recorded
 
   // IC (Internal Committee)
@@ -8839,7 +8844,7 @@ model POSHComplaint {
 
   // Inquiry
   inquiryStatus    String    @default("pending") // pending, in_progress, completed, not_required
-  inquiryStartDate DateTime?
+  inquiryStartDate DateTime? @db.Date
   inquiryEndDate   DateTime?
   inquiryReport    String?
   inquiryFindings  String?
@@ -9506,10 +9511,10 @@ model FuelRecord {
 model Driver {
   id                  String    @id @default(uuid())
   driverCode          String
-  driverName          String
+  driverName          String    @map("fullName")
   dateOfBirth         DateTime?
   gender              String?
-  contactNumber       String
+  contactNumber       String    @map("mobileNumber")
   alternateNumber     String?
   email               String?
   address             String?
@@ -9520,7 +9525,7 @@ model Driver {
   panNumber           String?
   licenseNumber       String
   licenseType         String? // LMV, HMV, transport
-  licenseExpiry       DateTime
+  licenseExpiry       DateTime  @map("licenseExpiryDate") @db.Date
   licenseIssuingState String?
   badgeNumber         String?
   badgeExpiry         DateTime?
@@ -9927,7 +9932,7 @@ model LogisticsShipmentItem {
   totalValue          Decimal?          @db.Decimal(15, 2)
   lotNumber           String?
   batchNumber         String?
-  serialNumbers       String[]
+  serialNumbers       String?
   expiryDate          DateTime?
   isHazardous         Boolean           @default(false)
   hazmatClass         String?
@@ -9938,6 +9943,12 @@ model LogisticsShipmentItem {
   isActive            Boolean           @default(true)
   createdAt           DateTime          @default(now())
   updatedAt           DateTime          @updatedAt
+
+  itemId          String // required by the TypeORM entity on the same table
+  itemCode        String // required by the TypeORM entity on the same table
+  itemName        String // required by the TypeORM entity on the same table
+  orderedQuantity Decimal // required by the TypeORM entity on the same table
+  shippedQuantity Decimal // required by the TypeORM entity on the same table
 
   @@map("logistics_shipment_items")
 }
@@ -12351,7 +12362,7 @@ model SupportTicket {
 model TicketCategory {
   id           String           @id @default(uuid())
   categoryCode String
-  categoryName String
+  categoryName String           @map("name")
   parentId     String?
   parent       TicketCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
   children     TicketCategory[] @relation("CategoryHierarchy")
@@ -12449,10 +12460,10 @@ model SupportAgent {
   teamName String?
 
   // Skills & Expertise
-  skills             String[]
+  skills             Json?
   productExpertise   String[]
   languagesSupported String[]
-  certifications     String[]
+  certifications     Json?
 
   // Availability
   isAvailable        Boolean @default(true)
@@ -12483,6 +12494,8 @@ model SupportAgent {
 
   tickets     SupportTicket[]
   skillMatrix AgentSkillMatrix[]
+
+  name String // required by the TypeORM entity on the same table
 
   @@unique([agentCode, companyId])
   @@unique([email, companyId])
@@ -12848,7 +12861,7 @@ model SoftwareLicense {
 model SupportAutomationRule {
   id          String  @id @default(uuid())
   ruleCode    String
-  ruleName    String
+  ruleName    String  @map("name")
   description String?
 
   // Trigger
@@ -12883,7 +12896,7 @@ model SupportAutomationRule {
 model EscalationRule {
   id          String  @id @default(uuid())
   ruleCode    String
-  ruleName    String
+  ruleName    String  @map("name")
   description String?
 
   // Criteria
@@ -12895,7 +12908,7 @@ model EscalationRule {
   levels Json // Array of {level, afterMinutes, escalateTo, notifyUsers, action}
 
   // Notifications
-  notificationChannels String[] // email, sms, slack, teams
+  notificationChannels Json? // email, sms, slack, teams
   notificationTemplate String?
 
   isActive  Boolean  @default(true)
@@ -16122,7 +16135,7 @@ model EstimationLaborCostRates {
 }
 
 model EstimationMaterialCostRates {
-  id              String   @id @default(uuid())
+  id              String    @id @default(uuid())
   companyId       String
   materialCode    String?
   materialName    String
@@ -16132,10 +16145,10 @@ model EstimationMaterialCostRates {
   previousPrice   Float
   variancePercent Float
   supplier        String?
-  lastUpdated     String?
+  lastUpdated     DateTime? @db.Date
   status          String
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @default(now())
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
 
   @@map("estimation_material_cost_rates")
 }
@@ -16164,7 +16177,7 @@ model JobCostSheets {
   jobName            String
   projectType        String?
   customer           String?
-  costingDate        String
+  costingDate        DateTime @db.Date
   status             String
   materialCost       Float
   laborCost          Float
@@ -16188,8 +16201,8 @@ model Budgets {
   budgetName            String
   financialYearId       String?
   budgetType            String
-  startDate             String
-  endDate               String
+  startDate             DateTime  @db.Date
+  endDate               DateTime  @db.Date
   status                String
   department            String?
   costCenter            String?
@@ -16227,7 +16240,7 @@ model FixedAssets {
   assetCategory           String
   assetSubCategory        String?
   glAccountId             String?
-  acquisitionDate         String
+  acquisitionDate         DateTime  @db.Date
   acquisitionCost         Float
   supplier                String?
   invoiceNumber           String?
@@ -16237,7 +16250,7 @@ model FixedAssets {
   usefulLifeMonths        Int
   depreciationRate        Float?
   salvageValue            Float
-  depreciationStartDate   String
+  depreciationStartDate   DateTime  @db.Date
   accumulatedDepreciation Float
   netBookValue            Float
   lastDepreciationDate    DateTime?
@@ -16302,7 +16315,7 @@ model TaxMasters {
   taxType                String
   taxCategory            String
   taxRate                Float
-  effectiveFrom          String
+  effectiveFrom          DateTime  @db.Date
   effectiveTo            DateTime?
   description            String?
   taxPayableAccountId    String?
@@ -16321,7 +16334,7 @@ model CashFlowTransactions {
   id                String   @id @default(uuid())
   transactionNumber String
   periodId          String
-  transactionDate   String
+  transactionDate   DateTime @db.Date
   category          String
   flowType          String
   source            String
@@ -17160,6 +17173,8 @@ model HrIdCards {
   issuedBy         String
   updatedAt        DateTime @id
 
+  companyId String // required by the TypeORM entity on the same table
+
   @@map("hr_id_cards")
 }
 
@@ -17170,6 +17185,8 @@ model HrAccessCards {
   expiryDate   String
   accessZones  String?
   createdAt    DateTime @default(now())
+
+  companyId String // required by the TypeORM entity on the same table
 
   @@map("hr_access_cards")
 }
@@ -17183,6 +17200,8 @@ model HrStationery {
   supplier  String
   createdAt DateTime @default(now())
 
+  companyId String // required by the TypeORM entity on the same table
+
   @@map("hr_stationery")
 }
 
@@ -17193,6 +17212,8 @@ model HrAssetAudits {
   missing        Int
   completionDate String
   updatedAt      DateTime @id
+
+  companyId String // required by the TypeORM entity on the same table
 
   @@map("hr_asset_audits")
 }
@@ -17205,6 +17226,8 @@ model HrVehicleAssignments {
   odometerReadingStart Int
   createdAt            DateTime @default(now())
 
+  companyId String // required by the TypeORM entity on the same table
+
   @@map("hr_vehicle_assignments")
 }
 
@@ -17213,6 +17236,8 @@ model HrDocumentAuditLogs {
   timestamp  String
   employeeId String?
   remarks    String
+
+  companyId String // required by the TypeORM entity on the same table
 
   @@map("hr_document_audit_logs")
 }
@@ -17309,7 +17334,7 @@ model CycleCountPlans {
   planNumber    String
   title         String
   status        String
-  scheduledDate String
+  scheduledDate DateTime @db.Date
   warehouseId   String?
   warehouseName String?
   locationId    String?
@@ -17757,10 +17782,10 @@ model LogisticsDeliveryCoordinations {
 
 model ProductionFloorActivities {
   id                String   @id @default(uuid())
-  activityId        String?
-  workOrderId       String?
-  startTime         String?
-  efficiencyPercent Float?
+  activityId        String?  @map("activity_id")
+  workOrderId       String?  @map("work_order_id")
+  startTime         String?  @map("start_time")
+  efficiencyPercent Decimal? @map("efficiency_percent")
   created_at        DateTime @default(now())
 
   @@map("production_floor_activities")
@@ -17768,7 +17793,7 @@ model ProductionFloorActivities {
 
 model ProductionBomVerifications {
   id         String   @id @default(uuid())
-  bomCode    String?
+  bomCode    String?  @map("bom_code")
   status     String?
   created_at DateTime @default(now())
 
@@ -17786,8 +17811,8 @@ model ProductionGanttTasks {
 
 model ProductionMachineTimelines {
   id           String   @id @default(uuid())
-  machineCode  String?
-  currentShift String?
+  machineCode  String?  @map("machine_code")
+  currentShift String?  @map("current_shift")
   created_at   DateTime @default(now())
 
   @@map("production_machine_timelines")
@@ -17795,8 +17820,8 @@ model ProductionMachineTimelines {
 
 model ProductionAndonLines {
   id         String   @id @default(uuid())
-  lineName   String?
-  target     Float?
+  lineName   String?  @map("line_name")
+  target     Int?
   operator   String?
   created_at DateTime @default(now())
 
@@ -17815,6 +17840,8 @@ model FinanceApVendorAccount {
   vendorSince     DateTime?
   createdAt       DateTime  @default(now())
 
+  vendorName String // required by the TypeORM entity on the same table
+
   @@map("finance_ap_vendor_account")
 }
 
@@ -17825,12 +17852,14 @@ model FinanceArCustomerAccount {
   dueThisWeek        Float?
   lastCollectionDate DateTime?
   availableCredit    Float?
-  averageDaysDelayed Float?
+  averageDaysDelayed Int?
   collectionAgent    String?
   agingBuckets       Json?
   customerContact    Json?
   customerSince      DateTime?
   createdAt          DateTime  @default(now())
+
+  customerName String // required by the TypeORM entity on the same table
 
   @@map("finance_ar_customer_account")
 }
@@ -17839,9 +17868,11 @@ model CrmPricingRules {
   id                 String   @id @default(uuid())
   companyId          String?
   discountValue      Float?
-  applicableProducts Json?
-  usageCount         Float?
+  applicableProducts String?
+  usageCount         Int?
   createdAt          DateTime @default(now())
+
+  name String // required by the TypeORM entity on the same table
 
   @@map("crm_pricing_rules")
 }
@@ -17883,7 +17914,7 @@ model ProcurementCalendarEvents {
   companyId   String
   title       String
   type        String
-  eventDate   String
+  eventDate   DateTime @db.Date
   time        String?
   vendor      String?
   description String?
@@ -17899,12 +17930,12 @@ model ProcurementCalendarEvents {
 }
 
 model ProcurementBomReceipts {
-  id               String   @id @default(uuid())
+  id               String    @id @default(uuid())
   companyId        String
   bomCode          String
   productName      String
   submittedBy      String?
-  submittedDate    String?
+  submittedDate    DateTime? @db.Date
   status           String
   itemsCount       Int
   totalValue       Float
@@ -17913,8 +17944,8 @@ model ProcurementBomReceipts {
   materialsCount   Int
   prNumber         String?
   poNumber         String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @default(now())
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @default(now())
 
   @@map("procurement_bom_receipts")
 }
@@ -17941,7 +17972,7 @@ model ProcurementCategories {
 }
 
 model ProcurementSavingsInitiatives {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   companyId     String
   title         String
   description   String?
@@ -17950,17 +17981,17 @@ model ProcurementSavingsInitiatives {
   targetSavings Float
   actualSavings Float
   owner         String?
-  startDate     String?
-  endDate       String?
+  startDate     DateTime? @db.Date
+  endDate       DateTime? @db.Date
   status        String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
 
   @@map("procurement_savings_initiatives")
 }
 
 model ProcurementVendorScorecards {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   companyId     String
   vendorCode    String?
   vendorName    String
@@ -17975,16 +18006,16 @@ model ProcurementVendorScorecards {
   riskLevel     String
   totalSpend    Float
   totalOrders   Int
-  lastEvaluated String?
+  lastEvaluated DateTime? @db.Date
   status        String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @default(now())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
 
   @@map("procurement_vendor_scorecards")
 }
 
 model ProcurementVendors {
-  id                String   @id @default(uuid())
+  id                String    @id @default(uuid())
   companyId         String
   vendorCode        String?
   legalName         String
@@ -18005,11 +18036,11 @@ model ProcurementVendors {
   documents         Json?
   totalPOs          Int
   totalSpendYTD     Float
-  registeredDate    String?
-  lastOrderDate     String?
+  registeredDate    DateTime? @db.Date
+  lastOrderDate     DateTime? @db.Date
   notes             String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @default(now())
 
   @@map("procurement_vendors")
 }
@@ -19197,14 +19228,14 @@ model PmBoqLineTemplates {
 }
 
 model PmProjectPlans {
-  id                  String   @id @default(uuid())
+  id                  String    @id @default(uuid())
   companyId           String
   projectCode         String?
   projectName         String
   client              String?
   projectManager      String?
-  startDate           String?
-  endDate             String?
+  startDate           DateTime? @db.Date
+  endDate             DateTime? @db.Date
   estimatedBudget     Float
   actualBudget        Float
   status              String
@@ -19219,8 +19250,8 @@ model PmProjectPlans {
   riskLevel           String
   plannedHours        Int
   actualHours         Int
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @default(now())
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now())
 
   @@map("pm_project_plans")
 }

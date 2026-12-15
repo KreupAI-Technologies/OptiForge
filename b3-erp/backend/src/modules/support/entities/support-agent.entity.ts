@@ -57,8 +57,8 @@ export class SupportAgent {
   @Column({ type: 'int', default: 0 })
   resolvedThisMonth: number;
 
-  @Column({ type: 'varchar', nullable: true })
-  avgResolutionTime: string;
+  @Column({ type: 'int', nullable: true })
+  avgResolutionTime: number;
 
   @Column({ type: 'numeric', precision: 4, scale: 2, default: 0 })
   satisfaction: number;
