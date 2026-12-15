@@ -19,6 +19,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     async validate(payload: any) {
-        return { id: payload.sub, username: payload.username };
+        return {
+            id: payload.sub,
+            username: payload.username,
+            isSystemAdmin: payload.isSystemAdmin === true,
+            permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
+        };
     }
 }

@@ -11,6 +11,8 @@ import {
   HttpStatus,
   Patch,
   UseGuards,
+  Req,
+  ForbiddenException,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../../common/guards/permissions.guard';
@@ -26,6 +28,7 @@ import { UserService } from '../services/user.service';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateUserDto } from '../dto/update-user.dto';
 import { ChangePasswordDto, ResetPasswordDto } from '../dto/change-password.dto';
+import { AUTHENTICATED } from '../../../common/access/access-policy';
 
 @ApiTags('IT Admin - Users')
 @Controller('it-admin/users')
@@ -40,7 +43,8 @@ export class UserController {
     status: HttpStatus.CREATED,
     description: 'User created successfully',
   })
-  async create(@Body() createDto: CreateUserDto): Promise<any> {
+  async create(@Body() createDto: CreateUserDto, @Req() req: any): Promise<any> {
+    assertNoAdminEscalation(createDto, req.user);
     return this.userService.create(createDto);
   }
 
@@ -105,10 +109,13 @@ export class UserController {
   async update(
     @Param('id') id: string,
     @Body() updateDto: UpdateUserDto,
+    @Req() req: any,
   ): Promise<any> {
+    assertNoAdminEscalation(updateDto, req.user);
     return this.userService.update(id, updateDto);
   }
 
+  @Permissions(AUTHENTICATED)
   @Patch(':id/change-password')
   @ApiOperation({ summary: 'Change user password' })
   @ApiParam({ name: 'id', description: 'User ID' })
@@ -119,7 +126,13 @@ export class UserController {
   async changePassword(
     @Param('id') id: string,
     @Body() changePasswordDto: ChangePasswordDto,
+    @Req() req: any,
   ): Promise<any> {
+    // Self-service: users change their own password; only system admins may
+    // change someone else's (they should normally use reset-password).
+    if (req.user?.id !== id && !req.user?.isSystemAdmin) {
+      throw new ForbiddenException('You can only change your own password');
+    }
     return this.userService.changePassword(id, changePasswordDto);
   }
 
@@ -195,5 +208,12 @@ export class UserController {
   })
   async remove(@Param('id') id: string): Promise<void> {
     return this.userService.remove(id);
+  }
+}
+
+/** Only a system admin may create or promote another system admin. */
+function assertNoAdminEscalation(dto: { isSystemAdmin?: boolean }, caller: any): void {
+  if (dto?.isSystemAdmin && !caller?.isSystemAdmin) {
+    throw new ForbiddenException('Only a system administrator can grant system administrator rights');
   }
 }

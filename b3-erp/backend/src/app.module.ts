@@ -1,3 +1,4 @@
+import { AccessGuard } from './common/access';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -163,6 +164,12 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Authorisation: every authenticated route needs the permission its
+    // module and HTTP method call for (see common/access/access-policy.ts).
+    {
+      provide: APP_GUARD,
+      useClass: AccessGuard,
     },
     AuditLogger,
   ],
