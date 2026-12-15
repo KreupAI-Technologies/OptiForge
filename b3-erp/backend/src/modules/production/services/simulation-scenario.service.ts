@@ -1,17 +1,23 @@
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { SimulationScenario, SimulationStatus, SimulationType } from '../entities/simulation-scenario.entity';
+  SimulationScenario,
+  SimulationStatus,
+  SimulationType,
+} from '../entities/simulation-scenario.entity';
+import { HistoricalRates, missingInputs, resolveInputs, simulate } from './simulation-model';
+
+/** Completed work orders from this many days back set cost, lead time and on-time rates. */
+const HISTORY_DAYS = 180;
 
 @Injectable()
 export class SimulationScenarioService {
   constructor(
     @InjectRepository(SimulationScenario)
     private readonly simulationScenarioRepository: Repository<SimulationScenario>,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
   ) {}
 
   async create(createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
@@ -20,7 +26,9 @@ export class SimulationScenarioService {
     });
 
     if (existing) {
-      throw new BadRequestException(`Simulation Scenario ${createDto.scenarioNumber} already exists`);
+      throw new BadRequestException(
+        `Simulation Scenario ${createDto.scenarioNumber} already exists`,
+      );
     }
 
     const scenario = this.simulationScenarioRepository.create(createDto);
@@ -43,7 +51,9 @@ export class SimulationScenarioService {
     }
 
     if (filters?.simulationType) {
-      query.andWhere('scenario.simulationType = :simulationType', { simulationType: filters.simulationType });
+      query.andWhere('scenario.simulationType = :simulationType', {
+        simulationType: filters.simulationType,
+      });
     }
 
     query.orderBy('scenario.createdAt', 'DESC');
@@ -72,48 +82,87 @@ export class SimulationScenarioService {
     await this.simulationScenarioRepository.remove(scenario);
   }
 
+  /**
+   * Runs the scenario through a deterministic rough-cut capacity model (see
+   * simulation-model.ts): the scenario's baseline and change parameters, with
+   * cost per unit, lead time and on-time rate measured from work orders
+   * completed in the last 180 days. It used to return random KPIs.
+   * A scenario missing inputs is refused with the list of what is missing.
+   */
   async runSimulation(id: string, runBy: string): Promise<SimulationScenario> {
     const scenario = await this.findOne(id);
 
     if (scenario.status === 'running') {
       throw new BadRequestException('Simulation is already running');
     }
+    const rates = await this.historicalRates();
+    const missing = missingInputs(scenario, rates);
+    if (missing.length) {
+      throw new BadRequestException(`The scenario needs: ${missing.join(', ')}`);
+    }
 
-    scenario.status = 'running';
-    scenario.simulationStart = new Date();
-    scenario.runBy = runBy;
-    scenario.runAt = new Date();
-    await this.simulationScenarioRepository.save(scenario);
+    const started = new Date();
+    const { results, comparison, recommendations, sensitivity } = simulate(
+      scenario,
+      resolveInputs(scenario, rates),
+    );
 
-    // Mock simulation execution
-    scenario.simulationResults = {
-      kpis: {
-        throughput: 1000 + Math.random() * 200,
-        leadTime: 24 + Math.random() * 8,
-        utilization: 75 + Math.random() * 15,
-        onTimeDelivery: 85 + Math.random() * 10,
-        inventoryTurns: 8 + Math.random() * 4,
-        totalCost: 100000 + Math.random() * 50000,
-      },
-      bottlenecks: [],
-      resourceUtilization: [],
-      inventoryProjections: [],
-      costBreakdown: [],
-    };
-
+    scenario.simulationStart = started;
+    scenario.runBy = runBy || scenario.runBy;
+    scenario.runAt = started;
+    scenario.simulationResults = results;
+    scenario.comparisonWithBaseline = comparison;
+    scenario.recommendations = recommendations;
+    scenario.sensitivityAnalysis = sensitivity;
     scenario.status = 'completed';
     scenario.simulationEnd = new Date();
 
     return this.simulationScenarioRepository.save(scenario);
   }
 
-  async compareScenarios(scenarioIds: string[]): Promise<any> {
-    const scenarios = await Promise.all(
-      scenarioIds.map(id => this.findOne(id))
+  /** Cost per unit, cost mix, lead time and on-time rate from recently completed work orders. */
+  private async historicalRates(): Promise<HistoricalRates> {
+    const [r] = await this.dataSource.query(
+      `SELECT COUNT(*)::int AS n,
+              SUM("producedQuantity") AS produced,
+              SUM("actualTotalCost") AS total,
+              SUM("actualMaterialCost") AS material,
+              SUM("actualLaborCost") AS labor,
+              SUM("actualOverheadCost") AS overhead,
+              AVG(("actualEndDate" - "actualStartDate"))
+                FILTER (WHERE "actualStartDate" IS NOT NULL AND "actualEndDate" IS NOT NULL) AS lead,
+              AVG(CASE WHEN "actualEndDate" <= COALESCE("requiredByDate", "plannedEndDate") THEN 100.0 ELSE 0 END)
+                FILTER (WHERE "actualEndDate" IS NOT NULL) AS ontime
+         FROM work_orders
+        WHERE status::text IN ('Completed', 'Closed')
+          AND COALESCE("completedAt", "actualEndDate"::timestamp) >= NOW() - ($1 || ' days')::interval`,
+      [String(HISTORY_DAYS)],
     );
+    const n = Number(r?.n) || 0;
+    const produced = Number(r?.produced) || 0;
+    const total = Number(r?.total) || 0;
+    const split = (Number(r?.material) || 0) + (Number(r?.labor) || 0) + (Number(r?.overhead) || 0);
+    return {
+      sampleSize: n,
+      costPerUnit: produced > 0 && total > 0 ? total / produced : null,
+      costShares:
+        split > 0
+          ? {
+              material: (Number(r.material) || 0) / split,
+              labor: (Number(r.labor) || 0) / split,
+              overhead: (Number(r.overhead) || 0) / split,
+            }
+          : null,
+      leadTimeDays: r?.lead === null || r?.lead === undefined ? null : Number(r.lead),
+      onTimePercent: r?.ontime === null || r?.ontime === undefined ? null : Number(r.ontime),
+    };
+  }
+
+  async compareScenarios(scenarioIds: string[]): Promise<any> {
+    const scenarios = await Promise.all(scenarioIds.map((id) => this.findOne(id)));
 
     return {
-      scenarios: scenarios.map(s => ({
+      scenarios: scenarios.map((s) => ({
         id: s.id,
         name: s.name,
         simulationType: s.simulationType,
