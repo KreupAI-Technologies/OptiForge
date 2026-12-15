@@ -6,6 +6,7 @@ import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { LeaveTransaction } from '@/data/hr/leave-balances';
 import { LeaveService } from '@/services/leave.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 const STATUS_MAP: Record<string, LeaveTransaction['status']> = {
   PENDING: 'pending',
@@ -322,7 +323,7 @@ export default function LeaveStatusPage() {
     const csv = [header, ...rows]
       .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

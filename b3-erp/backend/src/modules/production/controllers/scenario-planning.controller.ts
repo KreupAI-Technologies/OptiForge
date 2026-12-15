@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ScenarioPlanningService } from '../services/scenario-planning.service';
 import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/scenario-planning.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resilience - Scenario Planning')
 @Controller('production/resilience/scenario-planning')
 export class ScenarioPlanningController {
@@ -13,7 +14,7 @@ export class ScenarioPlanningController {
   @Post()
   @ApiOperation({ summary: 'Create scenario' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async create(@Body(new EntityBodyPipe(ScenarioPlanning)) createDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.create(createDto);
   }
 
@@ -47,7 +48,7 @@ export class ScenarioPlanningController {
   @Put(':id')
   @ApiOperation({ summary: 'Update scenario' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ScenarioPlanning)) updateDto: Partial<ScenarioPlanning>): Promise<ScenarioPlanning> {
     return this.scenarioPlanningService.update(id, updateDto);
   }
 

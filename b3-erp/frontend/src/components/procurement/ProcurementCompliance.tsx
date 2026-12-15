@@ -17,6 +17,7 @@ import {
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProcurementComplianceProps {}
 
@@ -67,7 +68,7 @@ function toCsv(rows: Array<Record<string, unknown>>): string {
 
 function downloadCsv(filename: string, rows: Array<Record<string, unknown>>): void {
   const csv = toCsv(rows);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

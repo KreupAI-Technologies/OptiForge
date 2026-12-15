@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { RoutingTemplateService } from '../services/routing-template.service';
 import { RoutingTemplate } from '../entities/routing-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Settings')
 @Controller('production/routing-templates')
 export class RoutingTemplateController {
@@ -13,7 +14,7 @@ export class RoutingTemplateController {
   @Post()
   @ApiOperation({ summary: 'Create a new routing template' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
+  async create(@Body(new EntityBodyPipe(RoutingTemplate)) createDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
     return this.service.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class RoutingTemplateController {
   @Put(':id')
   @ApiOperation({ summary: 'Update routing template' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(RoutingTemplate)) updateDto: Partial<RoutingTemplate>): Promise<RoutingTemplate> {
     return this.service.update(id, updateDto);
   }
 

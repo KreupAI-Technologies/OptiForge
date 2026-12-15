@@ -11,6 +11,7 @@ import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { IntercompanyTransactionService } from '../services/intercompany-transaction.service';
 import { IntercompanyTransaction } from '../entities/intercompany-transaction.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Intercompany')
 @Controller('finance/intercompany-transactions')
 export class IntercompanyTransactionController {
@@ -31,7 +32,7 @@ export class IntercompanyTransactionController {
   @Post()
   @ApiOperation({ summary: 'Create intercompany transaction' })
   create(
-    @Body() dto: Partial<IntercompanyTransaction>,
+    @Body(new EntityBodyPipe(IntercompanyTransaction)) dto: Partial<IntercompanyTransaction>,
   ): Promise<IntercompanyTransaction> {
     return this.service.create(dto);
   }
@@ -40,7 +41,7 @@ export class IntercompanyTransactionController {
   @ApiOperation({ summary: 'Update intercompany transaction' })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<IntercompanyTransaction>,
+    @Body(new EntityBodyPipe(IntercompanyTransaction)) dto: Partial<IntercompanyTransaction>,
   ): Promise<IntercompanyTransaction> {
     return this.service.update(id, dto);
   }

@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { TeamMessageService } from '../services/team-message.service';
 import { TeamMessage, MessageType, ChannelType } from '../entities/team-message.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Collaboration - Team Messages')
 @Controller('production/collaboration/team-messages')
 export class TeamMessageController {
@@ -13,7 +14,7 @@ export class TeamMessageController {
   @Post()
   @ApiOperation({ summary: 'Create team message' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<TeamMessage>): Promise<TeamMessage> {
+  async create(@Body(new EntityBodyPipe(TeamMessage)) createDto: Partial<TeamMessage>): Promise<TeamMessage> {
     return this.teamMessageService.create(createDto);
   }
 
@@ -154,7 +155,7 @@ export class TeamMessageController {
   @ApiParam({ name: 'id' })
   async createReply(
     @Param('id') id: string,
-    @Body() replyDto: Partial<TeamMessage>,
+    @Body(new EntityBodyPipe(TeamMessage)) replyDto: Partial<TeamMessage>,
   ): Promise<TeamMessage> {
     return this.teamMessageService.createReply(id, replyDto);
   }

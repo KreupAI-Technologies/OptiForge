@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Download, Upload, CheckCircle, AlertCircle, Clock, Calendar, TrendingUp } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface PFReturn {
   id: string;
@@ -114,7 +115,7 @@ export default function Page() {
     const headers = ['Return Month', 'Return Type', 'Establishment', 'Establishment Code', 'Due Date', 'Filing Date', 'Status', 'Total Employees', 'Eligible Employees', 'Gross Wages', 'Employee Contribution (12%)', 'Employer Contribution (13%)', 'Admin Charges', 'Total Amount', 'Challan Number'];
     const row = [r.returnMonth, r.returnType, r.establishment, r.establishmentCode, r.dueDate, r.filingDate ?? '', r.status, String(r.totalEmployees), String(r.eligibleEmployees), String(r.grossWages), String(r.employeeContribution), String(r.employerContribution), String(r.adminCharges), String(r.totalAmount), r.challanNumber ?? ''];
     const csv = [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;

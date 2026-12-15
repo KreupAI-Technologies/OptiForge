@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { PmBoqLineTemplatesService } from '../services/pm-boq-line-templates.service';
 import { PmBoqLineTemplateEntity } from '../entities/pm-boq-line-template.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/boq-line-templates')
 export class PmBoqLineTemplatesController {
   constructor(private readonly service: PmBoqLineTemplatesService) {}
@@ -17,12 +18,12 @@ export class PmBoqLineTemplatesController {
   }
 
   @Post()
-  create(@Body() body: Partial<PmBoqLineTemplateEntity>) {
+  create(@Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<PmBoqLineTemplateEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PmBoqLineTemplateEntity)) body: Partial<PmBoqLineTemplateEntity>) {
     return this.service.update(id, body);
   }
 

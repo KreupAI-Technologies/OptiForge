@@ -169,6 +169,8 @@ const MIGRATION_ORDER: string[] = [
     // catalog upsert) + procurement Quality Assurance (inspections, templates, NCRs)
     '2026_07_procurement_supplier_portal_txn.sql',
     '2026_07_procurement_quality.sql',
+    // Tenant isolation: users belong to a company (GAP-01)
+    '2026_12_it_users_company.sql',
 ];
 
 function buildDataSourceOptions(): DataSourceOptions {

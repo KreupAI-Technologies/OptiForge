@@ -53,6 +53,14 @@ jobs:
       - name: Run linting
         run: npm run lint
 
+      - name: Migrations build the schema the entities expect
+        # Runs every migration on the empty service database, then fails if any
+        # entity change has no migration (see docs/database-migrations.md).
+        run: npm run migration:check
+        env:
+          DATABASE_URL: postgres://test:test@localhost:5432/test_db
+          DB_SSL: 'false'
+
       - name: Run unit tests
         run: npm test -- --coverage
         env:
@@ -61,6 +69,7 @@ jobs:
           DATABASE_USER: test
           DATABASE_PASSWORD: test
           DATABASE_NAME: test_db
+          # Runs test/integration/tenant-typeorm.pg.spec.ts against the service DB.
           # Runs the *.pg.spec.ts integration tests against the service DB.
           TENANT_TEST_DATABASE_URL: postgres://test:test@localhost:5432/test_db
 
@@ -300,7 +309,7 @@ jobs:
       - name: Start backend server
         # NestJS reads DB_* (not DATABASE_*); DB_SYNCHRONIZE=true lets TypeORM
         # create the schema in the ephemeral test DB and the admin-user seeder
-        # run, so the E2E login (admin/Admin@123) has something to authenticate.
+        # run, so the E2E login (admin + INITIAL_ADMIN_PASSWORD below) has something to authenticate.
         run: npm run start:prod > /tmp/backend.log 2>&1 &
         working-directory: b3-erp/backend
         env:
@@ -318,6 +327,11 @@ jobs:
           JWT_SECRET: test-secret-key
           FRONTEND_URL: http://localhost:3000
           PORT: 3001
+          # Test-only admin for the ephemeral E2E database (matches
+          # b3-erp/frontend/e2e/utils/test-helpers.ts). No forced change so the
+          # specs can go straight to the dashboard.
+          INITIAL_ADMIN_PASSWORD: E2e-Admin-Pass-2026!
+          INITIAL_ADMIN_FORCE_PASSWORD_CHANGE: 'false'
 
       - name: Wait for backend
         # Schema sync (DB_SYNCHRONIZE) + seeders can take a while on first boot.

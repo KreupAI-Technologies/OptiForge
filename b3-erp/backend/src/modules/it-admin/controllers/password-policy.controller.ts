@@ -12,6 +12,7 @@ import {
 } from '../services/password-policy.service';
 import { PasswordPolicy } from '../entities/password-policy.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Password Policy')
 @Controller('it-admin/password-policy')
 export class PasswordPolicyController {
@@ -37,7 +38,7 @@ export class PasswordPolicyController {
   @ApiOperation({ summary: 'Upsert password policy for company' })
   @ApiQuery({ name: 'companyId', required: false })
   async upsert(
-    @Body() data: Partial<PasswordPolicy>,
+    @Body(new EntityBodyPipe(PasswordPolicy)) data: Partial<PasswordPolicy>,
     @Query('companyId') companyId?: string,
   ): Promise<PasswordPolicy> {
     return this.service.upsert(data, companyId);

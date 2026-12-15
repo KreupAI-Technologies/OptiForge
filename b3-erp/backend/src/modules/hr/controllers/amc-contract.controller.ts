@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { AmcContractService } from '../services/amc-contract.service';
 import { AmcContract } from '../entities/amc-contract.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - AMC Contracts')
 @Controller('hr/amc-contracts')
 export class AmcContractController {
@@ -32,7 +33,7 @@ export class AmcContractController {
 
   @Post()
   create(
-    @Body() body: Partial<AmcContract> & { companyId: string },
+    @Body(new EntityBodyPipe(AmcContract)) body: Partial<AmcContract> & { companyId: string },
   ): Promise<AmcContract> {
     return this.service.create({
       ...body,
@@ -43,7 +44,7 @@ export class AmcContractController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<AmcContract>,
+    @Body(new EntityBodyPipe(AmcContract)) body: Partial<AmcContract>,
   ): Promise<AmcContract> {
     return this.service.update(id, body);
   }

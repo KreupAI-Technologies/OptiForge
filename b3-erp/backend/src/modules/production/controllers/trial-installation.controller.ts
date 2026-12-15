@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { TrialInstallationService } from '../services/trial-installation.service';
 import { TrialInstallation } from '../entities/trial-installation.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Trial Installations')
 @Controller('production/trial-installations')
 export class TrialInstallationController {
@@ -13,7 +14,7 @@ export class TrialInstallationController {
   @Post()
   @ApiOperation({ summary: 'Create a new trial installation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
+  async create(@Body(new EntityBodyPipe(TrialInstallation)) createDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class TrialInstallationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update trial installation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(TrialInstallation)) updateDto: Partial<TrialInstallation>): Promise<TrialInstallation> {
     return this.service.update(id, updateDto);
   }
 

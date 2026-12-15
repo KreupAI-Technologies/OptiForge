@@ -12,6 +12,7 @@ import {
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { CPQApprovalItemService } from '../services/cpq-approval-item.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/approval-items')
 export class CPQApprovalItemController {
   constructor(
@@ -38,7 +39,7 @@ export class CPQApprovalItemController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQApprovalItem>,
+    @Body(new EntityBodyPipe(CPQApprovalItem)) data: Partial<CPQApprovalItem>,
   ): Promise<CPQApprovalItem> {
     return this.cpqApprovalItemService.create(companyId, data);
   }
@@ -47,7 +48,7 @@ export class CPQApprovalItemController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<CPQApprovalItem>,
+    @Body(new EntityBodyPipe(CPQApprovalItem)) data: Partial<CPQApprovalItem>,
   ): Promise<CPQApprovalItem> {
     return this.cpqApprovalItemService.update(companyId, id, data);
   }

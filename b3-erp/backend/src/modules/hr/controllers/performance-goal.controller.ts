@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { PerformanceGoalService } from '../services/performance-goal.service';
 import { PerformanceGoal } from '../entities/performance-goal.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Performance Goals')
 @Controller('hr/performance-goals')
 export class PerformanceGoalController {
@@ -32,7 +33,7 @@ export class PerformanceGoalController {
 
   @Post()
   create(
-    @Body() body: Partial<PerformanceGoal> & { companyId: string; recordType: string },
+    @Body(new EntityBodyPipe(PerformanceGoal)) body: Partial<PerformanceGoal> & { companyId: string; recordType: string },
   ): Promise<PerformanceGoal> {
     return this.service.create({
       ...body,
@@ -44,7 +45,7 @@ export class PerformanceGoalController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PerformanceGoal>,
+    @Body(new EntityBodyPipe(PerformanceGoal)) body: Partial<PerformanceGoal>,
   ): Promise<PerformanceGoal> {
     return this.service.update(id, body);
   }

@@ -17,6 +17,7 @@ import {
   Save,
   Trash2
 } from 'lucide-react'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 const companyId = 'default-company-id'
 
@@ -149,7 +150,7 @@ export default function PricingMarkupPage() {
     const csv = [headers, ...rows]
       .map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

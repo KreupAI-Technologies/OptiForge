@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { BookOpen, Download, FileText, Users, Calendar, CheckCircle, Plus } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceRegister } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface StatutoryRegister {
   id: string;
@@ -113,7 +114,7 @@ export default function Page() {
     ];
     const escape = (v: string) => `"${(v ?? '').replace(/"/g, '""')}"`;
     const csv = [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

@@ -13,6 +13,7 @@ import {
 import { CrmPricingRuleService } from './services/crm-pricing-rule.service';
 import { CrmPricingRule } from './entities/crm-pricing-rule.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/pricing-rules')
 export class CrmPricingRuleController {
   constructor(private readonly service: CrmPricingRuleService) {}
@@ -29,12 +30,12 @@ export class CrmPricingRuleController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<CrmPricingRule>) {
+  create(@Body(new EntityBodyPipe(CrmPricingRule)) data: Partial<CrmPricingRule>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<CrmPricingRule>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmPricingRule)) data: Partial<CrmPricingRule>) {
     return this.service.update(id, data);
   }
 

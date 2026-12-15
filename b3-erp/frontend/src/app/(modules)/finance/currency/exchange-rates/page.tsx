@@ -14,6 +14,7 @@ import {
   CheckCircle
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ExchangeRate {
   id: string
@@ -208,7 +209,7 @@ export default function ExchangeRatesPage() {
         const csvContent = [headers, ...rows].join('\n')
 
         // Create and download CSV file
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+        const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' })
         const link = document.createElement('a')
         const url = URL.createObjectURL(blob)
         link.setAttribute('href', url)

@@ -6,6 +6,7 @@ import {
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Settings,
   Eye, EyeOff, Copy, Printer, FileDown, X, Check, MoreVertical
 } from 'lucide-react'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // ============= Types =============
 export interface Column<T = any> {
@@ -156,7 +157,7 @@ export function DataTable<T extends Record<string, any>>({
     ).join('\n')
 
     const csv = `${headers}\n${rows}`
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

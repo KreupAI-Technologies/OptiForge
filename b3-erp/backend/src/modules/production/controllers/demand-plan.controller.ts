@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { DemandPlanService } from '../services/demand-plan.service';
 import { DemandPlan } from '../entities/demand-plan.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Demand Planning')
 @Controller('production/demand-plans')
 export class DemandPlanController {
@@ -13,7 +14,7 @@ export class DemandPlanController {
   @Post()
   @ApiOperation({ summary: 'Create a new demand plan' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<DemandPlan>): Promise<DemandPlan> {
+  async create(@Body(new EntityBodyPipe(DemandPlan)) createDto: Partial<DemandPlan>): Promise<DemandPlan> {
     return this.demandPlanService.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class DemandPlanController {
   @Put(':id')
   @ApiOperation({ summary: 'Update demand plan' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<DemandPlan>): Promise<DemandPlan> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DemandPlan)) updateDto: Partial<DemandPlan>): Promise<DemandPlan> {
     return this.demandPlanService.update(id, updateDto);
   }
 

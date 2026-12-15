@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { AdvancedFeatureService } from '../services/advanced-feature.service';
 import { AdvancedFeature } from '../entities/advanced-feature.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('finance/advanced-features')
 export class AdvancedFeatureController {
   constructor(private readonly service: AdvancedFeatureService) {}
@@ -17,12 +18,12 @@ export class AdvancedFeatureController {
   }
 
   @Post()
-  create(@Body() body: Partial<AdvancedFeature>) {
+  create(@Body(new EntityBodyPipe(AdvancedFeature)) body: Partial<AdvancedFeature>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<AdvancedFeature>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(AdvancedFeature)) body: Partial<AdvancedFeature>) {
     return this.service.update(id, body);
   }
 

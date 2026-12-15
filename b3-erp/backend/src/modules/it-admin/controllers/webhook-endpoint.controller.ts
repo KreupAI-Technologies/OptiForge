@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { WebhookEndpointService } from '../services/webhook-endpoint.service';
 import { WebhookEndpoint } from '../entities/webhook-endpoint.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Webhook Endpoints')
 @Controller('it-admin/webhook-endpoints')
 export class WebhookEndpointController {
@@ -38,7 +39,7 @@ export class WebhookEndpointController {
 
   @Post()
   @ApiOperation({ summary: 'Create webhook endpoint' })
-  async create(@Body() data: Partial<WebhookEndpoint>): Promise<WebhookEndpoint> {
+  async create(@Body(new EntityBodyPipe(WebhookEndpoint)) data: Partial<WebhookEndpoint>): Promise<WebhookEndpoint> {
     return this.service.create(data);
   }
 
@@ -46,7 +47,7 @@ export class WebhookEndpointController {
   @ApiOperation({ summary: 'Update webhook endpoint' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<WebhookEndpoint>,
+    @Body(new EntityBodyPipe(WebhookEndpoint)) data: Partial<WebhookEndpoint>,
   ): Promise<WebhookEndpoint> {
     return this.service.update(id, data);
   }

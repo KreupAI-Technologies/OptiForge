@@ -13,6 +13,7 @@ import {
 import { QuoteTemplateService } from './services/quote-template.service';
 import { QuoteTemplate } from './entities/quote-template.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/quote-templates')
 export class QuoteTemplateController {
   constructor(private readonly service: QuoteTemplateService) {}
@@ -29,12 +30,12 @@ export class QuoteTemplateController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  create(@Body() data: Partial<QuoteTemplate>) {
+  create(@Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<QuoteTemplate>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>) {
     return this.service.update(id, data);
   }
 

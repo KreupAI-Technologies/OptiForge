@@ -12,6 +12,7 @@ import {
 import { MaterialCostRate } from '../entities/material-cost-rate.entity';
 import { MaterialCostRateService } from '../services/material-cost-rate.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/material-costs')
 export class MaterialCostRateController {
   constructor(
@@ -21,7 +22,7 @@ export class MaterialCostRateController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<MaterialCostRate>,
+    @Body(new EntityBodyPipe(MaterialCostRate)) data: Partial<MaterialCostRate>,
   ): Promise<MaterialCostRate> {
     return this.materialCostRateService.create(companyId, data);
   }
@@ -50,7 +51,7 @@ export class MaterialCostRateController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<MaterialCostRate>,
+    @Body(new EntityBodyPipe(MaterialCostRate)) data: Partial<MaterialCostRate>,
   ): Promise<MaterialCostRate> {
     return this.materialCostRateService.update(companyId, id, data);
   }

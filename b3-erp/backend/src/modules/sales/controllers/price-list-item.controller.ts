@@ -11,6 +11,7 @@ import {
 import { PriceListItemService } from '../services/price-list-item.service';
 import { PriceListItem } from '../entities/price-list-item.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/pricing/lists')
 export class PriceListItemController {
   constructor(private readonly service: PriceListItemService) {}
@@ -26,12 +27,12 @@ export class PriceListItemController {
   }
 
   @Post()
-  create(@Body() data: Partial<PriceListItem>) {
+  create(@Body(new EntityBodyPipe(PriceListItem)) data: Partial<PriceListItem>) {
     return this.service.create(data);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Partial<PriceListItem>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(PriceListItem)) data: Partial<PriceListItem>) {
     return this.service.update(id, data);
   }
 

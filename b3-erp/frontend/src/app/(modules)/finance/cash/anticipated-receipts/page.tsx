@@ -23,6 +23,7 @@ import {
   X,
   Send,
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface AnticipatedReceipt {
   id: string;
@@ -263,7 +264,7 @@ export default function AnticipatedReceiptsPage() {
       r.referenceNumber, r.paymentMethod, r.contactPerson, r.contactEmail, r.description,
     ].map(escape).join(','));
     const csv = [headers.map(escape).join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

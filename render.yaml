@@ -31,9 +31,13 @@ services:
       - key: NODE_OPTIONS
         value: "--max-old-space-size=460"
       # DEMO ONLY: bypass the global JWT guard (demo frontend sends no token,
-      # since it's on a different domain). Remove this for a real deployment.
+      # since it's on a different domain). The backend refuses to boot with
+      # DEMO_MODE=true unless DEPLOYMENT_ENV=demo, so a real deployment can't
+      # inherit the bypass by copying this file. Remove both for a real deployment.
       - key: DEMO_MODE
         value: "true"
+      - key: DEPLOYMENT_ENV
+        value: demo
       # DB is already populated; boot-time seeders re-run Prisma against tables
       # that don't exist and crash boot once a company row exists. Keep them off.
       - key: SEED_ON_BOOT
@@ -55,6 +59,10 @@ services:
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL
         value: https://b3-erp-frontend.onrender.com
+      # Render puts one load balancer in front of the service. Trust exactly
+      # that hop for X-Forwarded-For so req.ip (rate limits, audit) is real.
+      - key: TRUST_PROXY
+        value: "1"
 
   # Frontend (Next.js) — the demo UI, deployed as a prebuilt image from GHCR.
   - type: web

@@ -12,6 +12,7 @@ import {
 import { MarkupSetting } from '../entities/markup-setting.entity';
 import { MarkupSettingService } from '../services/markup-setting.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/markup-settings')
 export class MarkupSettingController {
   constructor(private readonly markupSettingService: MarkupSettingService) {}
@@ -19,7 +20,7 @@ export class MarkupSettingController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<MarkupSetting>,
+    @Body(new EntityBodyPipe(MarkupSetting)) data: Partial<MarkupSetting>,
   ): Promise<MarkupSetting> {
     return this.markupSettingService.create(companyId, data);
   }
@@ -45,7 +46,7 @@ export class MarkupSettingController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<MarkupSetting>,
+    @Body(new EntityBodyPipe(MarkupSetting)) data: Partial<MarkupSetting>,
   ): Promise<MarkupSetting> {
     return this.markupSettingService.update(companyId, id, data);
   }

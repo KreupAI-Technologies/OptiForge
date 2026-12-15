@@ -1,3 +1,4 @@
+import { neutralizeCsvFormulas } from '@/lib/csv';
 // Export Service - CSV, Excel (XLSX), and PDF generation utilities
 
 export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
@@ -50,7 +51,7 @@ export function exportToCSV<T extends Record<string, any>>(
   });
 
   const csvContent = rows.join('\n');
-  downloadFile(csvContent, `${filename}.csv`, 'text/csv;charset=utf-8;');
+  downloadFile(neutralizeCsvFormulas(csvContent), `${filename}.csv`, 'text/csv;charset=utf-8;');
 }
 
 function escapeCSVValue(value: any): string {

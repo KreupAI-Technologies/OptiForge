@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Award, Search, CheckCircle, AlertCircle, Clock, FileText, Download } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface License {
   id: string;
@@ -118,7 +119,7 @@ export default function Page() {
     const headers = ['License Name', 'License Number', 'Authority', 'Category', 'Issue Date', 'Expiry Date', 'Status', 'Location', 'Applicable To', 'Contact Person'];
     const row = [license.licenseName, license.licenseNumber, license.authority, license.category, license.issueDate, license.expiryDate, license.status, license.location, license.applicableTo, license.contactPerson];
     const csv = [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;

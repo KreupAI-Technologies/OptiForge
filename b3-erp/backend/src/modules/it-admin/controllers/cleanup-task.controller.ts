@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { CleanupTaskService } from '../services/cleanup-task.service';
 import { CleanupTask } from '../entities/cleanup-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Database Cleanup')
 @Controller('it-admin/cleanup-tasks')
 export class CleanupTaskController {
@@ -38,7 +39,7 @@ export class CleanupTaskController {
 
   @Post()
   @ApiOperation({ summary: 'Create cleanup task' })
-  async create(@Body() data: Partial<CleanupTask>): Promise<CleanupTask> {
+  async create(@Body(new EntityBodyPipe(CleanupTask)) data: Partial<CleanupTask>): Promise<CleanupTask> {
     return this.service.create(data);
   }
 
@@ -52,7 +53,7 @@ export class CleanupTaskController {
   @ApiOperation({ summary: 'Update / toggle cleanup task' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<CleanupTask>,
+    @Body(new EntityBodyPipe(CleanupTask)) data: Partial<CleanupTask>,
   ): Promise<CleanupTask> {
     return this.service.update(id, data);
   }

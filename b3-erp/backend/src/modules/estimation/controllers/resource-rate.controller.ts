@@ -19,6 +19,7 @@ import {
 } from '../entities/resource-rate.entity';
 import { ResourceRateService } from '../services/resource-rate.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/resource-rates')
 export class ResourceRateController {
   constructor(private readonly resourceRateService: ResourceRateService) {}
@@ -27,7 +28,7 @@ export class ResourceRateController {
   @Post()
   createResourceRate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ResourceRate>,
+    @Body(new EntityBodyPipe(ResourceRate)) data: Partial<ResourceRate>,
   ): Promise<ResourceRate> {
     return this.resourceRateService.createResourceRate(companyId, data);
   }
@@ -71,7 +72,7 @@ export class ResourceRateController {
   updateResourceRate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ResourceRate>,
+    @Body(new EntityBodyPipe(ResourceRate)) data: Partial<ResourceRate>,
   ): Promise<ResourceRate> {
     return this.resourceRateService.updateResourceRate(companyId, id, data);
   }
@@ -88,7 +89,7 @@ export class ResourceRateController {
   @Post('material-cards')
   createMaterialRateCard(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<MaterialRateCard>,
+    @Body(new EntityBodyPipe(MaterialRateCard)) data: Partial<MaterialRateCard>,
   ): Promise<MaterialRateCard> {
     return this.resourceRateService.createMaterialRateCard(companyId, data);
   }
@@ -116,7 +117,7 @@ export class ResourceRateController {
   updateMaterialRateCard(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<MaterialRateCard>,
+    @Body(new EntityBodyPipe(MaterialRateCard)) data: Partial<MaterialRateCard>,
   ): Promise<MaterialRateCard> {
     return this.resourceRateService.updateMaterialRateCard(companyId, id, data);
   }
@@ -133,7 +134,7 @@ export class ResourceRateController {
   @Post('labor-cards')
   createLaborRateCard(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<LaborRateCard>,
+    @Body(new EntityBodyPipe(LaborRateCard)) data: Partial<LaborRateCard>,
   ): Promise<LaborRateCard> {
     return this.resourceRateService.createLaborRateCard(companyId, data);
   }
@@ -161,7 +162,7 @@ export class ResourceRateController {
   updateLaborRateCard(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<LaborRateCard>,
+    @Body(new EntityBodyPipe(LaborRateCard)) data: Partial<LaborRateCard>,
   ): Promise<LaborRateCard> {
     return this.resourceRateService.updateLaborRateCard(companyId, id, data);
   }
@@ -178,7 +179,7 @@ export class ResourceRateController {
   @Post('equipment')
   createEquipmentRate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EquipmentRate>,
+    @Body(new EntityBodyPipe(EquipmentRate)) data: Partial<EquipmentRate>,
   ): Promise<EquipmentRate> {
     return this.resourceRateService.createEquipmentRate(companyId, data);
   }
@@ -222,7 +223,7 @@ export class ResourceRateController {
   updateEquipmentRate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EquipmentRate>,
+    @Body(new EntityBodyPipe(EquipmentRate)) data: Partial<EquipmentRate>,
   ): Promise<EquipmentRate> {
     return this.resourceRateService.updateEquipmentRate(companyId, id, data);
   }
@@ -239,7 +240,7 @@ export class ResourceRateController {
   @Post('subcontractors')
   createSubcontractorRate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<SubcontractorRate>,
+    @Body(new EntityBodyPipe(SubcontractorRate)) data: Partial<SubcontractorRate>,
   ): Promise<SubcontractorRate> {
     return this.resourceRateService.createSubcontractorRate(companyId, data);
   }
@@ -279,7 +280,7 @@ export class ResourceRateController {
   updateSubcontractorRate(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<SubcontractorRate>,
+    @Body(new EntityBodyPipe(SubcontractorRate)) data: Partial<SubcontractorRate>,
   ): Promise<SubcontractorRate> {
     return this.resourceRateService.updateSubcontractorRate(companyId, id, data);
   }

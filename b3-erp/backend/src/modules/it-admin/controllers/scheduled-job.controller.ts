@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ScheduledJobService } from '../services/scheduled-job.service';
 import { ScheduledJob } from '../entities/scheduled-job.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Scheduled Jobs')
 @Controller('it-admin/scheduled-jobs')
 export class ScheduledJobController {
@@ -40,7 +41,7 @@ export class ScheduledJobController {
 
   @Post()
   @ApiOperation({ summary: 'Create scheduled job' })
-  async create(@Body() data: Partial<ScheduledJob>): Promise<ScheduledJob> {
+  async create(@Body(new EntityBodyPipe(ScheduledJob)) data: Partial<ScheduledJob>): Promise<ScheduledJob> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class ScheduledJobController {
   @ApiOperation({ summary: 'Update scheduled job' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ScheduledJob>,
+    @Body(new EntityBodyPipe(ScheduledJob)) data: Partial<ScheduledJob>,
   ): Promise<ScheduledJob> {
     return this.service.update(id, data);
   }

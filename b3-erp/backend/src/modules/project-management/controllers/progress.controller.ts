@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/
 import { ProgressService } from '../services/progress.service';
 import { ProgressEntryEntity } from '../entities/progress-entry.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('project-management/progress')
 export class ProgressController {
   constructor(private readonly service: ProgressService) {}
@@ -17,12 +18,12 @@ export class ProgressController {
   }
 
   @Post()
-  create(@Body() body: Partial<ProgressEntryEntity>) {
+  create(@Body(new EntityBodyPipe(ProgressEntryEntity)) body: Partial<ProgressEntryEntity>) {
     return this.service.create(body);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() body: Partial<ProgressEntryEntity>) {
+  update(@Param('id') id: string, @Body(new EntityBodyPipe(ProgressEntryEntity)) body: Partial<ProgressEntryEntity>) {
     return this.service.update(id, body);
   }
 

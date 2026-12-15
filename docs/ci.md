@@ -17,7 +17,6 @@ They are intentionally independent — neither backend blocks the other's CI whe
 |---|---|---|
 | `optiforge-backend-lint` | Runs `lint-imports` (ADR-0001 layer-seam contract) | ✅ Yes — violating the layer seam breaks the core architectural promise. |
 | `optiforge-backend-tests` | Runs the full `pytest tests/` suite (36+ tests across `canary/`, `contract/`, `performance/`, `dr_drill/`, `second_pack/`, `scaffolded_mode/`) with coverage | ✅ Yes — protects cross-tenant isolation, audit immutability, extension-point coverage, pack-write guard, and mode rejection. |
-| `optiforge-frontend` | ESLint + typecheck for the top-level `/frontend/` scaffold | 🟡 Optional — the top-level frontend is a scaffold (see ADR-0004 Q5). Don't block merges on it. |
 
 ## CI Pipeline (b3-erp) — jobs
 

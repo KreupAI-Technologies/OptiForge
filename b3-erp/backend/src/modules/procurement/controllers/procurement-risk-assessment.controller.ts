@@ -12,6 +12,7 @@ import {
 import { ProcurementRiskAssessment } from '../entities/procurement-risk-assessment.entity';
 import { ProcurementRiskAssessmentService } from '../services/procurement-risk-assessment.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/risk-assessments')
 export class ProcurementRiskAssessmentController {
   constructor(
@@ -21,7 +22,7 @@ export class ProcurementRiskAssessmentController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<ProcurementRiskAssessment>,
+    @Body(new EntityBodyPipe(ProcurementRiskAssessment)) data: Partial<ProcurementRiskAssessment>,
   ): Promise<ProcurementRiskAssessment> {
     return this.service.create(companyId, data);
   }
@@ -54,7 +55,7 @@ export class ProcurementRiskAssessmentController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<ProcurementRiskAssessment>,
+    @Body(new EntityBodyPipe(ProcurementRiskAssessment)) data: Partial<ProcurementRiskAssessment>,
   ): Promise<ProcurementRiskAssessment> {
     return this.service.update(companyId, id, data);
   }

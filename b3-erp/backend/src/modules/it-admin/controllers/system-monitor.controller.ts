@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { SystemMonitorService } from '../services/system-monitor.service';
 import { SystemMonitor } from '../entities/system-monitor.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - System Monitoring')
 @Controller('it-admin/monitoring')
 export class SystemMonitorController {
@@ -72,7 +73,7 @@ export class SystemMonitorController {
 
   @Post()
   @ApiOperation({ summary: 'Create monitoring record' })
-  async create(@Body() data: Partial<SystemMonitor>): Promise<SystemMonitor> {
+  async create(@Body(new EntityBodyPipe(SystemMonitor)) data: Partial<SystemMonitor>): Promise<SystemMonitor> {
     return this.service.create(data);
   }
 
@@ -80,7 +81,7 @@ export class SystemMonitorController {
   @ApiOperation({ summary: 'Update monitoring record' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<SystemMonitor>,
+    @Body(new EntityBodyPipe(SystemMonitor)) data: Partial<SystemMonitor>,
   ): Promise<SystemMonitor> {
     return this.service.update(id, data);
   }

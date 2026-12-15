@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { PreventiveMaintenanceService } from '../services/preventive-maintenance.service';
 import { PreventiveMaintenance } from '../entities/preventive-maintenance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Preventive Maintenance')
 @Controller('production/preventive-maintenance')
 export class PreventiveMaintenanceController {
@@ -13,7 +14,7 @@ export class PreventiveMaintenanceController {
   @Post()
   @ApiOperation({ summary: 'Create a new preventive maintenance task' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<PreventiveMaintenance>): Promise<PreventiveMaintenance> {
+  async create(@Body(new EntityBodyPipe(PreventiveMaintenance)) createDto: Partial<PreventiveMaintenance>): Promise<PreventiveMaintenance> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class PreventiveMaintenanceController {
   @Put(':id')
   @ApiOperation({ summary: 'Update preventive maintenance task' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<PreventiveMaintenance>): Promise<PreventiveMaintenance> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(PreventiveMaintenance)) updateDto: Partial<PreventiveMaintenance>): Promise<PreventiveMaintenance> {
     return this.service.update(id, updateDto);
   }
 

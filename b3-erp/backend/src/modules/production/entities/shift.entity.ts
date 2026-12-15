@@ -63,7 +63,7 @@ export class Shift {
     isWorking: boolean;
   }[] | null;
 
-  @Column({ name: 'overtime_multiplier', type: 'decimal', precision: 3, scale: 2, default: 1.5 })
+  @Column({ name: 'overtime_multiplier', type: 'decimal', precision: 3, scale: 2, default: () => '1.5' })
   overtimeMultiplier: number;
 
   @Column({ name: 'night_shift_premium', type: 'decimal', precision: 3, scale: 2, default: 1.0 })
