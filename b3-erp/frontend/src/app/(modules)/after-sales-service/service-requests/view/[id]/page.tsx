@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
@@ -32,7 +33,8 @@ interface Activity {
   performedBy: string;
 }
 
-export default function ViewServiceRequestPage({ params }: { params: { id: string } }) {
+export default function ViewServiceRequestPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'activity' | 'notes'>('details');
   const [newNote, setNewNote] = useState('');

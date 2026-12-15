@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -46,7 +47,8 @@ interface PayrollEntry {
   remarks: string;
 }
 
-export default function EditPayrollPage({ params }: { params: { id: string } }) {
+export default function EditPayrollPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
 
   // Mock data - replace with API call

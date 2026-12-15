@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -99,7 +100,8 @@ interface ShipmentForm {
   remarks: string;
 }
 
-export default function EditShipmentPage({ params }: { params: { id: string } }) {
+export default function EditShipmentPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});

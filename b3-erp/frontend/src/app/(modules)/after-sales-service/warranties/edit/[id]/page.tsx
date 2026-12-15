@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -27,7 +28,8 @@ const COVERAGE_OPTIONS: WarrantyCoverage[] = [
   'Comprehensive',
 ];
 
-export default function EditWarrantyPage({ params }: { params: { id: string } }) {
+export default function EditWarrantyPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [warranty, setWarranty] = useState<Warranty | null>(null);
   const [loading, setLoading] = useState(true);

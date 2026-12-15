@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -46,7 +47,8 @@ interface MonthSummary {
   attendancePercentage: number;
 }
 
-export default function ViewAttendancePage({ params }: { params: { id: string } }) {
+export default function ViewAttendancePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [selectedMonth, setSelectedMonth] = useState('2024-01');
   const [activeTab, setActiveTab] = useState<'details' | 'summary' | 'analytics'>('details');

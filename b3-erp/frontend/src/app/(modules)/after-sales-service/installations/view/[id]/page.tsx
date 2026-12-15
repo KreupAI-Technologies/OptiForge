@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -19,7 +20,8 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 
-export default function ViewInstallationPage({ params }: { params: { id: string } }) {
+export default function ViewInstallationPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'progress' | 'documents'>('details');
 

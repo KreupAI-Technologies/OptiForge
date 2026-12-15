@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -35,7 +36,8 @@ function titleCase(value: string) {
     .join(' ');
 }
 
-export default function ViewCommissioningPage({ params }: { params: { id: string } }) {
+export default function ViewCommissioningPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [record, setRecord] = useState<PmCommissioningRecord | null>(null);
   const [isLoading, setIsLoading] = useState(true);

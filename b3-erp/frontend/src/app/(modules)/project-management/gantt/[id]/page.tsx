@@ -1,4 +1,5 @@
 'use client'
+import { use } from 'react';
 
 import { useState, useEffect } from 'react'
 import { Gantt, Task, ViewMode } from 'gantt-task-react'
@@ -19,7 +20,8 @@ interface GanttTask extends Task {
     priority?: string
 }
 
-export default function ProjectGanttPage({ params }: { params: { id: string } }) {
+export default function ProjectGanttPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
     const [tasks, setTasks] = useState<GanttTask[]>([])
     const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.Day)
     const [isLoading, setIsLoading] = useState(true)

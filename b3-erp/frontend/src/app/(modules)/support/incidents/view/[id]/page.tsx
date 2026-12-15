@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -30,7 +31,8 @@ const fmtDate = (d: unknown) => {
   return isNaN(parsed.getTime()) ? String(d).slice(0, 16) : parsed.toISOString().slice(0, 16).replace('T', ' ');
 };
 
-export default function IncidentViewPage({ params }: { params: { id: string } }) {
+export default function IncidentViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [incident, setIncident] = useState<ITILIncident | null>(null);
   const [isLoading, setIsLoading] = useState(true);

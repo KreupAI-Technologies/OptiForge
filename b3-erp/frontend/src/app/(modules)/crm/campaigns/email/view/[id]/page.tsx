@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,7 +24,8 @@ interface EmailCampaign {
   from: string;
 }
 
-export default function EmailCampaignViewPage({ params }: { params: { id: string } }) {
+export default function EmailCampaignViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [campaign, setCampaign] = useState<EmailCampaign | null>(null);
   const [isLoading, setIsLoading] = useState(true);

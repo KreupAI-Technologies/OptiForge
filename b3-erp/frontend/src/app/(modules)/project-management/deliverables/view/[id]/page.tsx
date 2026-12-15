@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -38,7 +39,8 @@ function titleCase(value: string) {
     .join(' ');
 }
 
-export default function ViewDeliverablePage({ params }: { params: { id: string } }) {
+export default function ViewDeliverablePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [deliverable, setDeliverable] = useState<PmDeliverable | null>(null);
   const [isLoading, setIsLoading] = useState(true);

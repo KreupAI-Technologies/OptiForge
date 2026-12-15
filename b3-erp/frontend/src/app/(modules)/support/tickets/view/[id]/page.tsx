@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +29,8 @@ const titleCase = (v: string) =>
   (v || '').split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 const fmtDate = (d: unknown) => (d ? String(d).slice(0, 10) : '—');
 
-export default function TicketViewPage({ params }: { params: { id: string } }) {
+export default function TicketViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [ticket, setTicket] = useState<SupportTicket | null>(null);
   const [isLoading, setIsLoading] = useState(true);

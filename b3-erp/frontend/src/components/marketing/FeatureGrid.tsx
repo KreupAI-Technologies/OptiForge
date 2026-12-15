@@ -1,5 +1,6 @@
 'use client';
 
+import type { JSX } from 'react';
 interface Feature {
   icon: string;
   title: string;

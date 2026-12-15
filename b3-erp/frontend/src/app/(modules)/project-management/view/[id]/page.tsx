@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -44,7 +45,8 @@ function normalizeStatus(status?: string): string {
  }
 }
 
-export default function ViewProjectPage({ params }: { params: { id: string } }) {
+export default function ViewProjectPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
  const [activeTab, setActiveTab] = useState('overview');
 
  const [isLoading, setIsLoading] = useState(true);

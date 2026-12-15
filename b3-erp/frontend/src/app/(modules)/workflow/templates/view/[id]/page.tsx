@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -8,7 +9,8 @@ import {
 } from 'lucide-react';
 import { WorkflowService, type WorkflowTemplate } from '@/services/workflow.service';
 
-export default function WorkflowTemplateViewPage({ params }: { params: { id: string } }) {
+export default function WorkflowTemplateViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [template, setTemplate] = useState<WorkflowTemplate | null>(null);
   const [isLoading, setIsLoading] = useState(true);

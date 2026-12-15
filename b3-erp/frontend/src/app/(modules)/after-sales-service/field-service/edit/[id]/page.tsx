@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -25,7 +26,8 @@ const PRIORITY_OPTIONS: FieldServicePriority[] = [
   'P4 - Low',
 ];
 
-export default function EditFieldServiceJobPage({ params }: { params: { id: string } }) {
+export default function EditFieldServiceJobPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [job, setJob] = useState<FieldServiceJob | null>(null);
   const [loading, setLoading] = useState(true);

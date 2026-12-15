@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -54,7 +55,8 @@ const formatCurrency = (n?: number) =>
     ? '—'
     : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
 
-export default function ViewReturnPage({ params }: { params: { id: string } }) {
+export default function ViewReturnPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [ret, setRet] = useState<PartsReturn | null>(null);
   const [loading, setLoading] = useState(true);

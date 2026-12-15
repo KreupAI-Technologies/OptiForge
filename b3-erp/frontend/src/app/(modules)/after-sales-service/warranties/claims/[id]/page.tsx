@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -92,7 +93,8 @@ function mapStatus(status?: string): string {
   }
 }
 
-export default function ClaimDetailsPage({ params }: { params: { id: string } }) {
+export default function ClaimDetailsPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'timeline' | 'documents'>('details');
   const [showApprovalModal, setShowApprovalModal] = useState(false);

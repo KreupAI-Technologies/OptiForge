@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -70,7 +71,8 @@ interface ActivityLog {
   type: 'info' | 'warning' | 'success';
 }
 
-export default function WarehouseViewPage({ params }: { params: { id: string } }) {
+export default function WarehouseViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'zones' | 'stock' | 'activity' | 'analytics'>('overview');
 

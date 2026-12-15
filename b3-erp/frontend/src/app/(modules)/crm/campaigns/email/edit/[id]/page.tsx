@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -14,7 +15,8 @@ interface EmailCampaignForm {
   scheduledDate: string;
 }
 
-export default function EmailCampaignEditPage({ params }: { params: { id: string } }) {
+export default function EmailCampaignEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [form, setForm] = useState<EmailCampaignForm>({
     name: '',

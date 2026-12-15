@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -35,7 +36,8 @@ const CHANNEL_OPTIONS: ServiceRequestChannel[] = [
   'Chat',
 ];
 
-export default function EditServiceRequestPage({ params }: { params: { id: string } }) {
+export default function EditServiceRequestPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [ticket, setTicket] = useState<ServiceRequest | null>(null);
   const [loading, setLoading] = useState(true);

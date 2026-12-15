@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -40,7 +41,8 @@ interface LeaveRequest {
   attachments: string[];
 }
 
-export default function ViewLeavePage({ params }: { params: { id: string } }) {
+export default function ViewLeavePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'history' | 'documents' | 'insights'>('details');
 

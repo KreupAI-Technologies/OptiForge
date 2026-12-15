@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -54,7 +55,8 @@ function titleCase(value: string) {
     .join(' ');
 }
 
-export default function ViewProjectPlanPage({ params }: { params: { id: string } }) {
+export default function ViewProjectPlanPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [plan, setPlan] = useState<PmProjectPlan | null>(null);
   const [isLoading, setIsLoading] = useState(true);

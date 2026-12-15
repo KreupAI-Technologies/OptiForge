@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -61,7 +62,8 @@ function statusColor(status?: string): string {
   }
 }
 
-export default function CommissioningDocsPage({ params }: { params: { id: string } }) {
+export default function CommissioningDocsPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [record, setRecord] = useState<PmCommissioningRecord | null>(null);
   const [documents, setDocuments] = useState<DocRow[]>([]);

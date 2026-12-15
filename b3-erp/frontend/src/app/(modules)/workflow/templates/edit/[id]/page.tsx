@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,7 +33,8 @@ interface WorkflowTemplate {
     isActive: boolean;
 }
 
-export default function TemplateEditorPage({ params }: { params: { id: string } }) {
+export default function TemplateEditorPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
     const router = useRouter();
     const [template, setTemplate] = useState<WorkflowTemplate>({
         name: '',

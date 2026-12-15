@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -122,7 +123,8 @@ function buildPayload(formData: CarrierForm): Record<string, any> {
   return payload;
 }
 
-export default function EditCarrierPage({ params }: { params: { id: string } }) {
+export default function EditCarrierPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});

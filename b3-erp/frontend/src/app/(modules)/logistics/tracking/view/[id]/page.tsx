@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -81,7 +82,8 @@ interface ShipmentDetails {
   distanceRemaining: number;
 }
 
-export default function TrackingViewPage({ params }: { params: { id: string } }) {
+export default function TrackingViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'timeline' | 'details' | 'route'>('timeline');
   const [autoRefresh, setAutoRefresh] = useState(true);
