@@ -1,5 +1,27 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { formatTimeOfDay, timeOfDay } from '../../common/validation/prisma-body.pipe';
+
+type ShiftTimes = { startTime?: string | Date | null; endTime?: string | Date | null };
+
+function toTime(v: string | Date | null | undefined): Date | null | undefined {
+    if (typeof v !== 'string') return v;
+    const t = timeOfDay(v);
+    if (!t) throw new BadRequestException('startTime/endTime must be HH:MM or HH:MM:SS');
+    return t;
+}
+
+function shiftIn<T extends ShiftTimes>(data: T): Omit<T, 'startTime' | 'endTime'> & { startTime?: Date | null; endTime?: Date | null } {
+    const out: any = { ...data };
+    if ('startTime' in data) out.startTime = toTime(data.startTime);
+    if ('endTime' in data) out.endTime = toTime(data.endTime);
+    return out;
+}
+
+function shiftOut<T extends { startTime: Date | null; endTime: Date | null }>(s: T) {
+    return { ...s, startTime: formatTimeOfDay(s.startTime), endTime: formatTimeOfDay(s.endTime) };
+}
 
 /**
  * Result of a bulk-create (CSV import) operation.
@@ -419,10 +441,11 @@ export class CommonMastersService {
     }
 
     async findAllShifts(companyId: string) {
-        return this.prisma.shift.findMany({
+        const shifts = await this.prisma.shift.findMany({
             where: { companyId, isActive: true },
             orderBy: { name: 'asc' },
         });
+        return shifts.map(shiftOut);
     }
 
     async findAllHolidays(companyId: string) {
@@ -1159,13 +1182,14 @@ export class CommonMastersService {
     // ===========================
     // SHIFT CRUD
     // ===========================
-    async createShift(data: { code: string; name: string; companyId: string; startTime?: string; endTime?: string }) {
-        return this.prisma.shift.create({ data });
+    // startTime/endTime are time-of-day columns: 'HH:MM' in, 'HH:MM:SS' out.
+    async createShift(data: { code: string; name: string; companyId: string; startTime?: string | Date; endTime?: string | Date }) {
+        return shiftOut(await this.prisma.shift.create({ data: shiftIn(data) as Prisma.ShiftUncheckedCreateInput }));
     }
 
-    async updateShift(id: string, data: { code?: string; name?: string; startTime?: string; endTime?: string; isActive?: boolean }) {
+    async updateShift(id: string, data: { code?: string; name?: string; startTime?: string | Date; endTime?: string | Date; isActive?: boolean }) {
         await this.findByIdOrThrow(this.prisma.shift, id, 'Shift');
-        return this.prisma.shift.update({ where: { id }, data });
+        return shiftOut(await this.prisma.shift.update({ where: { id }, data: shiftIn(data) }));
     }
 
     async deleteShift(id: string) {

@@ -21,7 +21,7 @@ export class AssetRequest {
   @Column({ type: 'varchar', nullable: true })
   requestId: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   requestDate: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -60,7 +60,7 @@ export class AssetRequest {
   @Column({ type: 'varchar', nullable: true })
   approvalDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   fulfillmentDate: string;
 
   @Column({ type: 'text', nullable: true })

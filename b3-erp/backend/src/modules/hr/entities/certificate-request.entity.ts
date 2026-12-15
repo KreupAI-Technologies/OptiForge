@@ -1,4 +1,10 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /** HR Certificate Request (orphan-endpoint build) — backs /hr/documents/certificates/*. recordType = experience|salary|employment. includeDetails = JSON text. */
 @Entity('hr_certificate_requests')
@@ -6,7 +12,7 @@ export class CertificateRequest {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() companyId: string;
   @Column({ type: 'varchar', default: 'experience' }) recordType: string;
-  @Column({ type: 'varchar', nullable: true }) requestDate: string;
+  @Column({ type: 'date', nullable: true }) requestDate: string;
   @Column({ type: 'text', nullable: true }) purpose: string;
   @Column({ type: 'varchar', nullable: true }) addressedTo: string;
   @Column({ type: 'varchar', nullable: true }) period: string;

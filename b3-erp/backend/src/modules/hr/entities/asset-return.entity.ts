@@ -39,7 +39,7 @@ export class AssetReturn {
   @Column({ type: 'varchar', nullable: true })
   department: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   assignedDate: string;
 
   @Column({ type: 'varchar', nullable: true })

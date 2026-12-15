@@ -65,7 +65,8 @@ export class DeliveryCoordination {
   timeSlot: string; // Morning, Afternoon, Evening
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: DeliveryTransportMethod,
     default: DeliveryTransportMethod.OWN_VEHICLE,
   })
@@ -75,7 +76,8 @@ export class DeliveryCoordination {
   transporter: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: DeliveryCoordinationStatus,
     default: DeliveryCoordinationStatus.PENDING,
   })

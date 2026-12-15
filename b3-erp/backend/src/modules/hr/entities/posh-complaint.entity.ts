@@ -41,9 +41,9 @@ export class PoshComplaint {
   respondentEmployeeId: string;
   @Column({ type: 'varchar', nullable: true })
   respondentDepartment: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   incidentDate: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   filingDate: string;
   @Column({ type: 'varchar', default: 'normal' })
   severity: string;
@@ -51,7 +51,7 @@ export class PoshComplaint {
   assignedToName: string;
   @Column({ type: 'varchar', nullable: true })
   icMembersInvolved: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   inquiryStartDate: string;
   @Column({ type: 'varchar', nullable: true })
   inquiryCompletionDate: string;

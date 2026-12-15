@@ -37,14 +37,16 @@ export class Warehouse {
   warehouseName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: WarehouseType,
     default: WarehouseType.MAIN,
   })
   warehouseType: WarehouseType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: WarehouseStatus,
     default: WarehouseStatus.ACTIVE,
   })

@@ -694,12 +694,12 @@ export class CommonMastersController {
     // SHIFT CRUD
     // ===========================
     @Post('shifts')
-    createShift(@Body(new PrismaBodyPipe('Shift')) data: { code: string; name: string; companyId: string; startTime?: string; endTime?: string }) {
+    createShift(@Body(new PrismaBodyPipe('Shift')) data: { code: string; name: string; companyId: string; startTime?: string | Date; endTime?: string | Date }) {
         return this.commonMastersService.createShift(data);
     }
 
     @Put('shifts/:id')
-    updateShift(@Param('id') id: string, @Body(new PrismaBodyPipe('Shift')) data: { code?: string; name?: string; startTime?: string; endTime?: string; isActive?: boolean }) {
+    updateShift(@Param('id') id: string, @Body(new PrismaBodyPipe('Shift')) data: { code?: string; name?: string; startTime?: string | Date; endTime?: string | Date; isActive?: boolean }) {
         return this.commonMastersService.updateShift(id, data);
     }
 

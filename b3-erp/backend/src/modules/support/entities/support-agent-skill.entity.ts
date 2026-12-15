@@ -21,7 +21,7 @@ export class SupportAgentSkill {
   @Column({ type: 'varchar', nullable: true })
   agentId: string;
 
-  @Column()
+  @Column({ nullable: true })
   agentName: string;
 
   @Column({ type: 'varchar', nullable: true })

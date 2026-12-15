@@ -45,7 +45,8 @@ export class Budget {
   financialYear: FinancialYear;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: BudgetType,
   })
   budgetType: BudgetType;
@@ -57,7 +58,8 @@ export class Budget {
   endDate: Date;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: BudgetStatus,
     default: BudgetStatus.DRAFT,
   })

@@ -68,28 +68,32 @@ export class Shipment {
   trackingNumber: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ShipmentType,
     default: ShipmentType.OUTBOUND,
   })
   shipmentType: ShipmentType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ShipmentStatus,
     default: ShipmentStatus.DRAFT,
   })
   status: ShipmentStatus;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ShipmentPriority,
     default: ShipmentPriority.NORMAL,
   })
   priority: ShipmentPriority;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ShipmentMode,
     default: ShipmentMode.ROAD,
   })

@@ -1,4 +1,10 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /** HR Preventive Maintenance (orphan-endpoint build) — backs /hr/assets/maintenance/preventive. checklist = JSON text. */
 @Entity('hr_preventive_maintenance')
@@ -11,8 +17,8 @@ export class PreventiveMaintenance {
   @Column({ type: 'varchar', default: 'other' }) assetCategory: string;
   @Column({ type: 'varchar', default: 'inspection' }) maintenanceType: string;
   @Column({ type: 'varchar', default: 'monthly' }) frequency: string;
-  @Column({ type: 'varchar', nullable: true }) lastMaintenanceDate: string;
-  @Column({ type: 'varchar', nullable: true }) nextMaintenanceDate: string;
+  @Column({ type: 'date', nullable: true }) lastMaintenanceDate: string;
+  @Column({ type: 'date', nullable: true }) nextMaintenanceDate: string;
   @Column({ type: 'varchar', nullable: true }) assignedTo: string;
   @Column({ type: 'int', default: 0 }) estimatedDuration: number;
   @Column({ type: 'varchar', default: 'upcoming' }) status: string;

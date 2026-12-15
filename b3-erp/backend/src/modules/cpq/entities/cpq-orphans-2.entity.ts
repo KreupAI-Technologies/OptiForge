@@ -32,7 +32,8 @@ export class CPQWorkflowRequest {
   companyId: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['legal', 'executive', 'discount'],
     default: 'legal',
   })
@@ -106,14 +107,9 @@ export class CPQQuoteVersionRow {
   changes: string[] | null;
 
   @Column({
-    type: 'enum',
-    enum: [
-      'price-increase',
-      'price-decrease',
-      'items-added',
-      'items-removed',
-      'terms-updated',
-    ],
+    type: 'varchar',
+    length: 50,
+    enum: ['price-increase', 'price-decrease', 'items-added', 'items-removed', 'terms-updated'],
     default: 'items-added',
   })
   changeType:
@@ -130,7 +126,8 @@ export class CPQQuoteVersionRow {
   createdDate: string | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['draft', 'sent', 'current', 'superseded'],
     default: 'draft',
   })
@@ -158,7 +155,8 @@ export class CPQNotificationSettingRow {
   companyId: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['email-template', 'escalation-rule', 'toggle', 'threshold'],
     default: 'email-template',
   })
@@ -242,7 +240,8 @@ export class CPQIntegrationEndpoint {
   type: string | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['connected', 'disconnected', 'error'],
     default: 'connected',
   })

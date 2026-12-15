@@ -14,7 +14,7 @@ export class SalesTarget {
   @Column({ type: 'varchar', nullable: true })
   companyId: string;
 
-  @Column()
+  @Column({ nullable: true })
   name: string;
 
   @Column({ type: 'varchar', default: 'team' })

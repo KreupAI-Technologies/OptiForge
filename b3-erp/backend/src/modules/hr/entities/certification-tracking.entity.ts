@@ -40,7 +40,7 @@ export class CertificationTracking {
   @Column({ type: 'varchar', nullable: true })
   issueDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   expiryDate: string;
 
   // active, expired, pending_renewal, revoked

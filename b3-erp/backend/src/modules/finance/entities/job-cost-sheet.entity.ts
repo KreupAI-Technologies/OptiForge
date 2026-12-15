@@ -42,7 +42,8 @@ export class JobCostSheet {
   costingDate: Date;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: JobCostSheetStatus,
     default: JobCostSheetStatus.DRAFT,
   })

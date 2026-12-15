@@ -40,7 +40,8 @@ export class ReworkItem {
   defectType: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ReworkPriority,
     default: ReworkPriority.MEDIUM,
   })
@@ -50,7 +51,8 @@ export class ReworkItem {
   assignedTo: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ReworkStatus,
     default: ReworkStatus.PENDING,
   })

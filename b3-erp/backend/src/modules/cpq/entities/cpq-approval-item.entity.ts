@@ -30,16 +30,11 @@ export class CPQApprovalItem {
 
   // Which approval queue this row belongs to.
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['quote', 'contract', 'discount', 'legal', 'executive', 'proposal'],
   })
-  category:
-    | 'quote'
-    | 'contract'
-    | 'discount'
-    | 'legal'
-    | 'executive'
-    | 'proposal';
+  category: 'quote' | 'contract' | 'discount' | 'legal' | 'executive' | 'proposal';
 
   // Human-facing reference (quote number, contract number, etc.).
   @Column({ type: 'varchar', nullable: true })
@@ -58,14 +53,16 @@ export class CPQApprovalItem {
   requestedBy: string | null;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['pending', 'approved', 'rejected', 'escalated'],
     default: 'pending',
   })
   status: 'pending' | 'approved' | 'rejected' | 'escalated';
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: ['low', 'medium', 'high', 'urgent'],
     default: 'medium',
   })

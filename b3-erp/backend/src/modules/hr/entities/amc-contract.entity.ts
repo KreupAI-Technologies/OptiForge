@@ -1,4 +1,10 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 /** HR AMC Contract (orphan-endpoint build) — backs /hr/assets/maintenance/amc. coverage = JSON text. */
 @Entity('hr_amc_contracts')
@@ -9,8 +15,8 @@ export class AmcContract {
   @Column({ type: 'varchar', default: 'other' }) assetCategory: string;
   @Column({ type: 'varchar', nullable: true }) vendor: string;
   @Column({ type: 'varchar', nullable: true }) vendorContact: string;
-  @Column({ type: 'varchar', nullable: true }) startDate: string;
-  @Column({ type: 'varchar', nullable: true }) endDate: string;
+  @Column({ type: 'date', nullable: true }) startDate: string;
+  @Column({ type: 'date', nullable: true }) endDate: string;
   @Column({ type: 'int', default: 0 }) duration: number;
   @Column({ type: 'int', default: 0 }) numberOfAssets: number;
   @Column({ type: 'numeric', precision: 14, scale: 2, default: 0 }) contractValue: number;

@@ -18,7 +18,7 @@ export class FuelRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ nullable: true, unique: true, length: 50 })
   fuelId: string;
 
   @Column({ nullable: true, length: 50 })

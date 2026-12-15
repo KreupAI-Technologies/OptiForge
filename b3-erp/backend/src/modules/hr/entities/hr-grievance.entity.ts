@@ -95,7 +95,7 @@ export class HrGrievance {
   @Column({ type: 'varchar', nullable: true })
   respondentDepartment: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   incidentDate: string;
 
   @Column({ type: 'varchar', nullable: true })

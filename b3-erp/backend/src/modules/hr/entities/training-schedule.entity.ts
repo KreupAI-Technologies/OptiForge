@@ -30,10 +30,10 @@ export class TrainingSchedule {
   @Column({ type: 'varchar', nullable: true })
   trainer: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   startDate: string;
 
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   endDate: string;
 
   @Column({ type: 'varchar', nullable: true })

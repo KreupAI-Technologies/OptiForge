@@ -38,13 +38,15 @@ export class TaxMaster {
   taxName: string;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: TaxType,
   })
   taxType: TaxType;
 
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: TaxCategory,
   })
   taxCategory: TaxCategory;

@@ -31,11 +31,11 @@ export class ComplianceCertificate {
   issuingAuthority: string;
   @Column({ type: 'varchar', nullable: true })
   certificateNumber: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   issueDate: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   validFrom: string;
-  @Column({ type: 'varchar', nullable: true })
+  @Column({ type: 'date', nullable: true })
   validTo: string;
   @Column({ type: 'varchar', nullable: true })
   scope: string;

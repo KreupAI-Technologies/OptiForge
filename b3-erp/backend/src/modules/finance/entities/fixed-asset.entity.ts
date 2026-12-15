@@ -68,7 +68,8 @@ export class FixedAsset {
 
   // Depreciation settings
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: DepreciationMethod,
     default: DepreciationMethod.STRAIGHT_LINE,
   })
@@ -133,7 +134,8 @@ export class FixedAsset {
 
   // Status
   @Column({
-    type: 'enum',
+    type: 'varchar',
+    length: 50,
     enum: AssetStatus,
     default: AssetStatus.ACTIVE,
   })
