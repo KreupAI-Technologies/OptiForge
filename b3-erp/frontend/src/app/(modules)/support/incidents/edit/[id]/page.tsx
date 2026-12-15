@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -22,7 +23,8 @@ interface FormState {
   resolutionNotes: string;
 }
 
-export default function IncidentEditPage({ params }: { params: { id: string } }) {
+export default function IncidentEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
   const [incidentNumber, setIncidentNumber] = useState('');

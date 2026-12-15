@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -15,7 +16,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 
-export default function ViewFieldServicePage({ params }: { params: { id: string } }) {
+export default function ViewFieldServicePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
 
   // Fallback field service data (defaults so every field the JSX reads is defined)

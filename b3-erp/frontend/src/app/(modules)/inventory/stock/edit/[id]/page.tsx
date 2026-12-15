@@ -32,7 +32,7 @@ interface StockItemForm {
   notes: string;
 }
 
-export default function StockEditPage({ params: _params }: { params: { id: string } }) {
+export default function StockEditPage({ params: _params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const params = useParams();
   const id = params.id as string;

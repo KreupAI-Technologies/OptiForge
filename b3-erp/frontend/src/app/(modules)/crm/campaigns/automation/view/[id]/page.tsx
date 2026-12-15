@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -22,7 +23,8 @@ interface Automation {
   owner: string;
 }
 
-export default function AutomationViewPage({ params }: { params: { id: string } }) {
+export default function AutomationViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [automation, setAutomation] = useState<Automation | null>(null);
   const [isLoading, setIsLoading] = useState(true);

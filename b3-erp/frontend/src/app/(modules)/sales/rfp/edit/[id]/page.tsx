@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,7 +7,8 @@ import { ChevronLeft, Loader2, AlertCircle, Save } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
 import { RFP } from '@/types/rfp';
 
-export default function RFPEditPage({ params }: { params: { id: string } }) {
+export default function RFPEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [rfp, setRfp] = useState<RFP | null>(null);
   const [loading, setLoading] = useState(true);

@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -48,7 +49,8 @@ interface PerformanceReview {
   nextReviewDate: string;
 }
 
-export default function EditPerformancePage({ params }: { params: { id: string } }) {
+export default function EditPerformancePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
 
   // Mock data - replace with API call

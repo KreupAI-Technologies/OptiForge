@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
@@ -45,7 +46,8 @@ interface Invoice {
   dueDate: string;
 }
 
-export default function ViewContractPage({ params }: { params: { id: string } }) {
+export default function ViewContractPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'history' | 'invoices'>('details');
 

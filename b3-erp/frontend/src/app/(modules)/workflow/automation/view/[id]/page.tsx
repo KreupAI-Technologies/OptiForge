@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,7 +14,8 @@ import {
 
 const COMPANY_ID = 'company-001';
 
-export default function WorkflowAutomationViewPage({ params }: { params: { id: string } }) {
+export default function WorkflowAutomationViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [rule, setRule] = useState<AutomationRuleDTO | null>(null);
   const [isLoading, setIsLoading] = useState(true);

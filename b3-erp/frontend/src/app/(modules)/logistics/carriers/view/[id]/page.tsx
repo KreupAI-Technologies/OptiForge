@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -89,7 +90,8 @@ interface ShipmentHistory {
   rating: number;
 }
 
-export default function ViewCarrierPage({ params }: { params: { id: string } }) {
+export default function ViewCarrierPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'shipments' | 'performance' | 'activity'>('overview');
 

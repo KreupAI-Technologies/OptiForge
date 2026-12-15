@@ -1,4 +1,5 @@
 'use client'
+import { use } from 'react';
 
 import { useState, useEffect } from 'react'
 import {
@@ -78,7 +79,8 @@ interface CriticalTask {
 
 const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#3b82f6']
 
-export default function ProjectDashboardPage({ params }: { params: { id: string } }) {
+export default function ProjectDashboardPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const { loadProject } = useProjectContext()
   const [project, setProject] = useState<Project | null>(null)
   const [tasks, setTasks] = useState<ProjectTask[]>([])

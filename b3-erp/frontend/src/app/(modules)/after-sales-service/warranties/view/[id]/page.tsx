@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
@@ -32,7 +33,8 @@ interface WarrantyClaim {
   approvedAmount?: number;
 }
 
-export default function ViewWarrantyPage({ params }: { params: { id: string } }) {
+export default function ViewWarrantyPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'claims'>('details');
 

@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -16,7 +17,8 @@ interface StatusConfigForm {
   isDefault: boolean;
 }
 
-export default function StatusConfigurePage({ params }: { params: { id: string } }) {
+export default function StatusConfigurePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [form, setForm] = useState<StatusConfigForm>({
     name: '',

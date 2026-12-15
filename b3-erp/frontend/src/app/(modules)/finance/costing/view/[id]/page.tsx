@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +29,8 @@ interface JobCosting {
   costEngineer: string;
 }
 
-export default function JobCostingViewPage({ params }: { params: { id: string } }) {
+export default function JobCostingViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [costing, setCosting] = useState<JobCosting | null>(null);
   const [isLoading, setIsLoading] = useState(true);

@@ -1,4 +1,5 @@
 'use client'
+import { use } from 'react';
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -11,7 +12,8 @@ import { ArrowLeft, History, Edit2, AlertCircle, Clock } from 'lucide-react'
 
 const COMPANY_ID = 'company-001'
 
-export default function EquipmentRateHistoryPage({ params }: { params: { id: string } }) {
+export default function EquipmentRateHistoryPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter()
   const [rate, setRate] = useState<EquipmentRate | null>(null)
   const [history, setHistory] = useState<ResourceRateHistoryEntry[]>([])

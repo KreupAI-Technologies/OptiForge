@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -21,7 +22,8 @@ interface PartsRequisition {
   [key: string]: unknown;
 }
 
-export default function EditRequisitionPage({ params }: { params: { id: string } }) {
+export default function EditRequisitionPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [req, setReq] = useState<PartsRequisition | null>(null);
   const [loading, setLoading] = useState(true);

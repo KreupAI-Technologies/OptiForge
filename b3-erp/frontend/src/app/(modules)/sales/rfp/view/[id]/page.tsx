@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +29,8 @@ const statusColors: Record<string, string> = {
   withdrawn: 'bg-gray-100 text-gray-700 border-gray-300',
 };
 
-export default function RFPViewPage({ params }: { params: { id: string } }) {
+export default function RFPViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [rfp, setRfp] = useState<RFP | null>(null);
   const [loading, setLoading] = useState(true);

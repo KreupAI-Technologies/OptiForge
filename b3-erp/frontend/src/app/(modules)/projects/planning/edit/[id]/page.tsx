@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -55,7 +56,8 @@ function toStr(v: unknown): string {
   return v == null ? '' : String(v);
 }
 
-export default function EditProjectPlanPage({ params }: { params: { id: string } }) {
+export default function EditProjectPlanPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [isLoading, setIsLoading] = useState(true);

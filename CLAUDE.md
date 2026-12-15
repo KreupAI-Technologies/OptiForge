@@ -25,7 +25,7 @@ The system runs **two backends** concurrently, with one frontend that routes to 
 
 ### Frontend — Next.js
 - **Path:** [`/b3-erp/frontend/`](b3-erp/frontend/) — the live, feature-complete UI (1,719 pages, 2,389 `.tsx` files)
-- **Stack:** Next.js 14 + React 18 + TypeScript + TailwindCSS + shadcn + Radix UI
+- **Stack:** Next.js 15 + React 19 + TypeScript + TailwindCSS + shadcn + Radix UI
 - **API routing:** two base URLs via env vars:
   - `NEXT_PUBLIC_PLATFORM_API_URL` → Django (port 8000, `/api/v1`)
   - `NEXT_PUBLIC_DOMAIN_API_URL` → NestJS (port 3001)

@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -20,7 +21,8 @@ interface ServiceInvoiceRecord {
   [key: string]: unknown;
 }
 
-export default function EditInvoicePage({ params }: { params: { id: string } }) {
+export default function EditInvoicePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [invoice, setInvoice] = useState<ServiceInvoiceRecord | null>(null);
   const [loading, setLoading] = useState(true);

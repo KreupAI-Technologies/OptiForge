@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -31,7 +32,8 @@ const TYPE_OPTIONS: ContractType[] = [
 const TIER_OPTIONS: PricingTier[] = ['Basic', 'Standard', 'Premium', 'Enterprise'];
 const BILLING_OPTIONS: BillingFrequency[] = ['monthly', 'quarterly', 'half_yearly', 'annual'];
 
-export default function EditServiceContractPage({ params }: { params: { id: string } }) {
+export default function EditServiceContractPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [contract, setContract] = useState<ServiceContract | null>(null);
   const [loading, setLoading] = useState(true);

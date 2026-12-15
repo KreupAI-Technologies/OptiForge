@@ -1,11 +1,13 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { WarrantyService, Warranty, UpdateWarrantyDto } from '@/services/warranty.service';
 import { Save, X, AlertCircle, CalendarPlus, ArrowRight } from 'lucide-react';
 
-export default function ExtendWarrantyPage({ params }: { params: { id: string } }) {
+export default function ExtendWarrantyPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [warranty, setWarranty] = useState<Warranty | null>(null);
   const [loading, setLoading] = useState(true);

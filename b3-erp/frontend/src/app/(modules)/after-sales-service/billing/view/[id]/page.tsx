@@ -1,11 +1,13 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
 import { ArrowLeft, Download, Send, Printer, CreditCard, CheckCircle, AlertCircle, FileText, Calendar, DollarSign, Building2 } from 'lucide-react';
 
-export default function ViewInvoicePage({ params }: { params: { id: string } }) {
+export default function ViewInvoicePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');

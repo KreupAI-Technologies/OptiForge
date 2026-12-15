@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,7 +19,8 @@ const STATUS_OPTIONS: InstallationStatus[] = [
   'cancelled',
 ];
 
-export default function EditInstallationPage({ params }: { params: { id: string } }) {
+export default function EditInstallationPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [job, setJob] = useState<InstallationJob | null>(null);
   const [loading, setLoading] = useState(true);

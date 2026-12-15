@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -60,7 +61,8 @@ interface ActivityLog {
   status: 'success' | 'warning' | 'error';
 }
 
-export default function StockMovementViewPage({ params }: { params: { id: string } }) {
+export default function StockMovementViewPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'details' | 'documents' | 'activity' | 'analytics'>('details');
 

@@ -1,4 +1,5 @@
 'use client';
+import { use } from 'react';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -20,7 +21,8 @@ interface FormState {
   tags: string;
 }
 
-export default function TicketEditPage({ params }: { params: { id: string } }) {
+export default function TicketEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = use(paramsPromise);
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
   const [ticketNumber, setTicketNumber] = useState('');
