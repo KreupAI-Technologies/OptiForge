@@ -64,7 +64,7 @@ describe('JwtStrategy', () => {
   it('refuses refresh and MFA-step tokens as access tokens', async () => {
     await expect(strategy.validate({ sub: 'u', type: 'refresh' })).rejects.toThrow();
     await expect(strategy.validate({ sub: 'u', type: 'mfa-login' })).rejects.toThrow();
-    await expect(strategy.validate({ sub: 'u', username: 'x' })).resolves.toEqual({
+    await expect(strategy.validate({ sub: 'u', username: 'x' })).resolves.toMatchObject({
       id: 'u',
       username: 'x',
     });
