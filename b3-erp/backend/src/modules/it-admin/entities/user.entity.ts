@@ -30,6 +30,7 @@ export enum UserType {
 @Index(['username'], { unique: true })
 @Index(['email'], { unique: true })
 @Index(['status'])
+@Index(['companyId'])
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -44,6 +45,14 @@ export class User {
 
   @Column({ select: false })
   passwordHash: string;
+
+  /**
+   * The company this user works in. Every API request is scoped to it (see
+   * common/tenancy). Null only for system admins, who pick a company per
+   * request with the x-company-id header.
+   */
+  @Column({ nullable: true })
+  companyId: string;
 
   @Column({ length: 100 })
   firstName: string;

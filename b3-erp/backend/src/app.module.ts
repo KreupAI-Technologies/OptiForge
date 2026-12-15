@@ -1,5 +1,6 @@
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
@@ -79,6 +80,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
             url,
             entities: [__dirname + '/**/*.entity{.ts,.js}'],
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: { rejectUnauthorized: false },
           };
@@ -92,6 +94,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
           database: configService.get('DB_DATABASE', 'manufacturing_erp'),
           entities: [__dirname + '/**/*.entity{.ts,.js}'],
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
+          subscribers: [TenantSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: configService.get('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
         };
@@ -163,6 +166,11 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Tenant isolation: scope every request to the caller's company.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantInterceptor,
     },
     AuditLogger,
   ],

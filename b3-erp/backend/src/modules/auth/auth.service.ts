@@ -45,6 +45,7 @@ export class AuthService {
             username: user.username,
             sub: user.id,
             isSystemAdmin: fullUser.isSystemAdmin,
+            companyId: fullUser.companyId,
             permissions: fullUser.permissions
         };
 
@@ -92,6 +93,7 @@ export class AuthService {
             username: decoded.username,
             sub: decoded.sub,
             isSystemAdmin: fullUser.isSystemAdmin,
+            companyId: fullUser.companyId,
             permissions: fullUser.permissions,
         };
 
@@ -137,6 +139,7 @@ export class AuthService {
             fullName: user.fullName,
             userType: user.userType,
             isSystemAdmin: isSystemAdmin,
+            companyId: user.companyId ?? null,
             roles,
             permissions: Array.from(permissions),
         };
