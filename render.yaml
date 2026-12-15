@@ -55,6 +55,9 @@ services:
       # non-critical for the demo); HTTP/page serving is unaffected.
       - key: JWT_SECRET
         generateValue: true
+      # Separate secret for refresh tokens (the startup check warns without it).
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
       # Prod CORS is pinned to this exact origin with credentials:true — a
       # mismatch blocks every browser call. Points at the frontend service below.
       - key: FRONTEND_URL

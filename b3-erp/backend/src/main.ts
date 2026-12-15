@@ -1,23 +1,22 @@
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { ConfigService } from '@nestjs/config';
-import { AppModule } from './app.module';
-import { configureSecurityHeaders, getCorsConfig } from './common/security/security.config';
-import { parseTrustProxy } from './common/security/trust-proxy';
 import cookieParser from 'cookie-parser';
-
+import { AppModule } from './app.module';
+import { assertDemoModeAllowed } from './common/config/demo-mode';
+import { assertSecretsSafe } from './common/config/secrets-check';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
-import { assertDemoModeAllowed } from './common/config/demo-mode';
-
-
-
+import { configureSecurityHeaders, getCorsConfig } from './common/security/security.config';
+import { parseTrustProxy } from './common/security/trust-proxy';
 
 async function bootstrap() {
   // Fail fast if the auth bypass is switched on outside the demo deployment.
   assertDemoModeAllowed();
+  // Fail fast on missing, short or placeholder secrets (strict in production).
+  assertSecretsSafe();
 
   // Dev output was extremely noisy: a per-request HTTP log, hundreds of
   // "Mapped … route" lines at startup, and seeder chatter — all at the 'log'
@@ -42,7 +41,6 @@ async function bootstrap() {
   // Cookie Parser
   app.use(cookieParser());
 
-
   // Security Headers
   configureSecurityHeaders(app);
 
@@ -60,7 +58,6 @@ async function bootstrap() {
       transform: true,
       forbidNonWhitelisted: true,
     }),
-
   );
 
   // Interceptors
@@ -93,12 +90,9 @@ async function bootstrap() {
     console.log(`📚 API Documentation: http://localhost:${port}/api/docs`);
   }
 
-
   await app.listen(port);
 
-
   console.log(`🚀 Application is running on: http://localhost:${port}/${apiPrefix}`);
-
 }
 
 bootstrap();

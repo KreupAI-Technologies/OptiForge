@@ -138,13 +138,19 @@ services:
     environment:
       NODE_ENV: ${NODE_ENV:-production}
       PORT: ${NESTJS_PORT:-3001}
-      DATABASE_HOST: postgres
-      DATABASE_PORT: 5432
-      DATABASE_USER: ${POSTGRES_USER:-manufacturingos}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-local-and-prod}
-      DATABASE_NAME: ${POSTGRES_DB:-manufacturingos}
-      DATABASE_SCHEMA: ${NESTJS_DATABASE_SCHEMA:-b3_erp}
-      JWT_SECRET: ${NESTJS_JWT_SECRET:-nestjs-dev-secret-change-in-production-32bytes!}
+      # The NestJS app reads DB_* (not DATABASE_*). Postgres runs in the same
+      # compose network, so TLS is off here.
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: ${POSTGRES_USER:-manufacturingos}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-local-and-prod}
+      DB_DATABASE: ${POSTGRES_DB:-manufacturingos}
+      DB_SSL: "false"
+      # No default secrets: with NODE_ENV=production the backend refuses to
+      # start on missing or placeholder values. Generate with openssl rand -hex 32.
+      JWT_SECRET: ${NESTJS_JWT_SECRET:?set NESTJS_JWT_SECRET in .env}
+      JWT_REFRESH_SECRET: ${NESTJS_JWT_REFRESH_SECRET:?set NESTJS_JWT_REFRESH_SECRET in .env}
+      MFA_ENCRYPTION_KEY: ${NESTJS_MFA_ENCRYPTION_KEY:?set NESTJS_MFA_ENCRYPTION_KEY in .env}
       REDIS_URL: redis://redis:6379/1
     ports:
       - "3001:3001"
