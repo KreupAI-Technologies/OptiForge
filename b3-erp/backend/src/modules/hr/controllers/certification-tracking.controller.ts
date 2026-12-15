@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { CertificationTrackingService } from '../services/certification-tracking.service';
 import { CertificationTracking } from '../entities/certification-tracking.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Certifications')
 @Controller('hr/certifications')
 export class CertificationTrackingController {
@@ -36,7 +37,7 @@ export class CertificationTrackingController {
 
   @Post()
   create(
-    @Body() body: Partial<CertificationTracking> & { companyId: string },
+    @Body(new EntityBodyPipe(CertificationTracking)) body: Partial<CertificationTracking> & { companyId: string },
   ): Promise<CertificationTracking> {
     return this.service.create({
       ...body,
@@ -47,7 +48,7 @@ export class CertificationTrackingController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<CertificationTracking>,
+    @Body(new EntityBodyPipe(CertificationTracking)) body: Partial<CertificationTracking>,
   ): Promise<CertificationTracking> {
     return this.service.update(id, body);
   }

@@ -16,6 +16,7 @@ import {
 } from '../entities/cpq-document.entity';
 import { CPQDocumentService } from '../services/cpq-document.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Document-generator tab of cpq/advanced-features: reusable templates,
 // generated documents, and PDF/Excel/CSV export.
 @Controller('cpq/advanced/documents')
@@ -34,7 +35,7 @@ export class CPQDocumentController {
   @Post('templates')
   createTemplate(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQDocumentTemplate>,
+    @Body(new EntityBodyPipe(CPQDocumentTemplate)) data: Partial<CPQDocumentTemplate>,
   ): Promise<CPQDocumentTemplate> {
     return this.documentService.createTemplate(companyId, data);
   }

@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ComplianceReturnService } from '../services/compliance-return.service';
 import { ComplianceReturn } from '../entities/compliance-return.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Compliance Returns')
 @Controller('hr/compliance-returns')
 export class ComplianceReturnController {
@@ -40,7 +41,7 @@ export class ComplianceReturnController {
 
   @Post()
   create(
-    @Body() body: Partial<ComplianceReturn> & { companyId: string },
+    @Body(new EntityBodyPipe(ComplianceReturn)) body: Partial<ComplianceReturn> & { companyId: string },
   ): Promise<ComplianceReturn> {
     return this.service.create({
       ...body,
@@ -51,7 +52,7 @@ export class ComplianceReturnController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<ComplianceReturn>,
+    @Body(new EntityBodyPipe(ComplianceReturn)) body: Partial<ComplianceReturn>,
   ): Promise<ComplianceReturn> {
     return this.service.update(id, body);
   }

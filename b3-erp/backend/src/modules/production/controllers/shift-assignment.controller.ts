@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ShiftAssignmentService } from '../services/shift-assignment.service';
 import { ShiftAssignment } from '../entities/shift-assignment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Settings')
 @Controller('production/shift-assignments')
 export class ShiftAssignmentController {
@@ -13,7 +14,7 @@ export class ShiftAssignmentController {
   @Post()
   @ApiOperation({ summary: 'Create a new shift assignment' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
+  async create(@Body(new EntityBodyPipe(ShiftAssignment)) createDto: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
     return this.shiftAssignmentService.create(createDto);
   }
 
@@ -58,7 +59,7 @@ export class ShiftAssignmentController {
   @Put(':id')
   @ApiOperation({ summary: 'Update shift assignment' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ShiftAssignment)) updateDto: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
     return this.shiftAssignmentService.update(id, updateDto);
   }
 

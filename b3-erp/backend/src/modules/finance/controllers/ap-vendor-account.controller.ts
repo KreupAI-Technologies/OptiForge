@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ApVendorAccountService } from '../services/ap-vendor-account.service';
 import { ApVendorAccount } from '../entities/ap-vendor-account.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Finance - Accounts Payable')
 @Controller('finance/payables')
 export class ApVendorAccountController {
@@ -27,7 +28,7 @@ export class ApVendorAccountController {
   @Post()
   @ApiOperation({ summary: 'Create AP vendor account' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  create(@Body() dto: Partial<ApVendorAccount>): Promise<ApVendorAccount> {
+  create(@Body(new EntityBodyPipe(ApVendorAccount)) dto: Partial<ApVendorAccount>): Promise<ApVendorAccount> {
     return this.service.create(dto);
   }
 
@@ -43,7 +44,7 @@ export class ApVendorAccountController {
   @ApiResponse({ status: HttpStatus.OK })
   update(
     @Param('id') id: string,
-    @Body() dto: Partial<ApVendorAccount>,
+    @Body(new EntityBodyPipe(ApVendorAccount)) dto: Partial<ApVendorAccount>,
   ): Promise<ApVendorAccount> {
     return this.service.update(id, dto);
   }

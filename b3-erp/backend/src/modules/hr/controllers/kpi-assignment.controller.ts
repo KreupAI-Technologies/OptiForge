@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { KpiAssignmentService } from '../services/kpi-assignment.service';
 import { KpiAssignment } from '../entities/kpi-assignment.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - KPI Assignments')
 @Controller('hr/kpi-assignments')
 export class KpiAssignmentController {
@@ -38,7 +39,7 @@ export class KpiAssignmentController {
 
   @Post()
   create(
-    @Body() body: Partial<KpiAssignment> & { companyId?: string },
+    @Body(new EntityBodyPipe(KpiAssignment)) body: Partial<KpiAssignment> & { companyId?: string },
   ): Promise<KpiAssignment> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -46,7 +47,7 @@ export class KpiAssignmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<KpiAssignment>,
+    @Body(new EntityBodyPipe(KpiAssignment)) body: Partial<KpiAssignment>,
   ): Promise<KpiAssignment> {
     return this.service.update(id, body);
   }

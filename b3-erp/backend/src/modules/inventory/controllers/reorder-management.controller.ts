@@ -7,6 +7,7 @@ import {
     Param,
     Query,
     HttpStatus,
+    Req,
 } from '@nestjs/common';
 import {
     ApiTags,
@@ -35,18 +36,23 @@ export class ReorderManagementController {
     @ApiResponse({ status: HttpStatus.OK })
     async approveSuggestion(
         @Param('id') id: string,
-        @Body('approvedBy') approvedBy: string,
+        @Req() req: any,
         @Body('quantity') quantity?: number,
     ): Promise<ReorderSuggestion> {
-        return this.reorderService.approveSuggestion(id, approvedBy, quantity);
+        // The approver is the signed-in user, not a name from the request body.
+        return this.reorderService.approveSuggestion(id, req.user?.username ?? req.user?.id, quantity);
     }
 
     @Post('suggestions/:id/create-pr')
     @ApiOperation({ summary: 'Create Purchase Requisition from suggestion' })
     @ApiParam({ name: 'id' })
     @ApiResponse({ status: HttpStatus.CREATED })
-    async createPurchaseRequisition(@Param('id') id: string): Promise<{ prId: string }> {
-        const prId = await this.reorderService.createPurchaseRequisition(id);
+    async createPurchaseRequisition(
+        @Param('id') id: string,
+        @Req() req: any,
+        @Body('quantity') quantity?: number,
+    ): Promise<{ prId: string }> {
+        const prId = await this.reorderService.createPurchaseRequisition(id, req.user, quantity);
         return { prId };
     }
 

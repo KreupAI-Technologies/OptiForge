@@ -12,6 +12,7 @@ import {
 import { WorkflowStageSetting } from '../entities/workflow-stage-setting.entity';
 import { WorkflowStageSettingService } from '../services/workflow-stage-setting.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/workflow-stages')
 export class WorkflowStageSettingController {
   constructor(
@@ -21,7 +22,7 @@ export class WorkflowStageSettingController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<WorkflowStageSetting>,
+    @Body(new EntityBodyPipe(WorkflowStageSetting)) data: Partial<WorkflowStageSetting>,
   ): Promise<WorkflowStageSetting> {
     return this.workflowStageSettingService.create(companyId, data);
   }
@@ -46,7 +47,7 @@ export class WorkflowStageSettingController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<WorkflowStageSetting>,
+    @Body(new EntityBodyPipe(WorkflowStageSetting)) data: Partial<WorkflowStageSetting>,
   ): Promise<WorkflowStageSetting> {
     return this.workflowStageSettingService.update(companyId, id, data);
   }

@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { DieToolAssetService } from '../services/die-tool-asset.service';
 import { DieToolAsset } from '../entities/die-tool-asset.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Dies & Tools')
 @Controller('production/die-tool-assets')
 export class DieToolAssetController {
@@ -13,7 +14,7 @@ export class DieToolAssetController {
   @Post()
   @ApiOperation({ summary: 'Create a new die/tool asset' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
+  async create(@Body(new EntityBodyPipe(DieToolAsset)) createDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class DieToolAssetController {
   @Put(':id')
   @ApiOperation({ summary: 'Update die/tool asset' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(DieToolAsset)) updateDto: Partial<DieToolAsset>): Promise<DieToolAsset> {
     return this.service.update(id, updateDto);
   }
 

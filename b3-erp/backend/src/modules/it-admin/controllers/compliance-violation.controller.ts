@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { ComplianceViolationService } from '../services/compliance-violation.service';
 import { ComplianceViolation } from '../entities/compliance-violation.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - Compliance Violations')
 @Controller('it-admin/compliance-violations')
 export class ComplianceViolationController {
@@ -51,7 +52,7 @@ export class ComplianceViolationController {
   @Post()
   @ApiOperation({ summary: 'Create compliance violation' })
   async create(
-    @Body() data: Partial<ComplianceViolation>,
+    @Body(new EntityBodyPipe(ComplianceViolation)) data: Partial<ComplianceViolation>,
   ): Promise<ComplianceViolation> {
     return this.service.create(data);
   }
@@ -60,7 +61,7 @@ export class ComplianceViolationController {
   @ApiOperation({ summary: 'Update / resolve compliance violation' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<ComplianceViolation> & { resolvedBy?: string },
+    @Body(new EntityBodyPipe(ComplianceViolation)) data: Partial<ComplianceViolation> & { resolvedBy?: string },
   ): Promise<ComplianceViolation> {
     // Convenience: a bare { status: 'Resolved' } (optionally with resolvedBy)
     // routes through resolve() so resolvedAt is stamped consistently.

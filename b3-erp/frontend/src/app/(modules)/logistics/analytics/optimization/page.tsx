@@ -21,6 +21,7 @@ import {
 import { LogisticsService } from '@/services/logistics.service';
 import { routeService } from '@/services/route.service';
 import { toast } from '@/hooks/use-toast';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface OptimizationMetric {
   name: string;
@@ -176,7 +177,7 @@ export default function OptimizationAnalyticsPage() {
       ];
 
       const csvContent = csvSections.join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

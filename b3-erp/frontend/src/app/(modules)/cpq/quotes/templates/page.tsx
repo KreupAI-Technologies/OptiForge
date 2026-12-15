@@ -18,6 +18,7 @@ import {
 } from 'lucide-react'
 import { TemplateModal, ViewTemplateModal, UseTemplateModal, FilterModal } from '@/components/cpq/QuoteTemplateModals'
 import { cpqQuoteService } from '@/services/cpq'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QuoteTemplate {
   id: string
@@ -213,7 +214,7 @@ export default function CPQQuotesTemplatesPage() {
     ])
 
     const csv = [headers, ...csvData].map(row => row.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

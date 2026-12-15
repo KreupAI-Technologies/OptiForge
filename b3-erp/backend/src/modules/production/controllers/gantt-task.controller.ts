@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { GanttTaskService } from '../services/gantt-task.service';
 import { GanttTask } from '../entities/gantt-task.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Gantt Tasks')
 @Controller('production/gantt-tasks')
 export class GanttTaskController {
@@ -13,7 +14,7 @@ export class GanttTaskController {
   @Post()
   @ApiOperation({ summary: 'Create a new gantt task' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<GanttTask>): Promise<GanttTask> {
+  async create(@Body(new EntityBodyPipe(GanttTask)) createDto: Partial<GanttTask>): Promise<GanttTask> {
     return this.service.create(createDto);
   }
 
@@ -38,7 +39,7 @@ export class GanttTaskController {
   @Put(':id')
   @ApiOperation({ summary: 'Update gantt task' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<GanttTask>): Promise<GanttTask> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(GanttTask)) updateDto: Partial<GanttTask>): Promise<GanttTask> {
     return this.service.update(id, updateDto);
   }
 

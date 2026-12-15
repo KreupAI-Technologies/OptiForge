@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import { ViewApprovalModal, ApproveRejectModal, ApprovalHistoryModal, FilterModal } from '@/components/cpq/QuoteApprovalModals'
 import { cpqApprovalService, type CPQApprovalItem } from '@/services/cpq/cpq-approval.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QuoteApproval {
   id: string
@@ -204,7 +205,7 @@ export default function CPQQuotesApprovalsPage() {
       ].join(','))
     ].join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

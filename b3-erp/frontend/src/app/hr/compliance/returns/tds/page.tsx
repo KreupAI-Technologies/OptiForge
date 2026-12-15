@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Receipt, Download, Upload, CheckCircle, AlertCircle, Clock, FileText, Calendar } from 'lucide-react';
 import { HrComplianceDocsService, ComplianceReturn } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface TDSReturn {
   id: string;
@@ -110,7 +111,7 @@ export default function Page() {
     const headers = ['Quarter', 'Financial Year', 'Form Type', 'Establishment', 'TAN', 'Due Date', 'Filing Date', 'Status', 'Total Deductees', 'Gross Salary', 'TDS Deducted', 'TDS Deposited', 'Acknowledgment Number'];
     const row = [r.quarter, r.financialYear, r.formType, r.establishment, r.tanNumber, r.dueDate, r.filingDate ?? '', r.status, String(r.totalDeductees), String(r.grossSalary), String(r.totalTDSDeducted), String(r.totalTDSDeposited), r.acknowledgmentNumber ?? ''];
     const csv = [headers.map(escape).join(','), row.map(escape).join(',')].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;

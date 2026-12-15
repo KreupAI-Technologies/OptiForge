@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { MaterialRequirementService } from '../services/material-requirement.service';
 import { MaterialRequirement } from '../entities/material-requirement.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Material Requirements')
 @Controller('production/material-requirements')
 export class MaterialRequirementController {
@@ -13,7 +14,7 @@ export class MaterialRequirementController {
   @Post()
   @ApiOperation({ summary: 'Create a new material requirement' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<MaterialRequirement>): Promise<MaterialRequirement> {
+  async create(@Body(new EntityBodyPipe(MaterialRequirement)) createDto: Partial<MaterialRequirement>): Promise<MaterialRequirement> {
     return this.materialRequirementService.create(createDto);
   }
 
@@ -40,7 +41,7 @@ export class MaterialRequirementController {
   @Put(':id')
   @ApiOperation({ summary: 'Update material requirement' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<MaterialRequirement>): Promise<MaterialRequirement> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(MaterialRequirement)) updateDto: Partial<MaterialRequirement>): Promise<MaterialRequirement> {
     return this.materialRequirementService.update(id, updateDto);
   }
 

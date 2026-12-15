@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { LicenseUserService } from '../services/license-user.service';
 import { LicenseUser } from '../entities/license-user.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('IT Admin - License Users')
 @Controller('it-admin/license-users')
 export class LicenseUserController {
@@ -40,7 +41,7 @@ export class LicenseUserController {
 
   @Post()
   @ApiOperation({ summary: 'Create license user' })
-  async create(@Body() data: Partial<LicenseUser>): Promise<LicenseUser> {
+  async create(@Body(new EntityBodyPipe(LicenseUser)) data: Partial<LicenseUser>): Promise<LicenseUser> {
     return this.service.create(data);
   }
 
@@ -48,7 +49,7 @@ export class LicenseUserController {
   @ApiOperation({ summary: 'Update license user' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<LicenseUser>,
+    @Body(new EntityBodyPipe(LicenseUser)) data: Partial<LicenseUser>,
   ): Promise<LicenseUser> {
     return this.service.update(id, data);
   }

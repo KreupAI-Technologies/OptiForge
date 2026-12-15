@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { PreventiveMaintenanceService } from '../services/preventive-maintenance.service';
 import { PreventiveMaintenance } from '../entities/preventive-maintenance.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Preventive Maintenance')
 @Controller('hr/preventive-maintenance')
 export class PreventiveMaintenanceController {
@@ -32,7 +33,7 @@ export class PreventiveMaintenanceController {
 
   @Post()
   create(
-    @Body() body: Partial<PreventiveMaintenance> & { companyId: string },
+    @Body(new EntityBodyPipe(PreventiveMaintenance)) body: Partial<PreventiveMaintenance> & { companyId: string },
   ): Promise<PreventiveMaintenance> {
     return this.service.create({
       ...body,
@@ -43,7 +44,7 @@ export class PreventiveMaintenanceController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PreventiveMaintenance>,
+    @Body(new EntityBodyPipe(PreventiveMaintenance)) body: Partial<PreventiveMaintenance>,
   ): Promise<PreventiveMaintenance> {
     return this.service.update(id, body);
   }

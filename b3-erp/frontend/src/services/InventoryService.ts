@@ -192,8 +192,11 @@ class InventoryService {
         return response.data;
     }
 
-    async createPurchaseRequisition(suggestionId: string): Promise<{ prId: string }> {
-        const response = await apiClient.post<{ prId: string }>(`/inventory/reorder/suggestions/${suggestionId}/create-pr`, {});
+    async createPurchaseRequisition(suggestionId: string, quantity?: number): Promise<{ prId: string }> {
+        const response = await apiClient.post<{ prId: string }>(
+            `/inventory/reorder/suggestions/${suggestionId}/create-pr`,
+            quantity ? { quantity } : {},
+        );
         return response.data;
     }
 

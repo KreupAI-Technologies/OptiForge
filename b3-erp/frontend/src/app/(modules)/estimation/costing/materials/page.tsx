@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { estimationMaterialCostService } from '@/services/estimation-material-cost.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface MaterialCost {
   id: string
@@ -129,7 +130,7 @@ export default function MaterialsCostingPage() {
     const csv = [headers, ...rows]
       .map((r) => r.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

@@ -18,7 +18,7 @@ describe('AuthService', () => {
     let configService: jest.Mocked<ConfigService>;
 
     beforeEach(async () => {
-        userService = createMockService<UserService>(['findByUsername', 'findOne']);
+        userService = createMockService<UserService>(['findByUsername', 'findOne', 'recordFailedLogin', 'recordSuccessfulLogin']);
         jwtService = createMockService<JwtService>(['sign', 'verify']);
         configService = createMockService<ConfigService>(['get']);
         // Default: no dedicated refresh secret configured → falls back to JWT_SECRET.
@@ -83,6 +83,54 @@ describe('AuthService', () => {
             const result = await service.validateUser('nonexistent', 'anyPassword');
 
             expect(result).toBeNull();
+        });
+
+        it('counts a failed attempt against the account', async () => {
+            const user = UserFactory.create({ passwordHash: 'h' });
+            (user as any).failedLoginAttempts = 2;
+            userService.findByUsername.mockResolvedValue(user as any);
+            userService.recordFailedLogin.mockResolvedValue(null);
+            (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+            await service.validateUser(user.username, 'wrong');
+
+            expect(userService.recordFailedLogin).toHaveBeenCalledWith(user, 5, 15);
+            expect(userService.recordSuccessfulLogin).not.toHaveBeenCalled();
+        });
+
+        it('uses the configured attempt limit and lockout window', async () => {
+            configService.get.mockImplementation((key: string, def?: any) =>
+                ({ LOGIN_MAX_ATTEMPTS: '3', LOGIN_LOCKOUT_MINUTES: '30', JWT_SECRET: 's' } as any)[key] ?? def,
+            );
+            const user = UserFactory.create({ passwordHash: 'h' });
+            userService.findByUsername.mockResolvedValue(user as any);
+            userService.recordFailedLogin.mockResolvedValue(new Date());
+            (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+            await service.validateUser(user.username, 'wrong');
+
+            expect(userService.recordFailedLogin).toHaveBeenCalledWith(user, 3, 30);
+        });
+
+        it('refuses a locked account even with the right password, without checking it', async () => {
+            const user = UserFactory.create({ passwordHash: 'h' });
+            (user as any).lockedUntil = new Date(Date.now() + 60_000);
+            userService.findByUsername.mockResolvedValue(user as any);
+            (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+            expect(await service.validateUser(user.username, 'right')).toBeNull();
+            expect(bcrypt.compare).not.toHaveBeenCalled();
+            expect(userService.recordFailedLogin).not.toHaveBeenCalled();
+        });
+
+        it('allows login again once the lock has expired, and resets the counter', async () => {
+            const user = UserFactory.create({ passwordHash: 'h' });
+            (user as any).lockedUntil = new Date(Date.now() - 1000);
+            userService.findByUsername.mockResolvedValue(user as any);
+            (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+            expect(await service.validateUser(user.username, 'right')).not.toBeNull();
+            expect(userService.recordSuccessfulLogin).toHaveBeenCalledWith(user.id);
         });
     });
 

@@ -12,6 +12,7 @@ import {
 import { SalesTerritoryService } from './services/sales-territory.service';
 import { SalesTerritory } from './entities/sales-territory.entity';
 
+import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
 @Controller('crm/territories')
 export class SalesTerritoryController {
     constructor(private readonly territoryService: SalesTerritoryService) { }
@@ -28,12 +29,12 @@ export class SalesTerritoryController {
 
     @Post()
     @HttpCode(HttpStatus.CREATED)
-    create(@Body() data: Partial<SalesTerritory>) {
+    create(@Body(new EntityBodyPipe(SalesTerritory)) data: Partial<SalesTerritory>) {
         return this.territoryService.create(data);
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() data: Partial<SalesTerritory>) {
+    update(@Param('id') id: string, @Body(new EntityBodyPipe(SalesTerritory)) data: Partial<SalesTerritory>) {
         return this.territoryService.update(id, data);
     }
 

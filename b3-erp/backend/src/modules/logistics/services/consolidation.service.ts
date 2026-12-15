@@ -1,437 +1,820 @@
-import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource, EntityManager, In, IsNull } from 'typeorm';
+import { Driver, DriverStatus } from '../entities/driver.entity';
+import {
+  Shipment,
+  ShipmentMode,
+  ShipmentPriority,
+  ShipmentStatus,
+  ShipmentType,
+} from '../entities/shipment.entity';
+import { Trip, TripStatus, TripType } from '../entities/trip.entity';
+import { Vehicle, VehicleStatus } from '../entities/vehicle.entity';
 
-export type ConsolidationType = 'same_customer' | 'same_route' | 'same_destination' | 'weight_based' | 'volume_based';
-export type ConsolidationStatus = 'pending' | 'consolidated' | 'dispatched' | 'cancelled';
+export type ConsolidationType =
+  | 'same_customer'
+  | 'same_route'
+  | 'same_destination'
+  | 'weight_based'
+  | 'volume_based';
 
+const CONSOLIDATION_TYPES: ConsolidationType[] = [
+  'same_customer',
+  'same_route',
+  'same_destination',
+  'weight_based',
+  'volume_based',
+];
+
+/** Outbound road shipments that a trip can carry. */
+const OUTBOUND_TYPES = [ShipmentType.OUTBOUND, ShipmentType.CUSTOMER_DELIVERY];
+/** Not yet on a trip and not yet gone. */
+const PENDING_STATUSES = [ShipmentStatus.DRAFT, ShipmentStatus.CONFIRMED];
+
+export interface DeliveryAddress {
+  street: string | null;
+  city: string | null;
+  state: string | null;
+  postalCode: string | null;
+  country: string | null;
+  zone: string;
+}
+
+/** A pending shipment, in the shape the consolidation screen reads. */
 export interface ShipmentOrder {
   id: string;
   orderNumber: string;
-  customerId: string;
-  customerName: string;
+  salesOrderId: string | null;
+  customerId: string | null;
+  customerName: string | null;
+  origin: string | null;
   deliveryAddress: DeliveryAddress;
-  items: ShipmentItem[];
   totalWeight: number;
-  totalVolume: number;
-  totalValue: number;
-  requiredDeliveryDate: string;
+  totalVolume: number | null;
+  totalValue: number | null;
+  freightCharges: number;
+  estimatedDistance: number | null;
+  requiredDeliveryDate: string | null;
   priority: 'low' | 'normal' | 'high' | 'urgent';
-  status: 'pending' | 'consolidated' | 'shipped';
-  consolidationId?: string;
-}
-
-export interface DeliveryAddress {
-  street: string;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
-  latitude?: number;
-  longitude?: number;
-  zone?: string;
-}
-
-export interface ShipmentItem {
-  itemId: string;
-  itemCode: string;
-  itemName: string;
-  quantity: number;
-  weight: number;
-  volume: number;
   isFragile: boolean;
-  requiresTemperatureControl: boolean;
+  requiresRefrigeration: boolean;
+  isHazardous: boolean;
+  status: string;
 }
 
-export interface ConsolidatedShipment {
+export interface VehicleOption {
   id: string;
-  consolidationNumber: string;
-  type: ConsolidationType;
-  status: ConsolidationStatus;
-  orders: ShipmentOrder[];
-  totalOrders: number;
-  totalWeight: number;
-  totalVolume: number;
-  totalValue: number;
-  estimatedCost: number;
-  costSavings: number;
-  savingsPercent: number;
-  vehicleType: string;
-  vehicleCapacity: { weight: number; volume: number };
-  utilizationPercent: number;
-  route: RouteInfo;
-  scheduledDispatch: string;
-  estimatedDelivery: string;
-  createdAt: string;
-}
-
-export interface RouteInfo {
-  startPoint: string;
-  endPoint: string;
-  stops: RouteStop[];
-  totalDistance: number;
-  estimatedDuration: number;
-  optimizedSequence: string[];
-}
-
-export interface RouteStop {
-  orderId: string;
-  customerId: string;
-  customerName: string;
-  address: DeliveryAddress;
-  sequence: number;
-  estimatedArrival: string;
-  estimatedDuration: number;
-}
-
-export interface ConsolidationRule {
-  id: string;
+  vehicleCode: string;
   name: string;
-  type: ConsolidationType;
-  priority: number;
-  conditions: {
-    maxOrders?: number;
-    maxWeight?: number;
-    maxVolume?: number;
-    maxDistance?: number;
-    sameZone?: boolean;
-    samePriority?: boolean;
-    deliveryWindow?: number;
-  };
-  isActive: boolean;
+  type: string;
+  capacityWeight: number;
+  capacityVolume: number | null;
 }
 
 export interface ConsolidationSuggestion {
-  orders: ShipmentOrder[];
+  id: string;
   type: ConsolidationType;
-  score: number;
-  estimatedSavings: number;
-  vehicleRecommendation: string;
   reason: string;
+  orders: ShipmentOrder[];
+  totalWeight: number;
+  totalVolume: number | null;
+  totalValue: number | null;
+  targetDate: string | null;
+  destination: string | null;
+  /** Smallest active vehicle that carries the load, or null if none does. */
+  vehicle: VehicleOption | null;
+  vehicleRecommendation: string | null;
+  utilizationPercent: number | null;
+  /** Sum of the freight quoted on each shipment if sent alone. */
+  currentCost: number;
+  /** Average cost of recent completed trips on this vehicle type; null without history. */
+  estimatedCost: number | null;
+  estimatedSavings: number | null;
+  score: number;
+  /** Why some shipments in the group were left out (capacity, special handling). */
+  warnings: string[];
 }
 
+export interface ConsolidateRequest {
+  shipmentIds: string[];
+  vehicleId: string;
+  driverId: string;
+  plannedStartTime: string;
+  type?: ConsolidationType;
+  /** Required when the shipments carry no distance estimate. */
+  plannedDistance?: number;
+  /** Required when the shipments carry no duration estimate. */
+  estimatedDurationMinutes?: number;
+  notes?: string;
+}
+
+export interface ConsolidatedTrip {
+  id: string;
+  tripNumber: string;
+  type: ConsolidationType | null;
+  status: TripStatus;
+  vehicleId: string;
+  driverId: string;
+  totalOrders: number;
+  totalWeight: number;
+  totalVolume: number | null;
+  utilizationPercent: number | null;
+  individualFreight: number;
+  actualCost: number | null;
+  costSavings: number | null;
+  plannedStartTime: string;
+  plannedEndTime: string;
+  stops: Array<{ stopNumber: number; stopName: string; address: string; shipmentId: string }>;
+}
+
+export interface ConsolidationReport {
+  totalConsolidations: number;
+  totalOrdersConsolidated: number;
+  /** Savings on completed trips only: individual freight minus actual trip expenses. */
+  totalSavings: number;
+  completedWithCost: number;
+  avgSavingsPercent: number | null;
+  avgUtilization: number | null;
+  byType: Record<string, number>;
+  byStatus: Record<string, number>;
+}
+
+const PRIORITY: Record<ShipmentPriority, ShipmentOrder['priority']> = {
+  [ShipmentPriority.LOW]: 'low',
+  [ShipmentPriority.NORMAL]: 'normal',
+  [ShipmentPriority.HIGH]: 'high',
+  [ShipmentPriority.URGENT]: 'urgent',
+};
+
+const num = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === '') {
+    return null;
+  }
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+const round = (v: number, dp = 2) => Math.round(v * 10 ** dp) / 10 ** dp;
+const day = (d: Date | string | null | undefined) =>
+  d ? new Date(d).toISOString().substring(0, 10) : null;
+
+/**
+ * Load consolidation over real outbound shipments, vehicles and trips.
+ *
+ * It used to hold ten invented orders in memory, price every shipment at a
+ * flat 500, and pick vehicles from a hard-coded capacity table. Now:
+ * - pending orders are outbound road shipments in Draft or Confirmed with no trip;
+ * - vehicles are the active fleet with their recorded weight and volume capacity;
+ * - current cost is the freight quoted on each shipment, and the consolidated
+ *   cost is what recent completed trips on that vehicle type actually cost
+ *   (left null when there is no history, rather than guessed);
+ * - consolidating creates a real multi-drop trip and links the shipments, and
+ *   dispatching starts the trip and marks the shipments dispatched.
+ */
 @Injectable()
 export class ConsolidationService {
-  private orders: ShipmentOrder[] = [];
-  private consolidations: ConsolidatedShipment[] = [];
-  private rules: ConsolidationRule[] = [];
-  private consolidationCounter = 1000;
+  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
 
-  constructor() {
-    this.seedMockData();
+  // ----------------------------------------------------------------- reads
+
+  async getPendingOrders(): Promise<ShipmentOrder[]> {
+    const rows = await this.pendingShipments(this.dataSource.manager);
+    return rows.map(toOrder);
   }
 
   async findConsolidationOpportunities(): Promise<ConsolidationSuggestion[]> {
-    const pendingOrders = this.orders.filter(o => o.status === 'pending');
+    const manager = this.dataSource.manager;
+    const orders = (await this.pendingShipments(manager)).map(toOrder);
+    if (orders.length < 2) {
+      return [];
+    }
+
+    const fleet = await this.activeFleet(manager);
+    const tripCosts = await this.recentTripCostByVehicleType(manager);
+
+    const groups: Array<{ type: ConsolidationType; reason: string; orders: ShipmentOrder[] }> = [];
+    const seen = new Set<string>();
+    const add = (
+      type: ConsolidationType,
+      reason: string,
+      members: ShipmentOrder[],
+      min: number,
+    ) => {
+      if (members.length < min) {
+        return;
+      }
+      const key = members
+        .map((o) => o.id)
+        .sort()
+        .join(',');
+      if (seen.has(key)) {
+        return;
+      } // same set already suggested under a stronger reason
+      seen.add(key);
+      groups.push({ type, reason, orders: members });
+    };
+
+    for (const [, members] of groupBy(orders, (o) => o.customerId ?? o.customerName)) {
+      add(
+        'same_customer',
+        `${members.length} shipments for ${members[0].customerName ?? 'one customer'}`,
+        members,
+        2,
+      );
+    }
+    for (const [zone, members] of groupBy(orders, (o) => o.deliveryAddress.zone)) {
+      add('same_destination', `${members.length} shipments to ${zone}`, members, 2);
+    }
+    for (const [date, members] of groupBy(orders, (o) => o.requiredDeliveryDate)) {
+      add('same_route', `${members.length} shipments due ${date}`, members, 3);
+    }
+
     const suggestions: ConsolidationSuggestion[] = [];
-
-    // Group by customer
-    const customerGroups = this.groupBy(pendingOrders, 'customerId');
-    for (const [customerId, orders] of Object.entries(customerGroups)) {
-      if (orders.length >= 2) {
-        suggestions.push(this.createSuggestion(orders, 'same_customer', 'Multiple orders for same customer'));
+    for (const g of groups) {
+      for (const s of this.buildSuggestions(g.type, g.reason, g.orders, fleet, tripCosts)) {
+        suggestions.push(s);
       }
     }
-
-    // Group by destination zone
-    const zoneGroups = this.groupByZone(pendingOrders);
-    for (const [zone, orders] of Object.entries(zoneGroups)) {
-      if (orders.length >= 2) {
-        suggestions.push(this.createSuggestion(orders, 'same_destination', `Multiple orders to ${zone} zone`));
-      }
-    }
-
-    // Group by delivery date
-    const dateGroups = this.groupBy(pendingOrders, 'requiredDeliveryDate');
-    for (const [date, orders] of Object.entries(dateGroups)) {
-      if (orders.length >= 3) {
-        suggestions.push(this.createSuggestion(orders, 'same_route', `Multiple orders for ${date}`));
-      }
-    }
-
     return suggestions.sort((a, b) => b.score - a.score);
   }
 
-  private groupBy(orders: ShipmentOrder[], key: keyof ShipmentOrder): Record<string, ShipmentOrder[]> {
-    return orders.reduce((groups, order) => {
-      const value = String(order[key]);
-      if (!groups[value]) groups[value] = [];
-      groups[value].push(order);
-      return groups;
-    }, {} as Record<string, ShipmentOrder[]>);
-  }
+  async getConsolidationReport(): Promise<ConsolidationReport> {
+    const trips = await this.dataSource
+      .getRepository(Trip)
+      .createQueryBuilder('t')
+      .leftJoinAndSelect('t.vehicle', 'v')
+      .where(`(t."customFields"->>'consolidationType') IS NOT NULL`)
+      .getMany();
 
-  private groupByZone(orders: ShipmentOrder[]): Record<string, ShipmentOrder[]> {
-    return orders.reduce((groups, order) => {
-      const zone = order.deliveryAddress.zone || 'Unknown';
-      if (!groups[zone]) groups[zone] = [];
-      groups[zone].push(order);
-      return groups;
-    }, {} as Record<string, ShipmentOrder[]>);
-  }
-
-  private createSuggestion(
-    orders: ShipmentOrder[],
-    type: ConsolidationType,
-    reason: string
-  ): ConsolidationSuggestion {
-    const totalWeight = orders.reduce((sum, o) => sum + o.totalWeight, 0);
-    const totalVolume = orders.reduce((sum, o) => sum + o.totalVolume, 0);
-    const totalValue = orders.reduce((sum, o) => sum + o.totalValue, 0);
-
-    // Calculate savings (simplified)
-    const individualCost = orders.length * 500; // Base cost per shipment
-    const consolidatedCost = 500 + orders.length * 100; // Reduced cost
-    const savings = individualCost - consolidatedCost;
-
-    return {
-      orders,
-      type,
-      score: savings * orders.length,
-      estimatedSavings: savings,
-      vehicleRecommendation: this.recommendVehicle(totalWeight, totalVolume),
-      reason,
-    };
-  }
-
-  private recommendVehicle(weight: number, volume: number): string {
-    if (weight <= 500 && volume <= 2) return 'Van';
-    if (weight <= 2000 && volume <= 10) return 'Small Truck';
-    if (weight <= 5000 && volume <= 25) return 'Medium Truck';
-    return 'Large Truck';
-  }
-
-  async consolidateOrders(
-    orderIds: string[],
-    type: ConsolidationType,
-    vehicleType: string,
-    scheduledDispatch: string
-  ): Promise<ConsolidatedShipment> {
-    const orders = this.orders.filter(o => orderIds.includes(o.id));
-    if (orders.length === 0) throw new Error('No valid orders found');
-
-    const totalWeight = orders.reduce((sum, o) => sum + o.totalWeight, 0);
-    const totalVolume = orders.reduce((sum, o) => sum + o.totalVolume, 0);
-    const totalValue = orders.reduce((sum, o) => sum + o.totalValue, 0);
-
-    // Calculate cost and savings
-    const individualCost = orders.length * 500;
-    const consolidatedCost = 500 + orders.length * 100;
-    const savings = individualCost - consolidatedCost;
-
-    // Get vehicle capacity
-    const vehicleCapacity = this.getVehicleCapacity(vehicleType);
-    const utilization = Math.max(
-      (totalWeight / vehicleCapacity.weight) * 100,
-      (totalVolume / vehicleCapacity.volume) * 100
-    );
-
-    // Create route
-    const route = this.createOptimizedRoute(orders);
-
-    const consolidation: ConsolidatedShipment = {
-      id: uuidv4(),
-      consolidationNumber: `CON-${++this.consolidationCounter}`,
-      type,
-      status: 'consolidated',
-      orders,
-      totalOrders: orders.length,
-      totalWeight,
-      totalVolume,
-      totalValue,
-      estimatedCost: consolidatedCost,
-      costSavings: savings,
-      savingsPercent: Math.round((savings / individualCost) * 100),
-      vehicleType,
-      vehicleCapacity,
-      utilizationPercent: Math.round(utilization),
-      route,
-      scheduledDispatch,
-      estimatedDelivery: this.calculateEstimatedDelivery(route, scheduledDispatch),
-      createdAt: new Date().toISOString(),
-    };
-
-    // Update order statuses
-    for (const order of orders) {
-      order.status = 'consolidated';
-      order.consolidationId = consolidation.id;
-    }
-
-    this.consolidations.push(consolidation);
-    return consolidation;
-  }
-
-  private getVehicleCapacity(vehicleType: string): { weight: number; volume: number } {
-    const capacities: Record<string, { weight: number; volume: number }> = {
-      'Van': { weight: 500, volume: 2 },
-      'Small Truck': { weight: 2000, volume: 10 },
-      'Medium Truck': { weight: 5000, volume: 25 },
-      'Large Truck': { weight: 10000, volume: 50 },
-    };
-    return capacities[vehicleType] || capacities['Medium Truck'];
-  }
-
-  private createOptimizedRoute(orders: ShipmentOrder[]): RouteInfo {
-    // Simple route optimization (would use actual routing algorithm)
-    const stops: RouteStop[] = orders.map((order, index) => ({
-      orderId: order.id,
-      customerId: order.customerId,
-      customerName: order.customerName,
-      address: order.deliveryAddress,
-      sequence: index + 1,
-      estimatedArrival: this.calculateArrivalTime(index),
-      estimatedDuration: 15, // minutes for unloading
-    }));
-
-    return {
-      startPoint: 'Warehouse',
-      endPoint: 'Warehouse',
-      stops,
-      totalDistance: orders.length * 15, // km estimate
-      estimatedDuration: orders.length * 30, // minutes
-      optimizedSequence: orders.map(o => o.id),
-    };
-  }
-
-  private calculateArrivalTime(stopIndex: number): string {
-    const baseTime = new Date();
-    baseTime.setHours(8, 0, 0); // Start at 8 AM
-    baseTime.setMinutes(baseTime.getMinutes() + stopIndex * 30);
-    return baseTime.toISOString();
-  }
-
-  private calculateEstimatedDelivery(route: RouteInfo, dispatchTime: string): string {
-    const dispatch = new Date(dispatchTime);
-    dispatch.setMinutes(dispatch.getMinutes() + route.estimatedDuration);
-    return dispatch.toISOString();
-  }
-
-  async dispatchConsolidation(consolidationId: string): Promise<ConsolidatedShipment> {
-    const consolidation = this.consolidations.find(c => c.id === consolidationId);
-    if (!consolidation) throw new Error(`Consolidation ${consolidationId} not found`);
-
-    consolidation.status = 'dispatched';
-
-    for (const order of consolidation.orders) {
-      const originalOrder = this.orders.find(o => o.id === order.id);
-      if (originalOrder) originalOrder.status = 'shipped';
-    }
-
-    return consolidation;
-  }
-
-  async getConsolidationReport(): Promise<{
-    totalConsolidations: number;
-    totalOrdersConsolidated: number;
-    totalSavings: number;
-    avgSavingsPercent: number;
-    avgUtilization: number;
-    byType: Record<string, number>;
-    byStatus: Record<string, number>;
-  }> {
     const byType: Record<string, number> = {};
     const byStatus: Record<string, number> = {};
-    let totalSavings = 0;
-    let totalSavingsPercent = 0;
-    let totalUtilization = 0;
-    let totalOrders = 0;
+    let orders = 0;
+    let savings = 0;
+    let savingsPctSum = 0;
+    let withCost = 0;
+    let utilSum = 0;
+    let utilCount = 0;
 
-    for (const con of this.consolidations) {
-      byType[con.type] = (byType[con.type] || 0) + 1;
-      byStatus[con.status] = (byStatus[con.status] || 0) + 1;
-      totalSavings += con.costSavings;
-      totalSavingsPercent += con.savingsPercent;
-      totalUtilization += con.utilizationPercent;
-      totalOrders += con.totalOrders;
+    for (const t of trips) {
+      const cf = (t.customFields ?? {}) as Record<string, any>;
+      byType[cf.consolidationType] = (byType[cf.consolidationType] ?? 0) + 1;
+      byStatus[t.status] = (byStatus[t.status] ?? 0) + 1;
+      orders += t.numberOfShipments ?? 0;
+
+      const cap = num(t.vehicle?.loadCapacity);
+      if (cap && cap > 0) {
+        utilSum += (Number(t.loadWeight) / cap) * 100;
+        utilCount++;
+      }
+
+      const individual = num(cf.individualFreight);
+      const actual = num(t.totalExpenses);
+      if (
+        t.status === TripStatus.COMPLETED &&
+        individual &&
+        individual > 0 &&
+        actual !== null &&
+        actual > 0
+      ) {
+        savings += individual - actual;
+        savingsPctSum += ((individual - actual) / individual) * 100;
+        withCost++;
+      }
     }
 
-    const count = this.consolidations.length || 1;
-
     return {
-      totalConsolidations: this.consolidations.length,
-      totalOrdersConsolidated: totalOrders,
-      totalSavings,
-      avgSavingsPercent: Math.round(totalSavingsPercent / count),
-      avgUtilization: Math.round(totalUtilization / count),
+      totalConsolidations: trips.length,
+      totalOrdersConsolidated: orders,
+      totalSavings: round(savings),
+      completedWithCost: withCost,
+      avgSavingsPercent: withCost ? Math.round(savingsPctSum / withCost) : null,
+      avgUtilization: utilCount ? Math.round(utilSum / utilCount) : null,
       byType,
       byStatus,
     };
   }
 
-  async getPendingOrders(): Promise<ShipmentOrder[]> {
-    return this.orders.filter(o => o.status === 'pending');
+  // ---------------------------------------------------------------- writes
+
+  async consolidateOrders(
+    req: ConsolidateRequest,
+    user?: { username?: string; id?: string },
+  ): Promise<ConsolidatedTrip> {
+    const ids = [...new Set(req.shipmentIds ?? [])];
+    if (ids.length < 1) {
+      throw new BadRequestException('shipmentIds is required');
+    }
+    if (!req.vehicleId) {
+      throw new BadRequestException('vehicleId is required');
+    }
+    if (!req.driverId) {
+      throw new BadRequestException('driverId is required');
+    }
+    const start = new Date(req.plannedStartTime);
+    if (!req.plannedStartTime || Number.isNaN(start.getTime())) {
+      throw new BadRequestException('plannedStartTime must be a valid date');
+    }
+    const type = req.type ?? 'same_route';
+    if (!CONSOLIDATION_TYPES.includes(type)) {
+      throw new BadRequestException(`type must be one of ${CONSOLIDATION_TYPES.join(', ')}`);
+    }
+    const actor = user?.username ?? user?.id ?? undefined;
+
+    const tripId = await this.dataSource.transaction(async (m) => {
+      const shipments = await m
+        .getRepository(Shipment)
+        .createQueryBuilder('s')
+        .setLock('pessimistic_write')
+        .where('s.id IN (:...ids)', { ids })
+        .orderBy('s."plannedDeliveryDate"', 'ASC', 'NULLS LAST')
+        .addOrderBy('s."shipmentNumber"', 'ASC')
+        .getMany();
+
+      const missing = ids.filter((id) => !shipments.some((s) => s.id === id));
+      if (missing.length) {
+        throw new NotFoundException(`Shipments not found: ${missing.join(', ')}`);
+      }
+      for (const s of shipments) {
+        if (s.tripId) {
+          throw new ConflictException(`${s.shipmentNumber} is already on a trip`);
+        }
+        if (!PENDING_STATUSES.includes(s.status)) {
+          throw new ConflictException(
+            `${s.shipmentNumber} is ${s.status}; only Draft or Confirmed shipments can be consolidated`,
+          );
+        }
+        if (!OUTBOUND_TYPES.includes(s.shipmentType) || s.shipmentMode !== ShipmentMode.ROAD) {
+          throw new BadRequestException(`${s.shipmentNumber} is not an outbound road shipment`);
+        }
+        if (!s.destinationAddress && !s.destinationCity) {
+          throw new BadRequestException(`${s.shipmentNumber} has no delivery address`);
+        }
+      }
+
+      const vehicle = await m.getRepository(Vehicle).findOne({
+        where: { id: req.vehicleId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!vehicle) {
+        throw new NotFoundException(`Vehicle ${req.vehicleId} not found`);
+      }
+      if (vehicle.status !== VehicleStatus.ACTIVE) {
+        throw new ConflictException(`Vehicle ${vehicle.vehicleCode} is ${vehicle.status}`);
+      }
+      const driver = await m.getRepository(Driver).findOne({ where: { id: req.driverId } });
+      if (!driver) {
+        throw new NotFoundException(`Driver ${req.driverId} not found`);
+      }
+      if (driver.status !== DriverStatus.ACTIVE) {
+        throw new ConflictException(`Driver ${driver.driverCode} is ${driver.status}`);
+      }
+
+      const weight = shipments.reduce((a, s) => a + Number(s.totalWeight ?? 0), 0);
+      const volumes = shipments.map((s) => num(s.totalVolume));
+      const volume = volumes.every((v) => v !== null)
+        ? volumes.reduce((a, v) => a + (v as number), 0)
+        : null;
+      const capW = Number(vehicle.loadCapacity);
+      const capV = num(vehicle.volumeCapacity);
+      if (weight > capW) {
+        throw new BadRequestException(
+          `Load ${round(weight, 3)} ${vehicle.capacityUnit} exceeds ${vehicle.vehicleCode} capacity ${capW}`,
+        );
+      }
+      if (volume !== null && capV !== null && volume > capV) {
+        throw new BadRequestException(
+          `Volume ${round(volume, 3)} exceeds ${vehicle.vehicleCode} capacity ${capV}`,
+        );
+      }
+
+      // Distance and duration come from the shipments' own estimates (the
+      // farthest drop bounds the run) unless the planner gives them.
+      const distances = shipments
+        .map((s) => num(s.estimatedDistance))
+        .filter((d): d is number => d !== null);
+      const durations = shipments
+        .map((s) => num(s.estimatedDurationMinutes))
+        .filter((d): d is number => d !== null);
+      const plannedDistance =
+        num(req.plannedDistance) ?? (distances.length ? Math.max(...distances) : null);
+      const duration =
+        num(req.estimatedDurationMinutes) ?? (durations.length ? Math.max(...durations) : null);
+      if (plannedDistance === null || plannedDistance < 0) {
+        throw new BadRequestException(
+          'plannedDistance is required: the shipments carry no distance estimate',
+        );
+      }
+      if (duration === null || duration <= 0) {
+        throw new BadRequestException(
+          'estimatedDurationMinutes is required: the shipments carry no duration estimate',
+        );
+      }
+      const end = new Date(start.getTime() + duration * 60_000);
+
+      const first = shipments[0];
+      const last = shipments[shipments.length - 1];
+      const stops = shipments.map((s, i) => ({
+        stopNumber: i + 1,
+        stopName: s.destinationName ?? s.shipmentNumber,
+        address: addressLine(s),
+        latitude: null as unknown as number,
+        longitude: null as unknown as number,
+        stopType: 'Delivery',
+        plannedArrival: s.plannedDeliveryDate ?? end,
+        plannedDeparture: s.plannedDeliveryDate ?? end,
+        status: 'Pending',
+        notes: s.shipmentNumber,
+      }));
+      const individualFreight = round(
+        shipments.reduce((a, s) => a + Number(s.freightCharges ?? 0), 0),
+      );
+
+      const tripNumber = await nextTripNumber(m);
+      const trip = await m.getRepository(Trip).save(
+        m.getRepository(Trip).create({
+          tripNumber,
+          tripType: shipments.length > 1 ? TripType.MULTI_DROP : TripType.DELIVERY,
+          status: TripStatus.PLANNED,
+          vehicleId: vehicle.id,
+          driverId: driver.id,
+          originName: first.originName ?? 'Origin',
+          originAddress:
+            first.originAddress ?? [first.originCity, first.originState].filter(Boolean).join(', '),
+          originCity: first.originCity,
+          originState: first.originState,
+          destinationName: last.destinationName ?? last.shipmentNumber,
+          destinationAddress: addressLine(last),
+          destinationCity: last.destinationCity,
+          destinationState: last.destinationState,
+          plannedStartTime: start,
+          plannedEndTime: end,
+          estimatedDurationMinutes: Math.round(duration),
+          plannedDistance,
+          loadWeight: round(weight, 3),
+          weightUnit: vehicle.capacityUnit ?? 'kg',
+          loadVolume: volume === null ? null : round(volume, 3),
+          volumeUnit: vehicle.volumeUnit,
+          numberOfShipments: shipments.length,
+          numberOfStops: shipments.length,
+          stops,
+          notes: req.notes ?? null,
+          customFields: { consolidationType: type, individualFreight },
+          createdBy: actor ?? null,
+        } as Partial<Trip>),
+      );
+
+      await m.getRepository(Shipment).update(
+        { id: In(shipments.map((s) => s.id)), tripId: IsNull() },
+        {
+          tripId: trip.id,
+          vehicleId: vehicle.id,
+          driverId: driver.id,
+          status: ShipmentStatus.CONFIRMED,
+          updatedBy: actor,
+        },
+      );
+      return trip.id;
+    });
+
+    return this.describeTrip(tripId);
   }
 
-  private seedMockData(): void {
-    // Sample shipment orders
-    const zones = ['North', 'South', 'East', 'West'];
+  /** Starts a consolidated trip and marks its shipments dispatched. */
+  async dispatchConsolidation(
+    tripId: string,
+    user?: { username?: string; id?: string },
+  ): Promise<ConsolidatedTrip> {
+    const actor = user?.username ?? user?.id ?? undefined;
+    await this.dataSource.transaction(async (m) => {
+      const trip = await m
+        .getRepository(Trip)
+        .findOne({ where: { id: tripId }, lock: { mode: 'pessimistic_write' } });
+      if (!trip) {
+        throw new NotFoundException(`Trip ${tripId} not found`);
+      }
+      if (![TripStatus.PLANNED, TripStatus.SCHEDULED].includes(trip.status)) {
+        throw new ConflictException(
+          `Trip ${trip.tripNumber} is ${trip.status}; only planned trips can be dispatched`,
+        );
+      }
+      const now = new Date();
+      await m
+        .getRepository(Trip)
+        .update(
+          { id: trip.id },
+          { status: TripStatus.IN_PROGRESS, actualStartTime: now, updatedBy: actor },
+        );
+      await m
+        .getRepository(Shipment)
+        .update(
+          { tripId: trip.id, status: In(PENDING_STATUSES) },
+          { status: ShipmentStatus.DISPATCHED, dispatchedDate: now, updatedBy: actor },
+        );
+    });
+    return this.describeTrip(tripId);
+  }
 
-    for (let i = 1; i <= 10; i++) {
-      const zone = zones[i % zones.length];
-      this.orders.push({
-        id: uuidv4(),
-        orderNumber: `SO-${1000 + i}`,
-        customerId: `cust-${(i % 3) + 1}`,
-        customerName: `Customer ${(i % 3) + 1}`,
-        deliveryAddress: {
-          street: `${i * 100} Main Street`,
-          city: `City ${zone}`,
-          state: 'State',
-          postalCode: `${10000 + i}`,
-          country: 'Country',
-          zone,
-        },
-        items: [
-          {
-            itemId: `item-${i}`,
-            itemCode: `ITM-${i}`,
-            itemName: `Item ${i}`,
-            quantity: 10,
-            weight: 50 + (i * 5),
-            volume: 1 + (i * 0.1),
-            isFragile: i % 3 === 0,
-            requiresTemperatureControl: false,
-          },
-        ],
-        totalWeight: 50 + (i * 5),
-        totalVolume: 1 + (i * 0.1),
-        totalValue: 5000 + (i * 500),
-        requiredDeliveryDate: this.addDays(i % 3 + 1),
-        priority: i % 4 === 0 ? 'high' : 'normal',
-        status: 'pending',
-      });
+  // --------------------------------------------------------------- helpers
+
+  private pendingShipments(m: EntityManager): Promise<Shipment[]> {
+    return m.getRepository(Shipment).find({
+      where: {
+        shipmentType: In(OUTBOUND_TYPES),
+        shipmentMode: ShipmentMode.ROAD,
+        status: In(PENDING_STATUSES),
+        tripId: IsNull(),
+      },
+      order: { plannedDeliveryDate: 'ASC', shipmentNumber: 'ASC' },
+    });
+  }
+
+  private async activeFleet(m: EntityManager): Promise<Vehicle[]> {
+    const vehicles = await m
+      .getRepository(Vehicle)
+      .find({ where: { status: VehicleStatus.ACTIVE } });
+    return vehicles
+      .filter((v) => Number(v.loadCapacity) > 0)
+      .sort((a, b) => Number(a.loadCapacity) - Number(b.loadCapacity));
+  }
+
+  /** Average total expenses of completed trips in the last 180 days, per vehicle type. */
+  private async recentTripCostByVehicleType(m: EntityManager): Promise<Map<string, number>> {
+    const rows: Array<{ type: string; avg: string }> = await m
+      .getRepository(Trip)
+      .createQueryBuilder('t')
+      .innerJoin('t.vehicle', 'v')
+      .select('v."vehicleType"', 'type')
+      .addSelect('AVG(t."totalExpenses")', 'avg')
+      .where('t.status = :status', { status: TripStatus.COMPLETED })
+      .andWhere('t."totalExpenses" > 0')
+      .andWhere(`t."plannedStartTime" >= NOW() - INTERVAL '180 days'`)
+      .groupBy('v."vehicleType"')
+      .getRawMany();
+    return new Map(rows.map((r) => [r.type, Number(r.avg)]));
+  }
+
+  /**
+   * Turns one group into loads. Shipments needing refrigeration or hazardous
+   * handling are not mixed with others. When the group is heavier than the
+   * largest vehicle, it is packed first-fit by delivery date into several loads.
+   */
+  private buildSuggestions(
+    type: ConsolidationType,
+    reason: string,
+    orders: ShipmentOrder[],
+    fleet: Vehicle[],
+    tripCosts: Map<string, number>,
+  ): ConsolidationSuggestion[] {
+    const warnings: string[] = [];
+    const special = orders.filter((o) => o.requiresRefrigeration || o.isHazardous);
+    let rest = orders.filter((o) => !special.includes(o));
+    if (special.length) {
+      warnings.push(
+        `${special.map((o) => o.orderNumber).join(', ')} need refrigerated or hazardous handling and were left out`,
+      );
+    }
+    if (rest.length < 2) {
+      return [];
     }
 
-    // Consolidation rules
-    this.rules = [
-      {
-        id: uuidv4(),
-        name: 'Same Customer',
-        type: 'same_customer',
-        priority: 100,
-        conditions: {
-          maxOrders: 10,
-          maxWeight: 5000,
-        },
-        isActive: true,
-      },
-      {
-        id: uuidv4(),
-        name: 'Same Zone',
-        type: 'same_destination',
-        priority: 80,
-        conditions: {
-          maxOrders: 20,
-          maxWeight: 10000,
-          sameZone: true,
-        },
-        isActive: true,
-      },
-    ];
+    const largest = fleet[fleet.length - 1];
+    const loads: ShipmentOrder[][] = [];
+    if (largest) {
+      const capW = Number(largest.loadCapacity);
+      const capV = num(largest.volumeCapacity);
+      const tooBig = rest.filter(
+        (o) => o.totalWeight > capW || (capV !== null && (o.totalVolume ?? 0) > capV),
+      );
+      if (tooBig.length) {
+        warnings.push(
+          `${tooBig.map((o) => o.orderNumber).join(', ')} exceed the largest active vehicle`,
+        );
+        rest = rest.filter((o) => !tooBig.includes(o));
+      }
+      for (const o of rest) {
+        const fit = loads.find(
+          (l) =>
+            sum(l, 'totalWeight') + o.totalWeight <= capW &&
+            (capV === null || sum(l, 'totalVolume') + (o.totalVolume ?? 0) <= capV),
+        );
+        if (fit) {
+          fit.push(o);
+        } else {
+          loads.push([o]);
+        }
+      }
+    } else {
+      loads.push(rest);
+    }
+
+    return loads
+      .filter((l) => l.length >= 2)
+      .map((members, i) => {
+        const weight = sum(members, 'totalWeight');
+        const vols = members.map((o) => o.totalVolume);
+        const volume = vols.every((v) => v !== null) ? sum(members, 'totalVolume') : null;
+        const values = members.map((o) => o.totalValue);
+        const value = values.every((v) => v !== null) ? sum(members, 'totalValue') : null;
+        const vehicle =
+          fleet.find(
+            (v) =>
+              Number(v.loadCapacity) >= weight &&
+              (volume === null ||
+                num(v.volumeCapacity) === null ||
+                Number(v.volumeCapacity) >= volume),
+          ) ?? null;
+
+        const currentCost = round(sum(members, 'freightCharges'));
+        const estimatedCost =
+          vehicle && tripCosts.has(vehicle.vehicleType)
+            ? round(tripCosts.get(vehicle.vehicleType)!)
+            : null;
+        const estimatedSavings =
+          estimatedCost !== null && currentCost > 0 ? round(currentCost - estimatedCost) : null;
+        const utilization = vehicle ? utilizationOf(weight, volume, vehicle) : null;
+        const own = [...warnings];
+        if (!vehicle) {
+          own.push('No active vehicle can carry this load');
+        }
+        if (estimatedCost === null) {
+          own.push(
+            'No completed trips on this vehicle type in the last 180 days to price the load',
+          );
+        }
+        if (currentCost === 0) {
+          own.push('No freight quoted on these shipments, so savings cannot be measured');
+        }
+
+        const dates = members
+          .map((o) => o.requiredDeliveryDate)
+          .filter((d): d is string => !!d)
+          .sort();
+        const zones = [...new Set(members.map((o) => o.deliveryAddress.zone))];
+        return {
+          id: `${type}:${members
+            .map((o) => o.id)
+            .sort()
+            .join(',')}`,
+          type,
+          reason: loads.length > 1 ? `${reason} (load ${i + 1} of ${loads.length})` : reason,
+          orders: members,
+          totalWeight: round(weight, 3),
+          totalVolume: volume === null ? null : round(volume, 3),
+          totalValue: value === null ? null : round(value),
+          targetDate: dates[0] ?? null,
+          destination: zones.length === 1 ? zones[0] : `${zones.length} zones`,
+          vehicle: vehicle ? toVehicleOption(vehicle) : null,
+          vehicleRecommendation: vehicle ? `${vehicle.vehicleName} (${vehicle.vehicleType})` : null,
+          utilizationPercent: utilization,
+          currentCost,
+          estimatedCost,
+          estimatedSavings,
+          // Rank by measured savings first, then by how many shipments and how full the vehicle is.
+          score: round((estimatedSavings ?? 0) + members.length * 10 + (utilization ?? 0)),
+          warnings: own,
+        };
+      });
   }
 
-  private addDays(days: number): string {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    return date.toISOString().split('T')[0];
+  private async describeTrip(tripId: string): Promise<ConsolidatedTrip> {
+    const trip = await this.dataSource
+      .getRepository(Trip)
+      .findOne({ where: { id: tripId }, relations: ['vehicle'] });
+    if (!trip) {
+      throw new NotFoundException(`Trip ${tripId} not found`);
+    }
+    const cf = (trip.customFields ?? {}) as Record<string, any>;
+    const individual = num(cf.individualFreight) ?? 0;
+    const actual = num(trip.totalExpenses);
+    const completed = trip.status === TripStatus.COMPLETED && actual !== null && actual > 0;
+    return {
+      id: trip.id,
+      tripNumber: trip.tripNumber,
+      type: cf.consolidationType ?? null,
+      status: trip.status,
+      vehicleId: trip.vehicleId,
+      driverId: trip.driverId,
+      totalOrders: trip.numberOfShipments,
+      totalWeight: Number(trip.loadWeight),
+      totalVolume: num(trip.loadVolume),
+      utilizationPercent: trip.vehicle
+        ? utilizationOf(Number(trip.loadWeight), num(trip.loadVolume), trip.vehicle)
+        : null,
+      individualFreight: individual,
+      actualCost: completed ? actual : null,
+      costSavings: completed && individual > 0 ? round(individual - (actual as number)) : null,
+      plannedStartTime: new Date(trip.plannedStartTime).toISOString(),
+      plannedEndTime: new Date(trip.plannedEndTime).toISOString(),
+      stops: (trip.stops ?? []).map((s) => ({
+        stopNumber: s.stopNumber,
+        stopName: s.stopName,
+        address: s.address,
+        shipmentId: s.notes ?? '',
+      })),
+    };
   }
+}
+
+function toOrder(s: Shipment): ShipmentOrder {
+  const city = s.destinationCity ?? null;
+  return {
+    id: s.id,
+    orderNumber: s.shipmentNumber,
+    salesOrderId: s.salesOrderId ?? null,
+    customerId: s.destinationId ?? null,
+    customerName: s.destinationName ?? null,
+    origin: s.originName ?? s.originCity ?? null,
+    deliveryAddress: {
+      street: s.destinationAddress ?? null,
+      city,
+      state: s.destinationState ?? null,
+      postalCode: s.destinationPostalCode ?? null,
+      country: s.destinationCountry ?? null,
+      // A zone is the city (with state to separate same-named cities); the
+      // postal code stands in when the city is missing.
+      zone: city
+        ? [city, s.destinationState].filter(Boolean).join(', ')
+        : s.destinationPostalCode
+          ? `PIN ${s.destinationPostalCode}`
+          : 'Unknown',
+    },
+    totalWeight: Number(s.totalWeight ?? 0),
+    totalVolume: num(s.totalVolume),
+    totalValue: num(s.declaredValue),
+    freightCharges: Number(s.freightCharges ?? 0),
+    estimatedDistance: num(s.estimatedDistance),
+    requiredDeliveryDate: day(s.plannedDeliveryDate),
+    priority: PRIORITY[s.priority] ?? 'normal',
+    isFragile: !!s.isFragile,
+    requiresRefrigeration: !!s.requiresRefrigeration,
+    isHazardous: !!s.isHazardous,
+    status: s.status,
+  };
+}
+
+function toVehicleOption(v: Vehicle): VehicleOption {
+  return {
+    id: v.id,
+    vehicleCode: v.vehicleCode,
+    name: v.vehicleName,
+    type: v.vehicleType,
+    capacityWeight: Number(v.loadCapacity),
+    capacityVolume: num(v.volumeCapacity),
+  };
+}
+
+function utilizationOf(weight: number, volume: number | null, v: Vehicle): number {
+  const byWeight = (weight / Number(v.loadCapacity)) * 100;
+  const capV = num(v.volumeCapacity);
+  const byVolume = volume !== null && capV ? (volume / capV) * 100 : 0;
+  return Math.round(Math.max(byWeight, byVolume));
+}
+
+function addressLine(s: Shipment): string {
+  return (
+    [s.destinationAddress, s.destinationCity, s.destinationState, s.destinationPostalCode]
+      .filter(Boolean)
+      .join(', ') || s.shipmentNumber
+  );
+}
+
+function sum(
+  rows: ShipmentOrder[],
+  key: 'totalWeight' | 'totalVolume' | 'totalValue' | 'freightCharges',
+): number {
+  return rows.reduce((a, r) => a + Number(r[key] ?? 0), 0);
+}
+
+function groupBy<T>(rows: T[], key: (r: T) => string | null): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const r of rows) {
+    const k = key(r);
+    if (k === null || k === undefined || k === '' || k === 'Unknown') {
+      continue;
+    }
+    if (!out.has(k)) {
+      out.set(k, []);
+    }
+    out.get(k)!.push(r);
+  }
+  return out;
+}
+
+/** TRP-YYYYMM-NNNNN, allocated under a lock so concurrent calls don't collide. */
+async function nextTripNumber(m: EntityManager): Promise<string> {
+  const d = new Date();
+  const prefix = `TRP-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}-`;
+  await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`logistics_trips:${prefix}`]);
+  const [row] = await m.query(
+    `SELECT MAX(CAST(SUBSTRING("tripNumber" FROM $1::int) AS BIGINT)) AS max
+       FROM logistics_trips
+      WHERE LEFT("tripNumber", $2::int) = $3 AND SUBSTRING("tripNumber" FROM $1::int) ~ '^[0-9]+$'`,
+    [prefix.length + 1, prefix.length, prefix],
+  );
+  return `${prefix}${String(Number(row?.max ?? 0) + 1).padStart(5, '0')}`;
 }

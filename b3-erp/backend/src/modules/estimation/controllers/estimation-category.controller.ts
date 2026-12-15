@@ -12,6 +12,7 @@ import {
 import { EstimationCategory } from '../entities/estimation-category.entity';
 import { EstimationCategoryService } from '../services/estimation-category.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('estimation/categories')
 export class EstimationCategoryController {
   constructor(
@@ -21,7 +22,7 @@ export class EstimationCategoryController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<EstimationCategory>,
+    @Body(new EntityBodyPipe(EstimationCategory)) data: Partial<EstimationCategory>,
   ): Promise<EstimationCategory> {
     return this.estimationCategoryService.create(companyId, data);
   }
@@ -47,7 +48,7 @@ export class EstimationCategoryController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() data: Partial<EstimationCategory>,
+    @Body(new EntityBodyPipe(EstimationCategory)) data: Partial<EstimationCategory>,
   ): Promise<EstimationCategory> {
     return this.estimationCategoryService.update(companyId, id, data);
   }

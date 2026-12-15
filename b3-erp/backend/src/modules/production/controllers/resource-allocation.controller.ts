@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { ResourceAllocationService } from '../services/resource-allocation.service';
 import { ResourceAllocation } from '../entities/resource-allocation.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Resource Allocation')
 @Controller('production/resource-allocations')
 export class ResourceAllocationController {
@@ -13,7 +14,7 @@ export class ResourceAllocationController {
   @Post()
   @ApiOperation({ summary: 'Create a new resource allocation' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
+  async create(@Body(new EntityBodyPipe(ResourceAllocation)) createDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
     return this.resourceAllocationService.create(createDto);
   }
 
@@ -40,7 +41,7 @@ export class ResourceAllocationController {
   @Put(':id')
   @ApiOperation({ summary: 'Update resource allocation' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ResourceAllocation)) updateDto: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
     return this.resourceAllocationService.update(id, updateDto);
   }
 

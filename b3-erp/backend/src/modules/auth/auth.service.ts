@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../it-admin/services/user.service';
@@ -6,6 +6,8 @@ import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class AuthService {
+    private readonly logger = new Logger(AuthService.name);
+
     constructor(
         private readonly userService: UserService,
         private readonly jwtService: JwtService,
@@ -26,26 +28,64 @@ export class AuthService {
         return this.configService.get<string>('JWT_REFRESH_EXPIRES_IN', '7d');
     }
 
+    private get maxLoginAttempts(): number {
+        return Number(this.configService.get('LOGIN_MAX_ATTEMPTS', 5)) || 5;
+    }
+
+    private get lockoutMinutes(): number {
+        return Number(this.configService.get('LOGIN_LOCKOUT_MINUTES', 15)) || 15;
+    }
+
+    /**
+     * Check a username/password pair. Returns the user (without its hash) on
+     * success and null otherwise. Failures are counted per account; after
+     * LOGIN_MAX_ATTEMPTS (default 5) consecutive failures the account is
+     * locked for LOGIN_LOCKOUT_MINUTES (default 15). While locked, even the
+     * correct password is refused. The caller gets the same null in every
+     * failure case so responses don't reveal which usernames exist.
+     */
     async validateUser(username: string, pass: string): Promise<any> {
+        let user: any;
         try {
-            const user = await this.userService.findByUsername(username);
-            if (user && await bcrypt.compare(pass, user.passwordHash)) {
-                const { passwordHash, ...result } = user;
-                return result;
-            }
-        } catch (error) {
-            // User not found or other error
+            user = await this.userService.findByUsername(username);
+        } catch {
+            return null;
         }
-        return null;
+        if (!user || !user.passwordHash) {
+            return null;
+        }
+
+        if (user.lockedUntil && new Date(user.lockedUntil).getTime() > Date.now()) {
+            this.logger.warn(`Login refused for locked account ${user.id}`);
+            return null;
+        }
+
+        const ok = await bcrypt.compare(pass, user.passwordHash);
+        if (!ok) {
+            const lockedUntil = await this.userService.recordFailedLogin(
+                user,
+                this.maxLoginAttempts,
+                this.lockoutMinutes,
+            );
+            if (lockedUntil) {
+                this.logger.warn(`Account ${user.id} locked until ${lockedUntil.toISOString()} after repeated failed logins`);
+            }
+            return null;
+        }
+
+        await this.userService.recordSuccessfulLogin(user.id);
+        const { passwordHash, ...result } = user;
+        return result;
     }
 
     async login(user: any) {
         const fullUser = await this.getProfile(user.id);
         const payload = {
-            username: user.username,
-            sub: user.id,
+            username: fullUser.username,
+            sub: fullUser.id,
             isSystemAdmin: fullUser.isSystemAdmin,
-            permissions: fullUser.permissions
+            permissions: fullUser.permissions,
+            mustChangePassword: fullUser.mustChangePassword,
         };
 
         return {
@@ -92,7 +132,9 @@ export class AuthService {
             username: decoded.username,
             sub: decoded.sub,
             isSystemAdmin: fullUser.isSystemAdmin,
+            companyId: fullUser.companyId,
             permissions: fullUser.permissions,
+            mustChangePassword: fullUser.mustChangePassword,
         };
 
         return {
@@ -137,8 +179,10 @@ export class AuthService {
             fullName: user.fullName,
             userType: user.userType,
             isSystemAdmin: isSystemAdmin,
+            companyId: user.companyId ?? null,
             roles,
             permissions: Array.from(permissions),
+            mustChangePassword: !!user.mustChangePassword,
         };
     }
 }

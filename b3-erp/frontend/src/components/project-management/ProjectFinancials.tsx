@@ -22,6 +22,7 @@ import {
 } from 'recharts';
 import { projectFinancialsApi } from '@/services/api';
 import { Download, Plus, Filter, TrendingUp, TrendingDown, DollarSign, Wallet } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProjectFinancialsProps {
     projectId: string;
@@ -97,7 +98,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
         const csv = rows
             .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
             .join('\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;

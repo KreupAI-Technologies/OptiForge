@@ -23,6 +23,7 @@ import {
   EstimatorPerformance as EstimatorPerformanceApi,
   CategoryPerformance as CategoryPerformanceApi
 } from '@/services/estimation-analytics.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface EstimatorPerformance {
   name: string
@@ -166,7 +167,7 @@ export default function EstimationAnalyticsPerformancePage() {
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

@@ -5,6 +5,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { AndonLineService } from '../services/andon-line.service';
 import { AndonLine } from '../entities/andon-line.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Andon Lines')
 @Controller('production/andon-lines')
 export class AndonLineController {
@@ -13,7 +14,7 @@ export class AndonLineController {
   @Post()
   @ApiOperation({ summary: 'Create a new andon line' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<AndonLine>): Promise<AndonLine> {
+  async create(@Body(new EntityBodyPipe(AndonLine)) createDto: Partial<AndonLine>): Promise<AndonLine> {
     return this.service.create(createDto);
   }
 
@@ -34,7 +35,7 @@ export class AndonLineController {
   @Put(':id')
   @ApiOperation({ summary: 'Update andon line' })
   @ApiParam({ name: 'id' })
-  async update(@Param('id') id: string, @Body() updateDto: Partial<AndonLine>): Promise<AndonLine> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(AndonLine)) updateDto: Partial<AndonLine>): Promise<AndonLine> {
     return this.service.update(id, updateDto);
   }
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Shield, User, Clock, FileText, Search, Filter, Download } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface AuditLog {
   id: string
@@ -65,7 +66,7 @@ export default function AuditTrailPage() {
         .join(',')
     )
     const csv = [headers.map(escape).join(','), ...rows].join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

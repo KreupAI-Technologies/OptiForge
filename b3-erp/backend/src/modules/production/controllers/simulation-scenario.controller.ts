@@ -15,6 +15,7 @@ import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/
 import { SimulationScenario } from '../entities/simulation-scenario.entity';
 import { SimulationScenarioService } from '../services/simulation-scenario.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Production - Industry 4.0')
 @Controller('production/simulation-scenarios')
 export class SimulationScenarioController {
@@ -23,7 +24,7 @@ export class SimulationScenarioController {
   @Post()
   @ApiOperation({ summary: 'Create a new simulation scenario' })
   @ApiResponse({ status: HttpStatus.CREATED })
-  async create(@Body() createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
+  async create(@Body(new EntityBodyPipe(SimulationScenario)) createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
     return this.simulationScenarioService.create(createDto);
   }
 
@@ -48,10 +49,7 @@ export class SimulationScenarioController {
   @Put(':id')
   @ApiOperation({ summary: 'Update simulation scenario' })
   @ApiParam({ name: 'id' })
-  async update(
-    @Param('id') id: string,
-    @Body() updateDto: Partial<SimulationScenario>,
-  ): Promise<SimulationScenario> {
+  async update(@Param('id') id: string, @Body(new EntityBodyPipe(SimulationScenario)) updateDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
     return this.simulationScenarioService.update(id, updateDto);
   }
 

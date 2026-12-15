@@ -14,6 +14,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { DeliveryCoordinationService } from '../services/delivery-coordination.service';
 import { DeliveryCoordination } from '../entities/delivery-coordination.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('Logistics - Delivery Coordination')
 @Controller('logistics/delivery-coordinations')
 export class DeliveryCoordinationController {
@@ -22,7 +23,7 @@ export class DeliveryCoordinationController {
   @Post()
   @ApiOperation({ summary: 'Create a delivery coordination' })
   async create(
-    @Body() data: Partial<DeliveryCoordination>,
+    @Body(new EntityBodyPipe(DeliveryCoordination)) data: Partial<DeliveryCoordination>,
   ): Promise<DeliveryCoordination> {
     return this.service.create(data);
   }
@@ -48,7 +49,7 @@ export class DeliveryCoordinationController {
   @ApiOperation({ summary: 'Update delivery coordination' })
   async update(
     @Param('id') id: string,
-    @Body() data: Partial<DeliveryCoordination>,
+    @Body(new EntityBodyPipe(DeliveryCoordination)) data: Partial<DeliveryCoordination>,
   ): Promise<DeliveryCoordination> {
     return this.service.update(id, data);
   }

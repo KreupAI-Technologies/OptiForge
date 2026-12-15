@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { PerformanceImprovementPlanService } from '../services/performance-improvement-plan.service';
 import { PerformanceImprovementPlan } from '../entities/performance-improvement-plan.entity';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Performance Improvement Plans')
 @Controller('hr/performance-pips')
 export class PerformanceImprovementPlanController {
@@ -38,7 +39,7 @@ export class PerformanceImprovementPlanController {
 
   @Post()
   create(
-    @Body() body: Partial<PerformanceImprovementPlan> & { companyId?: string },
+    @Body(new EntityBodyPipe(PerformanceImprovementPlan)) body: Partial<PerformanceImprovementPlan> & { companyId?: string },
   ): Promise<PerformanceImprovementPlan> {
     return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
   }
@@ -46,7 +47,7 @@ export class PerformanceImprovementPlanController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body() body: Partial<PerformanceImprovementPlan>,
+    @Body(new EntityBodyPipe(PerformanceImprovementPlan)) body: Partial<PerformanceImprovementPlan>,
   ): Promise<PerformanceImprovementPlan> {
     return this.service.update(id, body);
   }

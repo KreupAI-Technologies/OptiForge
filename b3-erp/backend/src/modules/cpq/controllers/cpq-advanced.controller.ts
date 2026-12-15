@@ -14,6 +14,7 @@ import {
   CPQPricingVersionService,
 } from '../services/cpq-advanced.service';
 
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 // Pricing version-control tab of cpq/advanced-features.
 @Controller('cpq/advanced/pricing-versions')
 export class CPQPricingVersionController {
@@ -31,7 +32,7 @@ export class CPQPricingVersionController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQPricingVersion>,
+    @Body(new EntityBodyPipe(CPQPricingVersion)) data: Partial<CPQPricingVersion>,
   ): Promise<CPQPricingVersion> {
     return this.pricingVersionService.create(companyId, data);
   }
@@ -54,7 +55,7 @@ export class CPQApprovalMatrixController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body() data: Partial<CPQApprovalMatrixRule>,
+    @Body(new EntityBodyPipe(CPQApprovalMatrixRule)) data: Partial<CPQApprovalMatrixRule>,
   ): Promise<CPQApprovalMatrixRule> {
     return this.approvalMatrixService.create(companyId, data);
   }

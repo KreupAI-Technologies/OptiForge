@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Users, MessageSquare, FileText, TrendingUp, CheckCircle, AlertCircle, Clock, Building2, RefreshCw, Settings, Download, Eye, Send, Package, Upload, BarChart3 } from 'lucide-react';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 export type SupplierStatus = 'active' | 'pending' | 'suspended' | 'inactive';
 export type CollaborationType = 'rfq' | 'po' | 'invoice' | 'quality' | 'general';
@@ -125,7 +126,7 @@ function toCsv(rows: Array<Record<string, unknown>>): string {
 
 function downloadCsv(filename: string, rows: Array<Record<string, unknown>>): void {
   const csv = toCsv(rows);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

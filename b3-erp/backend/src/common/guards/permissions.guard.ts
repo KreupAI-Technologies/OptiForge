@@ -2,6 +2,7 @@ import { Injectable, CanActivate, ExecutionContext, ForbiddenException } from '@
 import { Reflector } from '@nestjs/core';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
 import { UserService } from '../../modules/it-admin/services/user.service';
+import { AUTHENTICATED } from '../access/access-policy';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -16,7 +17,9 @@ export class PermissionsGuard implements CanActivate {
             context.getClass(),
         ]);
 
-        if (!requiredPermissions) {
+        // 'AUTHENTICATED' means any logged-in user (see common/access).
+        const codes = (requiredPermissions || []).filter((p) => p !== AUTHENTICATED);
+        if (!codes.length) {
             return true;
         }
 
@@ -51,7 +54,7 @@ export class PermissionsGuard implements CanActivate {
             return true;
         }
 
-        const hasPermission = requiredPermissions.every((permission) => userPermissions.has(permission));
+        const hasPermission = codes.every((permission) => userPermissions.has(permission));
 
         if (!hasPermission) {
             throw new ForbiddenException('Insufficient permissions');

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, Plus, Trash2, AlertTriangle, TrendingUp, TrendingDown, CheckCircle, FileText, Upload, Download } from 'lucide-react'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // ==================== INTERFACES ====================
 
@@ -687,7 +688,7 @@ export const BulkAdjustmentModal: React.FC<BulkAdjustmentModalProps> = ({
                     type="button"
                     onClick={() => {
                       const csv = 'SKU,Location,Adjustment Type,Quantity,Reason\n';
-                      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                      const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
                       const url = URL.createObjectURL(blob);
                       const link = document.createElement('a');
                       link.href = url;

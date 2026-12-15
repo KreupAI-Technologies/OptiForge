@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow'
 import { estimationAnalyticsService, AccuracyAnalysis } from '@/services/estimation-analytics.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 const companyId = 'default-company-id'
 
@@ -62,7 +63,7 @@ export default function EstimationAnalyticsAccuracyPage() {
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

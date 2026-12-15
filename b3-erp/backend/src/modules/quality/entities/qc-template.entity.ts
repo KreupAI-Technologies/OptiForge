@@ -81,7 +81,7 @@ export class QCTemplate {
   @Column({ type: 'int', default: 100 })
   sampleSize: number;
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 2.5 })
+  @Column({ type: 'decimal', precision: 5, scale: 2, default: () => '2.5' })
   acceptableQualityLevel: number; // AQL %
 
   @Column({ length: 50, default: 'Normal' })
