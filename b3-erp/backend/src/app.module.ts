@@ -10,6 +10,7 @@ import { cacheConfigFactory } from './common/cache/cache.config';
 import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { AuditLogger } from './common/logging/audit-logger.service';
 import { AccessLogMiddleware } from './common/middleware/access-log.middleware';
+import { AuditSubscriber, AuditTrailModule, installAuditQueryHooks } from './common/audit';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
 import { PersistenceModule } from './common/persistence/persistence.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
@@ -58,6 +59,7 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
 
 // Scope every TypeORM select/update/delete to the request's company.
 installTenantQueryFilter();
+installAuditQueryHooks();
 
 @Module({
   imports: [
@@ -92,7 +94,7 @@ installTenantQueryFilter();
             migrationsTableName: MIGRATIONS_TABLE,
             migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
             synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-            subscribers: [TenantSubscriber],
+            subscribers: [TenantSubscriber, AuditSubscriber],
             logging: configService.get('DB_LOGGING') === 'true',
             ssl: databaseSsl(process.env, true),
           };
@@ -109,7 +111,7 @@ installTenantQueryFilter();
           migrationsTableName: MIGRATIONS_TABLE,
           migrationsRun: configService.get('DB_MIGRATIONS_RUN') === 'true',
           synchronize: configService.get('DB_SYNCHRONIZE') === 'true',
-          subscribers: [TenantSubscriber],
+          subscribers: [TenantSubscriber, AuditSubscriber],
           logging: configService.get('DB_LOGGING') === 'true',
           ssl: databaseSsl(process.env, false),
         };
@@ -140,6 +142,7 @@ installTenantQueryFilter();
     EstimationModule,
     InventoryModule,
     HealthModule,
+    AuditTrailModule,
     ProductionModule,
     ProcurementModule,
     FinanceModule,
