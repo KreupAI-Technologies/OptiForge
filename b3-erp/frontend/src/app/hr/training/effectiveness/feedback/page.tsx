@@ -25,6 +25,7 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Review {
   id: number | string;
@@ -130,7 +131,7 @@ export default function FeedbackPage() {
     const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = reviews.map((r) => [r.id, r.employee, r.course, r.rating, r.date, r.comment].map(escape).join(','));
     const csv = [header.map(escape).join(','), ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

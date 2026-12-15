@@ -6,6 +6,8 @@
  * only (guards against SSR).
  */
 
+import { csvCell } from './csv';
+
 type Row = Record<string, unknown>;
 
 function download(filename: string, content: string, mime: string): void {
@@ -21,13 +23,6 @@ function download(filename: string, content: string, mime: string): void {
   URL.revokeObjectURL(url);
 }
 
-function csvCell(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'object') value = JSON.stringify(value);
-  const s = String(value);
-  // Quote if it contains a comma, quote, or newline; escape embedded quotes.
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 
 /**
  * Export an array of flat objects to a CSV file.

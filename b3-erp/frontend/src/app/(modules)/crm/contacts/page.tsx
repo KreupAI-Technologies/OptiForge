@@ -7,6 +7,7 @@ import { ConfirmDialog, useToast } from '@/components/ui';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ContactService, Contact, ContactRole, Department, ContactRoleData } from '@/services/contact.service';
 import { crmService } from '@/services/crm.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ContactList {
   id: string;
@@ -270,7 +271,7 @@ export default function ContactsPage() {
       ].join(','))
     ].join('\n');
 
-    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

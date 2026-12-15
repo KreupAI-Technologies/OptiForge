@@ -20,6 +20,7 @@ import {
   FilterModal
 } from '@/components/cpq/OptionModals'
 import { cpqProductService } from '@/services/cpq/cpq-product.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface ProductOption {
   id: string
@@ -227,7 +228,7 @@ export default function CPQProductsOptionsPage() {
       ).join(','))
     ].join('\n')
 
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

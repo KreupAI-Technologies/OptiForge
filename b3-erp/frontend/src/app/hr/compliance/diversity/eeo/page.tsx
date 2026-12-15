@@ -9,6 +9,7 @@ import {
   CompensationDataDto,
   EeoTrainingDataDto,
 } from '@/services/hr-compliance-docs.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 type EEOCategory = EEOCategoryDto;
 
@@ -170,7 +171,7 @@ export default function Page() {
       escape('Avg Female Training Hours') + ',' + escape(String(trainingData.avgFemaleTraining)),
     ];
     const csv = lines.join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const blobUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = blobUrl;

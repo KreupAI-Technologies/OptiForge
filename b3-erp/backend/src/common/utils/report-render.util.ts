@@ -8,6 +8,7 @@
  * back through a NestJS StreamableFile.
  */
 import * as ExcelJS from 'exceljs';
+import { csvCell } from './csv.util';
 
 // pdfkit ships no bundled types and @types/pdfkit is not installed, so require
 // it through a minimal structural type instead of pulling in a global d.ts.
@@ -171,8 +172,7 @@ export async function renderExcel(def: ReportDefinition): Promise<Buffer> {
 
 /** Build a CSV file as a Buffer. */
 export function renderCsv(def: ReportDefinition): Buffer {
-  const escape = (s: string) =>
-    /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const escape = csvCell;
   const lines: string[] = [];
   lines.push(def.columns.map((c) => escape(c.header)).join(','));
   for (const row of def.rows) {

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Plus, Search, Eye, Edit, Download, Building, Calendar, DollarSign, TrendingUp, AlertCircle, CheckCircle, Clock, ChevronLeft, ChevronRight, FileText, User, BarChart3, CreditCard, ArrowRight, RefreshCw, Loader2 } from 'lucide-react';
 import { InvoiceService, Invoice as ServiceInvoice, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface Receivable {
   id: string;
@@ -263,7 +264,7 @@ export default function ReceivablesPage() {
       ]);
 
       const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
-      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;

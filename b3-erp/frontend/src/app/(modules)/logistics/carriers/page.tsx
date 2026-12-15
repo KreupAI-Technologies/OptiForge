@@ -32,6 +32,7 @@ import {
   Calendar,
   Users
 } from 'lucide-react';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // Carrier Interface
 interface Carrier {
@@ -288,7 +289,7 @@ export default function LogisticsCarriersPage() {
       const csvContent = [csvHeaders, ...csvRows].join('\n');
 
       // Create and download CSV file
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([neutralizeCsvFormulas(csvContent)], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement('a');
       const url = URL.createObjectURL(blob);
       link.setAttribute('href', url);

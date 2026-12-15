@@ -19,6 +19,7 @@ import {
   estimationMarkupSettingLiveService,
   MarkupSettingRecord,
 } from '@/services/estimation-markup-setting-live.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface PricingMargin {
   id: string
@@ -138,7 +139,7 @@ export default function PricingMarginsPage() {
     const csv = [headers, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
       .join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url

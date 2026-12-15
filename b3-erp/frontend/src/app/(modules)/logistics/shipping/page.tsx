@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { shipmentService, Shipment, CreateShipmentDto } from '@/services/shipment.service';
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // ShipmentOrder Interface for UI display
 interface ShipmentOrder {
@@ -380,7 +381,7 @@ export default function LogisticsShippingPage() {
       s.weight_kg, s.tracking_number, s.status, s.priority, s.shipping_cost, s.payment_method
     ]);
     const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '')}"`).join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

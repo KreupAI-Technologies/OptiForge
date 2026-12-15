@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { DynamicFactorModal, FilterModal, DynamicPricingFactor } from '@/components/cpq/DynamicPricingModals'
 import { cpqPricingService } from '@/services/cpq/cpq-pricing.service'
+import { neutralizeCsvFormulas } from '@/lib/csv';
 
 export default function CPQPricingDynamicPage() {
   const router = useRouter()
@@ -189,7 +190,7 @@ export default function CPQPricingDynamicPage() {
     ])
 
     const csv = [headers, ...csvData].map(row => row.join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv' })
+    const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
