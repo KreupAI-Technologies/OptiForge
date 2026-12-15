@@ -2,9 +2,13 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
 import { User, UserStatus, UserType } from '../entities/user.entity';
 import { Role } from '../entities/role.entity';
 import { UserRole, UserRoleStatus } from '../entities/user-role.entity';
+
+/** The password every earlier build seeded; only used to detect it. */
+const LEGACY_DEFAULT_ADMIN_PASSWORD = 'Admin@123';
 
 @Injectable()
 export class AdminUserSeederService implements OnModuleInit {
@@ -29,10 +33,8 @@ export class AdminUserSeederService implements OnModuleInit {
   async seedAdminUser(): Promise<void> {
     this.logger.log('Seeding default admin user...');
 
-    const adminEmail = 'admin@manufacturingos.com';
-    const adminUsername = 'admin';
-    const adminPassword = 'Admin@123';
-
+    const adminEmail = process.env.INITIAL_ADMIN_EMAIL || 'admin@manufacturingos.com';
+    const adminUsername = process.env.INITIAL_ADMIN_USERNAME || 'admin';
     try {
       // Check if admin user already exists
       const existingUser = await this.userRepository.findOne({
@@ -43,6 +45,7 @@ export class AdminUserSeederService implements OnModuleInit {
       });
 
       if (existingUser) {
+        await this.flagLegacyDefaultPassword(existingUser.id);
         if (!existingUser.isSystemAdmin) {
           existingUser.isSystemAdmin = true;
           await this.userRepository.save(existingUser);
@@ -55,9 +58,18 @@ export class AdminUserSeederService implements OnModuleInit {
         return;
       }
 
+      const credential = resolveInitialAdminPassword(process.env);
+      if (!credential) {
+        this.logger.warn(
+          'No admin user exists and INITIAL_ADMIN_PASSWORD is not set; skipping admin creation. ' +
+            'Set INITIAL_ADMIN_PASSWORD (12+ characters) for the first boot of a production deployment.',
+        );
+        return;
+      }
+
       // Hash the password
-      const saltRounds = 10;
-      const passwordHash = await bcrypt.hash(adminPassword, saltRounds);
+      const saltRounds = 12;
+      const passwordHash = await bcrypt.hash(credential.password, saltRounds);
 
       // Create the admin user
       const adminUser = this.userRepository.create({
@@ -77,7 +89,7 @@ export class AdminUserSeederService implements OnModuleInit {
         location: 'Headquarters',
         isEmailVerified: true,
         twoFactorEnabled: false,
-        mustChangePassword: false,
+        mustChangePassword: process.env.INITIAL_ADMIN_FORCE_PASSWORD_CHANGE !== 'false',
         activatedAt: new Date(),
         activatedBy: 'system',
         preferences: {
@@ -105,15 +117,37 @@ export class AdminUserSeederService implements OnModuleInit {
       await this.ensureRoleAssignment(savedUser);
 
       this.logger.log('Admin user seeding completed successfully');
-      this.logger.log('---------------------------------------------');
-      this.logger.log('Default Admin Credentials:');
-      this.logger.log(`  Email: ${adminEmail}`);
-      this.logger.log(`  Username: ${adminUsername}`);
-      this.logger.log(`  Password: ${adminPassword}`);
-      this.logger.log('---------------------------------------------');
-      this.logger.warn('Please change the default password after first login!');
+      if (credential.generated) {
+        // Only for non-production boots without INITIAL_ADMIN_PASSWORD: a
+        // one-off random password, shown once so a developer can log in.
+        this.logger.warn(
+          `Generated a one-time admin password for "${adminUsername}": ${credential.password} ` +
+            '(non-production only; you will be asked to change it at first login).',
+        );
+      } else {
+        this.logger.log(`Initial admin "${adminUsername}" created from INITIAL_ADMIN_PASSWORD.`);
+      }
     } catch (error) {
       this.logger.error(`Failed to seed admin user: ${error.message}`);
+    }
+  }
+
+  /**
+   * Earlier builds seeded the admin with the well-known password "Admin@123".
+   * If an existing admin still has it, force a password change at next login.
+   */
+  private async flagLegacyDefaultPassword(userId: string): Promise<void> {
+    const withHash = await this.userRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.id = :id', { id: userId })
+      .getOne();
+    if (!withHash?.passwordHash) return;
+    if (await bcrypt.compare(LEGACY_DEFAULT_ADMIN_PASSWORD, withHash.passwordHash)) {
+      await this.userRepository.update(userId, { mustChangePassword: true });
+      this.logger.warn(
+        'The admin account still uses the old default password; it must be changed at next login.',
+      );
     }
   }
 
@@ -167,4 +201,27 @@ export class AdminUserSeederService implements OnModuleInit {
       );
     }
   }
+}
+
+/**
+ * Work out the initial admin password.
+ * - INITIAL_ADMIN_PASSWORD set: use it (must be at least 12 characters).
+ * - Not set, NODE_ENV=production: null, so no admin is created and no
+ *   well-known password can ever exist on a production database.
+ * - Not set, any other environment: a random one-time password.
+ */
+export function resolveInitialAdminPassword(
+  env: Record<string, string | undefined>,
+): { password: string; generated: boolean } | null {
+  const supplied = env.INITIAL_ADMIN_PASSWORD;
+  if (supplied) {
+    if (supplied.length < 12) {
+      throw new Error('INITIAL_ADMIN_PASSWORD must be at least 12 characters');
+    }
+    return { password: supplied, generated: false };
+  }
+  if (env.NODE_ENV === 'production') {
+    return null;
+  }
+  return { password: `${randomBytes(12).toString('base64url')}!a1`, generated: true };
 }

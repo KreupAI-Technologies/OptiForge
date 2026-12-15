@@ -40,6 +40,17 @@ apiClient.interceptors.response.use(
       }
     }
 
+    // 403 PASSWORD_CHANGE_REQUIRED → the server only allows the change-password
+    // flow for this user until they set a new password.
+    if (
+      error.response?.status === 403 &&
+      error.response?.data?.code === 'PASSWORD_CHANGE_REQUIRED' &&
+      typeof window !== 'undefined' &&
+      window.location.pathname !== '/change-password'
+    ) {
+      window.location.href = '/change-password';
+    }
+
     return Promise.reject(error);
   }
 );

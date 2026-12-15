@@ -134,6 +134,34 @@ export class UserService {
     return user;
   }
 
+  /**
+   * Record a failed password attempt and lock the account once the limit is
+   * reached. Returns the lock expiry when the account is (now) locked.
+   */
+  async recordFailedLogin(
+    user: Pick<User, 'id' | 'failedLoginAttempts'>,
+    maxAttempts: number,
+    lockoutMinutes: number,
+  ): Promise<Date | null> {
+    const attempts = (user.failedLoginAttempts || 0) + 1;
+    const lockedUntil =
+      attempts >= maxAttempts ? new Date(Date.now() + lockoutMinutes * 60_000) : null;
+    await this.repository.update(user.id, {
+      failedLoginAttempts: lockedUntil ? 0 : attempts,
+      ...(lockedUntil ? { lockedUntil } : {}),
+    });
+    return lockedUntil;
+  }
+
+  /** Clear failed-attempt counters after a successful login. */
+  async recordSuccessfulLogin(userId: string): Promise<void> {
+    await this.repository.update(userId, {
+      failedLoginAttempts: 0,
+      lockedUntil: null,
+      lastLoginAt: new Date(),
+    } as any);
+  }
+
   async findByUsername(username: string): Promise<User> {
     const user = await this.repository
       .createQueryBuilder('user')

@@ -349,4 +349,27 @@ describe('UserService', () => {
       );
     });
   });
+
+  describe('login lockout bookkeeping', () => {
+    it('increments the counter below the limit', async () => {
+      const lockedUntil = await service.recordFailedLogin({ id: 'u1', failedLoginAttempts: 2 } as any, 5, 15);
+      expect(lockedUntil).toBeNull();
+      expect(mockRepository.update).toHaveBeenCalledWith('u1', { failedLoginAttempts: 3 });
+    });
+
+    it('locks the account and resets the counter on the last allowed attempt', async () => {
+      const before = Date.now();
+      const lockedUntil = await service.recordFailedLogin({ id: 'u1', failedLoginAttempts: 4 } as any, 5, 15);
+      expect(lockedUntil!.getTime()).toBeGreaterThanOrEqual(before + 15 * 60_000);
+      expect(mockRepository.update).toHaveBeenCalledWith('u1', { failedLoginAttempts: 0, lockedUntil });
+    });
+
+    it('clears the counter and lock after a successful login', async () => {
+      await service.recordSuccessfulLogin('u1');
+      expect(mockRepository.update).toHaveBeenCalledWith(
+        'u1',
+        expect.objectContaining({ failedLoginAttempts: 0, lockedUntil: null }),
+      );
+    });
+  });
 });
