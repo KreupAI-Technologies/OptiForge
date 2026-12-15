@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
+import { isDemoModeEnabled } from '../../../common/config/demo-mode';
 
 /**
  * JWT authentication guard.
@@ -33,8 +34,9 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
         // DEMO MODE: frontend and backend live on different domains, so the
         // auth cookie/token can't be shared. When DEMO_MODE=true, let every
         // route through with a stub system-admin user so the demo UI can read
-        // data without a login. Never enable this in a real deployment.
-        if (process.env.DEMO_MODE === 'true') {
+        // data without a login. Only honoured on a deployment labelled
+        // DEPLOYMENT_ENV=demo; main.ts refuses to boot otherwise.
+        if (isDemoModeEnabled()) {
             const req = context.switchToHttp().getRequest();
             req.user = req.user ?? {
                 id: 'demo-admin',

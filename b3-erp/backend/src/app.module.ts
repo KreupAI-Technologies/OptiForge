@@ -1,3 +1,4 @@
+import { PasswordChangeRequiredGuard } from './common/guards/password-change-required.guard';
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
@@ -174,6 +175,11 @@ installTenantQueryFilter();
     {
       provide: APP_INTERCEPTOR,
       useClass: TenantInterceptor,
+    // A user flagged mustChangePassword (e.g. the initial admin) can only use
+    // the change-password flow until they have changed it.
+    {
+      provide: APP_GUARD,
+      useClass: PasswordChangeRequiredGuard,
     },
     AuditLogger,
   ],
