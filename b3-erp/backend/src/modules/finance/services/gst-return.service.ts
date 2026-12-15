@@ -2,15 +2,17 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { GstReturn } from '../entities/statutory-return.entity';
 import {
   ReportDefinition,
   ReportFormat,
   renderReport,
 } from '../../../common/utils/report-render.util';
+import { GstReturn } from '../entities/statutory-return.entity';
+import { filedOn, portalReference } from './tds-return.service';
 
 export interface ImportGstr2aDto {
   period: string; // YYYY-MM
@@ -31,6 +33,10 @@ export interface FileGstReturnDto {
   rows?: any[];
   notes?: string;
   createdBy?: string;
+  /** The ARN the GST portal issued. Without it the return is saved as "Ready to File". */
+  ackNo?: string;
+  /** When it was filed on the portal (defaults to now). */
+  filedDate?: string;
 }
 
 @Injectable()
@@ -63,7 +69,9 @@ export class GstReturnService {
 
   async findOne(id: string): Promise<GstReturn> {
     const rec = await this.repo.findOne({ where: { id } });
-    if (!rec) throw new NotFoundException(`GST return ${id} not found`);
+    if (!rec) {
+      throw new NotFoundException(`GST return ${id} not found`);
+    }
     return rec;
   }
 
@@ -109,8 +117,9 @@ export class GstReturnService {
   }
 
   /**
-   * (b) File a return (GSTR-1 / GSTR-3B). Persists a GstReturn record with
-   * status Filed + a locally-generated acknowledgement number.
+   * (b) Record a return (GSTR-1 / GSTR-3B). With the ARN the GST portal
+   * issued it is saved as Filed; without one it is saved as Ready to File.
+   * (It used to make up a random acknowledgement number and mark it Filed.)
    */
   async fileReturn(dto: FileGstReturnDto): Promise<GstReturn> {
     if (!dto.returnType || !dto.period) {
@@ -119,17 +128,26 @@ export class GstReturnService {
     const output = Number(dto.outputTax ?? 0);
     const input = Number(dto.inputTax ?? 0);
     const netTax =
-      dto.netTax !== undefined && dto.netTax !== null
-        ? Number(dto.netTax)
-        : output - input;
+      dto.netTax !== undefined && dto.netTax !== null ? Number(dto.netTax) : output - input;
 
+    const ack = portalReference(dto.ackNo, 'ackNo');
+    if (ack) {
+      const dup = await this.repo.findOne({
+        where: { returnType: dto.returnType, period: dto.period, status: 'Filed' },
+      });
+      if (dup) {
+        throw new ConflictException(
+          `${dto.returnType} for ${dto.period} is already recorded as filed (${dup.ackNo})`,
+        );
+      }
+    }
     const rec = this.repo.create({
       returnType: dto.returnType,
       period: dto.period,
       dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
-      status: 'Filed',
-      filedDate: new Date(),
-      ackNo: this.generateAckNo(dto.returnType, dto.period),
+      status: ack ? 'Filed' : 'Ready to File',
+      filedDate: ack ? filedOn(dto.filedDate) : undefined,
+      ackNo: ack ?? undefined,
       totalSales: Number(dto.totalSales ?? 0),
       totalPurchases: Number(dto.totalPurchases ?? 0),
       outputTax: output,
@@ -187,22 +205,11 @@ export class GstReturnService {
         'Output Tax': rec.outputTax,
         'Input Tax': rec.inputTax,
         'Net Tax': rec.netTax,
-        'Filed Date': rec.filedDate
-          ? new Date(rec.filedDate).toISOString().slice(0, 10)
-          : '—',
+        'Filed Date': rec.filedDate ? new Date(rec.filedDate).toISOString().slice(0, 10) : '—',
       },
     };
 
     const buffer = await renderReport(def, format);
     return { buffer, def };
-  }
-
-  private generateAckNo(returnType: string, period: string): string {
-    const prefix = returnType.replace(/[^A-Z0-9]/gi, '').toUpperCase();
-    const stamp = period.replace(/[^0-9]/g, '');
-    const rand = Math.floor(Math.random() * 1e9)
-      .toString()
-      .padStart(9, '0');
-    return `${prefix}${stamp}${rand}`;
   }
 }

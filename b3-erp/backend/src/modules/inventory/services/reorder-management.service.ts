@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
+import { nextPurchaseRequisitionNumber } from '../../../common/numbering';
 import { Item, ItemStatus } from '../../core/entities/item.entity';
 import {
   PRPriority,
@@ -163,7 +164,9 @@ export class ReorderManagementService {
       ])
       .where('i.status = :status', { status: ItemStatus.ACTIVE })
       .andWhere('i."maintainStock" = true');
-    if (itemId) qb.andWhere('i.id = :itemId', { itemId });
+    if (itemId) {
+      qb.andWhere('i.id = :itemId', { itemId });
+    }
 
     const rows: any[] = await qb.getRawMany();
     return rows.map((r) => {
@@ -201,7 +204,9 @@ export class ReorderManagementService {
 
   private async loadItem(itemId: string): Promise<InventoryItem> {
     const [item] = await this.loadItems(itemId);
-    if (!item) throw new NotFoundException(`Item ${itemId} not found or not stock-managed`);
+    if (!item) {
+      throw new NotFoundException(`Item ${itemId} not found or not stock-managed`);
+    }
     return item;
   }
 
@@ -329,7 +334,7 @@ export class ReorderManagementService {
     }
     const today = new Date().toISOString().substring(0, 10);
     return this.dataSource.transaction(async (m) => {
-      const prNumber = await nextPrNumber(m);
+      const prNumber = await nextPurchaseRequisitionNumber(m);
       const pr = await m.save(
         m.create(PurchaseRequisition, {
           prNumber,
@@ -375,11 +380,17 @@ export class ReorderManagementService {
         const stockValue = item.currentStock * item.unitCost;
         const turnoverRatio = stockValue > 0 ? (item.annualDemand * item.unitCost) / stockValue : 0;
         let stockoutRisk: StockAnalysis['stockoutRisk'];
-        if (avgDailyDemand <= 0) stockoutRisk = 'low';
-        else if (daysOfStock <= item.leadTimeDays) stockoutRisk = 'critical';
-        else if (daysOfStock <= item.leadTimeDays * 1.5) stockoutRisk = 'high';
-        else if (daysOfStock <= item.leadTimeDays * 2) stockoutRisk = 'medium';
-        else stockoutRisk = 'low';
+        if (avgDailyDemand <= 0) {
+          stockoutRisk = 'low';
+        } else if (daysOfStock <= item.leadTimeDays) {
+          stockoutRisk = 'critical';
+        } else if (daysOfStock <= item.leadTimeDays * 1.5) {
+          stockoutRisk = 'high';
+        } else if (daysOfStock <= item.leadTimeDays * 2) {
+          stockoutRisk = 'medium';
+        } else {
+          stockoutRisk = 'low';
+        }
         const suggestedSafetyStock =
           item.demandVariability === null
             ? null
@@ -446,21 +457,28 @@ export class ReorderManagementService {
     const changes: Partial<Item> = {};
     const nonNegative = (name: string, v: unknown) => {
       const n = Number(v);
-      if (!Number.isFinite(n) || n < 0)
+      if (!Number.isFinite(n) || n < 0) {
         throw new BadRequestException(`${name} must be a number >= 0`);
+      }
       return n;
     };
-    if (params.reorderPoint !== undefined)
+    if (params.reorderPoint !== undefined) {
       changes.reorderLevel = nonNegative('reorderPoint', params.reorderPoint);
-    if (params.maximumStock !== undefined)
+    }
+    if (params.maximumStock !== undefined) {
       changes.maximumStock = nonNegative('maximumStock', params.maximumStock);
+    }
     // The item master has one floor value; minimumStock and safetyStock both set it.
     const floor = params.safetyStock ?? params.minimumStock;
-    if (floor !== undefined) changes.safetyStock = nonNegative('safetyStock', floor);
-    if (params.reorderQuantity !== undefined)
+    if (floor !== undefined) {
+      changes.safetyStock = nonNegative('safetyStock', floor);
+    }
+    if (params.reorderQuantity !== undefined) {
       changes.reorderQuantity = nonNegative('reorderQuantity', params.reorderQuantity);
-    if (params.leadTimeDays !== undefined)
+    }
+    if (params.leadTimeDays !== undefined) {
       changes.leadTimeDays = Math.round(nonNegative('leadTimeDays', params.leadTimeDays));
+    }
     await this.loadItem(itemId);
     if (Object.keys(changes).length) {
       await this.dataSource.getRepository(Item).update(itemId, changes);
@@ -532,11 +550,19 @@ export class ReorderManagementService {
   }
 
   private calculatePriority(item: InventoryItem): ReorderSuggestion['priority'] {
-    if (item.reorderPoint <= 0) return 'low';
+    if (item.reorderPoint <= 0) {
+      return 'low';
+    }
     const stockRatio = item.availableStock / item.reorderPoint;
-    if (stockRatio <= 0.25) return 'critical';
-    if (stockRatio <= 0.5) return 'high';
-    if (stockRatio <= 0.75) return 'medium';
+    if (stockRatio <= 0.25) {
+      return 'critical';
+    }
+    if (stockRatio <= 0.5) {
+      return 'high';
+    }
+    if (stockRatio <= 0.75) {
+      return 'medium';
+    }
     return 'low';
   }
 
@@ -565,17 +591,3 @@ const PR_PRIORITY: Record<ReorderSuggestion['priority'], PRPriority> = {
   medium: PRPriority.MEDIUM,
   low: PRPriority.LOW,
 };
-
-/** PR-YYYYMM-NNNNN, allocated under a lock so concurrent calls don't collide. */
-async function nextPrNumber(m: import('typeorm').EntityManager): Promise<string> {
-  const d = new Date();
-  const prefix = `PR-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}-`;
-  await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`purchase_requisitions:${prefix}`]);
-  const [row] = await m.query(
-    `SELECT MAX(CAST(SUBSTRING("prNumber" FROM $1::int) AS BIGINT)) AS max
-       FROM purchase_requisitions
-      WHERE LEFT("prNumber", $2::int) = $3 AND SUBSTRING("prNumber" FROM $1::int) ~ '^[0-9]+$'`,
-    [prefix.length + 1, prefix.length, prefix],
-  );
-  return `${prefix}${String(Number(row?.max ?? 0) + 1).padStart(5, '0')}`;
-}

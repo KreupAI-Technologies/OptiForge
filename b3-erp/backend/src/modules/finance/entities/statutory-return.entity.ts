@@ -39,7 +39,7 @@ export class GstReturn {
   @Column({ type: 'timestamp', nullable: true })
   filedDate: Date;
 
-  // Acknowledgement / ARN number issued locally on filing.
+  // ARN the GST portal issued (null until the return is filed there).
   @Column({ length: 100, nullable: true })
   ackNo: string;
 

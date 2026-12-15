@@ -1,23 +1,24 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
+import {
+  monthlyPrefix,
+  nextPurchaseRequisitionNumber,
+  nextSequentialNumber,
+} from '../../../common/numbering';
 import {
   PurchaseRequisition,
   PRStatus,
   PRPriority,
   PRType,
 } from '../../procurement/entities/purchase-requisition.entity';
+import { ProductionPlan } from '../entities/production-plan.entity';
 import {
   WorkOrder,
   WorkOrderStatus,
   WorkOrderType,
   WorkOrderPriority,
 } from '../entities/work-order.entity';
-import { ProductionPlan } from '../entities/production-plan.entity';
 
 export interface BulkRequisitionItemInput {
   itemId?: string;
@@ -81,19 +82,13 @@ export class ProductionPlanningActionsService {
     private readonly dataSource: DataSource,
   ) {}
 
-  private randomSuffix(): string {
-    return Math.random().toString(36).slice(2, 6).toUpperCase();
-  }
-
   /**
    * Bulk purchase-requisition creation from MRP results / selected suggestions.
    * Persists real purchase_requisitions rows in a single transaction. When
    * consolidateByVendor is set, one PR is created per preferred vendor,
    * otherwise a single PR carries every selected line.
    */
-  async createBulkRequisitions(
-    input: CreateBulkRequisitionsInput,
-  ): Promise<PurchaseRequisition[]> {
+  async createBulkRequisitions(input: CreateBulkRequisitionsInput): Promise<PurchaseRequisition[]> {
     if (!input.items || input.items.length === 0) {
       throw new BadRequestException(
         'At least one item is required to create purchase requisitions',
@@ -107,20 +102,18 @@ export class ProductionPlanningActionsService {
     // Group items either by vendor or into a single bucket.
     const buckets = new Map<string, BulkRequisitionItemInput[]>();
     for (const item of input.items) {
-      const key = input.consolidateByVendor
-        ? item.preferredVendor || 'unassigned'
-        : '__single__';
-      if (!buckets.has(key)) buckets.set(key, []);
+      const key = input.consolidateByVendor ? item.preferredVendor || 'unassigned' : '__single__';
+      if (!buckets.has(key)) {
+        buckets.set(key, []);
+      }
       buckets.get(key)!.push(item);
     }
 
     return this.dataSource.transaction(async (manager) => {
       const created: PurchaseRequisition[] = [];
-      let seq = 0;
 
       for (const [vendorKey, items] of buckets) {
-        seq += 1;
-        const prNumber = `PR-MRP-${Date.now()}-${seq}-${this.randomSuffix()}`;
+        const prNumber = await nextPurchaseRequisitionNumber(manager);
 
         const lines = items.map((item, index) => {
           const unitPrice = item.estimatedUnitPrice ?? 0;
@@ -134,18 +127,14 @@ export class ProductionPlanningActionsService {
             quantity: item.quantity,
             estimatedUnitPrice: unitPrice,
             estimatedTotal: Number((item.quantity * unitPrice).toFixed(2)),
-            requiredDate: item.requiredDate
-              ? new Date(item.requiredDate)
-              : requiredBy,
+            requiredDate: item.requiredDate ? new Date(item.requiredDate) : requiredBy,
             specification: item.specification ?? '',
             accountCode: '',
             notes: '',
           };
         });
 
-        const totalAmount = Number(
-          lines.reduce((sum, l) => sum + l.estimatedTotal, 0).toFixed(2),
-        );
+        const totalAmount = Number(lines.reduce((sum, l) => sum + l.estimatedTotal, 0).toFixed(2));
 
         const pr = manager.create(PurchaseRequisition, {
           prNumber,
@@ -162,9 +151,7 @@ export class ProductionPlanningActionsService {
           purpose: `Auto-generated from MRP${
             input.sourceReference ? ` (${input.sourceReference})` : ''
           }${
-            input.consolidateByVendor && vendorKey !== 'unassigned'
-              ? ` — vendor ${vendorKey}`
-              : ''
+            input.consolidateByVendor && vendorKey !== 'unassigned' ? ` — vendor ${vendorKey}` : ''
           }`,
           isBudgetAvailable: false,
           createdBy: input.createdBy ?? 'mrp-system',
@@ -193,9 +180,7 @@ export class ProductionPlanningActionsService {
         where: { id: input.planId },
       });
       if (!plan) {
-        throw new NotFoundException(
-          `Production Plan with ID ${input.planId} not found`,
-        );
+        throw new NotFoundException(`Production Plan with ID ${input.planId} not found`);
       }
     }
 
@@ -237,10 +222,11 @@ export class ProductionPlanningActionsService {
 
     const result = await this.dataSource.transaction(async (manager) => {
       const workOrders: WorkOrder[] = [];
-      let seq = 0;
       for (const line of lines) {
-        seq += 1;
-        const workOrderNumber = `WO-${Date.now()}-${seq}-${this.randomSuffix()}`;
+        const workOrderNumber = await nextSequentialNumber(manager, WorkOrder, 'workOrderNumber', {
+          prefix: monthlyPrefix('WO'),
+          width: 5,
+        });
         const wo = manager.create(WorkOrder, {
           workOrderNumber,
           workOrderName: `WO for ${line.itemName}`,
@@ -257,15 +243,9 @@ export class ProductionPlanningActionsService {
           routingId: line.routingId,
           workCenterId: line.workCenterId,
           workCenterCode: line.workCenterCode,
-          plannedStartDate: line.plannedStartDate
-            ? new Date(line.plannedStartDate)
-            : undefined,
-          plannedEndDate: line.plannedEndDate
-            ? new Date(line.plannedEndDate)
-            : undefined,
-          requiredByDate: line.requiredByDate
-            ? new Date(line.requiredByDate)
-            : undefined,
+          plannedStartDate: line.plannedStartDate ? new Date(line.plannedStartDate) : undefined,
+          plannedEndDate: line.plannedEndDate ? new Date(line.plannedEndDate) : undefined,
+          requiredByDate: line.requiredByDate ? new Date(line.requiredByDate) : undefined,
           salesOrderId: line.salesOrderId,
           salesOrderNumber: line.salesOrderNumber,
           customerId: line.customerId,
@@ -279,8 +259,7 @@ export class ProductionPlanningActionsService {
       if (plan) {
         const ids = workOrders.map((w) => w.id);
         plan.workOrderIds = [...(plan.workOrderIds ?? []), ...ids];
-        plan.workOrdersGenerated =
-          (plan.workOrdersGenerated ?? 0) + workOrders.length;
+        plan.workOrdersGenerated = (plan.workOrdersGenerated ?? 0) + workOrders.length;
         await manager.save(ProductionPlan, plan);
       }
 

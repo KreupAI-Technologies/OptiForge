@@ -1,12 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PurchaseRequisition, PRStatus } from '../entities/purchase-requisition.entity';
+import { nextPurchaseRequisitionNumber } from '../../../common/numbering';
 import {
   CreatePurchaseRequisitionDto,
   UpdatePurchaseRequisitionDto,
   PurchaseRequisitionResponseDto,
 } from '../dto';
+import { PurchaseRequisition, PRStatus } from '../entities/purchase-requisition.entity';
 
 @Injectable()
 export class PurchaseRequisitionService {
@@ -16,22 +17,21 @@ export class PurchaseRequisitionService {
   ) {}
 
   async create(createDto: CreatePurchaseRequisitionDto): Promise<PurchaseRequisitionResponseDto> {
-    const prNumber = await this.generatePRNumber();
-
     // Calculate total amount
-    const totalAmount = createDto.items.reduce(
-      (sum, item) => sum + item.estimatedTotal,
-      0
-    );
+    const totalAmount = createDto.items.reduce((sum, item) => sum + item.estimatedTotal, 0);
 
-    const pr = this.prRepository.create({
-      ...createDto,
-      prNumber,
-      totalAmount,
-      status: PRStatus.DRAFT,
+    // PR-YYYYMM-NNNNN under a lock (it used to be count(*)+1 across all
+    // months, which repeats numbers after a delete and under concurrency).
+    const savedPR = await this.prRepository.manager.transaction(async (m) => {
+      const prNumber = await nextPurchaseRequisitionNumber(m);
+      const pr = m.getRepository(PurchaseRequisition).create({
+        ...createDto,
+        prNumber,
+        totalAmount,
+        status: PRStatus.DRAFT,
+      });
+      return m.getRepository(PurchaseRequisition).save(pr);
     });
-
-    const savedPR = await this.prRepository.save(pr);
     return this.mapToResponse(savedPR);
   }
 
@@ -61,7 +61,7 @@ export class PurchaseRequisitionService {
     query.orderBy('pr.createdAt', 'DESC');
 
     const prs = await query.getMany();
-    return prs.map(pr => this.mapToResponse(pr));
+    return prs.map((pr) => this.mapToResponse(pr));
   }
 
   async findOne(id: string): Promise<PurchaseRequisitionResponseDto> {
@@ -72,7 +72,10 @@ export class PurchaseRequisitionService {
     return this.mapToResponse(pr);
   }
 
-  async update(id: string, updateDto: UpdatePurchaseRequisitionDto): Promise<PurchaseRequisitionResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdatePurchaseRequisitionDto,
+  ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
@@ -84,10 +87,7 @@ export class PurchaseRequisitionService {
 
     // Recalculate total if items changed
     if (updateDto.items) {
-      const totalAmount = updateDto.items.reduce(
-        (sum, item) => sum + item.estimatedTotal,
-        0
-      );
+      const totalAmount = updateDto.items.reduce((sum, item) => sum + item.estimatedTotal, 0);
       (updateDto as any).totalAmount = totalAmount;
     }
 
@@ -124,7 +124,10 @@ export class PurchaseRequisitionService {
     return this.mapToResponse(updatedPR);
   }
 
-  async approve(id: string, approverData: { approvedBy: string; approverName: string; notes?: string }): Promise<PurchaseRequisitionResponseDto> {
+  async approve(
+    id: string,
+    approverData: { approvedBy: string; approverName: string; notes?: string },
+  ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
@@ -145,7 +148,10 @@ export class PurchaseRequisitionService {
     return this.mapToResponse(updatedPR);
   }
 
-  async reject(id: string, rejectionData: { rejectedBy: string; reason: string }): Promise<PurchaseRequisitionResponseDto> {
+  async reject(
+    id: string,
+    rejectionData: { rejectedBy: string; reason: string },
+  ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
@@ -186,7 +192,10 @@ export class PurchaseRequisitionService {
     return this.mapToResponse(updatedPR);
   }
 
-  async convertToPO(id: string, poData: { poId: string; poNumber: string }): Promise<PurchaseRequisitionResponseDto> {
+  async convertToPO(
+    id: string,
+    poData: { poId: string; poNumber: string },
+  ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
@@ -210,17 +219,6 @@ export class PurchaseRequisitionService {
 
     const updatedPR = await this.prRepository.save(pr);
     return this.mapToResponse(updatedPR);
-  }
-
-  private async generatePRNumber(): Promise<string> {
-    const date = new Date();
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-
-    const count = await this.prRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-
-    return `PR-${year}${month}-${sequence}`;
   }
 
   private mapToResponse(pr: PurchaseRequisition): PurchaseRequisitionResponseDto {
