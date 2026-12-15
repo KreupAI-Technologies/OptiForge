@@ -45,8 +45,8 @@ export class InteractionsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    this.interactionsService.remove(id);
+  async remove(@Param('id') id: string) {
+    await this.interactionsService.remove(id);
     return { message: 'Interaction deleted successfully' };
   }
 

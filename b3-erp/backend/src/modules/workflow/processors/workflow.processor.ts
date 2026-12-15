@@ -41,7 +41,7 @@ export class WorkflowProcessor {
 
     try {
       // 1. Fetch RFP to ensure it exists and is approved
-      const rfp = this.rfpService.findOne(rfpId);
+      const rfp = await this.rfpService.findOne(rfpId);
       if (!rfp) {
         throw new Error(`RFP ${rfpId} not found`);
       }
