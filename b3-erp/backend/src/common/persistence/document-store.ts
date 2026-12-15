@@ -25,9 +25,19 @@ export function reviveDates<T>(value: T): T {
 
 const VERSION = Symbol('documentVersion');
 
-/** Remember which stored version a loaded record came from (not serialised). */
+/**
+ * Remember which stored version a loaded record came from. A symbol key is
+ * never serialised (JSON, Object.entries), and it is enumerable so that the
+ * usual `{ ...existing, ...changes }` update keeps it and stays
+ * conflict-checked.
+ */
 function withVersion<T extends object>(doc: T, version: number): T {
-  Object.defineProperty(doc, VERSION, { value: version, enumerable: false, writable: true });
+  Object.defineProperty(doc, VERSION, {
+    value: version,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
   return doc;
 }
 
@@ -135,5 +145,20 @@ export class DocumentStore {
 
   collection<T extends { id: string }>(name: string): DocumentCollection<T> {
     return new DocumentCollection<T>(name, this.docs, this.counters);
+  }
+
+  /**
+   * Run `work` in one database transaction: every collection taken from the
+   * store it receives writes through that transaction, so a multi-record
+   * change (a payment and the invoice balance it settles) lands whole or not
+   * at all. Inside an outer transaction this joins it.
+   */
+  async transaction<R>(work: (tx: DocumentStore) => Promise<R>): Promise<R> {
+    if (this.docs.manager.queryRunner?.isTransactionActive) {
+      return work(this);
+    }
+    return this.docs.manager.transaction((em) =>
+      work(new DocumentStore(em.getRepository(AppDocument), em.getRepository(AppDocumentCounter))),
+    );
   }
 }

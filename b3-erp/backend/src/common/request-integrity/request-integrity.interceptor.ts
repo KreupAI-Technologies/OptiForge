@@ -8,8 +8,13 @@ import {
 import { getMetadataStorage } from 'class-validator';
 import { Observable } from 'rxjs';
 
-/** Columns the server owns; a client must never set them on a write. */
-export const SERVER_OWNED_FIELDS = ['createdAt', 'updatedAt', 'deletedAt', 'version'] as const;
+/**
+ * Columns the server owns; a client must never set them on a write.
+ * `version` is not here: many tables use it as a business field (BOM, routing,
+ * pricing and software versions), and a TypeORM @VersionColumn ignores the
+ * value in the entity anyway (the typed body pipes drop it for those).
+ */
+export const SERVER_OWNED_FIELDS = ['createdAt', 'updatedAt', 'deletedAt'] as const;
 
 /** "Who did this" fields: always the logged-in user, never what the client claims. */
 export const ACTOR_ID_FIELDS = [
@@ -90,17 +95,43 @@ export function sanitizeBody(
   if (!user?.id) {
     return;
   }
+  const implied = action ? ACTION_ACTOR[action] : undefined;
+  // Which actor fields this request is the actor for: the editor on every
+  // write, the creator on a plain create, and the approver/poster/... on that
+  // action endpoint (an approval is never recorded by a plain create). Any other actor field the client sent records something
+  // that already happened (an edit form sends the whole record back), so it
+  // is dropped rather than rewritten to name the current user.
+  const isCreate = method === 'POST' && !implied;
+  const ownsField = (field: string): boolean =>
+    field === 'updatedBy' ||
+    field === implied ||
+    (isCreate && (field === 'createdBy' || field === 'submittedBy'));
   for (const field of ACTOR_ID_FIELDS) {
     if (field in body) {
-      body[field] = user.id;
+      if (ownsField(field)) {
+        body[field] = user.id;
+      } else {
+        delete body[field];
+      }
     }
   }
+  const NAME_OF: Record<string, string> = {
+    approverName: 'approvedBy',
+    approvedByName: 'approvedBy',
+    rejectedByName: 'rejectedBy',
+    postedByName: 'postedBy',
+    createdByName: 'createdBy',
+    updatedByName: 'updatedBy',
+  };
   for (const field of ACTOR_NAME_FIELDS) {
     if (field in body) {
-      body[field] = user.username ?? user.id;
+      if (ownsField(NAME_OF[field])) {
+        body[field] = user.username ?? user.id;
+      } else {
+        delete body[field];
+      }
     }
   }
-  const implied = action ? ACTION_ACTOR[action] : undefined;
   if (implied && !strictDto && !(implied in body)) {
     body[implied] = user.id;
   }

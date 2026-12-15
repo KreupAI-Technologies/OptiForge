@@ -62,6 +62,12 @@ class Line {
   @ManyToOne('Parent') owner: Parent;
 }
 
+@Entity('probe_shift')
+class Shiftish {
+  @PrimaryGeneratedColumn('uuid') id: string;
+  @Column({ type: 'time', nullable: true }) startTime: string;
+}
+
 describe('validateEntityBody', () => {
   it('keeps valid column values', () => {
     const body = {
@@ -128,7 +134,7 @@ describe('validateEntityBody', () => {
 
   it('validates child rows and reduces links to ids', () => {
     const out = validateEntityBody(Probe, {
-      lines: [{ qty: '2', id: 'forged', owner: { id: 'o1', name: 'rename me' } }],
+      lines: [{ qty: '2', owner: { id: 'o1', name: 'rename me' } }],
       watchers: [{ id: 'w1', isAdmin: true }, 'junk'],
     });
     expect(out).toEqual({ lines: [{ qty: '2', owner: { id: 'o1' } }], watchers: [{ id: 'w1' }] });
@@ -140,6 +146,21 @@ describe('validateEntityBody', () => {
         message: ['lines[1].qty must be a whole number'],
       });
     }
+  });
+
+  it('keeps the id of an existing child row so it stays linked', () => {
+    const out = validateEntityBody(Probe, {
+      lines: [{ id: 'l1', qty: 2 }, { qty: 3 }, { id: { evil: 1 }, qty: 4 }],
+    });
+    expect(out).toEqual({ lines: [{ id: 'l1', qty: 2 }, { qty: 3 }, { qty: 4 }] });
+  });
+
+  it('accepts SQL time-of-day values for time columns', () => {
+    for (const startTime of ['08:00', '23:59:59', '08:00:30.5', '08:00+05:30']) {
+      expect(validateEntityBody(Shiftish, { startTime })).toEqual({ startTime });
+    }
+    expect(() => validateEntityBody(Shiftish, { startTime: '25:00' })).toThrow('Bad Request');
+    expect(() => validateEntityBody(Shiftish, { startTime: '2026-01-01' })).toThrow('Bad Request');
   });
 
   it('keeps companyId, which the tenant interceptor has already set', () => {

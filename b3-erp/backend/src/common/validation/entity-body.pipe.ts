@@ -34,6 +34,7 @@ interface ColumnRule {
     | 'integer'
     | 'boolean'
     | 'date'
+    | 'time'
     | 'string'
     | 'uuid'
     | 'enum'
@@ -89,9 +90,10 @@ const DATE_TYPES = new Set([
   'timestamp without time zone',
   'timestamp with time zone',
   'datetime',
-  'time',
-  'timetz',
 ]);
+// SQL time-of-day columns hold "08:00" or "08:00:30.5+05:30", not a date.
+const TIME_TYPES = new Set(['time', 'timetz', 'time without time zone', 'time with time zone']);
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,6})?)?(Z|[+-]\d{2}(:?\d{2})?)?$/;
 const STRING_TYPES = new Set([
   'varchar',
   'character varying',
@@ -210,6 +212,9 @@ function toRule(entity: Function, property: string, opts: any, isArrayMode: bool
   if (NUMBER_TYPES.has(type)) {
     return { property, kind: 'number', nullable };
   }
+  if (TIME_TYPES.has(type)) {
+    return { property, kind: 'time', nullable };
+  }
   if (DATE_TYPES.has(type)) {
     return { property, kind: 'date', nullable };
   }
@@ -249,6 +254,10 @@ function checkValue(rule: ColumnRule, value: unknown): string | null {
     }
     case 'boolean':
       return typeof value === 'boolean' ? null : 'must be true or false';
+    case 'time':
+      return typeof value === 'string' && TIME_RE.test(value.trim())
+        ? null
+        : 'must be a time (HH:MM)';
     case 'date':
       return (typeof value === 'string' || value instanceof Date) &&
         !Number.isNaN(new Date(value as any).getTime())
@@ -393,7 +402,7 @@ function collectRelation(
       errors.push(`${path}[${i}] must be an object`);
       return {};
     }
-    return collect(
+    const row = collect(
       target,
       item as Record<string, unknown>,
       options,
@@ -401,6 +410,14 @@ function collectRelation(
       depth + 1,
       errors,
     );
+    // An existing child keeps its id. Without it TypeORM sees the saved list
+    // as all-new rows and unlinks (or, with orphan delete, deletes) every
+    // child that is already there.
+    const id = idReference(item)?.id;
+    if (id !== undefined) {
+      row.id = id;
+    }
+    return row;
   });
 }
 
