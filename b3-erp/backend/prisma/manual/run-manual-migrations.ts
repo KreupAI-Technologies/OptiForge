@@ -32,6 +32,7 @@ import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import * as dotenv from 'dotenv';
 import { DataSource, DataSourceOptions } from 'typeorm';
+import { databaseSsl, stripSslParams } from '../../src/database/db-ssl';
 
 dotenv.config();
 
@@ -177,13 +178,10 @@ const MIGRATION_ORDER: string[] = [
 
 function buildDataSourceOptions(): DataSourceOptions {
     const url = process.env.DATABASE_URL;
-    const ssl =
-        process.env.DB_SSL === 'true' || (url && url.includes('sslmode=require'))
-            ? { rejectUnauthorized: false }
-            : undefined;
+    const ssl = databaseSsl(process.env, !!url) || undefined;
 
     if (url) {
-        return { type: 'postgres', url, ssl } as DataSourceOptions;
+        return { type: 'postgres', url: stripSslParams(url), ssl } as DataSourceOptions;
     }
     return {
         type: 'postgres',
