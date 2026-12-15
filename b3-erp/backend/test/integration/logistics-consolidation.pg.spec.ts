@@ -85,7 +85,7 @@ describePg('ConsolidationService on a real PostgreSQL', () => {
     // The driver master has many required HR columns that don't matter here.
     await ds.query(`DO $$ DECLARE r record; BEGIN
       FOR r IN SELECT column_name FROM information_schema.columns
-               WHERE table_name = 'logistics_drivers' AND is_nullable = 'NO' AND column_default IS NULL
+               WHERE table_schema = 'public' AND table_name = 'logistics_drivers' AND is_nullable = 'NO' AND column_default IS NULL
                  AND column_name NOT IN ('id', 'driverCode') LOOP
         EXECUTE format('ALTER TABLE logistics_drivers ALTER COLUMN %I DROP NOT NULL', r.column_name);
       END LOOP; END $$;`);

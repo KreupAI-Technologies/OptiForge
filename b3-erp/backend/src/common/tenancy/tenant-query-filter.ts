@@ -5,6 +5,7 @@ const COMPANY_PROPERTY = 'companyId';
 const PARAM = '__tenantCompanyId';
 const SCOPED_QUERY_TYPES = new Set(['select', 'update', 'delete', 'soft-delete', 'restore']);
 const INSTALLED = Symbol.for('optiforge.tenantQueryFilter');
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Adds "companyId = <current company> OR companyId IS NULL" to the WHERE clause
@@ -64,9 +65,16 @@ function tenantCondition(qb: any): string | null {
   if (!column) {
     return null;
   }
-  qb.setParameter(PARAM, companyId);
   const ref = map.aliasNamePrefixingEnabled
     ? `${qb.escape(map.mainAlias.name)}.${qb.escape(column.databaseName)}`
     : qb.escape(column.databaseName);
+  // A company id is a UUID, so it can be written into the SQL as a literal.
+  // A named parameter is lost when TypeORM wraps the query (find with relations
+  // and take/skip runs it inside a "distinctAlias" subquery built from a clone,
+  // without the clone's parameters), which broke login for company users.
+  if (UUID_RE.test(companyId)) {
+    return `(${ref} = '${companyId}' OR ${ref} IS NULL)`;
+  }
+  qb.setParameter(PARAM, companyId);
   return `(${ref} = :${PARAM} OR ${ref} IS NULL)`;
 }
