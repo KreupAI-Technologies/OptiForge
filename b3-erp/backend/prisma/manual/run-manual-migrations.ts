@@ -171,6 +171,8 @@ const MIGRATION_ORDER: string[] = [
     '2026_07_procurement_quality.sql',
     // Tenant isolation: users belong to a company (GAP-01)
     '2026_12_it_users_company.sql',
+    // Durable storage for formerly in-memory services (GAP-06)
+    '2026_12_app_documents.sql',
 ];
 
 function buildDataSourceOptions(): DataSourceOptions {

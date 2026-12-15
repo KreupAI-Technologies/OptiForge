@@ -8,6 +8,11 @@ import { LocalAuthGuard } from './guards/local-auth.guard';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { Public } from '../../common/decorators/public.decorator';
 import { AllowPasswordChangePending } from '../../common/decorators/allow-password-change-pending.decorator';
+import { MfaService } from './mfa/mfa.service';
+import { MfaCodeDto, MfaEnableDto, MfaSetupDto, MfaVerifyDto } from './mfa/mfa.dto';
+
+/** Tighter limit for second-factor endpoints (per client IP). */
+const MFA_THROTTLE = { long: { limit: 10, ttl: 60_000 } };
 
 const ACCESS_COOKIE = 'access_token';
 const REFRESH_COOKIE = 'refresh_token';

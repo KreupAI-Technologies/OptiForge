@@ -332,6 +332,8 @@ jobs:
           # specs can go straight to the dashboard.
           INITIAL_ADMIN_PASSWORD: E2e-Admin-Pass-2026!
           INITIAL_ADMIN_FORCE_PASSWORD_CHANGE: 'false'
+          # The E2E specs sign in with a password only; MFA has its own tests.
+          MFA_REQUIRED_FOR_ADMINS: 'false'
 
       - name: Wait for backend
         # Schema sync (DB_SYNCHRONIZE) + seeders can take a while on first boot.
