@@ -42,8 +42,8 @@ export class AuthService {
     async login(user: any) {
         const fullUser = await this.getProfile(user.id);
         const payload = {
-            username: user.username,
-            sub: user.id,
+            username: fullUser.username,
+            sub: fullUser.id,
             isSystemAdmin: fullUser.isSystemAdmin,
             permissions: fullUser.permissions
         };

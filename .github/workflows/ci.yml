@@ -61,6 +61,8 @@ jobs:
           DATABASE_USER: test
           DATABASE_PASSWORD: test
           DATABASE_NAME: test_db
+          # Runs the *.pg.spec.ts integration tests against the service DB.
+          TENANT_TEST_DATABASE_URL: postgres://test:test@localhost:5432/test_db
 
       - name: Upload coverage report
         uses: codecov/codecov-action@v3
@@ -316,6 +318,8 @@ jobs:
           JWT_SECRET: test-secret-key
           FRONTEND_URL: http://localhost:3000
           PORT: 3001
+          # The E2E specs sign in with a password only; MFA has its own tests.
+          MFA_REQUIRED_FOR_ADMINS: 'false'
 
       - name: Wait for backend
         # Schema sync (DB_SYNCHRONIZE) + seeders can take a while on first boot.
