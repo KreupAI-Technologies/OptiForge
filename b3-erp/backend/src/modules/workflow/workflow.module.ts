@@ -56,9 +56,7 @@ import {
 } from './services';
 import { WorkflowRepositoryService } from './services/workflow-repository.service';
 import { WorkflowSeederService } from './services/workflow-seeder.service';
-import { EmailGatewayService } from './services/email-gateway.service';
 import { ParallelApprovalService } from './services/parallel-approval.service';
-import { IntelligentRoutingService } from './services/intelligent-routing.service';
 import { WorkflowTemplateService } from './services/workflow-template.service';
 import { SLAService } from './services/sla.service';
 import { WorkflowAnalyticsService } from './services/workflow-analytics.service';
@@ -226,9 +224,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     NotificationProcessor,
 
     // Additional services
-    EmailGatewayService,
     ParallelApprovalService,
-    IntelligentRoutingService,
     WorkflowTemplateService,
     SLAService,
     WorkflowAnalyticsService,
@@ -249,9 +245,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     SalesProductionWorkflowService,
     ProcurementInventoryWorkflowService,
     StateMachineService,
-    EmailGatewayService,
     ParallelApprovalService,
-    IntelligentRoutingService,
     WorkflowTemplateService,
     SLAService,
     WorkflowAnalyticsService,

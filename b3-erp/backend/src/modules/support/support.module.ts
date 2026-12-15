@@ -72,7 +72,6 @@ import { SLATrackingService } from './services/sla-tracking.service';
 import { SupportManagementService } from './services/support-management.service';
 import { SupportSeederService } from './services/support-seeder.service';
 import { SupportSettingsService } from './services/support-settings.service';
-import { TicketManagementService } from './services/ticket-management.service';
 import { SupportController } from './support.controller';
 
 @Module({
@@ -158,7 +157,6 @@ import { SupportController } from './support.controller';
     SLATrackingService,
     SupportSeederService,
     SupportSettingsService,
-    TicketManagementService,
     SupportManagementService,
   ],
   exports: [
@@ -175,7 +173,6 @@ import { SupportController } from './support.controller';
     KnowledgeBaseService,
     SLATrackingService,
     SupportSettingsService,
-    TicketManagementService,
     SupportManagementService,
   ],
 })

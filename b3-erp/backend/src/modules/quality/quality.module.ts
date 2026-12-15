@@ -39,7 +39,6 @@ import {
   DefectCodeSeederService,
   ReworkItemService,
 } from './services';
-import { CAPAManagementService } from './services/capa-management.service';
 
 // Controllers
 import {
@@ -106,7 +105,6 @@ import {
     QualityAlertService,
     AuditPlanService,
     AuditFindingsService,
-    CAPAManagementService,
     NCRService,
     ReworkItemService,
     // Seeders
@@ -126,7 +124,6 @@ import {
     QualityAlertService,
     AuditPlanService,
     AuditFindingsService,
-    CAPAManagementService,
     NCRService,
     ReworkItemService,
     // Seeders

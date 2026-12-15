@@ -6,9 +6,7 @@ export * from './sales-production-workflow.service';
 export * from './procurement-inventory-workflow.service';
 export * from './workflow-repository.service';
 export * from './workflow-seeder.service';
-export * from './email-gateway.service';
 export * from './parallel-approval.service';
-export * from './intelligent-routing.service';
 
 // New workflow engine services
 export * from './state-machine.service';

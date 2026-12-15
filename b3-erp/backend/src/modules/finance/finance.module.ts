@@ -108,8 +108,6 @@ import {
   TaxMasterService,
   CashAnalyticsService,
 } from './services';
-import { AccountsReceivableService } from './services/accounts-receivable.service';
-import { AccountsPayableService } from './services/accounts-payable.service';
 import { BankReconciliationService } from './services/bank-reconciliation.service';
 import { ConsolidationService } from './services/consolidation.service';
 import { FinanceSeederService } from './services/finance-seeder.service';
@@ -277,8 +275,6 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     InvoiceService,
     PaymentService,
     FinancialReportsService,
-    AccountsReceivableService,
-    AccountsPayableService,
     BankReconciliationService,
     FinancialPeriodSeederService,
     TaxConfigSeederService,
@@ -315,8 +311,6 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     InvoiceService,
     PaymentService,
     FinancialReportsService,
-    AccountsReceivableService,
-    AccountsPayableService,
     BankReconciliationService,
     FinancialPeriodSeederService,
     TaxConfigSeederService,

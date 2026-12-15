@@ -60,9 +60,6 @@ import {
 import { ReorderManagementService } from './services/reorder-management.service';
 import { AdjustmentReasonController } from './controllers/adjustment-reason.controller';
 import { AdjustmentReasonService } from './services/adjustment-reason.service';
-import { StorageLocationService as StorageLocationClassificationService } from './services/storage-location.service';
-import { PutawayStrategyService } from './services/putaway-strategy.service';
-import { VEDAnalysisService } from './services/ved-analysis.service';
 import { InventoryAnalyticsController } from './controllers/inventory-analytics.controller';
 import { InventoryPolicyController } from './controllers/inventory-policy.controller';
 import { InventoryPolicyService } from './services/inventory-policy.service';
@@ -128,9 +125,6 @@ import { BarcodeService } from './services/barcode.service';
     SerialNumberService,
     BatchNumberService,
     ReorderManagementService,
-    StorageLocationClassificationService,
-    PutawayStrategyService,
-    VEDAnalysisService,
     WarehouseSeederService,
     StockLocationSeederService,
     AdjustmentReasonSeederService,
@@ -152,9 +146,6 @@ import { BarcodeService } from './services/barcode.service';
     SerialNumberService,
     BatchNumberService,
     ReorderManagementService,
-    StorageLocationClassificationService,
-    PutawayStrategyService,
-    VEDAnalysisService,
     WarehouseSeederService,
     StockLocationSeederService,
     AdjustmentReasonSeederService,

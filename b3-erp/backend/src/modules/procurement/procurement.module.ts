@@ -97,14 +97,11 @@ import {
   ProcurementComplianceRecordService,
   SupplierDiversityProgramService,
 } from './services';
-import { ApprovalMatrixService } from './services/approval-matrix.service';
 import { AuditTrailService } from './services/audit-trail.service';
 import { ContractService } from './services/contract.service';
-import { RFQPolicyService } from './services/rfq-policy.service';
 import { SourcingIntegrationService } from './services/sourcing-integration.service';
 import { SpendAnalysisService } from './services/spend-analysis.service';
 import { ProcurementInsightsService } from './services/procurement-insights.service';
-import { ThreeWayMatchingService } from './services/three-way-matching.service';
 import { VendorCollaborationService } from './services/vendor-collaboration.service';
 import { SupplierPortalService } from './services/supplier-portal.service';
 import { SupplierPortalController } from './controllers/supplier-portal.controller';
@@ -201,7 +198,6 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     SupplierDiversityProgramController,
   ],
   providers: [
-    ApprovalMatrixService,
     ApprovalThresholdSeederService,
     AuditTrailService,
     BomReceiptService,
@@ -217,14 +213,12 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     PurchaseOrderService,
     PurchaseRequisitionService,
     PurchaseReturnService,
-    RFQPolicyService,
     RFQService,
     RFQBidService,
     RFQTemplateService,
     SourcingIntegrationService,
     SpendAnalysisService,
     ProcurementInsightsService,
-    ThreeWayMatchingService,
     VendorCollaborationService,
     VendorEvaluationService,
     VendorPerformanceAnalyticsService,
@@ -243,7 +237,6 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     ProcurementAutomationEvaluatorService,
   ],
   exports: [
-    ApprovalMatrixService,
     ApprovalThresholdSeederService,
     AuditTrailService,
     BomReceiptService,
@@ -259,13 +252,11 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     PurchaseOrderService,
     PurchaseRequisitionService,
     PurchaseReturnService,
-    RFQPolicyService,
     RFQService,
     RFQBidService,
     RFQTemplateService,
     SourcingIntegrationService,
     SpendAnalysisService,
-    ThreeWayMatchingService,
     VendorCollaborationService,
     VendorEvaluationService,
     VendorPerformanceAnalyticsService,

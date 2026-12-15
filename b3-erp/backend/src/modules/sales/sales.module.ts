@@ -48,9 +48,6 @@ import { DiscountService } from './services/discount.service';
 import { SalesAnalyticsService } from './services/sales-analytics.service';
 import { ShippingMethodService } from './services/shipping-method.service';
 import { TaxRateService } from './services/tax-rate.service';
-import { BOQValidationService } from './services/boq-validation.service';
-import { Customer360Service } from './services/customer-360.service';
-import { InformationRequestService } from './services/information-request.service';
 import { OrderService } from './services/order.service';
 import { PaymentTermsSeederService } from './services/payment-terms-seeder.service';
 import { PricingService } from './services/pricing.service';
@@ -107,9 +104,6 @@ import { SalesMastersService } from './services/sales-masters.service';
     SalesMastersService,
     ApprovalWorkflowService,
     PricingService,
-    BOQValidationService,
-    Customer360Service,
-    InformationRequestService,
     PaymentTermsSeederService,
     DiscountService,
     SalesAnalyticsService,
@@ -131,9 +125,6 @@ import { SalesMastersService } from './services/sales-masters.service';
     SalesMastersService,
     ApprovalWorkflowService,
     PricingService,
-    BOQValidationService,
-    Customer360Service,
-    InformationRequestService,
   ],
 })
 export class SalesModule {}
