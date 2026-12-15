@@ -1,4 +1,3 @@
-export * from './ticket-management.service';
 export * from './sla-tracking.service';
 export * from './knowledge-base.service';
 export * from './csat.service';

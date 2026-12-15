@@ -229,9 +229,6 @@ import {
   ProductionVarianceService,
 } from './services';
 import { WorkOrderStatusSeederService } from './services/work-order-status-seeder.service';
-import { EscalationManagementService } from './services/escalation-management.service';
-import { MRPRequisitionService } from './services/mrp-requisition.service';
-import { DemandForecastingService } from './services/demand-forecasting.service';
 import { DiesToolsService } from './services/dies-tools.service';
 import { ProductionPlanningActionsService } from './services/production-planning-actions.service';
 import { ProductionPlanningActionsController } from './controllers/production-planning-actions.controller';
@@ -526,10 +523,7 @@ import {
     WorkCenterService,
     RoutingService,
     ProductionEntryService,
-    EscalationManagementService,
-    MRPRequisitionService,
     ProductionPlanningActionsService,
-    DemandForecastingService,
     DiesToolsService,
     WorkCenterSeederService,
     OperationSeederService,
@@ -607,9 +601,6 @@ import {
     WorkCenterService,
     RoutingService,
     ProductionEntryService,
-    EscalationManagementService,
-    MRPRequisitionService,
-    DemandForecastingService,
     DiesToolsService,
     MaintenanceLogService,
     // Production Planning Services

@@ -61,9 +61,6 @@ import {
   FuelRecordService,
 } from './services';
 import { ConsolidationService } from './services/consolidation.service';
-import { ReturnManagementService } from './services/return-management.service';
-import { GPSTrackingService } from './services/gps-tracking.service';
-import { CustomerNotificationService } from './services/customer-notification.service';
 import { GatePassService } from './services/gate-pass.service';
 import { LogisticsManagementService } from './services/logistics-management.service';
 import { LogisticsManagementController } from './controllers/logistics-management.controller';
@@ -123,9 +120,6 @@ import { NotificationLogService } from './services/notification-log.service';
     FreightChargeService,
     TransportCompanyService,
     ConsolidationService,
-    ReturnManagementService,
-    GPSTrackingService,
-    CustomerNotificationService,
     GatePassService,
     TransportCompanySeederService,
     VehicleTypeSeederService,
@@ -145,9 +139,6 @@ import { NotificationLogService } from './services/notification-log.service';
     FreightChargeService,
     TransportCompanyService,
     ConsolidationService,
-    ReturnManagementService,
-    GPSTrackingService,
-    CustomerNotificationService,
     GatePassService,
     TransportCompanySeederService,
     VehicleTypeSeederService,

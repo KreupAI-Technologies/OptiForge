@@ -386,14 +386,11 @@ import { EmployeeSeederService } from './services/employee-seeder.service';
 import { HolidaySeederService } from './services/holiday-seeder.service';
 import { LeaveTypeSeederService } from './services/leave-type-seeder.service';
 import { OffboardingService } from './services/offboarding.service';
-import { OnboardingWorkflowService } from './services/onboarding-workflow.service';
 import { OnboardingService } from './services/onboarding.service';
 import { PayrollSeederService } from './services/payroll-seeder.service';
 import { ProbationService } from './services/probation.service';
-import { SeparationService } from './services/separation.service';
 import { ShiftSeederService } from './services/shift-seeder.service';
 import { SkillSeederService } from './services/skill-seeder.service';
-import { TrainingService } from './services/training.service';
 import { AssetManagementService } from './services/asset-management.service';
 import { DocumentManagementService } from './services/document-management.service';
 import { PerformanceManagementService } from './services/performance-management.service';
@@ -830,13 +827,10 @@ import { PrismaModule } from '../prisma/prisma.module';
     PayrollService,
     SalarySlipService,
     PerformanceReviewService,
-    OnboardingWorkflowService,
     OnboardingService,
     OvertimeSettingsService,
     ProbationService,
     OffboardingService,
-    SeparationService,
-    TrainingService,
     SkillCategoryService,
     SkillService,
     ProficiencyLevelService,
@@ -881,13 +875,10 @@ import { PrismaModule } from '../prisma/prisma.module';
     PayrollService,
     SalarySlipService,
     PerformanceReviewService,
-    OnboardingWorkflowService,
     OnboardingService,
     OvertimeSettingsService,
     ProbationService,
     OffboardingService,
-    SeparationService,
-    TrainingService,
     SkillCategoryService,
     SkillService,
     ProficiencyLevelService,
