@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { CheckCircle, Download, Eye, Calendar, User, FileText, Filter } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import * as XLSX from 'xlsx';
+import * as XLSX from '@/lib/xlsx-export';
 
 interface ExpenseItem {
   id: string;
