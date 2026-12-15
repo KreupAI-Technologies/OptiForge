@@ -25,3 +25,4 @@ export * from './create-purchase-invoice.dto';
 
 // Vendor Evaluation DTOs
 export * from './create-vendor-evaluation.dto';
+export * from './purchase-order-actions.dto';
