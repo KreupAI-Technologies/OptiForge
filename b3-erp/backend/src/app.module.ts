@@ -1,5 +1,6 @@
 import { Module, MiddlewareConsumer, RequestMethod } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BullModule } from '@nestjs/bull';
@@ -163,6 +164,11 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    // Write-request hygiene: server-owned fields, actor fields, prototype keys.
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: RequestIntegrityInterceptor,
     },
     AuditLogger,
   ],
