@@ -50,23 +50,25 @@ interface ConsolidationOpportunity {
 
 function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
   const today = new Date().toISOString().split('T')[0];
+  const firstOrigin = s.orders?.find((o: any) => o.origin)?.origin;
   return {
     id: i + 1,
     consolidationId: s.id || '',
     opportunityName: s.reason || 'Consolidation opportunity',
-    origin: 'Warehouse',
-    destination: s.orders?.[0]?.deliveryAddress?.city || '',
-    targetDate: today,
+    origin: firstOrigin || '',
+    destination: s.destination || s.orders?.[0]?.deliveryAddress?.city || '',
+    targetDate: s.targetDate || '',
     numberOfShipments: s.orders?.length || 0,
     totalWeight: s.totalWeight || 0,
     totalVolume: s.totalVolume || 0,
-    estimatedVehicleType: s.recommendedVehicle || '',
-    vehicleCapacityWeight: 0,
-    vehicleCapacityVolume: 0,
-    utilizationPercentage: Math.round(s.consolidationScore || 0),
-    potentialSavings: s.savings || 0,
-    currentCost: (s.estimatedCost || 0) + (s.savings || 0),
-    consolidatedCost: s.estimatedCost || 0,
+    estimatedVehicleType: s.vehicleRecommendation || 'No vehicle with capacity',
+    vehicleCapacityWeight: s.vehicle?.capacityWeight || 0,
+    vehicleCapacityVolume: s.vehicle?.capacityVolume || 0,
+    utilizationPercentage: s.utilizationPercent ?? 0,
+    // Savings and consolidated cost stay 0 when there is no trip history to price them.
+    potentialSavings: s.estimatedSavings ?? 0,
+    currentCost: s.currentCost || 0,
+    consolidatedCost: s.estimatedCost ?? 0,
     shipmentDetails: (s.orders || []).map((o: any) => ({
       shipmentId: o.orderNumber || o.id || '',
       weight: o.totalWeight || 0,
@@ -77,7 +79,7 @@ function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
     createdDate: today,
     createdBy: 'system',
     lastModified: today,
-    remarks: s.reason || '',
+    remarks: [s.reason, ...(s.warnings || [])].filter(Boolean).join('. '),
   };
 }
 
