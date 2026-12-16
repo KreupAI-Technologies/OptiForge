@@ -601,7 +601,7 @@ export class QuoteService {
     // Record template usage
     await this.templateRepository.update(
       { id: templateId },
-      { usageCount: () => 'usageCount + 1', lastUsedAt: new Date() },
+      { usageCount: () => '"usageCount" + 1', lastUsedAt: new Date() },
     );
 
     return this.create(

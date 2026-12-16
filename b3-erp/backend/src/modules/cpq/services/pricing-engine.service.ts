@@ -387,7 +387,7 @@ export class PricingEngineService {
   async applyPromoCode(companyId: string, promoCode: string): Promise<void> {
     await this.promotionalPricingRepository.update(
       { companyId, promoCode },
-      { currentUsageCount: () => 'currentUsageCount + 1' },
+      { currentUsageCount: () => '"currentUsageCount" + 1' },
     );
   }
 

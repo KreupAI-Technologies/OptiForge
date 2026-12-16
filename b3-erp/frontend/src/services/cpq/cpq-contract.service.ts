@@ -1,56 +1,93 @@
-import { apiClient } from '../api/client';
-
-// ==================== TypeScript Interfaces ====================
+/**
+ * CPQ contracts, contract templates and the clause library over /cpq.
+ * Contract lifecycle (enforced by the backend): Draft -> Pending Approval ->
+ * Approved (or rejected back to Draft) -> Sent for Signature -> Partially /
+ * Fully Signed -> Active -> Terminated | Renewed (a new draft).
+ */
+import { apiClient, call } from './http';
 
 export type ContractStatus =
-  | 'draft'
-  | 'pending_approval'
-  | 'approved'
-  | 'pending_signature'
-  | 'partially_signed'
-  | 'executed'
-  | 'active'
-  | 'expired'
-  | 'terminated'
-  | 'renewed';
+  | 'Draft'
+  | 'Pending Approval'
+  | 'Approved'
+  | 'Sent for Signature'
+  | 'Partially Signed'
+  | 'Fully Signed'
+  | 'Active'
+  | 'Expired'
+  | 'Terminated'
+  | 'Renewed';
+
+export type ContractType = 'standard' | 'master_agreement' | 'amendment' | 'renewal' | 'sow';
+
+export const CONTRACT_TYPES: { value: ContractType; label: string }[] = [
+  { value: 'standard', label: 'Standard' },
+  { value: 'master_agreement', label: 'Master agreement' },
+  { value: 'amendment', label: 'Amendment' },
+  { value: 'renewal', label: 'Renewal' },
+  { value: 'sow', label: 'Statement of work' },
+];
+
+export const CONTRACT_STATUS_STYLE: Record<string, string> = {
+  Draft: 'bg-gray-100 text-gray-700',
+  'Pending Approval': 'bg-yellow-100 text-yellow-800',
+  Approved: 'bg-teal-100 text-teal-700',
+  'Sent for Signature': 'bg-blue-100 text-blue-700',
+  'Partially Signed': 'bg-indigo-100 text-indigo-700',
+  'Fully Signed': 'bg-purple-100 text-purple-700',
+  Active: 'bg-green-100 text-green-700',
+  Expired: 'bg-orange-100 text-orange-700',
+  Terminated: 'bg-red-100 text-red-700',
+  Renewed: 'bg-gray-100 text-gray-500',
+};
+
+export interface Signatory {
+  name: string;
+  email: string;
+  title: string;
+  organization: string;
+  signedAt?: string;
+  signatureData?: string;
+  signatureStatus: 'pending' | 'signed' | 'declined';
+}
+
+export interface ContractClauseRef {
+  clauseId: string;
+  title: string;
+  content: string;
+  order: number;
+  isModified: boolean;
+  isRequired: boolean;
+}
 
 export interface Contract {
   id: string;
   companyId: string;
   contractNumber: string;
-  proposalId?: string;
-  quoteId?: string;
+  name: string;
   customerId: string;
-  customerName: string;
-  contractType: 'sales' | 'service' | 'maintenance' | 'subscription' | 'framework';
-  title: string;
+  customerName?: string;
+  quoteId?: string;
+  proposalId?: string;
   status: ContractStatus;
-  version: number;
-  startDate: string;
-  endDate: string;
-  autoRenew: boolean;
-  renewalTermMonths?: number;
+  templateId?: string;
+  contractType: ContractType;
   totalValue: number;
   currency: string;
-  paymentTerms?: string;
-  paymentSchedule?: { dueDate: string; amount: number; description: string }[];
-  clauses: { clauseId: string; title: string; content: string; isNegotiable: boolean }[];
-  signatories: {
-    name: string;
-    email: string;
-    role: string;
-    signedAt?: string;
-    signatureData?: string;
-    ipAddress?: string;
-  }[];
-  attachments?: { name: string; url: string; type: string }[];
-  notes?: string;
-  createdBy: string;
+  startDate?: string;
+  endDate?: string;
+  termMonths?: number;
+  autoRenewal: boolean;
+  renewalNoticeDays?: number;
+  clauses?: ContractClauseRef[];
+  attachments?: { fileName: string; fileUrl: string; fileType: string }[];
+  signatories?: Signatory[];
+  createdBy?: string;
   approvedBy?: string;
   approvedAt?: string;
-  executedAt?: string;
-  terminatedAt?: string;
-  terminationReason?: string;
+  approvalNotes?: string;
+  parentContractId?: string;
+  version: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -58,168 +95,128 @@ export interface Contract {
 export interface ContractTemplate {
   id: string;
   companyId: string;
-  templateName: string;
+  name: string;
   description?: string;
-  contractType: 'sales' | 'service' | 'maintenance' | 'subscription' | 'framework';
-  defaultDurationMonths: number;
-  clauses: {
-    clauseId: string;
-    title: string;
-    defaultContent: string;
-    isRequired: boolean;
-    isNegotiable: boolean;
-    displayOrder: number;
-  }[];
-  defaultPaymentTerms?: string;
+  contractType: ContractType;
   isActive: boolean;
+  isDefault: boolean;
+  clauses?: { clauseId: string; title: string; content: string; order: number; isRequired: boolean; isEditable: boolean }[];
+  category?: string;
+  defaultTermMonths?: number;
+  usageCount: number;
+  createdBy?: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface ContractClause {
   id: string;
   companyId: string;
-  clauseType: 'standard' | 'optional' | 'custom';
-  category: string;
-  title: string;
+  name: string;
   content: string;
-  language: string;
+  category?: string;
+  tags?: string[];
+  clauseType: 'standard' | 'legal_required' | 'optional' | 'custom';
   isActive: boolean;
   usageCount: number;
+  createdBy?: string;
+  approvedBy?: string;
   createdAt: string;
   updatedAt: string;
 }
 
-// ==================== Service Class ====================
+const C = '/cpq/contracts';
 
-class CPQContractService {
-  private baseUrl = '/cpq/contracts';
-
-  // Contracts
-  async createContract(data: Partial<Contract>): Promise<Contract> {
-    const response = await apiClient.post<Contract>(this.baseUrl, data);
-    return response.data;
-  }
-
-  async findAllContracts(filters?: {
-    status?: ContractStatus;
-    customerId?: string;
-    contractType?: string;
-    fromDate?: string;
-    toDate?: string;
-  }): Promise<Contract[]> {
-    const params = new URLSearchParams();
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.customerId) params.append('customerId', filters.customerId);
-    if (filters?.contractType) params.append('contractType', filters.contractType);
-    if (filters?.fromDate) params.append('fromDate', filters.fromDate);
-    if (filters?.toDate) params.append('toDate', filters.toDate);
-    const response = await apiClient.get<Contract[]>(`${this.baseUrl}?${params.toString()}`);
-    return response.data;
-  }
-
-  async findContractById(id: string): Promise<Contract> {
-    const response = await apiClient.get<Contract>(`${this.baseUrl}/${id}`);
-    return response.data;
-  }
-
-  async updateContract(id: string, data: Partial<Contract>): Promise<Contract> {
-    const response = await apiClient.patch<Contract>(`${this.baseUrl}/${id}`, data);
-    return response.data;
-  }
-
-  async deleteContract(id: string): Promise<void> {
-    await apiClient.delete(`${this.baseUrl}/${id}`);
-  }
-
-  // Contract Workflow
-  async submitForApproval(id: string): Promise<Contract> {
-    try {
-      const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/submit`, {});
-      return response.data;
-    } catch (error) {
-      console.error('API Error submitting contract:', error);
-      return this.updateContract(id, { status: 'pending_approval' });
-    }
-  }
-
-  async approveContract(id: string, approvedBy: string, notes?: string): Promise<Contract> {
-    try {
-      const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/approve`, { approvedBy, notes });
-      return response.data;
-    } catch (error) {
-      console.error('API Error approving contract:', error);
-      return this.updateContract(id, { status: 'approved', approvedBy, approvedAt: new Date().toISOString() });
-    }
-  }
-
-  async sendForSignature(id: string): Promise<Contract> {
-    try {
-      const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/send-for-signature`, {});
-      return response.data;
-    } catch (error) {
-      console.error('API Error sending for signature:', error);
-      return this.updateContract(id, { status: 'pending_signature' });
-    }
-  }
-
-  async recordSignature(id: string, signatoryEmail: string, signatureData: string): Promise<Contract> {
-    const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/sign`, { signatoryEmail, signatureData });
-    return response.data;
-  }
-
-  async activateContract(id: string): Promise<Contract> {
-    try {
-      const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/activate`, {});
-      return response.data;
-    } catch (error) {
-      console.error('API Error activating contract:', error);
-      return this.updateContract(id, { status: 'active' });
-    }
-  }
-
-  async renewContract(id: string, newEndDate: string, createdBy: string): Promise<Contract> {
-    try {
-      const response = await apiClient.post<Contract>(`${this.baseUrl}/${id}/renew`, { newEndDate, createdBy });
-      return response.data;
-    } catch (error) {
-      console.error('API Error renewing contract:', error);
-      return this.updateContract(id, { status: 'renewed', endDate: newEndDate });
-    }
-  }
-
-  async getExpiringContracts(days: number): Promise<Contract[]> {
-    const response = await apiClient.get<Contract[]>(`${this.baseUrl}/expiring?days=${days}`);
-    return response.data;
-  }
+export const cpqContractService = {
+  createContract(data: Partial<Contract>): Promise<Contract> {
+    return call(() => apiClient.post(C, data), 'Could not create the contract');
+  },
+  findAllContracts(filters?: { status?: ContractStatus; customerId?: string; contractType?: string; fromDate?: string; toDate?: string }): Promise<Contract[]> {
+    return call(() => apiClient.get(C, { params: filters }), 'Could not load contracts');
+  },
+  findContractById(id: string): Promise<Contract> {
+    return call(() => apiClient.get(`${C}/${id}`), 'Could not load the contract');
+  },
+  updateContract(id: string, data: Partial<Contract>): Promise<Contract> {
+    return call(() => apiClient.patch(`${C}/${id}`, data), 'Could not save the contract');
+  },
+  deleteContract(id: string): Promise<void> {
+    return call(() => apiClient.delete(`${C}/${id}`), 'Could not delete the contract');
+  },
+  submitForApproval(id: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/submit`, {}), 'Could not submit for approval');
+  },
+  approveContract(id: string, notes?: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/approve`, { notes }), 'Could not approve the contract');
+  },
+  rejectContract(id: string, notes: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/reject`, { notes }), 'Could not reject the contract');
+  },
+  sendForSignature(id: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/send-for-signature`, {}), 'Could not send for signature');
+  },
+  recordSignature(id: string, signatoryEmail: string, signatureData: string, declined = false): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/sign`, { signatoryEmail, signatureData, declined }), 'Could not record the signature');
+  },
+  addClause(id: string, clauseId: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/clauses`, { clauseId }), 'Could not add the clause');
+  },
+  activateContract(id: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/activate`, {}), 'Could not activate the contract');
+  },
+  terminateContract(id: string, notes: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/terminate`, { notes }), 'Could not terminate the contract');
+  },
+  renewContract(id: string, newEndDate: string): Promise<Contract> {
+    return call(() => apiClient.post(`${C}/${id}/renew`, { newEndDate }), 'Could not renew the contract');
+  },
+  getExpiringContracts(days: number): Promise<Contract[]> {
+    return call(() => apiClient.get(`${C}/expiring`, { params: { days } }), 'Could not load expiring contracts');
+  },
 
   // Templates
-  async findAllTemplates(filters?: { contractType?: string; isActive?: boolean }): Promise<ContractTemplate[]> {
-    const params = new URLSearchParams();
-    if (filters?.contractType) params.append('contractType', filters.contractType);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<ContractTemplate[]>(`/cpq/contract-templates?${params.toString()}`);
-    return response.data;
-  }
+  findAllTemplates(filters?: { contractType?: string; isActive?: boolean }): Promise<ContractTemplate[]> {
+    return call(() => apiClient.get('/cpq/contract-templates', { params: filters }), 'Could not load templates');
+  },
+  createTemplate(data: Partial<ContractTemplate>): Promise<ContractTemplate> {
+    return call(() => apiClient.post('/cpq/contract-templates', data), 'Could not create the template');
+  },
+  updateTemplate(id: string, data: Partial<ContractTemplate>): Promise<ContractTemplate> {
+    return call(() => apiClient.patch(`/cpq/contract-templates/${id}`, data), 'Could not save the template');
+  },
+  deleteTemplate(id: string): Promise<void> {
+    return call(() => apiClient.delete(`/cpq/contract-templates/${id}`), 'Could not delete the template');
+  },
+  createFromTemplate(templateId: string, data: Partial<Contract>): Promise<Contract> {
+    return call(() => apiClient.post(`/cpq/contract-templates/${templateId}/create-contract`, data), 'Could not create the contract');
+  },
 
-  async createFromTemplate(templateId: string, data: Partial<Contract>): Promise<Contract> {
-    const response = await apiClient.post<Contract>(`/cpq/contract-templates/${templateId}/create-contract`, data);
-    return response.data;
-  }
+  // Clause library
+  findAllClauses(filters?: { category?: string; clauseType?: string; isActive?: boolean }): Promise<ContractClause[]> {
+    return call(() => apiClient.get('/cpq/clauses', { params: filters }), 'Could not load clauses');
+  },
+  createClause(data: Partial<ContractClause>): Promise<ContractClause> {
+    return call(() => apiClient.post('/cpq/clauses', data), 'Could not create the clause');
+  },
+  updateClause(id: string, data: Partial<ContractClause>): Promise<ContractClause> {
+    return call(() => apiClient.patch(`/cpq/clauses/${id}`, data), 'Could not save the clause');
+  },
+  deleteClause(id: string): Promise<void> {
+    return call(() => apiClient.delete(`/cpq/clauses/${id}`), 'Could not delete the clause');
+  },
+};
 
-  // Clauses Library
-  async findAllClauses(filters?: { category?: string; clauseType?: string; isActive?: boolean }): Promise<ContractClause[]> {
-    const params = new URLSearchParams();
-    if (filters?.category) params.append('category', filters.category);
-    if (filters?.clauseType) params.append('clauseType', filters.clauseType);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<ContractClause[]>(`/cpq/clauses?${params.toString()}`);
-    return response.data;
-  }
-
-  async createClause(data: Partial<ContractClause>): Promise<ContractClause> {
-    const response = await apiClient.post<ContractClause>('/cpq/clauses', data);
-    return response.data;
-  }
+/** What can be done next with a contract in this status. */
+export function contractActions(status: ContractStatus) {
+  return {
+    edit: status === 'Draft',
+    submit: status === 'Draft',
+    approve: status === 'Pending Approval',
+    send: status === 'Approved',
+    sign: status === 'Sent for Signature' || status === 'Partially Signed',
+    activate: status === 'Fully Signed',
+    terminate: status === 'Active',
+    renew: status === 'Active' || status === 'Expired',
+    remove: status === 'Draft',
+  };
 }
-
-export const cpqContractService = new CPQContractService();

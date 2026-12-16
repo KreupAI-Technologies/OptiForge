@@ -92,7 +92,7 @@ export class GuidedSellingService {
   async recordPlaybookUsage(companyId: string, id: string): Promise<void> {
     await this.playbookRepository.update(
       { id, companyId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
   }
 
@@ -348,7 +348,7 @@ export class GuidedSellingService {
     // Update questionnaire completion count
     await this.questionnaireRepository.update(
       { id: data.questionnaireId },
-      { completionCount: () => 'completionCount + 1' },
+      { completionCount: () => '"completionCount" + 1' },
     );
 
     return savedResponse;

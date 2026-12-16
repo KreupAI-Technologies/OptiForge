@@ -76,3 +76,9 @@ export class ApprovalCommentDto {
   @MaxLength(2000)
   text!: string;
 }
+
+export class AddClauseDto {
+  @IsString()
+  @IsNotEmpty()
+  clauseId!: string;
+}

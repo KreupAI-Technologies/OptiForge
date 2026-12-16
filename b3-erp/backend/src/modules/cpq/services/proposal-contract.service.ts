@@ -305,6 +305,31 @@ export class ProposalContractService {
     return query.getMany();
   }
 
+  async updateProposalTemplate(
+    companyId: string,
+    id: string,
+    data: Partial<ProposalTemplate>,
+  ): Promise<ProposalTemplate> {
+    const template = await this.proposalTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    if (data.isDefault && !template.isDefault) {
+      await this.proposalTemplateRepository.update({ companyId, isDefault: true }, { isDefault: false });
+    }
+    const { id: _i, companyId: _c, usageCount: _u, createdBy: _cb, ...editable } = data;
+    Object.assign(template, editable);
+    return this.proposalTemplateRepository.save(template);
+  }
+
+  async deleteProposalTemplate(companyId: string, id: string): Promise<void> {
+    const template = await this.proposalTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    const used = await this.proposalRepository.count({ where: { companyId, templateId: id } });
+    if (used) {
+      throw new BadRequestException(`${used} proposal(s) were built from this template; deactivate it instead`);
+    }
+    await this.proposalTemplateRepository.remove(template);
+  }
+
   async createProposalFromTemplate(
     companyId: string,
     templateId: string,
@@ -319,13 +344,13 @@ export class ProposalContractService {
 
     await this.proposalTemplateRepository.update(
       { id: templateId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
 
     return this.createProposal(companyId, {
       ...data,
       templateId,
-      sections: template.sections.map((s) => ({
+      sections: (template.sections ?? []).map((s) => ({
         sectionId: s.sectionId,
         title: s.title,
         content: s.defaultContent,
@@ -390,6 +415,15 @@ export class ProposalContractService {
     }
     Object.assign(item, data);
     return this.contentLibraryRepository.save(item);
+  }
+
+  async useContentLibraryItem(companyId: string, id: string): Promise<ContentLibraryItem> {
+    const moved = await this.contentLibraryRepository.update(
+      { id, companyId },
+      { usageCount: () => '"usageCount" + 1' },
+    );
+    if (!moved.affected) throw new NotFoundException(`Content item with ID ${id} not found`);
+    return this.contentLibraryRepository.findOneOrFail({ where: { id, companyId } });
   }
 
   async deleteContentLibraryItem(companyId: string, id: string): Promise<void> {
@@ -587,6 +621,40 @@ export class ProposalContractService {
     });
   }
 
+  /** Appends a library clause to a draft contract and counts the use. */
+  async addClauseToContract(companyId: string, id: string, clauseId: string): Promise<Contract> {
+    const c = await this.findContractById(companyId, id);
+    if (c.status !== ContractStatus.DRAFT) {
+      throw new BadRequestException(`Contract ${c.contractNumber} is ${c.status}; clauses can only be added to drafts`);
+    }
+    const clause = await this.clauseRepository.findOne({ where: { id: clauseId, companyId } });
+    if (!clause) throw new NotFoundException(`Clause with ID ${clauseId} not found`);
+    if (!clause.isActive) throw new BadRequestException(`Clause "${clause.name}" is inactive`);
+    const clauses = c.clauses ?? [];
+    if (clauses.some((x) => x.clauseId === clauseId)) {
+      throw new BadRequestException(`"${clause.name}" is already in ${c.contractNumber}`);
+    }
+    const moved = await this.contractRepository.update(
+      { id, companyId, status: ContractStatus.DRAFT },
+      {
+        clauses: [
+          ...clauses,
+          {
+            clauseId,
+            title: clause.name,
+            content: clause.content,
+            order: clauses.length + 1,
+            isModified: false,
+            isRequired: clause.clauseType === 'legal_required',
+          },
+        ],
+      } as never,
+    );
+    if (!moved.affected) throw new ConflictException(`Contract ${c.contractNumber} changed meanwhile; reload`);
+    await this.clauseRepository.update({ id: clauseId, companyId }, { usageCount: () => '"usageCount" + 1' });
+    return this.findContractById(companyId, id);
+  }
+
   async activateContract(companyId: string, id: string): Promise<Contract> {
     const c = await this.findContractById(companyId, id);
     return this.moveContract(companyId, c, [ContractStatus.FULLY_SIGNED], ContractStatus.ACTIVE, 'activate');
@@ -713,6 +781,34 @@ export class ProposalContractService {
     return query.getMany();
   }
 
+  async updateContractTemplate(
+    companyId: string,
+    id: string,
+    data: Partial<ContractTemplate>,
+  ): Promise<ContractTemplate> {
+    const template = await this.contractTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    if (data.isDefault && !template.isDefault) {
+      await this.contractTemplateRepository.update(
+        { companyId, contractType: data.contractType ?? template.contractType, isDefault: true },
+        { isDefault: false },
+      );
+    }
+    const { id: _i, companyId: _c, usageCount: _u, createdBy: _cb, ...editable } = data;
+    Object.assign(template, editable);
+    return this.contractTemplateRepository.save(template);
+  }
+
+  async deleteContractTemplate(companyId: string, id: string): Promise<void> {
+    const template = await this.contractTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    const used = await this.contractRepository.count({ where: { companyId, templateId: id } });
+    if (used) {
+      throw new BadRequestException(`${used} contract(s) were built from this template; deactivate it instead`);
+    }
+    await this.contractTemplateRepository.remove(template);
+  }
+
   async createContractFromTemplate(
     companyId: string,
     templateId: string,
@@ -727,7 +823,7 @@ export class ProposalContractService {
 
     await this.contractTemplateRepository.update(
       { id: templateId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
 
     const startDate = data.startDate || new Date();
@@ -740,7 +836,7 @@ export class ProposalContractService {
       ...data,
       templateId,
       contractType: template.contractType,
-      clauses: template.clauses.map((c) => ({
+      clauses: (template.clauses ?? []).map((c) => ({
         ...c,
         isModified: false,
       })),

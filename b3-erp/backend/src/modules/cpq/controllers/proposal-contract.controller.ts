@@ -22,6 +22,7 @@ import {
 import { ProposalContractService } from '../services/proposal-contract.service';
 
 import {
+  AddClauseDto,
   QuoteApproveDto,
   QuoteCustomerResponseDto,
   QuoteReasonDto,
@@ -172,6 +173,23 @@ export class ProposalContractController {
     });
   }
 
+  @Patch('proposal-templates/:id')
+  updateProposalTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ProposalTemplate)) data: Partial<ProposalTemplate>,
+  ): Promise<ProposalTemplate> {
+    return this.proposalContractService.updateProposalTemplate(companyId, id, data);
+  }
+
+  @Delete('proposal-templates/:id')
+  deleteProposalTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.proposalContractService.deleteProposalTemplate(companyId, id);
+  }
+
   @Post('proposal-templates/:id/create-proposal')
   createProposalFromTemplate(
     @Headers('x-company-id') companyId: string,
@@ -219,6 +237,14 @@ export class ProposalContractController {
       id,
       data,
     );
+  }
+
+  @Post('content-library/:id/use')
+  useContentLibraryItem(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<ContentLibraryItem> {
+    return this.proposalContractService.useContentLibraryItem(companyId, id);
   }
 
   @Delete('content-library/:id')
@@ -342,6 +368,15 @@ export class ProposalContractController {
     );
   }
 
+  @Post('contracts/:id/clauses')
+  addClauseToContract(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: AddClauseDto,
+  ): Promise<Contract> {
+    return this.proposalContractService.addClauseToContract(companyId, id, body.clauseId);
+  }
+
   @Post('contracts/:id/activate')
   activateContract(
     @Headers('x-company-id') companyId: string,
@@ -387,6 +422,23 @@ export class ProposalContractController {
       contractType,
       isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined,
     });
+  }
+
+  @Patch('contract-templates/:id')
+  updateContractTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(ContractTemplate)) data: Partial<ContractTemplate>,
+  ): Promise<ContractTemplate> {
+    return this.proposalContractService.updateContractTemplate(companyId, id, data);
+  }
+
+  @Delete('contract-templates/:id')
+  deleteContractTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.proposalContractService.deleteContractTemplate(companyId, id);
   }
 
   @Post('contract-templates/:id/create-contract')

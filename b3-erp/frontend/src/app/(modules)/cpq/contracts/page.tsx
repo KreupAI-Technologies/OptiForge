@@ -132,16 +132,16 @@ export default function CPQContractsPage() {
               <tbody className="divide-y divide-gray-200">
                 {contracts.map((c) => (
                   <tr key={c.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{c.contractNumber}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600">{c.title}</td>
+                    <td className="px-4 py-3 text-sm font-medium text-blue-600"><Link href={`/cpq/contracts/${c.id}`} className="hover:underline">{c.contractNumber}</Link></td>
+                    <td className="px-4 py-3 text-sm text-gray-600">{c.name}</td>
                     <td className="px-4 py-3 text-sm text-gray-600">{c.customerName}</td>
-                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{c.contractType}</td>
+                    <td className="px-4 py-3 text-sm text-gray-600 capitalize">{c.contractType.replace(/_/g, ' ')}</td>
                     <td className="px-4 py-3 text-sm text-gray-900">
                       {c.currency} {Number(c.totalValue || 0).toLocaleString()}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium border ${statusColor(c.status)}`}>
-                        {(c.status || '').replace('_', ' ')}
+                        {c.status}
                       </span>
                     </td>
                   </tr>
