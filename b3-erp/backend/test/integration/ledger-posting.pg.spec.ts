@@ -98,16 +98,14 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         currency: 'INR',
         ...data,
       } as Partial<Invoice>);
-      await ds
-        .getRepository(InvoiceLine)
-        .save(
-          lines.map((l, i) => ({
-            invoiceId: saved.id,
-            lineNumber: i + 1,
-            productName: 'Item',
-            ...l,
-          })),
-        );
+      await ds.getRepository(InvoiceLine).save(
+        lines.map((l, i) => ({
+          invoiceId: saved.id,
+          lineNumber: i + 1,
+          productName: 'Item',
+          ...l,
+        })),
+      );
       return saved;
     });
 
@@ -319,6 +317,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         vendorId: 'v1',
         vendorName: 'Steel Co',
         qualityCheckPassed: true,
+        warehouseId: 'WH-MAIN',
       } as Partial<GoodsReceipt>),
     );
     await as(A, () =>
@@ -343,6 +342,25 @@ describePg('Ledger posting on a real PostgreSQL', () => {
     );
     await as(A, () => receipts.postToInventory(grn.id));
     expect(await posted(A, grn.id)).toEqual({ '1210': 700, '2016': -700 });
+    // The quantities go to the inventory module's queue, valued at the receipt price.
+    const [queued] = await ds.query(
+      `SELECT "companyId", document FROM stock_movement_outbox WHERE "sourceId" = $1`,
+      [grn.id],
+    );
+    expect(queued.companyId).toBe(A);
+    expect(queued.document).toMatchObject({
+      entryType: 'Purchase Receipt',
+      referenceType: 'Goods Receipt',
+      lines: [
+        expect.objectContaining({
+          itemCode: 'SS304',
+          quantity: 10,
+          rate: 50,
+          toLocationId: 'WH-MAIN',
+        }),
+        expect.objectContaining({ itemCode: 'BOLT' }),
+      ],
+    });
     await expect(as(A, () => receipts.postToInventory(grn.id))).rejects.toThrow('already posted');
 
     // The supplier bills 720 + 18% GST for what was received at 700.
@@ -377,24 +395,21 @@ describePg('Ledger posting on a real PostgreSQL', () => {
 
   it('posts a procurement supplier invoice against posted receipts, with TDS withheld', async () => {
     const grn = await as(A, () =>
-      ds
-        .getRepository(GoodsReceipt)
-        .save({
-          grnNumber: 'GRN-T-2',
-          grnDate: day as any,
-          vendorName: 'Steel Co',
-          qualityCheckPassed: true,
-        } as Partial<GoodsReceipt>),
+      ds.getRepository(GoodsReceipt).save({
+        grnNumber: 'GRN-T-2',
+        grnDate: day as any,
+        vendorName: 'Steel Co',
+        qualityCheckPassed: true,
+        warehouseId: 'WH-MAIN',
+      } as Partial<GoodsReceipt>),
     );
     await as(A, () =>
-      ds
-        .getRepository(GoodsReceiptItem)
-        .save({
-          goodsReceiptId: grn.id,
-          lineNumber: 1,
-          acceptedQuantity: 4,
-          unitPrice: 250,
-        } as Partial<GoodsReceiptItem>),
+      ds.getRepository(GoodsReceiptItem).save({
+        goodsReceiptId: grn.id,
+        lineNumber: 1,
+        acceptedQuantity: 4,
+        unitPrice: 250,
+      } as Partial<GoodsReceiptItem>),
     );
     await as(A, () => receipts.postToInventory(grn.id));
     const pi = await as(A, () =>

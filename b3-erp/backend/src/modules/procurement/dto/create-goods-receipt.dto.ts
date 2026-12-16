@@ -41,6 +41,11 @@ export class CreateGoodsReceiptDto {
   @IsNotEmpty()
   vendorName: string;
 
+  @ApiPropertyOptional({ description: 'Defaults to the vendor id' })
+  @IsString()
+  @IsOptional()
+  vendorCode?: string;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()

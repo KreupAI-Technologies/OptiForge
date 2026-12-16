@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -15,6 +16,9 @@ import {
 import { LEDGER_OUTBOX_EVENT } from '../../finance/posting/ledger-outbox.entity';
 import { stockPostingDocument } from '../../finance/posting/stock-posting-rules';
 
+/** Sources that post their own ledger journal for the stock they bring in. */
+export const LEDGER_POSTED_BY_SOURCE = ['Goods Receipt'];
+
 @Injectable()
 export class StockEntryService {
   constructor(
@@ -26,59 +30,65 @@ export class StockEntryService {
   ) {}
 
   async create(createDto: CreateStockEntryDto): Promise<StockEntryResponseDto> {
-    return await this.prisma.$transaction(async (tx) => {
-      const entryTypeName = this.toEnumName(StockEntryType, createDto.entryType);
-      const entryNumber = await this.generateEntryNumber(tx, entryTypeName);
-      const movementDirection = this.getMovementDirection(entryTypeName);
+    return await this.prisma.$transaction((tx) => this.createIn(tx, createDto));
+  }
 
-      // Calculate total value
-      const totalValue =
-        createDto.lines.reduce(
-          (sum, line) => sum + Number(line.quantity) * (Number(line.rate) || 0),
-          0,
-        ) + (Number(createDto.additionalCosts) || 0);
+  /** Creates a draft entry inside the caller's Prisma transaction. */
+  async createIn(
+    tx: Prisma.TransactionClient,
+    createDto: CreateStockEntryDto,
+  ): Promise<StockEntryResponseDto> {
+    const entryTypeName = this.toEnumName(StockEntryType, createDto.entryType);
+    const entryNumber = await this.generateEntryNumber(tx, entryTypeName);
+    const movementDirection = this.getMovementDirection(entryTypeName);
 
-      const stockEntry = await tx.stockEntry.create({
-        data: {
-          entryNumber,
-          entryType: entryTypeName as any,
-          movementDirection: movementDirection as any,
-          postingDate: createDto.postingDate ? new Date(createDto.postingDate) : new Date(),
-          postingTime: new Date(),
-          totalValue,
-          status: 'DRAFT' as any,
-          isPosted: false,
-          referenceType: createDto.referenceType,
-          referenceId: createDto.referenceId,
-          referenceNumber: createDto.referenceNumber,
-          fromWarehouseId: createDto.fromWarehouseId,
-          toWarehouseId: createDto.toWarehouseId,
-          currency: createDto.currency || 'INR',
-          additionalCosts: Number(createDto.additionalCosts) || 0,
-          remarks: createDto.remarks,
-          createdBy: (createDto as any).createdBy || 'SYSTEM',
-          lines: {
-            create: createDto.lines.map((lineDto, index) => ({
-              lineNumber: index + 1,
-              itemId: lineDto.itemId,
-              itemCode: lineDto.itemCode,
-              itemName: lineDto.itemName,
-              quantity: Number(lineDto.quantity),
-              uom: lineDto.uom,
-              rate: Number(lineDto.rate) || 0,
-              amount: Number(lineDto.quantity) * (Number(lineDto.rate) || 0),
-              stockQuantity: Number(lineDto.quantity),
-              stockUom: lineDto.uom,
-              fromLocationId: lineDto.fromLocationId,
-              toLocationId: lineDto.toLocationId,
-            })),
-          },
+    // Calculate total value
+    const totalValue =
+      createDto.lines.reduce(
+        (sum, line) => sum + Number(line.quantity) * (Number(line.rate) || 0),
+        0,
+      ) + (Number(createDto.additionalCosts) || 0);
+
+    const stockEntry = await tx.stockEntry.create({
+      data: {
+        entryNumber,
+        entryType: entryTypeName as any,
+        movementDirection: movementDirection as any,
+        postingDate: createDto.postingDate ? new Date(createDto.postingDate) : new Date(),
+        postingTime: new Date(),
+        totalValue,
+        status: 'DRAFT' as any,
+        isPosted: false,
+        referenceType: createDto.referenceType,
+        referenceId: createDto.referenceId,
+        referenceNumber: createDto.referenceNumber,
+        fromWarehouseId: createDto.fromWarehouseId,
+        toWarehouseId: createDto.toWarehouseId,
+        currency: createDto.currency || 'INR',
+        additionalCosts: Number(createDto.additionalCosts) || 0,
+        remarks: createDto.remarks,
+        createdBy: (createDto as any).createdBy || 'SYSTEM',
+        lines: {
+          create: createDto.lines.map((lineDto, index) => ({
+            lineNumber: index + 1,
+            itemId: lineDto.itemId,
+            itemCode: lineDto.itemCode,
+            itemName: lineDto.itemName,
+            quantity: Number(lineDto.quantity),
+            uom: lineDto.uom,
+            rate: Number(lineDto.rate) || 0,
+            amount: Number(lineDto.quantity) * (Number(lineDto.rate) || 0),
+            stockQuantity: Number(lineDto.quantity),
+            stockUom: lineDto.uom,
+            fromLocationId: lineDto.fromLocationId,
+            toLocationId: lineDto.toLocationId,
+          })),
         },
-        include: { lines: true },
-      });
-
-      return this.mapToResponseDto(stockEntry);
+      },
+      include: { lines: true },
     });
+
+    return this.mapToResponseDto(stockEntry);
   }
 
   async findAll(filters?: any): Promise<StockEntryResponseDto[]> {
@@ -215,195 +225,208 @@ export class StockEntryService {
    * ledger refuses, e.g. a closed period).
    */
   async post(id: string): Promise<StockEntryResponseDto> {
-    const result = await this.prisma.$transaction(async (tx) => {
-      // An UPDATE takes the row lock (the id column is uuid in the migrated
-      // schema, which a raw text parameter can't be compared with).
-      const locked = await tx.stockEntry.updateMany({
-        where: { id },
-        data: { updatedAt: new Date() },
-      });
-      const entry = locked.count
-        ? await tx.stockEntry.findUnique({ where: { id }, include: { lines: true } })
-        : null;
-      if (!entry) {
-        throw new NotFoundException(`Stock entry with ID ${id} not found`);
-      }
-      if (entry.isPosted) {
-        throw new BadRequestException('Stock entry already posted');
-      }
-      if (entry.status !== ('SUBMITTED' as any)) {
-        throw new BadRequestException(
-          `Stock entry ${entry.entryNumber} must be submitted before posting (it is ${this.toDisplay(StockEntryStatus, entry.status)})`,
-        );
-      }
+    const { entry, ledgerQueued } = await this.prisma.$transaction((tx) => this.postIn(tx, id));
+    if (ledgerQueued) this.events?.emit(LEDGER_OUTBOX_EVENT);
+    return entry;
+  }
 
-      // Lock balances in a fixed order so two entries touching the same items
-      // can't deadlock.
-      const moves = entry.lines.flatMap((line) => [
-        ...(line.fromLocationId
-          ? [{ line, warehouseId: line.fromLocationId.split(':')[0], dir: 'OUT' as const }]
-          : []),
-        ...(line.toLocationId
-          ? [{ line, warehouseId: line.toLocationId.split(':')[0], dir: 'IN' as const }]
-          : []),
-      ]);
-      const keys = [...new Set(moves.map((m) => `${m.line.itemId}:${m.warehouseId}`))].sort();
-      for (const key of keys) {
-        // Serialises creating the first balance row for an item/warehouse too.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'stock_balance:' + (TenantContext.companyId() ?? '') + ':' + key}))::text`;
-      }
-
-      let valueIn = 0;
-      let valueOut = 0;
-
-      // Issues first, so a transfer within one warehouse is checked against
-      // the stock that is there before it moves.
-      for (const { line, warehouseId } of moves.filter((m) => m.dir === 'OUT')) {
-        const balances: any[] = await tx.$queryRaw`
-          SELECT * FROM "stock_balances"
-          WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
-          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
-          ORDER BY "id"
-          FOR UPDATE
-        `;
-        const balance = balances[0];
-        if (!balance || Number(balance.availableQuantity) < Number(line.quantity)) {
-          throw new BadRequestException(
-            `Insufficient stock for item ${line.itemCode} in warehouse ${warehouseId}`,
-          );
-        }
-        const method = balance.valuationMethod || 'Weighted Average';
-        const rate =
-          method === 'Weighted Average'
-            ? Number(balance.valuationRate)
-            : (
-                await this.stockValuationService.calculateIssueValue(
-                  line.itemId,
-                  warehouseId,
-                  Number(line.quantity),
-                  method,
-                  tx,
-                )
-              ).averageRate;
-
-        await tx.stockEntryLine.update({
-          where: { id: line.id },
-          data: { rate, amount: rate * Number(line.quantity) },
-        });
-        (line as any).rate = rate;
-        valueOut += rate * Number(line.quantity);
-
-        const newAvailable = Number(balance.availableQuantity) - Number(line.quantity);
-        await tx.stockBalance.update({
-          where: { id: balance.id },
-          data: {
-            availableQuantity: newAvailable,
-            totalQuantity: Number(balance.totalQuantity) - Number(line.quantity),
-            freeQuantity: Number(balance.freeQuantity) - Number(line.quantity),
-            stockValue: newAvailable * Number(balance.valuationRate),
-            lastIssueDate: new Date(),
-            lastUpdatedTime: new Date(),
-          },
-        });
-      }
-
-      for (const { line, warehouseId } of moves.filter((m) => m.dir === 'IN')) {
-        const balances: any[] = await tx.$queryRaw`
-          SELECT * FROM "stock_balances"
-          WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
-          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
-          ORDER BY "id"
-          FOR UPDATE
-        `;
-        const balance =
-          balances[0] ??
-          (await tx.stockBalance.create({
-            data: {
-              itemId: line.itemId,
-              itemCode: line.itemCode,
-              itemName: line.itemName,
-              warehouseId,
-              warehouseName: '',
-              availableQuantity: 0,
-              totalQuantity: 0,
-              freeQuantity: 0,
-              valuationRate: 0,
-              uom: line.uom,
-              stockValue: 0,
-              lastUpdatedTime: new Date(),
-            } as any,
-          }));
-
-        valueIn += Number(line.rate) * Number(line.quantity);
-        const method = balance.valuationMethod || 'Weighted Average';
-        const { valuationRate, stockValue } = await this.stockValuationService.calculateNewRate(
-          line.itemId,
-          warehouseId,
-          method,
-          Number(line.quantity),
-          Number(line.rate),
-          balance,
-          tx,
-        );
-
-        await tx.stockBalance.update({
-          where: { id: balance.id },
-          data: {
-            availableQuantity: Number(balance.availableQuantity) + Number(line.quantity),
-            totalQuantity: Number(balance.totalQuantity) + Number(line.quantity),
-            freeQuantity: Number(balance.freeQuantity) + Number(line.quantity),
-            valuationRate,
-            stockValue,
-            lastReceiptDate: new Date(),
-            lastUpdatedTime: new Date(),
-          },
-        });
-      }
-
-      const posted = await tx.stockEntry.update({
-        where: { id: entry.id },
-        data: {
-          status: 'POSTED' as any,
-          isPosted: true,
-          postedAt: new Date(),
-          updatedBy: 'SYSTEM',
-        },
-        include: { lines: true },
-      });
-
-      const journal = stockPostingDocument({
-        entryId: entry.id,
-        entryNumber: entry.entryNumber,
-        entryType: String(entry.entryType),
-        postingDate: entry.postingDate,
-        valueIn,
-        valueOut,
-        postedBy: entry.createdBy ?? undefined,
-        projectId: entry.projectId,
-      });
-      if (journal) {
-        await tx.ledgerPostingOutbox.create({
-          data: {
-            companyId: entry.companyId,
-            sourceType: journal.sourceType,
-            sourceId: journal.sourceId,
-            reference: journal.reference,
-            document: { ...journal, date: journal.date.toISOString().slice(0, 10) } as any,
-          },
-        });
-      }
-
-      this.auditLogger.logAction('STOCK_POST', entry.createdBy || 'SYSTEM', {
-        entryId: entry.id,
-        entryNumber: entry.entryNumber,
-        type: entry.entryType,
-        totalValue: entry.totalValue,
-      });
-
-      return this.mapToResponseDto(posted);
+  /**
+   * Posts a submitted entry inside the caller's Prisma transaction (see
+   * post()). ledgerQueued tells the caller to wake the ledger queue after commit.
+   */
+  async postIn(
+    tx: Prisma.TransactionClient,
+    id: string,
+  ): Promise<{ entry: StockEntryResponseDto; ledgerQueued: boolean }> {
+    // An UPDATE takes the row lock (the id column is uuid in the migrated
+    // schema, which a raw text parameter can't be compared with).
+    const locked = await tx.stockEntry.updateMany({
+      where: { id },
+      data: { updatedAt: new Date() },
     });
-    this.events?.emit(LEDGER_OUTBOX_EVENT);
-    return result;
+    const entry = locked.count
+      ? await tx.stockEntry.findUnique({ where: { id }, include: { lines: true } })
+      : null;
+    if (!entry) {
+      throw new NotFoundException(`Stock entry with ID ${id} not found`);
+    }
+    if (entry.isPosted) {
+      throw new BadRequestException('Stock entry already posted');
+    }
+    if (entry.status !== ('SUBMITTED' as any)) {
+      throw new BadRequestException(
+        `Stock entry ${entry.entryNumber} must be submitted before posting (it is ${this.toDisplay(StockEntryStatus, entry.status)})`,
+      );
+    }
+
+    // Lock balances in a fixed order so two entries touching the same items
+    // can't deadlock.
+    const moves = entry.lines.flatMap((line) => [
+      ...(line.fromLocationId
+        ? [{ line, warehouseId: line.fromLocationId.split(':')[0], dir: 'OUT' as const }]
+        : []),
+      ...(line.toLocationId
+        ? [{ line, warehouseId: line.toLocationId.split(':')[0], dir: 'IN' as const }]
+        : []),
+    ]);
+    const keys = [...new Set(moves.map((m) => `${m.line.itemId}:${m.warehouseId}`))].sort();
+    for (const key of keys) {
+      // Serialises creating the first balance row for an item/warehouse too.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'stock_balance:' + (TenantContext.companyId() ?? '') + ':' + key}))::text`;
+    }
+
+    let valueIn = 0;
+    let valueOut = 0;
+
+    // Issues first, so a transfer within one warehouse is checked against
+    // the stock that is there before it moves.
+    for (const { line, warehouseId } of moves.filter((m) => m.dir === 'OUT')) {
+      const balances: any[] = await tx.$queryRaw`
+        SELECT * FROM "stock_balances"
+        WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+        AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
+        ORDER BY "id"
+        FOR UPDATE
+      `;
+      const balance = balances[0];
+      if (!balance || Number(balance.availableQuantity) < Number(line.quantity)) {
+        throw new BadRequestException(
+          `Insufficient stock for item ${line.itemCode} in warehouse ${warehouseId}`,
+        );
+      }
+      const method = balance.valuationMethod || 'Weighted Average';
+      const rate =
+        method === 'Weighted Average'
+          ? Number(balance.valuationRate)
+          : (
+              await this.stockValuationService.calculateIssueValue(
+                line.itemId,
+                warehouseId,
+                Number(line.quantity),
+                method,
+                tx,
+              )
+            ).averageRate;
+
+      await tx.stockEntryLine.update({
+        where: { id: line.id },
+        data: { rate, amount: rate * Number(line.quantity) },
+      });
+      (line as any).rate = rate;
+      valueOut += rate * Number(line.quantity);
+
+      const newAvailable = Number(balance.availableQuantity) - Number(line.quantity);
+      await tx.stockBalance.update({
+        where: { id: balance.id },
+        data: {
+          availableQuantity: newAvailable,
+          totalQuantity: Number(balance.totalQuantity) - Number(line.quantity),
+          freeQuantity: Number(balance.freeQuantity) - Number(line.quantity),
+          stockValue: newAvailable * Number(balance.valuationRate),
+          lastIssueDate: new Date(),
+          lastUpdatedTime: new Date(),
+        },
+      });
+    }
+
+    for (const { line, warehouseId } of moves.filter((m) => m.dir === 'IN')) {
+      const balances: any[] = await tx.$queryRaw`
+        SELECT * FROM "stock_balances"
+        WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+        AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
+        ORDER BY "id"
+        FOR UPDATE
+      `;
+      const balance =
+        balances[0] ??
+        (await tx.stockBalance.create({
+          data: {
+            itemId: line.itemId,
+            itemCode: line.itemCode,
+            itemName: line.itemName,
+            warehouseId,
+            warehouseName: '',
+            availableQuantity: 0,
+            totalQuantity: 0,
+            freeQuantity: 0,
+            valuationRate: 0,
+            uom: line.uom,
+            stockValue: 0,
+            lastUpdatedTime: new Date(),
+          } as any,
+        }));
+
+      valueIn += Number(line.rate) * Number(line.quantity);
+      const method = balance.valuationMethod || 'Weighted Average';
+      const { valuationRate, stockValue } = await this.stockValuationService.calculateNewRate(
+        line.itemId,
+        warehouseId,
+        method,
+        Number(line.quantity),
+        Number(line.rate),
+        balance,
+        tx,
+      );
+
+      await tx.stockBalance.update({
+        where: { id: balance.id },
+        data: {
+          availableQuantity: Number(balance.availableQuantity) + Number(line.quantity),
+          totalQuantity: Number(balance.totalQuantity) + Number(line.quantity),
+          freeQuantity: Number(balance.freeQuantity) + Number(line.quantity),
+          valuationRate,
+          stockValue,
+          lastReceiptDate: new Date(),
+          lastUpdatedTime: new Date(),
+        },
+      });
+    }
+
+    const posted = await tx.stockEntry.update({
+      where: { id: entry.id },
+      data: {
+        status: 'POSTED' as any,
+        isPosted: true,
+        postedAt: new Date(),
+        updatedBy: 'SYSTEM',
+      },
+      include: { lines: true },
+    });
+
+    const journal = stockPostingDocument({
+      entryId: entry.id,
+      entryNumber: entry.entryNumber,
+      entryType: String(entry.entryType),
+      postingDate: entry.postingDate,
+      valueIn,
+      valueOut,
+      postedBy: entry.createdBy ?? undefined,
+      projectId: entry.projectId,
+    });
+    // A goods receipt posts its own journal (procurement, Dr inventory /
+    // Cr GRNI, with the invoice matched against it); its stock entry only
+    // moves the quantities.
+    const ledgerQueued = !!journal && !LEDGER_POSTED_BY_SOURCE.includes(entry.referenceType ?? '');
+    if (journal && ledgerQueued) {
+      await tx.ledgerPostingOutbox.create({
+        data: {
+          companyId: entry.companyId,
+          sourceType: journal.sourceType,
+          sourceId: journal.sourceId,
+          reference: journal.reference,
+          document: { ...journal, date: journal.date.toISOString().slice(0, 10) } as any,
+        },
+      });
+    }
+
+    this.auditLogger.logAction('STOCK_POST', entry.createdBy || 'SYSTEM', {
+      entryId: entry.id,
+      entryNumber: entry.entryNumber,
+      type: entry.entryType,
+      totalValue: entry.totalValue,
+    });
+
+    return { entry: this.mapToResponseDto(posted), ledgerQueued };
   }
 
   /**

@@ -462,6 +462,33 @@ model LedgerPostingOutbox {
   @@map("ledger_posting_outbox")
 }
 
+/// Stock movements other modules hand to inventory (GAP-14): a goods receipt
+/// (TypeORM, procurement) queues its accepted quantities here in its own
+/// transaction; StockMovementOutboxService turns each row into a posted stock
+/// entry once. Owned by the TypeORM migrations
+/// (inventory/outbox/stock-movement-outbox.entity.ts).
+model StockMovementOutbox {
+  id            String    @id @default(uuid()) @db.Uuid
+  companyId     String?   @db.VarChar(36)
+  sourceType    String    @db.VarChar(50)
+  sourceId      String    @db.VarChar(36)
+  reference     String    @db.VarChar(100)
+  document      Json      @db.JsonB
+  status        String    @default("PENDING") @db.VarChar(20)
+  attempts      Int       @default(0)
+  lastError     String?
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(6)
+  stockEntryId  String?   @db.VarChar(36)
+  postedAt      DateTime? @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@unique([sourceType, sourceId], map: "UQ_stock_movement_outbox_source")
+  @@index([companyId], map: "IDX_stock_movement_outbox_company")
+  @@index([status, nextAttemptAt], map: "IDX_stock_movement_outbox_due")
+  @@map("stock_movement_outbox")
+}
+
 model StockEntry {
   id                 String                 @id @default(uuid())
   /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
