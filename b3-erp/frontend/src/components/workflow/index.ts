@@ -58,8 +58,8 @@ export type {
 export type {
   ErrorSeverity,
   RecoveryAction,
-  ErrorRule,
-  ErrorEvent
+  ErrorPolicy,
+  Failure
 } from './ErrorHandling';
 
 // Type exports from VersionControl

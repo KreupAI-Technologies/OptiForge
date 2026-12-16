@@ -101,9 +101,5 @@
   "components/support/KnowledgeBaseIntegration.tsx": 2,
   "components/support/OmnichannelRouting.tsx": 1,
   "components/table/DataTable.tsx": 2,
-  "components/ui/FormUX.tsx": 1,
-  "components/workflow/ConditionalBranching.tsx": 4,
-  "components/workflow/ErrorHandling.tsx": 3,
-  "components/workflow/TestingSandbox.tsx": 1,
-  "components/workflow/VersionControl.tsx": 2
+  "components/ui/FormUX.tsx": 1
 }

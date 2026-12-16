@@ -67,6 +67,8 @@ import { NotificationService as EnhancedNotificationService } from './services/n
 import { OrderTrackingController } from './controllers/order-tracking.controller';
 import { WorkflowRepositoryController } from './controllers/workflow-repository.controller';
 import { WorkflowController } from './controllers/workflow.controller';
+import { WorkflowLogicController } from './controllers/workflow-logic.controller';
+import { WorkflowLogicService } from './services/workflow-logic.service';
 import { PhaseManagementController } from './controllers/phase-management.controller';
 import { DocumentController } from './controllers/document.controller';
 import { ApprovalController } from './controllers/approval.controller';
@@ -184,6 +186,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     forwardRef(() => SalesModule),
   ],
   controllers: [
+    WorkflowLogicController,
     OrderTrackingController,
     WorkflowRepositoryController,
     WorkflowController,
@@ -202,6 +205,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     WorkflowBuilderGraphController,
   ],
   providers: [
+    WorkflowLogicService,
     // Core services
     EventBusService,
     NotificationService,

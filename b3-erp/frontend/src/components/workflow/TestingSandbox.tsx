@@ -1,188 +1,139 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Play, RotateCcw, CheckCircle, XCircle, AlertTriangle, Clock, FileText, Database } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Play, RotateCcw, CheckCircle, XCircle, AlertTriangle, Clock, Database, Plus, Trash2 } from 'lucide-react'
+import { Shell } from '@/components/sales/DialogShell'
+import {
+  apiError,
+  workflowLogicService,
+  type BranchRule,
+  type TestScenario,
+  type TestStatus,
+} from '@/services/workflow-logic.service'
 
-export type TestStatus = 'idle' | 'running' | 'success' | 'failed' | 'warning';
-
-export interface TestScenario {
-  id: string;
-  name: string;
-  description: string;
-  mockData: Record<string, any>;
-  expectedOutcome: string;
-  status: TestStatus;
-  duration?: number;
-  lastRun?: string;
-}
-
-export interface TestResult {
-  scenarioId: string;
-  status: TestStatus;
-  startTime: string;
-  endTime?: string;
-  duration: number;
-  steps: TestStep[];
-  errors?: string[];
-  warnings?: string[];
-}
-
+export type { TestStatus, TestScenario } from '@/services/workflow-logic.service'
 export interface TestStep {
-  id: string;
-  name: string;
-  status: TestStatus;
-  duration: number;
-  output?: any;
-  error?: string;
+  id: string
+  name: string
+  status: TestStatus
+  output?: unknown
+}
+export interface TestResult {
+  scenarioId: string
+  status: TestStatus
+  steps: TestStep[]
+  errors?: string[]
+  warnings?: string[]
 }
 
-export default function TestingSandbox() {
-  const [scenarios, setScenarios] = useState<TestScenario[]>([
-    {
-      id: 'TEST-001',
-      name: 'PO Approval - High Value',
-      description: 'Test high-value purchase order requiring CFO approval',
-      mockData: {
-        poNumber: 'PO-12345',
-        amount: 150000,
-        department: 'Finance',
-        requestedBy: 'john.doe@company.com',
-        items: [
-          { sku: 'LAPTOP-001', quantity: 10, unitPrice: 15000 }
-        ]
-      },
-      expectedOutcome: 'Routed to CFO for approval',
-      status: 'idle',
-      lastRun: '2025-01-20 14:30:00'
-    },
-    {
-      id: 'TEST-002',
-      name: 'PO Approval - Low Value',
-      description: 'Test auto-approval for low-value purchase orders',
-      mockData: {
-        poNumber: 'PO-12346',
-        amount: 25000,
-        department: 'Operations',
-        requestedBy: 'jane.smith@company.com',
-        items: [
-          { sku: 'OFFICE-SUPPLIES-001', quantity: 50, unitPrice: 500 }
-        ]
-      },
-      expectedOutcome: 'Auto-approved',
-      status: 'idle',
-      lastRun: '2025-01-20 13:15:00'
-    },
-    {
-      id: 'TEST-003',
-      name: 'Inventory Reorder - Critical Stock',
-      description: 'Test urgent reorder when stock hits critical levels',
-      mockData: {
-        itemSku: 'RAW-MATERIAL-001',
-        stockLevel: 15,
-        reorderPoint: 50,
-        demandForecast: 'high',
-        itemCategory: 'critical',
-        preferredSupplier: 'SUP-001'
-      },
-      expectedOutcome: 'Urgent PO created with express shipping',
-      status: 'idle',
-      lastRun: '2025-01-20 12:00:00'
-    },
-    {
-      id: 'TEST-004',
-      name: 'Quality Inspection - New Supplier',
-      description: 'Test full QC routing for new supplier orders',
-      mockData: {
-        supplierId: 'SUP-999',
-        supplierTenure: 2,
-        supplierRating: 3.5,
-        orderValue: 75000,
-        itemCount: 100
-      },
-      expectedOutcome: 'Routed to full QC with senior inspector',
-      status: 'idle',
-      lastRun: '2025-01-19 16:45:00'
-    }
-  ]);
+const statusIcon = (status: TestStatus) => {
+  switch (status) {
+    case 'success': return <CheckCircle className="h-5 w-5 text-green-600" />
+    case 'failed': return <XCircle className="h-5 w-5 text-red-600" />
+    case 'warning': return <AlertTriangle className="h-5 w-5 text-yellow-600" />
+    default: return <Clock className="h-5 w-5 text-gray-400" />
+  }
+}
+const statusColor: Record<TestStatus, string> = {
+  idle: 'bg-gray-100 text-gray-700',
+  success: 'bg-green-100 text-green-700',
+  failed: 'bg-red-100 text-red-700',
+  warning: 'bg-yellow-100 text-yellow-700',
+}
 
-  const [activeTest, setActiveTest] = useState<string | null>(null);
-  const [testResults, setTestResults] = useState<TestResult[]>([]);
-  const [realTimeUpdate, setRealTimeUpdate] = useState(0);
+/** Sample data run through branching rules; each scenario says which branch it should take. */
+export default function TestingSandbox() {
+  const [rules, setRules] = useState<BranchRule[]>([])
+  const [scenarios, setScenarios] = useState<TestScenario[]>([])
+  const [selected, setSelected] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [running, setRunning] = useState<string | null>(null)
+  const [summary, setSummary] = useState<string | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [form, setForm] = useState({ ruleId: '', name: '', description: '', mockData: '{\n  \n}', expectedBranch: 'default' })
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const [r, s] = await Promise.all([workflowLogicService.rules(), workflowLogicService.scenarios()])
+      setRules(r)
+      setScenarios(s)
+      setError(null)
+    } catch (e) {
+      setError(apiError(e))
+    }
+  }, [])
 
   useEffect(() => {
-    if (activeTest) {
-      const interval = setInterval(() => {
-        setRealTimeUpdate(prev => prev + 1);
-      }, 1000);
-      return () => clearInterval(interval);
+    load()
+  }, [load])
+
+  const ruleName = useMemo(() => new Map(rules.map((r) => [r.id, r.name])), [rules])
+  const current = scenarios.find((s) => s.id === selected) ?? null
+
+  const replace = (s: TestScenario) => setScenarios((all) => all.map((x) => (x.id === s.id ? s : x)))
+
+  const runOne = async (s: TestScenario) => {
+    setRunning(s.id)
+    try {
+      replace(await workflowLogicService.runScenario(s.id))
+      setSelected(s.id)
+    } catch (e) {
+      setError(apiError(e))
+    } finally {
+      setRunning(null)
     }
-  }, [activeTest]);
+  }
 
-  const runTest = (scenarioId: string) => {
-    setActiveTest(scenarioId);
-
-    // Simulate test execution
-    const scenario = scenarios.find(s => s.id === scenarioId);
-    if (!scenario) return;
-
-    setScenarios(prev => prev.map(s =>
-      s.id === scenarioId ? { ...s, status: 'running' as TestStatus } : s
-    ));
-
-    // Simulate async test execution
-    setTimeout(() => {
-      const result: TestResult = {
-        scenarioId,
-        status: 'success',
-        startTime: new Date().toISOString(),
-        endTime: new Date(Date.now() + 3500).toISOString(),
-        duration: 3.5,
-        steps: [
-          { id: 'S1', name: 'Load mock data', status: 'success', duration: 0.2, output: scenario.mockData },
-          { id: 'S2', name: 'Evaluate conditions', status: 'success', duration: 0.5, output: { matched: true, branch: 'BR-1' } },
-          { id: 'S3', name: 'Execute actions', status: 'success', duration: 1.8, output: { actionsTaken: ['send_approval', 'notify_team'] } },
-          { id: 'S4', name: 'Verify outcome', status: 'success', duration: 1.0, output: { actual: scenario.expectedOutcome, match: true } }
-        ]
-      };
-
-      setTestResults(prev => [result, ...prev]);
-      setScenarios(prev => prev.map(s =>
-        s.id === scenarioId ? {
-          ...s,
-          status: 'success' as TestStatus,
-          duration: 3.5,
-          lastRun: new Date().toLocaleString()
-        } : s
-      ));
-      setActiveTest(null);
-    }, 3500);
-  };
-
-  const getStatusIcon = (status: TestStatus) => {
-    switch (status) {
-      case 'success':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
-      case 'failed':
-        return <XCircle className="h-5 w-5 text-red-600" />;
-      case 'warning':
-        return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
-      case 'running':
-        return <Clock className="h-5 w-5 text-blue-600 animate-spin" />;
-      default:
-        return <Clock className="h-5 w-5 text-gray-400" />;
+  const runAll = async () => {
+    setRunning('all')
+    try {
+      const r = await workflowLogicService.runAll()
+      setScenarios(r.scenarios)
+      setSummary(`${r.total} run: ${r.passed} passed, ${r.warnings} with warnings, ${r.failed} failed`)
+    } catch (e) {
+      setError(apiError(e))
+    } finally {
+      setRunning(null)
     }
-  };
+  }
 
-  const getStatusColor = (status: TestStatus) => {
-    const colors = {
-      idle: 'bg-gray-100 text-gray-700',
-      running: 'bg-blue-100 text-blue-700',
-      success: 'bg-green-100 text-green-700',
-      failed: 'bg-red-100 text-red-700',
-      warning: 'bg-yellow-100 text-yellow-700'
-    };
-    return colors[status];
-  };
+  const remove = async (s: TestScenario) => {
+    if (!window.confirm(`Delete scenario ${s.name}?`)) return
+    try {
+      await workflowLogicService.deleteScenario(s.id)
+      if (selected === s.id) setSelected(null)
+      await load()
+    } catch (e) {
+      setError(apiError(e))
+    }
+  }
+
+  const create = async () => {
+    let mockData: Record<string, unknown>
+    try {
+      mockData = JSON.parse(form.mockData || '{}')
+    } catch {
+      setFormError('Mock data must be valid JSON')
+      return
+    }
+    try {
+      await workflowLogicService.createScenario({
+        ruleId: form.ruleId,
+        name: form.name,
+        description: form.description || undefined,
+        mockData,
+        expectedBranch: form.expectedBranch,
+      })
+      setCreating(false)
+      await load()
+    } catch (e) {
+      setFormError(apiError(e))
+    }
+  }
+
+  const formRule = rules.find((r) => r.id === form.ruleId)
+  const ran = scenarios.filter((s) => s.lastStatus !== 'idle').length
 
   return (
     <div className="space-y-3">
@@ -193,145 +144,134 @@ export default function TestingSandbox() {
               <Play className="h-8 w-8 text-green-600" />
               Testing Sandbox
             </h2>
-            <p className="text-gray-600 mt-1">Safe testing environment with mock data and execution simulation</p>
+            <p className="text-gray-600 mt-1">Run sample data through branching rules before they go live</p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-sm text-gray-600">
-              {testResults.length} tests executed
-            </div>
-            <button className="px-4 py-2 bg-green-600 text-white rounded-lg flex items-center gap-2 hover:bg-green-700">
+            <div className="text-sm text-gray-600">{ran} of {scenarios.length} tests executed</div>
+            <button
+              onClick={() => {
+                setForm({ ruleId: rules[0]?.id ?? '', name: '', description: '', mockData: '{\n  \n}', expectedBranch: 'default' })
+                setFormError(null)
+                setCreating(true)
+              }}
+              disabled={rules.length === 0}
+              className="px-4 py-2 border border-green-600 text-green-700 rounded-lg flex items-center gap-2 hover:bg-green-50 disabled:opacity-50"
+            >
+              <Plus className="h-5 w-5" />
+              New Scenario
+            </button>
+            <button onClick={runAll} disabled={running !== null || scenarios.length === 0} className="px-4 py-2 bg-green-600 text-white rounded-lg flex items-center gap-2 hover:bg-green-700 disabled:opacity-50">
               <RotateCcw className="h-5 w-5" />
-              Run All Tests
+              {running === 'all' ? 'Running…' : 'Run All Tests'}
             </button>
           </div>
         </div>
+        {summary && <p className="mt-2 text-sm text-gray-700">{summary}</p>}
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        {rules.length === 0 && !error && <p className="mt-2 text-sm text-gray-500">Create a branching rule first; scenarios test a rule.</p>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* Test Scenarios */}
         <div className="space-y-2">
           <h3 className="text-lg font-semibold text-gray-900">Test Scenarios</h3>
-
-          {scenarios.map((scenario) => (
-            <div key={scenario.id} className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-              <div className="p-4 bg-gradient-to-r from-green-50 to-blue-50 border-b border-gray-200">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    {getStatusIcon(scenario.status)}
-                    <h4 className="font-semibold text-gray-900">{scenario.name}</h4>
+          {scenarios.map((s) => (
+            <div
+              key={s.id}
+              onClick={() => setSelected(s.id)}
+              className={`bg-white shadow border-2 p-3 cursor-pointer ${selected === s.id ? 'border-green-500' : 'border-gray-200'}`}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-2">
+                  {statusIcon(s.lastStatus)}
+                  <div>
+                    <h4 className="font-semibold text-gray-900">{s.name}</h4>
+                    <p className="text-xs text-gray-500">Rule: {ruleName.get(s.ruleId) ?? '—'} · expects {s.expectedBranch}</p>
+                    {s.description && <p className="text-sm text-gray-600">{s.description}</p>}
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(scenario.status)}`}>
-                    {scenario.status.toUpperCase()}
-                  </span>
                 </div>
-                <p className="text-sm text-gray-600">{scenario.description}</p>
+                <span className={`px-2 py-1 rounded text-xs font-medium ${statusColor[s.lastStatus]}`}>{s.lastStatus.toUpperCase()}</span>
               </div>
-
-              <div className="p-4 space-y-3">
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Database className="h-4 w-4 text-blue-600" />
-                    <span className="text-xs font-medium text-gray-700 uppercase">Mock Data</span>
-                  </div>
-                  <div className="bg-gray-50 p-2 rounded text-xs font-mono text-gray-800 max-h-32 overflow-auto">
-                    {JSON.stringify(scenario.mockData, null, 2)}
-                  </div>
+              <pre className="mt-2 bg-gray-50 border rounded p-2 text-xs overflow-x-auto flex items-start gap-1">
+                <Database className="h-3 w-3 mt-0.5 shrink-0 text-gray-400" />
+                {JSON.stringify(s.mockData)}
+              </pre>
+              <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
+                <span>{s.lastRunAt ? `Last run ${new Date(s.lastRunAt).toLocaleString()}` : 'Never run'}</span>
+                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                  <button onClick={() => runOne(s)} disabled={running !== null} className="px-3 py-1 bg-green-600 text-white rounded text-xs disabled:opacity-50">
+                    {running === s.id ? 'Running…' : 'Run'}
+                  </button>
+                  <button onClick={() => remove(s)} className="px-2 py-1 text-red-600 hover:bg-red-50 rounded" title="Delete scenario">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
                 </div>
-
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                    <span className="text-xs font-medium text-gray-700 uppercase">Expected Outcome</span>
-                  </div>
-                  <p className="text-sm text-gray-900 bg-green-50 p-2 rounded">{scenario.expectedOutcome}</p>
-                </div>
-
-                {scenario.lastRun && (
-                  <div className="text-xs text-gray-500">
-                    Last run: {scenario.lastRun}
-                    {scenario.duration && ` • ${scenario.duration}s`}
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3 bg-gray-50 border-t border-gray-200 flex justify-end">
-                <button
-                  onClick={() => runTest(scenario.id)}
-                  disabled={activeTest !== null}
-                  className="px-4 py-2 bg-green-600 text-white rounded flex items-center gap-2 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-                >
-                  <Play className="h-4 w-4" />
-                  {scenario.status === 'running' ? 'Running...' : 'Run Test'}
-                </button>
               </div>
             </div>
           ))}
+          {scenarios.length === 0 && <div className="bg-white shadow p-4 text-sm text-gray-500">No scenarios yet.</div>}
         </div>
 
-        {/* Test Results */}
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold text-gray-900">Recent Test Results</h3>
-
-          {testResults.length === 0 ? (
-            <div className="bg-white shadow-lg border border-gray-200 rounded-lg p-8 text-center">
-              <FileText className="h-12 w-12 text-gray-400 mb-3" />
-              <p className="text-gray-600">No test results yet. Run a test to see results here.</p>
-            </div>
+          <h3 className="text-lg font-semibold text-gray-900">Result</h3>
+          {!current?.lastResult ? (
+            <div className="bg-white shadow p-4 text-sm text-gray-500">Run a scenario to see how the rule evaluated it.</div>
           ) : (
-            testResults.map((result) => {
-              const scenario = scenarios.find(s => s.id === result.scenarioId);
-              return (
-                <div key={result.scenarioId + result.startTime} className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-                  <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-200">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(result.status)}
-                        <h4 className="font-semibold text-gray-900">{scenario?.name}</h4>
-                      </div>
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(result.status)}`}>
-                        {result.status.toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      Duration: {result.duration}s • {new Date(result.startTime).toLocaleString()}
-                    </div>
+            <div className="bg-white shadow p-3 space-y-2 text-sm">
+              <div className="flex items-center gap-2">
+                {statusIcon(current.lastStatus)}
+                <span className="font-semibold">{current.name}</span>
+                <span className="text-gray-500">· {current.lastResult.durationMs} ms</span>
+              </div>
+              <p>
+                Took <strong>{current.lastResult.outcome}</strong>, expected <strong>{current.lastResult.expected}</strong>
+                {current.lastResult.actions.length ? ` → ${current.lastResult.actions.join(', ')}` : ''}
+              </p>
+              {current.lastResult.errors.map((m) => <p key={m} className="text-red-600">{m}</p>)}
+              {current.lastResult.warnings.map((m) => <p key={m} className="text-yellow-700">{m}</p>)}
+              <div className="border rounded max-h-80 overflow-y-auto">
+                {current.lastResult.trace.map((t, i) => (
+                  <div key={i} className={`flex justify-between px-2 py-1 text-xs border-b ${t.result ? 'bg-green-50' : 'bg-red-50'}`}>
+                    <span>{t.branch}: {t.field} {t.operator.replace(/_/g, ' ')} {JSON.stringify(t.expected)}</span>
+                    <span>{t.missing ? 'missing' : JSON.stringify(t.actual)} → {String(t.result)}</span>
                   </div>
-
-                  <div className="p-4 space-y-2">
-                    {result.steps.map((step, idx) => (
-                      <div key={step.id} className="flex items-start gap-3 p-2 bg-gray-50 rounded">
-                        <div className="flex-shrink-0 mt-1">
-                          {getStatusIcon(step.status)}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-medium text-gray-900">{step.name}</span>
-                            <span className="text-xs text-gray-500">{step.duration}s</span>
-                          </div>
-                          {step.output && (
-                            <div className="bg-white p-2 rounded text-xs font-mono text-gray-700 max-h-20 overflow-auto">
-                              {JSON.stringify(step.output, null, 2)}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {result.errors && result.errors.length > 0 && (
-                    <div className="p-3 bg-red-50 border-t border-red-200">
-                      <div className="text-xs font-medium text-red-700 mb-1">ERRORS:</div>
-                      {result.errors.map((err, idx) => (
-                        <div key={idx} className="text-xs text-red-600">• {err}</div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>
+
+      {creating && (
+        <Shell title="New test scenario" onClose={() => setCreating(false)} onSubmit={create} submitLabel="Create scenario" busy={false} error={formError} wide>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+            <label>
+              <span className="block text-gray-700 mb-1">Rule *</span>
+              <select value={form.ruleId} onChange={(e) => setForm({ ...form, ruleId: e.target.value, expectedBranch: 'default' })} className="w-full rounded border border-gray-300 px-2 py-1">
+                {rules.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </label>
+            <label>
+              <span className="block text-gray-700 mb-1">Expected outcome *</span>
+              <select value={form.expectedBranch} onChange={(e) => setForm({ ...form, expectedBranch: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1">
+                <option value="default">default</option>
+                {(formRule?.branches ?? []).map((b) => <option key={b.name} value={b.name}>{b.name}</option>)}
+              </select>
+            </label>
+            <label>
+              <span className="block text-gray-700 mb-1">Name *</span>
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1" />
+            </label>
+            <label>
+              <span className="block text-gray-700 mb-1">Description</span>
+              <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full rounded border border-gray-300 px-2 py-1" />
+            </label>
+            <label className="md:col-span-2">
+              <span className="block text-gray-700 mb-1">Mock data (JSON) *</span>
+              <textarea value={form.mockData} onChange={(e) => setForm({ ...form, mockData: e.target.value })} rows={6} className="w-full font-mono text-xs rounded border border-gray-300 p-2" />
+            </label>
+          </div>
+        </Shell>
+      )}
     </div>
-  );
+  )
 }
