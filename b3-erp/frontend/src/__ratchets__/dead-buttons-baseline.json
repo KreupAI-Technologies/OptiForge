@@ -521,8 +521,6 @@
   "app/(modules)/sales/analytics/customers/page.tsx": 2,
   "app/(modules)/sales/analytics/reports/page.tsx": 4,
   "app/(modules)/sales/analytics/targets/page.tsx": 3,
-  "app/(modules)/sales/delivery/installation/page.tsx": 4,
-  "app/(modules)/sales/delivery/notes/page.tsx": 5,
   "app/(modules)/sales/orders/create/page.tsx": 5,
   "app/(modules)/sales/pricing/discounts/page.tsx": 3,
   "app/(modules)/sales/pricing/lists/page.tsx": 4,

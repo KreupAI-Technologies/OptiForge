@@ -2852,6 +2852,16 @@ model DeliveryNote {
   driverName    String?
   vehicleNumber String?
 
+  /// Warehouse the goods leave from; issuing posts a Sales Issue stock entry.
+  warehouseId      String?
+  stockEntryId     String?
+  stockEntryNumber String?
+  carrier          String?
+  trackingNumber   String?
+  issuedAt         DateTime?
+  issuedBy         String?
+  disputeReason    String?
+
   items DeliveryNoteItem[]
 
   companyId String
@@ -2869,6 +2879,9 @@ model DeliveryNoteItem {
 
   deliveryNoteId String
   deliveryNote   DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Cascade)
+
+  /// The sales order line this delivers.
+  orderItemId String?
 
   lineNumber  Int
   productId   String?
