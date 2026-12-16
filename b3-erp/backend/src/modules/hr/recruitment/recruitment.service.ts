@@ -2,7 +2,9 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, FindOptionsWhere, In, Repository } from 'typeorm';
@@ -12,6 +14,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Department } from '../entities/department.entity';
 import { Designation } from '../entities/designation.entity';
 import { Employee, EmployeeStatus, EmploymentType, Gender } from '../entities/employee.entity';
+import { JoinerService } from '../onboarding/joiner.service';
 import {
   CandidateInterview,
   CandidateStage,
@@ -68,7 +71,10 @@ export class RecruitmentService {
     @InjectRepository(CandidateInterview) private readonly interviews: Repository<CandidateInterview>,
     @InjectRepository(JobOffer) private readonly offers: Repository<JobOffer>,
     @InjectDataSource() private readonly ds: DataSource,
+    @Optional() private readonly joiners?: JoinerService,
   ) {}
+
+  private readonly logger = new Logger(RecruitmentService.name);
 
   // ---------------------------------------------------------------- helpers
 
@@ -607,7 +613,7 @@ export class RecruitmentService {
     const probationEnd = new Date(`${joiningDate}T00:00:00Z`);
     probationEnd.setUTCMonth(probationEnd.getUTCMonth() + probation);
 
-    return this.ds.transaction(async (m) => {
+    const hired = await this.ds.transaction(async (m) => {
       const res = await m.update(
         JobCandidate,
         { id: candidateId, stage: 'Offer' },
@@ -645,6 +651,14 @@ export class RecruitmentService {
       }
       return { candidateId, employeeId: employee.id, employeeCode, requisitionStatus: r.filled >= r.openings ? 'Filled' : r.status };
     });
+    // The new employee starts onboarding with the offer step done.
+    let onboardingId: string | undefined;
+    try {
+      onboardingId = (await this.joiners?.start({ employeeId: hired.employeeId, expectedJoiningDate: joiningDate, offerAccepted: true }))?.id;
+    } catch (err) {
+      this.logger.warn(`Hired ${employeeCode} but could not start onboarding: ${(err as Error).message}`);
+    }
+    return { ...hired, onboardingId };
   }
 
   // ---------------------------------------------------------------- summary
