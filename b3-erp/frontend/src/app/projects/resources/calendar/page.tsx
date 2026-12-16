@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Calendar, Search, Filter, Download, PlusCircle, Users, Clock, AlertTriangle, CheckCircle2, User, Briefcase } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { AllocationDialog } from '@/components/project-management/AllocationDialog';
 
 type ResourceEvent = {
   id: string;
@@ -28,13 +29,21 @@ type ResourceEvent = {
 
 export default function ResourceCalendarPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [showFilters, setShowFilters] = useState(true);
   const [resourceFilter, setResourceFilter] = useState<string>('all');
   const [eventTypeFilter, setEventTypeFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
-  const [currentWeekStart, setCurrentWeekStart] = useState(new Date('2025-10-27')); // Monday
+  const [currentWeekStart, setCurrentWeekStart] = useState(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return d;
+  }); // Monday of this week
   const [resourceEvents, setResourceEvents] = useState<ResourceEvent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [scheduling, setScheduling] = useState(false);
+  const [reload, setReload] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -87,7 +96,7 @@ export default function ResourceCalendarPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [reload]);
 
   const resources = useMemo(() => ['all', ...Array.from(new Set(resourceEvents.map(e => e.resourceName)))], [resourceEvents]);
   const eventTypes = ['all', 'task', 'meeting', 'leave', 'training', 'maintenance', 'other'];
@@ -208,7 +217,7 @@ export default function ResourceCalendarPage() {
               <Calendar className="h-4 w-4" />
               Today
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
@@ -216,7 +225,7 @@ export default function ResourceCalendarPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => setScheduling(true)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <PlusCircle className="h-4 w-4" />
               Schedule Event
             </button>
@@ -283,7 +292,7 @@ export default function ResourceCalendarPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -492,6 +501,16 @@ export default function ResourceCalendarPage() {
           </div>
         </div>
       </div>
+      {scheduling && (
+        <AllocationDialog
+          title="Schedule Resource"
+          onClose={() => setScheduling(false)}
+          onSaved={() => {
+            setScheduling(false);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

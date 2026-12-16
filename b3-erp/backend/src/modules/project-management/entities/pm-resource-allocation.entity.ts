@@ -38,6 +38,28 @@ export class PmResourceAllocationEntity {
   @Column({ type: 'int', default: 0 })
   allocation: number;
 
+  @Column({ name: 'project_id', type: 'varchar', nullable: true })
+  projectId: string;
+
+  @Column({ name: 'project_name', type: 'varchar', nullable: true })
+  projectName: string;
+
+  /** active | completed | cancelled */
+  @Column({ type: 'varchar', default: 'active' })
+  status: string;
+
+  /** The resource request this allocation fulfils, when it came from one. */
+  @Column({ name: 'request_id', type: 'varchar', nullable: true })
+  requestId: string;
+
+  /** Cost rate per hour for this booking. */
+  @Column({ name: 'hourly_rate', type: 'numeric', precision: 10, scale: 2, default: 0 })
+  hourlyRate: number;
+
+  /** Ids of allocations whose overlap with this one was reviewed and accepted. */
+  @Column({ name: 'acknowledged_overlaps', type: 'simple-array', nullable: true })
+  acknowledgedOverlaps: string[];
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

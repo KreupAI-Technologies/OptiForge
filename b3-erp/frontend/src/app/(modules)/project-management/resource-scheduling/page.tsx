@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { pmPlanningService } from '@/services/pm-planning.service';
 import {
   Users,
   Calendar,
@@ -66,15 +67,15 @@ export default function ResourceSchedulingDashboard() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [rawAllocations, rawUtilization] = await Promise.all([
-          projectManagementService.getPmResourceAllocations(),
+        const [rawConflicts, rawUtilization] = await Promise.all([
+          pmPlanningService.listConflicts().catch(() => []),
           projectManagementService.getPmResourceUtilization(),
         ]);
-        const conflicts: ConflictRow[] = (rawAllocations || []).map((r: any, idx: number) => ({
-          id: r.id ?? r.allocationId ?? idx + 1,
-          resource: r.resource ?? r.resourceName ?? r.name ?? r.employeeName ?? '',
-          conflict: r.conflict ?? r.conflictDescription ?? r.description ?? r.notes ?? '',
-          severity: r.severity ?? r.priority ?? r.level ?? 'Low',
+        const conflicts: ConflictRow[] = rawConflicts.slice(0, 5).map((c) => ({
+          id: c.id,
+          resource: c.resource,
+          conflict: c.description,
+          severity: c.severity,
         }));
         const utilization: UtilizationRow[] = (rawUtilization || []).map((r: any) => {
           const allocated = Number(r.allocated ?? r.utilization ?? r.allocatedPercent ?? r.utilizationRate ?? 0);
@@ -127,9 +128,9 @@ export default function ResourceSchedulingDashboard() {
 
           {/* Navigation Tabs */}
           <div className="flex items-center gap-3 mt-6 border-b border-gray-100">
-            <button className="pb-3 border-b-2 border-blue-600 text-blue-600 font-medium text-sm">
+            <span aria-current="page" className="pb-3 border-b-2 border-blue-600 text-blue-600 font-medium text-sm">
               Dashboard
-            </button>
+            </span>
             <button
               onClick={() => router.push('/project-management/resource-scheduling/calendar')}
               className="pb-3 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium text-sm transition-colors"
