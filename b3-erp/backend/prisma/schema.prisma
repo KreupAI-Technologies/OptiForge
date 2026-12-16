@@ -18127,37 +18127,6 @@ model ProcurementVendorScorecards {
   @@map("procurement_vendor_scorecards")
 }
 
-model ProcurementVendors {
-  id                String    @id @default(uuid())
-  companyId         String
-  vendorCode        String?
-  legalName         String
-  tradeName         String?
-  gstNumber         String?
-  panNumber         String?
-  cinNumber         String?
-  msmeRegistration  String?
-  rating            Float
-  status            String
-  contactPersons    Json?
-  addresses         Json?
-  bankDetails       Json?
-  paymentTerms      Json?
-  categories        Json?
-  specificMaterials Json?
-  certifications    Json?
-  documents         Json?
-  totalPOs          Int
-  totalSpendYTD     Float
-  registeredDate    DateTime? @db.Date
-  lastOrderDate     DateTime? @db.Date
-  notes             String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @default(now())
-
-  @@map("procurement_vendors")
-}
-
 model ProductionRoutingTemplates {
   id               String   @id @default(uuid())
   /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
