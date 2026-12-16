@@ -1,354 +1,290 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import { FinanceService } from '@/services/finance.service'
-import {
-  Building,
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
-  BarChart3,
-  Target,
-  Users,
-  Package,
-  ShoppingCart,
-  Plus,
-  Search,
-  Filter,
-  Download,
-  Eye,
-  Edit
-} from 'lucide-react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, Download, Edit, Plus, Printer, RefreshCw, Search } from 'lucide-react';
+import apiClient from '@/lib/api-client';
+import { Shell } from '@/components/sales/DialogShell';
+import { exportToCsv } from '@/lib/export';
+import { money } from '@/services/finance-banking.service';
 
-interface ProfitCenter {
-  id: string
-  code: string
-  name: string
-  manager: string
-  type: 'product_line' | 'business_unit' | 'region' | 'division'
-  revenue: number
-  directCosts: number
-  allocatedCosts: number
-  grossProfit: number
-  grossProfitMargin: number
-  netProfit: number
-  netProfitMargin: number
-  employeeCount: number
-  customers: number
-  status: 'active' | 'inactive'
+interface Performance {
+  id: string;
+  code: string;
+  name: string;
+  managerName: string | null;
+  department: string | null;
+  location: string | null;
+  isActive: boolean;
+  costCenters: string[];
+  revenue: number;
+  directCosts: number;
+  grossProfit: number;
+  grossMargin: number;
+  operatingCosts: number;
+  netProfit: number;
+  netMargin: number;
+  postings: number;
 }
 
-const mapProfitCenter = (r: any): ProfitCenter => ({
-  id: String(r?.id ?? ''),
-  code: r?.costCenterCode ?? r?.code ?? '',
-  name: r?.costCenterName ?? r?.name ?? '',
-  manager: r?.managerName ?? r?.manager ?? '',
-  type: (r?.type ?? 'business_unit') as ProfitCenter['type'],
-  // Revenue/cost/profit are not part of the cost-center entity — default to 0.
-  revenue: 0,
-  directCosts: 0,
-  allocatedCosts: 0,
-  grossProfit: 0,
-  grossProfitMargin: 0,
-  netProfit: 0,
-  netProfitMargin: 0,
-  employeeCount: 0,
-  customers: 0,
-  status: r?.isActive === false ? 'inactive' : 'active'
-})
+interface CenterForm {
+  costCenterCode: string;
+  costCenterName: string;
+  description: string;
+  department: string;
+  location: string;
+  managerName: string;
+  isActive: boolean;
+}
 
+const INPUT = 'w-full border border-gray-300 rounded-lg px-2.5 py-1.5 text-sm';
+const err = (e: any, fallback: string) => {
+  const m = e?.response?.data?.message;
+  return new Error(Array.isArray(m) ? m.join('; ') : m || e?.message || fallback);
+};
+const firstOfYear = `${new Date().getFullYear()}-01-01`;
+const today = new Date().toISOString().slice(0, 10);
+
+/**
+ * Profit centers (cost centers flagged as profit centers) and their results
+ * from the posted ledger: income and expense lines tagged with the profit
+ * center or one of its child cost centers.
+ */
 export default function ProfitCentersPage() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [typeFilter, setTypeFilter] = useState('all')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [rows, setRows] = useState<Performance[]>([]);
+  const [from, setFrom] = useState(firstOfYear);
+  const [to, setTo] = useState(today);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Performance | null>(null);
+  const [editing, setEditing] = useState<{ id: string | null; form: CenterForm } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
-  const [profitCenters, setProfitCenters] = useState<ProfitCenter[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data } = await apiClient.get<Performance[]>('/finance/profit-centers/performance', { params: { from, to } });
+      setRows(Array.isArray(data) ? data : []);
+    } catch (e) {
+      setError(err(e, 'Could not load profit centers').message);
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [from, to]);
 
   useEffect(() => {
-    let active = true
-    const load = async () => {
-      setLoading(true)
-      setError(null)
-      try {
-        const res = await FinanceService.getProfitCenters()
-        if (active) setProfitCenters((Array.isArray(res) ? res : []).map(mapProfitCenter))
-      } catch (e: any) {
-        if (active) {
-          setError(e?.message ?? 'Failed to load profit centers')
-          setProfitCenters([])
-        }
-      } finally {
-        if (active) setLoading(false)
-      }
+    load();
+  }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter(
+      (r) =>
+        (statusFilter === 'all' || (statusFilter === 'active') === r.isActive) &&
+        (!q || [r.code, r.name, r.managerName ?? ''].some((v) => v.toLowerCase().includes(q))),
+    );
+  }, [rows, search, statusFilter]);
+
+  const totals = useMemo(() => {
+    const revenue = filtered.reduce((s, r) => s + r.revenue, 0);
+    const gross = filtered.reduce((s, r) => s + r.grossProfit, 0);
+    const net = filtered.reduce((s, r) => s + r.netProfit, 0);
+    return { revenue, gross, net, margin: revenue ? (net / revenue) * 100 : 0 };
+  }, [filtered]);
+
+  const openEdit = async (r: Performance | null) => {
+    setFormError(null);
+    if (!r) {
+      setEditing({ id: null, form: { costCenterCode: '', costCenterName: '', description: '', department: '', location: '', managerName: '', isActive: true } });
+      return;
     }
-    load()
-    return () => {
-      active = false
+    try {
+      const { data } = await apiClient.get<any>(`/finance/cost-centers/${r.id}`);
+      setEditing({
+        id: r.id,
+        form: {
+          costCenterCode: data.costCenterCode ?? r.code,
+          costCenterName: data.costCenterName ?? r.name,
+          description: data.description ?? '',
+          department: data.department ?? '',
+          location: data.location ?? '',
+          managerName: data.managerName ?? '',
+          isActive: data.isActive !== false,
+        },
+      });
+    } catch (e) {
+      setError(err(e, 'Could not load the profit center').message);
     }
-  }, [])
+  };
 
-  const filteredCenters = profitCenters.filter(center => {
-    const matchesSearch =
-      center.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      center.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      center.manager.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesType = typeFilter === 'all' || center.type === typeFilter
-    const matchesStatus = statusFilter === 'all' || center.status === statusFilter
-    return matchesSearch && matchesType && matchesStatus
-  })
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(amount)
-  }
-
-  const getTypeBadge = (type: string) => {
-    const colors = {
-      product_line: 'bg-blue-100 text-blue-700',
-      business_unit: 'bg-purple-100 text-purple-700',
-      region: 'bg-green-100 text-green-700',
-      division: 'bg-orange-100 text-orange-700'
+  const save = async () => {
+    if (!editing) return;
+    const f = editing.form;
+    if (!f.costCenterCode.trim() || !f.costCenterName.trim()) {
+      setFormError('Code and name are required');
+      return;
     }
-    return colors[type as keyof typeof colors] || 'bg-gray-100 text-gray-700'
-  }
+    setBusy(true);
+    setFormError(null);
+    try {
+      const payload = {
+        costCenterCode: f.costCenterCode.trim(),
+        costCenterName: f.costCenterName.trim(),
+        description: f.description.trim() || undefined,
+        department: f.department.trim() || undefined,
+        location: f.location.trim() || undefined,
+        managerName: f.managerName.trim() || undefined,
+        isActive: f.isActive,
+        isProfitCenter: true,
+      };
+      if (editing.id) await apiClient.put(`/finance/cost-centers/${editing.id}`, payload);
+      else await apiClient.post('/finance/cost-centers', payload);
+      setEditing(null);
+      await load();
+    } catch (e) {
+      setFormError(err(e, 'Could not save the profit center').message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  // Calculate totals
-  const totalRevenue = profitCenters.reduce((sum, pc) => sum + pc.revenue, 0)
-  const totalGrossProfit = profitCenters.reduce((sum, pc) => sum + pc.grossProfit, 0)
-  const totalNetProfit = profitCenters.reduce((sum, pc) => sum + pc.netProfit, 0)
-  const avgNetMargin = totalRevenue > 0 ? (totalNetProfit / totalRevenue) * 100 : 0
+  const exportCsv = () =>
+    exportToCsv(
+      `profit-centers-${from}-to-${to}.csv`,
+      filtered.map((r) => ({
+        code: r.code,
+        name: r.name,
+        manager: r.managerName ?? '',
+        costCenters: r.costCenters.join(' '),
+        revenue: r.revenue,
+        directCosts: r.directCosts,
+        grossProfit: r.grossProfit,
+        grossMarginPercent: r.grossMargin,
+        operatingCosts: r.operatingCosts,
+        netProfit: r.netProfit,
+        netMarginPercent: r.netMargin,
+        active: r.isActive ? 'yes' : 'no',
+      })),
+    );
+
+  const set = (patch: Partial<CenterForm>) => setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e));
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-emerald-50 to-teal-50 px-3 py-2">
-      <div className="w-full space-y-3">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Profit Centers</h1>
-            <p className="text-gray-600 mt-1">Monitor profitability across divisions, product lines, and regions</p>
-          </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md">
-            <Plus className="h-5 w-5" />
-            Add Profit Center
-          </button>
+    <div className="p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Profit Centers</h1>
+          <p className="text-sm text-gray-600">Results from posted income and expense tagged with each profit center or its cost centers</p>
         </div>
-
-        {loading && (
-          <div className="text-sm text-gray-500">Loading profit centers...</div>
-        )}
-        {error && (
-          <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-2">{error}</div>
-        )}
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-blue-600">Total Revenue</p>
-                <p className="text-2xl font-bold text-blue-900 mt-1">{formatCurrency(totalRevenue)}</p>
-                <p className="text-xs text-blue-700 mt-1">All profit centers</p>
-              </div>
-              <DollarSign className="h-10 w-10 text-blue-600" />
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-green-600">Gross Profit</p>
-                <p className="text-2xl font-bold text-green-900 mt-1">{formatCurrency(totalGrossProfit)}</p>
-                <p className="text-xs text-green-700 mt-1">{(totalRevenue > 0 ? (totalGrossProfit/totalRevenue)*100 : 0).toFixed(1)}% margin</p>
-              </div>
-              <TrendingUp className="h-10 w-10 text-green-600" />
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-purple-600">Net Profit</p>
-                <p className="text-2xl font-bold text-purple-900 mt-1">{formatCurrency(totalNetProfit)}</p>
-                <p className="text-xs text-purple-700 mt-1">{avgNetMargin.toFixed(1)}% margin</p>
-              </div>
-              <Target className="h-10 w-10 text-purple-600" />
-            </div>
-          </div>
-
-          <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-orange-600">Profit Centers</p>
-                <p className="text-2xl font-bold text-orange-900 mt-1">{profitCenters.length}</p>
-                <p className="text-xs text-orange-700 mt-1">{profitCenters.filter(pc => pc.status === 'active').length} active</p>
-              </div>
-              <Building className="h-10 w-10 text-orange-600" />
-            </div>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex-1 min-w-[300px]">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search by name, code, or manager..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Filter className="h-5 w-5 text-gray-400" />
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="all">All Types</option>
-                <option value="product_line">Product Line</option>
-                <option value="business_unit">Business Unit</option>
-                <option value="region">Region</option>
-                <option value="division">Division</option>
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Filter className="h-5 w-5 text-gray-400" />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
-            </div>
-
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-              <Download className="h-4 w-4" />
-              Export
-            </button>
-          </div>
-        </div>
-
-        {/* Profit Centers List */}
-        <div className="space-y-2">
-          {filteredCenters.map((center) => (
-            <div key={center.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div className="p-6">
-                {/* Header */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-start gap-2">
-                    <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-lg">
-                      <Building className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{center.name}</h3>
-                      <p className="text-sm text-gray-600">{center.code} • Managed by {center.manager}</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${getTypeBadge(center.type)}`}>
-                          {center.type.replace('_', ' ').toUpperCase()}
-                        </span>
-                        <span className="text-xs text-gray-500 flex items-center gap-1">
-                          <Users className="h-3 w-3" />
-                          {center.employeeCount} employees
-                        </span>
-                        <span className="text-xs text-gray-500 flex items-center gap-1">
-                          <ShoppingCart className="h-3 w-3" />
-                          {center.customers} customers
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">Net Profit Margin</p>
-                    <p className={`text-3xl font-bold ${
-                      center.netProfitMargin >= 25 ? 'text-green-600' :
-                      center.netProfitMargin >= 15 ? 'text-yellow-600' :
-                      'text-red-600'
-                    }`}>{center.netProfitMargin.toFixed(1)}%</p>
-                  </div>
-                </div>
-
-                {/* Financial Metrics */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-                  <div className="bg-blue-50 rounded-lg p-3">
-                    <p className="text-xs text-blue-600 mb-1">Revenue</p>
-                    <p className="text-lg font-semibold text-blue-900">{formatCurrency(center.revenue)}</p>
-                  </div>
-                  <div className="bg-orange-50 rounded-lg p-3">
-                    <p className="text-xs text-orange-600 mb-1">Direct Costs</p>
-                    <p className="text-lg font-semibold text-orange-900">{formatCurrency(center.directCosts)}</p>
-                  </div>
-                  <div className="bg-green-50 rounded-lg p-3">
-                    <p className="text-xs text-green-600 mb-1">Gross Profit</p>
-                    <p className="text-lg font-semibold text-green-900">{formatCurrency(center.grossProfit)}</p>
-                    <p className="text-xs text-green-700 mt-1">{center.grossProfitMargin}% margin</p>
-                  </div>
-                  <div className="bg-red-50 rounded-lg p-3">
-                    <p className="text-xs text-red-600 mb-1">Allocated Costs</p>
-                    <p className="text-lg font-semibold text-red-900">{formatCurrency(center.allocatedCosts)}</p>
-                  </div>
-                  <div className="bg-purple-50 rounded-lg p-3">
-                    <p className="text-xs text-purple-600 mb-1">Net Profit</p>
-                    <p className="text-lg font-semibold text-purple-900">{formatCurrency(center.netProfit)}</p>
-                    <p className="text-xs text-purple-700 mt-1">{center.netProfitMargin.toFixed(1)}% margin</p>
-                  </div>
-                </div>
-
-                {/* Profit Margin Visualization */}
-                <div className="mb-3">
-                  <div className="flex justify-between text-sm mb-2">
-                    <span className="font-medium text-gray-700">Profitability Performance</span>
-                    <span className="text-gray-600">
-                      {formatCurrency(center.netProfit)} / {formatCurrency(center.revenue)}
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3">
-                    <div
-                      className={`h-3 rounded-full ${
-                        center.netProfitMargin >= 25 ? 'bg-green-600' :
-                        center.netProfitMargin >= 15 ? 'bg-yellow-600' :
-                        'bg-red-600'
-                      }`}
-                      style={{ width: `${Math.min(center.netProfitMargin * 2, 100)}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
-                  <button className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
-                    <Eye className="h-4 w-4" />
-                    View Details
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors">
-                    <BarChart3 className="h-4 w-4" />
-                    Performance Report
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
-                    <Edit className="h-4 w-4" />
-                    Edit Center
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+        <div className="flex gap-2">
+          <button onClick={load} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><RefreshCw className="h-4 w-4" />Refresh</button>
+          <button onClick={exportCsv} className="flex items-center gap-2 px-3 py-2 border rounded-lg text-sm hover:bg-gray-50"><Download className="h-4 w-4" />Export</button>
+          <button onClick={() => openEdit(null)} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"><Plus className="h-4 w-4" />Add Profit Center</button>
         </div>
       </div>
+
+      {error && <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"><AlertCircle className="h-4 w-4" />{error}</div>}
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          ['Revenue', money(totals.revenue)],
+          ['Gross profit', money(totals.gross)],
+          ['Net profit', money(totals.net)],
+          ['Net margin', `${totals.margin.toFixed(1)}%`],
+        ].map(([k, v]) => (
+          <div key={k} className="bg-white border rounded-lg p-3"><div className="text-xs text-gray-500">{k}</div><div className="text-lg font-semibold">{v}</div></div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-2 items-center text-sm">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search code, name, manager" className="w-full pl-9 pr-3 py-2 border rounded-lg" />
+        </div>
+        <label className="flex items-center gap-1">From<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="px-2 py-1.5 border rounded-lg" /></label>
+        <label className="flex items-center gap-1">To<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="px-2 py-1.5 border rounded-lg" /></label>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 border rounded-lg">
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+
+      <div className="bg-white border rounded-lg overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-gray-50 text-gray-600 text-left">
+            <tr>
+              <th className="px-3 py-2">Profit center</th>
+              <th className="px-3 py-2 text-right">Revenue</th>
+              <th className="px-3 py-2 text-right">Direct costs</th>
+              <th className="px-3 py-2 text-right">Gross profit</th>
+              <th className="px-3 py-2 text-right">Operating costs</th>
+              <th className="px-3 py-2 text-right">Net profit</th>
+              <th className="px-3 py-2 text-right">Net margin</th>
+              <th className="px-3 py-2"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">Loading…</td></tr>}
+            {!loading && filtered.length === 0 && <tr><td colSpan={8} className="px-3 py-6 text-center text-gray-500">No profit centers. Mark a cost center as a profit center, or add one.</td></tr>}
+            {filtered.map((r) => (
+              <tr key={r.id} className="border-t">
+                <td className="px-3 py-2"><div className="font-medium">{r.name}{!r.isActive && <span className="ml-2 text-xs text-gray-500">(inactive)</span>}</div><div className="text-xs text-gray-500">{[r.code, r.managerName].filter(Boolean).join(' · ')}</div></td>
+                <td className="px-3 py-2 text-right">{money(r.revenue)}</td>
+                <td className="px-3 py-2 text-right">{money(r.directCosts)}</td>
+                <td className="px-3 py-2 text-right">{money(r.grossProfit)}<div className="text-xs text-gray-500">{r.grossMargin.toFixed(1)}%</div></td>
+                <td className="px-3 py-2 text-right">{money(r.operatingCosts)}</td>
+                <td className={`px-3 py-2 text-right font-medium ${r.netProfit < 0 ? 'text-red-700' : 'text-green-700'}`}>{money(r.netProfit)}</td>
+                <td className="px-3 py-2 text-right">{r.netMargin.toFixed(1)}%</td>
+                <td className="px-3 py-2 text-right whitespace-nowrap">
+                  <button onClick={() => setDetail(r)} className="text-blue-700 hover:underline mr-3">Report</button>
+                  <button onClick={() => openEdit(r)} title="Edit" className="p-1 rounded hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {detail && (
+        <Shell title={`${detail.name} (${detail.code})`} subtitle={`Performance ${from} to ${to}`} onClose={() => setDetail(null)} onSubmit={() => window.print()} submitLabel="Print" busy={false} error={null}>
+          <div className="text-sm space-y-1">
+            {[
+              ['Revenue', detail.revenue],
+              ['Less: direct costs (cost of goods sold)', -detail.directCosts],
+              ['Gross profit', detail.grossProfit],
+              ['Less: operating costs', -detail.operatingCosts],
+              ['Net profit', detail.netProfit],
+            ].map(([k, v], i) => (
+              <div key={String(k)} className={`flex justify-between ${i % 2 === 0 && i > 0 ? 'font-semibold border-t pt-1' : ''}`}><span>{k}</span><span>{money(Number(v))}</span></div>
+            ))}
+            <div className="flex justify-between text-gray-600"><span>Gross margin / net margin</span><span>{detail.grossMargin.toFixed(1)}% / {detail.netMargin.toFixed(1)}%</span></div>
+            <div className="flex justify-between text-gray-600"><span>Ledger lines</span><span>{detail.postings}</span></div>
+            <p className="text-gray-600 pt-2">Cost centers rolled up: {detail.costCenters.length ? detail.costCenters.join(', ') : 'none'}</p>
+            {(detail.department || detail.location) && <p className="text-gray-600">{[detail.department, detail.location].filter(Boolean).join(' · ')}</p>}
+            <p className="flex items-center gap-1 text-xs text-gray-500 pt-2"><Printer className="h-3 w-3" />Print opens the browser print dialog for this report.</p>
+          </div>
+        </Shell>
+      )}
+
+      {editing && (
+        <Shell title={editing.id ? 'Edit profit center' : 'Add profit center'} onClose={() => setEditing(null)} onSubmit={save} submitLabel={editing.id ? 'Save' : 'Create'} busy={busy} error={formError}>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <label>Code *<input value={editing.form.costCenterCode} onChange={(e) => set({ costCenterCode: e.target.value })} className={INPUT} maxLength={50} /></label>
+            <label>Name *<input value={editing.form.costCenterName} onChange={(e) => set({ costCenterName: e.target.value })} className={INPUT} /></label>
+            <label>Manager<input value={editing.form.managerName} onChange={(e) => set({ managerName: e.target.value })} className={INPUT} /></label>
+            <label>Department<input value={editing.form.department} onChange={(e) => set({ department: e.target.value })} className={INPUT} /></label>
+            <label>Location<input value={editing.form.location} onChange={(e) => set({ location: e.target.value })} className={INPUT} /></label>
+            <label className="flex items-center gap-2 mt-6"><input type="checkbox" checked={editing.form.isActive} onChange={(e) => set({ isActive: e.target.checked })} />Active</label>
+            <label className="col-span-2">Description<textarea value={editing.form.description} onChange={(e) => set({ description: e.target.value })} className={INPUT} rows={2} /></label>
+            <p className="col-span-2 text-xs text-gray-500">Tag journal lines with this code (or a child cost center&apos;s) to report them here.</p>
+          </div>
+        </Shell>
+      )}
     </div>
-  )
+  );
 }

@@ -175,7 +175,9 @@ export default function TrialBalancePage() {
     printCurrentView();
   };
 
-  const handleExport = (_format: 'excel' | 'pdf') => {
+  const handleExport = (format: 'excel' | 'pdf') => {
+    // PDF: the browser's print dialog saves the report as PDF.
+    if (format === 'pdf') return printCurrentView();
     exportToCsv('trial-balance', trialBalance as unknown as Record<string, unknown>[]);
   };
 
@@ -304,7 +306,7 @@ export default function TrialBalancePage() {
                   <span>Print</span>
                 </button>
                 <div className="relative group">
-                  <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                  <button onClick={() => handleExport('excel')} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
                     <Download className="h-4 w-4" />
                     <span>Export</span>
                   </button>
@@ -313,7 +315,7 @@ export default function TrialBalancePage() {
                       onClick={() => handleExport('excel')}
                       className="w-full px-4 py-2 text-left hover:bg-gray-50 rounded-t-lg"
                     >
-                      Export as Excel
+                      Export as CSV
                     </button>
                     <button
                       onClick={() => handleExport('pdf')}
