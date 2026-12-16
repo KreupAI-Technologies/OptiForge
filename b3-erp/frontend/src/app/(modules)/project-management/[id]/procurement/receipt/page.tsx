@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     Truck,
     ScanBarcode,
@@ -10,8 +10,17 @@ import {
     ClipboardCheck,
     ArrowLeft
 } from 'lucide-react';
-import { useParams } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { useParams, useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, pmReceipts, type ProjectPurchaseOrder } from '@/services/pm-execution.service';
+
+const CHECKLIST = [
+    'Item counts match the PO',
+    'Part numbers / specs match',
+    'Packaging intact',
+    'Test certificates received',
+];
 
 export default function GoodsReceiptPage() {
     const { id } = useParams() as { id: string };
@@ -23,18 +32,39 @@ export default function GoodsReceiptPage() {
     const [posting, setPosting] = useState(false);
     const [postError, setPostError] = useState<string | null>(null);
 
+    const router = useRouter();
+    const { user } = useAuth();
+    const [orders, setOrders] = useState<ProjectPurchaseOrder[]>([]);
+    const [proofs, setProofs] = useState<File[]>([]);
+    const [showChecklist, setShowChecklist] = useState(false);
+    const [checked, setChecked] = useState<string[]>([]);
+    const [notes, setNotes] = useState('');
+    const [result, setResult] = useState<{ id: string; status: string } | null>(null);
+    const proofInput = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        pmReceipts.purchaseOrders(id).then(setOrders).catch(() => setOrders([]));
+    }, [id]);
+
+    /** Post the GRN, record the inward QC result and attach the proof photos to it. */
     const postReceipt = async () => {
         setPosting(true);
         setPostError(null);
         try {
-            await projectManagementService.createGoodsReceipt({
-                purchaseOrderId: poRef,
-                receivedBy: 'default-company-id',
-                deliveryNoteRef: deliveryNote,
-            });
+            const po = orders.find((o) => o.poNumber === poRef || o.id === poRef);
+            const grn = await pmReceipts.create(po?.id ?? poRef, user?.username ?? user?.id ?? 'unknown', deliveryNote);
+            const passed = qcPassed && noDamage;
+            const qcNotes = [
+                `QC ${qcPassed ? 'passed' : 'failed'}; ${noDamage ? 'no visible damage' : 'damage reported'}.`,
+                checked.length ? `Checklist: ${checked.join('; ')}.` : '',
+                notes,
+            ].filter(Boolean).join(' ');
+            const qc = await pmReceipts.recordQc(grn.id, passed, qcNotes);
+            for (const f of proofs) await AttachmentsService.upload(f, 'pm-grn', grn.id);
+            setResult({ id: grn.id, status: qc?.status ?? grn.status });
             setStep(3);
         } catch (e) {
-            setPostError(e instanceof Error ? e.message : 'Failed to post GRN');
+            setPostError(apiErrorMessage(e, 'Failed to post GRN'));
         } finally {
             setPosting(false);
         }
@@ -43,7 +73,7 @@ export default function GoodsReceiptPage() {
     return (
         <div className="w-full max-w-2xl mx-auto space-y-4 px-3 py-4">
             <div className="flex items-center gap-4 mb-2">
-                <button className="p-2 hover:bg-slate-100 rounded-full transition-all">
+                <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-full transition-all">
                     <ArrowLeft className="w-5 h-5 text-slate-600" />
                 </button>
                 <div>
@@ -68,10 +98,14 @@ export default function GoodsReceiptPage() {
                                 <div className="relative">
                                     <input
                                         value={poRef}
+                                        list="project-pos"
                                         onChange={(e) => setPoRef(e.target.value)}
                                         placeholder="PO-2026-0042"
                                         className="w-full p-4 bg-slate-50 border border-gray-100 rounded-2xl text-sm font-bold focus:ring-2 focus:ring-slate-900 outline-none"
                                     />
+                                    <datalist id="project-pos">
+                                        {orders.map((o) => <option key={o.id} value={o.poNumber}>{o.vendorName}</option>)}
+                                    </datalist>
                                     <ScanBarcode className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                                 </div>
                             </div>
@@ -86,7 +120,8 @@ export default function GoodsReceiptPage() {
                             </div>
                             <button
                                 onClick={() => setStep(2)}
-                                className="w-full py-4 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg"
+                                disabled={!poRef.trim()}
+                                className="disabled:opacity-50 w-full py-4 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg"
                             >
                                 Start Inward Inspection
                             </button>
@@ -115,15 +150,27 @@ export default function GoodsReceiptPage() {
                                 </div>
 
                                 <div className="flex gap-4">
-                                    <button className="flex-1 p-8 bg-slate-50 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-slate-300 transition-all">
+                                    <input ref={proofInput} type="file" accept="image/*,application/pdf" multiple className="hidden" onChange={(e) => setProofs([...proofs, ...Array.from(e.target.files ?? [])])} />
+                                    <button onClick={() => proofInput.current?.click()} className="flex-1 p-8 bg-slate-50 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-slate-300 transition-all">
                                         <Camera className="w-6 h-6 text-slate-400" />
-                                        <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest italic">Upload Proof</span>
+                                        <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest italic">{proofs.length ? `${proofs.length} file(s) attached` : 'Upload Proof'}</span>
                                     </button>
-                                    <button className="flex-1 p-8 bg-slate-50 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-slate-300 transition-all">
+                                    <button onClick={() => setShowChecklist(!showChecklist)} className="flex-1 p-8 bg-slate-50 border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center gap-2 hover:border-slate-300 transition-all">
                                         <ClipboardCheck className="w-6 h-6 text-slate-400" />
-                                        <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest italic">Checklist</span>
+                                        <span className="text-[8px] font-black uppercase text-slate-500 tracking-widest italic">Checklist ({checked.length}/{CHECKLIST.length})</span>
                                     </button>
                                 </div>
+                                {showChecklist && (
+                                    <div className="p-4 border border-gray-100 rounded-2xl space-y-2">
+                                        {CHECKLIST.map((c) => (
+                                            <label key={c} className="flex items-center justify-between text-xs font-bold text-slate-700">
+                                                {c}
+                                                <input type="checkbox" checked={checked.includes(c)} onChange={(e) => setChecked(e.target.checked ? [...checked, c] : checked.filter((x) => x !== c))} />
+                                            </label>
+                                        ))}
+                                    </div>
+                                )}
+                                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Inspection notes (shortages, damage…)" className="w-full p-3 bg-slate-50 border border-gray-100 rounded-2xl text-xs font-bold outline-none" />
                             </div>
 
                             {postError && (
@@ -142,14 +189,14 @@ export default function GoodsReceiptPage() {
                                 <CheckCircle2 className="w-10 h-10" />
                             </div>
                             <div>
-                                <h2 className="text-2xl font-black text-slate-900 uppercase italic tracking-tighter leading-none">Receipt Successful</h2>
-                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">Inventory updated for {poRef || 'PO'}</p>
+                                <h2 className="text-2xl font-black text-slate-900 uppercase italic tracking-tighter leading-none">{result?.status === 'rejected' ? 'Receipt Rejected at QC' : 'Receipt Posted'}</h2>
+                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">GRN {result?.id.slice(0, 8)} for {poRef || 'PO'} · status {result?.status}</p>
                             </div>
                             <div className="bg-slate-50 p-4 rounded-2xl border border-gray-100 max-w-xs mx-auto">
-                                <div className="text-[10px] font-black text-slate-400 uppercase mb-1">Stock Location</div>
-                                <div className="text-xs font-black text-slate-700 italic">Project Bin: B-42 | Main Warehouse</div>
+                                <div className="text-[10px] font-black text-slate-400 uppercase mb-1">Delivery Note</div>
+                                <div className="text-xs font-black text-slate-700 italic">{deliveryNote || '-'} · Project {id.slice(0, 8)}</div>
                             </div>
-                            <button className="w-full max-w-xs py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg">Print Label</button>
+                            <button onClick={() => window.print()} className="w-full max-w-xs py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg">Print Label</button>
                         </div>
                     )}
                 </div>

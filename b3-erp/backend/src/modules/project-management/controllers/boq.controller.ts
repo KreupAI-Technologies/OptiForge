@@ -6,6 +6,7 @@ import { BOQ } from '../../project/entities/boq.entity';
 import { BOQItem } from '../../project/entities/boq-item.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { BoqBulkItemsDto, ReasonDto } from '../dto/pm-execution.dto';
 @ApiTags('BOQ')
 @Controller('api/boq')
 export class BOQController {
@@ -14,7 +15,7 @@ export class BOQController {
     @Post()
     @ApiOperation({ summary: 'Create a new BOQ' })
     @ApiResponse({ status: 201, description: 'The BOQ has been successfully created.' })
-    async create(@Body(new EntityBodyPipe(BOQ)) createBOQDto: Partial<BOQ>) {
+    async create(@Body(new EntityBodyPipe(BOQ, { deny: ['status', 'approvedBy', 'approvedAt', 'createdBy', 'totalAmount'] })) createBOQDto: Partial<BOQ>) {
         return this.boqService.createBOQ(createBOQDto);
     }
 
@@ -31,6 +32,36 @@ export class BOQController {
     @ApiResponse({ status: 404, description: 'BOQ not found.' })
     async findOne(@Param('id') id: string) {
         return this.boqService.getBOQ(id);
+    }
+
+    @Post(':id/bulk-items')
+    @ApiOperation({ summary: 'Add many lines (spreadsheet import)' })
+    async bulkItems(@Param('id') id: string, @Body() dto: BoqBulkItemsDto) {
+        return this.boqService.bulkCreateItems(id, dto.items as any);
+    }
+
+    @Post(':id/sync-inventory')
+    @ApiOperation({ summary: 'Link lines to inventory items by code or name' })
+    async sync(@Param('id') id: string) {
+        return this.boqService.syncWithInventory(id);
+    }
+
+    @Post(':id/submit')
+    @ApiOperation({ summary: 'Send the BOQ for approval' })
+    async submit(@Param('id') id: string) {
+        return this.boqService.submit(id);
+    }
+
+    @Post(':id/approve')
+    @ApiOperation({ summary: 'Approve (not by its creator)' })
+    async approve(@Param('id') id: string) {
+        return this.boqService.approve(id);
+    }
+
+    @Post(':id/reject')
+    @ApiOperation({ summary: 'Reject with a reason' })
+    async reject(@Param('id') id: string, @Body() dto: ReasonDto) {
+        return this.boqService.reject(id, dto.reason);
     }
 
     @Post(':id/items')

@@ -41,6 +41,13 @@ export class PmBomItemEntity {
   @Column({ type: 'varchar', default: 'In Stock' })
   status: string;
 
+  /** Set when the project's BOM is verified and locked; locked lines cannot change. */
+  @Column({ name: 'locked', type: 'boolean', default: false })
+  locked: boolean;
+
+  @Column({ name: 'locked_by', type: 'varchar', nullable: true })
+  lockedBy: string | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Patch, Body, Param } from '@nestjs/common';
 import { ProjectClosureService } from '../services/project-closure.service';
+import { InitiateClosureDto, SignHandoverDto } from '../dto/pm-execution.dto';
 
 @Controller('api/project-closure')
 export class ProjectClosureController {
@@ -13,13 +14,13 @@ export class ProjectClosureController {
     @Post('initiate/:projectId')
     initiateHandover(
         @Param('projectId') projectId: string,
-        @Body() body?: { rating?: number; feedback?: string },
+        @Body() body: InitiateClosureDto,
     ) {
         return this.service.initiateHandover(projectId, body);
     }
 
     @Patch('sign/:id')
-    signHandover(@Param('id') id: string, @Body() data: { signatory: string; title: string }) {
+    signHandover(@Param('id') id: string, @Body() data: SignHandoverDto) {
         return this.service.signHandover(id, data.signatory, data.title);
     }
 

@@ -32,6 +32,10 @@ export class SiteSurvey {
     @Column('text', { array: true, default: '{}' })
     photoIds: string[]; // Links to ProjectAttachment IDs
 
+    /** draft while the engineer is on site; submitted surveys are read-only. */
+    @Column({ type: 'varchar', default: 'submitted' })
+    status: string;
+
     @CreateDateColumn()
     createdAt: Date;
 

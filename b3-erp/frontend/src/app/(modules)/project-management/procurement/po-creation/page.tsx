@@ -22,9 +22,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { useAuth } from '@/context/AuthContext';
+import { apiErrorMessage, pmRequisitions, requisitionCandidates } from '@/services/pm-execution.service';
 
 interface POItem {
   id: string;
+  itemId: string;
+  itemCode: string;
   description: string;
   qty: number;
   unit: string;
@@ -43,6 +47,9 @@ export default function POCreationPage() {
   const [loading, setLoading] = useState(true);
   const [vendor, setVendor] = useState('Merino Industries Ltd.');
   const [items, setItems] = useState<POItem[]>([]);
+  const [expectedDelivery, setExpectedDelivery] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     if (projectId) {
@@ -69,10 +76,11 @@ export default function POCreationPage() {
     try {
       const project = await projectManagementService.getProject(id);
       setSelectedProject(project);
-      setItems([
-        { id: '1', description: 'Laminate - White Gloss (Merino)', qty: 25, unit: 'sheets', rate: 1200, amount: 30000 },
-        { id: '2', description: 'Hettich Soft Close Hinge', qty: 60, unit: 'pcs', rate: 250, amount: 15000 },
-      ]);
+      const candidates = await requisitionCandidates(id).catch(() => []);
+      setItems(candidates.map((c) => ({
+        id: c.key, itemId: c.itemId, itemCode: c.itemCode, description: c.itemName,
+        qty: c.quantity, unit: c.uom, rate: 0, amount: 0,
+      })));
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Failed to load project data." });
       router.push('/project-management/procurement/po-creation');
@@ -85,11 +93,79 @@ export default function POCreationPage() {
   const tax = totalAmount * 0.18;
   const grandTotal = totalAmount + tax;
 
-  // NEEDS BACKEND: the project procurement controller exposes PR + GRN only,
-  // there is no create-PO endpoint yet, so this remains an optimistic transition.
-  const handleCreatePO = () => {
-    toast({ title: "Purchase Order Created", description: "PO has been generated and sent to vendor." });
-    setTimeout(() => { router.push('/project-management/procurement/vendor-tracking'); }, 1500);
+  const updateItem = (id: string, patch: Partial<POItem>) => {
+    setItems((prev) => prev.map((it) => {
+      if (it.id !== id) return it;
+      const next = { ...it, ...patch };
+      next.amount = Math.round((Number(next.qty) || 0) * (Number(next.rate) || 0) * 100) / 100;
+      return next;
+    }));
+  };
+
+  const handleAddItem = () => {
+    const key = `new-${Date.now()}`;
+    setItems((prev) => [...prev, { id: key, itemId: key, itemCode: '', description: '', qty: 1, unit: 'NOS', rate: 0, amount: 0 }]);
+  };
+
+  const handleDownloadDraft = () => {
+    const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      ['Project', selectedProject?.name ?? projectId ?? ''],
+      ['Vendor', vendor],
+      ['Expected delivery', expectedDelivery],
+      [],
+      ['Item code', 'Description', 'Qty', 'Unit', 'Rate', 'Amount'],
+      ...items.map((i) => [i.itemCode, i.description, i.qty, i.unit, i.rate, i.amount]),
+      [],
+      ['Subtotal', '', '', '', '', totalAmount],
+      ['GST 18%', '', '', '', '', tax],
+      ['Total', '', '', '', '', grandTotal],
+    ];
+    const blob = new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `po-draft-${projectId ?? 'project'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // A PO is issued from an approved requisition in the Procurement module, so
+  // this raises that requisition (with the chosen vendor and rates) and submits it.
+  const handleCreatePO = async () => {
+    if (!projectId || !user) return;
+    const lines = items.filter((i) => i.description.trim() && Number(i.qty) > 0);
+    if (!lines.length) {
+      toast({ variant: 'destructive', title: 'No items', description: 'Add at least one line with a quantity.' });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const requiredBy = expectedDelivery || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      const pr = await pmRequisitions.create({
+        projectId,
+        requesterId: user.id,
+        requesterName: user.fullName || user.username,
+        requiredByDate: requiredBy,
+        priority: 'Medium',
+        purpose: `Purchase for ${selectedProject?.name ?? projectId} - preferred vendor ${vendor}`,
+        lines: lines.map((l) => ({
+          itemId: l.itemId,
+          itemCode: l.itemCode || l.description.slice(0, 20),
+          itemName: l.description,
+          uom: l.unit,
+          quantity: Number(l.qty),
+          unitPrice: Number(l.rate) || 0,
+        })),
+      });
+      await pmRequisitions.submit(pr.id);
+      toast({ title: 'Sent to Procurement', description: `Requisition ${pr.prNumber} submitted for approval and PO conversion.` });
+      router.push(`/project-management/${projectId}/procurement`);
+    } catch (e) {
+      toast({ variant: 'destructive', title: 'Could not raise the requisition', description: apiErrorMessage(e) });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // View 1: Project Selection
@@ -166,9 +242,9 @@ export default function POCreationPage() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => router.push(window.location.pathname)}>Change Project</Button>
-          <Button variant="outline" size="sm"><Download className="w-4 h-4 mr-2" />Draft</Button>
-          <Button onClick={handleCreatePO} size="sm" className="bg-blue-600 hover:bg-blue-700">
-            <Send className="w-4 h-4 mr-2" />Issue PO
+          <Button variant="outline" size="sm" onClick={handleDownloadDraft}><Download className="w-4 h-4 mr-2" />Draft</Button>
+          <Button onClick={handleCreatePO} disabled={submitting} size="sm" className="bg-blue-600 hover:bg-blue-700">
+            <Send className="w-4 h-4 mr-2" />{submitting ? 'Sending...' : 'Send to Procurement'}
           </Button>
         </div>
       </div>
@@ -204,11 +280,11 @@ export default function POCreationPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Reference PR</Label>
-                    <Input value="PR-2025-001" readOnly className="bg-gray-50" />
+                    <Input value="Raised on send" readOnly className="bg-gray-50" />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-widest text-gray-500">Expected Delivery</Label>
-                    <Input type="date" />
+                    <Input type="date" value={expectedDelivery} onChange={(e) => setExpectedDelivery(e.target.value)} />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -226,7 +302,7 @@ export default function POCreationPage() {
                   </div>
                   <CardTitle className="text-lg font-bold tracking-tight">Line Items</CardTitle>
                 </div>
-                <Button size="sm" variant="outline"><Plus className="w-4 h-4 mr-2" />Add Item</Button>
+                <Button size="sm" variant="outline" onClick={handleAddItem}><Plus className="w-4 h-4 mr-2" />Add Item</Button>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
@@ -242,10 +318,10 @@ export default function POCreationPage() {
                   <TableBody>
                     {items.map((item) => (
                       <TableRow key={item.id} className="hover:bg-blue-50/20 transition-colors">
-                        <TableCell className="font-bold text-gray-900">{item.description}</TableCell>
-                        <TableCell className="font-medium">{item.qty}</TableCell>
-                        <TableCell className="font-medium">{item.unit}</TableCell>
-                        <TableCell className="font-medium">₹ {item.rate}</TableCell>
+                        <TableCell className="font-bold text-gray-900"><Input value={item.description} placeholder="Description" onChange={(e) => updateItem(item.id, { description: e.target.value })} /></TableCell>
+                        <TableCell className="font-medium"><Input type="number" min={0} className="w-20" value={item.qty} onChange={(e) => updateItem(item.id, { qty: Number(e.target.value) })} /></TableCell>
+                        <TableCell className="font-medium"><Input className="w-20" value={item.unit} onChange={(e) => updateItem(item.id, { unit: e.target.value })} /></TableCell>
+                        <TableCell className="font-medium"><Input type="number" min={0} className="w-24" value={item.rate} onChange={(e) => updateItem(item.id, { rate: Number(e.target.value) })} /></TableCell>
                         <TableCell className="text-right font-bold pr-6">₹ {item.amount.toLocaleString()}</TableCell>
                       </TableRow>
                     ))}

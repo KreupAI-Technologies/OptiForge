@@ -1,5 +1,13 @@
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+
+const actor = () => {
+    const c = TenantContext.current();
+    return c?.userId ?? c?.username ?? 'system';
+};
+const LOCKED = new Set(['pending_approval', 'approved']);
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BOQ } from '../../project/entities/boq.entity';
@@ -18,7 +26,64 @@ export class BOQService {
     ) { }
 
     async createBOQ(data: Partial<BOQ>): Promise<BOQ> {
-        const boq = this.boqRepository.create(data);
+        if (!data.projectId) throw new BadRequestException('projectId is required');
+        const boq = this.boqRepository.create({
+            ...data,
+            status: 'draft',
+            totalAmount: 0,
+            createdBy: actor(),
+            approvedBy: null,
+            approvedAt: null,
+        });
+        return this.boqRepository.save(boq);
+    }
+
+    /** Only a draft or rejected BOQ can be edited. */
+    private async editable(boqId: string): Promise<BOQ> {
+        const boq = await this.getBOQ(boqId);
+        if (LOCKED.has(boq.status)) {
+            throw new ConflictException(`BOQ is ${boq.status.replace('_', ' ')}; it can no longer be edited.`);
+        }
+        return boq;
+    }
+
+    private priced<T extends Partial<BOQItem>>(item: T): T {
+        const quantity = Number(item.quantity ?? 0);
+        const rate = Number(item.rate ?? 0);
+        return { ...item, quantity, rate, amount: Math.round(quantity * rate * 100) / 100 };
+    }
+
+    /** Send for approval: needs at least one line. */
+    async submit(boqId: string): Promise<BOQ> {
+        const boq = await this.editable(boqId);
+        if (!boq.items?.length) throw new BadRequestException('Add at least one line item before submitting.');
+        boq.status = 'pending_approval';
+        boq.rejectionReason = null;
+        return this.boqRepository.save(boq);
+    }
+
+    /** Approve a submitted BOQ. Separation of duties: its creator cannot approve it. */
+    async approve(boqId: string): Promise<BOQ> {
+        const boq = await this.getBOQ(boqId);
+        if (boq.status !== 'pending_approval') {
+            throw new ConflictException('Only a BOQ pending approval can be approved; submit it first.');
+        }
+        assertNotOwnRecord(boq as unknown as Record<string, unknown>);
+        boq.status = 'approved';
+        boq.approvedBy = actor();
+        boq.approvedAt = new Date();
+        return this.boqRepository.save(boq);
+    }
+
+    async reject(boqId: string, reason: string): Promise<BOQ> {
+        if (!reason?.trim()) throw new BadRequestException('A rejection needs a reason.');
+        const boq = await this.getBOQ(boqId);
+        if (boq.status !== 'pending_approval') {
+            throw new ConflictException('Only a BOQ pending approval can be rejected.');
+        }
+        assertNotOwnRecord(boq as unknown as Record<string, unknown>);
+        boq.status = 'rejected';
+        boq.rejectionReason = reason.trim();
         return this.boqRepository.save(boq);
     }
 
@@ -44,9 +109,9 @@ export class BOQService {
     }
 
     async addItem(boqId: string, itemData: Partial<BOQItem>): Promise<BOQItem> {
-        const boq = await this.getBOQ(boqId);
+        await this.editable(boqId);
         const item = this.boqItemRepository.create({
-            ...itemData,
+            ...this.priced(itemData),
             boq: { id: boqId } as any,
         });
 
@@ -64,7 +129,8 @@ export class BOQService {
             throw new NotFoundException(`BOQ Item with ID ${itemId} not found`);
         }
 
-        Object.assign(item, itemData);
+        await this.editable(item.boq.id);
+        Object.assign(item, this.priced({ quantity: item.quantity, rate: item.rate, ...itemData }));
         const savedItem = await this.boqItemRepository.save(item);
 
         // Update total amount
@@ -80,6 +146,7 @@ export class BOQService {
         }
 
         const boqId = item.boq.id;
+        await this.editable(boqId);
         await this.boqItemRepository.remove(item);
 
         // Update total amount
@@ -98,12 +165,11 @@ export class BOQService {
         const boqItems = await this.boqItemRepository.find({ where: { boq: { id: boqId } } });
 
         for (const boqItem of boqItems) {
-            const item = await this.itemRepository.findOne({
-                where: [
-                    { itemCode: boqItem.itemCode },
-                    { itemName: boqItem.description }
-                ]
-            });
+            const where: Array<Record<string, string>> = [];
+            if (boqItem.itemCode) where.push({ itemCode: boqItem.itemCode });
+            if (boqItem.description) where.push({ itemName: boqItem.description });
+            if (!where.length) continue;
+            const item = await this.itemRepository.findOne({ where });
 
             if (item) {
                 boqItem.itemId = item.id;
@@ -116,31 +182,14 @@ export class BOQService {
         return this.boqItemRepository.find({ where: { boq: { id: boqId } }, relations: ['item'] });
     }
 
-    async bulkCreateItems(boqId: string, items: any[]): Promise<BOQItem[]> {
+    async bulkCreateItems(boqId: string, items: Partial<BOQItem>[]): Promise<BOQItem[]> {
+        await this.editable(boqId);
         const entities: any[] = items.map(item => this.boqItemRepository.create({
-            ...item,
+            ...this.priced(item),
             boq: { id: boqId } as any,
         }));
         const saved = await this.boqItemRepository.save(entities) as BOQItem[];
         await this.calculateTotal(boqId);
         return saved;
-    }
-
-    async parseBOQFile(fileBuffer: Buffer): Promise<any[]> {
-        // Mock parsing logic for CSV/Excel
-        // In reality, use 'papaparse' or 'xlsx'
-        const content = fileBuffer.toString();
-        const lines = content.split('\n').filter(l => l.trim());
-        const result = lines.slice(1).map(line => {
-            const [description, quantity, rate] = line.split(',');
-            return {
-                description,
-                quantity: parseFloat(quantity) || 0,
-                rate: parseFloat(rate) || 0,
-                amount: (parseFloat(quantity) || 0) * (parseFloat(rate) || 0),
-                unit: 'PCS'
-            };
-        });
-        return result;
     }
 }
