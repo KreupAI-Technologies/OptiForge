@@ -552,7 +552,15 @@ export class FinanceService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      // Prefer the backend's own explanation (validation and business rules).
+      let detail = '';
+      try {
+        const body = await response.clone().json();
+        detail = Array.isArray(body?.message) ? body.message.join(', ') : body?.message ?? '';
+      } catch {
+        /* not JSON */
+      }
+      throw new Error(detail || `API Error: ${response.statusText}`);
     }
 
     return response.json();
@@ -1197,6 +1205,39 @@ export class FinanceService {
   }
 
   // Payables (AP vendor accounts) list
+  /** Posted documents a party still owes or is owed (finance invoices and procurement supplier invoices). */
+  static async getPaymentOpenItems(
+    partyId: string,
+    side: 'Customer' | 'Vendor',
+  ): Promise<Array<{
+    id: string;
+    number: string;
+    source: string;
+    invoiceDate: string;
+    dueDate: string;
+    totalAmount: number;
+    paidAmount: number;
+    balanceAmount: number;
+    currency?: string;
+  }>> {
+    const q = new URLSearchParams({ partyId, side });
+    const res = await this.request<any>(`/finance/payments/open-items?${q.toString()}`);
+    return Array.isArray(res) ? res : [];
+  }
+
+  /** Bank accounts a payment can go through; none chosen = the default bank posting account. */
+  static async getPaymentBankAccounts(): Promise<Array<{
+    id: string;
+    accountName: string;
+    bankName: string;
+    accountNumber: string;
+    currency: string;
+    hasLedgerAccount: boolean;
+  }>> {
+    const res = await this.request<any>('/finance/payments/bank-accounts');
+    return Array.isArray(res) ? res : [];
+  }
+
   static async getPayables(filters?: {
     status?: string;
     search?: string;
@@ -1955,6 +1996,16 @@ export class FinanceService {
       method: 'POST',
     });
     return res && typeof res === 'object' && 'data' in res ? res.data : res;
+  }
+
+  /** Approves a draft or submitted payment (someone other than its creator). */
+  static async approvePayment(id: string): Promise<any> {
+    return this.request<any>(`/finance/payments/${id}/approve`, { method: 'POST', body: JSON.stringify({}) });
+  }
+
+  /** Posts an approved payment to the ledger; this settles the invoices it is allocated to. */
+  static async postPayment(id: string): Promise<any> {
+    return this.request<any>(`/finance/payments/${id}/post`, { method: 'POST' });
   }
 
   static async cancelPayment(id: string): Promise<any> {

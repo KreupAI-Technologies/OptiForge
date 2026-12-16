@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource, EntityManager } from 'typeorm';
+import { Repository, DataSource, EntityManager, In } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { BankAccount } from '../entities/bank-account.entity';
 import { TransactionType } from '../entities/general-ledger.entity';
 import { Invoice, InvoiceStatus, InvoiceType } from '../entities/invoice.entity';
+import {
+  PurchaseInvoice,
+  PurchaseInvoiceStatus,
+} from '../../procurement/entities/purchase-invoice.entity';
 import { Payment, PaymentStatus, PaymentType } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
 import { PostingKey } from '../posting/posting-keys';
@@ -387,6 +391,11 @@ export class PaymentService {
         where: { id: a.invoiceId },
         lock: { mode: 'pessimistic_write' },
       });
+      if (!invoice && payment.paymentType === PaymentType.PAYMENT) {
+        // A supplier invoice booked through procurement (3-way matched).
+        await this.applyToSupplierInvoice(manager, payment, a, sign, today);
+        continue;
+      }
       if (!invoice) {
         throw new NotFoundException(`Invoice ${a.invoiceNumber || a.invoiceId} not found`);
       }
@@ -434,6 +443,122 @@ export class PaymentService {
         { paidAmount: paid, balanceAmount: balance, status },
       );
     }
+  }
+
+  /**
+   * What can be settled for a party: posted finance invoices with a balance
+   * (sales invoices and debit notes for a customer, purchase invoices for a
+   * vendor) and, for a vendor, posted procurement supplier invoices.
+   */
+  async openItems(partyId: string, side: 'Customer' | 'Vendor') {
+    if (!partyId) {
+      throw new BadRequestException('Choose the party');
+    }
+    const types = SETTLES[side === 'Vendor' ? PaymentType.PAYMENT : PaymentType.RECEIPT];
+    const invoices = await this.dataSource.getRepository(Invoice).find({
+      where: { partyId, isPosted: true, invoiceType: In(types) },
+      order: { dueDate: 'ASC' },
+    });
+    const items = invoices
+      .filter((i) => Number(i.balanceAmount) > 0 && ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status))
+      .map((i) => ({
+        id: i.id,
+        number: i.invoiceNumber,
+        source: i.invoiceType as string,
+        invoiceDate: i.invoiceDate,
+        dueDate: i.dueDate,
+        totalAmount: round2(Number(i.totalAmount)),
+        paidAmount: round2(Number(i.paidAmount || 0)),
+        balanceAmount: round2(Number(i.balanceAmount)),
+        currency: i.currency,
+      }));
+    if (side === 'Vendor') {
+      const bills = await this.dataSource.getRepository(PurchaseInvoice).find({
+        where: {
+          vendorId: partyId,
+          isPostedToAccounting: true,
+          status: In([PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE]),
+        },
+        order: { dueDate: 'ASC' },
+      });
+      for (const b of bills) {
+        if (!(Number(b.balanceAmount) > 0)) continue;
+        items.push({
+          id: b.id,
+          number: b.vendorInvoiceNumber ? `${b.internalInvoiceNumber} (${b.vendorInvoiceNumber})` : b.internalInvoiceNumber,
+          source: 'Supplier Invoice',
+          invoiceDate: b.invoiceDate,
+          dueDate: b.dueDate,
+          totalAmount: round2(Number(b.totalAmount) - Number(b.tdsAmount || 0)),
+          paidAmount: round2(Number(b.paidAmount || 0)),
+          balanceAmount: round2(Number(b.balanceAmount)),
+          currency: b.currency,
+        });
+      }
+    }
+    return items;
+  }
+
+  async bankAccounts() {
+    const rows = await this.dataSource.getRepository(BankAccount).find({ order: { accountName: 'ASC' } });
+    return rows
+      .filter((b) => String(b.status ?? 'Active').toLowerCase() === 'active')
+      .map((b) => ({
+        id: b.id,
+        accountName: b.accountName,
+        bankName: b.bankName,
+        accountNumber: b.accountNumber ? `••••${String(b.accountNumber).slice(-4)}` : '',
+        currency: b.currency,
+        hasLedgerAccount: !!b.glAccountId,
+      }));
+  }
+
+  /** Settles or re-opens a procurement supplier invoice; what is owed is the total less TDS withheld. */
+  private async applyToSupplierInvoice(
+    manager: EntityManager,
+    payment: Payment,
+    a: { invoiceId: string; invoiceNumber?: string; allocatedAmount: number },
+    sign: 1 | -1,
+    today: string,
+  ): Promise<void> {
+    const bill = await manager.findOne(PurchaseInvoice, {
+      where: { id: a.invoiceId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!bill) {
+      throw new NotFoundException(`Invoice ${a.invoiceNumber || a.invoiceId} not found`);
+    }
+    const label = bill.internalInvoiceNumber;
+    if (bill.vendorId !== payment.partyId) {
+      throw new BadRequestException(`Invoice ${label} belongs to another party`);
+    }
+    if (sign === 1 && !bill.isPostedToAccounting) {
+      throw new BadRequestException(`Invoice ${label} must be posted before it is settled`);
+    }
+    if ([PurchaseInvoiceStatus.CANCELLED, PurchaseInvoiceStatus.REJECTED].includes(bill.status)) {
+      throw new BadRequestException(`Invoice ${label} is ${bill.status}`);
+    }
+    const owed = round2(Number(bill.totalAmount) - Number(bill.tdsAmount || 0));
+    const paid = round2(Number(bill.paidAmount || 0) + sign * a.allocatedAmount);
+    if (paid > owed) {
+      throw new BadRequestException(
+        `Allocation of ${a.allocatedAmount} exceeds the balance of ${label} (${round2(owed - Number(bill.paidAmount || 0))})`,
+      );
+    }
+    if (paid < 0) {
+      throw new BadRequestException(`Invoice ${label} has less paid than this allocation`);
+    }
+    const balance = round2(owed - paid);
+    const due = bill.dueDate ? String(bill.dueDate).slice(0, 10) : today;
+    const status =
+      balance === 0
+        ? PurchaseInvoiceStatus.PAID
+        : paid > 0
+          ? PurchaseInvoiceStatus.PARTIALLY_PAID
+          : due < today
+            ? PurchaseInvoiceStatus.OVERDUE
+            : PurchaseInvoiceStatus.POSTED;
+    await manager.update(PurchaseInvoice, { id: bill.id }, { paidAmount: paid, balanceAmount: balance, status });
   }
 
   /**

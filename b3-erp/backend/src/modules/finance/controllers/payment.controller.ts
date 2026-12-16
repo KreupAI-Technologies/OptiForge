@@ -92,6 +92,20 @@ export class PaymentController {
     return this.paymentService.getVerificationQueue();
   }
 
+  @Get('open-items')
+  @ApiOperation({
+    summary: 'Posted documents a party still owes or is owed: finance invoices and, for vendors, procurement supplier invoices',
+  })
+  async openItems(@Query('partyId') partyId: string, @Query('side') side?: string) {
+    return this.paymentService.openItems(partyId, side === 'Vendor' ? 'Vendor' : 'Customer');
+  }
+
+  @Get('bank-accounts')
+  @ApiOperation({ summary: 'Active bank accounts a payment can go through (each posts to its ledger account)' })
+  async bankAccounts() {
+    return this.paymentService.bankAccounts();
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get payment by ID' })
   @ApiParam({ name: 'id', description: 'Payment ID' })

@@ -5,6 +5,7 @@ import { nextSequentialNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { TransactionType } from '../entities/general-ledger.entity';
 import { Invoice, InvoiceLine, InvoiceStatus, InvoiceType } from '../entities/invoice.entity';
+import { PurchaseInvoice, PurchaseInvoiceStatus } from '../../procurement/entities/purchase-invoice.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Payment } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
@@ -182,6 +183,24 @@ export class InvoiceService {
       .andWhere('invoice.balanceAmount > 0')
       .andWhere('invoice.status IN (:...statuses)', { statuses: OPEN })
       .getMany();
+    const open: Array<{ partyId: string; partyName: string; dueDate: unknown; invoiceDate: unknown; balanceAmount: unknown }> = [
+      ...rows,
+    ];
+    if (invoiceType === InvoiceType.PURCHASE_INVOICE) {
+      // Supplier invoices booked through procurement (3-way matched) are payables too.
+      const bills = await this.dataSource
+        .getRepository(PurchaseInvoice)
+        .createQueryBuilder('b')
+        .where('b.isPostedToAccounting = true')
+        .andWhere('b.balanceAmount > 0')
+        .andWhere('b.status IN (:...statuses)', {
+          statuses: [PurchaseInvoiceStatus.POSTED, PurchaseInvoiceStatus.PARTIALLY_PAID, PurchaseInvoiceStatus.OVERDUE],
+        })
+        .getMany();
+      for (const b of bills) {
+        open.push({ partyId: b.vendorId, partyName: b.vendorName, dueDate: b.dueDate, invoiceDate: b.invoiceDate, balanceAmount: b.balanceAmount });
+      }
+    }
     const keys = ['current', 'days1to30', 'days31to60', 'days61to90', 'over90'] as const;
     const labels = ['Not yet due', '1-30 days', '31-60 days', '61-90 days', 'Over 90 days'];
     const bucketOf = (due: string) => {
@@ -190,7 +209,7 @@ export class InvoiceService {
     };
     const buckets = keys.map((key, i) => ({ key, label: labels[i], count: 0, amount: 0 }));
     const parties = new Map<string, any>();
-    for (const inv of rows) {
+    for (const inv of open) {
       const owed = round2(Number(inv.balanceAmount));
       const b = bucketOf(String(inv.dueDate ?? inv.invoiceDate).slice(0, 10));
       buckets[b].count++;
