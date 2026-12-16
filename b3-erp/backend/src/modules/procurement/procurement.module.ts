@@ -106,6 +106,8 @@ import { ProcurementInsightsService } from './services/procurement-insights.serv
 import { VendorCollaborationService } from './services/vendor-collaboration.service';
 import { SupplierPortalService } from './services/supplier-portal.service';
 import { SupplierPortalController } from './controllers/supplier-portal.controller';
+import { MarketplaceService } from './services/marketplace.service';
+import { MarketplaceController } from './controllers/marketplace.controller';
 import { SupplierPortalMessage } from './entities/supplier-portal-message.entity';
 import { SupplierPortalDocument } from './entities/supplier-portal-document.entity';
 import { SupplierPortalInvoice } from './entities/supplier-portal-invoice.entity';
@@ -208,6 +210,7 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
     ProcurementInsightsController,
     SourcingStrategyController,
     SupplierPortalController,
+    MarketplaceController,
     ProcurementQualityController,
     ProcurementReportTemplateController,
     ProcurementAutomationRuleController,
@@ -247,6 +250,7 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
     SupplierEngagementService,
     SourcingStrategyService,
     SupplierPortalService,
+    MarketplaceService,
     ProcurementQualityService,
     ProcurementReportTemplateService,
     ProcurementAutomationRuleService,

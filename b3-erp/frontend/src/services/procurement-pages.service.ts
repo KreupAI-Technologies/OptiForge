@@ -49,6 +49,24 @@ export const procurementPagesService = {
     return request(`/procurement/sourcing-strategies/${id}`, { method: 'PATCH', body: JSON.stringify(data) });
   },
 
+  // ---- E-Marketplace catalogue (procurement/marketplace) ----
+  // Active supplier catalogue items; checkout turns the cart into a draft
+  // purchase requisition priced from the catalogue on the server.
+  async getMarketplaceCatalog(filters: { search?: string; category?: string; supplierId?: string } = {}): Promise<MarketplaceCatalogItem[]> {
+    const params = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => { if (v) params.append(k, v); });
+    const qs = params.toString() ? `?${params.toString()}` : '';
+    return asArray(await request(`/procurement/marketplace/catalog${qs}`));
+  },
+  async marketplaceCheckout(payload: {
+    items: Array<{ catalogItemId: string; quantity: number }>;
+    purpose?: string;
+    department?: string;
+    requiredByDate?: string;
+  }): Promise<{ id: string; prNumber: string; totalAmount: number }> {
+    return request('/procurement/marketplace/checkout', { method: 'POST', body: JSON.stringify(payload) });
+  },
+
   // ---- E-Marketplace: place order -> creates a Purchase Requisition ----
   async placeMarketplaceOrder(cartItems: any[], meta: { purpose?: string; requesterId?: string; requesterName?: string; department?: string } = {}): Promise<any> {
     const today = new Date();
@@ -187,3 +205,18 @@ export const procurementPagesService = {
   async getSpendTrend(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/trend')); },
   async getSpendByDepartment(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/departments')); },
 };
+
+export interface MarketplaceCatalogItem {
+  id: string;
+  supplierId: string;
+  supplierName: string;
+  sku: string;
+  name: string;
+  category: string | null;
+  uom: string | null;
+  unitPrice: number | string;
+  currency: string;
+  leadTimeDays: number | null;
+  status: string;
+  description: string | null;
+}

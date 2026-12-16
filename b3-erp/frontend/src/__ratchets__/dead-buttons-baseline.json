@@ -588,7 +588,6 @@
   "components/procurement/ContractHealth.tsx": 2,
   "components/procurement/ContractManagement.tsx": 7,
   "components/procurement/ContractModals.tsx": 1,
-  "components/procurement/EProcurementMarketplace.tsx": 8,
   "components/procurement/POApprovalWorkflowUI.tsx": 1,
   "components/procurement/ProcurementAnalytics.tsx": 3,
   "components/procurement/ProcurementAutomation.tsx": 6,

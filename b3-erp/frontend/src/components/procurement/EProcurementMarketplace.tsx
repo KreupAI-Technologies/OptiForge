@@ -14,7 +14,10 @@ import {
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
 } from 'recharts';
+import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { exportToCsv } from '@/lib/export';
+import { MarketplaceCartModal, type CartLine } from './MarketplaceCart';
 
 interface EProcurementMarketplaceProps {}
 
@@ -23,7 +26,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [cartItems, setCartItems] = useState<any[]>([]);
+  const [cartItems, setCartItems] = useState<CartLine[]>([]);
   const [showFilters, setShowFilters] = useState(true);
 
   // --- Compare modal state ---
@@ -68,6 +71,8 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     description: string;
     image?: string;
     ordered?: number;
+    sku?: string;
+    supplierId?: string;
   }>>([]);
 
   // Categories (loaded from backend getMarketplaceInsights().categories)
@@ -97,8 +102,6 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
           }))
         );
       }
-      setMarketplaceProducts(Array.isArray(data?.products) ? data.products : []);
-      setCategories(Array.isArray(data?.categories) ? data.categories : []);
       setRecentOrders(Array.isArray(data?.recentOrders) ? data.recentOrders : []);
       setTrendingProducts(Array.isArray(data?.trendingProducts) ? data.trendingProducts : []);
     } catch (err) {
@@ -106,13 +109,72 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     }
   }, []);
 
+  // Products: active supplier catalogue items (procurement/marketplace/catalog).
+  const loadCatalog = React.useCallback(async () => {
+    try {
+      const items = await procurementPagesService.getMarketplaceCatalog();
+      const products = items.map((c) => ({
+        id: c.id,
+        sku: c.sku,
+        name: c.name,
+        supplier: c.supplierName,
+        supplierId: c.supplierId,
+        category: c.category || 'Uncategorised',
+        price: Number(c.unitPrice) || 0,
+        unit: c.uom || 'EA',
+        rating: 0,
+        reviews: 0,
+        inStock: c.status === 'active',
+        leadTime: c.leadTimeDays != null ? `${c.leadTimeDays} days` : '—',
+        minOrder: 1,
+        discount: 0,
+        certifications: [] as string[],
+        description: c.description || '',
+      }));
+      setMarketplaceProducts(products);
+      const counts = new Map<string, number>();
+      products.forEach((p) => counts.set(p.category, (counts.get(p.category) ?? 0) + 1));
+      setCategories([
+        { id: 'all', name: 'All', count: products.length },
+        ...Array.from(counts.entries()).map(([name, count]) => ({ id: name, name, count })),
+      ]);
+      setCatalogError(null);
+    } catch (err) {
+      setCatalogError(err instanceof Error ? err.message : 'Failed to load the catalogue');
+    }
+  }, []);
+
   useEffect(() => {
     void loadMarketplaceInsights();
-  }, [loadMarketplaceInsights]);
+    void loadCatalog();
+  }, [loadMarketplaceInsights, loadCatalog]);
+
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [selectedSupplier, setSelectedSupplier] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const router = useRouter();
+  const PAGE_SIZE = 12;
+
+  const filteredProducts = marketplaceProducts.filter((p) => {
+    if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+    if (selectedSupplier && p.supplierId !== selectedSupplier) return false;
+    if (!showOutOfStock && !p.inStock) return false;
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      return [p.name, p.supplier, p.category, p.sku ?? '', p.description].some((v) => v.toLowerCase().includes(q));
+    }
+    return true;
+  });
+  const pageCount = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pagedProducts = filteredProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   // Recent orders (loaded from backend getMarketplaceInsights().recentOrders)
   const [recentOrders, setRecentOrders] = useState<Array<{
     id: string;
+    poId?: string;
     date: string;
     supplier: string;
     items: number;
@@ -129,7 +191,24 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   }>>([]);
 
   const addToCart = (product: any) => {
-    setCartItems([...cartItems, { ...product, quantity: product.minOrder }]);
+    setCartItems((prev) => {
+      const existing = prev.find((l) => l.id === product.id);
+      if (existing) {
+        return prev.map((l) => (l.id === product.id ? { ...l, quantity: l.quantity + (product.minOrder || 1) } : l));
+      }
+      return [
+        ...prev,
+        {
+          id: product.id,
+          name: product.name,
+          supplier: product.supplier,
+          price: Number(product.price) || 0,
+          unit: product.unit,
+          quantity: product.minOrder || 1,
+        },
+      ];
+    });
+    setNotice(`${product.name} added to cart.`);
   };
 
   const renderMarketplace = () => (
@@ -310,7 +389,14 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
         {/* Products Display */}
         <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3' : 'space-y-2'}>
-          {marketplaceProducts.map((product) => (
+          {pagedProducts.length === 0 && (
+            <div className="bg-white rounded-lg shadow p-6 text-sm text-gray-500 col-span-full">
+              {marketplaceProducts.length === 0
+                ? 'No supplier catalogue items yet. Suppliers publish items through the supplier portal catalogue.'
+                : 'No catalogue items match the filters.'}
+            </div>
+          )}
+          {pagedProducts.map((product) => (
             <div key={product.id} className={`bg-white rounded-lg shadow hover:shadow-lg transition-shadow ${
               viewMode === 'list' ? 'flex gap-3 p-3' : 'p-6'
             }`}>
@@ -414,26 +500,35 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
         </div>
 
         {/* Pagination */}
-        <div className="flex justify-center gap-2 mt-8">
-          <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50">
-            <ChevronLeft className="h-4 w-4 text-gray-600" />
-            <span className="text-gray-700">Previous</span>
-          </button>
-          {[1, 2, 3, 4, 5].map((page) => (
+        {pageCount > 1 && (
+          <div className="flex justify-center gap-2 mt-8">
             <button
-              key={page}
-              className={`px-4 py-2 border rounded ${
-                page === 1 ? 'bg-blue-500 text-white' : 'hover:bg-gray-50'
-              }`}
+              onClick={() => setPage(Math.max(1, currentPage - 1))}
+              disabled={currentPage === 1}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
             >
-              {page}
+              <ChevronLeft className="h-4 w-4 text-gray-600" />
+              <span className="text-gray-700">Previous</span>
             </button>
-          ))}
-          <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50">
-            <span className="text-gray-700">Next</span>
-            <ChevronRight className="h-4 w-4 text-gray-600" />
-          </button>
-        </div>
+            {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+              <button
+                key={n}
+                onClick={() => setPage(n)}
+                className={`px-4 py-2 border rounded ${n === currentPage ? 'bg-blue-500 text-white' : 'hover:bg-gray-50'}`}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
+              disabled={currentPage === pageCount}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded hover:bg-gray-50 disabled:opacity-50"
+            >
+              <span className="text-gray-700">Next</span>
+              <ChevronRight className="h-4 w-4 text-gray-600" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -463,7 +558,16 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                 <span className="text-sm ml-1">{store.rating}</span>
               </div>
               <p className="text-sm mb-2">{store.products} Products</p>
-              <button className="text-sm underline">Visit Store →</button>
+              <button
+                onClick={() => {
+                  setSelectedSupplier(store.id);
+                  setPage(1);
+                  setActiveTab('marketplace');
+                }}
+                className="text-sm underline"
+              >
+                Visit Store →
+              </button>
             </div>
           ))}
         </div>
@@ -667,7 +771,12 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
       <div className="bg-white rounded-lg shadow p-3">
         <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-semibold">Recent Orders</h3>
-          <button className="text-blue-600 hover:text-blue-800">View All</button>
+          <button
+            onClick={() => router.push('/procurement/purchase-orders')}
+            className="text-blue-600 hover:text-blue-800"
+          >
+            View All
+          </button>
         </div>
 
         <div className="overflow-x-auto">
@@ -714,18 +823,32 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
                         ))}
                       </div>
                     ) : (
-                      <button className="text-blue-600 hover:text-blue-800 text-sm">
+                      <button
+                        onClick={() => router.push('/procurement/supplier-scorecard')}
+                        className="text-blue-600 hover:text-blue-800 text-sm"
+                      >
                         Rate
                       </button>
                     )}
                   </td>
                   <td className="py-2">
                     <div className="flex gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button
+                        onClick={() => order.poId && router.push(`/procurement/purchase-orders/view/${order.poId}`)}
+                        disabled={!order.poId}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                      >
                         <Eye className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button
+                        onClick={() =>
+                          exportToCsv(`order-${order.id}.csv`, [
+                            { order: order.id, date: order.date, supplier: order.supplier, total: order.total, status: order.status },
+                          ])
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
                         <Download className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">Download</span>
                       </button>
@@ -924,29 +1047,9 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
     setIsCompareModalOpen(true);
   };
 
-  const handlePlaceOrder = async () => {
-    if (!cartItems.length) {
-      alert('Your cart is empty. Add products before placing an order.');
-      return;
-    }
-    const subtotal = cartItems.reduce(
-      (sum, item) => sum + Number(item.price ?? 0) * Number(item.quantity ?? item.minOrder ?? 1),
-      0,
-    );
-    const proceed = window.confirm(
-      `Place Order\n\nItems: ${cartItems.length}\nSubtotal: $${subtotal.toFixed(2)}\n\nThis creates a Purchase Requisition from your cart. Continue?`,
-    );
-    if (!proceed) return;
-    try {
-      const pr = await procurementPagesService.placeMarketplaceOrder(cartItems, {
-        purpose: 'E-Marketplace cart checkout',
-      });
-      const prNumber = pr?.prNumber ?? pr?.data?.prNumber ?? pr?.id ?? 'created';
-      setCartItems([]);
-      alert(`Order placed. Purchase Requisition ${prNumber} created.`);
-    } catch (err: any) {
-      alert(`Failed to place order: ${err?.message ?? 'Unknown error'}`);
-    }
+  // Checkout happens in the cart, which creates a purchase requisition.
+  const handlePlaceOrder = () => {
+    setIsCartOpen(true);
   };
 
   const handleTrackDelivery = () => {
@@ -959,8 +1062,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
   };
 
   const handleManageCart = () => {
-    // Cart contents surface in the Orders tab; there is no dedicated cart tab.
-    setActiveTab('orders');
+    setIsCartOpen(true);
   };
 
   const handleSearchProducts = () => {
@@ -1008,6 +1110,7 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
   const handleRefresh = () => {
     void loadMarketplaceInsights();
+    void loadCatalog();
   };
 
   const handleSettings = () => {
@@ -1016,6 +1119,31 @@ const EProcurementMarketplace: React.FC<EProcurementMarketplaceProps> = () => {
 
   return (
     <div className="p-6">
+      {catalogError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{catalogError}</div>
+      )}
+      {notice && (
+        <div className="mb-3 flex justify-between rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-green-700" title="Dismiss">×</button>
+        </div>
+      )}
+      {selectedSupplier && (
+        <div className="mb-3 flex justify-between rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800">
+          <span>Showing one supplier&apos;s catalogue.</span>
+          <button onClick={() => setSelectedSupplier(null)} className="underline">Show all suppliers</button>
+        </div>
+      )}
+      <MarketplaceCartModal
+        open={isCartOpen}
+        lines={cartItems}
+        onChange={setCartItems}
+        onClose={() => setIsCartOpen(false)}
+        onCheckedOut={(pr) => {
+          setIsCartOpen(false);
+          router.push(`/procurement/requisitions/view/${pr.id}`);
+        }}
+      />
       <div className="mb-3">
         <div className="flex justify-between items-center">
           <div>
