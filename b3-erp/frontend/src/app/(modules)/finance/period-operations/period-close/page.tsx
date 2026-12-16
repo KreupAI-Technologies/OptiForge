@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Calendar, CheckCircle, Clock, AlertTriangle, Play, Lock } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { FinanceBankingService } from '@/services/finance-banking.service'
 
 interface CloseTask {
   id: string
@@ -28,10 +29,12 @@ export default function PeriodClosePage() {
       const list = Array.isArray(periods) ? periods : []
       // Pick the current (or most recent open) period and derive its
       // closing checklist into the task list the JSX renders.
-      const current =
-        list.find((p: any) => p?.isCurrent) ||
-        list.find((p: any) => String(p?.status).toLowerCase() === 'open') ||
-        list[0]
+      const byStart = [...list].sort((a: any, b: any) => String(a?.startDate ?? '').localeCompare(String(b?.startDate ?? '')))
+            // Periods close in order, so the one to work on is the earliest open one.
+            const current =
+                byStart.find((p: any) => String(p?.status).toLowerCase() === 'open') ||
+                list.find((p: any) => p?.isCurrent) ||
+                list[0]
       setCurrentPeriod(
         current
           ? { id: String(current.id), name: current.periodName ?? current.periodCode ?? 'Current Period' }
@@ -70,7 +73,7 @@ export default function PeriodClosePage() {
     setClosing(true)
     setActionMessage(null)
     try {
-      await FinanceService.updateFinancialPeriod(currentPeriod.id, { status: 'Closed' })
+      await FinanceBankingService.closePeriod(currentPeriod.id)
       setActionMessage({ type: 'success', text: `Period "${currentPeriod.name}" closed.` })
       await load()
     } catch (e: any) {

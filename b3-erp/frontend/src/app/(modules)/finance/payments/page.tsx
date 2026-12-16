@@ -457,8 +457,9 @@ export default function PaymentsPage() {
                       </button>
                       {payment.status === 'failed' && (
                         <button
+                          onClick={() => router.push(`/finance/payments/add?retry=${payment.id}`)}
                           className="flex items-center space-x-1 px-3 py-1.5 text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors text-sm font-medium"
-                         
+                          title="Start a new payment with this payment's party and amount"
                         >
                           <AlertCircle className="h-4 w-4" />
                           <span>Retry</span>

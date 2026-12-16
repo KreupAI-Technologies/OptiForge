@@ -443,6 +443,12 @@ export const FinanceBankingService = {
   closePeriod(id: string, notes?: string) {
     return call<FinancialPeriod>(() => apiClient.post(`/finance/financial-periods/${id}/close`, { notes }), 'Could not close the period');
   },
+  setChecklistTask(id: string, index: number, completed: boolean) {
+    return call<FinancialPeriod>(
+      () => apiClient.post(`/finance/financial-periods/${id}/checklist/${index}`, { completed }),
+      'Could not update the checklist',
+    );
+  },
   lockPeriod(id: string) {
     return call<FinancialPeriod>(() => apiClient.post(`/finance/financial-periods/${id}/lock`), 'Could not lock the period');
   },

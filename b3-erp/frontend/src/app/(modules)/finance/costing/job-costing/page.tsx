@@ -19,6 +19,7 @@ import {
   Edit
 } from 'lucide-react'
 import { FinanceService } from '@/services/finance.service'
+import { exportToCsv } from '@/lib/export'
 
 interface JobCost {
   id: string
@@ -58,6 +59,77 @@ export default function JobCostingPage() {
   const [jobs, setJobs] = useState<JobCost[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [detailJob, setDetailJob] = useState<JobCost | null>(null)
+  const [editJob, setEditJob] = useState<JobCost | null>(null)
+  const [costForm, setCostForm] = useState({ material: '', labor: '', overhead: '', estimate: '' })
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  const csvColumns = [
+    { key: 'jobNumber', label: 'Job' },
+    { key: 'jobName', label: 'Name' },
+    { key: 'customer', label: 'Customer' },
+    { key: 'status', label: 'Status' },
+    { key: 'estimated', label: 'Estimated Cost' },
+    { key: 'material', label: 'Actual Material' },
+    { key: 'labor', label: 'Actual Labour' },
+    { key: 'overhead', label: 'Actual Overhead' },
+    { key: 'actual', label: 'Actual Cost' },
+    { key: 'variance', label: 'Variance' },
+    { key: 'billing', label: 'Billing' },
+    { key: 'margin', label: 'Margin %' },
+  ]
+  const csvRow = (j: JobCost) => ({
+    jobNumber: j.jobNumber,
+    jobName: j.jobName,
+    customer: j.customer,
+    status: j.status,
+    estimated: j.estimatedCost.total,
+    material: j.actualCost.material,
+    labor: j.actualCost.labor,
+    overhead: j.actualCost.overhead,
+    actual: j.actualCost.total,
+    variance: j.variance.total,
+    billing: j.billingAmount,
+    margin: j.profitMargin.toFixed(2),
+  })
+
+  const openUpdateCosts = (job: JobCost) => {
+    setEditJob(job)
+    setSaveError(null)
+    setCostForm({
+      material: String(job.actualCost.material),
+      labor: String(job.actualCost.labor),
+      overhead: String(job.actualCost.overhead),
+      estimate: String(job.estimatedCost.total),
+    })
+  }
+
+  const handleSaveCosts = async () => {
+    if (!editJob) return
+    const values = [costForm.material, costForm.labor, costForm.overhead, costForm.estimate].map(Number)
+    if (values.some((v) => !Number.isFinite(v) || v < 0)) {
+      setSaveError('Costs must be zero or more')
+      return
+    }
+    setSaving(true)
+    setSaveError(null)
+    try {
+      await FinanceService.updateJobCostSheet(editJob.id, {
+        materialCost: values[0],
+        laborCost: values[1],
+        overheadCost: values[2],
+        totalEstimatedCost: values[3],
+      })
+      setEditJob(null)
+      setReloadKey((k) => k + 1)
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Failed to update costs')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -69,14 +141,16 @@ export default function JobCostingPage() {
         if (cancelled) return
         const validStatuses = ['not_started', 'in_progress', 'completed', 'on_hold']
         const mapped: JobCost[] = (raw || []).map((j: any, i: number) => {
-          const estMaterial = Number(j.estimatedMaterialCost ?? j.estimatedCost?.material ?? 0)
-          const estLabor = Number(j.estimatedLaborCost ?? j.estimatedCost?.labor ?? 0)
-          const estOverhead = Number(j.estimatedOverheadCost ?? j.estimatedCost?.overhead ?? 0)
-          const estTotal = Number(j.estimatedTotalCost ?? j.estimatedCost?.total ?? (estMaterial + estLabor + estOverhead))
-          const actMaterial = Number(j.actualMaterialCost ?? j.actualCost?.material ?? 0)
-          const actLabor = Number(j.actualLaborCost ?? j.actualCost?.labor ?? 0)
-          const actOverhead = Number(j.actualOverheadCost ?? j.actualCost?.overhead ?? 0)
-          const actTotal = Number(j.actualTotalCost ?? j.actualCost?.total ?? (actMaterial + actLabor + actOverhead))
+          // The cost sheet records actual material/labour/overhead and an
+          // estimated total only; estimate components stay at zero.
+          const estMaterial = 0
+          const estLabor = 0
+          const estOverhead = 0
+          const estTotal = Number(j.totalEstimatedCost ?? 0)
+          const actMaterial = Number(j.materialCost ?? 0)
+          const actLabor = Number(j.laborCost ?? 0)
+          const actOverhead = Number(j.overheadCost ?? 0)
+          const actTotal = Number(j.totalActualCost ?? (actMaterial + actLabor + actOverhead))
           const billingAmount = Number(j.billingAmount ?? j.contractValue ?? j.sellingPrice ?? 0)
           const rawStatus = String(j.status ?? 'not_started').toLowerCase().replace(/[\s-]+/g, '_')
           const status = (validStatuses.includes(rawStatus) ? rawStatus : 'in_progress') as JobCost['status']
@@ -85,10 +159,10 @@ export default function JobCostingPage() {
           )
           return {
             id: String(j.id ?? `JOB-${i}`),
-            jobNumber: String(j.jobNumber ?? j.sheetNumber ?? j.code ?? j.id ?? `J-${i}`),
+            jobNumber: String(j.jobNumber ?? j.costSheetNumber ?? j.id ?? `J-${i}`),
             jobName: String(j.jobName ?? j.name ?? j.title ?? j.projectName ?? 'Job'),
             customer: String(j.customer ?? j.customerName ?? j.clientName ?? '-'),
-            startDate: String(j.startDate ?? j.createdAt ?? ''),
+            startDate: String(j.costingDate ?? j.createdAt ?? ''),
             endDate: String(j.endDate ?? j.targetDate ?? j.dueDate ?? ''),
             status,
             estimatedCost: { material: estMaterial, labor: estLabor, overhead: estOverhead, total: estTotal },
@@ -117,7 +191,7 @@ export default function JobCostingPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const filteredJobs = jobs.filter(job => {
     const matchesSearch =
@@ -166,7 +240,7 @@ export default function JobCostingPage() {
             <h1 className="text-3xl font-bold text-gray-900">Job Costing</h1>
             <p className="text-gray-600 mt-1">Track costs and profitability of individual jobs and projects</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md">
+          <button onClick={() => exportToCsv('job-costing', filteredJobs.map(csvRow), csvColumns)} disabled={filteredJobs.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md disabled:opacity-50">
             <Download className="h-5 w-5" />
             Export Report
           </button>
@@ -418,15 +492,15 @@ export default function JobCostingPage() {
 
                 {/* Actions */}
                 <div className="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
-                  <button className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                  <button onClick={() => setDetailJob(job)} className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                     <Eye className="h-4 w-4" />
                     View Details
                   </button>
-                  <button className="flex items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                  <button onClick={() => openUpdateCosts(job)} className="flex items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors">
                     <Edit className="h-4 w-4" />
                     Update Costs
                   </button>
-                  <button className="flex items-center gap-2 px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                  <button onClick={() => exportToCsv(`job-${job.jobNumber}`, [csvRow(job)], csvColumns)} className="flex items-center gap-2 px-4 py-2 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
                     <Download className="h-4 w-4" />
                     Job Report
                   </button>
@@ -436,6 +510,49 @@ export default function JobCostingPage() {
           ))}
         </div>
       </div>
+
+      {detailJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDetailJob(null)}>
+          <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold text-gray-900 mb-3">{detailJob.jobNumber}: {detailJob.jobName}</h2>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              {Object.entries(csvRow(detailJob)).map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="text-gray-500">{csvColumns.find((c) => c.key === k)?.label ?? k}</dt>
+                  <dd className="text-gray-900 text-right">{typeof v === 'number' ? formatCurrency(v) : v}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-4 flex justify-end">
+              <button onClick={() => setDetailJob(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEditJob(null)}>
+          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">Update costs: {editJob.jobNumber}</h2>
+            <p className="text-xs text-gray-500 mb-3">Actual cost is the sum of material, labour and overhead.</p>
+            {saveError && <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError}</div>}
+            {([
+              ['material', 'Actual material'],
+              ['labor', 'Actual labour'],
+              ['overhead', 'Actual overhead'],
+              ['estimate', 'Estimated total cost'],
+            ] as const).map(([key, label]) => (
+              <label key={key} className="block text-sm text-gray-700 mb-2">{label}
+                <input type="number" min="0" step="0.01" value={costForm[key]} onChange={(e) => setCostForm({ ...costForm, [key]: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              </label>
+            ))}
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setEditJob(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+              <button onClick={handleSaveCosts} disabled={saving} className="px-4 py-2 bg-teal-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save costs'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

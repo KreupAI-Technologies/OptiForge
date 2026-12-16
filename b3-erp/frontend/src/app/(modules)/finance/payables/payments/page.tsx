@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { FinanceService } from '@/services/finance.service';
 import { PaymentService } from '@/services/payment.service';
 import {
@@ -246,10 +247,10 @@ export default function PaymentsPage() {
             <p className="text-gray-400">Manage vendor payments and disbursements</p>
           </div>
           <div className="flex gap-3">
-            <button className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors shadow-lg">
+            <Link href="/finance/payments/add?type=made" className="flex items-center gap-2 px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors shadow-lg">
               <Plus className="w-5 h-5" />
               Make Payment
-            </button>
+            </Link>
             <button
               onClick={handleExport}
               className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
@@ -465,16 +466,6 @@ export default function PaymentsPage() {
           <div className="flex items-center justify-between bg-gray-800/50 backdrop-blur-sm rounded-xl p-3 border border-gray-700">
             <div className="text-gray-400 text-sm">
               Showing {filteredPayments.length} of {payments.length} payments
-            </div>
-            <div className="flex gap-2">
-              <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                Previous
-              </button>
-              <button className="px-4 py-2 bg-red-600 text-white rounded-lg">1</button>
-              <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">2</button>
-              <button className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
-                Next
-              </button>
             </div>
           </div>
         )}

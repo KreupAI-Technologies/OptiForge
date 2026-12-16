@@ -447,6 +447,14 @@ export class FinanceService {
     });
   }
 
+  /** Roll one year's budgets into another year as Draft copies. */
+  static async copyBudgetYear(data: { fromYear: number; toYear: number; upliftPercent?: number }): Promise<{ created: any[] }> {
+    return this.request<{ created: any[] }>('/finance/budgets/copy-year', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
   static async deleteBudget(id: string): Promise<void> {
     await this.request<void>(`/finance/budgets/${id}`, { method: 'DELETE' });
   }
@@ -638,6 +646,14 @@ export class FinanceService {
       method: 'POST',
       body: JSON.stringify(data),
     });
+  }
+
+  static async getJournalTemplates(): Promise<any[]> {
+    return this.toArray(await this.request<any>('/finance/journal-entries/templates'));
+  }
+
+  static async submitJournalEntry(id: string): Promise<any> {
+    return this.request<any>(`/finance/journal-entries/${id}/submit`, { method: 'POST' });
   }
 
   static async updateJournalEntry(id: string, data: any): Promise<any> {
@@ -1413,9 +1429,10 @@ export class FinanceService {
     return res && typeof res === 'object' && 'data' in res ? res.data : res;
   }
 
-  static async rejectExpenseClaim(id: string): Promise<any> {
+  static async rejectExpenseClaim(id: string, reason: string): Promise<any> {
     const res = await this.request<any>(`/api/accounts/expense-claims/${id}/reject`, {
       method: 'POST',
+      body: JSON.stringify({ reason }),
     });
     return res && typeof res === 'object' && 'data' in res ? res.data : res;
   }

@@ -131,7 +131,7 @@ export default function AutomatedWorkflowsPage() {
             <p className="text-gray-600 mt-1">Rule-based automation engine for financial processes</p>
           </div>
           <button
-            onClick={() => handleCreate({ companyId: 'default-company-id', name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
+            onClick={() => handleCreate({ name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-violet-600 to-purple-600 text-white rounded-lg hover:from-violet-700 hover:to-purple-700"
           >
             <Zap className="h-5 w-5" />

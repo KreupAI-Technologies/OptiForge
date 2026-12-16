@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
+import { exportToCsv } from '@/lib/export'
 import {
   TrendingUp,
   TrendingDown,
@@ -94,7 +95,37 @@ const mapVariance = (r: any): VarianceData => {
 }
 
 export default function VarianceAnalysisPage() {
-  const [variances, setVariances] = useState<VarianceData[]>([])
+  const [allVariances, setVariances] = useState<VarianceData[]>([])
+  const [month, setMonth] = useState('')
+  const variances = month ? allVariances.filter((v) => String(v.period).slice(0, 7) === month) : allVariances
+
+  const handleReport = () => {
+    exportToCsv(`variance-analysis${month ? `-${month}` : ''}`, variances.map((v) => ({
+      reference: v.productCode,
+      product: v.productName,
+      date: String(v.period).slice(0, 10),
+      quantity: v.quantityProduced,
+      standard: v.standardCost.total,
+      actual: v.actualCost.total,
+      materialVariance: v.variance.material,
+      labourVariance: v.variance.labor,
+      overheadVariance: v.variance.overhead,
+      totalVariance: v.variance.total,
+      variancePercent: v.variancePercent.total.toFixed(2),
+    })), [
+      { key: 'reference', label: 'Reference' },
+      { key: 'product', label: 'Product' },
+      { key: 'date', label: 'Analysis Date' },
+      { key: 'quantity', label: 'Quantity' },
+      { key: 'standard', label: 'Standard Cost' },
+      { key: 'actual', label: 'Actual Cost' },
+      { key: 'materialVariance', label: 'Material Variance' },
+      { key: 'labourVariance', label: 'Labour Variance' },
+      { key: 'overheadVariance', label: 'Overhead Variance' },
+      { key: 'totalVariance', label: 'Total Variance' },
+      { key: 'variancePercent', label: 'Variance %' },
+    ])
+  }
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -167,11 +198,12 @@ export default function VarianceAnalysisPage() {
             <p className="text-gray-600 mt-1">Standard vs Actual cost analysis and variance reporting</p>
           </div>
           <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+            <label className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg">
               <Calendar className="h-5 w-5" />
-              October 2025
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg hover:from-red-700 hover:to-orange-700 transition-all shadow-md">
+              <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Analysis month" className="outline-none bg-transparent" />
+              {month && <button type="button" onClick={() => setMonth('')} className="text-xs text-blue-600">All</button>}
+            </label>
+            <button onClick={handleReport} disabled={variances.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg hover:from-red-700 hover:to-orange-700 transition-all shadow-md disabled:opacity-50">
               <FileText className="h-5 w-5" />
               Generate Report
             </button>

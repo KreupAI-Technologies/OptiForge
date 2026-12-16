@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
+import { exportToCsv } from '@/lib/export'
 import {
   Factory,
   Package,
@@ -161,7 +162,37 @@ export default function WIPAccountingPage() {
             <h1 className="text-3xl font-bold text-gray-900">Work-in-Progress (WIP) Accounting</h1>
             <p className="text-gray-600 mt-1">Track costs and progress of ongoing production</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-lg hover:from-indigo-700 hover:to-blue-700 transition-all shadow-md">
+          <button
+            onClick={() => exportToCsv('wip-report', wipItems.map((w) => ({
+              workOrder: w.workOrderId,
+              product: w.productName,
+              status: w.status,
+              ordered: w.quantityOrdered,
+              completed: w.quantityCompleted,
+              inProgress: w.quantityInProgress,
+              completion: w.completionPercentage,
+              material: w.costIncurred.material,
+              labour: w.costIncurred.labor,
+              overhead: w.costIncurred.overhead,
+              incurred: w.costIncurred.total,
+              estimated: w.estimatedCost.total,
+            })), [
+              { key: 'workOrder', label: 'Work Order' },
+              { key: 'product', label: 'Product' },
+              { key: 'status', label: 'Status' },
+              { key: 'ordered', label: 'Qty Ordered' },
+              { key: 'completed', label: 'Qty Completed' },
+              { key: 'inProgress', label: 'Qty In Progress' },
+              { key: 'completion', label: 'Completion %' },
+              { key: 'material', label: 'Material Incurred' },
+              { key: 'labour', label: 'Labour Incurred' },
+              { key: 'overhead', label: 'Overhead Incurred' },
+              { key: 'incurred', label: 'Total Incurred' },
+              { key: 'estimated', label: 'Estimated Total' },
+            ])}
+            disabled={wipItems.length === 0}
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-lg hover:from-indigo-700 hover:to-blue-700 transition-all shadow-md disabled:opacity-50"
+          >
             <Activity className="h-5 w-5" />
             WIP Report
           </button>

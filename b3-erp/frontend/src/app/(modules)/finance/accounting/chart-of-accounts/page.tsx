@@ -18,8 +18,7 @@ import {
 import { FinanceService } from '@/services/finance.service';
 import { exportToCsv } from '@/lib/export';
 import {
-  ExportChartModal,
-  AccountHierarchyModal
+  ExportChartModal
 } from '@/components/finance/accounting/ChartOfAccountsModals2';
 
 // TypeScript Interfaces
@@ -647,6 +646,11 @@ export default function ChartOfAccountsPage() {
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
         account={selectedAccount}
+        onViewLedger={(a: Account) => router.push(`/finance/accounting/ledger-report?account=${encodeURIComponent(a.code)}`)}
+        onEdit={() => {
+          setIsViewModalOpen(false);
+          setIsEditModalOpen(true);
+        }}
       />
 
       <EditAccountModal

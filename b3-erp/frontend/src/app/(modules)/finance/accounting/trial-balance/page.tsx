@@ -62,11 +62,24 @@ export default function TrialBalancePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [dateFrom, setDateFrom] = useState(`${new Date().getFullYear()}-01-01`);
+  const [dateTo, setDateTo] = useState(new Date().toISOString().slice(0, 10));
+  // Period close history links here with ?periodId=<id> for that period's balances.
+  const [periodId, setPeriodId] = useState<string | null>(null);
+  const [paramsRead, setParamsRead] = useState(false);
+  useEffect(() => {
+    setPeriodId(new URLSearchParams(window.location.search).get('periodId'));
+    setParamsRead(true);
+  }, []);
+
   const load = React.useCallback(async () => {
+    if (!paramsRead) return;
     setIsLoading(true);
     setLoadError(null);
     try {
-      const raw = (await FinanceService.getTrialBalanceReport()) as any[];
+      const raw = (await FinanceService.getTrialBalanceReport(
+        periodId ? { periodId } : { asOfDate: dateTo },
+      )) as any[];
       const mapped = raw.map(mapTrialBalanceRow);
       setTrialBalance(mapped);
     } catch (err) {
@@ -75,13 +88,11 @@ export default function TrialBalancePage() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [paramsRead, periodId, dateTo]);
 
   useEffect(() => {
     void load();
   }, [load]);
-  const [dateFrom, setDateFrom] = useState('2025-01-01');
-  const [dateTo, setDateTo] = useState('2025-10-31');
   const [groupByType, setGroupByType] = useState(true);
   const [showMovements, setShowMovements] = useState(true);
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set(['Assets', 'Liabilities', 'Equity', 'Income', 'Expenses']));
@@ -281,6 +292,12 @@ export default function TrialBalancePage() {
             <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
               Loading trial balance…
+            </div>
+          )}
+          {periodId && (
+            <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-blue-800 flex items-center justify-between">
+              <span>Showing balances for the selected closed period.</span>
+              <button onClick={() => setPeriodId(null)} className="text-blue-700 underline">Show as of date instead</button>
             </div>
           )}
           {loadError && !isLoading && (

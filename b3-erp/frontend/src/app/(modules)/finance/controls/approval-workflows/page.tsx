@@ -97,7 +97,7 @@ export default function ApprovalWorkflowsPage() {
             <p className="text-gray-600 mt-1">Multi-level approval configuration and management</p>
           </div>
           <button
-            onClick={() => handleCreate({ companyId: 'default-company-id', name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
+            onClick={() => handleCreate({ name: 'New Workflow', documentType: 'invoice', isActive: true, steps: [] })}
             className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
           >
             New Workflow

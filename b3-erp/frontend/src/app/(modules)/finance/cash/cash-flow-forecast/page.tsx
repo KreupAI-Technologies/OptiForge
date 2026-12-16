@@ -57,7 +57,7 @@ export default function CashFlowForecastPage() {
   const [forecastHorizon, setForecastHorizon] = useState('90')
   const [selectedScenario, setSelectedScenario] = useState<'optimistic' | 'base' | 'pessimistic'>('base')
 
-  const scenarios: Scenario[] = [
+  const [scenarios, setScenarios] = useState<Scenario[]>([
     {
       name: 'Optimistic',
       type: 'optimistic',
@@ -85,7 +85,19 @@ export default function CashFlowForecastPage() {
         paymentDelay: 0
       }
     }
-  ]
+  ])
+  const [showAssumptions, setShowAssumptions] = useState(false)
+
+  const setAssumption = (key: keyof Scenario['assumptions'], value: string) => {
+    const n = Number(value)
+    setScenarios((prev) =>
+      prev.map((sc) =>
+        sc.type === selectedScenario
+          ? { ...sc, assumptions: { ...sc.assumptions, [key]: Number.isFinite(n) ? n : 0 } }
+          : sc,
+      ),
+    )
+  }
 
   const [forecast, setForecast] = useState<ForecastPeriod[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -163,6 +175,20 @@ export default function CashFlowForecastPage() {
     const type = a.scenarioType as 'optimistic' | 'base' | 'pessimistic' | undefined
     if (type === 'optimistic' || type === 'base' || type === 'pessimistic') {
       setSelectedScenario(type)
+      setScenarios((prev) =>
+        prev.map((sc) =>
+          sc.type === type
+            ? {
+                ...sc,
+                assumptions: {
+                  salesGrowth: Number(scenario?.growthRate ?? sc.assumptions.salesGrowth),
+                  collectionEfficiency: Number(a.collectionEfficiency ?? sc.assumptions.collectionEfficiency),
+                  paymentDelay: Number(a.paymentDelay ?? sc.assumptions.paymentDelay),
+                },
+              }
+            : sc,
+        ),
+      )
     }
   }
 
@@ -301,9 +327,9 @@ export default function CashFlowForecastPage() {
                 <p className="text-gray-600 mt-1">Project future cash positions and plan liquidity management</p>
               </div>
               <div className="flex items-center gap-3">
-                <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+                <button onClick={() => setShowAssumptions((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
                   <Settings className="h-5 w-5" />
-                  Assumptions
+                  {showAssumptions ? 'Hide Assumptions' : 'Assumptions'}
                 </button>
                 <button
                   onClick={loadForecast}
@@ -315,6 +341,26 @@ export default function CashFlowForecastPage() {
                 </button>
               </div>
             </div>
+
+            {showAssumptions && (
+              <div className="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
+                <h2 className="text-sm font-semibold text-gray-900 mb-3">
+                  Assumptions: {scenarios.find((sc) => sc.type === selectedScenario)?.name}
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <label className="text-xs text-gray-600">Sales growth %
+                    <input type="number" step="0.1" value={activeAssumptions.salesGrowth} onChange={(e) => setAssumption('salesGrowth', e.target.value)} className="block mt-1 w-full px-2 py-1 border border-gray-300 rounded" />
+                  </label>
+                  <label className="text-xs text-gray-600">Collection efficiency %
+                    <input type="number" min="0" max="100" value={activeAssumptions.collectionEfficiency} onChange={(e) => setAssumption('collectionEfficiency', e.target.value)} className="block mt-1 w-full px-2 py-1 border border-gray-300 rounded" />
+                  </label>
+                  <label className="text-xs text-gray-600">Supplier payment delay (days)
+                    <input type="number" min="0" value={activeAssumptions.paymentDelay} onChange={(e) => setAssumption('paymentDelay', e.target.value)} className="block mt-1 w-full px-2 py-1 border border-gray-300 rounded" />
+                  </label>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">Save the scenario to keep these assumptions with the forecast horizon.</p>
+              </div>
+            )}
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { InvoiceService, InvoiceType } from '@/services/invoice.service';
 import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
+import { MasterDataService } from '@/services/master-data.service';
 import {
   ArrowLeft,
   Save,
@@ -73,22 +74,25 @@ const indianStates = [
 
 const paymentTermsOptions = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Due on Receipt'];
 
-const productService = [
-  'High-Grade Steel Plates (IS 2062)',
-  'Structural Steel Beams (ISMB 300)',
-  'Steel Wire Rods (6mm diameter)',
-  'TMT Steel Bars (8mm, 10mm, 12mm)',
-  'Stainless Steel Sheets',
-  'Industrial Machinery Parts',
-  'Electrical Components',
-  'Hydraulic Equipment',
-  'Installation Services',
-  'Maintenance Contract',
-  'Consulting Services',
-  'Technical Support',
-];
 
 export default function AddInvoicePage() {
+  // Product suggestions come from the product master; free text stays allowed for services.
+  const [productNames, setProductNames] = useState<string[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    MasterDataService.getProducts()
+      .then((rows) => {
+        if (!cancelled) {
+          setProductNames(
+            Array.from(new Set(rows.map((p) => p.name ?? p.productName ?? p.sku ?? '').filter(Boolean))),
+          );
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const router = useRouter();
   const [showPreview, setShowPreview] = useState(false);
 
@@ -615,7 +619,7 @@ export default function AddInvoicePage() {
                             placeholder="Select or type product"
                           />
                           <datalist id={`products-${index}`}>
-                            {productService.map(product => (
+                            {productNames.map(product => (
                               <option key={product} value={product} />
                             ))}
                           </datalist>
