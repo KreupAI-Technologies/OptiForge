@@ -3,6 +3,14 @@ import { LogisticsInstallationService } from '../services/logistics-installation
 import { HandoverStepStatus } from '../entities/handover-checklist-step.entity';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { DispatchRecord } from '../entities/dispatch-record.entity';
+import {
+    CompleteSiteDto,
+    ConfirmAttendanceDto,
+    CreateInstallationTaskDto,
+    CreateReadinessDto,
+    UpdateInstallationTaskDto,
+    UpdateReadinessDto,
+} from '../dto/installation-field.dto';
 
 @Controller('api/logistics-installation')
 export class LogisticsInstallationController {
@@ -13,9 +21,19 @@ export class LogisticsInstallationController {
         return this.service.getReadiness(projectId);
     }
 
+    @Post('readiness/:projectId')
+    addReadinessCheck(@Param('projectId') projectId: string, @Body() data: CreateReadinessDto) {
+        return this.service.addReadinessCheck(projectId, data);
+    }
+
     @Patch('readiness/:id')
-    updateReadiness(@Param('id') id: string, @Body() data: { status: any; verifiedBy: string }) {
-        return this.service.updateReadiness(id, data.status, data.verifiedBy);
+    updateReadiness(@Param('id') id: string, @Body() data: UpdateReadinessDto) {
+        return this.service.updateReadiness(id, data);
+    }
+
+    @Post('confirm-attendance/:projectId')
+    confirmAttendance(@Param('projectId') projectId: string, @Body() data: ConfirmAttendanceDto) {
+        return this.service.confirmAttendance(projectId, data);
     }
 
     @Post('dispatch')
@@ -28,9 +46,19 @@ export class LogisticsInstallationController {
         return this.service.getInstallerTasks(projectId);
     }
 
+    @Post('tasks/:projectId')
+    addTask(@Param('projectId') projectId: string, @Body() data: CreateInstallationTaskDto) {
+        return this.service.addInstallerTask(projectId, data);
+    }
+
     @Patch('task/:id')
-    updateTask(@Param('id') id: string, @Body() data: { progress: number; status: any }) {
-        return this.service.updateInstallationProgress(id, data.progress, data.status);
+    updateTask(@Param('id') id: string, @Body() data: UpdateInstallationTaskDto) {
+        return this.service.updateInstallationProgress(id, data);
+    }
+
+    @Post('complete-site/:projectId')
+    completeSite(@Param('projectId') projectId: string, @Body() data: CompleteSiteDto) {
+        return this.service.completeSite(projectId, data);
     }
 
     @Post('daily-report')
