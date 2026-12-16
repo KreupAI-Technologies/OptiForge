@@ -1,6 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import {
   Quote,
   QuoteItem,
@@ -9,6 +15,10 @@ import {
   QuoteVersion,
 } from '../entities/quote.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { OrderService } from '../../sales/services/order.service';
+import { CPQSettings } from '../entities/cpq-settings.entity';
 
 @Injectable()
 export class QuoteService {
@@ -21,6 +31,10 @@ export class QuoteService {
     private templateRepository: Repository<QuoteTemplate>,
     @InjectRepository(QuoteVersion)
     private versionRepository: Repository<QuoteVersion>,
+    @Optional()
+    @InjectRepository(CPQSettings)
+    private settingsRepository?: Repository<CPQSettings>,
+    @Optional() private readonly orders?: OrderService,
   ) {}
 
   // Quotes
@@ -35,6 +49,8 @@ export class QuoteService {
       ...data,
       companyId,
       quoteNumber,
+      status: QuoteStatus.DRAFT,
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
       quoteDate: data.quoteDate || new Date(),
     });
 
@@ -44,6 +60,7 @@ export class QuoteService {
       const quoteItems = items.map((item, index) =>
         this.quoteItemRepository.create({
           ...item,
+          companyId,
           quoteId: savedQuote.id,
           lineNumber: index + 1,
         }),
@@ -116,20 +133,37 @@ export class QuoteService {
     data: Partial<Quote>,
   ): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
-    Object.assign(quote, data);
+    if (quote.status !== QuoteStatus.DRAFT) {
+      throw new BadRequestException(
+        `Quote ${quote.quoteNumber} is ${quote.status}; only drafts can be edited (create a new version instead)`,
+      );
+    }
+    const {
+      status: _s, quoteNumber: _n, companyId: _c, approvedBy: _a, approvedAt: _at,
+      sentAt: _sa, sentBy: _sb, convertedOrderId: _co, convertedAt: _ca, createdBy: _cb,
+      ...editable
+    } = data;
+    Object.assign(quote, editable);
     await this.quoteRepository.save(quote);
+    await this.recalculateTotals(id);
     return this.findOne(companyId, id);
   }
 
   async updateItems(
+    companyId: string,
     quoteId: string,
     items: Partial<QuoteItem>[],
   ): Promise<QuoteItem[]> {
+    const quote = await this.findOne(companyId, quoteId);
+    if (quote.status !== QuoteStatus.DRAFT) {
+      throw new BadRequestException(`Quote ${quote.quoteNumber} is ${quote.status}; only draft lines can change`);
+    }
     await this.quoteItemRepository.delete({ quoteId });
 
     const newItems = items.map((item, index) =>
       this.quoteItemRepository.create({
         ...item,
+        companyId,
         quoteId,
         lineNumber: index + 1,
       }),
@@ -142,54 +176,84 @@ export class QuoteService {
 
   async delete(companyId: string, id: string): Promise<void> {
     const quote = await this.findOne(companyId, id);
+    if (quote.status !== QuoteStatus.DRAFT) {
+      throw new BadRequestException('Only draft quotes can be deleted; cancel it instead');
+    }
+    await this.quoteItemRepository.delete({ quoteId: id });
     await this.quoteRepository.remove(quote);
   }
 
-  // Status Workflow
-  async submitForApproval(
-    companyId: string,
-    id: string,
-  ): Promise<Quote> {
-    const quote = await this.findOne(companyId, id);
-    quote.status = QuoteStatus.PENDING_APPROVAL;
-    return this.quoteRepository.save(quote);
+  // ------------------------------------------------------------------------
+  // Lifecycle: draft -> pending approval -> approved | rejected; draft (when
+  // no approval is needed) or approved -> sent -> accepted | declined;
+  // accepted -> converted into a sales order (through the Sales order
+  // service). Drafts, pending and rejected quotes can be cancelled. Each step
+  // checks the expected status in the same UPDATE so two clicks can't both win.
+  // ------------------------------------------------------------------------
+
+  /** Whether the company's CPQ settings ask for approval before sending. */
+  async needsApproval(companyId: string, quote: Quote): Promise<boolean> {
+    const settings = this.settingsRepository
+      ? await this.settingsRepository.findOne({ where: { companyId } })
+      : null;
+    if (!settings) return false;
+    const discount = Number(quote.discountPercentage) || 0;
+    const total = Number(quote.totalAmount) || 0;
+    if (settings.requireDiscountApproval && discount > Number(settings.discountApprovalThreshold || 0)) {
+      return true;
+    }
+    if (settings.requireQuoteApproval) {
+      const auto = Number(settings.autoApprovalThreshold) || 0;
+      return !(auto > 0 && total <= auto);
+    }
+    return false;
   }
 
-  async approve(
-    companyId: string,
-    id: string,
-    approvedBy: string,
-    notes?: string,
-  ): Promise<Quote> {
+  async submitForApproval(companyId: string, id: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
-    quote.status = QuoteStatus.APPROVED;
-    quote.approvedBy = approvedBy;
-    quote.approvedAt = new Date();
-    if (notes !== undefined) quote.approvalNotes = notes;
-    return this.quoteRepository.save(quote);
+    await this.requireLines(quote);
+    return this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit');
   }
 
-  async reject(
-    companyId: string,
-    id: string,
-    notes?: string,
-  ): Promise<Quote> {
+  async approve(companyId: string, id: string, notes?: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
-    quote.status = QuoteStatus.REJECTED;
-    if (notes !== undefined) quote.approvalNotes = notes;
-    return this.quoteRepository.save(quote);
+    assertNotOwnRecord(quote as unknown as Record<string, unknown>);
+    return this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.APPROVED, 'approve', {
+      approvedBy: this.actor(),
+      approvedAt: new Date(),
+      ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
+    });
   }
 
-  async sendToCustomer(
-    companyId: string,
-    id: string,
-    sentBy: string,
-  ): Promise<Quote> {
+  async reject(companyId: string, id: string, notes: string): Promise<Quote> {
+    if (!notes?.trim()) throw new BadRequestException('Give the reason for rejecting');
     const quote = await this.findOne(companyId, id);
-    quote.status = QuoteStatus.SENT;
-    quote.sentAt = new Date();
-    quote.sentBy = sentBy;
-    return this.quoteRepository.save(quote);
+    assertNotOwnRecord(quote as unknown as Record<string, unknown>);
+    return this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.REJECTED, 'reject', {
+      approvalNotes: notes.trim(),
+    });
+  }
+
+  async sendToCustomer(companyId: string, id: string): Promise<Quote> {
+    const quote = await this.findOne(companyId, id);
+    await this.requireLines(quote);
+    const from =
+      quote.status === QuoteStatus.DRAFT && (await this.needsApproval(companyId, quote))
+        ? []
+        : [QuoteStatus.DRAFT, QuoteStatus.APPROVED];
+    if (!from.length) {
+      throw new BadRequestException(
+        `Quote ${quote.quoteNumber} needs approval before it is sent; submit it for approval`,
+      );
+    }
+    const sentAt = new Date();
+    const validity = Number(quote.validityDays) || 30;
+    return this.move(companyId, quote, from, QuoteStatus.SENT, 'send', {
+      sentAt,
+      sentBy: this.actor(),
+      expirationDate:
+        quote.expirationDate ?? new Date(sentAt.getTime() + validity * 86_400_000),
+    });
   }
 
   async recordCustomerResponse(
@@ -199,31 +263,170 @@ export class QuoteService {
     feedback?: string,
   ): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
-    quote.status = accepted ? QuoteStatus.ACCEPTED : QuoteStatus.DECLINED;
-    quote.customerResponseAt = new Date();
-    if (feedback !== undefined) quote.customerFeedback = feedback;
-    return this.quoteRepository.save(quote);
+    if (!accepted && !feedback?.trim()) {
+      throw new BadRequestException('Record why the customer declined');
+    }
+    return this.move(
+      companyId,
+      quote,
+      [QuoteStatus.SENT],
+      accepted ? QuoteStatus.ACCEPTED : QuoteStatus.DECLINED,
+      accepted ? 'accept' : 'decline',
+      {
+        customerResponseAt: new Date(),
+        ...(feedback?.trim() ? { customerFeedback: feedback.trim() } : {}),
+      },
+    );
   }
 
+  async cancel(companyId: string, id: string, reason: string): Promise<Quote> {
+    if (!reason?.trim()) throw new BadRequestException('Give the reason for cancelling');
+    const quote = await this.findOne(companyId, id);
+    return this.move(
+      companyId,
+      quote,
+      [QuoteStatus.DRAFT, QuoteStatus.PENDING_APPROVAL, QuoteStatus.APPROVED, QuoteStatus.REJECTED],
+      QuoteStatus.CANCELLED,
+      'cancel',
+      { internalNotes: [quote.internalNotes, `Cancelled: ${reason.trim()}`].filter(Boolean).join('\n') },
+    );
+  }
+
+  /** Accepted quote -> draft sales order with the same lines and prices. */
   async convertToOrder(
     companyId: string,
     id: string,
-    orderId: string,
-  ): Promise<Quote> {
+  ): Promise<{ quote: Quote; orderId: string; orderNumber: string }> {
+    if (!this.orders) throw new BadRequestException('Sales orders are not available');
     const quote = await this.findOne(companyId, id);
-    quote.status = QuoteStatus.CONVERTED;
-    quote.convertedOrderId = orderId;
-    quote.convertedAt = new Date();
-    return this.quoteRepository.save(quote);
+    if (quote.status !== QuoteStatus.ACCEPTED) {
+      throw new BadRequestException(
+        `Quote ${quote.quoteNumber} is ${quote.status}; only accepted quotes become orders`,
+      );
+    }
+    const items = await this.findItems(id);
+    // Claim the conversion first so two clicks can't raise two orders.
+    const claimed = await this.quoteRepository.update(
+      { id, companyId, status: QuoteStatus.ACCEPTED },
+      { status: QuoteStatus.CONVERTED, convertedAt: new Date() },
+    );
+    if (!claimed.affected) {
+      throw new ConflictException(`Quote ${quote.quoteNumber} changed meanwhile; reload`);
+    }
+    try {
+      const order = await this.orders.create({
+        customerId: quote.customerId,
+        customerName: quote.customerName ?? '',
+        contactPerson: quote.contactName ?? '',
+        currency: quote.currency,
+        paymentTerms: quote.paymentTerms || 'Net 30',
+        deliveryTerms: quote.deliveryTerms || 'DAP',
+        notes: `From CPQ quote ${quote.quoteNumber}`,
+        items: items.map((it) => ({
+          id: '',
+          itemId: it.productId ?? '',
+          itemCode: it.sku,
+          itemName: it.name,
+          description: it.description,
+          quantity: Number(it.quantity),
+          unit: it.unit || 'Nos',
+          unitPrice: Number(it.unitPrice) || Number(it.listPrice),
+          discount: Number(it.discountPercentage) || 0,
+          discountType: 'percentage' as const,
+          taxRate: Number(quote.taxPercentage) || 0,
+          taxAmount: 0,
+          lineTotal: 0,
+        })),
+      } as never);
+      await this.quoteRepository.update({ id, companyId }, { convertedOrderId: order.id });
+      return {
+        quote: await this.findOne(companyId, id),
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+      };
+    } catch (err) {
+      await this.quoteRepository.update(
+        { id, companyId },
+        { status: QuoteStatus.ACCEPTED, convertedAt: null as unknown as Date },
+      );
+      throw err;
+    }
+  }
+
+  /** A new draft quote with the same customer, terms and lines. */
+  async duplicate(companyId: string, id: string): Promise<Quote> {
+    const q = await this.findOne(companyId, id);
+    const items = await this.findItems(id);
+    return this.create(
+      companyId,
+      {
+        name: q.name,
+        customerId: q.customerId,
+        customerName: q.customerName,
+        contactId: q.contactId,
+        contactName: q.contactName,
+        opportunityId: q.opportunityId,
+        currency: q.currency,
+        validityDays: q.validityDays,
+        taxPercentage: q.taxPercentage,
+        shippingAmount: q.shippingAmount,
+        billingAddress: q.billingAddress,
+        shippingAddress: q.shippingAddress,
+        paymentTerms: q.paymentTerms,
+        deliveryTerms: q.deliveryTerms,
+        termsAndConditions: q.termsAndConditions,
+        notes: q.notes,
+        internalNotes: `Copied from ${q.quoteNumber}`,
+        assignedTo: q.assignedTo,
+      },
+      items.map((it) => this.copyLine(it)),
+    );
+  }
+
+  private copyLine(it: QuoteItem): Partial<QuoteItem> {
+    const { id: _id, quoteId: _q, quote: _quote, createdAt: _c, updatedAt: _u, ...rest } = it;
+    return rest;
+  }
+
+  private async requireLines(quote: Quote): Promise<void> {
+    const count = await this.quoteItemRepository.count({ where: { quoteId: quote.id } });
+    if (!count) throw new BadRequestException(`Add at least one line to quote ${quote.quoteNumber}`);
+  }
+
+  private async move(
+    companyId: string,
+    quote: Quote,
+    from: QuoteStatus[],
+    to: QuoteStatus,
+    action: string,
+    patch: Partial<Quote> = {},
+  ): Promise<Quote> {
+    if (!from.includes(quote.status)) {
+      throw new BadRequestException(
+        `Quote ${quote.quoteNumber} is ${quote.status}; you cannot ${action} it now`,
+      );
+    }
+    const moved = await this.quoteRepository.update(
+      { id: quote.id, companyId, status: In(from) },
+      { ...patch, status: to } as never,
+    );
+    if (!moved.affected) {
+      throw new ConflictException(`Quote ${quote.quoteNumber} changed meanwhile; reload`);
+    }
+    return this.findOne(companyId, quote.id);
+  }
+
+  private actor(): string {
+    return TenantContext.current()?.username ?? 'system';
   }
 
   // Versioning
   async createVersion(
     companyId: string,
     id: string,
-    createdBy: string,
     changeDescription?: string,
   ): Promise<Quote> {
+    const createdBy = this.actor();
     const original = await this.findOne(companyId, id);
     const items = await this.findItems(id);
 
@@ -241,7 +444,12 @@ export class QuoteService {
     await this.versionRepository.save(version);
 
     // Create new version
-    const { id: _, quoteNumber, version: v, ...quoteData } = original;
+    const {
+      id: _, quoteNumber: _n, version: v, status: _s, approvedBy: _a, approvedAt: _aa,
+      approvalNotes: _an, sentAt: _sa, sentBy: _sb, customerResponseAt: _cr,
+      customerFeedback: _cf, convertedOrderId: _co, convertedAt: _ca, createdAt: _c,
+      updatedAt: _u, expirationDate: _e, ...quoteData
+    } = original;
     const newQuote = await this.create(
       companyId,
       {
@@ -251,7 +459,7 @@ export class QuoteService {
         status: QuoteStatus.DRAFT,
         createdBy,
       },
-      items.map(({ id: __, quoteId, ...itemData }) => itemData),
+      items.map((it) => this.copyLine(it)),
     );
 
     // Update version with new total
@@ -469,11 +677,23 @@ export class QuoteService {
     let marginAmount = 0;
 
     for (const item of items) {
-      const itemSubtotal = Number(item.listPrice) * Number(item.quantity);
-      const itemDiscount = itemSubtotal * (Number(item.discountPercentage) / 100);
+      const price = Number(item.listPrice) || Number(item.unitPrice) || 0;
+      const itemSubtotal = price * Number(item.quantity);
+      const itemDiscount = itemSubtotal * ((Number(item.discountPercentage) || 0) / 100);
+      const extended = itemSubtotal - itemDiscount;
+      const cost = (Number(item.costPrice) || 0) * Number(item.quantity);
+      const margin = cost > 0 ? extended - cost : Number(item.marginAmount) || 0;
       subtotal += itemSubtotal;
       totalDiscount += itemDiscount;
-      marginAmount += Number(item.marginAmount) || 0;
+      marginAmount += margin;
+      await this.quoteItemRepository.update(item.id, {
+        listPrice: price,
+        unitPrice: price * (1 - (Number(item.discountPercentage) || 0) / 100),
+        discountAmount: itemDiscount,
+        extendedPrice: extended,
+        marginAmount: margin,
+        marginPercentage: extended > 0 ? (margin / extended) * 100 : 0,
+      });
     }
 
     const quote = await this.quoteRepository.findOne({ where: { id: quoteId } });

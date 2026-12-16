@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { SalesModule } from '../sales/sales.module';
 
 // Entities
 import {
@@ -159,6 +160,7 @@ import {
 
 @Module({
   imports: [
+    SalesModule,
     TypeOrmModule.forFeature([
       // Product Configuration
       CPQProduct,
