@@ -83,6 +83,7 @@ export default function DatabaseImportPage() {
   // Column mapping for the selected target table, fetched from the backend
   // static schema (empty for datasets with no defined mapping).
   const [columnMappings, setColumnMappings] = useState<ImportMapping[]>([]);
+  const [showAllMappings, setShowAllMappings] = useState(false);
 
   useEffect(() => {
     if (!selectedTable) {
@@ -402,7 +403,7 @@ export default function DatabaseImportPage() {
             <div className="mt-6 pt-6 border-t border-gray-200">
               <h3 className="text-sm font-bold text-gray-900 mb-3">Column Mapping</h3>
               <div className="space-y-2 max-h-48 overflow-y-auto">
-                {columnMappings.slice(0, 4).map((mapping, index) => (
+                {(showAllMappings ? columnMappings : columnMappings.slice(0, 4)).map((mapping, index) => (
                   <div key={index} className="flex items-center justify-between text-xs p-2 bg-gray-50 rounded">
                     <span className="text-gray-700">{mapping.sourceColumn}</span>
                     <span className="text-gray-400">→</span>
@@ -412,9 +413,14 @@ export default function DatabaseImportPage() {
                   </div>
                 ))}
               </div>
-              <button className="w-full mt-3 px-3 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 text-sm font-medium">
-                Configure Mappings
-              </button>
+              {columnMappings.length > 4 && (
+                <button
+                  onClick={() => setShowAllMappings((v) => !v)}
+                  className="w-full mt-3 px-3 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50 text-sm font-medium"
+                >
+                  {showAllMappings ? 'Show fewer columns' : `Show all ${columnMappings.length} column mappings`}
+                </button>
+              )}
             </div>
           )}
         </div>

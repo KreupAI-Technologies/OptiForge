@@ -11,6 +11,19 @@ export default function SSOPage() {
     const [clientId, setClientId] = useState('');
     const [clientSecret, setClientSecret] = useState('');
     const [metadataUrl, setMetadataUrl] = useState('');
+    const [domains, setDomains] = useState<string[]>([]);
+    const [domainInput, setDomainInput] = useState('');
+
+    const addDomain = () => {
+        const d = domainInput.trim().toLowerCase().replace(/^@/, '');
+        if (!d) return;
+        if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) {
+            setBanner({ type: 'error', text: `"${d}" is not a valid domain.` });
+            return;
+        }
+        setDomains((list) => (list.includes(d) ? list : [...list, d]));
+        setDomainInput('');
+    };
     const [saving, setSaving] = useState(false);
     const [banner, setBanner] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -25,6 +38,7 @@ export default function SSOPage() {
                     clientId?: string;
                     clientSecret?: string;
                     metadataUrl?: string;
+                    allowedDomains?: string[];
                 } | undefined;
                 if (!mounted || !value) return;
                 if (typeof value.enabled === 'boolean') setEnabled(value.enabled);
@@ -32,6 +46,7 @@ export default function SSOPage() {
                 if (typeof value.clientId === 'string') setClientId(value.clientId);
                 if (typeof value.clientSecret === 'string') setClientSecret(value.clientSecret);
                 if (typeof value.metadataUrl === 'string') setMetadataUrl(value.metadataUrl);
+                if (Array.isArray(value.allowedDomains)) setDomains(value.allowedDomains.map(String));
             } catch {
                 // config not set yet — keep defaults
             }
@@ -51,6 +66,7 @@ export default function SSOPage() {
                 clientId,
                 clientSecret,
                 metadataUrl,
+                allowedDomains: domains,
             });
             setBanner({ type: 'success', text: 'SSO configuration saved successfully.' });
         } catch (e) {
@@ -187,21 +203,37 @@ export default function SSOPage() {
                             <input
                                 type="text"
                                 placeholder="e.g. acme-corp.com"
+                                value={domainInput}
+                                onChange={(e) => setDomainInput(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        e.preventDefault();
+                                        addDomain();
+                                    }
+                                }}
                                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
-                            <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                            <button onClick={addDomain} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
                                 Add Domain
                             </button>
                         </div>
                         <div className="mt-4 flex flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm border border-blue-100">
-                                kreup.ai
-                                <button className="hover:text-blue-900">×</button>
-                            </span>
-                            <span className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm border border-blue-100">
-                                manufacturing-os.com
-                                <button className="hover:text-blue-900">×</button>
-                            </span>
+                            {domains.length === 0 && (
+                                <span className="text-sm text-gray-500">No restriction: any email domain may sign in through SSO.</span>
+                            )}
+                            {domains.map((d) => (
+                                <span key={d} className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm border border-blue-100">
+                                    {d}
+                                    <button
+                                        onClick={() => setDomains((list) => list.filter((x) => x !== d))}
+                                        aria-label={`Remove ${d}`}
+                                        className="hover:text-blue-900"
+                                    >
+                                        ×
+                                    </button>
+                                </span>
+                            ))}
+                            {domains.length > 0 && <span className="text-xs text-gray-500 self-center">Save the configuration to apply.</span>}
                         </div>
                     </div>
                 </div>

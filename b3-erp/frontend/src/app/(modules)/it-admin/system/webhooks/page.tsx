@@ -3,7 +3,46 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Webhook, CheckCircle, XCircle, AlertTriangle, Trash2, Edit, Activity, Clock, RefreshCw } from 'lucide-react';
-import { ItAdminService } from '@/services/it-admin.service';
+import { ItAdminService, type WebhookEndpointDto } from '@/services/it-admin.service';
+import { RecordFormDialog, errorMessage, type FieldDef } from '@/components/logistics/RecordDialogs';
+
+const WEBHOOK_EVENTS = [
+    'order.created', 'order.updated', 'order.cancelled',
+    'inventory.low', 'inventory.updated',
+    'customer.created', 'customer.updated',
+    'invoice.created', 'invoice.paid',
+    'user.login', 'system.error',
+];
+
+const WEBHOOK_FIELDS: FieldDef[] = [
+    { name: 'name', label: 'Name', required: true },
+    { name: 'url', label: 'Endpoint URL (https)', required: true, wide: true, placeholder: 'https://example.com/hooks/erp' },
+    { name: 'events', label: `Events (comma separated: ${WEBHOOK_EVENTS.join(', ')})`, required: true, wide: true },
+    { name: 'secret', label: 'Signing secret (leave blank to generate)', wide: true },
+];
+
+const toConfig = (w: WebhookEndpointDto): WebhookConfig => {
+    const success = Number(w.successCount ?? 0);
+    const failure = Number(w.failureCount ?? 0);
+    const total = success + failure;
+    return {
+        id: String(w.id),
+        name: w.name ?? '',
+        url: w.url ?? '',
+        events: Array.isArray(w.events) ? w.events : [],
+        status: (w.status ?? 'active') as WebhookConfig['status'],
+        secret: w.secret ?? '',
+        lastTriggered: w.lastTriggered ?? undefined,
+        successRate: total > 0 ? Math.round((success / total) * 1000) / 10 : 100,
+        failureCount: failure,
+    };
+};
+
+const newSecret = () => {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return 'whsec_' + Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
 
 interface WebhookConfig {
     id: string;
@@ -32,22 +71,7 @@ export default function WebhooksPage() {
             setLoadError(null);
             try {
                 const raw = await ItAdminService.getWebhookEndpoints();
-                const mapped: WebhookConfig[] = (Array.isArray(raw) ? raw : []).map((w) => {
-                    const success = Number(w.successCount ?? 0);
-                    const failure = Number(w.failureCount ?? 0);
-                    const total = success + failure;
-                    return {
-                        id: String(w.id),
-                        name: w.name ?? '',
-                        url: w.url ?? '',
-                        events: Array.isArray(w.events) ? w.events : [],
-                        status: (w.status ?? 'active') as WebhookConfig['status'],
-                        secret: w.secret ?? '',
-                        lastTriggered: w.lastTriggered ?? undefined,
-                        successRate: total > 0 ? Math.round((success / total) * 1000) / 10 : 100,
-                        failureCount: failure,
-                    };
-                });
+                const mapped: WebhookConfig[] = (Array.isArray(raw) ? raw : []).map(toConfig);
                 if (!cancelled) setWebhooks(mapped);
             } catch (err) {
                 if (!cancelled) {
@@ -64,13 +88,6 @@ export default function WebhooksPage() {
         };
     }, []);
 
-    const events = [
-        'order.created', 'order.updated', 'order.cancelled',
-        'inventory.low', 'inventory.updated',
-        'customer.created', 'customer.updated',
-        'invoice.created', 'invoice.paid',
-        'user.login', 'system.error'
-    ];
 
     const getStatusColor = (status: string) => {
         const colors = {
@@ -81,17 +98,56 @@ export default function WebhooksPage() {
         return colors[status as keyof typeof colors] || colors.inactive;
     };
 
-    const handleDelete = (id: string) => {
-        setWebhooks(prev => prev.filter(w => w.id !== id));
+    const [editing, setEditing] = useState<WebhookConfig | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const upsert = (w: WebhookEndpointDto) => {
+        const row = toConfig(w);
+        setWebhooks((prev) => (prev.some((x) => x.id === row.id) ? prev.map((x) => (x.id === row.id ? row : x)) : [...prev, row]));
     };
 
-    const handleToggleStatus = (id: string) => {
-        setWebhooks(prev =>
-            prev.map(w =>
-                w.id === id
-                    ? { ...w, status: w.status === 'active' ? 'inactive' : 'active' }
-                    : w
-            )
+    const handleDelete = async (id: string) => {
+        if (!window.confirm('Delete this webhook?')) return;
+        setActionError(null);
+        try {
+            await ItAdminService.deleteWebhookEndpoint(id);
+            setWebhooks((prev) => prev.filter((w) => w.id !== id));
+        } catch (e) {
+            setActionError(errorMessage(e));
+        }
+    };
+
+    const handleToggleStatus = async (id: string) => {
+        const w = webhooks.find((x) => x.id === id);
+        if (!w) return;
+        setActionError(null);
+        try {
+            upsert(await ItAdminService.updateWebhookEndpoint(id, { status: w.status === 'active' ? 'inactive' : 'active' }));
+        } catch (e) {
+            setActionError(errorMessage(e));
+        }
+    };
+
+    const saveWebhook = async (v: Record<string, unknown>, existing?: WebhookConfig) => {
+        const url = String(v.url ?? '').trim();
+        if (!/^https:\/\//i.test(url)) throw new Error('The endpoint URL must start with https://');
+        const evts = String(v.events ?? '')
+            .split(',')
+            .map((e) => e.trim())
+            .filter(Boolean);
+        const unknown = evts.filter((e) => !WEBHOOK_EVENTS.includes(e));
+        if (!evts.length) throw new Error('Pick at least one event');
+        if (unknown.length) throw new Error(`Unknown events: ${unknown.join(', ')}`);
+        const data = {
+            name: String(v.name ?? '').trim(),
+            url,
+            events: evts,
+            secret: String(v.secret ?? '').trim() || existing?.secret || newSecret(),
+        };
+        upsert(
+            existing
+                ? await ItAdminService.updateWebhookEndpoint(existing.id, data)
+                : await ItAdminService.createWebhookEndpoint({ ...data, status: 'active' }),
         );
     };
 
@@ -106,6 +162,9 @@ export default function WebhooksPage() {
                 <div className="mb-3 rounded-lg bg-blue-50 border border-blue-200 px-4 py-2 text-sm text-blue-700">
                     Loading webhooks...
                 </div>
+            )}
+            {actionError && (
+                <div className="mb-3 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{actionError}</div>
             )}
             <div className="mb-3 flex items-center gap-2">
                 <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
@@ -179,10 +238,7 @@ export default function WebhooksPage() {
                             </div>
 
                             <div className="flex justify-end gap-2 mt-2">
-                                <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg" title="Test Webhook">
-                                    <RefreshCw className="w-4 h-4" />
-                                </button>
-                                <button className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
+                                <button onClick={() => setEditing(webhook)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg" title="Edit">
                                     <Edit className="w-4 h-4" />
                                 </button>
                                 <button
@@ -222,14 +278,26 @@ export default function WebhooksPage() {
                             <Activity className="w-5 h-5 text-blue-600" />
                             <h3 className="font-bold text-blue-900">System Status</h3>
                         </div>
-                        <p className="text-sm text-blue-700 mb-2">Webhook delivery service is operational.</p>
-                        <div className="w-full bg-blue-200 rounded-full h-2 mb-1">
-                            <div className="bg-blue-600 h-2 rounded-full" style={{ width: '99%' }}></div>
-                        </div>
-                        <p className="text-xs text-blue-600 text-right">99.9% Uptime</p>
+                        <p className="text-sm text-blue-700 mb-2">
+                            {webhooks.filter((w) => w.status === 'active').length} of {webhooks.length} endpoints active;{' '}
+                            {webhooks.reduce((n, w) => n + w.failureCount, 0)} recorded delivery failures.
+                        </p>
                     </div>
                 </div>
             </div>
+        {(showAddModal || editing) && (
+                <RecordFormDialog
+                    title={editing ? `Edit ${editing.name}` : 'Add Webhook'}
+                    fields={WEBHOOK_FIELDS}
+                    initial={editing ? { ...editing, events: editing.events.join(', '), secret: '' } : { events: 'order.created' }}
+                    submitLabel={editing ? 'Save' : 'Add Webhook'}
+                    onClose={() => {
+                        setShowAddModal(false);
+                        setEditing(null);
+                    }}
+                    onSubmit={(v) => saveWebhook(v, editing ?? undefined)}
+                />
+            )}
         </div>
     );
 }

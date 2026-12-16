@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CoreService } from '@/services/core.service';
 import { commonMastersService } from '@/services/common-masters.service';
+import { exportReport } from '@/lib/report-export';
 
 
 interface Item {
@@ -625,13 +626,9 @@ const ItemMaster: React.FC = () => {
               {viewMode === 'grid' ? <List className="h-4 w-4" /> : <Grid className="h-4 w-4" />}
               {viewMode === 'grid' ? 'List View' : 'Grid View'}
             </button>
-            <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+            <button onClick={() => exportReport('Items', filteredItems)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
               <Download className="h-4 w-4" />
               Export
-            </button>
-            <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-              <Upload className="h-4 w-4" />
-              Import
             </button>
             <button
               onClick={handleCreateItem}
@@ -765,9 +762,6 @@ const ItemMaster: React.FC = () => {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <button className="p-2 text-gray-600 hover:text-gray-800 rounded">
-                    <MoreVertical className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             </div>

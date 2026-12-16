@@ -5,6 +5,8 @@ import { Plus, Search, Filter, Edit, Trash2, Eye, Building2, Users, Phone, Mail,
 import { commonMastersService } from '@/services/common-masters.service';
 import { DepartmentService, DepartmentStatus } from '@/services/department.service';
 import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 interface Department {
   id: string;
@@ -50,6 +52,7 @@ const departmentTypes = ['operational', 'administrative', 'support', 'production
 const locations = ['Head Office - Floor 1', 'Head Office - Floor 2', 'Head Office - Floor 3', 'Manufacturing Plant', 'Warehouse', 'Branch Office'];
 
 export default function DepartmentMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -285,6 +288,9 @@ export default function DepartmentMaster() {
 
     return (
       <div key={department.id}>
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.departmentName ?? 'Department')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
         <div
           className="flex items-center py-3 px-4 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
@@ -379,7 +385,7 @@ export default function DepartmentMaster() {
               <Upload className="w-4 h-4" />
               Import
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Departments', filteredDepartments)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -565,7 +571,7 @@ export default function DepartmentMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(department as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

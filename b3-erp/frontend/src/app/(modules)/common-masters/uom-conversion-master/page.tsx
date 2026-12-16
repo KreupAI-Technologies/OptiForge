@@ -6,6 +6,7 @@ import { DataTable, Column } from '@/components/ui/DataTable';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { UOMConversion, getCategoryDisplayName } from '@/data/common-masters/uom-conversions';
 import { commonMastersService } from '@/services/common-masters.service';
+import { exportReport } from '@/lib/report-export';
 
 const DEFAULT_COMPANY_ID = '1';
 
@@ -323,7 +324,10 @@ export default function UomconversionmasterPage() {
           <p className="text-gray-600 mt-1">Manage unit of measurement conversion factors and calculations</p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+          <button
+            onClick={() => exportReport('UOM Conversions', filteredData)}
+            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

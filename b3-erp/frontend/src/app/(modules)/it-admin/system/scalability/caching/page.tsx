@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Zap, Database, RefreshCw, Trash2, Activity, Settings, Play, Pause } from 'lucide-react';
+import Link from 'next/link';
 import { ItAdminService } from '@/services/it-admin.service';
 
 interface CacheStore {
@@ -49,17 +50,7 @@ export default function CachingPage() {
                 <div className="flex justify-between items-center">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Caching Strategy</h1>
-                        <p className="text-sm text-gray-500 mt-1">Manage in-memory data stores and content delivery</p>
-                    </div>
-                    <div className="flex gap-3">
-                        <button className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
-                            <Trash2 className="w-4 h-4" />
-                            Clear All Caches
-                        </button>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-                            <Settings className="w-4 h-4" />
-                            Configure
-                        </button>
+                        <p className="text-sm text-gray-500 mt-1">In-memory data stores and content delivery, as reported by infrastructure monitoring</p>
                     </div>
                 </div>
 
@@ -109,14 +100,10 @@ export default function CachingPage() {
                             </div>
 
                             <div className="flex gap-2 mt-6 pt-6 border-t border-gray-100">
-                                <button className="flex-1 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg flex items-center justify-center gap-2">
-                                    <RefreshCw className="w-4 h-4" />
-                                    Flush
-                                </button>
-                                <button className="flex-1 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg flex items-center justify-center gap-2">
+                                <Link href="/it-admin/monitoring" className="flex-1 py-2 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg flex items-center justify-center gap-2">
                                     <Activity className="w-4 h-4" />
                                     Metrics
-                                </button>
+                                </Link>
                             </div>
                         </div>
                     ))}

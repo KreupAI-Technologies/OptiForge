@@ -1,5 +1,18 @@
 import { apiClient } from './api/client';
 
+/**
+ * The backend returns bare JSON (arrays / entities); older callers expected an
+ * `{ data }` envelope. Accept both.
+ */
+const unwrap = (r: unknown): any => {
+    if (r && typeof r === 'object' && !Array.isArray(r) && 'data' in r) {
+        const keys = Object.keys(r);
+        if (keys.length === 1 || 'success' in r || 'total' in r || 'meta' in r) return (r as { data: unknown }).data;
+    }
+    return r;
+};
+
+
 export interface CostCenter {
     id: string;
     code: string;
@@ -553,10 +566,10 @@ class CommonMastersService {
         companyId?: string,
     ): Promise<BulkImportResult> {
         const response = await apiClient.post<BulkImportResult>(
-            `/api/v1/common-masters/${entity}/bulk`,
+            `/common-masters/${entity}/bulk`,
             { rows, companyId },
         );
-        return response.data;
+        return unwrap(response);
     }
 
     /**
@@ -565,8 +578,8 @@ class CommonMastersService {
     async getAllCostCenters(companyId?: string): Promise<CostCenter[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<CostCenter[]>(`/api/v1/common-masters/cost-centers?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<CostCenter[]>(`/common-masters/cost-centers?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -575,8 +588,8 @@ class CommonMastersService {
     async getAllPlants(companyId?: string): Promise<Plant[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Plant[]>(`/api/v1/common-masters/plants?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Plant[]>(`/common-masters/plants?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -585,8 +598,8 @@ class CommonMastersService {
     async getAllExchangeRates(companyId?: string): Promise<ExchangeRate[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<ExchangeRate[]>(`/api/v1/common-masters/exchange-rates?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<ExchangeRate[]>(`/common-masters/exchange-rates?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -595,8 +608,8 @@ class CommonMastersService {
     async getAllItemCategories(companyId?: string): Promise<ItemCategory[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<ItemCategory[]>(`/api/v1/common-masters/item-categories?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<ItemCategory[]>(`/common-masters/item-categories?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -605,22 +618,22 @@ class CommonMastersService {
     async getAllUoms(companyId?: string): Promise<any[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<any[]>(`/api/v1/common-masters/uoms?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<any[]>(`/common-masters/uoms?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createUom(data: any): Promise<any> {
-        const response = await apiClient.post<any>('/api/v1/common-masters/uoms', data);
-        return response.data;
+        const response = await apiClient.post<any>('/common-masters/uoms', data);
+        return unwrap(response);
     }
 
     async updateUom(id: string, data: any): Promise<any> {
-        const response = await apiClient.put<any>(`/api/v1/common-masters/uoms/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<any>(`/common-masters/uoms/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteUom(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/uoms/${id}`);
+        await apiClient.delete(`/common-masters/uoms/${id}`);
     }
 
     /**
@@ -629,8 +642,8 @@ class CommonMastersService {
     async getAllItemGroups(companyId?: string): Promise<ItemGroup[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<ItemGroup[]>(`/api/v1/common-masters/item-groups?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<ItemGroup[]>(`/common-masters/item-groups?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -639,8 +652,8 @@ class CommonMastersService {
     async getAllBrands(companyId?: string): Promise<Brand[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Brand[]>(`/api/v1/common-masters/brands?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Brand[]>(`/common-masters/brands?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -649,8 +662,8 @@ class CommonMastersService {
     async getAllHsnSacs(companyId?: string): Promise<HsnSac[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<HsnSac[]>(`/api/v1/common-masters/hsn-sacs?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<HsnSac[]>(`/common-masters/hsn-sacs?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -659,8 +672,8 @@ class CommonMastersService {
     async getAllCustomerCategories(companyId?: string): Promise<CustomerCategory[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<CustomerCategory[]>(`/api/v1/common-masters/customer-categories?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<CustomerCategory[]>(`/common-masters/customer-categories?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -669,8 +682,8 @@ class CommonMastersService {
     async getAllCustomers(companyId?: string): Promise<Customer[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Customer[]>(`/api/v1/common-masters/customers?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Customer[]>(`/common-masters/customers?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -679,8 +692,8 @@ class CommonMastersService {
     async getAllVendorCategories(companyId?: string): Promise<VendorCategory[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<VendorCategory[]>(`/api/v1/common-masters/vendor-categories?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<VendorCategory[]>(`/common-masters/vendor-categories?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -689,8 +702,8 @@ class CommonMastersService {
     async getAllVendors(companyId?: string): Promise<Vendor[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Vendor[]>(`/api/v1/common-masters/vendors?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Vendor[]>(`/common-masters/vendors?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -699,8 +712,8 @@ class CommonMastersService {
     async getAllAccounts(companyId?: string): Promise<Account[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Account[]>(`/api/v1/common-masters/accounts?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Account[]>(`/common-masters/accounts?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -709,8 +722,8 @@ class CommonMastersService {
     async getAllBankAccounts(companyId?: string): Promise<BankAccount[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<BankAccount[]>(`/api/v1/common-masters/bank-accounts?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<BankAccount[]>(`/common-masters/bank-accounts?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -719,8 +732,8 @@ class CommonMastersService {
     async getAllTaxes(companyId?: string): Promise<Tax[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Tax[]>(`/api/v1/common-masters/taxes?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Tax[]>(`/common-masters/taxes?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -729,8 +742,8 @@ class CommonMastersService {
     async getAllPaymentTerms(companyId?: string): Promise<PaymentTerm[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<PaymentTerm[]>(`/api/v1/common-masters/payment-terms?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<PaymentTerm[]>(`/common-masters/payment-terms?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -739,48 +752,48 @@ class CommonMastersService {
     async getAllPriceLists(companyId?: string): Promise<PriceList[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<PriceList[]>(`/api/v1/common-masters/price-lists?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<PriceList[]>(`/common-masters/price-lists?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
      * Get all countries
      */
     async getAllCountries(): Promise<Country[]> {
-        const response = await apiClient.get<Country[]>('/api/v1/common-masters/countries');
-        return response.data || [];
+        const response = await apiClient.get<Country[]>('/common-masters/countries');
+        return unwrap(response) || [];
     }
 
     /**
      * Get all states by country
      */
     async getStatesByCountry(countryId: string): Promise<State[]> {
-        const response = await apiClient.get<State[]>(`/api/v1/common-masters/states/${countryId}`);
-        return response.data || [];
+        const response = await apiClient.get<State[]>(`/common-masters/states/${countryId}`);
+        return unwrap(response) || [];
     }
 
     /**
      * Get all cities by state
      */
     async getCitiesByState(stateId: string): Promise<City[]> {
-        const response = await apiClient.get<City[]>(`/api/v1/common-masters/cities/${stateId}`);
-        return response.data || [];
+        const response = await apiClient.get<City[]>(`/common-masters/cities/${stateId}`);
+        return unwrap(response) || [];
     }
 
     /**
      * Get all states (no country filter) — for the state-master page
      */
     async getAllStates(): Promise<State[]> {
-        const response = await apiClient.get<State[]>('/api/v1/common-masters/states-all');
-        return response.data || [];
+        const response = await apiClient.get<State[]>('/common-masters/states-all');
+        return unwrap(response) || [];
     }
 
     /**
      * Get all cities (no state filter) — for the city-master page
      */
     async getAllCities(): Promise<City[]> {
-        const response = await apiClient.get<City[]>('/api/v1/common-masters/cities-all');
-        return response.data || [];
+        const response = await apiClient.get<City[]>('/common-masters/cities-all');
+        return unwrap(response) || [];
     }
 
     /**
@@ -789,8 +802,8 @@ class CommonMastersService {
     async getAllHrGrades(companyId?: string): Promise<HrGrade[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<HrGrade[]>(`/api/v1/common-masters/grades?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<HrGrade[]>(`/common-masters/grades?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     /**
@@ -799,302 +812,302 @@ class CommonMastersService {
     async getAllTerritories(companyId?: string): Promise<Territory[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Territory[]>(`/api/v1/common-masters/territories?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Territory[]>(`/common-masters/territories?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     // ===========================
     // COST CENTER CRUD
     // ===========================
     async createCostCenter(data: { code: string; name: string; companyId: string }): Promise<CostCenter> {
-        const response = await apiClient.post<CostCenter>('/api/v1/common-masters/cost-centers', data);
-        return response.data;
+        const response = await apiClient.post<CostCenter>('/common-masters/cost-centers', data);
+        return unwrap(response);
     }
 
     async updateCostCenter(id: string, data: Partial<CostCenter>): Promise<CostCenter> {
-        const response = await apiClient.put<CostCenter>(`/api/v1/common-masters/cost-centers/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<CostCenter>(`/common-masters/cost-centers/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCostCenter(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/cost-centers/${id}`);
+        await apiClient.delete(`/common-masters/cost-centers/${id}`);
     }
 
     // ===========================
     // PLANT CRUD
     // ===========================
     async createPlant(data: { code: string; name: string; companyId: string; branchId?: string }): Promise<Plant> {
-        const response = await apiClient.post<Plant>('/api/v1/common-masters/plants', data);
-        return response.data;
+        const response = await apiClient.post<Plant>('/common-masters/plants', data);
+        return unwrap(response);
     }
 
     async updatePlant(id: string, data: Partial<Plant>): Promise<Plant> {
-        const response = await apiClient.put<Plant>(`/api/v1/common-masters/plants/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Plant>(`/common-masters/plants/${id}`, data);
+        return unwrap(response);
     }
 
     async deletePlant(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/plants/${id}`);
+        await apiClient.delete(`/common-masters/plants/${id}`);
     }
 
     // ===========================
     // ITEM CATEGORY CRUD
     // ===========================
     async createItemCategory(data: { name: string; companyId: string }): Promise<ItemCategory> {
-        const response = await apiClient.post<ItemCategory>('/api/v1/common-masters/item-categories', data);
-        return response.data;
+        const response = await apiClient.post<ItemCategory>('/common-masters/item-categories', data);
+        return unwrap(response);
     }
 
     async updateItemCategory(id: string, data: Partial<ItemCategory>): Promise<ItemCategory> {
-        const response = await apiClient.put<ItemCategory>(`/api/v1/common-masters/item-categories/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<ItemCategory>(`/common-masters/item-categories/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteItemCategory(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/item-categories/${id}`);
+        await apiClient.delete(`/common-masters/item-categories/${id}`);
     }
 
     // ===========================
     // ITEM GROUP CRUD
     // ===========================
     async createItemGroup(data: { name: string; categoryId: string; companyId: string }): Promise<ItemGroup> {
-        const response = await apiClient.post<ItemGroup>('/api/v1/common-masters/item-groups', data);
-        return response.data;
+        const response = await apiClient.post<ItemGroup>('/common-masters/item-groups', data);
+        return unwrap(response);
     }
 
     async updateItemGroup(id: string, data: Partial<ItemGroup>): Promise<ItemGroup> {
-        const response = await apiClient.put<ItemGroup>(`/api/v1/common-masters/item-groups/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<ItemGroup>(`/common-masters/item-groups/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteItemGroup(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/item-groups/${id}`);
+        await apiClient.delete(`/common-masters/item-groups/${id}`);
     }
 
     // ===========================
     // BRAND CRUD
     // ===========================
     async createBrand(data: { name: string; companyId: string }): Promise<Brand> {
-        const response = await apiClient.post<Brand>('/api/v1/common-masters/brands', data);
-        return response.data;
+        const response = await apiClient.post<Brand>('/common-masters/brands', data);
+        return unwrap(response);
     }
 
     async updateBrand(id: string, data: Partial<Brand>): Promise<Brand> {
-        const response = await apiClient.put<Brand>(`/api/v1/common-masters/brands/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Brand>(`/common-masters/brands/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteBrand(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/brands/${id}`);
+        await apiClient.delete(`/common-masters/brands/${id}`);
     }
 
     // ===========================
     // HSN/SAC CRUD
     // ===========================
     async createHsnSac(data: { code: string; description?: string; gstPercentage?: number; companyId: string }): Promise<HsnSac> {
-        const response = await apiClient.post<HsnSac>('/api/v1/common-masters/hsn-sacs', data);
-        return response.data;
+        const response = await apiClient.post<HsnSac>('/common-masters/hsn-sacs', data);
+        return unwrap(response);
     }
 
     async updateHsnSac(id: string, data: Partial<HsnSac>): Promise<HsnSac> {
-        const response = await apiClient.put<HsnSac>(`/api/v1/common-masters/hsn-sacs/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<HsnSac>(`/common-masters/hsn-sacs/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteHsnSac(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/hsn-sacs/${id}`);
+        await apiClient.delete(`/common-masters/hsn-sacs/${id}`);
     }
 
     // ===========================
     // CUSTOMER CATEGORY CRUD
     // ===========================
     async createCustomerCategory(data: Partial<CustomerCategory> & { companyId: string }): Promise<CustomerCategory> {
-        const response = await apiClient.post<CustomerCategory>('/api/v1/common-masters/customer-categories', data);
-        return response.data;
+        const response = await apiClient.post<CustomerCategory>('/common-masters/customer-categories', data);
+        return unwrap(response);
     }
 
     async updateCustomerCategory(id: string, data: Partial<CustomerCategory>): Promise<CustomerCategory> {
-        const response = await apiClient.put<CustomerCategory>(`/api/v1/common-masters/customer-categories/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<CustomerCategory>(`/common-masters/customer-categories/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCustomerCategory(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/customer-categories/${id}`);
+        await apiClient.delete(`/common-masters/customer-categories/${id}`);
     }
 
     // ===========================
     // CUSTOMER CRUD
     // ===========================
     async createCustomer(data: Partial<Customer> & { customerCode: string; customerName: string; companyId: string }): Promise<Customer> {
-        const response = await apiClient.post<Customer>('/api/v1/common-masters/customers', data);
-        return response.data;
+        const response = await apiClient.post<Customer>('/common-masters/customers', data);
+        return unwrap(response);
     }
 
     async updateCustomer(id: string, data: Partial<Customer>): Promise<Customer> {
-        const response = await apiClient.put<Customer>(`/api/v1/common-masters/customers/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Customer>(`/common-masters/customers/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCustomer(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/customers/${id}`);
+        await apiClient.delete(`/common-masters/customers/${id}`);
     }
 
     // ===========================
     // VENDOR CATEGORY CRUD
     // ===========================
     async createVendorCategory(data: { name: string; description?: string; companyId: string }): Promise<VendorCategory> {
-        const response = await apiClient.post<VendorCategory>('/api/v1/common-masters/vendor-categories', data);
-        return response.data;
+        const response = await apiClient.post<VendorCategory>('/common-masters/vendor-categories', data);
+        return unwrap(response);
     }
 
     async updateVendorCategory(id: string, data: Partial<VendorCategory>): Promise<VendorCategory> {
-        const response = await apiClient.put<VendorCategory>(`/api/v1/common-masters/vendor-categories/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<VendorCategory>(`/common-masters/vendor-categories/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteVendorCategory(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/vendor-categories/${id}`);
+        await apiClient.delete(`/common-masters/vendor-categories/${id}`);
     }
 
     // ===========================
     // VENDOR CRUD
     // ===========================
     async createVendor(data: Partial<Vendor> & { vendorCode: string; vendorName: string; companyId: string }): Promise<Vendor> {
-        const response = await apiClient.post<Vendor>('/api/v1/common-masters/vendors', data);
-        return response.data;
+        const response = await apiClient.post<Vendor>('/common-masters/vendors', data);
+        return unwrap(response);
     }
 
     async updateVendor(id: string, data: Partial<Vendor>): Promise<Vendor> {
-        const response = await apiClient.put<Vendor>(`/api/v1/common-masters/vendors/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Vendor>(`/common-masters/vendors/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteVendor(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/vendors/${id}`);
+        await apiClient.delete(`/common-masters/vendors/${id}`);
     }
 
     // ===========================
     // ACCOUNT CRUD
     // ===========================
     async createAccount(data: Partial<Account> & { accountCode: string; accountName: string; accountType: string; companyId: string }): Promise<Account> {
-        const response = await apiClient.post<Account>('/api/v1/common-masters/accounts', data);
-        return response.data;
+        const response = await apiClient.post<Account>('/common-masters/accounts', data);
+        return unwrap(response);
     }
 
     async updateAccount(id: string, data: Partial<Account>): Promise<Account> {
-        const response = await apiClient.put<Account>(`/api/v1/common-masters/accounts/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Account>(`/common-masters/accounts/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteAccount(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/accounts/${id}`);
+        await apiClient.delete(`/common-masters/accounts/${id}`);
     }
 
     // ===========================
     // BANK ACCOUNT CRUD
     // ===========================
     async createBankAccount(data: Partial<BankAccount> & { bankName: string; accountNumber: string; accountType: string; ifscCode: string; accountHolderName: string; companyId: string }): Promise<BankAccount> {
-        const response = await apiClient.post<BankAccount>('/api/v1/common-masters/bank-accounts', data);
-        return response.data;
+        const response = await apiClient.post<BankAccount>('/common-masters/bank-accounts', data);
+        return unwrap(response);
     }
 
     async updateBankAccount(id: string, data: Partial<BankAccount>): Promise<BankAccount> {
-        const response = await apiClient.put<BankAccount>(`/api/v1/common-masters/bank-accounts/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<BankAccount>(`/common-masters/bank-accounts/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteBankAccount(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/bank-accounts/${id}`);
+        await apiClient.delete(`/common-masters/bank-accounts/${id}`);
     }
 
     // ===========================
     // TAX CRUD
     // ===========================
     async createTax(data: Partial<Tax> & { taxCode: string; taxName: string; taxType: string; rate: number; companyId: string }): Promise<Tax> {
-        const response = await apiClient.post<Tax>('/api/v1/common-masters/taxes', data);
-        return response.data;
+        const response = await apiClient.post<Tax>('/common-masters/taxes', data);
+        return unwrap(response);
     }
 
     async updateTax(id: string, data: Partial<Tax>): Promise<Tax> {
-        const response = await apiClient.put<Tax>(`/api/v1/common-masters/taxes/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Tax>(`/common-masters/taxes/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteTax(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/taxes/${id}`);
+        await apiClient.delete(`/common-masters/taxes/${id}`);
     }
 
     // ===========================
     // PAYMENT TERMS CRUD
     // ===========================
     async createPaymentTerm(data: Partial<PaymentTerm> & { termCode: string; termName: string; paymentType: string; companyId: string }): Promise<PaymentTerm> {
-        const response = await apiClient.post<PaymentTerm>('/api/v1/common-masters/payment-terms', data);
-        return response.data;
+        const response = await apiClient.post<PaymentTerm>('/common-masters/payment-terms', data);
+        return unwrap(response);
     }
 
     async updatePaymentTerm(id: string, data: Partial<PaymentTerm>): Promise<PaymentTerm> {
-        const response = await apiClient.put<PaymentTerm>(`/api/v1/common-masters/payment-terms/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<PaymentTerm>(`/common-masters/payment-terms/${id}`, data);
+        return unwrap(response);
     }
 
     async deletePaymentTerm(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/payment-terms/${id}`);
+        await apiClient.delete(`/common-masters/payment-terms/${id}`);
     }
 
     // ===========================
     // PRICE LIST CRUD
     // ===========================
     async createPriceList(data: Partial<PriceList> & { priceListCode: string; priceListName: string; effectiveFrom: string; companyId: string }): Promise<PriceList> {
-        const response = await apiClient.post<PriceList>('/api/v1/common-masters/price-lists', data);
-        return response.data;
+        const response = await apiClient.post<PriceList>('/common-masters/price-lists', data);
+        return unwrap(response);
     }
 
     async updatePriceList(id: string, data: Partial<PriceList>): Promise<PriceList> {
-        const response = await apiClient.put<PriceList>(`/api/v1/common-masters/price-lists/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<PriceList>(`/common-masters/price-lists/${id}`, data);
+        return unwrap(response);
     }
 
     async deletePriceList(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/price-lists/${id}`);
+        await apiClient.delete(`/common-masters/price-lists/${id}`);
     }
 
     // ===========================
     // TERRITORY CRUD
     // ===========================
     async createTerritory(data: { code: string; name: string; companyId: string }): Promise<Territory> {
-        const response = await apiClient.post<Territory>('/api/v1/common-masters/territories', data);
-        return response.data;
+        const response = await apiClient.post<Territory>('/common-masters/territories', data);
+        return unwrap(response);
     }
 
     async updateTerritory(id: string, data: Partial<Territory>): Promise<Territory> {
-        const response = await apiClient.put<Territory>(`/api/v1/common-masters/territories/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Territory>(`/common-masters/territories/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteTerritory(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/territories/${id}`);
+        await apiClient.delete(`/common-masters/territories/${id}`);
     }
 
     // ===========================
     // COMPANY CRUD
     // ===========================
     async getAllCompanies(): Promise<Company[]> {
-        const response = await apiClient.get<Company[]>('/api/v1/common-masters/companies');
-        return response.data || [];
+        const response = await apiClient.get<Company[]>('/common-masters/companies');
+        return unwrap(response) || [];
     }
 
     async createCompany(data: Partial<Company> & { name: string; taxId: string }): Promise<Company> {
-        const response = await apiClient.post<Company>('/api/v1/common-masters/companies', data);
-        return response.data;
+        const response = await apiClient.post<Company>('/common-masters/companies', data);
+        return unwrap(response);
     }
 
     async updateCompany(id: string, data: Partial<Company>): Promise<Company> {
-        const response = await apiClient.put<Company>(`/api/v1/common-masters/companies/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Company>(`/common-masters/companies/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCompany(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/companies/${id}`);
+        await apiClient.delete(`/common-masters/companies/${id}`);
     }
 
     // ===========================
@@ -1103,61 +1116,61 @@ class CommonMastersService {
     async getAllBranches(companyId?: string): Promise<Branch[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Branch[]>(`/api/v1/common-masters/branches?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Branch[]>(`/common-masters/branches?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createBranch(data: { name: string; companyId: string; cityId?: string; address?: string }): Promise<Branch> {
-        const response = await apiClient.post<Branch>('/api/v1/common-masters/branches', data);
-        return response.data;
+        const response = await apiClient.post<Branch>('/common-masters/branches', data);
+        return unwrap(response);
     }
 
     async updateBranch(id: string, data: Partial<Branch>): Promise<Branch> {
-        const response = await apiClient.put<Branch>(`/api/v1/common-masters/branches/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Branch>(`/common-masters/branches/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteBranch(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/branches/${id}`);
+        await apiClient.delete(`/common-masters/branches/${id}`);
     }
 
     // ===========================
     // CURRENCY CRUD
     // ===========================
     async getAllCurrencies(): Promise<Currency[]> {
-        const response = await apiClient.get<Currency[]>('/api/v1/common-masters/currencies');
-        return response.data || [];
+        const response = await apiClient.get<Currency[]>('/common-masters/currencies');
+        return unwrap(response) || [];
     }
 
     async createCurrency(data: { code: string; name: string; symbol?: string; exchangeRate?: number }): Promise<Currency> {
-        const response = await apiClient.post<Currency>('/api/v1/common-masters/currencies', data);
-        return response.data;
+        const response = await apiClient.post<Currency>('/common-masters/currencies', data);
+        return unwrap(response);
     }
 
     async updateCurrency(id: string, data: Partial<Currency>): Promise<Currency> {
-        const response = await apiClient.put<Currency>(`/api/v1/common-masters/currencies/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Currency>(`/common-masters/currencies/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCurrency(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/currencies/${id}`);
+        await apiClient.delete(`/common-masters/currencies/${id}`);
     }
 
     // ===========================
     // EXCHANGE RATE CRUD
     // ===========================
     async createExchangeRate(data: { fromCurrencyId: string; toCurrencyId: string; rate: number; effectiveDate: string; companyId: string }): Promise<ExchangeRate> {
-        const response = await apiClient.post<ExchangeRate>('/api/v1/common-masters/exchange-rates', data);
-        return response.data;
+        const response = await apiClient.post<ExchangeRate>('/common-masters/exchange-rates', data);
+        return unwrap(response);
     }
 
     async updateExchangeRate(id: string, data: Partial<ExchangeRate>): Promise<ExchangeRate> {
-        const response = await apiClient.put<ExchangeRate>(`/api/v1/common-masters/exchange-rates/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<ExchangeRate>(`/common-masters/exchange-rates/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteExchangeRate(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/exchange-rates/${id}`);
+        await apiClient.delete(`/common-masters/exchange-rates/${id}`);
     }
 
     // ===========================
@@ -1166,8 +1179,8 @@ class CommonMastersService {
     async getAllUomConversions(companyId?: string): Promise<UomConversion[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<UomConversion[]>(`/api/v1/common-masters/uom-conversions?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<UomConversion[]>(`/common-masters/uom-conversions?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createUomConversion(data: { fromUomId: string; toUomId: string; conversionFactor: number; companyId: string; itemId?: string }): Promise<UomConversion> {
@@ -1178,8 +1191,8 @@ class CommonMastersService {
             factor: data.conversionFactor,
             companyId: data.companyId,
         };
-        const response = await apiClient.post<UomConversion>('/api/v1/common-masters/uom-conversions', payload);
-        return response.data;
+        const response = await apiClient.post<UomConversion>('/common-masters/uom-conversions', payload);
+        return unwrap(response);
     }
 
     async updateUomConversion(id: string, data: Partial<UomConversion>): Promise<UomConversion> {
@@ -1188,12 +1201,12 @@ class CommonMastersService {
             payload.factor = data.conversionFactor;
             delete payload.conversionFactor;
         }
-        const response = await apiClient.put<UomConversion>(`/api/v1/common-masters/uom-conversions/${id}`, payload);
-        return response.data;
+        const response = await apiClient.put<UomConversion>(`/common-masters/uom-conversions/${id}`, payload);
+        return unwrap(response);
     }
 
     async deleteUomConversion(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/uom-conversions/${id}`);
+        await apiClient.delete(`/common-masters/uom-conversions/${id}`);
     }
 
     // ===========================
@@ -1202,47 +1215,47 @@ class CommonMastersService {
     async getAllBarcodes(companyId?: string): Promise<Barcode[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Barcode[]>(`/api/v1/common-masters/barcodes?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Barcode[]>(`/common-masters/barcodes?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createBarcode(data: { code: string; itemId: string; companyId: string; barcodeType?: string; description?: string }): Promise<Barcode> {
-        const response = await apiClient.post<Barcode>('/api/v1/common-masters/barcodes', data);
-        return response.data;
+        const response = await apiClient.post<Barcode>('/common-masters/barcodes', data);
+        return unwrap(response);
     }
 
     async updateBarcode(id: string, data: Partial<Barcode>): Promise<Barcode> {
-        const response = await apiClient.put<Barcode>(`/api/v1/common-masters/barcodes/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Barcode>(`/common-masters/barcodes/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteBarcode(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/barcodes/${id}`);
+        await apiClient.delete(`/common-masters/barcodes/${id}`);
     }
 
     /** Lightweight item list (id/code/name) for selectors such as barcode linking. */
     async getItems(companyId?: string): Promise<{ id: string; code: string; name: string }[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<{ id: string; code: string; name: string }[]>(`/api/v1/common-masters/items?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<{ id: string; code: string; name: string }[]>(`/common-masters/items?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     // ===========================
     // ITEM CRUD
     // ===========================
     async createItem(data: any): Promise<any> {
-        const response = await apiClient.post<any>('/api/v1/common-masters/items', data);
-        return response.data;
+        const response = await apiClient.post<any>('/common-masters/items', data);
+        return unwrap(response);
     }
 
     async updateItem(id: string, data: any): Promise<any> {
-        const response = await apiClient.put<any>(`/api/v1/common-masters/items/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<any>(`/common-masters/items/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteItem(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/items/${id}`);
+        await apiClient.delete(`/common-masters/items/${id}`);
     }
 
     /** Full item list (with type, uom, prices) for item/material pickers in BOM/work-order forms. */
@@ -1253,8 +1266,8 @@ class CommonMastersService {
     }>> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<any[]>(`/api/v1/common-masters/items?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<any[]>(`/common-masters/items?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     // ===========================
@@ -1263,22 +1276,22 @@ class CommonMastersService {
     async getAllCabinetTypes(companyId?: string): Promise<CabinetType[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<CabinetType[]>(`/api/v1/common-masters/cabinet-types?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<CabinetType[]>(`/common-masters/cabinet-types?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createCabinetType(data: { code: string; name: string; companyId: string; category?: string; description?: string; specifications?: any }): Promise<CabinetType> {
-        const response = await apiClient.post<CabinetType>('/api/v1/common-masters/cabinet-types', data);
-        return response.data;
+        const response = await apiClient.post<CabinetType>('/common-masters/cabinet-types', data);
+        return unwrap(response);
     }
 
     async updateCabinetType(id: string, data: Partial<CabinetType>): Promise<CabinetType> {
-        const response = await apiClient.put<CabinetType>(`/api/v1/common-masters/cabinet-types/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<CabinetType>(`/common-masters/cabinet-types/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCabinetType(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/cabinet-types/${id}`);
+        await apiClient.delete(`/common-masters/cabinet-types/${id}`);
     }
 
     // ===========================
@@ -1287,22 +1300,22 @@ class CommonMastersService {
     async getAllKitchenHardware(companyId?: string): Promise<KitchenHardware[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<KitchenHardware[]>(`/api/v1/common-masters/kitchen-hardware?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<KitchenHardware[]>(`/common-masters/kitchen-hardware?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createKitchenHardware(data: { code: string; name: string; companyId: string; category?: string; manufacturer?: string; price?: number }): Promise<KitchenHardware> {
-        const response = await apiClient.post<KitchenHardware>('/api/v1/common-masters/kitchen-hardware', data);
-        return response.data;
+        const response = await apiClient.post<KitchenHardware>('/common-masters/kitchen-hardware', data);
+        return unwrap(response);
     }
 
     async updateKitchenHardware(id: string, data: Partial<KitchenHardware>): Promise<KitchenHardware> {
-        const response = await apiClient.put<KitchenHardware>(`/api/v1/common-masters/kitchen-hardware/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<KitchenHardware>(`/common-masters/kitchen-hardware/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteKitchenHardware(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/kitchen-hardware/${id}`);
+        await apiClient.delete(`/common-masters/kitchen-hardware/${id}`);
     }
 
     // ===========================
@@ -1311,22 +1324,22 @@ class CommonMastersService {
     async getAllKitchenFinishes(companyId?: string): Promise<KitchenFinish[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<KitchenFinish[]>(`/api/v1/common-masters/kitchen-finishes?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<KitchenFinish[]>(`/common-masters/kitchen-finishes?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createKitchenFinish(data: { code: string; name: string; companyId: string; category?: string; color?: string; texture?: string; price?: number }): Promise<KitchenFinish> {
-        const response = await apiClient.post<KitchenFinish>('/api/v1/common-masters/kitchen-finishes', data);
-        return response.data;
+        const response = await apiClient.post<KitchenFinish>('/common-masters/kitchen-finishes', data);
+        return unwrap(response);
     }
 
     async updateKitchenFinish(id: string, data: Partial<KitchenFinish>): Promise<KitchenFinish> {
-        const response = await apiClient.put<KitchenFinish>(`/api/v1/common-masters/kitchen-finishes/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<KitchenFinish>(`/common-masters/kitchen-finishes/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteKitchenFinish(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/kitchen-finishes/${id}`);
+        await apiClient.delete(`/common-masters/kitchen-finishes/${id}`);
     }
 
     // ===========================
@@ -1335,22 +1348,22 @@ class CommonMastersService {
     async getAllMaterialGrades(companyId?: string): Promise<MaterialGrade[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<MaterialGrade[]>(`/api/v1/common-masters/material-grades?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<MaterialGrade[]>(`/common-masters/material-grades?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createMaterialGrade(data: { code: string; name: string; companyId: string; category?: string; description?: string; priceMultiplier?: number }): Promise<MaterialGrade> {
-        const response = await apiClient.post<MaterialGrade>('/api/v1/common-masters/material-grades', data);
-        return response.data;
+        const response = await apiClient.post<MaterialGrade>('/common-masters/material-grades', data);
+        return unwrap(response);
     }
 
     async updateMaterialGrade(id: string, data: Partial<MaterialGrade>): Promise<MaterialGrade> {
-        const response = await apiClient.put<MaterialGrade>(`/api/v1/common-masters/material-grades/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<MaterialGrade>(`/common-masters/material-grades/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteMaterialGrade(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/material-grades/${id}`);
+        await apiClient.delete(`/common-masters/material-grades/${id}`);
     }
 
     // ===========================
@@ -1359,22 +1372,22 @@ class CommonMastersService {
     async getAllKitchenLayouts(companyId?: string): Promise<KitchenLayout[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<KitchenLayout[]>(`/api/v1/common-masters/kitchen-layouts?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<KitchenLayout[]>(`/common-masters/kitchen-layouts?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createKitchenLayout(data: { code: string; name: string; companyId: string; layoutType?: string; description?: string; image?: string }): Promise<KitchenLayout> {
-        const response = await apiClient.post<KitchenLayout>('/api/v1/common-masters/kitchen-layouts', data);
-        return response.data;
+        const response = await apiClient.post<KitchenLayout>('/common-masters/kitchen-layouts', data);
+        return unwrap(response);
     }
 
     async updateKitchenLayout(id: string, data: Partial<KitchenLayout>): Promise<KitchenLayout> {
-        const response = await apiClient.put<KitchenLayout>(`/api/v1/common-masters/kitchen-layouts/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<KitchenLayout>(`/common-masters/kitchen-layouts/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteKitchenLayout(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/kitchen-layouts/${id}`);
+        await apiClient.delete(`/common-masters/kitchen-layouts/${id}`);
     }
 
     // ===========================
@@ -1383,22 +1396,22 @@ class CommonMastersService {
     async getAllInstallationTypes(companyId?: string): Promise<InstallationType[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<InstallationType[]>(`/api/v1/common-masters/installation-types?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<InstallationType[]>(`/common-masters/installation-types?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createInstallationType(data: { code: string; name: string; companyId: string; description?: string; laborRate?: number; estimatedDays?: number }): Promise<InstallationType> {
-        const response = await apiClient.post<InstallationType>('/api/v1/common-masters/installation-types', data);
-        return response.data;
+        const response = await apiClient.post<InstallationType>('/common-masters/installation-types', data);
+        return unwrap(response);
     }
 
     async updateInstallationType(id: string, data: Partial<InstallationType>): Promise<InstallationType> {
-        const response = await apiClient.put<InstallationType>(`/api/v1/common-masters/installation-types/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<InstallationType>(`/common-masters/installation-types/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteInstallationType(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/installation-types/${id}`);
+        await apiClient.delete(`/common-masters/installation-types/${id}`);
     }
 
     // ===========================
@@ -1407,22 +1420,22 @@ class CommonMastersService {
     async getAllKitchenAppliances(companyId?: string): Promise<KitchenAppliance[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<KitchenAppliance[]>(`/api/v1/common-masters/kitchen-appliances?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<KitchenAppliance[]>(`/common-masters/kitchen-appliances?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createKitchenAppliance(data: { code: string; name: string; companyId: string; category?: string; brand?: string; model?: string; price?: number }): Promise<KitchenAppliance> {
-        const response = await apiClient.post<KitchenAppliance>('/api/v1/common-masters/kitchen-appliances', data);
-        return response.data;
+        const response = await apiClient.post<KitchenAppliance>('/common-masters/kitchen-appliances', data);
+        return unwrap(response);
     }
 
     async updateKitchenAppliance(id: string, data: Partial<KitchenAppliance>): Promise<KitchenAppliance> {
-        const response = await apiClient.put<KitchenAppliance>(`/api/v1/common-masters/kitchen-appliances/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<KitchenAppliance>(`/common-masters/kitchen-appliances/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteKitchenAppliance(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/kitchen-appliances/${id}`);
+        await apiClient.delete(`/common-masters/kitchen-appliances/${id}`);
     }
 
     // ===========================
@@ -1431,84 +1444,84 @@ class CommonMastersService {
     async getAllCounterMaterials(companyId?: string): Promise<CounterMaterial[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<CounterMaterial[]>(`/api/v1/common-masters/counter-materials?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<CounterMaterial[]>(`/common-masters/counter-materials?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createCounterMaterial(data: Partial<CounterMaterial> & { code: string; name: string; materialType: string; companyId: string }): Promise<CounterMaterial> {
-        const response = await apiClient.post<CounterMaterial>('/api/v1/common-masters/counter-materials', data);
-        return response.data;
+        const response = await apiClient.post<CounterMaterial>('/common-masters/counter-materials', data);
+        return unwrap(response);
     }
 
     async updateCounterMaterial(id: string, data: Partial<CounterMaterial>): Promise<CounterMaterial> {
-        const response = await apiClient.put<CounterMaterial>(`/api/v1/common-masters/counter-materials/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<CounterMaterial>(`/common-masters/counter-materials/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCounterMaterial(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/counter-materials/${id}`);
+        await apiClient.delete(`/common-masters/counter-materials/${id}`);
     }
 
     // ===========================
     // GEOGRAPHIC CRUD
     // ===========================
     async createCountry(data: { code: string; name: string; currency?: string; phoneCode?: string }): Promise<Country> {
-        const response = await apiClient.post<Country>('/api/v1/common-masters/countries', data);
-        return response.data;
+        const response = await apiClient.post<Country>('/common-masters/countries', data);
+        return unwrap(response);
     }
 
     async updateCountry(id: string, data: Partial<Country>): Promise<Country> {
-        const response = await apiClient.put<Country>(`/api/v1/common-masters/countries/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Country>(`/common-masters/countries/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCountry(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/countries/${id}`);
+        await apiClient.delete(`/common-masters/countries/${id}`);
     }
 
     async createState(data: { code: string; name: string; countryId: string }): Promise<State> {
-        const response = await apiClient.post<State>('/api/v1/common-masters/states', data);
-        return response.data;
+        const response = await apiClient.post<State>('/common-masters/states', data);
+        return unwrap(response);
     }
 
     async updateState(id: string, data: Partial<State>): Promise<State> {
-        const response = await apiClient.put<State>(`/api/v1/common-masters/states/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<State>(`/common-masters/states/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteState(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/states/${id}`);
+        await apiClient.delete(`/common-masters/states/${id}`);
     }
 
     async createCity(data: { name: string; stateId: string; pincode?: string }): Promise<City> {
-        const response = await apiClient.post<City>('/api/v1/common-masters/cities', data);
-        return response.data;
+        const response = await apiClient.post<City>('/common-masters/cities', data);
+        return unwrap(response);
     }
 
     async updateCity(id: string, data: Partial<City>): Promise<City> {
-        const response = await apiClient.put<City>(`/api/v1/common-masters/cities/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<City>(`/common-masters/cities/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteCity(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/cities/${id}`);
+        await apiClient.delete(`/common-masters/cities/${id}`);
     }
 
     // ===========================
     // DESIGNATION CRUD
     // ===========================
     async createDesignation(data: { code: string; name: string; companyId: string }): Promise<{ id: string; code: string; name: string; companyId: string }> {
-        const response = await apiClient.post<{ id: string; code: string; name: string; companyId: string }>('/api/v1/common-masters/designations', data);
-        return response.data;
+        const response = await apiClient.post<{ id: string; code: string; name: string; companyId: string }>('/common-masters/designations', data);
+        return unwrap(response);
     }
 
     async updateDesignation(id: string, data: Partial<{ code: string; name: string; companyId: string }>): Promise<{ id: string; code: string; name: string; companyId: string }> {
-        const response = await apiClient.put<{ id: string; code: string; name: string; companyId: string }>(`/api/v1/common-masters/designations/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<{ id: string; code: string; name: string; companyId: string }>(`/common-masters/designations/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteDesignation(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/designations/${id}`);
+        await apiClient.delete(`/common-masters/designations/${id}`);
     }
 
     // ===========================
@@ -1517,39 +1530,39 @@ class CommonMastersService {
     async getAllShifts(companyId?: string): Promise<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }[]>(`/api/v1/common-masters/shifts?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }[]>(`/common-masters/shifts?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createShift(data: { code: string; name: string; startTime: string; endTime: string; companyId: string }): Promise<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }> {
-        const response = await apiClient.post<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }>('/api/v1/common-masters/shifts', data);
-        return response.data;
+        const response = await apiClient.post<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }>('/common-masters/shifts', data);
+        return unwrap(response);
     }
 
     async updateShift(id: string, data: Partial<{ code: string; name: string; startTime: string; endTime: string; companyId: string }>): Promise<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }> {
-        const response = await apiClient.put<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }>(`/api/v1/common-masters/shifts/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<{ id: string; code: string; name: string; startTime: string; endTime: string; companyId: string; isActive: boolean }>(`/common-masters/shifts/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteShift(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/shifts/${id}`);
+        await apiClient.delete(`/common-masters/shifts/${id}`);
     }
 
     // ===========================
     // HR GRADE CRUD
     // ===========================
     async createHrGrade(data: Partial<HrGrade> & { gradeCode: string; gradeName: string; companyId: string }): Promise<HrGrade> {
-        const response = await apiClient.post<HrGrade>('/api/v1/common-masters/grades', data);
-        return response.data;
+        const response = await apiClient.post<HrGrade>('/common-masters/grades', data);
+        return unwrap(response);
     }
 
     async updateHrGrade(id: string, data: Partial<HrGrade>): Promise<HrGrade> {
-        const response = await apiClient.put<HrGrade>(`/api/v1/common-masters/grades/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<HrGrade>(`/common-masters/grades/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteHrGrade(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/grades/${id}`);
+        await apiClient.delete(`/common-masters/grades/${id}`);
     }
 
     // ===========================
@@ -1558,22 +1571,22 @@ class CommonMastersService {
     async getAllWarehouses(companyId?: string): Promise<Warehouse[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Warehouse[]>(`/api/v1/common-masters/warehouses?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Warehouse[]>(`/common-masters/warehouses?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createWarehouse(data: Partial<Warehouse> & { warehouseCode?: string; code?: string; name?: string; companyId: string }): Promise<Warehouse> {
-        const response = await apiClient.post<Warehouse>('/api/v1/common-masters/warehouses', data);
-        return response.data;
+        const response = await apiClient.post<Warehouse>('/common-masters/warehouses', data);
+        return unwrap(response);
     }
 
     async updateWarehouse(id: string, data: Partial<Warehouse>): Promise<Warehouse> {
-        const response = await apiClient.put<Warehouse>(`/api/v1/common-masters/warehouses/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Warehouse>(`/common-masters/warehouses/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteWarehouse(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/warehouses/${id}`);
+        await apiClient.delete(`/common-masters/warehouses/${id}`);
     }
 
     // ===========================
@@ -1582,22 +1595,22 @@ class CommonMastersService {
     async getAllLocations(companyId?: string): Promise<Location[]> {
         const params = new URLSearchParams();
         if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Location[]>(`/api/v1/common-masters/locations?${params.toString()}`);
-        return response.data || [];
+        const response = await apiClient.get<Location[]>(`/common-masters/locations?${params.toString()}`);
+        return unwrap(response) || [];
     }
 
     async createLocation(data: Partial<Location> & { code: string; name: string; companyId: string }): Promise<Location> {
-        const response = await apiClient.post<Location>('/api/v1/common-masters/locations', data);
-        return response.data;
+        const response = await apiClient.post<Location>('/common-masters/locations', data);
+        return unwrap(response);
     }
 
     async updateLocation(id: string, data: Partial<Location>): Promise<Location> {
-        const response = await apiClient.put<Location>(`/api/v1/common-masters/locations/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<Location>(`/common-masters/locations/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteLocation(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/locations/${id}`);
+        await apiClient.delete(`/common-masters/locations/${id}`);
     }
 }
 

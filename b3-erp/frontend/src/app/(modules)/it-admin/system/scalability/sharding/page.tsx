@@ -49,12 +49,8 @@ export default function ShardingPage() {
                 <div className="flex justify-between items-center">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Database Sharding</h1>
-                        <p className="text-sm text-gray-500 mt-1">Manage data partitions and geographical distribution</p>
+                        <p className="text-sm text-gray-500 mt-1">Data partitions and geographical distribution, as reported by infrastructure monitoring</p>
                     </div>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-                        <Plus className="w-4 h-4" />
-                        Add Shard
-                    </button>
                 </div>
 
                 {/* Shard Map Visualization (Mock) */}
@@ -111,9 +107,6 @@ export default function ShardingPage() {
                                     Latency: <span className={`font-medium ${parseInt(shard.latency) > 100 ? 'text-red-600' : 'text-green-600'
                                         }`}>{shard.latency}</span>
                                 </div>
-                                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
-                                    Manage <ArrowRight className="w-4 h-4" />
-                                </button>
                             </div>
                         </div>
                     ))}

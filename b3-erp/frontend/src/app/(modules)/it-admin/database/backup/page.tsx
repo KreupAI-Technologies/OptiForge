@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Database, Plus, Download, RotateCcw, Trash2, CheckCircle, XCircle, Clock, HardDrive, Calendar, Settings } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
+import { RecordFormDialog } from '@/components/logistics/RecordDialogs';
 
 interface Backup {
   id: string;
@@ -71,6 +72,25 @@ export default function DatabaseBackupPage() {
   useEffect(() => {
     loadBackups();
   }, [loadBackups]);
+
+  const [backupSettings, setBackupSettings] = useState<Record<string, string>>({
+    location: '',
+    compression: '',
+    encryption: '',
+    retentionDays: '',
+  });
+  const [editingSettings, setEditingSettings] = useState(false);
+
+  useEffect(() => {
+    ItAdminService.getConfigValue('it.backup.settings')
+      .then((res) => {
+        const v = res?.value as Record<string, unknown> | undefined;
+        if (v && typeof v === 'object') {
+          setBackupSettings((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x ?? '')])) }));
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   const [scheduledBackups, setScheduledBackups] = useState<ScheduledBackup[]>([
     {
@@ -327,12 +347,6 @@ export default function DatabaseBackupPage() {
                         <RotateCcw className="w-5 h-5" />
                       </button>
                       <button
-                        className="p-2 hover:bg-green-50 rounded-lg text-green-600"
-
-                      >
-                        <Download className="w-5 h-5" />
-                      </button>
-                      <button
                         onClick={() => handleDelete(backup.id)}
                         className="p-2 hover:bg-red-50 rounded-lg text-red-600"
 
@@ -428,26 +442,29 @@ export default function DatabaseBackupPage() {
             <div className="space-y-3">
               <div className="bg-white rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Backup Location</p>
-                <p className="text-sm font-medium text-gray-900">/var/backups/erp</p>
+                <p className="text-sm font-medium text-gray-900">{backupSettings.location || 'Not set'}</p>
               </div>
 
               <div className="bg-white rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Compression</p>
-                <p className="text-sm font-medium text-gray-900">gzip (Level 6)</p>
+                <p className="text-sm font-medium text-gray-900">{backupSettings.compression || 'Not set'}</p>
               </div>
 
               <div className="bg-white rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Encryption</p>
-                <p className="text-sm font-medium text-gray-900">AES-256</p>
+                <p className="text-sm font-medium text-gray-900">{backupSettings.encryption || 'Not set'}</p>
               </div>
 
               <div className="bg-white rounded-lg p-3">
                 <p className="text-xs text-gray-600 mb-1">Default Retention</p>
-                <p className="text-sm font-medium text-gray-900">7 days</p>
+                <p className="text-sm font-medium text-gray-900">{backupSettings.retentionDays ? `${backupSettings.retentionDays} days` : 'Not set'}</p>
               </div>
             </div>
 
-            <button className="w-full mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium">
+            <button
+              onClick={() => setEditingSettings(true)}
+              className="w-full mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm font-medium"
+            >
               Configure Settings
             </button>
           </div>
@@ -464,6 +481,24 @@ export default function DatabaseBackupPage() {
           </div>
         </div>
       </div>
+    {editingSettings && (
+        <RecordFormDialog
+          title="Backup Settings"
+          fields={[
+            { name: 'location', label: 'Backup location', required: true, wide: true, placeholder: 's3://bucket/erp or /var/backups/erp' },
+            { name: 'compression', label: 'Compression', type: 'select', options: ['none', 'gzip (Level 6)', 'gzip (Level 9)', 'zstd'] },
+            { name: 'encryption', label: 'Encryption', type: 'select', options: ['none', 'AES-256'] },
+            { name: 'retentionDays', label: 'Default retention (days)', type: 'number', required: true },
+          ]}
+          initial={backupSettings}
+          onClose={() => setEditingSettings(false)}
+          onSubmit={async (v) => {
+            const next = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x === null || x === undefined ? '' : String(x)]));
+            await ItAdminService.setConfigValue('it.backup.settings', next);
+            setBackupSettings(next);
+          }}
+        />
+      )}
     </div>
   );
 }

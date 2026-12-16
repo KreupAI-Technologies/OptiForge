@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Save, CheckCircle, XCircle, Settings, Globe, Database, Cloud, Package, CreditCard, Truck, MessageSquare, RefreshCw, AlertTriangle, Link } from 'lucide-react';
+import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
 import { ItAdminService } from '@/services/it-admin.service';
 
 interface Integration {
@@ -25,6 +26,28 @@ interface Integration {
   features: string[];
 }
 
+const INTEGRATION_FIELDS: FieldDef[] = [
+  { name: 'name', label: 'Name', required: true },
+  {
+    name: 'category',
+    label: 'Category',
+    type: 'select',
+    required: true,
+    options: [
+      { value: 'erp', label: 'ERP Systems' },
+      { value: 'payment', label: 'Payment Gateways' },
+      { value: 'shipping', label: 'Shipping & Logistics' },
+      { value: 'communication', label: 'Communication' },
+      { value: 'storage', label: 'Storage' },
+      { value: 'analytics', label: 'Analytics' },
+    ],
+  },
+  { name: 'description', label: 'Description', type: 'textarea' },
+  { name: 'endpoint', label: 'Endpoint / base URL', wide: true, placeholder: 'https://…' },
+  { name: 'syncFrequency', label: 'Sync frequency', type: 'select', options: ['Real-time', 'Hourly', 'Daily', 'Weekly', 'Manual'] },
+  { name: 'features', label: 'Features (comma separated)', wide: true },
+];
+
 export default function IntegrationsPage() {
   const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -33,6 +56,7 @@ export default function IntegrationsPage() {
   const [integrations, setIntegrations] = useState<Integration[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -177,7 +201,10 @@ export default function IntegrationsPage() {
           <h1 className="text-2xl font-bold text-gray-900">System Integrations</h1>
           <p className="text-sm text-gray-500 mt-1">Manage third-party integrations and API connections</p>
         </div>
-        <button className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
+        <button
+          onClick={() => setAdding(true)}
+          className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2"
+        >
           <Plus className="w-4 h-4" />
           Add Integration
         </button>
@@ -375,6 +402,45 @@ export default function IntegrationsPage() {
           </div>
         </div>
       </div>
+    {adding && (
+        <RecordFormDialog
+          title="Add Integration"
+          subtitle="Starts inactive; configure and activate it from its card."
+          fields={INTEGRATION_FIELDS}
+          submitLabel="Add Integration"
+          onClose={() => setAdding(false)}
+          onSubmit={async (v) => {
+            const i: any = await ItAdminService.createIntegration({
+              name: String(v.name ?? '').trim(),
+              category: String(v.category ?? 'erp'),
+              description: String(v.description ?? ''),
+              status: 'inactive',
+              icon: 'globe',
+              config: v.endpoint ? { endpoint: String(v.endpoint) } : {},
+              syncFrequency: v.syncFrequency ? String(v.syncFrequency) : undefined,
+              features: String(v.features ?? '')
+                .split(',')
+                .map((f) => f.trim())
+                .filter(Boolean),
+            } as any);
+            setIntegrations((list) => [
+              ...list,
+              {
+                id: String(i.id),
+                name: i.name ?? '',
+                category: (i.category as Integration['category']) ?? 'erp',
+                description: i.description ?? '',
+                status: (i.status as Integration['status']) ?? 'inactive',
+                icon: i.icon ?? 'globe',
+                config: (i.config as Integration['config']) ?? {},
+                lastSync: i.lastSync,
+                syncFrequency: i.syncFrequency,
+                features: Array.isArray(i.features) ? i.features : [],
+              },
+            ]);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1051,6 +1051,13 @@ class ItAdminServiceClass {
     return request<LicenseUserDto[]>(`/it-admin/license-users${qs(params)}`);
   }
 
+  async createLicenseUser(data: Partial<LicenseUserDto>): Promise<LicenseUserDto> {
+    return request<LicenseUserDto>('/it-admin/license-users', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
   async updateLicenseUser(
     id: string,
     data: Partial<LicenseUserDto>,
@@ -1127,6 +1134,10 @@ class ItAdminServiceClass {
       method: 'PUT',
       body: JSON.stringify(data),
     });
+  }
+
+  async deleteWebhookEndpoint(id: string): Promise<void> {
+    await request<void>(`/it-admin/webhook-endpoints/${id}`, { method: 'DELETE' });
   }
 
   // --- API Endpoints ---
@@ -1352,6 +1363,13 @@ class ItAdminServiceClass {
     category?: string;
   }): Promise<IntegrationConfigDto[]> {
     return request<IntegrationConfigDto[]>(`/it-admin/integrations${qs(params)}`);
+  }
+
+  async createIntegration(data: Partial<IntegrationConfigDto>): Promise<IntegrationConfigDto> {
+    return request<IntegrationConfigDto>('/it-admin/integrations', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async updateIntegration(

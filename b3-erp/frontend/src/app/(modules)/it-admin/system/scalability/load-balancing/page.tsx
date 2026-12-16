@@ -49,12 +49,8 @@ export default function LoadBalancingPage() {
                 <div className="flex justify-between items-center">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Load Balancing</h1>
-                        <p className="text-sm text-gray-500 mt-1">Configure traffic distribution and server pools</p>
+                        <p className="text-sm text-gray-500 mt-1">Traffic distribution and server pools, as reported by infrastructure monitoring</p>
                     </div>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-                        <Plus className="w-4 h-4" />
-                        Create Load Balancer
-                    </button>
                 </div>
 
                 {/* Load Balancers List */}
@@ -75,17 +71,6 @@ export default function LoadBalancingPage() {
                                         </div>
                                         <p className="text-sm text-gray-500 mt-1">{lb.region} • {lb.algorithm}</p>
                                     </div>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
-                                        <RefreshCw className="w-5 h-5" />
-                                    </button>
-                                    <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
-                                        <Settings className="w-5 h-5" />
-                                    </button>
-                                    <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
-                                        <MoreVertical className="w-5 h-5" />
-                                    </button>
                                 </div>
                             </div>
 

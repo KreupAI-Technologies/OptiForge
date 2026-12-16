@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Users, Monitor, Smartphone, Clock, MapPin, XCircle, Shield, AlertTriangle, RefreshCw, Settings, Download, Trash2, Eye, Loader2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService, UserSessionDto } from '@/services/it-admin.service';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface ActiveSession {
   id: string;
@@ -106,6 +107,7 @@ const SessionManagementPage = () => {
   });
 
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
+  const [viewing, setViewing] = useState<ActiveSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -535,8 +537,9 @@ const SessionManagementPage = () => {
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
+                            onClick={() => setViewing(session)}
+                            title="Session details"
                             className="text-blue-600 hover:text-blue-700 p-1"
-                           
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -747,6 +750,13 @@ const SessionManagementPage = () => {
           </div>
         )}
       </div>
+    {viewing && (
+        <RecordDetailsDialog
+          title={`Session — ${viewing.userName ?? viewing.id}`}
+          record={viewing as unknown as Record<string, unknown>}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </div>
   );
 };

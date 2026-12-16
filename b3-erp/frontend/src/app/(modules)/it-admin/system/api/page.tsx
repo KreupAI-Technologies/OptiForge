@@ -20,11 +20,41 @@ interface ApiEndpoint {
     response?: string;
 }
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+const API_ORIGIN = API_BASE.replace(/\/api\/v\d+\/?$/, '');
+const SWAGGER_URL = `${API_ORIGIN}/api/docs`;
+const OPENAPI_JSON_URL = `${API_ORIGIN}/api/docs-json`;
+const endpointUrl = (path: string) =>
+    /^https?:/.test(path) ? path : path.startsWith('/api/') ? `${API_ORIGIN}${path}` : `${API_BASE}${path.startsWith('/') ? '' : '/'}${path}`;
+const canTry = (e: { method: string; path: string }) => e.method === 'GET' && !/[:{]/.test(e.path);
+
 export default function ApiDocsPage() {
     const router = useRouter();
     const [selectedSection, setSelectedSection] = useState('authentication');
     const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null);
     const [expandedEndpoints, setExpandedEndpoints] = useState<string[]>([]);
+    const [tryResults, setTryResults] = useState<Record<string, { status: number | null; body: string; busy: boolean }>>({});
+
+    const tryEndpoint = async (e: { id: string; method: string; path: string }) => {
+        if (!canTry(e)) {
+            window.open(SWAGGER_URL, '_blank', 'noopener');
+            return;
+        }
+        setTryResults((r) => ({ ...r, [e.id]: { status: null, body: '', busy: true } }));
+        try {
+            const res = await fetch(endpointUrl(e.path), { credentials: 'include', headers: { Accept: 'application/json' } });
+            const text = await res.text();
+            let body = text;
+            try {
+                body = JSON.stringify(JSON.parse(text), null, 2);
+            } catch {
+                // not JSON
+            }
+            setTryResults((r) => ({ ...r, [e.id]: { status: res.status, body: body.slice(0, 20000), busy: false } }));
+        } catch (err) {
+            setTryResults((r) => ({ ...r, [e.id]: { status: null, body: err instanceof Error ? err.message : 'Request failed', busy: false } }));
+        }
+    };
 
     const copyToClipboard = (text: string) => {
         navigator.clipboard.writeText(text);
@@ -105,14 +135,10 @@ export default function ApiDocsPage() {
                     <p className="text-sm text-gray-500 mt-1">RESTful API reference and playground</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
+                    <a href={SWAGGER_URL} target="_blank" rel="noopener noreferrer" className="px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
                         <ExternalLink className="w-4 h-4" />
                         Open Swagger UI
-                    </button>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-                        <Shield className="w-4 h-4" />
-                        Generate API Key
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -138,12 +164,9 @@ export default function ApiDocsPage() {
                     <div className="mt-8 pt-6 border-t border-gray-200">
                         <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-2 px-2">Client Libraries</h2>
                         <div className="space-y-2">
-                            <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">
-                                <Code className="w-4 h-4" /> Node.js SDK
-                            </button>
-                            <button className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">
-                                <Code className="w-4 h-4" /> Python SDK
-                            </button>
+                            <a href={OPENAPI_JSON_URL} target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 rounded-lg">
+                                <Code className="w-4 h-4" /> OpenAPI spec (generate any SDK)
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -247,10 +270,25 @@ export default function ApiDocsPage() {
                                             </div>
                                         </div>
 
+                                        {tryResults[endpoint.id] && !tryResults[endpoint.id].busy && (
+                                            <div className="mt-4">
+                                                <h3 className="text-sm font-bold text-gray-900 mb-2">
+                                                    Live response {tryResults[endpoint.id].status !== null && `(HTTP ${tryResults[endpoint.id].status})`}
+                                                </h3>
+                                                <div className="bg-gray-900 rounded-lg p-3 font-mono text-xs text-green-300 overflow-x-auto max-h-80">
+                                                    <pre>{tryResults[endpoint.id].body || '(empty)'}</pre>
+                                                </div>
+                                            </div>
+                                        )}
                                         <div className="mt-6 flex justify-end">
-                                            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 text-sm">
+                                            <button
+                                                onClick={() => tryEndpoint(endpoint)}
+                                                disabled={tryResults[endpoint.id]?.busy}
+                                                title={canTry(endpoint) ? 'Send this request with your session' : 'Opens Swagger UI to fill in parameters and body'}
+                                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 text-sm disabled:opacity-50"
+                                            >
                                                 <Play className="w-4 h-4" />
-                                                Try it out
+                                                {tryResults[endpoint.id]?.busy ? 'Sending…' : canTry(endpoint) ? 'Try it out' : 'Try in Swagger'}
                                             </button>
                                         </div>
                                     </div>

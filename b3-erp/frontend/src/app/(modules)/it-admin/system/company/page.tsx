@@ -126,7 +126,7 @@ export default function CompanySettingsPage() {
           fiscalYearStart: emptySettings.fiscalYearStart,
           employees: emptySettings.employees,
           founded: emptySettings.founded,
-          logoUrl: emptySettings.logoUrl,
+          logoUrl: get('company.logo') || emptySettings.logoUrl,
         };
         if (!cancelled) setSettings(mapped);
       } catch (err) {
@@ -161,6 +161,44 @@ export default function CompanySettingsPage() {
     setHasChanges(true);
   };
 
+  const logoInput = React.useRef<HTMLInputElement>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+
+  // The logo is stored as a small data URL in system config: scaled down to
+  // fit 256px so it stays well inside the API's request size limit.
+  const handleLogoFile = async (file: File | undefined) => {
+    setLogoError(null);
+    if (!file) return;
+    if (!/^image\/(png|jpe?g)$/.test(file.type) || file.size > 2 * 1024 * 1024) {
+      setLogoError('Choose a PNG or JPG image up to 2MB.');
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Could not read the image'));
+        el.src = url;
+      });
+      const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      let data = canvas.toDataURL('image/png');
+      if (data.length > 60000) data = canvas.toDataURL('image/jpeg', 0.8);
+      if (data.length > 80000) {
+        setLogoError('The image is too detailed to store; try a simpler logo.');
+        return;
+      }
+      handleChange('logoUrl', data);
+    } catch (e) {
+      setLogoError(e instanceof Error ? e.message : 'Could not read the image');
+    }
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     setSaveBanner(null);
@@ -192,6 +230,7 @@ export default function CompanySettingsPage() {
       ['regional.date_format', settings.dateFormat],
       ['regional.time_format', settings.timeFormat === '12-hour' ? '12h' : '24h'],
       ['fiscal.year_start', monthToNumber[settings.financialYear.startMonth] ?? ''],
+      ['company.logo', settings.logoUrl],
     ];
     try {
       await Promise.all(entries.map(([key, value]) => ItAdminService.setConfigValue(key, value)));
@@ -510,10 +549,29 @@ export default function CompanySettingsPage() {
               ) : (
                 <Building2 className="w-16 h-16 text-gray-300 mb-2" />
               )}
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">
+              <input
+                ref={logoInput}
+                type="file"
+                accept="image/png,image/jpeg"
+                className="hidden"
+                onChange={(e) => {
+                  handleLogoFile(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                onClick={() => logoInput.current?.click()}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+              >
                 Upload Logo
               </button>
-              <p className="text-xs text-gray-500 mt-2">PNG, JPG up to 2MB</p>
+              {settings.logoUrl && (
+                <button onClick={() => handleChange('logoUrl', '')} className="ml-2 px-4 py-2 text-sm text-gray-600 hover:text-red-600">
+                  Remove
+                </button>
+              )}
+              <p className="text-xs text-gray-500 mt-2">PNG, JPG up to 2MB — save settings to apply</p>
+              {logoError && <p className="text-xs text-red-600 mt-1">{logoError}</p>}
             </div>
           </div>
 
