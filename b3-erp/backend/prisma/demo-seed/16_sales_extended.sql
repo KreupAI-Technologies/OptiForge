@@ -286,15 +286,15 @@ INSERT INTO sales_handovers
    "requiredDocuments", "clientRequestDate", "createdAt", "updatedAt")
 VALUES
   (:company,'HO-DEMO-2025-0001','PRJ-DEMO-2025-001','Harbour Grill — Main Kitchen Combi Oven Line',
-   'Harbour Grill Restaurants','Sarah Mitchell','Deepak Joshi','2025-11-03','Completed',100,5,5,'2025-10-20','2025-10-22 09:00:00','2025-11-03 17:00:00'),
+   'Harbour Grill Restaurants','Sarah Mitchell','Deepak Joshi','2025-11-03','Accepted',100,5,5,'2025-10-20','2025-10-22 09:00:00','2025-11-03 17:00:00'),
   (:company,'HO-DEMO-2025-0002','PRJ-DEMO-2025-002','Golden Spoon — Central Kitchen Fitout (Phoenix)',
-   'Golden Spoon Franchises','Sarah Mitchell','Ravi Menon','2025-12-19','Completed',100,6,6,'2025-12-01','2025-12-02 10:30:00','2025-12-19 16:30:00'),
+   'Golden Spoon Franchises','Sarah Mitchell','Ravi Menon','2025-12-19','Accepted',100,6,6,'2025-12-01','2025-12-02 10:30:00','2025-12-19 16:30:00'),
   (:company,'HO-DEMO-2026-0003','PRJ-DEMO-2026-003','Summit Catering — Blast Chiller Installation',
-   'Summit Catering Services','David Williams','Ganesh Patil','2026-01-19','Completed',100,5,5,'2026-01-05','2026-01-06 09:15:00','2026-01-19 15:45:00'),
+   'Summit Catering Services','David Williams','Ganesh Patil','2026-01-19','Accepted',100,5,5,'2026-01-05','2026-01-06 09:15:00','2026-01-19 15:45:00'),
   (:company,'HO-DEMO-2026-0004','PRJ-DEMO-2026-004','Lakeside Resort — Dishwashing Line Upgrade',
-   'Lakeside Resort & Spa','David Williams','Deepak Joshi','2026-02-10','In Progress',75,3,4,'2026-01-26','2026-01-27 11:00:00','2026-08-28 10:20:00'),
+   'Lakeside Resort & Spa','David Williams','Deepak Joshi','2026-02-10','Pending',75,3,4,'2026-01-26','2026-01-27 11:00:00','2026-08-28 10:20:00'),
   (:company,'HO-DEMO-2026-0005','PRJ-DEMO-2026-005','Blue Fig — Banquet Kitchen Line (NYC)',
-   'Blue Fig Hotels Group','Sarah Mitchell','Ravi Menon','2026-03-18','In Progress',67,4,6,'2026-03-02','2026-03-03 09:40:00','2026-09-02 14:05:00'),
+   'Blue Fig Hotels Group','Sarah Mitchell','Ravi Menon','2026-03-18','Pending',67,4,6,'2026-03-02','2026-03-03 09:40:00','2026-09-02 14:05:00'),
   (:company,'HO-DEMO-2026-0006','PRJ-DEMO-2026-006','Metro Hospital — Cold Room & Refrigeration Package',
    'Metro Hospital Kitchens','Sarah Mitchell','Ganesh Patil','2026-04-15','Pending',67,2,3,'2026-04-01','2026-04-02 10:10:00','2026-09-05 09:30:00');
 
@@ -333,3 +333,10 @@ VALUES
    'HACCP Compliance Checklist','Quality','Uploaded','2026-04-12','Ganesh Patil','Cold-chain temperature mapping plan for hospital kitchen.',2,'2026-04-12 16:10:00','2026-04-12 16:10:00'),
   (:company,'PRJ-DEMO-2026-006','PRJ-DEMO-2026-006','Metro Hospital — Cold Room & Refrigeration Package','Metro Hospital Kitchens',
    'Refrigeration Load Calculations','Technical','Missing',NULL,NULL,NULL,3,'2026-04-12 16:15:00','2026-09-05 09:30:00');
+
+-- Link the package documents to their handover (sales_handover_package_documents.handoverId).
+UPDATE sales_handover_package_documents d
+   SET "handoverId" = h.id::text
+  FROM sales_handovers h
+ WHERE d."companyId" = :company AND h."companyId" = :company
+   AND d."handoverId" IS NULL AND d."projectId" = h."projectNumber";

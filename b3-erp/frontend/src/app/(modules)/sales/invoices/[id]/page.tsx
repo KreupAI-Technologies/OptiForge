@@ -7,6 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, Printer, Mail, CheckCircle } from 'lucide-react';
 import { InvoiceService, Invoice, InvoiceStatus } from '@/services/invoice.service';
+import { RecordPaymentModal, SendInvoiceModal, VoidInvoiceModal } from '@/components/finance/ar/InvoiceActionModals';
+
+const NEXT_STEP: Partial<Record<InvoiceStatus, { label: string; run: (id: string) => Promise<Invoice> }>> = {
+    [InvoiceStatus.DRAFT]: { label: 'Submit for approval', run: (id) => InvoiceService.submitInvoice(id) },
+    [InvoiceStatus.PENDING_APPROVAL]: { label: 'Approve', run: (id) => InvoiceService.approveInvoice(id) },
+    [InvoiceStatus.APPROVED]: { label: 'Post to ledger', run: (id) => InvoiceService.postInvoice(id) },
+};
 
 export default function InvoiceDetailPage() {
     const params = useParams();
@@ -16,6 +23,12 @@ export default function InvoiceDetailPage() {
     const [invoice, setInvoice] = useState<Invoice | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [dialog, setDialog] = useState<'pay' | 'send' | 'void' | null>(null);
+    const [customerEmail, setCustomerEmail] = useState<string | undefined>();
+    const [notice, setNotice] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [stepping, setStepping] = useState(false);
+    const [reload, setReload] = useState(0);
 
     useEffect(() => {
         let active = true;
@@ -24,6 +37,8 @@ export default function InvoiceDetailPage() {
                 setLoading(true);
                 const data = await InvoiceService.getInvoiceById(invoiceId);
                 if (active) setInvoice(data);
+                const parties = await InvoiceService.getParties('Customer').catch(() => []);
+                if (active) setCustomerEmail(parties.find((p) => p.id === data.partyId)?.email);
             } catch (err) {
                 if (active) setError(err instanceof Error ? err.message : 'Failed to load invoice');
             } finally {
@@ -31,7 +46,23 @@ export default function InvoiceDetailPage() {
             }
         })();
         return () => { active = false; };
-    }, [invoiceId]);
+    }, [invoiceId, reload]);
+
+    const runStep = async () => {
+        const step = invoice ? NEXT_STEP[invoice.status] : undefined;
+        if (!invoice || !step) return;
+        setStepping(true);
+        setActionError(null);
+        try {
+            const r = await step.run(invoice.id);
+            setNotice(`Invoice is now ${r.statusLabel || r.status}.`);
+            setReload((n) => n + 1);
+        } catch (err) {
+            setActionError(err instanceof Error ? err.message : 'That step failed');
+        } finally {
+            setStepping(false);
+        }
+    };
 
     const formatDate = (d?: Date | string) => {
         if (!d) return '-';
@@ -57,6 +88,9 @@ export default function InvoiceDetailPage() {
     const lineItems = invoice.lineItems ?? [];
     const isPaid = invoice.status === InvoiceStatus.PAID;
     const amountPaid = invoice.amountPaid ?? 0;
+    const step = NEXT_STEP[invoice.status];
+    const open = invoice.isPosted && invoice.amountDue > 0;
+    const voidable = invoice.status !== InvoiceStatus.VOID && invoice.status !== InvoiceStatus.CANCELLED && amountPaid <= 0;
 
     return (
         <div className="w-full px-4 py-2">
@@ -87,7 +121,7 @@ export default function InvoiceDetailPage() {
                         <Printer className="mr-2 h-4 w-4" />
                         Print
                     </Button>
-                    <Button variant="outline" onClick={() => { if (invoice.customerEmail) window.location.href = `mailto:${invoice.customerEmail}`; }}>
+                    <Button variant="outline" disabled={!invoice.isPosted} onClick={() => setDialog('send')}>
                         <Mail className="mr-2 h-4 w-4" />
                         Email
                     </Button>
@@ -97,6 +131,9 @@ export default function InvoiceDetailPage() {
                     </Button>
                 </div>
             </div>
+
+            {notice && <p className="mb-3 rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">{notice}</p>}
+            {actionError && <p className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>}
 
             {/* Invoice Content */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -200,15 +237,28 @@ export default function InvoiceDetailPage() {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            <Button className="w-full" variant="outline" onClick={() => router.push(`/sales/invoices/${invoiceId}#payment`)}>
+                            {step && (
+                                <Button className="w-full" disabled={stepping} onClick={runStep}>
+                                    {stepping ? 'Working…' : step.label}
+                                </Button>
+                            )}
+                            <Button className="w-full" variant="outline" disabled={!open} onClick={() => setDialog('pay')}>
                                 Record Payment
                             </Button>
-                            <Button className="w-full" variant="outline" onClick={() => { if (invoice.customerEmail) window.location.href = `mailto:${invoice.customerEmail}`; }}>
+                            <Button className="w-full" variant="outline" disabled={!open} onClick={() => setDialog('send')}>
                                 Send Reminder
                             </Button>
-                            <Button className="w-full" variant="outline" onClick={() => router.push('/sales/invoices/credit-notes')}>
-                                Create Credit Note
+                            <Button className="w-full" variant="outline" onClick={() => router.push('/sales/returns')}>
+                                Raise a Return / Credit Note
                             </Button>
+                            {voidable && (
+                                <Button className="w-full" variant="outline" onClick={() => setDialog('void')}>
+                                    {invoice.isPosted ? 'Void Invoice' : 'Cancel Invoice'}
+                                </Button>
+                            )}
+                            {!open && !step && invoice.status !== InvoiceStatus.PAID && (
+                                <p className="text-xs text-gray-500">Payments and reminders apply to posted invoices with money owed.</p>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -238,6 +288,31 @@ export default function InvoiceDetailPage() {
                     )}
                 </div>
             </div>
+            <RecordPaymentModal
+                isOpen={dialog === 'pay'}
+                invoice={invoice}
+                onClose={() => setDialog(null)}
+                onRecorded={(no) => {
+                    setNotice(`Receipt ${no} saved as a draft. Approve and post it in Finance > Payments to settle the invoice.`);
+                    setReload((n) => n + 1);
+                }}
+            />
+            <SendInvoiceModal
+                isOpen={dialog === 'send'}
+                invoice={invoice}
+                defaultTo={customerEmail}
+                onClose={() => setDialog(null)}
+                onSent={(q) => setNotice(`Queued ${q} email${q === 1 ? '' : 's'}.`)}
+            />
+            <VoidInvoiceModal
+                isOpen={dialog === 'void'}
+                invoice={invoice}
+                onClose={() => setDialog(null)}
+                onVoided={(inv) => {
+                    setNotice(`Invoice is now ${inv.statusLabel || inv.status}.`);
+                    setReload((n) => n + 1);
+                }}
+            />
         </div>
     );
 }
