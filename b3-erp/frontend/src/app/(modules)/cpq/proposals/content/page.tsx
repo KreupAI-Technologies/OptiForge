@@ -1,469 +1,251 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import {
-  FileText,
-  Search,
-  Filter,
-  Plus,
-  Edit,
-  Trash2,
-  Eye,
-  Copy,
-  Image,
-  Video,
-  FileImage,
-  Folder,
-  BarChart3,
-  TrendingUp,
-  Download,
-  AlertCircle
-} from 'lucide-react'
-import { cpqProposalService } from '@/services/cpq'
-import {
-  UploadContentModal,
-  ViewContentModal,
-  EditContentModal,
-  AddToProposalModal,
-  OrganizeContentModal,
-  ContentItem as ContentItemType
-} from '@/components/cpq/ProposalContentModals'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { FileText, Search, Plus, Edit, Trash2, Eye, Copy, Image, Video, Folder, TrendingUp, Download, FilePlus, Power, Paperclip } from 'lucide-react'
+import { cpqProposalService, ContentLibraryItem, ContentType, Proposal } from '@/services/cpq/cpq-proposal.service'
+import { apiClient, errorText } from '@/services/cpq/http'
+import { exportToCsv } from '@/lib/export'
+import { Notice, NoticeState, Shell, ConfirmDialog, inputCls, day } from '@/components/cpq/CpqUi'
 
-interface ContentItem {
-  id: string
-  name: string
-  type: 'text' | 'image' | 'video' | 'document' | 'case-study' | 'specification'
-  category: string
-  description: string
-  fileSize?: string
-  usageCount: number
-  lastUsed: string
-  tags: string[]
-  status: 'approved' | 'pending' | 'draft'
-  createdBy: string
-  createdDate: string
-}
+const TYPES: { value: ContentType; label: string }[] = [
+  { value: 'text_block', label: 'Text blocks' },
+  { value: 'image', label: 'Images' },
+  { value: 'document', label: 'Documents' },
+  { value: 'video', label: 'Videos' },
+  { value: 'case_study', label: 'Case studies' },
+  { value: 'testimonial', label: 'Testimonials' },
+]
+
+type Dialog = null | { kind: 'edit'; item: Partial<ContentLibraryItem> } | { kind: 'view' | 'delete' | 'add'; item: ContentLibraryItem }
+
+/** Absolute link to a stored file (attachments download) or an external URL. */
+const fileHref = (url?: string) => (url && url.startsWith('/attachments/') ? `${apiClient.defaults.baseURL ?? ''}${url}` : url)
 
 export default function CPQProposalsContentPage() {
-  const router = useRouter()
+  const [items, setItems] = useState<ContentLibraryItem[]>([])
+  const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState<NoticeState>(null)
+  const [type, setType] = useState<ContentType | ''>('')
+  const [category, setCategory] = useState('')
+  const [showInactive, setShowInactive] = useState(false)
+  const [search, setSearch] = useState('')
+  const [dialog, setDialog] = useState<Dialog>(null)
 
-  const [content, setContent] = useState<ContentItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      setIsLoading(true)
-      setLoadError(null)
-      try {
-        // Backend returns the ContentLibraryItem ORM shape (contentType/category/
-        // name/content/tags/usageCount/isActive/createdBy/createdAt); map it to this
-        // page's ContentItem model. fileSize and approval status are not tracked on
-        // the library record, so they fall back to defaults.
-        const raw = (await cpqProposalService.findAllContentLibraryItems()) as any[]
-        const typeMap: Record<string, ContentItem['type']> = {
-          text: 'text',
-          image: 'image',
-          video: 'video',
-          document: 'document',
-          table: 'document',
-          clause: 'text',
-        }
-        const toDate = (v: unknown): string =>
-          v ? new Date(v as string).toISOString().split('T')[0] : ''
-        const mapped: ContentItem[] = (raw ?? []).map((c) => ({
-          id: c.id ?? '',
-          name: c.name ?? '',
-          type: typeMap[String(c.contentType ?? '').toLowerCase()] ?? 'document',
-          category: c.category ?? '',
-          description: typeof c.content === 'string' ? c.content.slice(0, 160) : '',
-          fileSize: c.fileSize ?? undefined,
-          usageCount: Number(c.usageCount ?? 0),
-          lastUsed: toDate(c.updatedAt ?? c.createdAt),
-          tags: Array.isArray(c.tags) ? c.tags : [],
-          status: c.isActive === false ? 'draft' : 'approved',
-          createdBy: c.createdBy ?? '',
-          createdDate: toDate(c.createdAt),
-        }))
-        if (!cancelled) setContent(mapped)
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load content library')
-          setContent([])
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false)
-      }
-    }
-    load()
-    return () => {
-      cancelled = true
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      setItems(await cpqProposalService.findAllContentLibraryItems())
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err, 'Could not load the content library') })
+    } finally {
+      setLoading(false)
     }
   }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'image': return <Image className="h-5 w-5" />
-      case 'video': return <Video className="h-5 w-5" />
-      case 'document': return <FileText className="h-5 w-5" />
-      case 'case-study': return <BarChart3 className="h-5 w-5" />
-      case 'specification': return <FileImage className="h-5 w-5" />
-      default: return <FileText className="h-5 w-5" />
+  const categories = useMemo(() => [...new Set(items.map((i) => i.category).filter(Boolean) as string[])].sort(), [items])
+  const term = search.trim().toLowerCase()
+  const shown = items.filter(
+    (i) =>
+      (showInactive || i.isActive) &&
+      (!type || i.contentType === type) &&
+      (!category || i.category === category) &&
+      (!term || [i.name, i.description, i.content, ...(i.tags ?? [])].some((v) => v?.toLowerCase().includes(term))),
+  )
+
+  const toggle = async (i: ContentLibraryItem) => {
+    try {
+      await cpqProposalService.updateContentLibraryItem(i.id, { isActive: !i.isActive })
+      setNotice({ kind: 'ok', text: `${i.name} ${i.isActive ? 'archived' : 'restored'}` })
+      await load()
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err) })
     }
-  }
-
-  const getTypeColor = (type: string) => {
-    const colors: any = {
-      text: 'bg-gray-100 text-gray-700 border-gray-200',
-      image: 'bg-blue-100 text-blue-700 border-blue-200',
-      video: 'bg-purple-100 text-purple-700 border-purple-200',
-      document: 'bg-green-100 text-green-700 border-green-200',
-      'case-study': 'bg-orange-100 text-orange-700 border-orange-200',
-      specification: 'bg-pink-100 text-pink-700 border-pink-200'
-    }
-    return colors[type] || colors.document
-  }
-
-  const getStatusColor = (status: string) => {
-    const colors: any = {
-      approved: 'bg-green-100 text-green-700 border-green-200',
-      pending: 'bg-orange-100 text-orange-700 border-orange-200',
-      draft: 'bg-gray-100 text-gray-700 border-gray-200'
-    }
-    return colors[status] || colors.draft
-  }
-
-  const totalContent = content.length
-  const approvedContent = content.filter(c => c.status === 'approved').length
-  const totalUsage = content.reduce((sum, c) => sum + c.usageCount, 0)
-  const contentTypes = Array.from(new Set(content.map(c => c.type))).length
-
-  // Modal states
-  const [isUploadOpen, setIsUploadOpen] = useState(false)
-  const [isViewOpen, setIsViewOpen] = useState(false)
-  const [isEditOpen, setIsEditOpen] = useState(false)
-  const [isAddToProposalOpen, setIsAddToProposalOpen] = useState(false)
-  const [isOrganizeOpen, setIsOrganizeOpen] = useState(false)
-  const [selectedContent, setSelectedContent] = useState<ContentItem | null>(null)
-
-  // Convert local content to ContentItemType
-  const convertToContentItemType = (item: ContentItem): ContentItemType => ({
-    id: item.id,
-    contentId: item.id,
-    title: item.name,
-    type: item.type,
-    category: item.category,
-    size: item.fileSize || '0 KB',
-    format: item.type === 'document' ? 'PDF' : item.type === 'image' ? 'PNG' : item.type === 'video' ? 'MP4' : 'TXT',
-    description: item.description,
-    usageCount: item.usageCount,
-    lastUsed: item.lastUsed,
-    createdDate: item.createdDate,
-    tags: item.tags,
-    status: item.status === 'approved' ? 'active' : 'archived',
-    createdBy: item.createdBy,
-    version: '1.0'
-  })
-
-  // Modal handlers
-  const handleUpload = (content: any) => {
-    console.log('Uploading content:', content)
-  }
-
-  const handleEdit = (item: ContentItem) => {
-    setSelectedContent(item)
-    setIsEditOpen(true)
-  }
-
-  const handleView = (item: ContentItem) => {
-    setSelectedContent(item)
-    setIsViewOpen(true)
-  }
-
-  const handleAddToProposal = (item: ContentItem) => {
-    setSelectedContent(item)
-    setIsAddToProposalOpen(true)
-  }
-
-  const handleSaveEdit = (editedContent: ContentItemType) => {
-    console.log('Saving edited content:', editedContent)
-  }
-
-  const handleAdd = (data: any) => {
-    console.log('Adding content to proposal:', data)
-  }
-
-  const handleOrganize = (data: any) => {
-    console.log('Organizing content:', data)
   }
 
   return (
     <div className="w-full h-full px-4 py-2">
-      {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading content library…
-        </div>
-      )}
-      {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4" />
-          {loadError}
-        </div>
-      )}
-      {!isLoading && !loadError && content.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-          No content items found.
-        </div>
-      )}
-      {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
-        <div className="flex items-center gap-3">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button
-            onClick={() => setIsOrganizeOpen(true)}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
-          >
-            <Folder className="h-4 w-4" />
-            Organize
-          </button>
-          <button
-            onClick={() => setIsUploadOpen(true)}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Plus className="h-4 w-4" />
-            Upload Content
-          </button>
-        </div>
-      </div>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-blue-600">Total Content</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalContent}</p>
-              <p className="text-xs text-blue-700 mt-1">Items available</p>
-            </div>
-            <FileText className="h-10 w-10 text-blue-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Approved</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{approvedContent}</p>
-              <p className="text-xs text-green-700 mt-1">Ready to use</p>
-            </div>
-            <Eye className="h-10 w-10 text-green-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-purple-600">Total Usage</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{totalUsage}</p>
-              <p className="text-xs text-purple-700 mt-1">Times used</p>
-            </div>
-            <TrendingUp className="h-10 w-10 text-purple-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-orange-600">Content Types</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{contentTypes}</p>
-              <p className="text-xs text-orange-700 mt-1">Different formats</p>
-            </div>
-            <Folder className="h-10 w-10 text-orange-600" />
-          </div>
-        </div>
-      </div>
-
-      {/* Category Filters */}
-      <div className="mb-3 flex gap-3 overflow-x-auto pb-2">
-        <button className="px-4 py-2 bg-blue-100 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-200 text-sm font-medium whitespace-nowrap">
-          All Content ({totalContent})
+      <Notice notice={notice} onClose={() => setNotice(null)} />
+      <div className="mb-3 flex justify-end gap-3">
+        <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Show archived</label>
+        <button onClick={() => exportToCsv('proposal-content', shown.map((i) => ({ name: i.name, type: i.contentType, category: i.category ?? '', tags: (i.tags ?? []).join('; '), usage: i.usageCount, active: i.isActive, file: i.fileUrl ?? '' })))}
+          disabled={!shown.length} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
+          <Download className="h-4 w-4" /> Export
         </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Images ({content.filter(c => c.type === 'image').length})
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Documents ({content.filter(c => c.type === 'document').length})
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Videos ({content.filter(c => c.type === 'video').length})
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Case Studies ({content.filter(c => c.type === 'case-study').length})
+        <button onClick={() => setDialog({ kind: 'edit', item: { contentType: 'text_block', isActive: true } })} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <Plus className="h-4 w-4" /> Add Content
         </button>
       </div>
 
-      {/* Search Bar */}
-      <div className="mb-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search content by name, category, or tags..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
+        <Stat label="Items" value={items.length} icon={<Folder className="h-7 w-7 text-blue-600" />} />
+        <Stat label="Text blocks" value={items.filter((i) => i.contentType === 'text_block').length} icon={<FileText className="h-7 w-7 text-gray-600" />} />
+        <Stat label="Media" value={items.filter((i) => ['image', 'video', 'document'].includes(i.contentType)).length} icon={<Image className="h-7 w-7 text-purple-600" />} />
+        <Stat label="Times used" value={items.reduce((s, i) => s + Number(i.usageCount || 0), 0)} icon={<TrendingUp className="h-7 w-7 text-green-600" />} />
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Tab active={!type} onClick={() => setType('')}>All Content ({items.length})</Tab>
+        {TYPES.map((t) => <Tab key={t.value} active={type === t.value} onClick={() => setType(t.value)}>{t.label} ({items.filter((i) => i.contentType === t.value).length})</Tab>)}
+        {categories.length > 0 && (
+          <select value={category} onChange={(e) => setCategory(e.target.value)} className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm">
+            <option value="">All categories</option>
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        )}
+        <div className="relative ml-auto w-full md:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search content…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
         </div>
       </div>
 
-      {/* Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-        {content.map((item) => (
-          <div
-            key={item.id}
-            className="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition-shadow"
-          >
-            <div className="flex items-start justify-between mb-3">
-              <div className={`p-3 rounded-lg border ${getTypeColor(item.type)}`}>
-                {getTypeIcon(item.type)}
-              </div>
-              <span className={`px-2 py-1 text-xs font-semibold rounded-full border ${getStatusColor(item.status)}`}>
-                {item.status}
-              </span>
-            </div>
-
-            <h3 className="text-sm font-semibold text-gray-900 mb-1 line-clamp-1">{item.name}</h3>
-            <p className="text-xs text-gray-500 mb-2">{item.id} • {item.category}</p>
-            <p className="text-xs text-gray-600 mb-3 line-clamp-2">{item.description}</p>
-
-            {/* Tags */}
-            <div className="flex flex-wrap gap-1 mb-3">
-              {item.tags.map((tag, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-0.5 text-xs bg-gray-100 text-gray-700 rounded border border-gray-200"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {/* Stats */}
-            <div className="grid grid-cols-2 gap-2 mb-3 text-xs">
-              {item.fileSize && (
-                <div className="bg-gray-50 rounded p-2">
-                  <p className="text-gray-500">File Size</p>
-                  <p className="font-semibold text-gray-900">{item.fileSize}</p>
-                </div>
-              )}
-              <div className="bg-gray-50 rounded p-2">
-                <p className="text-gray-500">Usage</p>
-                <p className="font-semibold text-gray-900">{item.usageCount}</p>
+      {loading && <p className="text-sm text-gray-500">Loading content…</p>}
+      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-600">No content found.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {shown.map((i) => (
+          <div key={i.id} className={`bg-white rounded-lg border border-gray-200 p-4 ${i.isActive ? '' : 'opacity-60'}`}>
+            <div className="flex items-start gap-2">
+              {i.contentType === 'video' ? <Video className="h-5 w-5 text-purple-600" /> : i.contentType === 'image' ? <Image className="h-5 w-5 text-blue-600" /> : <FileText className="h-5 w-5 text-gray-600" />}
+              <div className="flex-1">
+                <h3 className="font-semibold text-gray-900">{i.name}</h3>
+                <p className="text-xs text-gray-500">{TYPES.find((t) => t.value === i.contentType)?.label}{i.category ? ` · ${i.category}` : ''} · used {i.usageCount}× · {day(i.updatedAt)}</p>
               </div>
             </div>
-
-            <div className="flex items-center justify-between mb-3 text-xs text-gray-600">
-              <span>Last used: {new Date(item.lastUsed).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
-              <span className="text-gray-500">by {item.createdBy}</span>
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleAddToProposal(item)}
-                className="flex-1 px-3 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1"
-              >
-                <Plus className="h-3 w-3" />
-                Add to Proposal
-              </button>
-              <button
-                onClick={() => handleView(item)}
-                className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                aria-label="View"
-              >
-                <Eye className="h-4 w-4" />
-              </button>
-              <button
-                className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                aria-label="Download"
-              >
-                <Download className="h-4 w-4" />
-              </button>
-              <button
-                onClick={() => handleEdit(item)}
-                className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                aria-label="Edit"
-              >
-                <Edit className="h-4 w-4" />
-              </button>
+            {i.description && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{i.description}</p>}
+            {i.fileUrl && <a href={fileHref(i.fileUrl)} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 underline"><Paperclip className="h-3 w-3" /> File</a>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={() => setDialog({ kind: 'add', item: i })} disabled={!i.isActive} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1 disabled:opacity-50"><FilePlus className="h-4 w-4" /> Add to proposal</button>
+              <button onClick={() => setDialog({ kind: 'view', item: i })} className="p-1.5 rounded-lg border border-gray-300" aria-label="View" title="View"><Eye className="h-4 w-4" /></button>
+              <button onClick={() => setDialog({ kind: 'edit', item: i })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Edit" title="Edit"><Edit className="h-4 w-4" /></button>
+              <button onClick={() => setDialog({ kind: 'edit', item: { name: `${i.name} (copy)`, description: i.description, contentType: i.contentType, category: i.category, tags: i.tags, content: i.content, fileUrl: i.fileUrl, isActive: true } })}
+                className="p-1.5 rounded-lg border border-gray-300" aria-label="Duplicate" title="Duplicate"><Copy className="h-4 w-4" /></button>
+              <button onClick={() => toggle(i)} className="p-1.5 rounded-lg border border-gray-300" aria-label={i.isActive ? 'Archive' : 'Restore'} title={i.isActive ? 'Archive' : 'Restore'}><Power className="h-4 w-4" /></button>
+              <button onClick={() => setDialog({ kind: 'delete', item: i })} className="p-1.5 rounded-lg border border-red-200 text-red-600" aria-label="Delete" title="Delete"><Trash2 className="h-4 w-4" /></button>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Content Library Info */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Content Library Features:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
-          <li><strong>Centralized Storage:</strong> All proposal content in one searchable library</li>
-          <li><strong>Version Control:</strong> Track content updates and maintain approval workflows</li>
-          <li><strong>Usage Analytics:</strong> See which content performs best in winning proposals</li>
-          <li><strong>Tag-Based Search:</strong> Quickly find relevant content using tags and categories</li>
-          <li><strong>Multi-Format Support:</strong> Images, videos, documents, case studies, and specifications</li>
-        </ul>
+      {dialog?.kind === 'edit' && <ContentDialog item={dialog.item} onClose={() => setDialog(null)} onSaved={async (m) => { setNotice({ kind: 'ok', text: m }); await load() }} />}
+      {dialog?.kind === 'view' && (
+        <Shell title={dialog.item.name} subtitle={dialog.item.description} onClose={() => setDialog(null)} busy={false} error={null} submitLabel="Close" onSubmit={() => setDialog(null)} wide>
+          {dialog.item.content && <p className="text-sm text-gray-800 whitespace-pre-line">{dialog.item.content}</p>}
+          {dialog.item.fileUrl && <a className="text-sm text-blue-600 underline" href={fileHref(dialog.item.fileUrl)} target="_blank" rel="noreferrer">Open the file</a>}
+        </Shell>
+      )}
+      {dialog?.kind === 'delete' && (
+        <ConfirmDialog title={`Delete ${dialog.item.name}`} message="This content item will be deleted from the library. Proposals that already include it keep their copy." confirmLabel="Delete"
+          onClose={() => setDialog(null)}
+          onConfirm={async () => { await cpqProposalService.deleteContentLibraryItem(dialog.item.id); setNotice({ kind: 'ok', text: 'Content deleted' }); await load() }} />
+      )}
+      {dialog?.kind === 'add' && <AddToProposal item={dialog.item} onClose={() => setDialog(null)} onDone={async (p) => { setNotice({ kind: 'ok', text: `Added to ${p.proposalNumber}` }); await load() }} />}
+    </div>
+  )
+}
+
+function ContentDialog({ item, onClose, onSaved }: { item: Partial<ContentLibraryItem>; onClose: () => void; onSaved: (m: string) => void }) {
+  const [form, setForm] = useState({ ...item, tagsText: (item.tags ?? []).join(', ') })
+  const [file, setFile] = useState<File | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <Shell title={item.id ? `Edit ${item.name}` : 'Add content'} onClose={onClose} busy={busy} error={error} submitLabel="Save" wide
+      onSubmit={async () => {
+        if (!form.name?.trim()) return setError('Name is required')
+        if (!form.content?.trim() && !form.fileUrl?.trim() && !file) return setError('Add text, a link or a file')
+        setBusy(true)
+        setError(null)
+        const body: Partial<ContentLibraryItem> = {
+          name: form.name.trim(), description: form.description, contentType: form.contentType, category: form.category?.trim() || undefined,
+          tags: form.tagsText.split(',').map((t) => t.trim()).filter(Boolean), content: form.content, fileUrl: form.fileUrl || undefined, isActive: form.isActive ?? true,
+        }
+        try {
+          const saved = item.id ? await cpqProposalService.updateContentLibraryItem(item.id, body) : await cpqProposalService.createContentLibraryItem(body)
+          if (file) {
+            const fd = new FormData()
+            fd.append('file', file)
+            fd.append('entityType', 'cpq_content')
+            fd.append('entityId', saved.id)
+            const { data } = await apiClient.post('/attachments', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+            await cpqProposalService.updateContentLibraryItem(saved.id, { fileUrl: `/attachments/${data.id}/download` })
+          }
+          onClose()
+          onSaved(item.id ? 'Content saved' : 'Content added')
+        } catch (err) {
+          setError(errorText(err))
+        } finally {
+          setBusy(false)
+        }
+      }}>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block text-sm font-medium text-gray-700">Name<input className={inputCls} value={form.name ?? ''} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label className="block text-sm font-medium text-gray-700">Type
+          <select className={inputCls} value={form.contentType} onChange={(e) => setForm({ ...form, contentType: e.target.value as ContentType })}>
+            {TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-medium text-gray-700">Category<input className={inputCls} value={form.category ?? ''} onChange={(e) => setForm({ ...form, category: e.target.value })} /></label>
+        <label className="block text-sm font-medium text-gray-700">Tags (comma separated)<input className={inputCls} value={form.tagsText} onChange={(e) => setForm({ ...form, tagsText: e.target.value })} /></label>
       </div>
+      <label className="block text-sm font-medium text-gray-700">Description<input className={inputCls} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+      <label className="block text-sm font-medium text-gray-700">Text<textarea rows={6} className={inputCls} value={form.content ?? ''} onChange={(e) => setForm({ ...form, content: e.target.value })} /></label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block text-sm font-medium text-gray-700">Link (URL)<input className={inputCls} value={form.fileUrl ?? ''} onChange={(e) => setForm({ ...form, fileUrl: e.target.value })} placeholder="https://…" /></label>
+        <label className="block text-sm font-medium text-gray-700">Or upload a file<input type="file" className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+      </div>
+    </Shell>
+  )
+}
 
-      {/* Modals */}
-      <UploadContentModal
-        isOpen={isUploadOpen}
-        onClose={() => setIsUploadOpen(false)}
-        onUpload={handleUpload}
-      />
+function AddToProposal({ item, onClose, onDone }: { item: ContentLibraryItem; onClose: () => void; onDone: (p: Proposal) => void }) {
+  const [drafts, setDrafts] = useState<Proposal[]>([])
+  const [id, setId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    cpqProposalService.findAllProposals({ status: 'Draft' }).then(setDrafts).catch((e) => setError(errorText(e)))
+  }, [])
+  return (
+    <Shell title={`Add "${item.name}" to a proposal`} subtitle="Content can be added to draft proposals" onClose={onClose} busy={busy} error={error} submitLabel="Add"
+      onSubmit={async () => {
+        const p = drafts.find((d) => d.id === id)
+        if (!p) return setError('Pick a draft proposal')
+        setBusy(true)
+        setError(null)
+        try {
+          const sections = p.sections ?? []
+          const updated = await cpqProposalService.updateProposal(p.id, {
+            sections: [...sections, { sectionId: `lib-${item.id}-${Date.now()}`, title: item.name, content: item.content ?? item.fileUrl ?? '', order: sections.length + 1, isVisible: true }],
+          })
+          await cpqProposalService.useContentLibraryItem(item.id)
+          onClose()
+          onDone(updated)
+        } catch (err) {
+          setError(errorText(err))
+        } finally {
+          setBusy(false)
+        }
+      }}>
+      <select className={inputCls} value={id} onChange={(e) => setId(e.target.value)}>
+        <option value="">Select…</option>
+        {drafts.map((d) => <option key={d.id} value={d.id}>{d.proposalNumber} · {d.name} · {d.customerName}</option>)}
+      </select>
+      {!drafts.length && <p className="text-sm text-gray-500">There are no draft proposals.</p>}
+    </Shell>
+  )
+}
 
-      {isViewOpen && selectedContent && (
-        <ViewContentModal
-          isOpen={isViewOpen}
-          onClose={() => {
-            setIsViewOpen(false)
-            setSelectedContent(null)
-          }}
-          content={convertToContentItemType(selectedContent)}
-        />
-      )}
+function Tab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button onClick={onClick} className={`px-3 py-1.5 rounded-lg border text-sm ${active ? 'bg-blue-100 border-blue-200 text-blue-700' : 'bg-white border-gray-300 hover:bg-gray-50'}`}>{children}</button>
+}
 
-      {isEditOpen && selectedContent && (
-        <EditContentModal
-          isOpen={isEditOpen}
-          onClose={() => {
-            setIsEditOpen(false)
-            setSelectedContent(null)
-          }}
-          onSave={handleSaveEdit}
-          content={convertToContentItemType(selectedContent)}
-        />
-      )}
-
-      {isAddToProposalOpen && selectedContent && (
-        <AddToProposalModal
-          isOpen={isAddToProposalOpen}
-          onClose={() => {
-            setIsAddToProposalOpen(false)
-            setSelectedContent(null)
-          }}
-          onAdd={handleAdd}
-          content={convertToContentItemType(selectedContent)}
-        />
-      )}
-
-      <OrganizeContentModal
-        isOpen={isOrganizeOpen}
-        onClose={() => setIsOrganizeOpen(false)}
-        onOrganize={handleOrganize}
-      />
+function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
+  return (
+    <div className="bg-white rounded-lg p-3 border border-gray-200 flex items-center justify-between">
+      <div><p className="text-xs text-gray-600">{label}</p><p className="text-2xl font-bold text-gray-900">{value}</p></div>
+      {icon}
     </div>
   )
 }
