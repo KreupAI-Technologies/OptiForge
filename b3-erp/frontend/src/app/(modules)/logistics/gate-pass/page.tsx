@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import LogisticsManagementService from '@/services/logistics-management.service';
+import { LogisticsService, type GatePassDto } from '@/services/logistics.service';
 
 interface GatePassRow {
     id: string;
@@ -27,47 +27,66 @@ export default function GatePassManagerPage() {
     const [vehicle, setVehicle] = useState('');
     const [driver, setDriver] = useState('');
 
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const [creating, setCreating] = useState(false);
+
+    const toRow = (g: GatePassDto): GatePassRow => ({
+        id: g.id,
+        type: g.type === 'returnable' ? 'Returnable' : 'Non-Returnable',
+        vehicle: g.vehicleNumber || '-',
+        driver: g.driverName || '-',
+        status: g.status || 'Issued',
+        checkOutTime: g.checkOutTime ? new Date(g.checkOutTime).toLocaleString() : null,
+    });
+
+    const load = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            setPasses((await LogisticsService.listGatePasses()).map(toRow));
+        } catch (e: any) {
+            setError(e?.message || 'Failed to load gate passes');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        let mounted = true;
-        (async () => {
-            try {
-                setLoading(true);
-                setError(null);
-                const data = await LogisticsManagementService.getGatePasses();
-                if (!mounted) return;
-                const rows: GatePassRow[] = (data || []).map((g: any) => ({
-                    id: String(g?.gatePassNumber || g?.gatePassCode || g?.id || ''),
-                    type: g?.gatePassType || '-',
-                    vehicle: g?.vehicleNumber || '-',
-                    driver: g?.driverName || '-',
-                    status: g?.status || 'Issued',
-                    checkOutTime: g?.checkOutTime || null,
-                }));
-                setPasses(rows);
-            } catch (e: any) {
-                if (mounted) setError(e?.message || 'Failed to load gate passes');
-            } finally {
-                if (mounted) setLoading(false);
-            }
-        })();
-        return () => {
-            mounted = false;
-        };
+        load();
     }, []);
 
-    const handleCreatePass = (e: React.FormEvent) => {
+    const handleCreatePass = async (e: React.FormEvent) => {
         e.preventDefault();
-        const newPass = {
-            id: `GP-${Date.now()}`,
-            type: type === 'returnable' ? 'Returnable' : 'Non-Returnable',
-            vehicle,
-            driver,
-            status: 'Issued',
-            checkOutTime: null,
-        };
-        setPasses([...passes, newPass]);
-        setVehicle('');
-        setDriver('');
+        setCreating(true);
+        setError(null);
+        try {
+            await LogisticsService.createGatePass({
+                type: type === 'returnable' ? 'returnable' : 'non-returnable',
+                vehicle,
+                driver,
+            });
+            setVehicle('');
+            setDriver('');
+            await load();
+        } catch (err: any) {
+            setError(err?.message || 'Could not create the gate pass');
+        } finally {
+            setCreating(false);
+        }
+    };
+
+    const move = async (id: string, action: 'out' | 'in') => {
+        setBusyId(id);
+        setError(null);
+        try {
+            if (action === 'out') await LogisticsService.gatePassCheckOut(id);
+            else await LogisticsService.gatePassCheckIn(id);
+            await load();
+        } catch (err: any) {
+            setError(err?.message || 'Gate movement failed');
+        } finally {
+            setBusyId(null);
+        }
     };
 
     return (
@@ -112,7 +131,7 @@ export default function GatePassManagerPage() {
                                 />
                             </div>
                         </div>
-                        <Button type="submit">Create Gate Pass</Button>
+                        <Button type="submit" disabled={creating}>{creating ? 'Creating…' : 'Create Gate Pass'}</Button>
                     </form>
                 </CardContent>
             </Card>
@@ -170,10 +189,10 @@ export default function GatePassManagerPage() {
                                     <TableCell>{pass.checkOutTime || '-'}</TableCell>
                                     <TableCell>
                                         {pass.status === 'Issued' && (
-                                            <Button size="sm" variant="outline">Check Out</Button>
+                                            <Button size="sm" variant="outline" disabled={busyId === pass.id} onClick={() => move(pass.id, 'out')}>Check Out</Button>
                                         )}
                                         {pass.status === 'Checked Out' && pass.type === 'Returnable' && (
-                                            <Button size="sm" variant="outline">Check In</Button>
+                                            <Button size="sm" variant="outline" disabled={busyId === pass.id} onClick={() => move(pass.id, 'in')}>Check In</Button>
                                         )}
                                     </TableCell>
                                 </TableRow>

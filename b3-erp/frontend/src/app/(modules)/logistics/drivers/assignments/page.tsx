@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   User,
   Plus,
@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { TRIP_FIELDS } from '@/components/logistics/record-fields';
 interface DriverAssignment {
   id: number;
   assignmentId: string;
@@ -59,6 +61,9 @@ interface DriverAssignment {
 
 export default function DriverAssignmentsPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedTripStatus, setSelectedTripStatus] = useState('all');
   const [selectedAssignmentType, setSelectedAssignmentType] = useState('all');
@@ -111,6 +116,7 @@ export default function DriverAssignmentsPage() {
           assignedBy: r?.assignedBy ?? '',
           lastModified: r?.lastModified ?? '',
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setAssignments(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -125,7 +131,7 @@ export default function DriverAssignmentsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -186,7 +192,7 @@ export default function DriverAssignmentsPage() {
           <p className="text-gray-600 mt-1">Manage driver-vehicle assignments and availability</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>New Assignment</span>
           </button>
@@ -396,18 +402,15 @@ export default function DriverAssignmentsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(assignment) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(assignment) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <FileText className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Document</span>
-                      </button>
+                      
                     </div>
                   </td>
                 </tr>
@@ -471,6 +474,14 @@ export default function DriverAssignmentsPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="trips"
+        noun="Assignment"
+        fields={TRIP_FIELDS}
+      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
   Plus,
@@ -21,6 +21,9 @@ import {
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { DRIVER_FIELDS } from '@/components/logistics/record-fields';
+import { exportReport } from '@/lib/report-export';
 interface DriverPerformance {
   id: number;
   driverId: string;
@@ -69,6 +72,9 @@ interface DriverPerformance {
 
 export default function DriverPerformancePage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedRating, setSelectedRating] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [sortBy, setSortBy] = useState('performanceScore');
@@ -130,6 +136,7 @@ export default function DriverPerformancePage() {
           penalties: Array.isArray(r?.penalties) ? r.penalties : [],
           status: (r?.status ?? 'active') as DriverPerformance['status'],
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setPerformanceData(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -144,7 +151,7 @@ export default function DriverPerformancePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const getRatingColor = (rating: string) => {
     const colors: { [key: string]: string } = {
@@ -215,7 +222,7 @@ export default function DriverPerformancePage() {
           <p className="text-gray-600 mt-1">Comprehensive driver performance metrics and KPIs</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+          <button onClick={() => exportReport('Driver Performance', sortedData)} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
             <Award className="w-4 h-4" />
             <span>Generate Report</span>
           </button>
@@ -411,11 +418,8 @@ export default function DriverPerformancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="text-blue-600 hover:text-blue-800">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(driver) })} className="text-blue-600 hover:text-blue-800">
                         <Eye className="w-4 h-4" />
-                      </button>
-                      <button className="text-green-600 hover:text-green-800">
-                        <Award className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
@@ -482,6 +486,14 @@ export default function DriverPerformancePage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="drivers"
+        noun="Driver"
+        fields={DRIVER_FIELDS}
+      />
     </div>
   );
 }

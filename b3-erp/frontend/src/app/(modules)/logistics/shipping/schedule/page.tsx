@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import {
     Calendar,
@@ -34,22 +35,28 @@ interface ScheduleShipment {
     weight: string;
     status: string;
     dock: string;
+    recordId: string;
+    date: string;
 }
 
-const dockStatus = [
-    { dock: 'Dock A1', status: 'Occupied', shipment: 'SHP-2024-1201', eta: '08:45' },
-    { dock: 'Dock A2', status: 'Available', shipment: null, eta: null },
-    { dock: 'Dock A3', status: 'Occupied', shipment: 'SHP-2024-1203', eta: '10:30' },
-    { dock: 'Dock B1', status: 'Reserved', shipment: 'SHP-2024-1205', eta: '13:00' },
-    { dock: 'Dock B2', status: 'Occupied', shipment: 'SHP-2024-1202', eta: '09:45' },
-    { dock: 'Dock C1', status: 'Available', shipment: null, eta: null },
-    { dock: 'Dock D1', status: 'Reserved', shipment: 'SHP-2024-1207', eta: '16:00' }
-];
+interface DockRow {
+    dock: string;
+    status: string;
+    shipment: string | null;
+}
+
+const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 
 export default function ShippingSchedulePage() {
     const [selectedDate, setSelectedDate] = useState(new Date());
     const [viewMode, setViewMode] = useState<'list' | 'timeline'>('list');
-    const [scheduleData, setScheduleData] = useState<ScheduleShipment[]>([]);
+    const router = useRouter();
+    const [allShipments, setAllShipments] = useState<ScheduleShipment[]>([]);
+    const [dockStatus, setDockStatus] = useState<DockRow[]>([]);
+    const scheduleData = allShipments.filter((s) => s.date === dayKey(selectedDate));
+    const shiftDay = (days: number) => setSelectedDate((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days));
+    const delayed = scheduleData.find((s) => s.status === 'Delayed');
     const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -59,11 +66,25 @@ export default function ShippingSchedulePage() {
                 const res = await LogisticsService.getShipments();
                 const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
                 if (cancelled) return;
-                setScheduleData((list as any[]).map((r, i) => ({
+                const docks = await LogisticsService.getDockDoors().catch(() => []);
+                if (cancelled) return;
+                setDockStatus(
+                    (docks as any[]).map((d) => ({
+                        dock: d.doorName ?? d.doorNo ?? '',
+                        status: d.status ?? 'Available',
+                        shipment: d.currentVehicle ?? null,
+                    })),
+                );
+                setAllShipments((list as any[]).map((r, i) => ({
+                    recordId: String(r.id ?? ''),
+                    date: (() => {
+                        const v = r.plannedPickupDate ?? r.scheduledDate ?? r.shipDate ?? r.createdAt;
+                        return v ? dayKey(new Date(v)) : '';
+                    })(),
                     id: String(r.shipmentNumber ?? r.id ?? i),
-                    time: r.scheduledTime ?? r.pickupTime ?? r.time ?? '',
-                    customer: r.customerName ?? r.customer ?? '',
-                    destination: r.destination ?? r.destinationAddress ?? '',
+                    time: r.plannedPickupDate ? new Date(r.plannedPickupDate).toTimeString().slice(0, 5) : (r.scheduledTime ?? r.time ?? ''),
+                    customer: r.customerName ?? r.destinationName ?? r.customer ?? '',
+                    destination: r.destinationCity ?? r.destinationAddress ?? r.destination ?? '',
                     carrier: r.carrier ?? r.carrierName ?? r.transportCompany ?? '',
                     vehicle: r.vehicleNumber ?? r.vehicle ?? '',
                     items: Number(r.itemCount ?? r.items ?? 0),
@@ -134,7 +155,7 @@ export default function ShippingSchedulePage() {
                             Timeline
                         </button>
                     </div>
-                    <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+                    <button onClick={() => router.push('/logistics/shipping/add')} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
                         <Plus className="w-4 h-4" /> Schedule Shipment
                     </button>
                 </div>
@@ -143,7 +164,7 @@ export default function ShippingSchedulePage() {
             {/* Date Navigation */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-3">
                 <div className="flex items-center justify-between">
-                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                    <button title="Previous day" onClick={() => shiftDay(-1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                         <ChevronLeft className="w-5 h-5 text-gray-600" />
                     </button>
                     <div className="text-center">
@@ -152,7 +173,7 @@ export default function ShippingSchedulePage() {
                             {scheduleData.length} shipments scheduled
                         </p>
                     </div>
-                    <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                    <button title="Next day" onClick={() => shiftDay(1)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
                         <ChevronRight className="w-5 h-5 text-gray-600" />
                     </button>
                 </div>
@@ -246,7 +267,7 @@ export default function ShippingSchedulePage() {
                                                     <Building2 className="w-3 h-3" /> {shipment.customer}
                                                 </p>
                                             </div>
-                                            <button className="p-1 hover:bg-gray-100 rounded opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <button title="Open shipment" onClick={() => router.push(`/logistics/shipping/view/${shipment.recordId}`)} className="p-1 hover:bg-gray-100 rounded opacity-0 group-hover:opacity-100 transition-opacity">
                                                 <MoreVertical className="w-4 h-4 text-gray-400" />
                                             </button>
                                         </div>
@@ -297,17 +318,19 @@ export default function ShippingSchedulePage() {
                         </div>
                     </div>
 
+                    {delayed && (
                     <div className="bg-orange-50 p-3 rounded-2xl border border-orange-100">
                         <h3 className="text-xs font-black text-orange-800 uppercase tracking-widest italic flex items-center gap-2 mb-2">
                             <AlertCircle className="w-4 h-4" /> Attention Required
                         </h3>
                         <p className="text-[11px] text-orange-700 font-bold">
-                            Shipment SHP-2024-1203 is experiencing a 30-minute delay due to carrier issues.
+                            Shipment {delayed.id} for {delayed.customer} is delayed.
                         </p>
-                        <button className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
+                        <button onClick={() => router.push(`/logistics/shipping/view/${delayed.recordId}`)} className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
                             View Details <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>
+                    )}
                 </div>
             </div>
         </div>

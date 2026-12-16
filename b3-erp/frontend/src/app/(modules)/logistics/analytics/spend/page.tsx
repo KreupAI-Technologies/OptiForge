@@ -17,6 +17,7 @@ import {
   BarChart3
 } from 'lucide-react';
 
+import { exportReport } from '@/lib/report-export';
 interface SpendMetrics {
   period: string;
   totalSpend: number; // ₹
@@ -400,7 +401,7 @@ export default function SpendAnalyticsPage() {
           <p className="text-gray-600 mt-1">Comprehensive logistics spend analysis and cost optimization</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+          <button onClick={() => exportReport('Freight Spend', { categorySpend, vendorSpend, monthlyTrends })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>
@@ -446,10 +447,6 @@ export default function SpendAnalyticsPage() {
             <option value="maintenance">Maintenance Providers</option>
           </select>
 
-          <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2">
-            <Filter className="w-4 h-4" />
-            <span>More Filters</span>
-          </button>
         </div>
       </div>
 

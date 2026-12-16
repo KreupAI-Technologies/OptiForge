@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
     TrendingUp,
@@ -38,6 +38,7 @@ import {
     Radar
 } from 'recharts';
 
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 // Mock Performance Data
 const overallStats = {
     avgOnTimeDelivery: 94.2,
@@ -91,6 +92,8 @@ export default function CarrierPerformancePage() {
     const [selectedPeriod, setSelectedPeriod] = useState('6months');
     const [sortBy, setSortBy] = useState('rating');
     const [carriers, setCarriers] = useState<CarrierPerf[]>([]);
+    const [details, setDetails] = useState<Record<string, unknown> | null>(null);
+    const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
     const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -100,7 +103,7 @@ export default function CarrierPerformancePage() {
                 const res = await LogisticsService.getTransportCompanies();
                 const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
                 if (cancelled) return;
-                setCarriers((list as any[]).map((r, i) => ({
+                const rows: CarrierPerf[] = (list as any[]).map((r, i) => ({
                     id: String(r.carrierId ?? r.code ?? r.id ?? `CAR-${i + 1}`),
                     name: r.name ?? r.companyName ?? 'Unknown Carrier',
                     rating: Number(r.rating ?? r.performanceRating ?? 0),
@@ -111,7 +114,9 @@ export default function CarrierPerformancePage() {
                     activeVehicles: Number(r.activeVehicles ?? r.activeShipments ?? 0),
                     costPerKg: Number(r.costPerKg ?? r.averageCostPerShipment ?? 0),
                     trend: r.trend ?? 'stable',
-                })));
+                }));
+                rows.forEach((m, i) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
+                setCarriers(rows);
             } catch (e) {
                 if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load carrier performance');
             }
@@ -362,7 +367,7 @@ export default function CarrierPerformancePage() {
                                         {getTrendIcon(carrier.trend)}
                                     </td>
                                     <td className="px-3 py-2 text-right">
-                                        <button className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest flex items-center gap-1 ml-auto">
+                                        <button onClick={() => setDetails(rawOf.current.get(carrier) ?? (carrier as unknown as Record<string, unknown>))} className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest flex items-center gap-1 ml-auto">
                                             View <ChevronRight className="w-3 h-3" />
                                         </button>
                                     </td>
@@ -393,6 +398,7 @@ export default function CarrierPerformancePage() {
                     </div>
                 ))}
             </div>
+            {details && <RecordDetailsDialog title="Carrier" record={details} onClose={() => setDetails(null)} />}
         </div>
     );
 }

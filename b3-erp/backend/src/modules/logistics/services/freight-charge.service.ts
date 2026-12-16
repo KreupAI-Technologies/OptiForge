@@ -1,9 +1,12 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { FreightCharge } from '../entities';
 import {
   CreateFreightChargeDto,
@@ -141,6 +144,25 @@ export class FreightChargeService {
       order: { createdAt: 'ASC' },
     });
     return charges.map((c) => this.mapToResponseDto(c));
+  }
+
+  /**
+   * Approve a freight charge / carrier quote for billing. Another user than
+   * the one who raised it approves; an approved charge is not approved twice.
+   */
+  async approve(id: string): Promise<FreightChargeResponseDto> {
+    const charge = await this.freightChargeRepository.findOne({ where: { id } });
+    if (!charge) {
+      throw new NotFoundException(`Freight Charge with ID ${id} not found`);
+    }
+    if (charge.isApproved) {
+      throw new BadRequestException(`Freight Charge ${id} is already approved`);
+    }
+    assertNotOwnRecord(charge as unknown as Record<string, unknown>);
+    charge.isApproved = true;
+    charge.approvedBy = TenantContext.current()?.username ?? 'system';
+    charge.approvedAt = new Date();
+    return this.mapToResponseDto(await this.freightChargeRepository.save(charge));
   }
 
   private mapToResponseDto(

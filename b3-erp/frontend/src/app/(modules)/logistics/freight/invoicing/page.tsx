@@ -1,10 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, FileText, DollarSign, CheckCircle, Clock, XCircle, AlertTriangle, AlertCircle, Filter, Download, Eye } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { FREIGHT_CHARGE_FIELDS } from '@/components/logistics/record-fields';
+import { exportReport } from '@/lib/report-export';
 interface FreightInvoice {
   id: string;
   invoiceNo: string;
@@ -32,6 +35,9 @@ interface FreightInvoice {
 export default function FreightInvoicingPage() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
   const [invoices, setInvoices] = useState<FreightInvoice[]>([]);
@@ -69,6 +75,7 @@ export default function FreightInvoicingPage() {
           destination: r?.destination ?? '',
           billOfLading: r?.billOfLading ?? '',
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setInvoices(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -83,7 +90,7 @@ export default function FreightInvoicingPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const invoiceStats = {
     total: invoices.length,
@@ -305,11 +312,11 @@ export default function FreightInvoicingPage() {
                   </td>
                   <td className="px-3 py-2 text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(invoice) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => exportReport(`Freight charge ${invoice.id}`, rawOf.current.get(invoice) ?? invoice)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Download className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Download</span>
                       </button>
@@ -341,6 +348,14 @@ export default function FreightInvoicingPage() {
           <div><span className="font-medium">Cancelled:</span> Invoice cancelled due to booking cancellation</div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="freight-charges"
+        noun="Freight charge"
+        fields={FREIGHT_CHARGE_FIELDS}
+      />
     </div>
   );
 }

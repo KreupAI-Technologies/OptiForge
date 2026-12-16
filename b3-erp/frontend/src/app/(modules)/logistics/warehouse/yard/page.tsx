@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { ArrowLeft, Search, Truck, MapPin, Clock, AlertTriangle, CheckCircle, Package, Filter, Eye } from 'lucide-react';
 
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 interface YardVehicle {
   id: string;
   vehicleNo: string;
@@ -26,6 +27,7 @@ interface YardVehicle {
 
 export default function YardManagementPage() {
   const router = useRouter();
+  const [details, setDetails] = useState<Record<string, unknown> | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
@@ -287,7 +289,7 @@ export default function YardManagementPage() {
             )}
 
             <div className="flex gap-2">
-              <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
+              <button onClick={() => setDetails(vehicle as unknown as Record<string, unknown>)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
                 <Eye className="w-4 h-4" />
                 View Details
               </button>
@@ -318,6 +320,7 @@ export default function YardManagementPage() {
           <div><span className="font-medium">Loading:</span> Loading/unloading operation in progress</div>
         </div>
       </div>
-    </div>
+      {details && <RecordDetailsDialog title="Yard vehicle" record={details} onClose={() => setDetails(null)} />}
+      </div>
   );
 }

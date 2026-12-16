@@ -112,4 +112,11 @@ export class FreightChargeController {
   ): Promise<FreightChargeResponseDto[]> {
     return this.freightChargeService.getShipmentCharges(shipmentId);
   }
+
+  @Post(':id/approve')
+  @ApiOperation({ summary: 'Approve a freight charge (not by the user who raised it)' })
+  @ApiParam({ name: 'id', description: 'Freight Charge ID' })
+  async approve(@Param('id') id: string): Promise<FreightChargeResponseDto> {
+    return this.freightChargeService.approve(id);
+  }
 }

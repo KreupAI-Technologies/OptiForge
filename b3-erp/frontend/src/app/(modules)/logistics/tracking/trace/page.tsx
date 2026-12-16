@@ -266,7 +266,7 @@ export default function TraceTrackingPage() {
                         <p className="text-[10px] text-gray-500">{shipmentTrace.driverPhone}</p>
                       </div>
                     </div>
-                    <button className="p-2 bg-green-50 rounded-lg text-green-600 hover:bg-green-100 transition-colors">
+                    <button onClick={() => { if (shipmentTrace.driverPhone) window.location.href = `tel:${shipmentTrace.driverPhone}`; }} className="p-2 bg-green-50 rounded-lg text-green-600 hover:bg-green-100 transition-colors">
                       <Phone className="w-4 h-4" />
                     </button>
                   </div>

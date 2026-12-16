@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
   ShieldCheck,
@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { DRIVER_COMPLIANCE_FIELDS } from '@/components/logistics/record-fields';
 interface DriverCompliance {
   id: number;
   driverId: string;
@@ -90,6 +92,9 @@ interface DriverCompliance {
 
 export default function DriverCompliancePage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedRating, setSelectedRating] = useState('all');
   const [showExpiringSoon, setShowExpiringSoon] = useState(false);
@@ -164,6 +169,7 @@ export default function DriverCompliancePage() {
             notes: row.notes ?? '',
           };
         });
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, rows[i] as unknown as Record<string, unknown>));
         setComplianceData(mapped);
       } catch {
         // keep []
@@ -172,7 +178,7 @@ export default function DriverCompliancePage() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [reloadKey]);
 
 
   const getComplianceRatingColor = (rating: string) => {
@@ -235,7 +241,7 @@ export default function DriverCompliancePage() {
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>
-          <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
             <Upload className="w-4 h-4" />
             <span>Upload Document</span>
           </button>
@@ -331,10 +337,6 @@ export default function DriverCompliancePage() {
             </label>
           </div>
 
-          <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2">
-            <Calendar className="w-4 h-4" />
-            <span>Audit Schedule</span>
-          </button>
         </div>
       </div>
 
@@ -432,15 +434,12 @@ export default function DriverCompliancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(driver) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <FileText className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Document</span>
-                      </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(driver) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
@@ -509,6 +508,14 @@ export default function DriverCompliancePage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="management/driver-compliance"
+        noun="Compliance document"
+        fields={DRIVER_COMPLIANCE_FIELDS}
+      />
     </div>
   );
 }

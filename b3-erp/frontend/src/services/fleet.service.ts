@@ -556,13 +556,8 @@ class FleetService {
      * Get all vehicles
      */
     async getAllVehicles(): Promise<Vehicle[]> {
-        try {
-            const response = await apiClient.get<Vehicle[]>('/logistics/vehicles');
-            return response.data;
-        } catch (error) {
-            console.error('API Error fetching vehicles, using mock data:', error);
-            return [...this.mockVehicles];
-        }
+        const response = await apiClient.get<Vehicle[]>('/logistics/vehicles');
+        return response.data;
     }
 
     /**
@@ -678,13 +673,8 @@ class FleetService {
      * Get all drivers
      */
     async getAllDrivers(): Promise<Driver[]> {
-        try {
-            const response = await apiClient.get<Driver[]>('/logistics/drivers');
+        const response = await apiClient.get<Driver[]>('/logistics/drivers');
             return response.data;
-        } catch (error) {
-            console.error('API Error fetching drivers, using mock data:', error);
-            return [...this.mockDrivers];
-        }
     }
 
     /**

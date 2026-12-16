@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, FileText, CheckCircle, Image as ImageIcon, User, Calendar, MapPin, Clock, Download, Eye, Filter, AlertCircle } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { exportReport } from '@/lib/report-export';
 interface ProofOfDelivery {
   id: string;
   shipmentNo: string;
@@ -396,11 +397,11 @@ export default function ProofOfDeliveryPage() {
             )}
 
             <div className="mt-4 flex gap-2">
-              <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
+              <button onClick={() => router.push(`/logistics/shipping/view/${pod.id}`)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
                 <Eye className="w-4 h-4" />
                 View Details
               </button>
-              <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium text-sm flex items-center gap-2">
+              <button onClick={() => exportReport(`POD ${pod.id}`, pod)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium text-sm flex items-center gap-2">
                 <Download className="w-4 h-4" />
                 Download
               </button>
