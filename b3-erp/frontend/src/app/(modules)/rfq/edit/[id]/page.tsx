@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { MasterDataService, mdLabel, MDVendor, fetchRecordById } from '@/services/master-data.service';
+import { MasterDataService, mdLabel, MDVendor } from '@/services/master-data.service';
 import { procurementRFQService, type UpdateRFQDto } from '@/services/procurement-rfq.service';
 import {
   ArrowLeft,
@@ -154,11 +154,33 @@ export default function EditRFQPage() {
   // Fetch live record and prefill from the backend.
   useEffect(() => {
     if (!rfqId) return;
-    fetchRecordById<RFQFormData>('/procurement/rfqs', rfqId).then((record) => {
-      if (record) {
-        setFormData((prev) => ({ ...prev, ...record }));
-      }
-    });
+    procurementRFQService
+      .getRFQById(rfqId)
+      .then((rfq) => {
+        const known = ['raw_materials', 'components', 'services', 'equipment'];
+        setFormData((prev) => ({
+          ...prev,
+          rfqNumber: rfq.rfqNumber,
+          title: rfq.title,
+          category: (known.includes(rfq.department) ? rfq.department : prev.category) as RFQFormData['category'],
+          linkedPR: rfq.prReference ?? '',
+          issueDate: rfq.createdDate,
+          closingDate: rfq.responseDeadline,
+          items: rfq.items.map((it) => ({
+            id: it.id,
+            itemCode: it.itemCode,
+            description: it.description || it.itemName,
+            specifications: it.specifications ?? '',
+            quantity: it.quantity,
+            unit: it.unit,
+            targetPrice: it.targetPrice ?? 0,
+          })),
+          selectedVendors: rfq.invitedVendors.map((v) => v.vendorId),
+          termsAndConditions: rfq.terms ?? '',
+          notesToVendors: rfq.notes ?? '',
+        }));
+      })
+      .catch((err) => setSubmitError(err instanceof Error ? err.message : 'Failed to load RFQ.'));
   }, [rfqId]);
 
   const updateFormData = (field: keyof RFQFormData, value: any) => {
@@ -241,12 +263,24 @@ export default function EditRFQPage() {
       terms: formData.termsAndConditions || undefined,
       items: formData.items.map((it) => ({
         itemId: it.itemCode || it.id,
+        itemCode: it.itemCode || undefined,
+        itemName: it.description || it.itemCode || undefined,
+        description: it.description || undefined,
+        unit: it.unit || undefined,
         quantity: it.quantity,
         specifications: it.specifications || undefined,
         targetPrice: it.targetPrice || undefined,
         requiredDate: formData.closingDate,
       })),
       vendorIds: formData.selectedVendors,
+      vendors: vendors
+        .filter((v) => formData.selectedVendors.includes(v.id))
+        .map((v) => ({
+          vendorId: v.id,
+          vendorCode: v.vendorId,
+          vendorName: v.vendorName,
+          ...(v.email ? { email: v.email } : {}),
+        })),
     };
     if (isSubmitting) return;
     setIsSubmitting(true);

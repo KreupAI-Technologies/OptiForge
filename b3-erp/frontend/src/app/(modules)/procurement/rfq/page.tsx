@@ -181,11 +181,11 @@ export default function ProcurementRFQPage() {
   }
 
   const handleView = (id: string) => {
-    router.push(`/procurement/rfq/${id}`)
+    router.push(`/rfq/view/${id}`)
   }
 
   const handleEdit = (id: string) => {
-    router.push(`/procurement/rfq/${id}/edit`)
+    router.push(`/rfq/edit/${id}`)
   }
 
   const handleCompareQuotes = (id: string) => {

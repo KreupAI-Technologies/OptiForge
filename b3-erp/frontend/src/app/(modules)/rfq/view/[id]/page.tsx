@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
+import { exportToCsv } from '@/lib/export';
 import {
   ArrowLeft,
   Edit,
@@ -29,7 +30,6 @@ import {
   Filter,
   ShoppingBag,
 } from 'lucide-react';
-import { exportReport } from '@/lib/report-export';
 
 // TypeScript Interfaces
 interface RFQItem {
@@ -98,6 +98,9 @@ interface RFQ {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  awardedVendorName: string;
+  convertedToPOId: string;
+  convertedToPONumber: string;
 }
 
 // Maps the backend ProcurementRFQ status enum to this page's status union.
@@ -208,6 +211,9 @@ function transformRFQ(raw: any): RFQ {
     termsAndConditions: raw?.terms ?? '',
     notesToVendors: raw?.notes ?? '',
     createdBy: raw?.requestedByName ?? '',
+    awardedVendorName: raw?.awardedVendorName ?? '',
+    convertedToPOId: raw?.convertedToPOId ?? '',
+    convertedToPONumber: raw?.convertedToPONumber ?? '',
     createdAt: raw?.createdAt ?? '',
     updatedAt: raw?.updatedAt ?? '',
   };
@@ -241,24 +247,87 @@ export default function ViewRFQPage() {
   const rfqId = params.id as string;
 
   const [rfq, setRfq] = useState<RFQ | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [acting, setActing] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
-
-  const act = async (fn: () => Promise<unknown>) => {
-    setActing(true);
-    setActionError(null);
-    try {
-      await fn();
-      setReloadKey((k) => k + 1);
-    } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'The action failed');
-    } finally {
-      setActing(false);
-    }
-  };
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [quoteVendor, setQuoteVendor] = useState<VendorQuote | null>(null);
+
+  /** Run a workflow action, then show the RFQ as the backend now has it. */
+  const runAction = async (
+    action: () => Promise<unknown>,
+    success: string,
+  ): Promise<boolean> => {
+    if (busy) return false;
+    setBusy(true);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await action();
+      setRfq(transformRFQ(await procurementRFQService.getRFQById(rfqId)));
+      setNotice(success);
+      return true;
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Action failed');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleIssue = () =>
+    runAction(() => procurementRFQService.sendRFQ(rfqId), 'RFQ issued to the invited vendors.');
+
+  const handleCancelRFQ = () => {
+    const reason = window.prompt('Reason for cancelling this RFQ?');
+    if (!reason || !reason.trim()) return;
+    runAction(() => procurementRFQService.cancelRFQ(rfqId, reason.trim()), 'RFQ cancelled.');
+  };
+
+  const handleAward = (vendor: VendorQuote) => {
+    if (!window.confirm(`Award this RFQ to ${vendor.vendorName}? All other quotes will be rejected.`)) return;
+    runAction(
+      () => procurementRFQService.awardRFQ(rfqId, vendor.vendorId, 'Recommended on evaluation'),
+      `RFQ awarded to ${vendor.vendorName}.`,
+    );
+  };
+
+  const handleCreatePO = async () => {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const { poId } = await procurementRFQService.convertToPO(rfqId);
+      router.push(`/procurement/purchase-orders/view/${poId}`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not create the purchase order');
+      setBusy(false);
+    }
+  };
+
+  const handleExportComparison = () => {
+    if (!rfq) return;
+    const submitted = rfq.vendors.filter((v) => v.status === 'submitted');
+    const rows = rfq.items.map((item) => {
+      const row: Record<string, string | number> = {
+        itemCode: item.itemCode,
+        description: item.description,
+        quantity: item.quantity,
+        unit: item.unit,
+      };
+      submitted.forEach((v) => {
+        row[v.vendorName] = v.items.find((vi) => vi.itemId === item.id)?.unitPrice ?? '';
+      });
+      return row;
+    });
+    const total: Record<string, string | number> = { itemCode: 'TOTAL', description: '', quantity: '', unit: '' };
+    submitted.forEach((v) => {
+      total[v.vendorName] = v.totalAmount;
+    });
+    exportToCsv(`${rfq.rfqNumber}-comparison`, [...rows, total]);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -281,7 +350,7 @@ export default function ViewRFQPage() {
     return () => {
       cancelled = true;
     };
-  }, [rfqId, reloadKey]);
+  }, [rfqId]);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'quotes' | 'comparison'>('overview');
 
@@ -300,14 +369,14 @@ export default function ViewRFQPage() {
   };
 
   const getLowestQuoteVendor = () => {
-    const vendors = rfq?.vendors ?? [];
+    const vendors = (rfq?.vendors ?? []).filter((v) => v.status === 'submitted');
     return vendors.reduce((lowest, vendor) =>
       vendor.totalAmount < lowest.totalAmount ? vendor : lowest
-    );
+    , vendors[0]);
   };
 
   const calculateScore = (vendor: VendorQuote) => {
-    const lowestPrice = Math.min(...(rfq?.vendors ?? []).map(v => v.totalAmount));
+    const lowestPrice = Math.min(...(rfq?.vendors ?? []).filter(v => v.status === 'submitted').map(v => v.totalAmount));
     const priceScore = (lowestPrice / vendor.totalAmount) * (rfq?.evaluationCriteria.price ?? 0);
 
     // Simplified scoring - in real system would be more complex
@@ -366,11 +435,6 @@ export default function ViewRFQPage() {
 
   return (
     <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-      {actionError && (
-        <div className="fixed bottom-4 right-4 z-50 max-w-md rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow" onClick={() => setActionError(null)}>
-          {actionError}
-        </div>
-      )}
       {/* Header */}
       <div className="mb-3">
         <button
@@ -427,8 +491,8 @@ export default function ViewRFQPage() {
               )}
               {rfq.status === 'draft' && (
                 <button
-                  disabled={acting}
-                  onClick={() => act(() => procurementRFQService.sendRFQ(rfqId))}
+                  onClick={handleIssue}
+                  disabled={busy}
                   className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" />
@@ -436,25 +500,73 @@ export default function ViewRFQPage() {
                 </button>
               )}
               {rfq.status === 'quotes_received' && (
-                <button onClick={() => setActiveTab('comparison')} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <button
+                  onClick={() => router.push(`/procurement/rfq/${rfqId}/compare`)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                >
                   <CheckCircle className="h-4 w-4" />
                   <span>Evaluate</span>
                 </button>
               )}
-              {rfq.status === 'evaluated' && (
-                <button onClick={() => setActiveTab('comparison')} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+              {(rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
+                <button
+                  onClick={() => router.push(`/procurement/rfq/${rfqId}/compare`)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                >
                   <Award className="h-4 w-4" />
                   <span>Award to Vendor</span>
                 </button>
               )}
-              {(rfq.status === 'evaluated' || rfq.status === 'awarded') && (
-                <button onClick={() => router.push('/procurement/purchase-orders/create')} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              {rfq.status === 'awarded' && !rfq.convertedToPOId && (
+                <button
+                  onClick={handleCreatePO}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                >
                   <ShoppingBag className="h-4 w-4" />
                   <span>Create PO</span>
                 </button>
               )}
+              {rfq.convertedToPOId && (
+                <button
+                  onClick={() => router.push(`/procurement/purchase-orders/view/${rfq.convertedToPOId}`)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>View {rfq.convertedToPONumber}</span>
+                </button>
+              )}
+              {rfq.status !== 'awarded' && rfq.status !== 'cancelled' && (
+                <button
+                  onClick={handleCancelRFQ}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors disabled:opacity-50"
+                >
+                  <Ban className="h-4 w-4" />
+                  <span>Cancel</span>
+                </button>
+              )}
             </div>
           </div>
+
+          {actionError && (
+            <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              <AlertCircle className="h-4 w-4" />
+              {actionError}
+            </div>
+          )}
+          {notice && (
+            <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">
+              <CheckCircle className="h-4 w-4" />
+              {notice}
+            </div>
+          )}
+          {rfq.awardedVendorName && (
+            <p className="mb-3 text-sm text-gray-700">
+              Awarded to <span className="font-semibold">{rfq.awardedVendorName}</span>
+              {rfq.convertedToPONumber ? ` - purchase order ${rfq.convertedToPONumber}` : ''}
+            </p>
+          )}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
@@ -849,6 +961,23 @@ export default function ViewRFQPage() {
               <h3 className="text-xl font-bold text-gray-900">Vendor Quotes ({rfq.quotesReceived}/{rfq.vendorsInvited})</h3>
             </div>
 
+            {(rfq.status === 'issued' || rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
+              <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-3">
+                <p className="mb-2 text-sm font-semibold text-gray-800">Record a vendor&apos;s quote</p>
+                <div className="flex flex-wrap gap-2">
+                  {rfq.vendors.map((vendor) => (
+                    <button
+                      key={vendor.vendorId}
+                      onClick={() => setQuoteVendor(vendor)}
+                      className="rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-sm text-blue-700 hover:bg-blue-100"
+                    >
+                      {vendor.status === 'submitted' ? 'Revise' : 'Enter'} quote: {vendor.vendorName}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
               {rfq.vendors.filter(v => v.status === 'submitted').map((vendor) => (
                 <div key={vendor.id} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
@@ -931,7 +1060,7 @@ export default function ViewRFQPage() {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Quote Comparison</h3>
               <button
-                onClick={() => exportReport(`RFQ ${rfq.rfqNumber} comparison`, rfq.vendors.filter((v) => v.status === 'submitted'))}
+                onClick={handleExportComparison}
                 className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
               >
                 <Filter className="h-4 w-4" />
@@ -1007,6 +1136,7 @@ export default function ViewRFQPage() {
             </div>
 
             {/* Winner Recommendation */}
+            {getLowestQuoteVendor() && (
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <div className="flex items-center space-x-3 mb-2">
                 <Award className="h-8 w-8 text-green-600" />
@@ -1023,22 +1153,207 @@ export default function ViewRFQPage() {
                     Score: <span className="font-bold">{calculateScore(getLowestQuoteVendor())}/100</span>
                   </p>
                 </div>
-                <button
-                  disabled={acting || rfq.status === 'awarded'}
-                  onClick={() => {
-                    const v = getLowestQuoteVendor();
-                    if (window.confirm(`Award this RFQ to ${v.vendorName}?`)) act(() => procurementRFQService.awardRFQ(rfqId, String(v.vendorId)));
-                  }}
-                  className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
-                >
-                  <Award className="h-5 w-5" />
-                  <span>{rfq.status === 'awarded' ? 'Awarded' : 'Award Contract'}</span>
-                </button>
+                {(rfq.status === 'quotes_received' || rfq.status === 'evaluated') && (
+                  <button
+                    onClick={() => handleAward(getLowestQuoteVendor())}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
+                  >
+                    <Award className="h-5 w-5" />
+                    <span>Award Contract</span>
+                  </button>
+                )}
               </div>
             </div>
+            )}
           </div>
         )}
       </div>
+
+      {quoteVendor && (
+        <RecordQuoteModal
+          vendor={quoteVendor}
+          items={rfq.items}
+          busy={busy}
+          onClose={() => setQuoteVendor(null)}
+          onSubmit={(lines, extra) =>
+            runAction(
+              () =>
+                procurementRFQService.recordQuote(rfqId, {
+                  vendorId: quoteVendor.vendorId,
+                  items: lines,
+                  ...extra,
+                }),
+              `Quote from ${quoteVendor.vendorName} recorded.`,
+            ).then((ok) => {
+              if (ok) setQuoteVendor(null);
+            })
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+interface QuoteLineInput {
+  rfqItemId: string;
+  unitPrice: number;
+  leadTimeDays?: number;
+  remarks?: string;
+}
+
+/** Enter the prices a vendor quoted for each RFQ line. */
+function RecordQuoteModal({
+  vendor,
+  items,
+  busy,
+  onClose,
+  onSubmit,
+}: {
+  vendor: VendorQuote;
+  items: RFQItem[];
+  busy: boolean;
+  onClose: () => void;
+  onSubmit: (
+    lines: QuoteLineInput[],
+    extra: { discountPercentage?: number; taxAmount?: number; shippingCost?: number; paymentTerms?: string; deliveryTerms?: string },
+  ) => void;
+}) {
+  const [prices, setPrices] = useState<Record<string, { unitPrice: string; leadTimeDays: string; remarks: string }>>(() =>
+    Object.fromEntries(
+      items.map((item) => {
+        const prior = vendor.items.find((vi) => vi.itemId === item.id);
+        return [
+          item.id,
+          {
+            unitPrice: prior ? String(prior.unitPrice) : '',
+            leadTimeDays: prior?.deliveryTime ? String(parseInt(prior.deliveryTime, 10) || '') : '',
+            remarks: prior?.remarks ?? '',
+          },
+        ];
+      }),
+    ),
+  );
+  const [discount, setDiscount] = useState('');
+  const [tax, setTax] = useState('');
+  const [shipping, setShipping] = useState('');
+  const [paymentTerms, setPaymentTerms] = useState(vendor.paymentTerms ?? '');
+  const [deliveryTerms, setDeliveryTerms] = useState(vendor.deliveryTerms ?? '');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines: QuoteLineInput[] = items
+      .filter((item) => prices[item.id]?.unitPrice !== '')
+      .map((item) => ({
+        rfqItemId: item.id,
+        unitPrice: Number(prices[item.id].unitPrice),
+        leadTimeDays: prices[item.id].leadTimeDays ? Number(prices[item.id].leadTimeDays) : undefined,
+        remarks: prices[item.id].remarks || undefined,
+      }));
+    if (!lines.length || lines.some((l) => !Number.isFinite(l.unitPrice) || l.unitPrice < 0)) {
+      setError('Enter a valid unit price for at least one item.');
+      return;
+    }
+    onSubmit(lines, {
+      discountPercentage: discount ? Number(discount) : undefined,
+      taxAmount: tax ? Number(tax) : undefined,
+      shippingCost: shipping ? Number(shipping) : undefined,
+      paymentTerms: paymentTerms || undefined,
+      deliveryTerms: deliveryTerms || undefined,
+    });
+  };
+
+  const set = (id: string, field: 'unitPrice' | 'leadTimeDays' | 'remarks', value: string) =>
+    setPrices((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <form onSubmit={handleSubmit} className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white p-4 shadow-xl">
+        <h3 className="mb-1 text-lg font-bold text-gray-900">Quote from {vendor.vendorName}</h3>
+        <p className="mb-3 text-sm text-gray-600">Leave a price empty for items the vendor did not quote.</p>
+        <table className="mb-3 w-full text-sm">
+          <thead>
+            <tr className="border-b bg-gray-50 text-left text-xs uppercase text-gray-600">
+              <th className="px-2 py-2">Item</th>
+              <th className="px-2 py-2">Qty</th>
+              <th className="px-2 py-2">Unit price</th>
+              <th className="px-2 py-2">Lead time (days)</th>
+              <th className="px-2 py-2">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id} className="border-b">
+                <td className="px-2 py-2">
+                  <div className="font-medium">{item.itemCode}</div>
+                  <div className="text-xs text-gray-500">{item.description}</div>
+                </td>
+                <td className="px-2 py-2">
+                  {item.quantity} {item.unit}
+                </td>
+                <td className="px-2 py-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={prices[item.id]?.unitPrice ?? ''}
+                    onChange={(e) => set(item.id, 'unitPrice', e.target.value)}
+                    className="w-28 rounded border px-2 py-1"
+                  />
+                </td>
+                <td className="px-2 py-2">
+                  <input
+                    type="number"
+                    min="0"
+                    value={prices[item.id]?.leadTimeDays ?? ''}
+                    onChange={(e) => set(item.id, 'leadTimeDays', e.target.value)}
+                    className="w-20 rounded border px-2 py-1"
+                  />
+                </td>
+                <td className="px-2 py-2">
+                  <input
+                    value={prices[item.id]?.remarks ?? ''}
+                    onChange={(e) => set(item.id, 'remarks', e.target.value)}
+                    className="w-full rounded border px-2 py-1"
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="mb-3 grid grid-cols-2 gap-2 md:grid-cols-5">
+          <label className="text-xs text-gray-600">
+            Discount %
+            <input type="number" min="0" max="100" value={discount} onChange={(e) => setDiscount(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+          </label>
+          <label className="text-xs text-gray-600">
+            Tax amount
+            <input type="number" min="0" value={tax} onChange={(e) => setTax(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+          </label>
+          <label className="text-xs text-gray-600">
+            Shipping
+            <input type="number" min="0" value={shipping} onChange={(e) => setShipping(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+          </label>
+          <label className="text-xs text-gray-600">
+            Payment terms
+            <input value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+          </label>
+          <label className="text-xs text-gray-600">
+            Delivery terms
+            <input value={deliveryTerms} onChange={(e) => setDeliveryTerms(e.target.value)} className="mt-1 w-full rounded border px-2 py-1 text-sm" />
+          </label>
+        </div>
+        {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-lg border px-4 py-2 text-sm">
+            Close
+          </button>
+          <button type="submit" disabled={busy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">
+            Save quote
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

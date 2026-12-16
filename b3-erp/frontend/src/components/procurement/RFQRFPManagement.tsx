@@ -158,6 +158,7 @@ export default function RFQRFPManagement() {
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedRFQ, setSelectedRFQ] = useState<RFQ | null>(null)
   const [filterType, setFilterType] = useState('all')
+  const [filterStatus, setFilterStatus] = useState('all')
   const [showComparison, setShowComparison] = useState(false)
 
   // Modal state management
@@ -707,10 +708,20 @@ export default function RFQRFPManagement() {
                   <option value="rfp">RFP</option>
                   <option value="rfi">RFI</option>
                 </select>
-                <button className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
-                  <Filter className="w-4 h-4" />
-                  More Filters
-                </button>
+                <select
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                  aria-label="Filter by status"
+                  className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                  <option value="bidding">Bidding</option>
+                  <option value="evaluation">Evaluation</option>
+                  <option value="awarded">Awarded</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
               </div>
 
               {/* RFQ Table */}
@@ -730,7 +741,10 @@ export default function RFQRFPManagement() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {rfqList.map((rfq) => (
+                    {rfqList
+                      .filter((rfq) => filterType === 'all' || rfq.type.toLowerCase() === filterType)
+                      .filter((rfq) => filterStatus === 'all' || rfq.status === filterStatus)
+                      .map((rfq) => (
                       <tr key={rfq.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
                           <span className="font-medium text-blue-600">{rfq.id}</span>
