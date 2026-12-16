@@ -114,6 +114,13 @@ export function checkSecrets(env: Env = process.env): SecretsReport {
     warnings.push('REDIS_URL has no password; use rediss:// with a password outside a private network');
   }
 
+  if (production && !(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY)) {
+    warnings.push(
+      'S3_* is not set: uploaded files are stored on local disk under uploads/. ' +
+        'Use object storage, or mount a persistent volume there and back it up',
+    );
+  }
+
   const cookies = authCookieProblems(env, production);
   errors.push(...cookies.errors);
   warnings.push(...cookies.warnings);

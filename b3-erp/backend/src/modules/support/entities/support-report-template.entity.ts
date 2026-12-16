@@ -35,7 +35,9 @@ export class SupportReportTemplate {
   frequency: string;
 
   // Available export formats, e.g. ["PDF", "Excel", "CSV"]
-  @Column({ type: 'json', nullable: true })
+  // jsonb, not json: PostgreSQL 16 cannot restore a dump with an unquoted
+  // `format json` column (pg_dump does not quote it), so backups would fail.
+  @Column({ type: 'jsonb', nullable: true })
   format: string[];
 
   @Column({ type: 'int', default: 0 })

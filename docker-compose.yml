@@ -73,6 +73,9 @@ services:
       FRONTEND_URL: ${PUBLIC_URL:-http://localhost:8080}
       # The edge proxy is the one hop in front of the backend.
       TRUST_PROXY: "1"
+    # Uploaded files when S3_* is not set. Back this volume up with the database.
+    volumes:
+      - uploads-data:/app/uploads
     # Loopback only: browsers go through the edge service.
     ports:
       - "127.0.0.1:3001:3001"
@@ -110,3 +113,4 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  uploads-data:

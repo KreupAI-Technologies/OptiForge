@@ -16,7 +16,8 @@ An earlier Django platform backend was retired in [ADR-0005](docs/adr/0005-retir
 1. [`CLAUDE.md`](./CLAUDE.md) — stack, directories and where new code goes.
 2. [`docs/adr/README.md`](./docs/adr/README.md) — decisions log, ADR-0005 first. Read before making an architectural choice; add an ADR before committing one.
 3. [`docs/README.md`](./docs/README.md) — index of all project documentation.
-4. [`docs/ci.md`](./docs/ci.md) — the test pipeline and required checks.
+4. [`docs/deployment/`](./docs/deployment/README.md) — deploying (on-prem, Azure, AWS), backup and disaster recovery.
+5. [`docs/ci.md`](./docs/ci.md) — the test pipeline and required checks.
 
 The brainstorm, PRD and plan for the layered multi-industry design (in `docs/brainstorms`, `docs/prds`, `docs/plans`) describe the original Django-based design and are kept as history.
 
