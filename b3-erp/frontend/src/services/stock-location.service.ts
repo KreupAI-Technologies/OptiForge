@@ -117,3 +117,43 @@ export const stockLocationService = {
 };
 
 export const num = (v: unknown): number => Number(v ?? 0) || 0;
+
+/** Storage location types (where goods are kept, not handling areas). */
+export const STORAGE_LOCATION_TYPES: StockLocationType[] = ['Bin', 'Rack', 'Shelf', 'Pallet', 'Floor'];
+
+export interface CapacitySummary {
+  key: string;
+  locations: number;
+  freeLocations: number;
+  capacity: number;
+  used: number;
+  available: number;
+  utilization: number;
+}
+
+/**
+ * Capacity of a group of locations: those with a maximum capacity count
+ * towards it; a location with nothing stored is free.
+ */
+export function summarizeCapacity(key: string, locations: StockLocation[]): CapacitySummary {
+  const capped = locations.filter((l) => l.maxCapacity != null && num(l.maxCapacity) > 0);
+  const capacity = capped.reduce((s, l) => s + num(l.maxCapacity), 0);
+  const used = locations.reduce((s, l) => s + num(l.currentCapacity), 0);
+  const usedCapped = capped.reduce((s, l) => s + num(l.currentCapacity), 0);
+  return {
+    key,
+    locations: locations.length,
+    freeLocations: locations.filter((l) => num(l.currentCapacity) <= 0 && l.status === 'Active').length,
+    capacity,
+    used,
+    available: Math.max(capacity - usedCapped, 0),
+    utilization: capacity > 0 ? Math.round((usedCapped / capacity) * 1000) / 10 : 0,
+  };
+}
+
+/** Groups items by a key, keeping first-seen order. */
+export function groupBy<T>(rows: T[], key: (r: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const r of rows) out.set(key(r), [...(out.get(key(r)) ?? []), r]);
+  return out;
+}
