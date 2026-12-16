@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { purchaseOrderService } from '@/services/purchase-order.service';
+import { apiErrorMessage } from '@/services/purchase-requisition.service';
 import {
   ArrowLeft,
   Save,
@@ -470,11 +471,15 @@ export default function EditPurchaseOrderPage() {
       setSaving(true);
       await purchaseOrderService.updatePurchaseOrder(poId, {
         vendorId: matchedVendor?.id || undefined,
+        vendorName: matchedVendor ? formData.vendorName : undefined,
         deliveryDate: formData.expectedDelivery || undefined,
         paymentTerms: formData.paymentTerms || undefined,
         currency: 'INR',
         items: formData.lineItems.map((it) => ({
           itemId: it.itemCode || it.description,
+          itemCode: it.itemCode || it.description,
+          itemName: it.description || it.itemCode,
+          uom: it.unit,
           quantity: Number(it.quantity || 0),
           unitPrice: Number(it.unitPrice || 0),
           discount: Number(it.discountPercent || 0),
@@ -483,9 +488,9 @@ export default function EditPurchaseOrderPage() {
         })),
       });
       setSuccessMessage('Purchase order updated successfully. Redirecting…');
-      router.push('/procurement/purchase-orders');
+      router.push(`/procurement/purchase-orders/view/${poId}`);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to update purchase order');
+      setSaveError(apiErrorMessage(err, 'Failed to update purchase order'));
     } finally {
       setSaving(false);
     }

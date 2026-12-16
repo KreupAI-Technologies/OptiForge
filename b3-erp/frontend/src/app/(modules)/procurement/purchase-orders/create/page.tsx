@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { vendorService } from '@/services/VendorService'
 import { purchaseOrderService } from '@/services/purchase-order.service'
+import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service'
+import { AttachmentsService } from '@/services/attachments.service'
 import { commonMastersService } from '@/services/common-masters.service'
 import {
   ArrowLeft,
@@ -279,8 +281,59 @@ export default function CreatePurchaseOrderPage() {
 
   const totals = calculateTotals()
 
+  const [prLookup, setPrLookup] = useState<{ busy: boolean; message: string | null; prId?: string }>({ busy: false, message: null })
+
+  /** Find the requisition by number and copy its department and lines into the PO. */
+  const handleRequisitionSearch = async () => {
+    const q = formData.requisitionNumber.trim()
+    if (!q) return
+    setPrLookup({ busy: true, message: null })
+    try {
+      const { data } = await purchaseRequisitionService.getAllRequisitions({ search: q })
+      const pr = data.find((r) => r.prNumber.toLowerCase() === q.toLowerCase()) ?? data[0]
+      if (!pr) {
+        setPrLookup({ busy: false, message: `No requisition matches ${q}.` })
+        return
+      }
+      const full = await purchaseRequisitionService.getRequisitionById(pr.id)
+      setFormData((f) => ({ ...f, requisitionNumber: full.prNumber, department: full.department || f.department }))
+      setItems((cur) => [
+        ...cur,
+        ...full.items.map((it, i) => ({
+          id: `${Date.now()}-${i}`,
+          itemCode: it.itemCode,
+          itemName: it.itemName,
+          description: it.description ?? '',
+          category: '',
+          quantity: it.quantity,
+          unit: it.unit,
+          unitPrice: it.estimatedUnitPrice,
+          discount: 0,
+          discountType: 'percentage' as const,
+          tax: 0,
+          totalPrice: it.estimatedTotalPrice,
+          requisitionRef: full.prNumber,
+          deliveryDate: it.requiredDate,
+        })),
+      ])
+      setPrLookup({ busy: false, message: `Loaded ${full.items.length} line(s) from ${full.prNumber} (${full.status}).`, prId: full.id })
+    } catch (err) {
+      setPrLookup({ busy: false, message: apiErrorMessage(err, 'Requisition lookup failed') })
+    }
+  }
+
+  const handleCopyItem = (itemId: string) => {
+    const src = items.find((i) => i.id === itemId)
+    if (src) setItems([...items, { ...src, id: `${Date.now()}` }])
+  }
+
   const buildPODto = () => ({
     vendorId: vendor!.id,
+    vendorName: vendor!.name,
+    deliveryAddress: [deliveryDetails.deliveryAddress, deliveryDetails.deliveryCity].filter(Boolean).join(', ') || undefined,
+    department: formData.department || undefined,
+    prNumber: formData.requisitionNumber || undefined,
+    prId: prLookup.prId,
     deliveryDate: deliveryDetails.deliveryDate || new Date().toISOString().split('T')[0],
     paymentTerms: paymentTerms.paymentTerm || vendor!.paymentTerms || 'net30',
     currency: paymentTerms.currency || vendor!.currency || 'USD',
@@ -288,9 +341,17 @@ export default function CreatePurchaseOrderPage() {
     terms: paymentTerms.specialTerms || undefined,
     items: items.map((it) => ({
       itemId: it.itemCode,
+      itemCode: it.itemCode,
+      itemName: it.itemName,
+      description: it.specifications || it.description,
+      uom: it.unit,
       quantity: Number(it.quantity ?? 0),
       unitPrice: Number(it.unitPrice ?? 0),
-      discount: Number(it.discount ?? 0),
+      // The backend takes a percentage; a fixed discount is converted per line.
+      discount:
+        it.discountType === 'fixed' && it.quantity * it.unitPrice > 0
+          ? (Number(it.discount ?? 0) / (it.quantity * it.unitPrice)) * 100
+          : Number(it.discount ?? 0),
       taxRate: Number(it.tax ?? 0),
       deliveryDate: it.deliveryDate || deliveryDetails.deliveryDate || new Date().toISOString().split('T')[0],
       warehouseId: it.warehouse || undefined,
@@ -303,11 +364,11 @@ export default function CreatePurchaseOrderPage() {
       return
     }
     try {
-      await purchaseOrderService.createPurchaseOrder(buildPODto())
-      alert('Purchase order saved as draft.')
-      router.push('/procurement/purchase-orders')
+      const created = await purchaseOrderService.createPurchaseOrder(buildPODto())
+      for (const f of attachments) await AttachmentsService.upload(f, 'purchase-order', created.id)
+      router.push(`/procurement/purchase-orders/view/${created.id}`)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save purchase order')
+      alert(apiErrorMessage(err, 'Failed to save purchase order'))
     }
   }
 
@@ -322,13 +383,11 @@ export default function CreatePurchaseOrderPage() {
     }
     try {
       const created = await purchaseOrderService.createPurchaseOrder(buildPODto())
-      if ((created as any)?.id) {
-        await purchaseOrderService.submitPurchaseOrder((created as any).id)
-      }
-      alert('Purchase order submitted.')
-      router.push('/procurement/purchase-orders')
+      for (const f of attachments) await AttachmentsService.upload(f, 'purchase-order', created.id)
+      await purchaseOrderService.submitPurchaseOrder(created.id)
+      router.push(`/procurement/purchase-orders/view/${created.id}`)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to submit purchase order')
+      alert(apiErrorMessage(err, 'Failed to submit purchase order'))
     }
   }
 
@@ -531,11 +590,17 @@ export default function CreatePurchaseOrderPage() {
                     placeholder="REQ-2024-XXX"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
-                  <button className="absolute right-2 top-2.5 inline-flex items-center gap-1.5 px-2 py-1 text-gray-600 hover:text-gray-800">
+                  <button
+                    type="button"
+                    onClick={handleRequisitionSearch}
+                    disabled={prLookup.busy}
+                    className="absolute right-2 top-2.5 inline-flex items-center gap-1.5 px-2 py-1 text-gray-600 hover:text-gray-800 disabled:opacity-50"
+                  >
                     <Search className="h-4 w-4" />
-                    <span className="text-sm">Search</span>
+                    <span className="text-sm">{prLookup.busy ? 'Searching…' : 'Search'}</span>
                   </button>
                 </div>
+                {prLookup.message && <p className="mt-1 text-xs text-gray-600">{prLookup.message}</p>}
               </div>
 
               <div>
@@ -755,11 +820,12 @@ export default function CreatePurchaseOrderPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                            <Edit2 className="h-4 w-4 text-gray-600" />
-                            <span className="text-gray-700">Edit</span>
-                          </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyItem(item.id)}
+                            title="Duplicate this line (quantity, price, discount and tax are edited in the row)"
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                          >
                             <Copy className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">Copy</span>
                           </button>

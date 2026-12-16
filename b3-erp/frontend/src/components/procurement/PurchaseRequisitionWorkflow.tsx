@@ -1,9 +1,10 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
-import { purchaseRequisitionService } from '@/services/purchase-requisition.service'
-import { procurementPurchaseRequisitionService } from '@/services/procurement-purchase-requisition.service'
-import { procurementPagesService } from '@/services/procurement-pages.service'
+import Link from 'next/link'
+import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service'
+import { exportToCsv } from '@/lib/export'
+import ConvertRequisitionToPoModal from './ConvertRequisitionToPoModal'
 import {
   FileText,
   Plus,
@@ -62,9 +63,7 @@ import {
   Area
 } from 'recharts'
 import {
-  SubmitRequisitionModal,
   ApproveRejectModal,
-  ConvertToPOModal,
   TrackStatusModal
 } from '@/components/procurement/PurchaseRequisitionModals'
 
@@ -105,7 +104,6 @@ export default function PurchaseRequisitionWorkflow() {
   const [showNewRequisition, setShowNewRequisition] = useState(false)
 
   // Modal states
-  const [isSubmitRequisitionModalOpen, setIsSubmitRequisitionModalOpen] = useState(false)
   const [isApproveRejectModalOpen, setIsApproveRejectModalOpen] = useState(false)
   const [isConvertToPOModalOpen, setIsConvertToPOModalOpen] = useState(false)
   const [isTrackStatusModalOpen, setIsTrackStatusModalOpen] = useState(false)
@@ -118,6 +116,8 @@ export default function PurchaseRequisitionWorkflow() {
   const [showAIInsights, setShowAIInsights] = useState(true)
   const [autoRefresh, setAutoRefresh] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [showMoreFilters, setShowMoreFilters] = useState(false)
+  const [filterPriority, setFilterPriority] = useState('all')
 
   const [requisitions, setRequisitions] = useState<Requisition[]>([])
 
@@ -151,8 +151,8 @@ export default function PurchaseRequisitionWorkflow() {
         category: r.category ?? '—',
         supplier: r.suggestedVendor ?? undefined,
       })))
-    } catch {
-      // leave list empty on error
+    } catch (err) {
+      setActionError(apiErrorMessage(err, 'Could not load requisitions.'))
     }
   }
 
@@ -230,6 +230,35 @@ export default function PurchaseRequisitionWorkflow() {
     { stage: 'PO Creation', time: 0.8, color: '#EC4899' }
   ]
 
+  const filteredRequisitions = requisitions.filter((r) => {
+    const q = searchTerm.trim().toLowerCase()
+    const matchesSearch =
+      !q || [r.prNumber, r.title, r.requestor, r.department].some((v) => String(v).toLowerCase().includes(q))
+    return (
+      matchesSearch &&
+      (filterStatus === 'all' || r.status === filterStatus) &&
+      (filterPriority === 'all' || r.priority === filterPriority)
+    )
+  })
+
+  const handleExport = () => {
+    exportToCsv(
+      'purchase-requisitions',
+      filteredRequisitions.map((r) => ({
+        prNumber: r.prNumber,
+        title: r.title,
+        requestor: r.requestor,
+        department: r.department,
+        date: r.date,
+        dueDate: r.dueDate,
+        priority: r.priority,
+        status: r.status,
+        totalAmount: r.totalAmount,
+        items: r.items,
+      })),
+    )
+  }
+
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
   return (
@@ -255,17 +284,20 @@ export default function PurchaseRequisitionWorkflow() {
             <p className="text-gray-600 mt-2">Streamlined approval process for procurement requests</p>
           </div>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2">
+            <button
+              onClick={handleExport}
+              className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
+            >
               <Download className="w-4 h-4" />
               Export
             </button>
-            <button
-              onClick={() => setIsSubmitRequisitionModalOpen(true)}
+            <Link
+              href="/procurement/requisitions/add"
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               New Requisition
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -531,6 +563,8 @@ export default function PurchaseRequisitionWorkflow() {
                   <input
                     type="text"
                     placeholder="Search requisitions..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
                     className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -546,9 +580,28 @@ export default function PurchaseRequisitionWorkflow() {
                   <option value="rejected">Rejected</option>
                   <option value="ordered">Ordered</option>
                 </select>
-                <button className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
+                {showMoreFilters && (
+                  <select
+                    value={filterPriority}
+                    onChange={(e) => setFilterPriority(e.target.value)}
+                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">All Priorities</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                )}
+                <button
+                  onClick={() => {
+                    setShowMoreFilters((v) => !v)
+                    if (showMoreFilters) setFilterPriority('all')
+                  }}
+                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
+                >
                   <Filter className="w-4 h-4" />
-                  More Filters
+                  {showMoreFilters ? 'Fewer Filters' : 'More Filters'}
                 </button>
               </div>
 
@@ -568,7 +621,7 @@ export default function PurchaseRequisitionWorkflow() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-200">
-                    {requisitions.map((req) => (
+                    {filteredRequisitions.map((req) => (
                       <tr key={req.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
                           <span className="font-medium text-blue-600">{req.prNumber}</span>
@@ -642,9 +695,13 @@ export default function PurchaseRequisitionWorkflow() {
                                 <span className="text-green-700">Create PO</span>
                               </button>
                             )}
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <Link
+                              href={`/procurement/requisitions/view/${req.id}`}
+                              title="Open requisition"
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                            >
                               <MoreVertical className="w-4 h-4 text-gray-600" />
-                            </button>
+                            </Link>
                           </div>
                         </td>
                       </tr>
@@ -956,7 +1013,9 @@ export default function PurchaseRequisitionWorkflow() {
                         <div className="mt-3 p-3 bg-gray-50 rounded-lg">
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-gray-700">Items ({req.items})</span>
-                            <button className="text-sm text-blue-600 hover:text-blue-700">View all</button>
+                            <Link href={`/procurement/requisitions/view/${req.id}`} className="text-sm text-blue-600 hover:text-blue-700">
+                              View all
+                            </Link>
                           </div>
                           <div className="space-y-1 text-sm">
                             <div className="flex items-center justify-between">
@@ -1021,83 +1080,18 @@ export default function PurchaseRequisitionWorkflow() {
 
           {activeTab === 'settings' && (
             <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Workflow Settings</h3>
-
-              {/* Approval Matrix */}
-              <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h4 className="font-semibold text-gray-900">Approval Matrix Configuration</h4>
-                </div>
-                <div className="p-4 space-y-2">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Auto-Approval Threshold</label>
-                      <input
-                        type="number"
-                        placeholder="500"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Escalation Time (hours)</label>
-                      <input
-                        type="number"
-                        placeholder="48"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Budget Period</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>Monthly</option>
-                        <option>Quarterly</option>
-                        <option>Annually</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Default Priority</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>Low</option>
-                        <option>Medium</option>
-                        <option>High</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Notification Settings */}
-              <div className="bg-white border border-gray-200 rounded-lg">
-                <div className="p-4 border-b border-gray-200">
-                  <h4 className="font-semibold text-gray-900">Notification Settings</h4>
-                </div>
-                <div className="p-4 space-y-3">
-                  <label className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Email notifications for new requisitions</span>
-                    <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                  </label>
-                  <label className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">SMS alerts for urgent approvals</span>
-                    <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                  </label>
-                  <label className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Daily summary reports</span>
-                    <input type="checkbox" className="rounded border-gray-300" />
-                  </label>
-                  <label className="flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Escalation alerts</span>
-                    <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                  </label>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-3">
-                <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
-                  Cancel
-                </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                  Save Settings
-                </button>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">How requisitions are approved</h3>
+              <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-2 text-sm text-gray-700">
+                <p>A requisition is raised as a draft and submitted for approval. Any user with procurement approval rights can approve it, except the person who raised it.</p>
+                <p>The approver can approve, reject with a reason, or send it back for information; the requester edits and resubmits.</p>
+                <p>An approved requisition becomes a draft purchase order for the vendor the buyer picks. When that PO is approved it is checked against, and committed to, its department&apos;s budget.</p>
+                <p>
+                  Department budgets are maintained on the{' '}
+                  <Link href="/procurement/budget" className="text-blue-600 hover:underline">
+                    budget page
+                  </Link>
+                  .
+                </p>
               </div>
             </div>
           )}
@@ -1105,28 +1099,6 @@ export default function PurchaseRequisitionWorkflow() {
       </div>
 
       {/* Purchase Requisition Modals */}
-      <SubmitRequisitionModal
-        isOpen={isSubmitRequisitionModalOpen}
-        onClose={() => setIsSubmitRequisitionModalOpen(false)}
-        onSubmit={async (data) => {
-          const prId = data?.requisitionId ?? selectedRequisition?.id
-          if (!prId) {
-            setActionError('Save the requisition before submitting it for approval.')
-            return
-          }
-          setActionError(null)
-          setActionMessage(null)
-          try {
-            await procurementPurchaseRequisitionService.submitRequisition(prId)
-            setActionMessage('Requisition submitted for approval.')
-            setIsSubmitRequisitionModalOpen(false)
-            await loadRequisitions()
-          } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Submit failed.')
-          }
-        }}
-      />
-
       <ApproveRejectModal
         isOpen={isApproveRejectModalOpen}
         onClose={() => setIsApproveRejectModalOpen(false)}
@@ -1142,48 +1114,42 @@ export default function PurchaseRequisitionWorkflow() {
           setActionMessage(null)
           try {
             if (data.action === 'approve') {
-              await purchaseRequisitionService.approveRequisition(prId)
+              await purchaseRequisitionService.approveRequisition(prId, data.comments || undefined)
               setActionMessage('Requisition approved.')
             } else if (data.action === 'reject') {
-              await purchaseRequisitionService.rejectRequisition(prId, data.comments || 'Rejected')
+              if (!data.comments) {
+                setActionError('Enter a reason for rejecting the requisition.')
+                return
+              }
+              await purchaseRequisitionService.rejectRequisition(prId, data.comments)
               setActionMessage('Requisition rejected.')
             } else {
               const infoBits = Array.isArray(data.requestedInfo) ? data.requestedInfo : []
               const message = [data.comments, infoBits.join(', ')].filter(Boolean).join(' — ') || 'Additional information requested.'
-              await procurementPagesService.requestInfoPurchaseRequisition(prId, { message })
+              await purchaseRequisitionService.requestInfo(prId, message)
               setActionMessage('Information request sent to requester.')
             }
             setIsApproveRejectModalOpen(false)
             await loadRequisitions()
           } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Action failed.')
+            setActionError(apiErrorMessage(err, 'Action failed.'))
           }
         }}
       />
 
-      <ConvertToPOModal
-        isOpen={isConvertToPOModalOpen}
-        onClose={() => setIsConvertToPOModalOpen(false)}
-        requisition={selectedRequisition}
-        onSubmit={async (data) => {
-          const prId = data?.requisitionId ?? selectedRequisition?.id
-          if (!prId) {
-            setActionError('No requisition selected.')
-            return
-          }
-          setActionError(null)
-          setActionMessage(null)
-          try {
-            const { requisitionId: _omit, ...poData } = data ?? {}
-            await procurementPurchaseRequisitionService.convertToPO(prId, poData)
-            setActionMessage('Purchase order created from requisition.')
+      {isConvertToPOModalOpen && selectedRequisition && (
+        <ConvertRequisitionToPoModal
+          requisitionId={selectedRequisition.id}
+          prNumber={selectedRequisition.prNumber}
+          onClose={() => setIsConvertToPOModalOpen(false)}
+          onConverted={async ({ poNumber }) => {
             setIsConvertToPOModalOpen(false)
+            setActionError(null)
+            setActionMessage(`Draft purchase order ${poNumber} created from ${selectedRequisition.prNumber}.`)
             await loadRequisitions()
-          } catch (err) {
-            setActionError(err instanceof Error ? err.message : 'Convert to PO failed.')
-          }
-        }}
-      />
+          }}
+        />
+      )}
 
       <TrackStatusModal
         isOpen={isTrackStatusModalOpen}

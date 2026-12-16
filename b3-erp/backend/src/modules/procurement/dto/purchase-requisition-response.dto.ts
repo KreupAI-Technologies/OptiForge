@@ -66,6 +66,30 @@ export class PurchaseRequisitionResponseDto {
   approvalNotes?: string;
 
   @ApiPropertyOptional()
+  budgetCode?: string;
+
+  @ApiPropertyOptional()
+  rejectedBy?: string;
+
+  @ApiPropertyOptional()
+  rejectedAt?: Date;
+
+  @ApiPropertyOptional()
+  rejectionReason?: string;
+
+  @ApiPropertyOptional()
+  infoRequested?: boolean;
+
+  @ApiPropertyOptional()
+  infoRequestMessage?: string;
+
+  @ApiPropertyOptional()
+  infoRequestedAt?: Date;
+
+  @ApiPropertyOptional({ description: 'Purchase orders raised from this requisition' })
+  purchaseOrders?: { poId: string; poNumber: string; createdAt: Date }[];
+
+  @ApiPropertyOptional()
   notes?: string;
 
   @ApiPropertyOptional()

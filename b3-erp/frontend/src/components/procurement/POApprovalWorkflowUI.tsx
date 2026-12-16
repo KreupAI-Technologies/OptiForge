@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import RecordAttachments from './RecordAttachments';
 import {
   Check,
   X,
@@ -639,25 +640,7 @@ export function POApprovalWorkflowUI({
         {activeTab === 'attachments' && (
           <div className="space-y-2">
             <h3 className="font-medium text-gray-900 dark:text-white">Supporting Documents</h3>
-            <div className="space-y-2">
-              {purchaseOrder.attachments.map((attachment, index) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-blue-500" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">{attachment.name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{attachment.size}</p>
-                    </div>
-                  </div>
-                  <button className="p-2 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-lg">
-                    <Eye className="h-4 w-4 text-gray-500" />
-                  </button>
-                </div>
-              ))}
-            </div>
+            <RecordAttachments entityType="purchase-order" entityId={purchaseOrder.id} readOnly />
           </div>
         )}
       </div>

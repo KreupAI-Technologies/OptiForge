@@ -2,7 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { purchaseOrderService } from '@/services/purchase-order.service';
+import Link from 'next/link';
+import { purchaseOrderService, POStatus } from '@/services/purchase-order.service';
+import { apiErrorMessage } from '@/services/purchase-requisition.service';
+import ReasonDialog from '@/components/procurement/ReasonDialog';
 import {
   ArrowLeft,
   Edit,
@@ -198,6 +201,27 @@ export default function ViewPurchaseOrderPage() {
   const [lineItems, setLineItems] = useState<POLineItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [rawStatus, setRawStatus] = useState<POStatus | ''>('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<null | 'send' | 'cancel'>(null);
+
+  const run = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await fn();
+      setNotice(done);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(apiErrorMessage(err, 'Action failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const deliverySchedule: DeliverySchedule[] = [];
   const qualitySpecs: QualitySpec[] = [];
@@ -206,7 +230,7 @@ export default function ViewPurchaseOrderPage() {
   useEffect(() => {
     let cancelled = false;
     const poStatusMap: Record<string, PurchaseOrder['status']> = {
-      Draft: 'draft', 'Pending Approval': 'sent', Approved: 'confirmed', 'Sent to Vendor': 'sent',
+      Draft: 'draft', Rejected: 'draft', 'Pending Approval': 'draft', Approved: 'confirmed', 'Sent to Vendor': 'sent',
       'Partially Received': 'partially_received', 'Fully Received': 'received', Closed: 'closed', Cancelled: 'cancelled',
     };
     const load = async () => {
@@ -215,6 +239,7 @@ export default function ViewPurchaseOrderPage() {
       try {
         const raw = (await purchaseOrderService.getPurchaseOrderById(poId)) as any;
         if (!cancelled && raw) {
+          setRawStatus(raw.status);
           setPo((prev) => ({
             ...prev,
             id: raw.id ?? prev.id,
@@ -259,7 +284,7 @@ export default function ViewPurchaseOrderPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, [poId]);
+  }, [poId, reloadKey]);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'line_items' | 'delivery_qc'>('overview');
 
@@ -327,37 +352,82 @@ export default function ViewPurchaseOrderPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {po.status === 'draft' && (
+              {(rawStatus === 'Draft' || rawStatus === 'Rejected') && (
+                <>
+                  <button
+                    onClick={() => router.push(`/procurement/orders/edit/${poId}`)}
+                    className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  >
+                    <Edit className="h-4 w-4" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    onClick={() => run(() => purchaseOrderService.submitPurchaseOrder(poId), 'Submitted for approval.')}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>Submit for Approval</span>
+                  </button>
+                </>
+              )}
+              {rawStatus === 'Pending Approval' && (
                 <button
-                  onClick={() => router.push(`/procurement/orders/edit/${poId}`)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  onClick={() => run(() => purchaseOrderService.approvePurchaseOrder(poId), 'Purchase order approved and committed to budget.')}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
                 >
-                  <Edit className="h-4 w-4" />
-                  <span>Edit</span>
+                  <CheckSquare className="h-4 w-4" />
+                  <span>Approve</span>
                 </button>
               )}
-              <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-                <Send className="h-4 w-4" />
-                <span>Send to Vendor</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                <CheckSquare className="h-4 w-4" />
-                <span>Confirm</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">
-                <Package className="h-4 w-4" />
-                <span>Create GRN</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+              {rawStatus === 'Approved' && (
+                <button
+                  onClick={() => setDialog('send')}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Send to Vendor</span>
+                </button>
+              )}
+              {['Approved', 'Sent to Vendor', 'Partially Received'].includes(rawStatus) && (
+                <Link
+                  href="/procurement/grn/add"
+                  className="flex items-center space-x-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
+                >
+                  <Package className="h-4 w-4" />
+                  <span>Create GRN</span>
+                </Link>
+              )}
+              <button
+                onClick={() => window.print()}
+                className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              >
                 <Download className="h-4 w-4" />
-                <span>Download PDF</span>
+                <span>Print / PDF</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
-                <XCircle className="h-4 w-4" />
-                <span>Cancel PO</span>
-              </button>
+              {['Draft', 'Pending Approval', 'Rejected', 'Approved', 'Sent to Vendor'].includes(rawStatus) && (
+                <button
+                  onClick={() => setDialog('cancel')}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                >
+                  <XCircle className="h-4 w-4" />
+                  <span>Cancel PO</span>
+                </button>
+              )}
             </div>
           </div>
+          {actionError && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+          )}
+          {notice && (
+            <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+          )}
+          {rawStatus && (
+            <p className="mb-3 text-sm text-gray-600">Status: <span className="font-medium">{rawStatus}</span></p>
+          )}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
@@ -1005,6 +1075,35 @@ export default function ViewPurchaseOrderPage() {
           </div>
         )}
       </div>
+      {dialog === 'send' && (
+        <ReasonDialog
+          title={`Send ${po.poNumber} to ${po.vendorName}`}
+          label="Sent to (email or contact; blank = vendor)"
+          confirmLabel="Mark as sent"
+          tone="primary"
+          onClose={() => setDialog(null)}
+          onConfirm={async (sentTo) => {
+            await purchaseOrderService.sendToVendor(poId, sentTo || undefined);
+            setDialog(null);
+            setNotice('Marked as sent to the vendor.');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {dialog === 'cancel' && (
+        <ReasonDialog
+          title={`Cancel ${po.poNumber}`}
+          label="Reason"
+          confirmLabel="Cancel PO"
+          onClose={() => setDialog(null)}
+          onConfirm={async (reason) => {
+            await purchaseOrderService.cancelPurchaseOrder(poId, reason || undefined);
+            setDialog(null);
+            setNotice('Purchase order cancelled; any budget commitment was released.');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

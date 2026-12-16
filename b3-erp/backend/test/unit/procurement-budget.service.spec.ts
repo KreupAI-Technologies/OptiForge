@@ -32,24 +32,35 @@ describe('ProcurementBudgetService', () => {
   });
 
   describe('update', () => {
-    it('calls repo.update then re-reads the row', async () => {
-      repo.update.mockResolvedValue({} as any);
-      repo.findOne.mockResolvedValue({ id: 'b1', name: 'IT' } as any);
-      const result = await service.update('b1', { name: 'IT' });
-      expect(repo.update).toHaveBeenCalledWith('b1', { name: 'IT' });
-      expect(result?.name).toBe('IT');
+    it('applies the change and recomputes available', async () => {
+      repo.findOne.mockResolvedValue({ id: 'b1', name: 'IT', budget: 1000, spent: 200, committed: 100 } as any);
+      repo.save.mockImplementation(async (row: any) => row);
+      const result = await service.update('b1', { name: 'IT Ops', budget: 1500 });
+      expect(result.name).toBe('IT Ops');
+      expect(result.available).toBe(1200);
+    });
+
+    it('throws NotFound for an unknown budget', async () => {
+      repo.findOne.mockResolvedValue(null);
+      await expect(service.update('nope', { name: 'x' })).rejects.toThrow('not found');
     });
   });
 
   describe('remove', () => {
-    it('reports deleted:true when a row was affected', async () => {
-      repo.delete.mockResolvedValue({ affected: 1 } as any);
+    it('reports deleted:true when the budget has no commitments', async () => {
+      repo.findOne.mockResolvedValue({ id: 'b1', committed: 0 } as any);
+      repo.remove.mockResolvedValue({} as any);
       expect(await service.remove('b1')).toEqual({ deleted: true });
     });
 
-    it('reports deleted:false when nothing was affected', async () => {
-      repo.delete.mockResolvedValue({ affected: 0 } as any);
+    it('reports deleted:false when the budget does not exist', async () => {
+      repo.findOne.mockResolvedValue(null);
       expect(await service.remove('b1')).toEqual({ deleted: false });
+    });
+
+    it('refuses to delete a budget with open commitments', async () => {
+      repo.findOne.mockResolvedValue({ id: 'b1', committed: 250 } as any);
+      await expect(service.remove('b1')).rejects.toThrow('commitments');
     });
   });
 

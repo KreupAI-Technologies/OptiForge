@@ -63,3 +63,25 @@ export class CancelPurchaseOrderDto {
   @MaxLength(2000)
   reason?: string;
 }
+
+export class RejectPurchaseOrderDto {
+  @ApiProperty({ description: 'Why the order is rejected' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reason: string;
+}
+
+export class SendPurchaseOrderDto {
+  @ApiPropertyOptional({ description: 'Who it was sent to (email or contact); defaults to the vendor' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  sentTo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+}

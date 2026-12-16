@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
+import Link from 'next/link'
 import {
   Bell, BellOff, Settings, Filter, Search, Check, X, Clock, AlertTriangle,
   CheckCircle, XCircle, Info, Package, ShoppingCart, FileText, DollarSign,
@@ -12,6 +13,11 @@ import {
   procurementOperationsService,
   ProcurementNotification,
 } from '@/services/procurement-operations.service'
+import { ItAdminService, NotificationRuleDto } from '@/services/it-admin.service'
+import { exportToCsv } from '@/lib/export'
+
+const PREFS_STORAGE_KEY = 'procurement-notification-preferences'
+const ARCHIVE_AFTER_DAYS = 30
 
 interface UINotification {
   id: string
@@ -24,6 +30,8 @@ interface UINotification {
   icon: React.ComponentType<{ className?: string }>
   color: string
   action: string
+  actionUrl: string
+  createdAt: string
 }
 
 const NOTIFICATION_TYPE_MAP: Record<
@@ -66,6 +74,8 @@ function transformNotification(n: ProcurementNotification): UINotification {
     icon: meta.icon,
     color: meta.color,
     action: n.action || '',
+    actionUrl: n.actionUrl || '',
+    createdAt: n.createdAt || '',
   }
 }
 
@@ -80,35 +90,32 @@ export default function NotificationCenter() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let mounted = true
-    const load = async () => {
-      try {
-        setLoading(true)
-        setError(null)
-        const rows = await procurementOperationsService.getNotifications()
-        if (mounted) {
-          setNotifications(
-            (Array.isArray(rows) ? rows : []).map(transformNotification),
-          )
-        }
-      } catch (e) {
-        if (mounted) {
-          setError('Unable to load notifications.')
-          setNotifications([])
-        }
-      } finally {
-        if (mounted) setLoading(false)
-      }
-    }
-    load()
-    return () => {
-      mounted = false
+  const [search, setSearch] = useState('')
+  const [info, setInfo] = useState<string | null>(null)
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const rows = await procurementOperationsService.getNotifications()
+      setNotifications(
+        (Array.isArray(rows) ? rows : []).map(transformNotification),
+      )
+    } catch (e) {
+      setError('Unable to load notifications.')
+      setNotifications([])
+    } finally {
+      setLoading(false)
     }
   }, [])
 
+  useEffect(() => {
+    loadNotifications()
+  }, [loadNotifications])
+
   // Notification Preferences
   const [preferences, setPreferences] = useState({
+    muted: false,
     email: true,
     push: true,
     sms: false,
@@ -130,50 +137,118 @@ export default function NotificationCenter() {
     },
   })
 
-  // Alert Rules
-  const alertRules = [
-    {
-      id: 1,
-      name: 'High Value PO Alert',
-      description: 'Notify when PO value exceeds $100,000',
-      enabled: true,
-      channel: ['email', 'push'],
-      condition: 'PO Value > $100,000',
-    },
-    {
-      id: 2,
-      name: 'Budget Threshold',
-      description: 'Alert when department budget reaches 80%',
-      enabled: true,
-      channel: ['email', 'desktop'],
-      condition: 'Budget Utilization > 80%',
-    },
-    {
-      id: 3,
-      name: 'Delivery Delay',
-      description: 'Notify if delivery is delayed by more than 2 days',
-      enabled: false,
-      channel: ['sms', 'email'],
-      condition: 'Delivery Delay > 2 days',
-    },
-    {
-      id: 4,
-      name: 'Contract Expiry',
-      description: 'Remind 30 days before contract expiration',
-      enabled: true,
-      channel: ['email'],
-      condition: 'Contract Expiry < 30 days',
-    },
-  ]
+  // Preferences are kept for this browser; there is no per-user
+  // procurement notification preference API yet.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(PREFS_STORAGE_KEY)
+      if (raw) setPreferences(prev => ({ ...prev, ...JSON.parse(raw) }))
+    } catch {
+      // ignore malformed stored preferences
+    }
+  }, [])
+
+  const savePreferences = (next: typeof preferences) => {
+    try {
+      window.localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next))
+      setPreferences(next)
+      return true
+    } catch {
+      setError('Unable to save notification settings in this browser.')
+      return false
+    }
+  }
+
+  // Alert rules come from the shared notification-rules API (IT admin).
+  const [alertRules, setAlertRules] = useState<NotificationRuleDto[]>([])
+  const [rulesError, setRulesError] = useState<string | null>(null)
+  const [showRuleForm, setShowRuleForm] = useState(false)
+  const [ruleForm, setRuleForm] = useState({
+    name: '',
+    description: '',
+    eventType: 'procurement.po_approval',
+    channel: 'email',
+  })
+  const [savingRule, setSavingRule] = useState(false)
+
+  const loadRules = useCallback(async () => {
+    try {
+      setRulesError(null)
+      const rows = await ItAdminService.getNotificationRules()
+      setAlertRules(
+        (Array.isArray(rows) ? rows : []).filter(r =>
+          (r.eventType || '').toLowerCase().startsWith('procurement'),
+        ),
+      )
+    } catch (e) {
+      setRulesError('Unable to load alert rules.')
+    }
+  }, [])
+
+  useEffect(() => {
+    loadRules()
+  }, [loadRules])
+
+  const toggleRule = async (rule: NotificationRuleDto) => {
+    try {
+      const updated = await ItAdminService.toggleNotificationRule(rule.id, !rule.isActive)
+      setAlertRules(prev =>
+        prev.map(r => (r.id === rule.id ? { ...r, isActive: updated?.isActive ?? !rule.isActive } : r)),
+      )
+    } catch (e) {
+      setRulesError('Unable to update the rule.')
+    }
+  }
+
+  const createRule = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!ruleForm.name.trim()) return
+    try {
+      setSavingRule(true)
+      setRulesError(null)
+      await ItAdminService.createNotificationRule({
+        name: ruleForm.name.trim(),
+        description: ruleForm.description.trim() || undefined,
+        eventType: ruleForm.eventType,
+        channel: ruleForm.channel,
+        isActive: true,
+      })
+      setShowRuleForm(false)
+      setRuleForm({ name: '', description: '', eventType: 'procurement.po_approval', channel: 'email' })
+      await loadRules()
+    } catch (e) {
+      setRulesError('Unable to create the rule.')
+    } finally {
+      setSavingRule(false)
+    }
+  }
 
   const unreadCount = notifications.filter(n => !n.read).length
 
   const filteredNotifications = notifications.filter(n => {
-    if (activeTab === 'unread') return !n.read
-    if (activeTab === 'starred') return false // Would need starred field
-    if (filter !== 'all') return n.type === filter
+    if (activeTab === 'unread' && n.read) return false
+    if (activeTab === 'read' && !n.read) return false
+    if (filter !== 'all' && n.type !== filter) return false
+    if (search.trim()) {
+      const q = search.trim().toLowerCase()
+      if (!`${n.title} ${n.message}`.toLowerCase().includes(q)) return false
+    }
     return true
   })
+
+  const downloadNotifications = (rows: UINotification[]) => {
+    exportToCsv(
+      'procurement-notifications',
+      rows.map(n => ({
+        title: n.title,
+        message: n.message,
+        type: n.type,
+        priority: n.priority,
+        read: n.read ? 'Yes' : 'No',
+        createdAt: n.createdAt,
+      })),
+    )
+  }
 
   const markAsRead = async (id: string) => {
     try {
@@ -205,6 +280,55 @@ export default function NotificationCenter() {
       setSelectedNotifications(prev => prev.filter(n => n !== id))
     } catch (e) {
       setError('Unable to delete notification.')
+    }
+  }
+
+  const markSelectedAsRead = async () => {
+    const ids = selectedNotifications.filter(id =>
+      notifications.some(n => n.id === id && !n.read),
+    )
+    try {
+      await Promise.all(ids.map(id => procurementOperationsService.markNotificationRead(id)))
+      setNotifications(prev =>
+        prev.map(n => (selectedNotifications.includes(n.id) ? { ...n, read: true } : n)),
+      )
+      setSelectedNotifications([])
+    } catch (e) {
+      setError('Unable to mark the selected notifications as read.')
+      loadNotifications()
+    }
+  }
+
+  const deleteSelected = async () => {
+    if (!window.confirm(`Delete ${selectedNotifications.length} notification(s)?`)) return
+    const ids = [...selectedNotifications]
+    try {
+      await Promise.all(ids.map(id => procurementOperationsService.deleteNotification(id)))
+      setNotifications(prev => prev.filter(n => !ids.includes(n.id)))
+      setSelectedNotifications([])
+    } catch (e) {
+      setError('Unable to delete the selected notifications.')
+      loadNotifications()
+    }
+  }
+
+  const clearOldNotifications = async () => {
+    const cutoff = Date.now() - ARCHIVE_AFTER_DAYS * 24 * 60 * 60 * 1000
+    const old = notifications.filter(
+      n => n.read && n.createdAt && new Date(n.createdAt).getTime() < cutoff,
+    )
+    if (old.length === 0) {
+      setInfo(`No read notifications older than ${ARCHIVE_AFTER_DAYS} days.`)
+      return
+    }
+    if (!window.confirm(`Delete ${old.length} read notification(s) older than ${ARCHIVE_AFTER_DAYS} days?`)) return
+    try {
+      await Promise.all(old.map(n => procurementOperationsService.deleteNotification(n.id)))
+      setNotifications(prev => prev.filter(n => !old.some(o => o.id === n.id)))
+      setInfo(`Removed ${old.length} old notification(s).`)
+    } catch (e) {
+      setError('Unable to remove old notifications.')
+      loadNotifications()
     }
   }
 
@@ -247,17 +371,26 @@ export default function NotificationCenter() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-              {notification.action}
-            </button>
+            {notification.actionUrl ? (
+              <Link
+                href={notification.actionUrl}
+                onClick={() => { if (!notification.read) markAsRead(notification.id) }}
+                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+              >
+                {notification.action || 'Open'}
+              </Link>
+            ) : null}
             <button
               onClick={() => markAsRead(notification.id)}
+              disabled={notification.read}
+              title={notification.read ? 'Read' : 'Mark as read'}
               className="p-1 hover:bg-gray-100 rounded"
             >
               {notification.read ? <Eye className="h-4 w-4 text-gray-400" /> : <Check className="h-4 w-4 text-green-600" />}
             </button>
             <button
               onClick={() => deleteNotification(notification.id)}
+              title="Delete"
               className="p-1 hover:bg-gray-100 rounded"
             >
               <Trash2 className="h-4 w-4 text-gray-400" />
@@ -444,7 +577,15 @@ export default function NotificationCenter() {
           </div>
 
           <div className="flex gap-3">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <button
+              onClick={() => {
+                if (savePreferences(preferences)) {
+                  setShowSettings(false)
+                  setInfo('Notification settings saved for this browser.')
+                }
+              }}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+            >
               Save Settings
             </button>
             <button
@@ -461,6 +602,23 @@ export default function NotificationCenter() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-3">
+      {error && (
+        <div className="mb-3 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
+        </div>
+      )}
+      {info && (
+        <div className="mb-3 p-3 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-700 flex justify-between">
+          <span>{info}</span>
+          <button onClick={() => setInfo(null)} aria-label="Dismiss"><X className="h-4 w-4" /></button>
+        </div>
+      )}
+      {preferences.muted && (
+        <div className="mb-3 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
+          Notifications are muted for this browser.
+        </div>
+      )}
       {/* Header */}
       <div className="bg-white rounded-lg shadow-sm p-3 mb-3">
         <div className="flex justify-between items-center mb-3">
@@ -479,11 +637,18 @@ export default function NotificationCenter() {
             </div>
           </div>
           <div className="flex gap-3">
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <RefreshCw className="h-5 w-5 text-gray-600" />
+            <button
+              onClick={() => { loadNotifications(); loadRules() }}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
+            >
+              <RefreshCw className={`h-5 w-5 text-gray-600 ${loading ? 'animate-spin' : ''}`} />
               <span className="text-gray-700">Refresh</span>
             </button>
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
+            <button
+              onClick={() => downloadNotifications(filteredNotifications)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
+            >
               <Download className="h-5 w-5 text-gray-600" />
               <span className="text-gray-700">Download</span>
             </button>
@@ -530,7 +695,7 @@ export default function NotificationCenter() {
               <CheckCircle className="h-4 w-4 text-purple-600" />
             </div>
             <div className="text-2xl font-bold text-gray-900">
-              {alertRules.filter(r => r.enabled).length}
+              {alertRules.filter(r => r.isActive).length}
             </div>
           </div>
         </div>
@@ -544,7 +709,7 @@ export default function NotificationCenter() {
             <div className="p-4 border-b">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex gap-2">
-                  {['all', 'unread', 'starred'].map((tab) => (
+                  {['all', 'unread', 'read'].map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
@@ -561,11 +726,17 @@ export default function NotificationCenter() {
                 <div className="flex gap-2">
                   {selectedNotifications.length > 0 && (
                     <>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-                        <Archive className="h-4 w-4 text-gray-600" />
-                        <span className="text-gray-700">Archive</span>
+                      <button
+                        onClick={markSelectedAsRead}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
+                      >
+                        <Check className="h-4 w-4 text-gray-600" />
+                        <span className="text-gray-700">Mark read</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50">
+                      <button
+                        onClick={deleteSelected}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50"
+                      >
                         <Trash2 className="h-4 w-4 text-red-600" />
                         <span className="text-red-600">Delete</span>
                       </button>
@@ -600,6 +771,8 @@ export default function NotificationCenter() {
                   <input
                     type="text"
                     placeholder="Search notifications..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-1.5 border rounded-lg text-sm"
                   />
                 </div>
@@ -608,6 +781,12 @@ export default function NotificationCenter() {
 
             {/* Notifications */}
             <div className="max-h-[600px] overflow-y-auto">
+              {loading && (
+                <div className="p-6 text-center text-sm text-gray-500">Loading notifications...</div>
+              )}
+              {!loading && filteredNotifications.length === 0 && (
+                <div className="p-6 text-center text-sm text-gray-500">No notifications.</div>
+              )}
               {filteredNotifications.map((notification) => (
                 <NotificationItem key={notification.id} notification={notification} />
               ))}
@@ -618,64 +797,141 @@ export default function NotificationCenter() {
         {/* Alert Rules */}
         <div className="space-y-3">
           <div className="bg-white rounded-lg shadow-sm p-3">
-            <h3 className="text-lg font-semibold mb-2">Alert Rules</h3>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-semibold">Alert Rules</h3>
+              <Link href="/it-admin/system/notifications" className="text-xs text-blue-600 hover:underline">
+                All rules
+              </Link>
+            </div>
+            {rulesError && <p className="text-sm text-red-600 mb-2">{rulesError}</p>}
             <div className="space-y-3">
+              {alertRules.length === 0 && !rulesError && (
+                <p className="text-sm text-gray-500">No procurement alert rules yet.</p>
+              )}
               {alertRules.map((rule) => (
                 <div key={rule.id} className="border rounded-lg p-3">
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <h4 className="font-medium text-gray-900">{rule.name}</h4>
-                      <p className="text-sm text-gray-600 mt-1">{rule.description}</p>
+                      {rule.description && <p className="text-sm text-gray-600 mt-1">{rule.description}</p>}
                       <div className="flex items-center gap-3 mt-2">
-                        <span className="text-xs text-gray-500">Condition: {rule.condition}</span>
+                        <span className="text-xs text-gray-500">Event: {rule.eventType}</span>
                       </div>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
                         type="checkbox"
-                        checked={rule.enabled}
+                        checked={rule.isActive}
+                        onChange={() => toggleRule(rule)}
                         className="sr-only peer"
                       />
                       <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                   </div>
                   <div className="flex gap-2 mt-2">
-                    {rule.channel.map((ch) => (
-                      <span key={ch} className="text-xs px-2 py-1 bg-gray-100 rounded capitalize">
-                        {ch}
-                      </span>
-                    ))}
+                    <span className="text-xs px-2 py-1 bg-gray-100 rounded capitalize">{rule.channel}</span>
                   </div>
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-gray-400">
-              + Add New Rule
-            </button>
+            {showRuleForm ? (
+              <form onSubmit={createRule} className="mt-4 space-y-2 border rounded-lg p-3">
+                <input
+                  required
+                  value={ruleForm.name}
+                  onChange={(e) => setRuleForm({ ...ruleForm, name: e.target.value })}
+                  placeholder="Rule name"
+                  className="w-full px-3 py-2 border rounded-lg text-sm"
+                />
+                <input
+                  value={ruleForm.description}
+                  onChange={(e) => setRuleForm({ ...ruleForm, description: e.target.value })}
+                  placeholder="Description (optional)"
+                  className="w-full px-3 py-2 border rounded-lg text-sm"
+                />
+                <select
+                  value={ruleForm.eventType}
+                  onChange={(e) => setRuleForm({ ...ruleForm, eventType: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm"
+                >
+                  <option value="procurement.po_approval">PO awaiting approval</option>
+                  <option value="procurement.pr_approval">Requisition awaiting approval</option>
+                  <option value="procurement.budget_threshold">Budget threshold</option>
+                  <option value="procurement.delivery_delay">Delivery delay</option>
+                  <option value="procurement.contract_expiry">Contract expiry</option>
+                </select>
+                <select
+                  value={ruleForm.channel}
+                  onChange={(e) => setRuleForm({ ...ruleForm, channel: e.target.value })}
+                  className="w-full px-3 py-2 border rounded-lg text-sm"
+                >
+                  <option value="email">Email</option>
+                  <option value="in-app">In-app</option>
+                  <option value="sms">SMS</option>
+                </select>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    disabled={savingRule}
+                    className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {savingRule ? 'Saving...' : 'Add rule'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowRuleForm(false)}
+                    className="px-3 py-1.5 border rounded-lg text-sm hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                onClick={() => setShowRuleForm(true)}
+                className="w-full mt-4 px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-gray-400"
+              >
+                + Add New Rule
+              </button>
+            )}
           </div>
 
           {/* Quick Actions */}
           <div className="bg-white rounded-lg shadow-sm p-3">
             <h3 className="text-lg font-semibold mb-2">Quick Actions</h3>
             <div className="space-y-3">
-              <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between">
+              <button
+                onClick={() => {
+                  const next = { ...preferences, muted: !preferences.muted }
+                  if (savePreferences(next)) {
+                    setInfo(next.muted ? 'Notifications muted for this browser.' : 'Notifications unmuted.')
+                  }
+                }}
+                className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
+              >
                 <div className="flex items-center gap-3">
                   <BellOff className="h-5 w-5 text-gray-600" />
-                  <span>Mute All Notifications</span>
+                  <span>{preferences.muted ? 'Unmute Notifications' : 'Mute All Notifications'}</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
               </button>
-              <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between">
+              <button
+                onClick={clearOldNotifications}
+                className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
+              >
                 <div className="flex items-center gap-3">
                   <Archive className="h-5 w-5 text-gray-600" />
-                  <span>Archive Old Notifications</span>
+                  <span>Clear Read Notifications Older Than {ARCHIVE_AFTER_DAYS} Days</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
               </button>
-              <button className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between">
+              <button
+                onClick={() => downloadNotifications(notifications)}
+                className="w-full p-3 text-left border rounded-lg hover:bg-gray-50 flex items-center justify-between"
+              >
                 <div className="flex items-center gap-3">
                   <Download className="h-5 w-5 text-gray-600" />
-                  <span>Export Notifications</span>
+                  <span>Export All Notifications</span>
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
               </button>

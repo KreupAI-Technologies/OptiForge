@@ -99,19 +99,21 @@ class ProcurementOperationsService {
   }
 
   async markNotificationRead(id: string): Promise<void> {
-    await fetch(`${API_BASE_URL}/procurement/notifications/${id}/read`, {
+    const res = await fetch(`${API_BASE_URL}/procurement/notifications/${id}/read`, {
       method: 'PATCH',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
+    if (!res.ok) throw new Error(`Request failed (${res.status})`);
   }
 
   async deleteNotification(id: string): Promise<void> {
-    await fetch(`${API_BASE_URL}/procurement/notifications/${id}`, {
+    const res = await fetch(`${API_BASE_URL}/procurement/notifications/${id}`, {
       method: 'DELETE',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
+    if (!res.ok) throw new Error(`Request failed (${res.status})`);
   }
 
   async getBudgets(

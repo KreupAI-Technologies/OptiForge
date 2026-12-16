@@ -6,8 +6,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Printer, Mail, Truck, CheckCircle, XCircle, RotateCcw, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowLeft, Printer, Mail, Truck, CheckCircle, XCircle, RotateCcw, AlertCircle, Send, ThumbsDown, MessageSquare } from 'lucide-react';
 import { purchaseOrderService, PurchaseOrder } from '@/services/purchase-order.service';
+import { apiErrorMessage } from '@/services/purchase-requisition.service';
+import ReasonDialog from '@/components/procurement/ReasonDialog';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 
 export default function PurchaseOrderDetailPage() {
     const params = useParams();
@@ -22,6 +26,7 @@ export default function PurchaseOrderDetailPage() {
     const [busyAction, setBusyAction] = useState<string | null>(null);
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [cancelReason, setCancelReason] = useState('');
+    const [dialog, setDialog] = useState<null | 'reject' | 'info' | 'send'>(null);
 
     const loadOrder = async () => {
         setLoadError(null);
@@ -30,7 +35,7 @@ export default function PurchaseOrderDetailPage() {
             const po = await purchaseOrderService.getPurchaseOrderById(orderId);
             setOrder(po);
         } catch (err) {
-            setLoadError(err instanceof Error ? err.message : 'Failed to load purchase order');
+            setLoadError(apiErrorMessage(err, 'Failed to load purchase order'));
         } finally {
             setLoading(false);
         }
@@ -54,7 +59,7 @@ export default function PurchaseOrderDetailPage() {
             setOrder(updated);
             setSuccessMessage(successText);
         } catch (err) {
-            setActionError(err instanceof Error ? err.message : `Failed to ${name} purchase order`);
+            setActionError(apiErrorMessage(err, `Failed to ${name} purchase order`));
         } finally {
             setBusyAction(null);
         }
@@ -66,8 +71,17 @@ export default function PurchaseOrderDetailPage() {
     const handleApprove = () =>
         runAction('approve', () => purchaseOrderService.approvePurchaseOrder(orderId), 'Purchase order approved.');
 
-    const handleClose = () =>
-        runAction('close', () => purchaseOrderService.closePurchaseOrder(orderId), 'Purchase order closed.');
+    const handleClose = () => {
+        if (!window.confirm('Close this purchase order? What was received is booked as spent and the rest of its budget commitment is released.')) return;
+        return runAction('close', () => purchaseOrderService.closePurchaseOrder(orderId), 'Purchase order closed.');
+    };
+
+    const emailHref = () => {
+        if (!order) return '#';
+        const lines = order.items.map((i) => `- ${i.itemName}: ${i.quantity} ${i.unit} @ ${i.unitPrice}`).join('\n');
+        const body = `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} dated ${order.orderDate}.\n\n${lines}\n\nTotal: ${order.currency} ${order.totalAmount.toLocaleString()}\nDelivery by: ${order.deliveryDate}\n\nPlease confirm receipt.`;
+        return `mailto:${order.sentTo && order.sentTo.includes('@') ? order.sentTo : ''}?subject=${encodeURIComponent(`Purchase Order ${order.poNumber}`)}&body=${encodeURIComponent(body)}`;
+    };
 
     const handleCancel = () => {
         setActionError(null);
@@ -79,7 +93,7 @@ export default function PurchaseOrderDetailPage() {
     const confirmCancel = async () => {
         await runAction(
             'cancel',
-            () => purchaseOrderService.rejectPurchaseOrder(orderId, cancelReason.trim() || undefined),
+            () => purchaseOrderService.cancelPurchaseOrder(orderId, cancelReason.trim() || undefined),
             'Purchase order cancelled.',
         );
         setShowCancelModal(false);
@@ -118,7 +132,13 @@ export default function PurchaseOrderDetailPage() {
                 ? 'bg-gray-600'
                 : order.status === 'Approved'
                     ? 'bg-green-600'
-                    : 'bg-blue-600';
+                    : order.status === 'Rejected'
+                        ? 'bg-orange-600'
+                        : 'bg-blue-600';
+    const editable = order.status === 'Draft' || order.status === 'Rejected';
+    const cancellable = ['Draft', 'Pending Approval', 'Rejected', 'Approved', 'Sent to Vendor'].includes(order.status) && order.receivedAmount <= 0;
+    const closable = ['Approved', 'Sent to Vendor', 'Partially Received', 'Fully Received'].includes(order.status);
+    const receivable = ['Approved', 'Sent to Vendor', 'Partially Received'].includes(order.status);
 
     return (
         <div className="w-full p-3">
@@ -138,37 +158,61 @@ export default function PurchaseOrderDetailPage() {
                     </p>
                 </div>
 
-                <div className="flex gap-2">
-                    {order.status === 'Draft' && (
+                <div className="flex flex-wrap gap-2 justify-end">
+                    {(order.status === 'Draft' || order.status === 'Rejected' || (order.status === 'Pending Approval' && order.infoRequested)) && (
                         <Button
                             onClick={handleSubmitForApproval}
                             disabled={busyAction !== null}
                             className="bg-green-600 hover:bg-green-700"
                         >
-                            {busyAction === 'submit' ? 'Submitting…' : 'Submit for Approval'}
+                            {busyAction === 'submit' ? 'Submitting…' : order.status === 'Draft' ? 'Submit for Approval' : 'Resubmit'}
                         </Button>
                     )}
-                    {order.status === 'Pending Approval' && (
-                        <Button
-                            onClick={handleApprove}
-                            disabled={busyAction !== null}
-                            className="bg-green-600 hover:bg-green-700"
-                        >
-                            {busyAction === 'approve' ? 'Approving…' : 'Approve'}
+                    {order.status === 'Pending Approval' && !order.infoRequested && (
+                        <>
+                            <Button
+                                onClick={handleApprove}
+                                disabled={busyAction !== null}
+                                className="bg-green-600 hover:bg-green-700"
+                            >
+                                {busyAction === 'approve' ? 'Approving…' : 'Approve'}
+                            </Button>
+                            <Button variant="outline" onClick={() => setDialog('reject')} disabled={busyAction !== null}>
+                                <ThumbsDown className="mr-2 h-4 w-4" />
+                                Reject
+                            </Button>
+                            <Button variant="outline" onClick={() => setDialog('info')} disabled={busyAction !== null}>
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Request Info
+                            </Button>
+                        </>
+                    )}
+                    {order.status === 'Approved' && (
+                        <Button onClick={() => setDialog('send')} disabled={busyAction !== null} className="bg-blue-600 hover:bg-blue-700">
+                            <Send className="mr-2 h-4 w-4" />
+                            Send to Vendor
                         </Button>
                     )}
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={() => window.print()}>
                         <Printer className="mr-2 h-4 w-4" />
                         Print
                     </Button>
-                    <Button variant="outline">
+                    <a
+                        href={emailHref()}
+                        className="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50"
+                    >
                         <Mail className="mr-2 h-4 w-4" />
                         Email Vendor
-                    </Button>
-                    <Button>
-                        <Truck className="mr-2 h-4 w-4" />
-                        Receive Goods
-                    </Button>
+                    </a>
+                    {receivable && (
+                        <Link
+                            href="/procurement/grn/add"
+                            className="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+                        >
+                            <Truck className="mr-2 h-4 w-4" />
+                            Receive Goods
+                        </Link>
+                    )}
                 </div>
             </div>
 
@@ -182,6 +226,22 @@ export default function PurchaseOrderDetailPage() {
                 <div className="mb-3 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
                     <CheckCircle className="h-4 w-4" />
                     {successMessage}
+                </div>
+            )}
+
+            {order.infoRequested && order.infoRequestMessage && (
+                <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+                    The approver asked: {order.infoRequestMessage}. Update the order if needed and resubmit it.
+                </div>
+            )}
+            {order.status === 'Rejected' && order.rejectionReason && (
+                <div className="mb-3 rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
+                    Rejected: {order.rejectionReason}. Edit the order (it reopens as a draft) or resubmit it.
+                </div>
+            )}
+            {order.status === 'Cancelled' && order.cancellationReason && (
+                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    Cancelled: {order.cancellationReason}
                 </div>
             )}
 
@@ -202,6 +262,19 @@ export default function PurchaseOrderDetailPage() {
                                 <CardContent>
                                     {/* Vendor Info */}
                                     <div className="mb-3 pb-6 border-b">
+                                        {order.prReference && (
+                                            <p className="mb-2 text-sm text-gray-600">
+                                                Raised from requisition{' '}
+                                                {order.prId ? (
+                                                    <Link href={`/procurement/requisitions/view/${order.prId}`} className="text-blue-600 hover:underline">
+                                                        {order.prReference}
+                                                    </Link>
+                                                ) : (
+                                                    order.prReference
+                                                )}
+                                                {order.department ? ` · ${order.department}` : ''}
+                                            </p>
+                                        )}
                                         <h3 className="font-semibold mb-2">Vendor Information:</h3>
                                         <p className="font-medium">{order.vendorName}</p>
                                         {order.vendorAddress && <p className="text-sm text-gray-600">{order.vendorAddress}</p>}
@@ -280,7 +353,48 @@ export default function PurchaseOrderDetailPage() {
                                 <CheckCircle className="h-5 w-5 text-gray-400" />
                                 <span className="font-semibold text-gray-600">{order.paymentTerms}</span>
                             </div>
-                            <Button variant="outline" className="w-full text-sm">Record Bill</Button>
+                            {['Partially Received', 'Fully Received', 'Sent to Vendor', 'Closed'].includes(order.status) && (
+                                <Link
+                                    href="/procurement/invoices"
+                                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-center text-sm hover:bg-gray-50"
+                                >
+                                    Record Bill
+                                </Link>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Budget</CardTitle>
+                        </CardHeader>
+                        <CardContent className="text-sm text-gray-700 space-y-1">
+                            {order.budgetCommitment ? (
+                                <p>
+                                    ₹{order.budgetCommitment.amount.toLocaleString()} committed against{' '}
+                                    <Link href="/procurement/budget" className="text-blue-600 hover:underline">
+                                        {order.budgetCommitment.budgetName}
+                                    </Link>
+                                    .
+                                </p>
+                            ) : order.status === 'Draft' || order.status === 'Pending Approval' || order.status === 'Rejected' ? (
+                                <p>Checked against the {order.department || 'department'} budget when approved.</p>
+                            ) : (
+                                <p>No budget commitment{order.department ? ` (${order.department} has no budget set)` : ''}.</p>
+                            )}
+                            {order.sentToVendorAt && (
+                                <p>Sent to {order.sentTo || order.vendorName} on {order.sentToVendorAt.slice(0, 10)}.</p>
+                            )}
+                            {order.approvedByName && <p>Approved by {order.approvedByName}.</p>}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Attachments</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <RecordAttachments entityType="purchase-order" entityId={orderId} readOnly={!editable} hint="Quotes, drawings, vendor confirmation" />
                         </CardContent>
                     </Card>
 
@@ -290,10 +404,15 @@ export default function PurchaseOrderDetailPage() {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            <Button className="w-full" variant="outline">
-                                Create GRN
-                            </Button>
-                            {order.status !== 'Cancelled' && order.status !== 'Closed' && (
+                            {receivable && (
+                                <Link
+                                    href="/procurement/grn/add"
+                                    className="block w-full rounded-md border border-gray-300 px-3 py-2 text-center text-sm hover:bg-gray-50"
+                                >
+                                    Create GRN
+                                </Link>
+                            )}
+                            {closable && (
                                 <Button
                                     className="w-full"
                                     variant="outline"
@@ -304,7 +423,7 @@ export default function PurchaseOrderDetailPage() {
                                     {busyAction === 'close' ? 'Closing…' : 'Close Order'}
                                 </Button>
                             )}
-                            {order.status !== 'Cancelled' && order.status !== 'Closed' && (
+                            {cancellable && (
                                 <Button
                                     className="w-full text-red-600"
                                     variant="outline"
@@ -315,13 +434,15 @@ export default function PurchaseOrderDetailPage() {
                                     {busyAction === 'cancel' ? 'Cancelling…' : 'Cancel Order'}
                                 </Button>
                             )}
-                            <Button
-                                className="w-full"
-                                variant="outline"
-                                onClick={() => router.push(`/procurement/orders/edit/${orderId}`)}
-                            >
-                                Edit
-                            </Button>
+                            {editable && (
+                                <Button
+                                    className="w-full"
+                                    variant="outline"
+                                    onClick={() => router.push(`/procurement/orders/edit/${orderId}`)}
+                                >
+                                    Edit
+                                </Button>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
@@ -368,6 +489,49 @@ export default function PurchaseOrderDetailPage() {
                         </div>
                     </div>
                 </div>
+            )}
+            {dialog === 'reject' && (
+                <ReasonDialog
+                    title={`Reject ${order.poNumber}`}
+                    label="Reason"
+                    confirmLabel="Reject"
+                    required
+                    onClose={() => setDialog(null)}
+                    onConfirm={async (reason) => {
+                        setOrder(await purchaseOrderService.rejectPurchaseOrder(orderId, reason));
+                        setDialog(null);
+                        setSuccessMessage('Purchase order rejected.');
+                    }}
+                />
+            )}
+            {dialog === 'info' && (
+                <ReasonDialog
+                    title="Request more information"
+                    label="What do you need to know?"
+                    confirmLabel="Send back"
+                    tone="primary"
+                    required
+                    onClose={() => setDialog(null)}
+                    onConfirm={async (message) => {
+                        setOrder(await purchaseOrderService.requestInfo(orderId, message));
+                        setDialog(null);
+                        setSuccessMessage('Sent back to the buyer for information.');
+                    }}
+                />
+            )}
+            {dialog === 'send' && (
+                <ReasonDialog
+                    title={`Send ${order.poNumber} to ${order.vendorName}`}
+                    label="Sent to (email or contact; blank = vendor)"
+                    confirmLabel="Mark as sent"
+                    tone="primary"
+                    onClose={() => setDialog(null)}
+                    onConfirm={async (sentTo) => {
+                        setOrder(await purchaseOrderService.sendToVendor(orderId, sentTo || undefined));
+                        setDialog(null);
+                        setSuccessMessage('Purchase order marked as sent to the vendor. Use Email Vendor to mail it.');
+                    }}
+                />
             )}
         </div>
     );

@@ -8,6 +8,15 @@ import {
   PurchaseRequisitionResponseDto,
 } from '../dto';
 import { PurchaseRequisition, PRStatus } from '../entities/purchase-requisition.entity';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+
+/** Who is acting: the signed-in user, falling back to what the caller passed (jobs, tests). */
+function actor(fallbackId?: string, fallbackName?: string): { id: string; name: string } {
+  const ctx = TenantContext.current();
+  const id = ctx?.userId || fallbackId || '';
+  return { id, name: ctx?.username || fallbackName || id };
+}
 
 @Injectable()
 export class PurchaseRequisitionService {
@@ -24,8 +33,12 @@ export class PurchaseRequisitionService {
     // months, which repeats numbers after a delete and under concurrency).
     const savedPR = await this.prRepository.manager.transaction(async (m) => {
       const prNumber = await nextPurchaseRequisitionNumber(m);
+      const me = actor(createDto.requesterId, createDto.requesterName);
       const pr = m.getRepository(PurchaseRequisition).create({
         ...createDto,
+        requesterId: createDto.requesterId || me.id,
+        requesterName: createDto.requesterName || me.name,
+        createdBy: me.id || undefined,
         prNumber,
         totalAmount,
         status: PRStatus.DRAFT,
@@ -58,6 +71,17 @@ export class PurchaseRequisitionService {
       query.andWhere('pr.prDate <= :toDate', { toDate: filters.toDate });
     }
 
+    if (filters?.priority) {
+      query.andWhere('pr.priority = :priority', { priority: filters.priority });
+    }
+
+    if (filters?.search) {
+      query.andWhere(
+        '(pr.prNumber ILIKE :q OR pr.purpose ILIKE :q OR pr.requesterName ILIKE :q OR pr.department ILIKE :q)',
+        { q: `%${filters.search}%` },
+      );
+    }
+
     query.orderBy('pr.createdAt', 'DESC');
 
     const prs = await query.getMany();
@@ -81,9 +105,17 @@ export class PurchaseRequisitionService {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
     }
 
-    if (pr.status !== PRStatus.DRAFT) {
-      throw new BadRequestException('Only draft PRs can be updated');
+    if (pr.status !== PRStatus.DRAFT && pr.status !== PRStatus.REJECTED && !pr.infoRequested) {
+      throw new BadRequestException('Only draft, rejected or returned-for-information PRs can be updated');
     }
+    if (pr.status === PRStatus.REJECTED) {
+      // Editing a rejected requisition reopens it as a draft to resubmit.
+      pr.status = PRStatus.DRAFT;
+      pr.rejectedBy = null as unknown as string;
+      pr.rejectedAt = null as unknown as Date;
+      pr.rejectionReason = null as unknown as string;
+    }
+    pr.updatedBy = actor().id || pr.updatedBy;
 
     // Recalculate total if items changed
     if (updateDto.items) {
@@ -115,18 +147,22 @@ export class PurchaseRequisitionService {
       throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
     }
 
-    if (pr.status !== PRStatus.DRAFT) {
+    if (pr.status !== PRStatus.DRAFT && !(pr.status === PRStatus.SUBMITTED && pr.infoRequested)) {
       throw new BadRequestException('Only draft PRs can be submitted');
+    }
+    if (!pr.items?.length) {
+      throw new BadRequestException('Add at least one item before submitting');
     }
 
     pr.status = PRStatus.SUBMITTED;
+    pr.infoRequested = false;
     const updatedPR = await this.prRepository.save(pr);
     return this.mapToResponse(updatedPR);
   }
 
   async approve(
     id: string,
-    approverData: { approvedBy: string; approverName: string; notes?: string },
+    approverData: { approvedBy?: string; approverName?: string; notes?: string } = {},
   ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
@@ -137,10 +173,16 @@ export class PurchaseRequisitionService {
       throw new BadRequestException('Only submitted PRs can be approved');
     }
 
+    if (pr.infoRequested) {
+      throw new BadRequestException('Information was requested on this PR; the requester must resubmit it first');
+    }
+
+    assertNotOwnRecord(pr as unknown as Record<string, unknown>);
+    const me = actor(approverData.approvedBy, approverData.approverName);
     pr.status = PRStatus.APPROVED;
     pr.isApproved = true;
-    pr.approvedBy = approverData.approvedBy;
-    pr.approverName = approverData.approverName;
+    pr.approvedBy = me.id;
+    pr.approverName = me.name;
     pr.approvedAt = new Date();
     pr.approvalNotes = approverData.notes || '';
 
@@ -150,7 +192,7 @@ export class PurchaseRequisitionService {
 
   async reject(
     id: string,
-    rejectionData: { rejectedBy: string; reason: string },
+    rejectionData: { rejectedBy?: string; reason: string },
   ): Promise<PurchaseRequisitionResponseDto> {
     const pr = await this.prRepository.findOne({ where: { id } });
     if (!pr) {
@@ -161,8 +203,12 @@ export class PurchaseRequisitionService {
       throw new BadRequestException('Only submitted PRs can be rejected');
     }
 
+    if (!rejectionData?.reason) {
+      throw new BadRequestException('A rejection reason is required');
+    }
+
     pr.status = PRStatus.REJECTED;
-    pr.rejectedBy = rejectionData.rejectedBy;
+    pr.rejectedBy = actor(rejectionData.rejectedBy).id;
     pr.rejectedAt = new Date();
     pr.rejectionReason = rejectionData.reason;
 
@@ -183,13 +229,54 @@ export class PurchaseRequisitionService {
       throw new BadRequestException('message is required');
     }
 
+    if (pr.status !== PRStatus.SUBMITTED) {
+      throw new BadRequestException('Information can only be requested on a submitted PR');
+    }
+
     pr.infoRequested = true;
-    pr.infoRequestedBy = infoData.requestedBy || '';
+    pr.infoRequestedBy = actor(infoData.requestedBy).id;
     pr.infoRequestMessage = infoData.message;
     pr.infoRequestedAt = new Date();
 
     const updatedPR = await this.prRepository.save(pr);
     return this.mapToResponse(updatedPR);
+  }
+
+  async cancel(id: string, reason?: string): Promise<PurchaseRequisitionResponseDto> {
+    const pr = await this.prRepository.findOne({ where: { id } });
+    if (!pr) {
+      throw new NotFoundException(`Purchase Requisition with ID ${id} not found`);
+    }
+    const cancellable = [PRStatus.DRAFT, PRStatus.SUBMITTED, PRStatus.APPROVED, PRStatus.REJECTED];
+    if (!cancellable.includes(pr.status)) {
+      throw new BadRequestException(`A PR that is ${pr.status} cannot be cancelled`);
+    }
+    pr.status = PRStatus.CANCELLED;
+    if (reason) {
+      pr.notes = [pr.notes, `Cancelled: ${reason}`].filter(Boolean).join('\n');
+    }
+    pr.updatedBy = actor().id || pr.updatedBy;
+    return this.mapToResponse(await this.prRepository.save(pr));
+  }
+
+  async pendingApprovals(): Promise<PurchaseRequisitionResponseDto[]> {
+    return this.findAll({ status: PRStatus.SUBMITTED });
+  }
+
+  async departmentSummary(): Promise<{ department: string; count: number; totalValue: number }[]> {
+    const rows: { department: string | null; count: string; total: string | null }[] = await this.prRepository
+      .createQueryBuilder('pr')
+      .select('pr.department', 'department')
+      .addSelect('COUNT(*)', 'count')
+      .addSelect('SUM(pr.totalAmount)', 'total')
+      .where('pr.status != :cancelled', { cancelled: PRStatus.CANCELLED })
+      .groupBy('pr.department')
+      .getRawMany();
+    return rows.map((r) => ({
+      department: r.department || 'Unassigned',
+      count: Number(r.count) || 0,
+      totalValue: Number(r.total) || 0,
+    }));
   }
 
   async convertToPO(
@@ -232,6 +319,7 @@ export class PurchaseRequisitionService {
       prType: pr.prType,
       requesterId: pr.requesterId,
       requesterName: pr.requesterName,
+      budgetCode: pr.budgetCode,
       department: pr.department,
       costCenter: pr.costCenter,
       project: pr.project,
@@ -244,6 +332,13 @@ export class PurchaseRequisitionService {
       approverName: pr.approverName,
       approvedAt: pr.approvedAt,
       approvalNotes: pr.approvalNotes,
+      rejectedBy: pr.rejectedBy,
+      rejectedAt: pr.rejectedAt,
+      rejectionReason: pr.rejectionReason,
+      infoRequested: pr.infoRequested,
+      infoRequestMessage: pr.infoRequestMessage,
+      infoRequestedAt: pr.infoRequestedAt,
+      purchaseOrders: pr.purchaseOrders ?? [],
       notes: pr.notes,
       createdBy: pr.createdBy,
       updatedBy: pr.updatedBy,

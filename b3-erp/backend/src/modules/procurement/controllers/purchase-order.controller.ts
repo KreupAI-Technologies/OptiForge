@@ -21,6 +21,8 @@ import {
   DelegatePurchaseOrderDto,
   RequestPurchaseOrderInfoDto,
   CancelPurchaseOrderDto,
+  RejectPurchaseOrderDto,
+  SendPurchaseOrderDto,
 } from '../dto';
 
 @ApiTags('Procurement - Purchase Orders')
@@ -86,6 +88,18 @@ export class PurchaseOrderController {
       approverName: req.user?.username,
       notes: dto.notes,
     });
+  }
+
+  @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject a submitted purchase order' })
+  async reject(@Param('id') id: string, @Body() dto: RejectPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+    return this.poService.reject(id, dto.reason);
+  }
+
+  @Post(':id/send')
+  @ApiOperation({ summary: 'Record that an approved purchase order was sent to the vendor' })
+  async send(@Param('id') id: string, @Body() dto: SendPurchaseOrderDto): Promise<PurchaseOrderResponseDto> {
+    return this.poService.send(id, dto);
   }
 
   @Post('bulk-import')
