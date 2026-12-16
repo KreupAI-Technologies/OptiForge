@@ -33,6 +33,7 @@ import { PostingKey } from '../../src/modules/finance/posting/posting-keys';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
+import { PartyStatementService } from '../../src/modules/finance/services/party-statement.service';
 import { GoodsReceipt } from '../../src/modules/procurement/entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../../src/modules/procurement/entities/goods-receipt-item.entity';
 import {
@@ -507,4 +508,384 @@ describePg('Ledger posting on a real PostgreSQL', () => {
     await as(A, () => invoices.postToGL(cn.id));
     expect(await posted(A, cn.id)).toEqual({ '1110': -236, '4110': 200, '2112': 36 });
   });
+
+  describe('payments settle invoices (GAP-23)', () => {
+    // Bounces and refunds are dated today: open the current month too.
+    beforeAll(async () => {
+      const now = new Date();
+      const m = now.getMonth() + 1;
+      if (m === 6) return;
+      const pad = (n: number) => String(n).padStart(2, '0');
+      const last = new Date(now.getFullYear(), m, 0).getDate();
+      await as(A, async () => {
+        const fy = await ds.getRepository(FinancialYear).findOneByOrFail({ yearCode: `FY${year}` });
+        await ds.getRepository(FinancialPeriod).save({
+          financialYearId: fy.id,
+          periodCode: `P${pad(m)}`,
+          periodName: `Current ${year}`,
+          periodType: PeriodType.MONTH,
+          periodNumber: m,
+          startDate: `${year}-${pad(m)}-01` as any,
+          endDate: `${year}-${pad(m)}-${pad(last)}` as any,
+          status: PeriodStatus.OPEN,
+        });
+      });
+    });
+
+    const receipt = (
+      amount: number,
+      allocations: Array<{ id: string; amount: number }>,
+      extra = {},
+    ) =>
+      as(A, () =>
+        ds.getRepository(Payment).save({
+          paymentNumber: `RCT-${Math.random().toString(36).slice(2, 8)}`,
+          paymentType: PaymentType.RECEIPT,
+          paymentDate: day as any,
+          partyId: 'party-1',
+          partyName: 'Acme',
+          amount,
+          exchangeRate: 1,
+          status: PaymentStatus.APPROVED,
+          invoiceAllocations: allocations.map((a) => ({
+            invoiceId: a.id,
+            invoiceNumber: '',
+            invoiceAmount: 0,
+            allocatedAmount: a.amount,
+          })),
+          ...extra,
+        } as Partial<Payment>),
+      );
+    const state = (id: string) =>
+      as(A, async () => {
+        const i = await ds.getRepository(Invoice).findOneByOrFail({ id });
+        return { paid: Number(i.paidAmount), balance: Number(i.balanceAmount), status: i.status };
+      });
+    const postedInvoice = async (total: number) => {
+      const inv = await invoice(
+        A,
+        {
+          invoiceType: InvoiceType.SALES_INVOICE,
+          subtotal: total,
+          totalAmount: total,
+          paidAmount: 0,
+          balanceAmount: total,
+        },
+        [{ quantity: 1, unitPrice: total, discountAmount: 0 }],
+      );
+      await as(A, () => invoices.postToGL(inv.id));
+      return inv;
+    };
+
+    it('a posted receipt reduces the invoice balance, and a bounce re-opens it', async () => {
+      const inv = await postedInvoice(1000);
+      const r1 = await receipt(600, [{ id: inv.id, amount: 600 }]);
+      await as(A, () => payments.postToGL(r1.id));
+      expect(await state(inv.id)).toEqual({
+        paid: 600,
+        balance: 400,
+        status: InvoiceStatus.PARTIALLY_PAID,
+      });
+
+      const r2 = await receipt(400, [{ id: inv.id, amount: 400 }]);
+      await as(A, () => payments.postToGL(r2.id));
+      expect(await state(inv.id)).toEqual({ paid: 1000, balance: 0, status: InvoiceStatus.PAID });
+
+      const listed = await as(A, () => invoices.payments(inv.id));
+      expect(listed.map((p) => [p.paymentNumber, p.allocatedAmount])).toEqual([
+        [r1.paymentNumber, 600],
+        [r2.paymentNumber, 400],
+      ]);
+
+      await as(A, () => payments.markBounced(r1.id, 'Insufficient funds'));
+      expect(await state(inv.id)).toEqual({
+        paid: 400,
+        balance: 600,
+        status: InvoiceStatus.PARTIALLY_PAID,
+      });
+      expect(sum(await posted(A, r1.id))).toBe(0);
+      expect(await posted(A, r1.id)).toEqual({ '1021': 0, '1110': 0 });
+    });
+
+    it('refuses over-allocation and leaves the receipt unposted', async () => {
+      const inv = await postedInvoice(500);
+      const r = await receipt(800, [{ id: inv.id, amount: 800 }]);
+      await expect(as(A, () => payments.postToGL(r.id))).rejects.toThrow(/exceeds the balance/);
+      expect(await state(inv.id)).toEqual({
+        paid: 0,
+        balance: 500,
+        status: InvoiceStatus.APPROVED,
+      });
+      expect(await posted(A, r.id)).toEqual({});
+      const again = await as(A, () => ds.getRepository(Payment).findOneByOrFail({ id: r.id }));
+      expect(again.isPosted).toBe(false);
+    });
+
+    it('refuses allocations to another party, an unposted invoice, or more than the receipt', async () => {
+      const posted1 = await postedInvoice(300);
+      const other = await receipt(100, [{ id: posted1.id, amount: 100 }], { partyId: 'party-2' });
+      await expect(as(A, () => payments.postToGL(other.id))).rejects.toThrow(/another party/);
+
+      const draft = await invoice(A, { invoiceType: InvoiceType.SALES_INVOICE, totalAmount: 100 }, [
+        { quantity: 1, unitPrice: 100 },
+      ]);
+      const toDraft = await receipt(100, [{ id: draft.id, amount: 100 }]);
+      await expect(as(A, () => payments.postToGL(toDraft.id))).rejects.toThrow(/must be posted/);
+
+      const tooMuch = await receipt(100, [{ id: posted1.id, amount: 150 }]);
+      await expect(as(A, () => payments.postToGL(tooMuch.id))).rejects.toThrow(
+        /exceed the amount settled/,
+      );
+    });
+
+    it('a posted receipt cannot be cancelled; a full refund reverses it', async () => {
+      const inv = await postedInvoice(200);
+      const r = await receipt(200, [{ id: inv.id, amount: 200 }]);
+      await as(A, () => payments.postToGL(r.id));
+      await expect(as(A, () => payments.cancel(r.id))).rejects.toThrow(/cannot be cancelled/);
+      await as(A, () => payments.refund(r.id, { reason: 'Duplicate' }));
+      expect((await state(inv.id)).paid).toBe(0);
+      expect(sum(await posted(A, r.id))).toBe(0);
+    });
+
+    it('a partial refund of on-account money posts receivable against bank', async () => {
+      const r = await receipt(500, []);
+      await as(A, () => payments.postToGL(r.id));
+      await as(A, () => payments.refund(r.id, { amount: 200 }));
+      expect(await posted(A, r.id)).toEqual({ '1021': 300, '1110': -300 });
+    });
+  });
+
+  describe('invoice actions (GAP-23)', () => {
+    const draft = () =>
+      as(A, () =>
+        invoices.create({
+          invoiceType: InvoiceType.SALES_INVOICE,
+          invoiceDate: day,
+          dueDate: day,
+          partyId: 'party-9',
+          partyName: 'Zenith',
+          partyType: 'Customer',
+          lines: [
+            {
+              lineNumber: 1,
+              productName: 'Hob',
+              quantity: 2,
+              unit: 'Nos',
+              unitPrice: 100,
+              taxRate: 18,
+              taxAmount: 36,
+            } as any,
+          ],
+        } as any),
+      );
+
+    it('edits a draft: lines replaced and totals recomputed; a posted one is locked', async () => {
+      const inv = await draft();
+      expect(Number(inv.totalAmount)).toBe(236);
+      const edited = await as(A, () =>
+        invoices.update(inv.id, {
+          notes: 'Revised',
+          totalAmount: 1, // ignored: totals come from the lines
+          lines: [
+            {
+              lineNumber: 1,
+              productName: 'Hob',
+              quantity: 3,
+              unit: 'Nos',
+              unitPrice: 100,
+              taxAmount: 54,
+            } as any,
+            {
+              lineNumber: 2,
+              productName: 'Hood',
+              quantity: 1,
+              unit: 'Nos',
+              unitPrice: 50,
+              taxAmount: 9,
+            } as any,
+          ],
+        } as any),
+      );
+      expect(Number(edited.totalAmount)).toBe(413);
+      expect(Number(edited.balanceAmount)).toBe(413);
+      expect(edited.lines).toHaveLength(2);
+      expect(edited.notes).toBe('Revised');
+      await as(A, () => invoices.submit(inv.id));
+      await expect(as(A, () => invoices.update(inv.id, { notes: 'x' } as any))).rejects.toThrow(
+        /Only a draft/,
+      );
+    });
+
+    it('voids a posted unpaid invoice with a posted credit note; nothing is owed and the ledger nets out', async () => {
+      const inv = await draft();
+      await as(A, () => invoices.submit(inv.id));
+      await as(A, () => invoices.approve(inv.id));
+      await as(A, () => invoices.postToGL(inv.id));
+      const voided = await as(A, () => invoices.void(inv.id, 'Raised twice'));
+      expect(voided.status).toBe(InvoiceStatus.VOID);
+      expect(Number(voided.balanceAmount)).toBe(0);
+      const [note] = await as(A, () =>
+        ds.getRepository(Invoice).find({ where: { referenceId: inv.id } }),
+      );
+      expect(note.invoiceType).toBe(InvoiceType.CREDIT_NOTE);
+      expect(note.isPosted).toBe(true);
+      const both = { ...(await posted(A, inv.id)) };
+      for (const [k, v] of Object.entries(await posted(A, note.id))) both[k] = (both[k] ?? 0) + v;
+      for (const k of Object.keys(both)) if (Math.abs(both[k]) < 0.005) delete both[k];
+      // Receivable and GST cleared; revenue offset through sales returns.
+      expect(both).toEqual({ '4011': -200, '4110': 200 });
+      await expect(as(A, () => invoices.void(inv.id, 'again'))).rejects.toThrow(/Cannot void/);
+    });
+
+    it('voiding an unposted invoice cancels it', async () => {
+      const inv = await draft();
+      const v = await as(A, () => invoices.void(inv.id, 'Wrong customer'));
+      expect(v.status).toBe(InvoiceStatus.CANCELLED);
+      expect(v.notes).toContain('Wrong customer');
+    });
+
+    it('sends only a posted invoice, one email per recipient, and marks it Sent', async () => {
+      const created: any[] = [];
+      const withMail = new InvoiceService(
+        ds.getRepository(Invoice),
+        ds.getRepository(InvoiceLine),
+        ds,
+        (invoices as any).ledger,
+        { create: async (r: any) => (created.push(r), r) } as any,
+      );
+      const inv = await draft();
+      await expect(as(A, () => withMail.send(inv.id, { to: ['a@x.com'] }))).rejects.toThrow(
+        /posted/,
+      );
+      await as(A, () => invoices.submit(inv.id));
+      await as(A, () => invoices.approve(inv.id));
+      await as(A, () => invoices.postToGL(inv.id));
+      const sent = await as(A, () => withMail.send(inv.id, { to: ['a@x.com', 'b@y.com'] }));
+      expect(sent.status).toBe(InvoiceStatus.SENT);
+      expect(created.map((c) => c.recipientEmail)).toEqual(['a@x.com', 'b@y.com']);
+      expect(created[0]).toMatchObject({
+        targetType: 'invoice',
+        targetId: inv.id,
+        channel: 'email',
+      });
+      await expect(as(A, () => withMail.send(inv.id, { to: ['nope'] }))).rejects.toThrow(
+        /Not an email/,
+      );
+    });
+
+    it('states a customer account from the ledger: opening, invoices, receipts, running balance', async () => {
+      const inv = await invoice(
+        A,
+        {
+          invoiceType: InvoiceType.SALES_INVOICE,
+          partyId: 'stmt-1',
+          partyName: 'Statement Co',
+          subtotal: 1000,
+          totalAmount: 1000,
+          paidAmount: 0,
+          balanceAmount: 1000,
+        },
+        [{ quantity: 1, unitPrice: 1000, discountAmount: 0 }],
+      );
+      await as(A, () => invoices.postToGL(inv.id));
+      const r = await as(A, () =>
+        ds.getRepository(Payment).save({
+          paymentNumber: 'RCT-STMT-1',
+          paymentType: PaymentType.RECEIPT,
+          paymentDate: day as any,
+          partyId: 'stmt-1',
+          partyName: 'Statement Co',
+          amount: 600,
+          exchangeRate: 1,
+          status: PaymentStatus.APPROVED,
+          invoiceAllocations: [
+            {
+              invoiceId: inv.id,
+              invoiceNumber: inv.invoiceNumber,
+              invoiceAmount: 1000,
+              allocatedAmount: 600,
+            },
+          ],
+        } as Partial<Payment>),
+      );
+      await as(A, () => payments.postToGL(r.id));
+      const sent: any[] = [];
+      const statements = new PartyStatementService(ds, accounts, {
+        create: async (x: any) => (sent.push(x), x),
+      } as any);
+      const june = await as(A, () =>
+        statements.statement('stmt-1', { from: `${year}-06-01`, to: `${year}-06-30` }),
+      );
+      expect(june.openingBalance).toBe(0);
+      expect(june.lines.map((l) => [l.reference, l.debit, l.credit, l.balance])).toEqual([
+        [inv.invoiceNumber, 1000, 0, 1000],
+        ['RCT-STMT-1', 0, 600, 400],
+      ]);
+      expect(june.closingBalance).toBe(400);
+      const later = await as(A, () =>
+        statements.statement('stmt-1', { from: `${year}-06-16`, to: `${year}-06-30` }),
+      );
+      expect([later.openingBalance, later.lines.length, later.closingBalance]).toEqual([
+        400, 0, 400,
+      ]);
+      // Another company sees nothing of it.
+      const other = await as(B, () =>
+        statements.statement('stmt-1', { from: `${year}-06-01`, to: `${year}-06-30` }),
+      );
+      expect(other.lines).toEqual([]);
+      await as(A, () =>
+        statements.send('stmt-1', {
+          to: ['ap@statement.co'],
+          from: `${year}-06-01`,
+          toDate: `${year}-06-30`,
+        }),
+      );
+      expect(sent[0]).toMatchObject({
+        targetType: 'receivable',
+        targetId: 'stmt-1',
+        recipientEmail: 'ap@statement.co',
+      });
+      expect(sent[0].message).toContain('Closing balance: 400.00');
+    });
+
+    it('ages what is owed on posted invoices by days past due, per party', async () => {
+      const mk = async (party: string, due: string, total: number) => {
+        const inv = await invoice(
+          A,
+          {
+            invoiceType: InvoiceType.SALES_INVOICE,
+            partyId: party,
+            partyName: party,
+            dueDate: due as any,
+            subtotal: total,
+            totalAmount: total,
+            paidAmount: 0,
+            balanceAmount: total,
+          },
+          [{ quantity: 1, unitPrice: total, discountAmount: 0 }],
+        );
+        await as(A, () => invoices.postToGL(inv.id));
+      };
+      await mk('age-1', `${year}-06-10`, 100); // 20 days late on 30 June
+      await mk('age-1', `${year}-07-15`, 50); // not yet due
+      await mk('age-2', `${year}-03-01`, 70); // 121 days
+      const r = await as(A, () =>
+        invoices.getAgingReport(InvoiceType.SALES_INVOICE, `${year}-06-30`),
+      );
+      const mine = r.byParty.filter((p) => p.partyId.startsWith('age-'));
+      expect(mine).toEqual([
+        expect.objectContaining({
+          partyId: 'age-1',
+          current: 50,
+          days1to30: 100,
+          total: 150,
+          invoices: 2,
+        }),
+        expect.objectContaining({ partyId: 'age-2', over90: 70, total: 70, invoices: 1 }),
+      ]);
+      expect(r.totalOverdue).toBe(round(r.totalOutstanding - r.buckets[0].amount));
+    });
+  });
 });
+const round = (n: number) => Math.round(n * 100) / 100;

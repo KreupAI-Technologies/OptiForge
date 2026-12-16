@@ -96,7 +96,8 @@ describe('InvoiceService', () => {
 
   describe('update / remove guards', () => {
     it('blocks updating a posted invoice', async () => {
-      invoiceRepo.findOne.mockResolvedValue({ id: 'inv-1', isPosted: true } as any);
+      const manager = { findOne: jest.fn().mockResolvedValue({ id: 'inv-1', isPosted: true }) };
+      dataSource.transaction.mockImplementation(async (cb: any) => cb(manager));
       await expect(service.update('inv-1', {} as any)).rejects.toThrow(
         'Cannot update posted invoice',
       );

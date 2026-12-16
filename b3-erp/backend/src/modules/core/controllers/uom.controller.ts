@@ -25,7 +25,7 @@ import { UpdateUomDto } from '../dto/update-uom.dto';
 import { UomResponseDto } from '../dto/uom-response.dto';
 
 @ApiTags('Unit of Measures')
-@Controller('api/v1/core/uoms')
+@Controller('core/uoms')
 export class UomController {
   constructor(private readonly uomService: UomService) {}
 

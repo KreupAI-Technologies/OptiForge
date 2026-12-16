@@ -1,7 +1,8 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { ReportDashboard } from '../entities/report-dashboard.entity';
+import { Invoice, InvoiceType } from '../../finance/entities/invoice.entity';
 import { PrismaService } from '../../prisma/prisma.service';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class ReportDashboardService {
     @InjectRepository(ReportDashboard)
     private readonly repo: Repository<ReportDashboard>,
     private readonly prisma: PrismaService,
+    private readonly dataSource: DataSource,
   ) {}
 
   /** List saved dashboards for a company, optionally filtered by category. */
@@ -58,10 +60,7 @@ export class ReportDashboardService {
    * Resolve one count defensively: any failure (missing table, DB error)
    * falls back to 0 so a widget payload is always render-safe.
    */
-  private async safeCount(
-    label: string,
-    fn: () => Promise<number>,
-  ): Promise<number> {
+  private async safeCount(label: string, fn: () => Promise<number>): Promise<number> {
     try {
       const value = await fn();
       return typeof value === 'number' && Number.isFinite(value) ? value : 0;
@@ -95,14 +94,16 @@ export class ReportDashboardService {
       openTickets,
     ] = await Promise.all([
       this.safeCount('salesOrders', () => this.prisma.salesOrder.count()),
-      this.safeCount('salesInvoices', () => this.prisma.salesInvoice.count()),
+      this.safeCount('salesInvoices', () =>
+        this.dataSource
+          .getRepository(Invoice)
+          .count({ where: { invoiceType: InvoiceType.SALES_INVOICE } }),
+      ),
       this.safeCount('items', () => this.prisma.item.count()),
       this.safeCount('workCenters', () => this.prisma.workCenter.count()),
       this.safeCount('employees', () => this.prisma.employee.count()),
       this.safeCount('customers', () => this.prisma.customer.count()),
-      this.safeCount('supportTickets', () =>
-        this.prisma.supportTicket.count(),
-      ),
+      this.safeCount('supportTickets', () => this.prisma.supportTicket.count()),
     ]);
 
     const metrics = [

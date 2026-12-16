@@ -5,10 +5,19 @@ import { nextSequentialNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { BankAccount } from '../entities/bank-account.entity';
 import { TransactionType } from '../entities/general-ledger.entity';
+import { Invoice, InvoiceStatus, InvoiceType } from '../entities/invoice.entity';
 import { Payment, PaymentStatus, PaymentType } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
 import { PostingKey } from '../posting/posting-keys';
 import { CreatePaymentDto, UpdatePaymentDto, PaymentResponseDto } from '../dto';
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+
+/** Invoice types a receipt (customer) or payment (supplier) may settle. */
+const SETTLES: Record<PaymentType, InvoiceType[]> = {
+  [PaymentType.RECEIPT]: [InvoiceType.SALES_INVOICE, InvoiceType.DEBIT_NOTE],
+  [PaymentType.PAYMENT]: [InvoiceType.PURCHASE_INVOICE],
+};
 
 @Injectable()
 export class PaymentService {
@@ -329,6 +338,7 @@ export class PaymentService {
         lines: await this.postingLines(manager, payment),
         postedBy: actor,
       });
+      await this.applyAllocations(manager, payment, 1);
       await manager.update(
         Payment,
         { id },
@@ -344,7 +354,125 @@ export class PaymentService {
     return this.findOne(id);
   }
 
+  /**
+   * Settles (sign 1) or re-opens (sign -1) the invoices a payment is allocated
+   * to: paid amount, balance and status move with the posted payment, in its
+   * transaction. Allocations must belong to the same party, be the right kind
+   * of invoice, be posted, and never take an invoice above its total or below 0.
+   */
+  async applyAllocations(manager: EntityManager, payment: Payment, sign: 1 | -1): Promise<void> {
+    const allocations = (
+      Array.isArray(payment.invoiceAllocations) ? payment.invoiceAllocations : []
+    )
+      .map((a) => ({ ...a, allocatedAmount: round2(Number(a.allocatedAmount)) }))
+      .sort((a, b) => String(a.invoiceId).localeCompare(String(b.invoiceId)));
+    if (!allocations.length) return;
+    const settled = round2(
+      Number(payment.amount) + (payment.hasTDS ? Number(payment.tdsAmount || 0) : 0),
+    );
+    const allocated = round2(allocations.reduce((s, a) => s + a.allocatedAmount, 0));
+    if (allocated > settled) {
+      throw new BadRequestException(
+        `Allocations (${allocated}) exceed the amount settled by ${payment.paymentNumber} (${settled})`,
+      );
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    for (const a of allocations) {
+      if (!(a.allocatedAmount > 0)) {
+        throw new BadRequestException(
+          `Allocation to ${a.invoiceNumber || a.invoiceId} must be positive`,
+        );
+      }
+      const invoice = await manager.findOne(Invoice, {
+        where: { id: a.invoiceId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!invoice) {
+        throw new NotFoundException(`Invoice ${a.invoiceNumber || a.invoiceId} not found`);
+      }
+      if (invoice.partyId !== payment.partyId) {
+        throw new BadRequestException(`Invoice ${invoice.invoiceNumber} belongs to another party`);
+      }
+      if (!SETTLES[payment.paymentType].includes(invoice.invoiceType)) {
+        throw new BadRequestException(
+          `A ${payment.paymentType.toLowerCase()} cannot settle ${invoice.invoiceType} ${invoice.invoiceNumber}`,
+        );
+      }
+      if (sign === 1 && !invoice.isPosted) {
+        throw new BadRequestException(
+          `Invoice ${invoice.invoiceNumber} must be posted before it is settled`,
+        );
+      }
+      if ([InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(invoice.status)) {
+        throw new BadRequestException(`Invoice ${invoice.invoiceNumber} is ${invoice.status}`);
+      }
+      const total = round2(Number(invoice.totalAmount));
+      const paid = round2(Number(invoice.paidAmount || 0) + sign * a.allocatedAmount);
+      if (paid > total) {
+        throw new BadRequestException(
+          `Allocation of ${a.allocatedAmount} exceeds the balance of ${invoice.invoiceNumber} (${round2(total - Number(invoice.paidAmount || 0))})`,
+        );
+      }
+      if (paid < 0) {
+        throw new BadRequestException(
+          `Invoice ${invoice.invoiceNumber} has less paid than this allocation`,
+        );
+      }
+      const balance = round2(total - paid);
+      const due = invoice.dueDate ? String(invoice.dueDate).slice(0, 10) : today;
+      const status =
+        balance === 0
+          ? InvoiceStatus.PAID
+          : paid > 0
+            ? InvoiceStatus.PARTIALLY_PAID
+            : due < today
+              ? InvoiceStatus.OVERDUE
+              : InvoiceStatus.SENT;
+      await manager.update(
+        Invoice,
+        { id: invoice.id },
+        { paidAmount: paid, balanceAmount: balance, status },
+      );
+    }
+  }
+
+  /**
+   * Undoes a posted payment: a reversing journal (same lines, sides swapped)
+   * and the invoices it settled re-opened, in one transaction.
+   */
+  private async reversePosted(
+    manager: EntityManager,
+    payment: Payment,
+    why: string,
+  ): Promise<void> {
+    const lines = await this.postingLines(manager, payment);
+    await this.ledger.post(manager, {
+      sourceType: 'Payment Reversal',
+      sourceId: payment.id,
+      reference: payment.paymentNumber,
+      date: new Date(),
+      description: `${why}: ${payment.paymentType} ${payment.paymentNumber} - ${payment.partyName}`,
+      transactionType:
+        payment.paymentType === PaymentType.RECEIPT
+          ? TransactionType.RECEIPT
+          : TransactionType.PAYMENT,
+      lines: lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit })),
+      postedBy: TenantContext.current()?.username ?? 'system',
+    });
+    await this.applyAllocations(manager, payment, -1);
+  }
+
   /** Bank against receivables (receipt) or payables (payment), with TDS on its own account. */
+  /** The payment's bank side: its bank account's ledger account, else the default bank. */
+  private async bankLine(manager: EntityManager, payment: Payment): Promise<PostingLine> {
+    const bankAccount = payment.bankAccountId
+      ? await manager.findOne(BankAccount, { where: { id: payment.bankAccountId } })
+      : null;
+    return bankAccount?.glAccountId
+      ? { accountId: bankAccount.glAccountId }
+      : { key: PostingKey.BANK };
+  }
+
   async postingLines(manager: EntityManager, payment: Payment): Promise<PostingLine[]> {
     // Base-currency amounts: the ledger is kept in the company's currency.
     const rate = Number(payment.exchangeRate || 1);
@@ -355,12 +483,7 @@ export class PaymentService {
       partyName: payment.partyName,
       partyType: payment.partyType,
     };
-    const bankAccount = payment.bankAccountId
-      ? await manager.findOne(BankAccount, { where: { id: payment.bankAccountId } })
-      : null;
-    const bank: PostingLine = bankAccount?.glAccountId
-      ? { accountId: bankAccount.glAccountId }
-      : { key: PostingKey.BANK };
+    const bank = await this.bankLine(manager, payment);
     if (payment.paymentType === PaymentType.RECEIPT) {
       return [
         { ...bank, debit: cash, description: `Received from ${payment.partyName}` },
@@ -390,24 +513,43 @@ export class PaymentService {
   }
 
   async markBounced(id: string, reason: string): Promise<PaymentResponseDto> {
-    const payment = await this.paymentRepository.findOne({ where: { id } });
-    if (!payment) {
-      throw new NotFoundException(`Payment with ID ${id} not found`);
-    }
-
-    payment.isBounced = true;
-    payment.bouncedDate = new Date();
-    payment.bounceReason = reason;
-    payment.status = PaymentStatus.BOUNCED;
-    await this.paymentRepository.save(payment);
-
-    return this.mapToResponseDto(payment);
+    await this.dataSource.transaction(async (manager) => {
+      const payment = await manager.findOne(Payment, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!payment) {
+        throw new NotFoundException(`Payment with ID ${id} not found`);
+      }
+      if (payment.isBounced) {
+        throw new BadRequestException('Payment already marked bounced');
+      }
+      if (payment.isPosted) {
+        await this.reversePosted(manager, payment, 'Bounced');
+      }
+      await manager.update(
+        Payment,
+        { id },
+        {
+          isBounced: true,
+          bouncedDate: new Date(),
+          bounceReason: reason,
+          status: PaymentStatus.BOUNCED,
+        },
+      );
+    });
+    return this.findOne(id);
   }
 
   async cancel(id: string): Promise<PaymentResponseDto> {
     const payment = await this.paymentRepository.findOne({ where: { id } });
     if (!payment) {
       throw new NotFoundException(`Payment with ID ${id} not found`);
+    }
+    if (payment.isPosted) {
+      throw new BadRequestException(
+        'A posted payment cannot be cancelled; mark it bounced or refund it, which reverses the ledger',
+      );
     }
 
     payment.status = PaymentStatus.CANCELLED;
@@ -419,35 +561,87 @@ export class PaymentService {
     id: string,
     body?: { amount?: number; reason?: string },
   ): Promise<PaymentResponseDto> {
-    const payment = await this.paymentRepository.findOne({ where: { id } });
-    if (!payment) {
-      throw new NotFoundException(`Payment with ID ${id} not found`);
-    }
+    await this.dataSource.transaction(async (manager) => {
+      const payment = await manager.findOne(Payment, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!payment) {
+        throw new NotFoundException(`Payment with ID ${id} not found`);
+      }
 
-    // Only allow refunds on completed/posted payments.
-    const refundable = [PaymentStatus.PROCESSED, PaymentStatus.RECONCILED];
-    if (!refundable.includes(payment.status)) {
-      throw new BadRequestException(
-        `Cannot refund a payment in status "${payment.status}". Payment must be processed or reconciled.`,
+      // Only allow refunds on completed/posted payments.
+      const refundable = [PaymentStatus.PROCESSED, PaymentStatus.RECONCILED];
+      if (!refundable.includes(payment.status)) {
+        throw new BadRequestException(
+          `Cannot refund a payment in status "${payment.status}". Payment must be processed or reconciled.`,
+        );
+      }
+
+      const amount =
+        body?.amount != null ? round2(Number(body.amount)) : round2(Number(payment.amount));
+      if (isNaN(amount) || amount <= 0) {
+        throw new BadRequestException('Refund amount must be a positive number');
+      }
+      if (amount > round2(Number(payment.amount))) {
+        throw new BadRequestException('Refund amount cannot exceed the original payment amount');
+      }
+
+      if (payment.isPosted) {
+        if (amount === round2(Number(payment.amount))) {
+          await this.reversePosted(manager, payment, 'Refunded');
+        } else {
+          if (Array.isArray(payment.invoiceAllocations) && payment.invoiceAllocations.length) {
+            throw new BadRequestException(
+              'A payment settling invoices can only be refunded in full; refund it and record the correct amount',
+            );
+          }
+          // On-account money handed back: party balance and bank move by the refund.
+          const rate = Number(payment.exchangeRate || 1);
+          const value = round2(amount * rate);
+          const party = {
+            partyId: payment.partyId,
+            partyName: payment.partyName,
+            partyType: payment.partyType,
+          };
+          const bankSide = await this.bankLine(manager, payment);
+          await this.ledger.post(manager, {
+            sourceType: 'Payment Refund',
+            sourceId: payment.id,
+            reference: payment.paymentNumber,
+            date: new Date(),
+            description: `Refund of ${payment.paymentNumber} - ${payment.partyName}`,
+            transactionType:
+              payment.paymentType === PaymentType.RECEIPT
+                ? TransactionType.PAYMENT
+                : TransactionType.RECEIPT,
+            lines:
+              payment.paymentType === PaymentType.RECEIPT
+                ? [
+                    { key: PostingKey.ACCOUNTS_RECEIVABLE, debit: value, ...party },
+                    { ...bankSide, credit: value, description: `Refund to ${payment.partyName}` },
+                  ]
+                : [
+                    { ...bankSide, debit: value, description: `Refund from ${payment.partyName}` },
+                    { key: PostingKey.ACCOUNTS_PAYABLE, credit: value, ...party },
+                  ],
+            postedBy: TenantContext.current()?.username ?? 'system',
+          });
+        }
+      }
+
+      await manager.update(
+        Payment,
+        { id },
+        {
+          refundAmount: amount,
+          refundDate: new Date(),
+          ...(body?.reason ? { refundReason: body.reason } : {}),
+          status: PaymentStatus.REFUNDED,
+        },
       );
-    }
-
-    const amount = body?.amount != null ? Number(body.amount) : Number(payment.amount);
-    if (isNaN(amount) || amount <= 0) {
-      throw new BadRequestException('Refund amount must be a positive number');
-    }
-    if (amount > Number(payment.amount)) {
-      throw new BadRequestException('Refund amount cannot exceed the original payment amount');
-    }
-
-    payment.refundAmount = amount;
-    payment.refundDate = new Date();
-    if (body?.reason) {
-      payment.refundReason = body.reason;
-    }
-    payment.status = PaymentStatus.REFUNDED;
-    await this.paymentRepository.save(payment);
-    return this.mapToResponseDto(payment);
+    });
+    return this.findOne(id);
   }
 
   async markFailed(id: string, reason?: string): Promise<PaymentResponseDto> {

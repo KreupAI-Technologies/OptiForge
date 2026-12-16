@@ -24,7 +24,7 @@ import { UpdateCustomerDto } from '../dto/update-customer.dto';
 import { CustomerResponseDto } from '../dto/customer-response.dto';
 
 @ApiTags('Customers')
-@Controller('api/v1/core/customers')
+@Controller('core/customers')
 export class CustomerController {
   constructor(private readonly customerService: CustomerService) {}
 

@@ -72,10 +72,8 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   proposals: 'SALES',
   sales: 'SALES',
   'sales-masters': 'SALES',
-  'api/v1/sales': 'SALES',
   'api/boq': 'SALES',
   'core/customers': 'SALES',
-  'api/v1/core/customers': 'SALES',
 
   // Money
   finance: 'FINANCE',
@@ -90,14 +88,14 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
 
   // Stock and item masters
   inventory: 'INVENTORY',
-  'api/v1/core/items': 'INVENTORY',
-  'api/v1/core/uoms': 'INVENTORY',
-  'api/v1/core/categories': 'INVENTORY',
+  'core/items': 'INVENTORY',
+  'core/uoms': 'INVENTORY',
+  'core/categories': 'INVENTORY',
 
   // Buying
   procurement: 'PROCUREMENT',
   'api/procurement': 'PROCUREMENT',
-  'api/v1/core/vendors': 'PROCUREMENT',
+  'core/vendors': 'PROCUREMENT',
   portal: 'PROCUREMENT',
 
   // Quality

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { InvoiceService } from '@/services/invoice.service';
+import { InvoiceService, InvoiceType } from '@/services/invoice.service';
+import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 import {
   ArrowLeft,
   Save,
@@ -36,6 +37,7 @@ interface LineItem {
 }
 
 interface InvoiceFormData {
+  customerId: string;
   customer: string;
   customerGST: string;
   invoiceDate: string;
@@ -60,17 +62,6 @@ interface InvoiceFormData {
   notes: string;
   termsConditions: string;
 }
-
-const indianCompanies = [
-  { name: 'Tata Steel Limited', gst: '27AAACT2727Q1ZV', state: 'West Bengal', email: 'procurement@tatasteel.com', phone: '+91 657 2345678' },
-  { name: 'Reliance Industries Ltd', gst: '24AAACR5055K1Z4', state: 'Gujarat', email: 'purchase@ril.com', phone: '+91 22 35556666' },
-  { name: 'HDFC Bank Limited', gst: '27AAACH6393K1ZF', state: 'Maharashtra', email: 'corporate@hdfcbank.com', phone: '+91 22 66526000' },
-  { name: 'ICICI Bank Limited', gst: '27AAACI1681G1ZA', state: 'Maharashtra', email: 'corporate@icicibank.com', phone: '+91 22 26531414' },
-  { name: 'Infosys Limited', gst: '29AAACI1681G1Z9', state: 'Karnataka', email: 'procurement@infosys.com', phone: '+91 80 28520261' },
-  { name: 'Wipro Limited', gst: '29AAACW3775F1ZR', state: 'Karnataka', email: 'purchase@wipro.com', phone: '+91 80 28440011' },
-  { name: 'Mahindra & Mahindra', gst: '27AAACM1474E1ZH', state: 'Maharashtra', email: 'scm@mahindra.com', phone: '+91 22 28468300' },
-  { name: 'Larsen & Toubro Ltd', gst: '27AAACL0125F1Z5', state: 'Maharashtra', email: 'procurement@larsentoubro.com', phone: '+91 22 67525656' },
-];
 
 const indianStates = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
@@ -100,18 +91,9 @@ const productService = [
 export default function AddInvoicePage() {
   const router = useRouter();
   const [showPreview, setShowPreview] = useState(false);
-  const [companyState] = useState('West Bengal'); // Our company state
-
-  // Generate invoice number
-  const generateInvoiceNumber = () => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 10000).toString().padStart(5, '0');
-    return `INV-${year}-${random}`;
-  };
-
-  const [invoiceNumber] = useState(generateInvoiceNumber());
 
   const [formData, setFormData] = useState<InvoiceFormData>({
+    customerId: '',
     customer: '',
     customerGST: '',
     invoiceDate: new Date().toISOString().split('T')[0],
@@ -144,11 +126,17 @@ export default function AddInvoicePage() {
     ],
     discountType: 'amount',
     discountValue: '0',
-    notes: 'Please make payment within the specified terms. Bank details: HDFC Bank, A/C: 50200012345678, IFSC: HDFC0001234',
+    notes: '',
     termsConditions: '1. Payment due as per agreed terms\n2. Late payment subject to 2% monthly interest\n3. Goods once sold cannot be returned\n4. Subject to applicable jurisdiction',
   });
 
   const [selectedCompanyInfo, setSelectedCompanyInfo] = useState<{ email: string; phone: string } | null>(null);
+  const gstMode: 'intra' | 'inter' = formData.lineItems[0]?.taxType === 'IGST' ? 'inter' : 'intra';
+  const setGstMode = (mode: 'intra' | 'inter') =>
+    updateFormData(
+      'lineItems',
+      formData.lineItems.map((li) => ({ ...li, taxType: mode === 'inter' ? 'IGST' : 'CGST+SGST' })),
+    );
 
   const updateFormData = (field: keyof InvoiceFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -161,24 +149,17 @@ export default function AddInvoicePage() {
     }));
   };
 
-  const handleCustomerChange = (customerName: string) => {
-    const customer = indianCompanies.find(c => c.name === customerName);
-    if (customer) {
-      updateFormData('customer', customer.name);
-      updateFormData('customerGST', customer.gst);
-      setSelectedCompanyInfo({ email: customer.email, phone: customer.phone });
-
-      // Update billing address state
-      updateAddress('billingAddress', 'state', customer.state);
-
-      // Auto-determine tax type based on state
-      const taxType = companyState === customer.state ? 'CGST+SGST' : 'IGST';
-      const updatedItems = formData.lineItems.map(item => ({
-        ...item,
-        taxType: taxType as 'CGST+SGST' | 'IGST',
-      }));
-      updateFormData('lineItems', updatedItems);
-    }
+  const handleCustomerChange = (party: import('@/services/invoice.service').InvoiceParty | null) => {
+    setFormData((prev) => ({
+      ...prev,
+      customerId: party?.id ?? '',
+      customer: party?.name ?? '',
+      customerGST: party?.gstNumber ?? '',
+      billingAddress: { ...prev.billingAddress, street: party?.billingAddress ?? prev.billingAddress.street, state: party?.billingState ?? prev.billingAddress.state },
+      paymentTerms:
+        party?.creditDays === undefined ? prev.paymentTerms : party.creditDays === 0 ? 'Due on Receipt' : `Net ${party.creditDays}`,
+    }));
+    setSelectedCompanyInfo(party ? { email: party.email ?? '', phone: party.phone ?? '' } : null);
   };
 
   const addLineItem = () => {
@@ -190,7 +171,7 @@ export default function AddInvoicePage() {
       quantity: '1',
       unitPrice: '0',
       taxRate: '18',
-      taxType: companyState === formData.billingAddress.state ? 'CGST+SGST' : 'IGST',
+      taxType: gstMode === 'inter' ? 'IGST' : 'CGST+SGST',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);
   };
@@ -259,37 +240,42 @@ export default function AddInvoicePage() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const buildPayload = (status: 'draft' | 'sent') => ({
-    companyId: 'default-company-id',
-    invoiceNumber,
-    status,
-    type: 'SALES',
-    customerName: formData.customer,
-    customerGST: formData.customerGST,
-    invoiceDate: formData.invoiceDate,
-    dueDate: formData.dueDate,
-    poNumber: formData.poReference,
-    paymentTerms: formData.paymentTerms,
-    billingAddress: formData.billingAddress,
-    shippingAddress: formData.shippingAddress,
-    notes: formData.notes,
-    terms: formData.termsConditions,
-    discountType: formData.discountType,
-    discountValue: parseFloat(formData.discountValue) || 0,
-    lineItems: formData.lineItems.map((li) => ({
-      productName: li.item,
-      description: li.description,
-      hsn: li.hsn,
-      quantity: parseFloat(li.quantity) || 0,
-      unitPrice: parseFloat(li.unitPrice) || 0,
-      taxRate: parseFloat(li.taxRate) || 0,
-      taxType: li.taxType,
-      discount: 0,
-    })),
-  });
+  const fmtAddress = (a: InvoiceFormData['billingAddress']) =>
+    [a.street, a.city, a.state, a.pincode].filter(Boolean).join(', ');
 
-  const submitInvoice = async (status: 'draft' | 'sent') => {
-    if (!formData.customer) {
+  const buildPayload = () => {
+    const { subtotal } = calculateTotals();
+    const discountValue = parseFloat(formData.discountValue) || 0;
+    return {
+      type: InvoiceType.SALES,
+      customerId: formData.customerId,
+      customerName: formData.customer,
+      customerAddress: fmtAddress(formData.billingAddress),
+      shippingAddress: fmtAddress(formData.shippingAddress),
+      invoiceDate: formData.invoiceDate,
+      dueDate: formData.dueDate,
+      poNumber: formData.poReference || undefined,
+      paymentTerms: formData.paymentTerms,
+      notes: formData.notes || undefined,
+      terms: formData.termsConditions || undefined,
+      gstMode,
+      discountAmount:
+        formData.discountType === 'percentage' ? Math.round(subtotal * discountValue) / 100 : discountValue,
+      lineItems: formData.lineItems.map((li) => ({
+        productName: li.item,
+        description: li.description,
+        hsnCode: li.hsn,
+        quantity: parseFloat(li.quantity) || 0,
+        unitPrice: parseFloat(li.unitPrice) || 0,
+        taxRate: parseFloat(li.taxRate) || 0,
+        discount: 0,
+      })),
+    };
+  };
+
+  /** Saves a draft; "submit" also sends it for approval. */
+  const submitInvoice = async (submit: boolean) => {
+    if (!formData.customerId) {
       alert('Please select a customer before saving the invoice.');
       return;
     }
@@ -297,11 +283,15 @@ export default function AddInvoicePage() {
       alert('Please provide both an invoice date and a due date.');
       return;
     }
+    if (!formData.lineItems.some((li) => li.item.trim() && (parseFloat(li.unitPrice) || 0) > 0)) {
+      alert('Add at least one line with an item and a price.');
+      return;
+    }
     setIsSubmitting(true);
     try {
-      const created = await InvoiceService.createInvoice(buildPayload(status) as any);
-      const newId = (created as any)?.id;
-      router.push(newId ? `/finance/invoices/view/${newId}` : '/finance/invoices');
+      const created = await InvoiceService.createInvoice(buildPayload());
+      if (submit) await InvoiceService.submitInvoice(created.id);
+      router.push(`/finance/invoices/view/${created.id}`);
     } catch (err: any) {
       alert(err?.message || 'Failed to create invoice');
     } finally {
@@ -310,11 +300,11 @@ export default function AddInvoicePage() {
   };
 
   const handleSaveDraft = () => {
-    void submitInvoice('draft');
+    void submitInvoice(false);
   };
 
   const handleSendInvoice = () => {
-    void submitInvoice('sent');
+    void submitInvoice(true);
   };
 
   const totals = calculateTotals();
@@ -340,7 +330,7 @@ export default function AddInvoicePage() {
                 </div>
                 <div>
                   <h1 className="text-2xl font-bold text-gray-900">Create New Invoice</h1>
-                  <p className="text-sm text-gray-600">Invoice Number: <span className="font-semibold text-blue-600">{invoiceNumber}</span></p>
+                  <p className="text-sm text-gray-600">The invoice number is assigned when it is saved.</p>
                 </div>
               </div>
 
@@ -432,16 +422,7 @@ export default function AddInvoicePage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Customer <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      value={formData.customer}
-                      onChange={(e) => handleCustomerChange(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    >
-                      <option value="">Select Customer</option>
-                      {indianCompanies.map(company => (
-                        <option key={company.gst} value={company.name}>{company.name}</option>
-                      ))}
-                    </select>
+                    <InvoicePartyPicker value={formData.customerId} onChange={handleCustomerChange} />
                   </div>
 
                   <div>
@@ -454,6 +435,18 @@ export default function AddInvoicePage() {
                       placeholder="27AAACT2727Q1ZV"
                       readOnly
                     />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Place of supply</label>
+                    <select
+                      value={gstMode}
+                      onChange={(e) => setGstMode(e.target.value as 'intra' | 'inter')}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="intra">Within our state (CGST + SGST)</option>
+                      <option value="inter">Another state (IGST)</option>
+                    </select>
                   </div>
 
                   {selectedCompanyInfo && (
@@ -814,7 +807,7 @@ export default function AddInvoicePage() {
                 <div className="flex justify-between items-start">
                   <div>
                     <h1 className="text-4xl font-bold text-blue-900 mb-2">INVOICE</h1>
-                    <p className="text-lg text-gray-700">#{invoiceNumber}</p>
+                    <p className="text-lg text-gray-700">Draft</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-gray-600">Invoice Date</p>
@@ -949,7 +942,7 @@ export default function AddInvoicePage() {
               className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
               <Send className="h-5 w-5" />
-              <span>Send Invoice</span>
+              <span>Save &amp; Submit for Approval</span>
             </button>
           </div>
         </div>

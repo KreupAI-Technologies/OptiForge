@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { FinanceService } from '@/services/finance.service';
+import React, { Suspense, useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Invoice as ApiInvoice, InvoiceService, InvoiceType } from '@/services/invoice.service';
+import { exportToCsv } from '@/lib/export';
 import {
   FileText,
   Plus,
@@ -24,19 +26,10 @@ import {
   TrendingUp
 } from 'lucide-react';
 import {
-  CreateInvoiceModal,
-  ViewInvoiceModal,
-  SendInvoiceModal
-} from '@/components/finance/ar/InvoicesModals';
-import {
   RecordPaymentModal,
+  SendInvoiceModal,
   VoidInvoiceModal,
-  DuplicateInvoiceModal,
-  InvoiceAdjustmentModal,
-  PrintInvoiceOptionsModal,
-  PaymentReminderModal,
-  InvoiceHistoryModal
-} from '@/components/finance/ar/InvoicesModals2';
+} from '@/components/finance/ar/InvoiceActionModals';
 
 interface Invoice {
   id: string;
@@ -55,7 +48,8 @@ interface Invoice {
   totalAmount: number;
   paidAmount: number;
   balanceAmount: number;
-  status: 'Draft' | 'Sent' | 'Partially Paid' | 'Paid' | 'Overdue' | 'Cancelled';
+  status: 'Draft' | 'Submitted' | 'Approved' | 'Sent' | 'Partially Paid' | 'Paid' | 'Overdue' | 'Cancelled' | 'Void';
+  isPosted: boolean;
   paymentTerms: string;
   notes?: string;
   createdBy: string;
@@ -70,26 +64,23 @@ interface InvoiceItem {
   hsnCode: string;
 }
 
-export default function InvoicesPage() {
-  const [searchTerm, setSearchTerm] = useState('');
+function InvoicesPageContent() {
+  const searchParams = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(searchParams?.get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
 
-  // Modal states
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
-  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
-  const [isRecordPaymentModalOpen, setIsRecordPaymentModalOpen] = useState(false);
-  const [isVoidModalOpen, setIsVoidModalOpen] = useState(false);
-  const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState(false);
-  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const router = useRouter();
+  const [modal, setModal] = useState<null | 'send' | 'payment' | 'void'>(null);
+  const [selected, setSelected] = useState<ApiInvoice | null>(null);
+  const [apiById, setApiById] = useState<Record<string, ApiInvoice>>({});
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,45 +88,42 @@ export default function InvoicesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = await FinanceService.getInvoices({ invoiceType: 'Sales Invoice' });
-        const statuses = ['Draft', 'Sent', 'Partially Paid', 'Paid', 'Overdue', 'Cancelled'];
-        const mapped: Invoice[] = (Array.isArray(raw) ? raw : []).map((r: any) => {
-          const tax = Number(r.taxAmount ?? 0);
-          const rawStatus = String(r.status ?? 'Draft');
-          const status = statuses.includes(rawStatus) ? rawStatus : 'Draft';
-          const items: InvoiceItem[] = Array.isArray(r.lineItems)
-            ? r.lineItems.map((li: any) => ({
-                description: li.description ?? li.productName ?? '',
-                quantity: Number(li.quantity ?? 0),
-                rate: Number(li.unitPrice ?? 0),
-                amount: Number(li.totalAmount ?? li.amount ?? 0),
-                hsnCode: li.productCode ?? '',
-              }))
-            : [];
+        const { data } = await InvoiceService.getAllInvoices({ type: InvoiceType.SALES });
+        const mapped: Invoice[] = data.map((r) => {
+          const tax = (re: RegExp) =>
+            (r.taxBreakup ?? []).filter((t) => re.test(t.taxName)).reduce((sum, t) => sum + Number(t.taxAmount || 0), 0);
           return {
-            id: r.id ?? '',
-            invoiceNumber: r.invoiceNumber ?? '',
-            invoiceDate: r.invoiceDate ? String(r.invoiceDate).slice(0, 10) : '',
-            dueDate: r.dueDate ? String(r.dueDate).slice(0, 10) : '',
-            customerName: r.partyName ?? '',
-            customerCode: r.partyId ?? '',
-            gstin: r.gstin ?? '',
+            id: r.id,
+            invoiceNumber: r.invoiceNumber,
+            invoiceDate: r.invoiceDate.toISOString().slice(0, 10),
+            dueDate: r.dueDate.toISOString().slice(0, 10),
+            customerName: r.partyName,
+            customerCode: r.partyId,
+            gstin: '',
             billToAddress: r.billingAddress ?? '',
-            items,
-            subtotal: Number(r.subtotal ?? 0),
-            cgst: Number(r.cgst ?? tax / 2),
-            sgst: Number(r.sgst ?? tax / 2),
-            igst: Number(r.igst ?? 0),
-            totalAmount: Number(r.totalAmount ?? 0),
-            paidAmount: Number(r.paidAmount ?? 0),
-            balanceAmount: Number(r.balanceAmount ?? (Number(r.totalAmount ?? 0) - Number(r.paidAmount ?? 0))),
-            status: status as Invoice['status'],
-            paymentTerms: r.paymentTerms ?? '',
-            notes: r.notes ?? undefined,
+            items: r.lineItems.map((li) => ({
+              description: li.description || li.productName,
+              quantity: li.quantity,
+              rate: li.unitPrice,
+              amount: li.lineTotal,
+              hsnCode: li.hsnCode ?? '',
+            })),
+            subtotal: r.subtotal,
+            cgst: tax(/CGST/i),
+            sgst: tax(/SGST|UTGST/i),
+            igst: (r.taxBreakup ?? []).length ? tax(/IGST/i) : r.totalTax,
+            totalAmount: r.totalAmount,
+            paidAmount: r.amountPaid,
+            balanceAmount: r.amountDue,
+            status: (r.statusLabel === 'Approved' && r.isPosted ? 'Approved' : r.statusLabel) as Invoice['status'],
+            isPosted: r.isPosted,
+            paymentTerms: String(r.paymentTerms ?? ''),
+            notes: r.notes,
             createdBy: r.createdBy ?? '',
-            createdDate: r.createdAt ? String(r.createdAt).slice(0, 10) : '',
+            createdDate: r.createdAt.toISOString().slice(0, 10),
           };
         });
+        if (!cancelled) setApiById(Object.fromEntries(data.map((r) => [r.id, r])));
         if (!cancelled) setInvoices(mapped);
       } catch (e) {
         if (!cancelled) {
@@ -147,7 +135,7 @@ export default function InvoicesPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
 
   const filteredInvoices = invoices.filter(invoice => {
@@ -194,7 +182,10 @@ export default function InvoicesPage() {
       'Partially Paid': 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50',
       Paid: 'bg-green-500/20 text-green-400 border-green-500/50',
       Overdue: 'bg-red-500/20 text-red-400 border-red-500/50',
-      Cancelled: 'bg-gray-500/20 text-gray-400 border-gray-500/50'
+      Cancelled: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
+      Void: 'bg-gray-500/20 text-gray-400 border-gray-500/50',
+      Submitted: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/50',
+      Approved: 'bg-teal-500/20 text-teal-300 border-teal-500/50'
     };
     const icons = {
       Draft: Clock,
@@ -202,9 +193,12 @@ export default function InvoicesPage() {
       'Partially Paid': AlertTriangle,
       Paid: CheckCircle,
       Overdue: XCircle,
-      Cancelled: XCircle
+      Cancelled: XCircle,
+      Void: XCircle,
+      Submitted: Clock,
+      Approved: CheckCircle
     };
-    const Icon = icons[status as keyof typeof icons];
+    const Icon = icons[status as keyof typeof icons] ?? Clock;
 
     return (
       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium border ${styles[status as keyof typeof styles]}`}>
@@ -222,23 +216,44 @@ export default function InvoicesPage() {
     return diffDays;
   };
 
-  const handleExport = async () => {
-    setIsExporting(true);
-    setLoadError(null);
+  const handleExport = () => {
+    exportToCsv(
+      `sales-invoices-${new Date().toISOString().slice(0, 10)}`,
+      filteredInvoices.map((i) => ({ ...i, items: i.items.length })),
+      [
+        { key: 'invoiceNumber', label: 'Invoice' },
+        { key: 'customerName', label: 'Customer' },
+        { key: 'invoiceDate', label: 'Date' },
+        { key: 'dueDate', label: 'Due' },
+        { key: 'totalAmount', label: 'Total' },
+        { key: 'paidAmount', label: 'Paid' },
+        { key: 'balanceAmount', label: 'Balance' },
+        { key: 'status', label: 'Status' },
+      ],
+    );
+  };
+
+  const open = (kind: 'send' | 'payment' | 'void', invoice: Invoice) => {
+    setSelected(apiById[invoice.id] ?? null);
+    setModal(kind);
+  };
+
+  const duplicate = async (invoice: Invoice) => {
     try {
-      const res = await FinanceService.exportFinancialReport({
-        reportType: 'sales-invoices',
-        format: 'excel',
-        filters: { invoiceType: 'Sales Invoice', status: statusFilter, search: searchTerm, dateFilter },
-      });
-      if (res?.downloadUrl) {
-        window.open(res.downloadUrl, '_blank');
-      }
+      setBusyId(invoice.id);
+      setLoadError(null);
+      const copy = await InvoiceService.duplicateInvoice(invoice.id);
+      router.push(`/finance/invoices/edit/${copy.id}`);
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'Failed to export invoices');
+      setLoadError(e instanceof Error ? e.message : 'Failed to duplicate the invoice');
     } finally {
-      setIsExporting(false);
+      setBusyId(null);
     }
+  };
+
+  const done = (message: string) => {
+    setNotice(message);
+    setReloadKey((k) => k + 1);
   };
 
   return (
@@ -246,6 +261,9 @@ export default function InvoicesPage() {
       <div className="space-y-3">
         {isLoading && (
           <div className="rounded-lg border border-blue-400/30 bg-blue-500/10 px-4 py-2 text-sm text-blue-200">Loading invoices…</div>
+        )}
+        {notice && (
+          <div className="rounded-lg border border-green-400/30 bg-green-500/10 px-4 py-2 text-sm text-green-200">{notice}</div>
         )}
         {loadError && !isLoading && (
           <div className="rounded-lg border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm text-red-200">{loadError}</div>
@@ -258,7 +276,7 @@ export default function InvoicesPage() {
           </div>
           <div className="flex gap-3">
             <button
-              onClick={() => setIsCreateModalOpen(true)}
+              onClick={() => router.push('/finance/invoices/add')}
               className="flex items-center gap-2 px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors shadow-lg"
             >
               <Plus className="w-5 h-5" />
@@ -266,11 +284,10 @@ export default function InvoicesPage() {
             </button>
             <button
               onClick={handleExport}
-              disabled={isExporting}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors"
             >
               <Download className="w-4 h-4" />
-              {isExporting ? 'Exporting…' : 'Export'}
+              Export
             </button>
           </div>
         </div>
@@ -433,59 +450,56 @@ export default function InvoicesPage() {
                       <td className="px-3 py-2">
                         <div className="flex items-center justify-center gap-2">
                           <button
-                            onClick={() => {
-                              setSelectedInvoice(invoice);
-                              setIsViewModalOpen(true);
-                            }}
+                            onClick={() => router.push(`/finance/invoices/view/${invoice.id}`)}
                             className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                            title="View Invoice"
+                            title="View, print or download"
                           >
                             <Eye className="w-4 h-4 text-blue-400" />
                           </button>
                           {invoice.status === 'Draft' && (
                             <button
-                              onClick={() => {
-                                setSelectedInvoice(invoice);
-                                setIsViewModalOpen(true);
-                              }}
+                              onClick={() => router.push(`/finance/invoices/edit/${invoice.id}`)}
                               className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
                               title="Edit Invoice"
                             >
                               <Edit className="w-4 h-4 text-green-400" />
                             </button>
                           )}
-                          <button
-                            onClick={() => {
-                              setSelectedInvoice(invoice);
-                              setIsPrintModalOpen(true);
-                            }}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                            title="Print Invoice"
-                          >
-                            <Printer className="w-4 h-4 text-purple-400" />
-                          </button>
-                          {invoice.status !== 'Sent' && invoice.status !== 'Paid' && (
+                          {invoice.isPosted && !['Cancelled', 'Void'].includes(invoice.status) && (
                             <button
-                              onClick={() => {
-                                setSelectedInvoice(invoice);
-                                setIsSendModalOpen(true);
-                              }}
+                              onClick={() => open('send', invoice)}
                               className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                              title="Send Invoice"
+                              title="Email Invoice"
                             >
                               <Send className="w-4 h-4 text-cyan-400" />
                             </button>
                           )}
+                          {invoice.isPosted && invoice.balanceAmount > 0 && !['Cancelled', 'Void'].includes(invoice.status) && (
+                            <button
+                              onClick={() => open('payment', invoice)}
+                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              title="Record Payment"
+                            >
+                              <DollarSign className="w-4 h-4 text-emerald-400" />
+                            </button>
+                          )}
                           <button
-                            onClick={() => {
-                              setSelectedInvoice(invoice);
-                              setIsDuplicateModalOpen(true);
-                            }}
-                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-                            title="Duplicate Invoice"
+                            onClick={() => duplicate(invoice)}
+                            disabled={busyId === invoice.id}
+                            className="p-2 hover:bg-gray-700 rounded-lg transition-colors disabled:opacity-50"
+                            title="Duplicate as a new draft"
                           >
                             <Copy className="w-4 h-4 text-yellow-400" />
                           </button>
+                          {invoice.paidAmount === 0 && !['Cancelled', 'Void', 'Paid'].includes(invoice.status) && (
+                            <button
+                              onClick={() => open('void', invoice)}
+                              className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+                              title={invoice.isPosted ? 'Void (credit note)' : 'Cancel'}
+                            >
+                              <XCircle className="w-4 h-4 text-red-400" />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -524,53 +538,32 @@ export default function InvoicesPage() {
         )}
       </div>
 
-      {/* Modals */}
-      <CreateInvoiceModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-      />
-
-      <ViewInvoiceModal
-        isOpen={isViewModalOpen}
-        onClose={() => setIsViewModalOpen(false)}
-        invoiceId={selectedInvoice?.id}
-      />
-
       <SendInvoiceModal
-        isOpen={isSendModalOpen}
-        onClose={() => setIsSendModalOpen(false)}
-        invoiceNumber={selectedInvoice?.invoiceNumber}
+        isOpen={modal === 'send'}
+        onClose={() => setModal(null)}
+        invoice={selected}
+        onSent={(q) => done(`Invoice ${selected?.invoiceNumber} emailed to ${q} recipient${q === 1 ? '' : 's'}.`)}
       />
-
       <RecordPaymentModal
-        isOpen={isRecordPaymentModalOpen}
-        onClose={() => setIsRecordPaymentModalOpen(false)}
-        invoice={selectedInvoice}
+        isOpen={modal === 'payment'}
+        onClose={() => setModal(null)}
+        invoice={selected}
+        onRecorded={(n) => done(`Receipt ${n} saved as a draft. Approve and post it in Finance > Payments to settle the invoice.`)}
       />
-
       <VoidInvoiceModal
-        isOpen={isVoidModalOpen}
-        onClose={() => setIsVoidModalOpen(false)}
-        invoice={selectedInvoice}
-      />
-
-      <DuplicateInvoiceModal
-        isOpen={isDuplicateModalOpen}
-        onClose={() => setIsDuplicateModalOpen(false)}
-        invoice={selectedInvoice}
-      />
-
-      <PrintInvoiceOptionsModal
-        isOpen={isPrintModalOpen}
-        onClose={() => setIsPrintModalOpen(false)}
-        invoice={selectedInvoice}
-      />
-
-      <InvoiceHistoryModal
-        isOpen={isHistoryModalOpen}
-        onClose={() => setIsHistoryModalOpen(false)}
-        invoice={selectedInvoice}
+        isOpen={modal === 'void'}
+        onClose={() => setModal(null)}
+        invoice={selected}
+        onVoided={(inv) => done(`Invoice ${inv.invoiceNumber} is now ${inv.statusLabel}.`)}
       />
     </div>
+  );
+}
+
+export default function InvoicesPage() {
+  return (
+    <Suspense fallback={null}>
+      <InvoicesPageContent />
+    </Suspense>
   );
 }

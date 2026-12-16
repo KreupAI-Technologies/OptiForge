@@ -17,7 +17,7 @@ interface Invoice {
   taxAmount: number;
   totalAmount: number;
   paidAmount: number;
-  status: 'draft' | 'sent' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled';
+  status: 'draft' | 'submitted' | 'approved' | 'posted' | 'sent' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled';
   paymentTerms: string;
   salesOrder: string;
   createdBy: string;
@@ -28,9 +28,10 @@ interface Invoice {
 function mapInvoiceStatus(status: InvoiceStatus): Invoice['status'] {
   const statusMap: Record<InvoiceStatus, Invoice['status']> = {
     [InvoiceStatus.DRAFT]: 'draft',
-    [InvoiceStatus.PENDING_APPROVAL]: 'draft',
-    [InvoiceStatus.APPROVED]: 'sent',
-    [InvoiceStatus.POSTED]: 'sent',
+    [InvoiceStatus.PENDING_APPROVAL]: 'submitted',
+    [InvoiceStatus.APPROVED]: 'approved',
+    [InvoiceStatus.POSTED]: 'posted',
+    [InvoiceStatus.SENT]: 'sent',
     [InvoiceStatus.PARTIALLY_PAID]: 'partially_paid',
     [InvoiceStatus.PAID]: 'paid',
     [InvoiceStatus.OVERDUE]: 'overdue',
@@ -54,15 +55,17 @@ function transformInvoice(inv: ServiceInvoice): Invoice {
     totalAmount: inv.totalAmount,
     paidAmount: inv.amountPaid,
     status: mapInvoiceStatus(inv.status),
-    paymentTerms: inv.paymentTerms.replace('_', ' '),
+    paymentTerms: String(inv.paymentTerms || '').replace('_', ' '),
     salesOrder: inv.poNumber || '',
-    createdBy: inv.submittedBy || 'Finance Team',
-    paymentMethod: inv.status === InvoiceStatus.PAID ? 'Bank Transfer' : undefined,
+    createdBy: inv.createdBy || '',
   };
 }
 
 const statusColors = {
   draft: 'bg-gray-100 text-gray-700',
+  submitted: 'bg-indigo-100 text-indigo-700',
+  approved: 'bg-teal-100 text-teal-700',
+  posted: 'bg-cyan-100 text-cyan-700',
   sent: 'bg-blue-100 text-blue-700',
   partially_paid: 'bg-yellow-100 text-yellow-700',
   paid: 'bg-green-100 text-green-700',
@@ -72,6 +75,9 @@ const statusColors = {
 
 const statusLabels = {
   draft: 'Draft',
+  submitted: 'Awaiting approval',
+  approved: 'Approved',
+  posted: 'Posted',
   sent: 'Sent',
   partially_paid: 'Partially Paid',
   paid: 'Paid',
@@ -133,7 +139,6 @@ export default function InvoicesPage() {
         setError(null);
         const response = await InvoiceService.getAllInvoices({
           type: InvoiceType.SALES,
-          limit: 100, // Get all for client-side filtering
         });
         const transformedInvoices = response.data.map(transformInvoice);
         setInvoices(transformedInvoices);
@@ -155,7 +160,6 @@ export default function InvoicesPage() {
       setLoading(true);
       const response = await InvoiceService.getAllInvoices({
         type: InvoiceType.SALES,
-        limit: 100,
       });
       const transformedInvoices = response.data.map(transformInvoice);
       setInvoices(transformedInvoices);
@@ -169,15 +173,17 @@ export default function InvoicesPage() {
 
   const [actionId, setActionId] = useState<string | null>(null);
 
-  // Submit (Send) a draft invoice, then reload
-  const handleSend = async (id: string) => {
+  // Workflow step on one invoice (submit, approve, post), then reload
+  const handleStep = async (id: string, step: 'submit' | 'approve' | 'post') => {
     try {
       setActionId(id);
-      await InvoiceService.submitInvoice(id);
+      setError(null);
+      if (step === 'submit') await InvoiceService.submitInvoice(id);
+      else if (step === 'approve') await InvoiceService.approveInvoice(id);
+      else await InvoiceService.postInvoice(id);
       await refreshInvoices();
     } catch (err) {
-      console.error('Failed to send invoice:', err);
-      setError('Failed to send invoice. Please try again.');
+      setError(err instanceof Error ? err.message : `Failed to ${step} invoice.`);
     } finally {
       setActionId(null);
     }
@@ -267,6 +273,12 @@ export default function InvoicesPage() {
 
   return (
     <div className="w-full h-full px-3 py-2 w-full max-w-full">
+      {error && (
+        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+          <AlertCircle className="h-4 w-4 mr-1" />
+          {error}
+        </div>
+      )}
       {/* Stats */}
       <div className="mb-3 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
@@ -445,24 +457,34 @@ export default function InvoicesPage() {
                           <Eye className="h-4 w-4" />
                           <span>View</span>
                         </button>
-                        <button
-                          onClick={() => router.push(`/finance/invoices/edit/${inv.id}`)}
-                          className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
-
-                        >
-                          <Edit className="h-4 w-4" />
-                          <span>Edit</span>
-                        </button>
                         {inv.status === 'draft' && (
                           <button
-                            onClick={() => handleSend(inv.id)}
-                            disabled={actionId === inv.id}
-                            className="flex items-center space-x-1 px-3 py-1.5 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium disabled:opacity-50"
+                            onClick={() => router.push(`/finance/invoices/edit/${inv.id}`)}
+                            className="flex items-center space-x-1 px-3 py-1.5 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium"
                           >
-                            {actionId === inv.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                            <span>Send</span>
+                            <Edit className="h-4 w-4" />
+                            <span>Edit</span>
                           </button>
                         )}
+                        {(
+                          [
+                            ['draft', 'submit', 'Submit'],
+                            ['submitted', 'approve', 'Approve'],
+                            ['approved', 'post', 'Post'],
+                          ] as const
+                        )
+                          .filter(([st]) => inv.status === st)
+                          .map(([, step, label]) => (
+                            <button
+                              key={step}
+                              onClick={() => handleStep(inv.id, step)}
+                              disabled={actionId === inv.id}
+                              className="flex items-center space-x-1 px-3 py-1.5 text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium disabled:opacity-50"
+                            >
+                              {actionId === inv.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                              <span>{label}</span>
+                            </button>
+                          ))}
                       </div>
                     </td>
                   </tr>

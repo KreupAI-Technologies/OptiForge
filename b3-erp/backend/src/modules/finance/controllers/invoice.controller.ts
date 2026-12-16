@@ -10,19 +10,16 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiParam,
-  ApiQuery,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { InvoiceService } from '../services/invoice.service';
 import {
   CreateInvoiceDto,
   UpdateInvoiceDto,
   InvoiceResponseDto,
+  SendInvoiceDto,
+  VoidInvoiceDto,
 } from '../dto';
+import { InvoiceType } from '../entities/invoice.entity';
 
 @ApiTags('Finance - Invoice')
 @Controller('finance/invoices')
@@ -37,9 +34,7 @@ export class InvoiceController {
     type: InvoiceResponseDto,
   })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid input' })
-  async create(
-    @Body() createDto: CreateInvoiceDto,
-  ): Promise<InvoiceResponseDto> {
+  async create(@Body() createDto: CreateInvoiceDto): Promise<InvoiceResponseDto> {
     return this.invoiceService.create(createDto);
   }
 
@@ -72,27 +67,24 @@ export class InvoiceController {
   }
 
   @Get('overdue')
-  @ApiOperation({ summary: 'Get all overdue invoices' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'List of overdue invoices',
-    type: [InvoiceResponseDto],
-  })
-  async getOverdue(): Promise<InvoiceResponseDto[]> {
-    return this.invoiceService.getOverdue();
+  @ApiOperation({ summary: 'Posted invoices still owed after their due date' })
+  @ApiQuery({ name: 'invoiceType', required: false })
+  async getOverdue(@Query('invoiceType') invoiceType?: string): Promise<InvoiceResponseDto[]> {
+    return this.invoiceService.getOverdue(invoiceType);
   }
 
   @Get('aging-report')
-  @ApiOperation({ summary: 'Get invoice aging report' })
-  @ApiQuery({ name: 'invoiceType', required: false, description: 'Invoice type filter' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Invoice aging report',
-  })
+  @ApiOperation({ summary: 'Amounts owed on posted invoices by days past due, per party' })
+  @ApiQuery({ name: 'invoiceType', required: false, description: 'Default Sales Invoice' })
+  @ApiQuery({ name: 'asOfDate', required: false, description: 'YYYY-MM-DD, default today' })
   async getAgingReport(
     @Query('invoiceType') invoiceType?: string,
-  ): Promise<any> {
-    return this.invoiceService.getAgingReport(invoiceType);
+    @Query('asOfDate') asOfDate?: string,
+  ) {
+    return this.invoiceService.getAgingReport(
+      (invoiceType as InvoiceType) || InvoiceType.SALES_INVOICE,
+      asOfDate,
+    );
   }
 
   @Get(':id')
@@ -171,7 +163,10 @@ export class InvoiceController {
     description: 'Invoice posted successfully',
     type: InvoiceResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invoice not approved or already posted' })
+  @ApiResponse({
+    status: HttpStatus.BAD_REQUEST,
+    description: 'Invoice not approved or already posted',
+  })
   async post(@Param('id') id: string): Promise<InvoiceResponseDto> {
     return this.invoiceService.postToGL(id);
   }
@@ -186,6 +181,29 @@ export class InvoiceController {
   })
   async cancel(@Param('id') id: string): Promise<InvoiceResponseDto> {
     return this.invoiceService.cancel(id);
+  }
+
+  @Get(':id/payments')
+  @ApiOperation({ summary: 'Receipts or payments allocated to this invoice' })
+  @ApiParam({ name: 'id', description: 'Invoice ID' })
+  async payments(@Param('id') id: string) {
+    return this.invoiceService.payments(id);
+  }
+
+  @Post(':id/send')
+  @ApiOperation({ summary: 'Email a posted invoice to the customer' })
+  @ApiParam({ name: 'id', description: 'Invoice ID' })
+  async send(@Param('id') id: string, @Body() body: SendInvoiceDto) {
+    return this.invoiceService.send(id, body);
+  }
+
+  @Post(':id/void')
+  @ApiOperation({
+    summary: 'Void an invoice: cancel if unposted, else post a full credit/debit note against it',
+  })
+  @ApiParam({ name: 'id', description: 'Invoice ID' })
+  async void(@Param('id') id: string, @Body() body: VoidInvoiceDto): Promise<InvoiceResponseDto> {
+    return this.invoiceService.void(id, body.reason);
   }
 
   @Get('party/:partyId/outstanding')

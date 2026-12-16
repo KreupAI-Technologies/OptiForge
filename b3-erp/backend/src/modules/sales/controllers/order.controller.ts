@@ -16,7 +16,7 @@ import { ApprovalWorkflowService } from '../services/approval-workflow.service';
 import { PricingService } from '../services/pricing.service';
 import { SalesOrder, OrderStatus } from '../entities/order.entity';
 
-@Controller('api/v1/sales/orders')
+@Controller('sales/orders')
 export class OrderController {
   constructor(
     private readonly orderService: OrderService,

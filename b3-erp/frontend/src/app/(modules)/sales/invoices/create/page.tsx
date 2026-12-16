@@ -15,8 +15,7 @@ import {
   User
 } from 'lucide-react';
 import { InvoiceService } from '@/services/invoice.service';
-
-const COMPANY_ID = 'default-company-id';
+import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 
 interface InvoiceItem {
   id: string;
@@ -33,6 +32,7 @@ export default function CreateInvoicePage() {
   const router = useRouter();
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [dueDate, setDueDate] = useState('');
+  const [customerId, setCustomerId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -135,7 +135,7 @@ export default function CreateInvoicePage() {
   };
 
   const buildPayload = () => ({
-    companyId: COMPANY_ID,
+    customerId,
     customerName: customerName.trim(),
     customerEmail: customerEmail.trim() || undefined,
     customerAddress: billingAddress.trim() || undefined,
@@ -149,13 +149,18 @@ export default function CreateInvoicePage() {
         productName: i.description.trim(),
         quantity: i.quantity,
         unitPrice: i.unitPrice,
-        discountPercent: i.discountType === 'percent' ? i.discount : 0,
+        discountPercent:
+          i.discountType === 'percent'
+            ? i.discount
+            : i.quantity * i.unitPrice > 0
+              ? (i.discount / (i.quantity * i.unitPrice)) * 100
+              : 0,
         taxRate: i.taxRate,
       })),
   });
 
   const validate = (): boolean => {
-    if (!customerName.trim()) { setFormError('Customer name is required.'); return false; }
+    if (!customerId) { setFormError('Choose the customer.'); return false; }
     if (!items.some((i) => i.description.trim() && i.unitPrice > 0)) {
       setFormError('Add at least one line item with a description and price.');
       return false;
@@ -230,14 +235,20 @@ export default function CreateInvoicePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Customer Name <span className="text-red-500">*</span>
+                Customer <span className="text-red-500">*</span>
               </label>
-              <input
-                type="text"
-                value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Enter customer name"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              <InvoicePartyPicker
+                value={customerId}
+                onChange={(p) => {
+                  setCustomerId(p?.id ?? '');
+                  setCustomerName(p?.name ?? '');
+                  if (p?.email) setCustomerEmail(p.email);
+                  if (p?.billingAddress) setBillingAddress(p.billingAddress);
+                  if (p?.creditDays !== undefined) {
+                    const term = ({ 0: 'due_on_receipt', 15: 'net_15', 30: 'net_30', 45: 'net_45', 60: 'net_60' } as Record<number, string>)[p.creditDays];
+                    if (term) setPaymentTerms(term);
+                  }
+                }}
               />
             </div>
             <div>
