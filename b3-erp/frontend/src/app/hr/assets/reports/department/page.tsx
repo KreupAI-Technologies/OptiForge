@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import { useState, useMemo, useEffect } from 'react';
 import { Building, Laptop, Monitor, Smartphone } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -127,12 +128,17 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <button
+              type="button"
+              onClick={() => exportToCsv('asset-department-report.csv', reportData.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))))}
+              disabled={!reportData.length}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50"
+            >
               Export Report
             </button>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+            <button type="button" onClick={() => window.print()} className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
               Print Report
             </button>
           </div>

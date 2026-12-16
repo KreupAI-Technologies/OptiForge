@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Monitor, User, Calendar, CheckCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 import { AssetManagementService } from '@/services/asset-management.service';
 
 interface DesktopAsset {
@@ -28,64 +29,8 @@ interface DesktopAsset {
 export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const fallbackDesktops: DesktopAsset[] = [
-    {
-      id: '1',
-      assetTag: 'DESK-2024-001',
-      brand: 'HP',
-      model: 'Elite 800 G8',
-      serialNumber: 'HP800-2024-001',
-      processor: 'Intel Core i7 11th Gen',
-      ram: '32GB DDR4',
-      storage: '1TB SSD',
-      purchaseDate: '2024-01-20',
-      warranty: '2027-01-20',
-      cost: 75000,
-      status: 'allocated',
-      condition: 'excellent',
-      assignedTo: 'Sneha Reddy',
-      employeeCode: 'EMP523',
-      department: 'HR',
-      location: 'Hyderabad Office'
-    },
-    {
-      id: '2',
-      assetTag: 'DESK-2024-002',
-      brand: 'Dell',
-      model: 'OptiPlex 7090',
-      serialNumber: 'DL7090-2024-002',
-      processor: 'Intel Core i5 11th Gen',
-      ram: '16GB DDR4',
-      storage: '512GB SSD',
-      purchaseDate: '2024-02-15',
-      warranty: '2027-02-15',
-      cost: 60000,
-      status: 'available',
-      condition: 'excellent',
-      location: 'IT Store'
-    },
-    {
-      id: '3',
-      assetTag: 'DESK-2023-089',
-      brand: 'Lenovo',
-      model: 'ThinkCentre M90',
-      serialNumber: 'LN-M90-2023-089',
-      processor: 'Intel Core i7 10th Gen',
-      ram: '16GB DDR4',
-      storage: '512GB SSD',
-      purchaseDate: '2023-06-10',
-      warranty: '2026-06-10',
-      cost: 65000,
-      status: 'allocated',
-      condition: 'good',
-      assignedTo: 'Vikram Singh',
-      employeeCode: 'EMP198',
-      department: 'IT',
-      location: 'Pune Office'
-    }
-  ];
 
-  const [mockDesktops, setMockDesktops] = useState<DesktopAsset[]>(fallbackDesktops);
+  const [mockDesktops, setMockDesktops] = useState<DesktopAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -139,7 +84,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetItems('desktop');
         if (cancelled) return;
-        if (rows.length) {
+        {
           setMockDesktops(
             rows.map((r) => ({
               id: r.id,
@@ -300,16 +245,19 @@ export default function Page() {
               </div>
             )}
 
-            <div className="flex gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
-              {desktop.status === 'available' && (
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                  Allocate
-                </button>
-              )}
-            </div>
+            <AssetCustodyActions
+              item={{ id: desktop.id, status: desktop.status, assignedTo: desktop.assignedTo ?? null }}
+              label={[desktop.assetTag, ((desktop as any).brand ?? ''), ((desktop as any).model ?? '')].filter(Boolean).join(' ')}
+              onChanged={(it) =>
+                setMockDesktops((prev) =>
+                  prev.map((x) =>
+                    x.id === it.id
+                      ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }
+                      : x,
+                  ),
+                )
+              }
+            />
           </div>
         ))}
       </div>

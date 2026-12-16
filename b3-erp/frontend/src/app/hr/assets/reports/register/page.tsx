@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import { useState, useEffect } from 'react';
 import { BookOpen, Calendar, IndianRupee, Tag } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -24,6 +25,7 @@ export default function Page() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [reportData, setReportData] = useState<AssetRegister[]>([]);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -159,12 +161,17 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <button
+              type="button"
+              onClick={() => exportToCsv('asset-register.csv', filteredData.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))))}
+              disabled={!filteredData.length}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50"
+            >
               Export Register
             </button>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+            <button type="button" onClick={() => window.print()} className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
               Print Register
             </button>
           </div>
@@ -238,9 +245,25 @@ export default function Page() {
               </div>
             </div>
 
+            {expanded === asset.assetTag && (
+              <dl className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3 text-sm">
+                {Object.entries(asset)
+                  .filter(([, v]) => v !== null && v !== undefined && v !== '' && typeof v !== 'object')
+                  .map(([k, v]) => (
+                    <div key={k} className="bg-gray-50 rounded p-2">
+                      <dt className="text-xs text-gray-500">{k}</dt>
+                      <dd className="font-medium text-gray-900 break-words">{String(v)}</dd>
+                    </div>
+                  ))}
+              </dl>
+            )}
             <div className="flex justify-end">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Full Details
+              <button
+                type="button"
+                onClick={() => setExpanded(expanded === asset.assetTag ? null : asset.assetTag)}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+              >
+                {expanded === asset.assetTag ? 'Hide Details' : 'View Full Details'}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import { Headphones, Package, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import { AssetManagementService } from '@/services/asset-management.service';
@@ -259,13 +260,20 @@ export default function Page() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+                <Link
+                  href="/hr/assets/inventory/stock"
+                  className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+                >
                   View Details
-                </button>
+                </Link>
                 {(accessory.status === 'low_stock' || accessory.status === 'out_of_stock') && (
-                  <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm">
+                  <Link
+                    href="/procurement/requisitions/add"
+                    className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm"
+                    title="Raise a purchase requisition to restock"
+                  >
                     Reorder
-                  </button>
+                  </Link>
                 )}
               </div>
             </div>

@@ -430,6 +430,7 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { RecruitmentModule } from './recruitment/recruitment.module';
 import { ExitModule } from './exits/exit.module';
 import { JoinerModule } from './onboarding/joiner.module';
+import { AssetCustodyModule } from './assets/asset-custody.module';
 
 @Module({
   imports: [
@@ -437,6 +438,7 @@ import { JoinerModule } from './onboarding/joiner.module';
     RecruitmentModule,
     ExitModule,
     JoinerModule,
+    AssetCustodyModule,
     // LedgerPostingService: payroll posts its salary and payment journals (GAP-23).
     forwardRef(() => FinanceModule),
     TypeOrmModule.forFeature([
