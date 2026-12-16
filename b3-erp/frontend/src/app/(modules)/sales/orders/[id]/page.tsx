@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Mail, Printer, Truck, CheckCircle } from 'lucide-react';
-import { salesOrderService } from '@/services/sales-order.service';
+import { FulfilmentOrder, SalesFulfilmentService, STATUS_LABEL } from '@/services/sales-fulfilment.service';
+import OrderActions from '@/components/sales/OrderActions';
 
 interface OrderLine {
     description: string;
@@ -32,12 +33,41 @@ interface OrderView {
     customerEmail?: string;
 }
 
+function toView(o: FulfilmentOrder): OrderView {
+    return {
+        number: o.orderNumber,
+        date: o.orderDate ? o.orderDate.slice(0, 10) : '-',
+        customerName: o.customerName || 'Customer',
+        customerAddress: o.shippingAddress,
+        customerContact: o.contactPhone || o.contactEmail,
+        items: o.items.map((it) => ({
+            description: it.itemName || it.itemCode || 'Item',
+            quantity: it.quantity,
+            rate: it.unitPrice,
+            amount: it.lineTotal || it.quantity * it.unitPrice,
+        })),
+        subtotal: o.subtotal - o.totalDiscount,
+        tax: o.totalTax,
+        total: o.totalAmount,
+        status: STATUS_LABEL[o.status] ?? o.status,
+        paymentStatus: o.paymentStatus,
+        deliveryStatus: o.actualDeliveryDate
+            ? `Delivered ${o.actualDeliveryDate.slice(0, 10)}`
+            : o.shippedAt
+              ? `In transit${o.carrier ? ` via ${o.carrier}` : ''}${o.trackingNumber ? ` (${o.trackingNumber})` : ''}`
+              : 'Pending',
+        expectedDelivery: (o.promisedDeliveryDate || o.requestedDeliveryDate || '-').slice(0, 10),
+        customerEmail: o.contactEmail || undefined,
+    };
+}
+
 export default function SalesOrderDetailPage() {
     const params = useParams();
     const router = useRouter();
     const orderId = params.id as string;
 
     const [order, setOrder] = useState<OrderView | null>(null);
+    const [live, setLive] = useState<FulfilmentOrder | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -46,35 +76,9 @@ export default function SalesOrderDetailPage() {
         (async () => {
             try {
                 setLoading(true);
-                // Loosely typed: backend orders-v2/:id returns a Prisma SalesOrder
-                const raw = (await salesOrderService.getOrderById(orderId)) as unknown as Record<string, any>;
-                const rawItems: any[] = Array.isArray(raw.items) ? raw.items : [];
-                const items: OrderLine[] = rawItems.map((it) => ({
-                    description: it.itemName || it.productName || it.description || 'Item',
-                    quantity: Number(it.quantity ?? 0),
-                    rate: Number(it.unitPrice ?? 0),
-                    amount: Number(it.lineTotal ?? it.totalPrice ?? (Number(it.quantity ?? 0) * Number(it.unitPrice ?? 0))),
-                }));
-                const view: OrderView = {
-                    number: raw.orderNumber || orderId,
-                    date: raw.orderDate ? String(raw.orderDate).split('T')[0] : '-',
-                    customerName: raw.customerName || 'Customer',
-                    customerAddress: typeof raw.shippingAddress === 'string'
-                        ? raw.shippingAddress
-                        : (raw.shippingAddress?.line1 || raw.shippingAddress?.address || ''),
-                    customerContact: raw.customerPhone || raw.customerEmail || '',
-                    items,
-                    subtotal: Number(raw.subtotal ?? 0),
-                    tax: Number(raw.taxAmount ?? 0),
-                    total: Number(raw.totalAmount ?? 0),
-                    status: raw.status || 'draft',
-                    paymentStatus: raw.paymentStatus || 'pending',
-                    deliveryStatus: raw.deliveredAt ? 'Delivered' : raw.shippedAt ? 'In Transit' : 'Pending',
-                    expectedDelivery: raw.promisedDeliveryDate || raw.requestedDeliveryDate
-                        ? String(raw.promisedDeliveryDate || raw.requestedDeliveryDate).split('T')[0]
-                        : '-',
-                    customerEmail: raw.customerEmail,
-                };
+                const fo = await SalesFulfilmentService.get(orderId);
+                if (active) setLive(fo);
+                const view = toView(fo);
                 if (active) setOrder(view);
             } catch (err) {
                 if (active) setError(err instanceof Error ? err.message : 'Failed to load order');
@@ -241,14 +245,18 @@ export default function SalesOrderDetailPage() {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            <Button className="w-full" variant="outline" onClick={() => router.push('/sales/invoices/create')}>
-                                Create Invoice
-                            </Button>
+                            {live && (
+                                <OrderActions
+                                    order={live}
+                                    showView={false}
+                                    onChanged={(o) => {
+                                        setLive(o);
+                                        setOrder(toView(o));
+                                    }}
+                                />
+                            )}
                             <Button className="w-full" variant="outline" onClick={() => router.push('/sales/delivery/notes')}>
                                 Create Delivery Note
-                            </Button>
-                            <Button className="w-full" variant="outline" onClick={() => router.push('/sales/orders')}>
-                                Cancel Order
                             </Button>
                         </CardContent>
                     </Card>

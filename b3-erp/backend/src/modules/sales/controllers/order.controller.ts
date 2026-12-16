@@ -10,8 +10,10 @@ import {
   HttpCode,
   HttpStatus,
   Req,
+  BadRequestException,
 } from '@nestjs/common';
-import { OrderService } from '../services/order.service';
+import { OrderService, ORDER_STEPS, OrderStep } from '../services/order.service';
+import { OrderStepDto } from '../dto/order-step.dto';
 import { ApprovalWorkflowService } from '../services/approval-workflow.service';
 import { PricingService } from '../services/pricing.service';
 import { SalesOrder, OrderStatus } from '../entities/order.entity';
@@ -75,6 +77,25 @@ export class OrderController {
     @Body() updateOrderDto: Partial<SalesOrder>,
   ): Promise<SalesOrder> {
     return this.orderService.update(id, updateOrderDto);
+  }
+
+  /** Fulfilment: start-production, ready, ship, deliver, complete, cancel. */
+  @Post(':id/steps/:step')
+  async advance(
+    @Param('id') id: string,
+    @Param('step') step: string,
+    @Body() body: OrderStepDto,
+  ): Promise<SalesOrder> {
+    if (!Object.prototype.hasOwnProperty.call(ORDER_STEPS, step)) {
+      throw new BadRequestException(`Unknown order step ${step}`);
+    }
+    return this.orderService.advance(id, step as OrderStep, body ?? {});
+  }
+
+  /** Raises the draft sales invoice for the order in finance. */
+  @Post(':id/invoice')
+  async createInvoice(@Param('id') id: string) {
+    return this.orderService.createInvoice(id);
   }
 
   @Post(':id/validate-po')
