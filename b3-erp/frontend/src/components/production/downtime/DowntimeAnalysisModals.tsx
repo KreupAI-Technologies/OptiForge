@@ -187,6 +187,7 @@ export function EquipmentAnalysisModal({
 }: EquipmentAnalysisModalProps) {
   const [sortField, setSortField] = useState<string>('date')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
+  const [expandedEvent, setExpandedEvent] = useState<string | null>(null)
 
   if (!isOpen) return null
 
@@ -460,7 +461,8 @@ export function EquipmentAnalysisModal({
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
                       {data.events.slice(0, 10).map((event) => (
-                        <tr key={event.id} className="hover:bg-gray-50">
+                        <React.Fragment key={event.id}>
+                        <tr className="hover:bg-gray-50">
                           <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
                             {event.date}
                           </td>
@@ -480,11 +482,29 @@ export function EquipmentAnalysisModal({
                             {getStatusBadge(event.status)}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap text-sm">
-                            <button className="text-indigo-600 hover:text-indigo-900">
-                              View Details
+                            <button
+                              onClick={() => setExpandedEvent(expandedEvent === event.id ? null : event.id)}
+                              className="text-indigo-600 hover:text-indigo-900"
+                              aria-expanded={expandedEvent === event.id}
+                            >
+                              {expandedEvent === event.id ? 'Hide Details' : 'View Details'}
                             </button>
                           </td>
                         </tr>
+                        {expandedEvent === event.id && (
+                          <tr className="bg-indigo-50">
+                            <td colSpan={7} className="px-3 py-2 text-sm text-gray-700">
+                              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                <div><span className="text-gray-500">Event:</span> {event.id}</div>
+                                <div><span className="text-gray-500">Date:</span> {event.date}</div>
+                                <div><span className="text-gray-500">Duration:</span> {event.duration.toFixed(1)} hrs</div>
+                                <div><span className="text-gray-500">Status:</span> {event.status}</div>
+                              </div>
+                              <p className="mt-1"><span className="text-gray-500">Cause:</span> {event.cause || '—'}</p>
+                            </td>
+                          </tr>
+                        )}
+                        </React.Fragment>
                       ))}
                     </tbody>
                   </table>
@@ -1160,7 +1180,11 @@ export function PeriodComparisonModal({
                     </div>
                   </div>
 
-                  <button className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium">
+                  <button
+                    onClick={() => setIsConfigOpen(false)}
+                    disabled={!Object.values(selectedMetrics).some(Boolean)}
+                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 font-medium disabled:opacity-60"
+                  >
                     Compare Periods
                   </button>
                 </div>

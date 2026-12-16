@@ -291,6 +291,75 @@ export default function DowntimeAnalysisPage() {
     setIsExportOpen(false);
   };
 
+
+  // This calendar month against the previous one, from the downtime records
+  const periodComparison: PeriodComparisonData = useMemo(() => {
+    const now = new Date();
+    const startOf = (y: number, m: number) => new Date(y, m, 1);
+    const p2Start = startOf(now.getFullYear(), now.getMonth());
+    const p1Start = startOf(now.getFullYear(), now.getMonth() - 1);
+    const p2End = startOf(now.getFullYear(), now.getMonth() + 1);
+    const machines = Math.max(1, new Set(records.map((r) => String(r?.machineName ?? r?.workCenterName ?? 'Unknown'))).size);
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const metricsFor = (from: Date, to: Date) => {
+      const rows = records.filter((r) => {
+        const t = new Date(r?.startTime ?? r?.createdAt).getTime();
+        return t >= from.getTime() && t < to.getTime();
+      });
+      const minutes = rows.reduce((sum, r) => sum + durationOf(r), 0);
+      const resolved = rows.filter(isResolved);
+      const periodHours = ((to.getTime() - from.getTime()) / 3600000) * machines;
+      const byCat = new Map<string, { count: number; minutes: number }>();
+      rows.forEach((r) => {
+        const k = categoryLabel(r?.category);
+        const g = byCat.get(k) ?? { count: 0, minutes: 0 };
+        g.count += 1;
+        g.minutes += durationOf(r);
+        byCat.set(k, g);
+      });
+      return {
+        totalDowntime: round1(minutes / 60),
+        eventCount: rows.length,
+        mtbf: rows.length ? round1((periodHours - minutes / 60) / rows.length) : 0,
+        mttr: resolved.length ? round1(resolved.reduce((sum, r) => sum + durationOf(r), 0) / resolved.length / 60) : 0,
+        totalCost: Math.round(rows.reduce((sum, r) => sum + (Number(r?.impactAssessment?.totalCost) || 0), 0)),
+        availability: periodHours ? round1(100 - (minutes / 60 / periodHours) * 100) : 100,
+        categoryBreakdown: Array.from(byCat.entries()).map(([category, g]) => ({
+          category,
+          count: g.count,
+          totalHours: round1(g.minutes / 60),
+          percentage: minutes ? round1((g.minutes / minutes) * 100) : 0,
+          avgDuration: g.count ? Math.round(g.minutes / g.count) : 0,
+          trend: 'stable' as const,
+        })),
+      };
+    };
+    const m1 = metricsFor(p1Start, p2Start);
+    const m2 = metricsFor(p2Start, p2End);
+    const pct = (a: number, b: number) => (a ? round1(((b - a) / a) * 100) : 0);
+    const variance = {
+      totalDowntime: pct(m1.totalDowntime, m2.totalDowntime),
+      eventCount: pct(m1.eventCount, m2.eventCount),
+      mtbf: pct(m1.mtbf, m2.mtbf),
+      mttr: pct(m1.mttr, m2.mttr),
+      totalCost: pct(m1.totalCost, m2.totalCost),
+      availability: pct(m1.availability, m2.availability),
+    };
+    const insights: string[] = [];
+    if (!m1.eventCount && !m2.eventCount) insights.push('No downtime recorded in either month.');
+    else {
+      insights.push(`Downtime ${m2.totalDowntime >= m1.totalDowntime ? 'rose' : 'fell'} from ${m1.totalDowntime} h to ${m2.totalDowntime} h.`);
+      insights.push(`${m2.eventCount} events this month against ${m1.eventCount} last month.`);
+      insights.push(`Availability ${m1.availability}% → ${m2.availability}%.`);
+    }
+    return {
+      period1: { start: iso(p1Start), end: iso(new Date(p2Start.getTime() - 86400000)), metrics: m1 },
+      period2: { start: iso(p2Start), end: iso(new Date(p2End.getTime() - 86400000)), metrics: m2 },
+      variance,
+      insights,
+    };
+  }, [records]);
+
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
       {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
@@ -559,53 +628,7 @@ export default function DowntimeAnalysisPage() {
       <PeriodComparisonModal
         isOpen={isPeriodComparisonOpen}
         onClose={() => setIsPeriodComparisonOpen(false)}
-        data={{
-          period1: {
-            start: '2025-09-01',
-            end: '2025-09-30',
-            metrics: {
-              totalDowntime: 52.3,
-              eventCount: 28,
-              mtbf: 445,
-              mttr: 6.2,
-              totalCost: 125000,
-              availability: 93.2,
-              categoryBreakdown: [
-                { category: 'Breakdown', count: 15, totalHours: 24.8, percentage: 47.4, avgDuration: 99, trend: 'stable' },
-                { category: 'Maintenance', count: 6, totalHours: 11.2, percentage: 21.4, avgDuration: 112, trend: 'stable' },
-              ],
-            },
-          },
-          period2: {
-            start: '2025-10-01',
-            end: '2025-10-31',
-            metrics: {
-              totalDowntime: 58.5,
-              eventCount: 32,
-              mtbf: 420,
-              mttr: 6.8,
-              totalCost: 145000,
-              availability: 92.5,
-              categoryBreakdown: [
-                { category: 'Breakdown', count: 19, totalHours: 28.5, percentage: 48.7, avgDuration: 90, trend: 'increasing' },
-                { category: 'Maintenance', count: 8, totalHours: 12.5, percentage: 21.4, avgDuration: 94, trend: 'stable' },
-              ],
-            },
-          },
-          variance: {
-            totalDowntime: 11.9,
-            eventCount: 14.3,
-            mtbf: -5.6,
-            mttr: 9.7,
-            totalCost: 16.0,
-            availability: -0.8,
-          },
-          insights: [
-            'Total downtime increased by 11.9% compared to previous period',
-            'MTBF decreased by 5.6%, indicating more frequent failures',
-            'Availability dropped from 93.2% to 92.5%',
-          ],
-        }}
+        data={periodComparison}
       />
 
       <ExportAnalysisReportModal

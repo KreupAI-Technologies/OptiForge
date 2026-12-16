@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, Filter, Activity, Clock, CheckCircle, AlertTriangle, Package, Users } from 'lucide-react';
 import { StationDetailModal, WorkOrderDetailModal, StationDetail, WorkOrderDetail } from '@/components/shopfloor/ShopFloorDetailModals';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { productionMesService, ShopFloorEntry } from '@/services/production/production-mes.service';
 
 interface WorkStation {
   id: string;
@@ -53,103 +53,84 @@ export default function ShopFloorTrackingPage() {
   const [selectedStation, setSelectedStation] = useState<StationDetail | null>(null);
   const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrderDetail | null>(null);
 
-  // Work stations (live)
+  // Work stations from shop-floor bookings, active work orders from production/work-order
   const [workStations, setWorkStations] = useState<WorkStation[]>([]);
+  const [activeWorkOrders, setActiveWorkOrders] = useState<ActiveWorkOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getShopFloorControl()) as any[];
-        const mapped: WorkStation[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          stationCode: String(r.stationCode ?? ''),
-          stationName: String(r.stationName ?? ''),
-          department: String(r.department ?? ''),
-          status: (r.status ?? 'offline') as WorkStation['status'],
-          currentWO: r.currentWO ?? null,
-          currentProduct: r.currentProduct ?? null,
-          operator: r.operator ?? null,
-          startTime: r.startTime ?? null,
-          plannedQuantity: Number(r.plannedQuantity ?? 0),
-          completedQuantity: Number(r.completedQuantity ?? 0),
-          rejectedQuantity: Number(r.rejectedQuantity ?? 0),
-          completionPercentage: Number(r.completionPercentage ?? 0),
-          cycleTime: Number(r.cycleTime ?? 0),
-          targetCycleTime: Number(r.targetCycleTime ?? 0),
-          efficiency: Number(r.efficiency ?? 0),
-          utilizationPercent: Number(r.utilizationPercent ?? 0),
-          lastUpdate: String(r.lastUpdate ?? ''),
-        }));
-        if (!cancelled) setWorkStations(mapped);
+        const [entries, orders] = await Promise.all([
+          productionMesService.listShopFloor(),
+          productionMesService.listWorkOrders().catch(() => [] as any[]),
+        ]);
+        // Latest booking per work center is that station's current state
+        const latest = new Map<string, ShopFloorEntry>();
+        for (const e of entries) {
+          const key = e.workCenterId || e.workCenterCode || e.id;
+          const prev = latest.get(key);
+          if (!prev || String(e.startTime ?? '') > String(prev.startTime ?? '')) latest.set(key, e);
+        }
+        const stations: WorkStation[] = Array.from(latest.values()).map((e) => {
+          const running = e.status === 'In Progress';
+          return {
+            id: e.id,
+            stationCode: e.workCenterCode || '—',
+            stationName: e.workCenterName || e.workCenterCode || 'Unassigned',
+            department: e.activityType || '—',
+            status: running ? 'running' : e.hasDowntime && e.status === 'Paused' ? 'maintenance' : 'idle',
+            currentWO: running || e.status === 'Paused' ? e.workOrderNumber : null,
+            currentProduct: running || e.status === 'Paused' ? e.itemName : null,
+            operator: e.operatorName ?? null,
+            startTime: e.startTime ? new Date(e.startTime).toLocaleTimeString() : null,
+            plannedQuantity: e.targetQuantity,
+            completedQuantity: e.completedQuantity,
+            rejectedQuantity: e.rejectedQuantity,
+            completionPercentage: e.targetQuantity ? Math.round((e.completedQuantity / e.targetQuantity) * 100) : 0,
+            cycleTime: e.completedQuantity && e.durationMinutes ? Math.round((e.durationMinutes / e.completedQuantity) * 10) / 10 : 0,
+            targetCycleTime: 0,
+            efficiency: e.efficiencyPercentage,
+            utilizationPercent: e.efficiencyPercentage,
+            lastUpdate: e.endTime ? new Date(e.endTime).toLocaleString() : e.startTime ? new Date(e.startTime).toLocaleString() : '',
+          };
+        });
+        const now = Date.now();
+        const wos: ActiveWorkOrder[] = (orders as any[])
+          .filter((w) => w.status === 'In Progress' || w.status === 'Released')
+          .map((w) => {
+            const total = Number(w.plannedQuantity) || 0;
+            const done = Number(w.producedQuantity) || 0;
+            const pct = total ? Math.round((done / total) * 100) : 0;
+            const due = w.plannedEndDate ? new Date(w.plannedEndDate).getTime() : NaN;
+            const operators = Array.from(new Set(entries.filter((e) => e.workOrderId === w.id && e.operatorName).map((e) => e.operatorName as string)));
+            const status: ActiveWorkOrder['status'] =
+              Number.isFinite(due) && due < now && pct < 100 ? 'delayed' : Number.isFinite(due) && due - now < 86400000 && pct < 80 ? 'at-risk' : 'on-track';
+            return {
+              id: w.id,
+              workOrderNumber: w.workOrderNumber,
+              productCode: w.itemCode || '',
+              productName: w.itemName || '',
+              totalQuantity: total,
+              completedQuantity: done,
+              currentStation: w.workCenterName || w.workCenterCode || '—',
+              assignedOperators: operators,
+              startTime: w.actualStartDate ? new Date(w.actualStartDate).toLocaleString() : '—',
+              expectedCompletion: w.plannedEndDate ? new Date(w.plannedEndDate).toLocaleString() : '—',
+              status,
+              completionPercentage: pct,
+            };
+          });
+        if (!cancelled) { setWorkStations(stations); setActiveWorkOrders(wos); }
       } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setWorkStations([]); }
+        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setWorkStations([]); setActiveWorkOrders([]); }
       } finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
-
-  // Mock data for active work orders
-  const activeWorkOrders: ActiveWorkOrder[] = [
-    {
-      id: '1',
-      workOrderNumber: 'WO-2025-1135',
-      productCode: 'KIT-SINK-001',
-      productName: 'Premium Stainless Steel Kitchen Sink - Double Bowl',
-      totalQuantity: 150,
-      completedQuantity: 102,
-      currentStation: 'ST-CUT-01',
-      assignedOperators: ['Rajesh Kumar', 'Amit Verma'],
-      startTime: '2025-10-18 08:15',
-      expectedCompletion: '2025-10-22 17:00',
-      status: 'on-track',
-      completionPercentage: 68
-    },
-    {
-      id: '2',
-      workOrderNumber: 'WO-2025-1138',
-      productCode: 'KIT-FAUCET-002',
-      productName: 'Chrome Kitchen Faucet with Pull-Down Sprayer',
-      totalQuantity: 200,
-      completedQuantity: 164,
-      currentStation: 'ST-WELD-01',
-      assignedOperators: ['Amit Patel', 'Sunil Joshi'],
-      startTime: '2025-10-17 07:30',
-      expectedCompletion: '2025-10-21 16:00',
-      status: 'on-track',
-      completionPercentage: 82
-    },
-    {
-      id: '3',
-      workOrderNumber: 'WO-2025-1142',
-      productCode: 'KIT-COOKWARE-003',
-      productName: 'Non-Stick Cookware Set (7 Pieces)',
-      totalQuantity: 120,
-      completedQuantity: 48,
-      currentStation: 'ST-POLISH-01',
-      assignedOperators: ['Priya Singh'],
-      startTime: '2025-10-19 08:45',
-      expectedCompletion: '2025-10-24 15:00',
-      status: 'at-risk',
-      completionPercentage: 40
-    },
-    {
-      id: '4',
-      workOrderNumber: 'WO-2025-1145',
-      productCode: 'KIT-CHIMNEY-001',
-      productName: 'Built-in Kitchen Chimney (60cm)',
-      totalQuantity: 85,
-      completedQuantity: 54,
-      currentStation: 'ST-ASSY-01',
-      assignedOperators: ['Suresh Reddy', 'Mohan Das'],
-      startTime: '2025-10-18 09:00',
-      expectedCompletion: '2025-10-23 14:00',
-      status: 'on-track',
-      completionPercentage: 64
-    }
-  ];
+  }, [reloadKey]);
 
   const filteredStations = workStations.filter(station => {
     const deptMatch = filterDepartment === 'all' || station.department === filterDepartment;
@@ -319,8 +300,8 @@ export default function ShopFloorTrackingPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
+          <button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-60">
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>

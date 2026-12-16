@@ -5,6 +5,7 @@ import { ArrowLeft, Calendar, Download } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MachineTimeline, Machine, MachineEvent } from '@/components/production/MachineTimeline';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToCsv } from '@/lib/export';
 
 export default function MachineTimelinePage() {
   const router = useRouter();
@@ -94,7 +95,28 @@ export default function MachineTimelinePage() {
             </div>
 
             {/* Export Button */}
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <button
+              onClick={() => {
+                const byId = new Map(machines.map((m) => [m.id, m]));
+                exportToCsv(
+                  `machine-timeline-${selectedDate}`,
+                  events.map((e) => ({
+                    machine: byId.get(e.machineId)?.name ?? e.machineId,
+                    type: e.type,
+                    start: new Date(e.startTime).toISOString(),
+                    end: new Date(e.endTime).toISOString(),
+                    workOrder: e.workOrderNumber ?? '',
+                    product: e.product ?? '',
+                    operator: e.operator ?? '',
+                    reason: e.reason ?? '',
+                    output: e.output ?? '',
+                    plannedOutput: e.plannedOutput ?? '',
+                  })),
+                );
+              }}
+              disabled={!events.length}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>

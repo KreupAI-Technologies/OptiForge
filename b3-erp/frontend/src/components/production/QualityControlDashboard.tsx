@@ -244,6 +244,7 @@ export function QualityControlDashboard({
   const [activeTab, setActiveTab] = useState<'overview' | 'spc' | 'pareto' | 'inspections'>('overview');
   const [selectedTimeRange, setSelectedTimeRange] = useState('24h');
   const [autoRefresh, setAutoRefresh] = useState(true);
+  const [inspectionFilter, setInspectionFilter] = useState<'all' | 'pass' | 'fail' | 'hold'>('all');
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
   // Use sample data if not provided
@@ -912,10 +913,20 @@ export function QualityControlDashboard({
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white">All Inspections</h3>
                 <div className="flex items-center gap-2">
-                  <button className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm">
+                  <label className="flex items-center gap-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 rounded-lg text-sm">
                     <Filter className="w-4 h-4" />
-                    Filter
-                  </button>
+                    <select
+                      value={inspectionFilter}
+                      onChange={(e) => setInspectionFilter(e.target.value as typeof inspectionFilter)}
+                      className="bg-transparent outline-none"
+                      aria-label="Filter inspections by result"
+                    >
+                      <option value="all">All results</option>
+                      <option value="pass">Pass</option>
+                      <option value="fail">Fail</option>
+                      <option value="hold">Hold</option>
+                    </select>
+                  </label>
                 </div>
               </div>
               <div className="overflow-x-auto">
@@ -932,7 +943,7 @@ export function QualityControlDashboard({
                     </tr>
                   </thead>
                   <tbody>
-                    {inspectionResults.map(result => (
+                    {inspectionResults.filter(r => inspectionFilter === 'all' || r.status === inspectionFilter).map(result => (
                       <tr key={result.id} className="border-b border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-700/50">
                         <td className="py-3 font-medium text-gray-900 dark:text-white">{result.partNumber}</td>
                         <td className="py-3 text-gray-600 dark:text-gray-400">{result.batchId}</td>

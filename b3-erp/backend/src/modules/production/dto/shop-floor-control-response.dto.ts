@@ -42,6 +42,12 @@ export class ShopFloorControlResponseDto {
   workCenterCode?: string;
 
   @ApiPropertyOptional()
+  workCenterName?: string;
+
+  @ApiPropertyOptional()
+  operationName?: string;
+
+  @ApiPropertyOptional()
   operatorId?: string;
 
   @ApiPropertyOptional()

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, Filter, TrendingUp, TrendingDown, BarChart3, Activity, Clock, Target } from 'lucide-react';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { productionMesService, rollupOee, monthKey, monthLabel, equipmentKey, OeeRecord } from '@/services/production/production-mes.service';
+import { exportToCsv } from '@/lib/export';
 
 interface OEEMetrics {
   period: string;
@@ -35,8 +36,8 @@ export default function OEEAnalyticsPage() {
   const router = useRouter();
   const [selectedPeriod, setSelectedPeriod] = useState<string>('current-month');
 
-  // OEE data over time (live)
-  const [oeeMetrics, setOeeMetrics] = useState<OEEMetrics[]>([]);
+  // OEE records rolled up per month and per machine (production/oee-records)
+  const [records, setRecords] = useState<OeeRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -44,102 +45,61 @@ export default function OEEAnalyticsPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getOeeRecords()) as any[];
-        const mapped: OEEMetrics[] = (raw || []).map((r: any) => ({
-          period: String(r.period ?? ''),
-          availability: Number(r.availability ?? 0),
-          performance: Number(r.performance ?? 0),
-          quality: Number(r.quality ?? 0),
-          oee: Number(r.oee ?? 0),
-          plannedProductionTime: Number(r.plannedProductionTime ?? 0),
-          actualRunTime: Number(r.actualRunTime ?? 0),
-          downtime: Number(r.downtime ?? 0),
-          idealCycleTime: Number(r.idealCycleTime ?? 0),
-          totalPieces: Number(r.totalPieces ?? 0),
-          goodPieces: Number(r.goodPieces ?? 0),
-          defectPieces: Number(r.defectPieces ?? 0),
-        }));
-        if (!cancelled) setOeeMetrics(mapped);
+        const rows = await productionMesService.listOeeRecords();
+        if (!cancelled) setRecords(rows);
       } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setOeeMetrics([]); }
+        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setRecords([]); }
       } finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
   }, []);
 
-  // Equipment-wise OEE
-  const equipmentOEE: EquipmentOEE[] = [
-    {
-      equipment: 'ASSY-LINE-01',
-      location: 'Assembly Department',
-      availability: 88.5,
-      performance: 85.2,
-      quality: 94.8,
-      oee: 71.5,
-      trend: 'declining',
-      target: 85.0
-    },
-    {
-      equipment: 'CNC-CUT-01',
-      location: 'Cutting Department - Bay A',
-      availability: 94.2,
-      performance: 91.5,
-      quality: 98.2,
-      oee: 84.6,
-      trend: 'improving',
-      target: 85.0
-    },
-    {
-      equipment: 'WELD-ST-01',
-      location: 'Welding Department - Bay B',
-      availability: 95.8,
-      performance: 93.2,
-      quality: 97.5,
-      oee: 87.1,
-      trend: 'improving',
-      target: 85.0
-    },
-    {
-      equipment: 'POLISH-01',
-      location: 'Finishing Department',
-      availability: 89.2,
-      performance: 84.5,
-      quality: 95.1,
-      oee: 71.7,
-      trend: 'stable',
-      target: 85.0
-    },
-    {
-      equipment: 'PAINT-BOOTH-01',
-      location: 'Finishing Department',
-      availability: 91.8,
-      performance: 87.8,
-      quality: 96.5,
-      oee: 77.8,
-      trend: 'stable',
-      target: 85.0
-    },
-    {
-      equipment: 'PRESS-HYDRO-01',
-      location: 'Forming Department',
-      availability: 93.5,
-      performance: 90.2,
-      quality: 97.8,
-      oee: 82.5,
-      trend: 'improving',
-      target: 85.0
-    },
-    {
-      equipment: 'LASER-CUT-02',
-      location: 'Cutting Department - Bay B',
-      availability: 92.8,
-      performance: 88.5,
-      quality: 96.2,
-      oee: 79.0,
-      trend: 'stable',
-      target: 85.0
-    }
-  ];
+  const toHours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
+
+  // Newest month first
+  const oeeMetrics: OEEMetrics[] = useMemo(
+    () =>
+      rollupOee(records, monthKey)
+        .sort((a, b) => b.key.localeCompare(a.key))
+        .map((g) => ({
+          period: monthLabel(g.key),
+          availability: g.availability,
+          performance: g.performance,
+          quality: g.quality,
+          oee: g.oee,
+          plannedProductionTime: toHours(g.plannedTime),
+          actualRunTime: toHours(g.operatingTime),
+          downtime: toHours(g.downtime),
+          idealCycleTime: g.idealCycleTime,
+          totalPieces: g.totalCount,
+          goodPieces: g.goodCount,
+          defectPieces: g.rejectCount,
+        })),
+    [records],
+  );
+
+  const OEE_TARGET = 85;
+  const equipmentOEE: EquipmentOEE[] = useMemo(() => {
+    const locations = new Map(records.map((r) => [equipmentKey(r), r.workCenterName || '—']));
+    return rollupOee(records, equipmentKey)
+      .sort((a, b) => a.oee - b.oee)
+      .map((g) => ({
+        equipment: g.label,
+        location: locations.get(g.key) || '—',
+        availability: g.availability,
+        performance: g.performance,
+        quality: g.quality,
+        oee: g.oee,
+        trend: g.trend,
+        target: OEE_TARGET,
+      }));
+  }, [records]);
+
+  const handleExport = () =>
+    exportToCsv(`oee-report-${new Date().toISOString().slice(0, 10)}`, [
+      ...oeeMetrics.map((m) => ({ scope: 'month', name: m.period, ...m })),
+      ...equipmentOEE.map((e) => ({ scope: 'equipment', name: e.equipment, ...e })),
+    ]);
 
   const emptyOee: OEEMetrics = {
     period: '',
@@ -206,7 +166,7 @@ export default function OEEAnalyticsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <button onClick={handleExport} disabled={!records.length} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-60">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>
@@ -392,6 +352,7 @@ export default function OEEAnalyticsPage() {
       <div className="bg-white rounded-xl border border-gray-200 p-3">
         <h3 className="text-lg font-bold text-gray-900 mb-2">Equipment-wise OEE Performance</h3>
         <div className="space-y-3">
+          {!isLoading && !equipmentOEE.length && <p className="text-sm text-gray-600">No OEE records yet.</p>}
           {equipmentOEE.map((eq, idx) => (
             <div key={idx} className="p-4 bg-gray-50 rounded-lg">
               <div className="flex items-center justify-between mb-3">

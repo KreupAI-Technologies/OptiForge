@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { productionMesService } from '@/services/production/production-mes.service'
+import { exportToCsv } from '@/lib/export'
 import { X, AlertTriangle, ShoppingCart, TrendingDown, Calendar, Package, DollarSign, Clock, Users, FileText, Truck, CheckCircle, AlertCircle } from 'lucide-react'
 
 // Resolve Shortage Modal
@@ -498,19 +500,60 @@ interface WorkOrderImpact {
 }
 
 export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpactAnalysisModalProps) {
+  const [workOrders, setWorkOrders] = useState<any[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
+
+  // The affected work orders' real quantities, due dates and customers
+  useEffect(() => {
+    if (!isOpen || !shortage) return
+    let cancelled = false
+    productionMesService
+      .listWorkOrders()
+      .then((rows) => { if (!cancelled) setWorkOrders(rows) })
+      .catch((err) => { if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load work orders') })
+    return () => { cancelled = true }
+  }, [isOpen, shortage])
+
   if (!isOpen || !shortage) return null
 
-  // Mock impact data
-  const affectedWorkOrders: WorkOrderImpact[] = shortage.affectedWorkOrders.map((wo, idx) => ({
-    woNumber: wo,
-    productName: idx === 0 ? 'Premium Mixer Grinder 750W' : idx === 1 ? 'Industrial Food Processor' : 'Commercial Blender Pro',
-    quantity: idx === 0 ? 500 : idx === 1 ? 300 : 200,
-    dueDate: idx === 0 ? '2025-10-25' : idx === 1 ? '2025-10-27' : '2025-10-28',
-    customerName: idx === 0 ? 'RetailCorp India' : idx === 1 ? 'Metro Stores Ltd' : 'Kitchen Pro Distributors',
-    delayDays: idx === 0 ? 5 : idx === 1 ? 3 : 2,
-    revenue: idx === 0 ? 2500000 : idx === 1 ? 1800000 : 1200000,
-    penalty: idx === 0 ? 125000 : idx === 1 ? 90000 : 60000
-  }))
+  const totalQty = shortage.affectedWorkOrders.reduce((sum, no) => {
+    const wo = workOrders.find((w) => w.workOrderNumber === no)
+    return sum + (Number(wo?.plannedQuantity) || 0)
+  }, 0)
+  const affectedWorkOrders: WorkOrderImpact[] = shortage.affectedWorkOrders.map((no) => {
+    const wo = workOrders.find((w) => w.workOrderNumber === no)
+    const quantity = Number(wo?.plannedQuantity) || 0
+    const due = wo?.requiredByDate || wo?.plannedEndDate
+    const daysToDue = due ? Math.ceil((new Date(due).getTime() - Date.now()) / 86400000) : null
+    return {
+      woNumber: no,
+      productName: wo?.itemName || '—',
+      quantity,
+      dueDate: due ? String(due).slice(0, 10) : '—',
+      customerName: wo?.customerName || 'Stock',
+      delayDays: daysToDue === null ? 0 : Math.max(0, shortage.currentLeadTime - daysToDue),
+      // share of the recorded impact value, by quantity
+      revenue: totalQty ? Math.round((shortage.estimatedImpactValue * quantity) / totalQty) : 0,
+      penalty: 0,
+    }
+  })
+
+  const handleExportAnalysis = () =>
+    exportToCsv(
+      `shortage-impact-${shortage.materialCode}`,
+      affectedWorkOrders.map((wo) => ({
+        material: shortage.materialCode,
+        materialName: shortage.materialName,
+        shortage: `${shortage.shortageQuantity} ${shortage.uom}`,
+        workOrder: wo.woNumber,
+        product: wo.productName,
+        quantity: wo.quantity,
+        dueDate: wo.dueDate,
+        customer: wo.customerName,
+        delayDays: wo.delayDays,
+        impactValue: wo.revenue,
+      })),
+    )
 
   const totalRevenue = affectedWorkOrders.reduce((sum, wo) => sum + wo.revenue, 0)
   const totalPenalties = affectedWorkOrders.reduce((sum, wo) => sum + wo.penalty, 0)
@@ -747,7 +790,9 @@ export function ViewImpactAnalysisModal({ isOpen, onClose, shortage }: ViewImpac
           >
             Close
           </button>
+          {loadError && <span className="mr-auto text-sm text-red-600">{loadError}</span>}
           <button
+            onClick={handleExportAnalysis}
             className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 flex items-center gap-2"
           >
             <FileText className="h-4 w-4" />
