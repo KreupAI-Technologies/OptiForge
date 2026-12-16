@@ -27,3 +27,4 @@ export * from './create-purchase-invoice.dto';
 export * from './create-vendor-evaluation.dto';
 export * from './purchase-order-actions.dto';
 export * from './purchase-invoice-actions.dto';
+export * from './purchase-requisition-actions.dto';

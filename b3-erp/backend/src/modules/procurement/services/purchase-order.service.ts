@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PurchaseOrder, POStatus } from '../entities/purchase-order.entity';
+import { PurchaseOrder, POStatus, POType } from '../entities/purchase-order.entity';
 import { PurchaseOrderItem, POItemStatus } from '../entities/purchase-order-item.entity';
 import {
   CreatePurchaseOrderDto,
@@ -9,6 +9,21 @@ import {
   PurchaseOrderResponseDto,
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { ConvertRequisitionToPoDto } from '../dto/purchase-requisition-actions.dto';
+import { PurchaseRequisition, PRStatus } from '../entities/purchase-requisition.entity';
+import { commitBudget, releaseBudget } from './budget-commitment';
+
+const num = (v: unknown): number => Number(v) || 0;
+const round2 = (v: number): number => Math.round(v * 100) / 100;
+
+/** Who is acting: the signed-in user, falling back to what the caller passed. */
+function actor(fallbackId?: string, fallbackName?: string): { id: string; name: string } {
+  const ctx = TenantContext.current();
+  const id = ctx?.userId || fallbackId || '';
+  return { id, name: ctx?.username || fallbackName || id };
+}
 
 @Injectable()
 export class PurchaseOrderService {
@@ -38,17 +53,24 @@ export class PurchaseOrderService {
 
     const totalAmount = subtotal + taxAmount;
 
-    // Lines are saved below with their computed amounts; passing the raw DTO
-    // lines here would cascade-insert them without netUnitPrice/lineTotal.
+    const me = actor(createDto.buyerId, createDto.buyerName);
+    // Lines are saved below, priced; keep the raw DTO lines off the cascade.
     const { items: _lines, ...header } = createDto;
     const po = this.poRepository.create({
       ...header,
+      poDate: createDto.poDate ? new Date(createDto.poDate) : new Date(),
+      deliveryDate: new Date(createDto.deliveryDate),
+      poType: createDto.poType ?? POType.STANDARD,
+      deliveryAddress: createDto.deliveryAddress || 'Main warehouse',
+      buyerId: createDto.buyerId || me.id || 'system',
+      buyerName: createDto.buyerName || me.name || 'System',
       poNumber,
       subtotal,
       taxAmount,
       totalAmount,
       balanceAmount: totalAmount,
       status: POStatus.DRAFT,
+      createdBy: actor().id || undefined,
     });
 
     const savedPO = await this.poRepository.save(po);
@@ -92,7 +114,7 @@ export class PurchaseOrderService {
   }
 
   async findAll(filters?: any): Promise<PurchaseOrderResponseDto[]> {
-    const query = this.poRepository.createQueryBuilder('po');
+    const query = this.poRepository.createQueryBuilder('po').leftJoinAndSelect('po.items', 'items');
 
     if (filters?.status) {
       query.andWhere('po.status = :status', { status: filters.status });
@@ -104,6 +126,16 @@ export class PurchaseOrderService {
 
     if (filters?.buyerId) {
       query.andWhere('po.buyerId = :buyerId', { buyerId: filters.buyerId });
+    }
+
+    if (filters?.prId) {
+      query.andWhere('po.prId = :prId', { prId: filters.prId });
+    }
+
+    if (filters?.search) {
+      query.andWhere('(po.poNumber ILIKE :q OR po.vendorName ILIKE :q OR po.prNumber ILIKE :q)', {
+        q: `%${filters.search}%`,
+      });
     }
 
     query.orderBy('po.createdAt', 'DESC');
@@ -130,11 +162,35 @@ export class PurchaseOrderService {
       throw new NotFoundException(`Purchase Order with ID ${id} not found`);
     }
 
-    if (po.status !== POStatus.DRAFT) {
-      throw new BadRequestException('Only draft POs can be updated');
+    if (po.status !== POStatus.DRAFT && po.status !== POStatus.REJECTED) {
+      throw new BadRequestException('Only draft or rejected POs can be updated');
     }
 
-    Object.assign(po, updateDto);
+    const { items, ...header } = updateDto;
+    Object.assign(po, header);
+    if (po.status === POStatus.REJECTED) {
+      // Editing a rejected PO reopens it as a draft to resubmit.
+      po.status = POStatus.DRAFT;
+    }
+    po.updatedBy = actor().id || po.updatedBy;
+
+    if (items) {
+      const lines = items.map((item) => this.priceLine(item));
+      po.subtotal = round2(lines.reduce((sum, l) => sum + l.lineTotal, 0));
+      po.taxAmount = round2(lines.reduce((sum, l) => sum + l.taxAmount, 0));
+      po.totalAmount = round2(po.subtotal + po.taxAmount);
+      po.balanceAmount = po.totalAmount;
+      const saved = await this.poRepository.manager.transaction(async (m) => {
+        await m.getRepository(PurchaseOrderItem).delete({ purchaseOrderId: po.id });
+        const savedPO = await m.getRepository(PurchaseOrder).save(po);
+        await m.getRepository(PurchaseOrderItem).save(
+          lines.map((l) => m.getRepository(PurchaseOrderItem).create({ ...l, purchaseOrderId: po.id })),
+        );
+        return savedPO;
+      });
+      return this.findOne(saved.id);
+    }
+
     const updatedPO = await this.poRepository.save(po);
     return this.mapToResponse(updatedPO);
   }
@@ -152,49 +208,113 @@ export class PurchaseOrderService {
     await this.poRepository.remove(po);
   }
 
-  async submit(id: string): Promise<PurchaseOrderResponseDto> {
+  private async load(id: string): Promise<PurchaseOrder> {
     const po = await this.poRepository.findOne({ where: { id } });
     if (!po) {
       throw new NotFoundException(`Purchase Order with ID ${id} not found`);
     }
+    return po;
+  }
+
+  private assertStatus(po: PurchaseOrder, allowed: POStatus[], action: string): void {
+    if (!allowed.includes(po.status)) {
+      throw new BadRequestException(`A PO that is ${po.status} cannot be ${action}`);
+    }
+  }
+
+  async submit(id: string): Promise<PurchaseOrderResponseDto> {
+    const po = await this.load(id);
+    this.assertStatus(po, [POStatus.DRAFT, POStatus.REJECTED], 'submitted');
+    if (num(po.totalAmount) <= 0) {
+      throw new BadRequestException('A PO needs at least one priced line before it is submitted');
+    }
 
     po.status = POStatus.SUBMITTED;
+    po.infoRequested = false;
+    po.updatedBy = actor().id || po.updatedBy;
     const updatedPO = await this.poRepository.save(po);
     return this.mapToResponse(updatedPO);
   }
 
-  async approve(id: string, approverData: any): Promise<PurchaseOrderResponseDto> {
-    const po = await this.poRepository.findOne({ where: { id } });
-    if (!po) {
-      throw new NotFoundException(`Purchase Order with ID ${id} not found`);
+  /**
+   * Approve a submitted PO. The order is checked against its department's
+   * budget and committed there in the same transaction (budget-commitment.ts).
+   */
+  async approve(
+    id: string,
+    approverData: { approvedBy?: string; approverName?: string; notes?: string } = {},
+  ): Promise<PurchaseOrderResponseDto> {
+    const saved = await this.poRepository.manager.transaction(async (m) => {
+      const repo = m.getRepository(PurchaseOrder);
+      const po = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!po) {
+        throw new NotFoundException(`Purchase Order with ID ${id} not found`);
+      }
+      this.assertStatus(po, [POStatus.SUBMITTED], 'approved');
+      if (po.infoRequested) {
+        throw new BadRequestException('Information was requested on this PO; it must be resubmitted first');
+      }
+
+      assertNotOwnRecord(po as unknown as Record<string, unknown>);
+      const commitment = await commitBudget(m, po.companyId, po.department, num(po.totalAmount));
+      const me = actor(approverData.approvedBy, approverData.approverName);
+      po.status = POStatus.APPROVED;
+      po.isApproved = true;
+      po.approvedBy = me.id;
+      po.approverName = me.name;
+      po.approvedAt = new Date();
+      po.approvalNotes = approverData.notes ?? '';
+      po.customFields = { ...(po.customFields ?? {}), budgetCommitment: commitment };
+      return repo.save(po);
+    });
+    return this.mapToResponse(saved);
+  }
+
+  async reject(id: string, reason: string): Promise<PurchaseOrderResponseDto> {
+    const po = await this.load(id);
+    this.assertStatus(po, [POStatus.SUBMITTED], 'rejected');
+    if (!reason) {
+      throw new BadRequestException('A rejection reason is required');
     }
+    po.status = POStatus.REJECTED;
+    po.rejectedBy = actor().id;
+    po.rejectedAt = new Date();
+    po.rejectionReason = reason;
+    return this.mapToResponse(await this.poRepository.save(po));
+  }
 
-    po.status = POStatus.APPROVED;
-    po.isApproved = true;
-    po.approvedBy = approverData.approvedBy;
-    po.approverName = approverData.approverName;
-    po.approvedAt = new Date();
-    po.approvalNotes = approverData.notes;
-
-    const updatedPO = await this.poRepository.save(po);
-    return this.mapToResponse(updatedPO);
+  /**
+   * Record that an approved PO was issued to the vendor. Moves it to
+   * In Progress (open for receipt). Sending the document itself (email or
+   * portal) is up to the buyer; this records when and to whom.
+   */
+  async send(id: string, data: { sentTo?: string; notes?: string } = {}): Promise<PurchaseOrderResponseDto> {
+    const po = await this.load(id);
+    this.assertStatus(po, [POStatus.APPROVED], 'sent to the vendor');
+    po.status = POStatus.IN_PROGRESS;
+    po.customFields = {
+      ...(po.customFields ?? {}),
+      sentAt: new Date().toISOString(),
+      sentBy: actor().id,
+      sentTo: data.sentTo || po.vendorEmail || po.vendorName,
+      sendNotes: data.notes,
+    };
+    return this.mapToResponse(await this.poRepository.save(po));
   }
 
   async delegate(
     id: string,
     delegateData: { delegatedTo: string; delegatedBy?: string; notes?: string },
   ): Promise<PurchaseOrderResponseDto> {
-    const po = await this.poRepository.findOne({ where: { id } });
-    if (!po) {
-      throw new NotFoundException(`Purchase Order with ID ${id} not found`);
-    }
+    const po = await this.load(id);
 
     if (!delegateData?.delegatedTo) {
       throw new BadRequestException('delegatedTo is required');
     }
+    this.assertStatus(po, [POStatus.SUBMITTED], 'delegated');
 
     po.delegatedTo = delegateData.delegatedTo;
-    po.delegatedBy = delegateData.delegatedBy || '';
+    po.delegatedBy = delegateData.delegatedBy || actor().id;
     po.delegatedAt = new Date();
     po.delegationNotes = delegateData.notes || '';
 
@@ -206,22 +326,145 @@ export class PurchaseOrderService {
     id: string,
     infoData: { message: string; requestedBy?: string },
   ): Promise<PurchaseOrderResponseDto> {
-    const po = await this.poRepository.findOne({ where: { id } });
-    if (!po) {
-      throw new NotFoundException(`Purchase Order with ID ${id} not found`);
-    }
+    const po = await this.load(id);
 
     if (!infoData?.message) {
       throw new BadRequestException('message is required');
     }
+    this.assertStatus(po, [POStatus.SUBMITTED], 'returned for information');
 
     po.infoRequested = true;
-    po.infoRequestedBy = infoData.requestedBy || '';
+    po.infoRequestedBy = infoData.requestedBy || actor().id;
     po.infoRequestMessage = infoData.message;
     po.infoRequestedAt = new Date();
 
     const updatedPO = await this.poRepository.save(po);
     return this.mapToResponse(updatedPO);
+  }
+
+  /**
+   * Raise a draft PO from an approved requisition: its lines become the PO
+   * lines, priced at the requisition's estimates, and the requisition is
+   * marked ordered with a link to the PO. One transaction.
+   */
+  async createFromRequisition(
+    prId: string,
+    dto: ConvertRequisitionToPoDto,
+  ): Promise<{ poId: string; poNumber: string }> {
+    return this.poRepository.manager.transaction(async (m) => {
+      const prRepo = m.getRepository(PurchaseRequisition);
+      const pr = await prRepo.findOne({ where: { id: prId }, lock: { mode: 'pessimistic_write' } });
+      if (!pr) {
+        throw new NotFoundException(`Purchase Requisition with ID ${prId} not found`);
+      }
+      if (pr.status !== PRStatus.APPROVED) {
+        throw new BadRequestException('Only approved PRs can be converted to PO');
+      }
+      if (!pr.items?.length) {
+        throw new BadRequestException('The requisition has no items');
+      }
+
+      const lines = pr.items.map((it, i) =>
+        this.priceLine({
+          lineNumber: it.lineNumber || i + 1,
+          itemId: it.itemId,
+          itemCode: it.itemCode,
+          itemName: it.itemName,
+          description: it.description,
+          uom: it.uom,
+          orderedQuantity: num(it.quantity),
+          unitPrice: num(it.estimatedUnitPrice),
+          taxRate: dto.taxRate ?? 0,
+          requiredDate: it.requiredDate ? String(it.requiredDate) : undefined,
+          accountCode: it.accountCode,
+        }),
+      );
+      const subtotal = round2(lines.reduce((sum, l) => sum + l.lineTotal, 0));
+      const taxAmount = round2(lines.reduce((sum, l) => sum + l.taxAmount, 0));
+      const totalAmount = round2(subtotal + taxAmount);
+      const me = actor();
+
+      const poRepo = m.getRepository(PurchaseOrder);
+      const poNumber = await this.generatePONumber(poRepo);
+      const po = await poRepo.save(
+        poRepo.create({
+          poNumber,
+          poDate: new Date(),
+          deliveryDate: dto.deliveryDate ? new Date(dto.deliveryDate) : pr.requiredByDate,
+          status: POStatus.DRAFT,
+          prId: pr.id,
+          prNumber: pr.prNumber,
+          vendorId: dto.vendorId,
+          vendorName: dto.vendorName,
+          deliveryAddress: dto.deliveryAddress || 'Main warehouse',
+          paymentTerms: dto.paymentTerms,
+          deliveryTerms: dto.deliveryTerms,
+          buyerId: me.id || 'system',
+          buyerName: me.name || 'System',
+          department: pr.department,
+          costCenter: pr.costCenter,
+          project: pr.project,
+          subtotal,
+          taxAmount,
+          totalAmount,
+          balanceAmount: totalAmount,
+          notes: dto.notes,
+          createdBy: me.id || undefined,
+        }),
+      );
+      const itemRepo = m.getRepository(PurchaseOrderItem);
+      await itemRepo.save(lines.map((l) => itemRepo.create({ ...l, purchaseOrderId: po.id })));
+
+      pr.purchaseOrders = [...(pr.purchaseOrders ?? []), { poId: po.id, poNumber, createdAt: new Date() }];
+      pr.status = PRStatus.FULLY_ORDERED;
+      await prRepo.save(pr);
+      return { poId: po.id, poNumber };
+    });
+  }
+
+  private priceLine(item: {
+    lineNumber: number;
+    itemId: string;
+    itemCode?: string;
+    itemName: string;
+    description?: string;
+    uom?: string;
+    orderedQuantity: number;
+    unitPrice: number;
+    discountPercentage?: number;
+    taxCode?: string;
+    taxRate?: number;
+    requiredDate?: string;
+    accountCode?: string;
+  }) {
+    const qty = num(item.orderedQuantity);
+    const price = num(item.unitPrice);
+    const gross = qty * price;
+    const discountAmount = round2((gross * num(item.discountPercentage)) / 100);
+    const lineTotal = round2(gross - discountAmount);
+    const taxAmount = round2((lineTotal * num(item.taxRate)) / 100);
+    return {
+      lineNumber: item.lineNumber,
+      itemId: item.itemId,
+      itemCode: item.itemCode,
+      itemName: item.itemName,
+      description: item.description,
+      uom: item.uom,
+      orderedQuantity: qty,
+      pendingQuantity: qty,
+      unitPrice: price,
+      discountPercentage: num(item.discountPercentage),
+      discountAmount,
+      netUnitPrice: qty > 0 ? round2(price - discountAmount / qty) : price,
+      lineTotal,
+      taxCode: item.taxCode,
+      taxRate: num(item.taxRate),
+      taxAmount,
+      totalAmount: round2(lineTotal + taxAmount),
+      requiredDate: item.requiredDate ? new Date(item.requiredDate) : undefined,
+      accountCode: item.accountCode,
+      status: POItemStatus.PENDING,
+    };
   }
 
   async bulkImport(
@@ -318,26 +561,63 @@ export class PurchaseOrderService {
     return this.mapToResponse(savedPO);
   }
 
+  /**
+   * Close an order that is done with: what was received counts as spent
+   * against the budget and the rest of the commitment is released.
+   */
   async close(id: string): Promise<PurchaseOrderResponseDto> {
-    const po = await this.poRepository.findOne({ where: { id } });
-    if (!po) {
-      throw new NotFoundException(`Purchase Order with ID ${id} not found`);
-    }
-
-    po.status = POStatus.CLOSED;
-    const updatedPO = await this.poRepository.save(po);
-    return this.mapToResponse(updatedPO);
+    const saved = await this.poRepository.manager.transaction(async (m) => {
+      const repo = m.getRepository(PurchaseOrder);
+      const po = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!po) {
+        throw new NotFoundException(`Purchase Order with ID ${id} not found`);
+      }
+      this.assertStatus(
+        po,
+        [POStatus.APPROVED, POStatus.IN_PROGRESS, POStatus.PARTIALLY_RECEIVED, POStatus.FULLY_RECEIVED],
+        'closed',
+      );
+      await releaseBudget(m, po.customFields?.budgetCommitment, num(po.receivedAmount));
+      po.status = POStatus.CLOSED;
+      po.customFields = {
+        ...(po.customFields ?? {}),
+        budgetCommitment: null,
+        closedAt: new Date().toISOString(),
+        closedBy: actor().id,
+      };
+      return repo.save(po);
+    });
+    return this.mapToResponse(saved);
   }
 
+  /** Cancel an order nothing has been received against; releases its budget. */
   async cancel(id: string, reason: string): Promise<PurchaseOrderResponseDto> {
-    const po = await this.poRepository.findOne({ where: { id } });
-    if (!po) {
-      throw new NotFoundException(`Purchase Order with ID ${id} not found`);
-    }
-
-    po.status = POStatus.CANCELLED;
-    const updatedPO = await this.poRepository.save(po);
-    return this.mapToResponse(updatedPO);
+    const saved = await this.poRepository.manager.transaction(async (m) => {
+      const repo = m.getRepository(PurchaseOrder);
+      const po = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!po) {
+        throw new NotFoundException(`Purchase Order with ID ${id} not found`);
+      }
+      this.assertStatus(
+        po,
+        [POStatus.DRAFT, POStatus.SUBMITTED, POStatus.REJECTED, POStatus.APPROVED, POStatus.IN_PROGRESS],
+        'cancelled',
+      );
+      if (num(po.receivedAmount) > 0) {
+        throw new BadRequestException('Goods were received against this PO; close it instead of cancelling');
+      }
+      await releaseBudget(m, po.customFields?.budgetCommitment, 0);
+      po.status = POStatus.CANCELLED;
+      po.customFields = {
+        ...(po.customFields ?? {}),
+        budgetCommitment: null,
+        cancelledAt: new Date().toISOString(),
+        cancelledBy: actor().id,
+        cancellationReason: reason || undefined,
+      };
+      return repo.save(po);
+    });
+    return this.mapToResponse(saved);
   }
 
   async getOutstandingOrders(): Promise<any[]> {
@@ -361,11 +641,11 @@ export class PurchaseOrderService {
     }));
   }
 
-  private async generatePONumber(): Promise<string> {
+  private async generatePONumber(repo: Repository<PurchaseOrder> = this.poRepository): Promise<string> {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    return nextDocumentNumber(this.poRepository, 'poNumber', {
+    return nextDocumentNumber(repo, 'poNumber', {
       format: (next) => {
         const sequence = String(next).padStart(5, '0');
         return `PO-${year}${month}-${sequence}`;
@@ -383,6 +663,22 @@ export class PurchaseOrderService {
       poType: po.poType,
       vendorId: po.vendorId,
       vendorName: po.vendorName,
+      prId: po.prId,
+      prNumber: po.prNumber,
+      department: po.department,
+      approverName: po.approverName,
+      approvalNotes: po.approvalNotes,
+      rejectionReason: po.rejectionReason,
+      rejectedAt: po.rejectedAt,
+      infoRequested: po.infoRequested,
+      infoRequestMessage: po.infoRequestMessage,
+      delegatedTo: po.delegatedTo,
+      balanceAmount: po.balanceAmount,
+      budgetCommitment: po.customFields?.budgetCommitment ?? null,
+      sentAt: po.customFields?.sentAt,
+      sentTo: po.customFields?.sentTo,
+      cancellationReason: po.customFields?.cancellationReason,
+      items: po.items,
       deliveryAddress: po.deliveryAddress,
       deliveryTerms: po.deliveryTerms,
       currency: po.currency,

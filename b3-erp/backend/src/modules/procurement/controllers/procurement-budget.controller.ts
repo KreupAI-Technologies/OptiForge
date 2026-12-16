@@ -10,12 +10,8 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import {
-  ProcurementBudgetService,
-  UpsertBudgetDto,
-} from '../services/procurement-budget.service';
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { ProcurementBudget } from '../entities/procurement-budget.entity';
+import { ProcurementBudgetService } from '../services/procurement-budget.service';
+import { CreateProcurementBudgetDto, UpdateProcurementBudgetDto } from '../dto/procurement-budget.dto';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('procurement/budgets')
@@ -43,13 +39,19 @@ export class ProcurementBudgetController {
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async create(@Body() dto: UpsertBudgetDto) {
-    return this.service.create({ ...dto, companyId: companyOr(dto.companyId, 'default') });
+  async create(@Body() dto: CreateProcurementBudgetDto) {
+    return this.service.create({
+      name: dto.name,
+      budgetType: dto.budgetType,
+      fiscalYear: dto.fiscalYear,
+      budget: dto.budget,
+      companyId: companyOr(dto.companyId, 'default'),
+    });
   }
 
   @Put(':id')
   @HttpCode(HttpStatus.OK)
-  async update(@Param('id') id: string, @Body(new EntityBodyPipe(ProcurementBudget)) dto: Partial<UpsertBudgetDto>) {
+  async update(@Param('id') id: string, @Body() dto: UpdateProcurementBudgetDto) {
     return this.service.update(id, dto);
   }
 

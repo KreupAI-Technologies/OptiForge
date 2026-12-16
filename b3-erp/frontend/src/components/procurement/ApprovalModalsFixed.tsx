@@ -29,6 +29,7 @@ import {
   Users,
   Zap
 } from 'lucide-react'
+import { exportToCsv } from '@/lib/export'
 
 // ==================== TYPES ====================
 
@@ -85,6 +86,7 @@ interface BulkActionsModalProps {
 interface ExportModalProps {
   isOpen: boolean
   onClose: () => void
+  rows?: ApprovalData[]
 }
 
 // ==================== APPROVE MODAL ====================
@@ -1103,8 +1105,35 @@ export function BulkActionsModal({ isOpen, onClose, selectedCount, onComplete }:
 
 // ==================== EXPORT MODAL ====================
 
-export function ExportApprovalsModal({ isOpen, onClose }: ExportModalProps) {
+export function ExportApprovalsModal({ isOpen, onClose, rows = [] }: ExportModalProps) {
   if (!isOpen) return null
+
+  const exportCsv = () => {
+    exportToCsv(
+      'approvals',
+      rows.map(r => ({
+        documentNumber: r.documentNumber ?? '',
+        documentType: r.documentType ?? '',
+        title: r.title ?? '',
+        requestedBy: r.requestedBy ?? '',
+        requestedDate: r.requestedDate ?? '',
+        amount: r.amount ?? '',
+        currency: r.currency ?? '',
+        priority: r.priority ?? '',
+        status: r.status ?? '',
+        currentApprover: r.currentApprover ?? '',
+        dueDate: r.dueDate ?? '',
+        department: r.department ?? '',
+      })),
+    )
+    onClose()
+  }
+
+  const printReport = () => {
+    onClose()
+    // Let the modal unmount before the print dialog captures the page.
+    setTimeout(() => window.print(), 100)
+  }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1125,27 +1154,27 @@ export function ExportApprovalsModal({ isOpen, onClose }: ExportModalProps) {
           </p>
 
           <div className="grid grid-cols-1 gap-3">
-            <button className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors">
+            <button onClick={printReport} className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors">
               <div className="flex items-center gap-3">
                 <div className="bg-red-100 p-2 rounded text-red-600">
                   <FileText className="w-6 h-6" />
                 </div>
                 <div className="text-left">
-                  <p className="font-semibold text-gray-900 group-hover:text-blue-700">PDF Report</p>
-                  <p className="text-xs text-gray-500">Best for printing and formal records</p>
+                  <p className="font-semibold text-gray-900 group-hover:text-blue-700">Print / Save as PDF</p>
+                  <p className="text-xs text-gray-500">Opens the browser print dialog for this page</p>
                 </div>
               </div>
               <Download className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />
             </button>
 
-            <button className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors">
+            <button onClick={exportCsv} disabled={rows.length === 0} className="flex items-center justify-between p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-200 group transition-colors disabled:opacity-50">
               <div className="flex items-center gap-3">
                 <div className="bg-green-100 p-2 rounded text-green-600">
                   <FileText className="w-6 h-6" />
                 </div>
                 <div className="text-left">
                   <p className="font-semibold text-gray-900 group-hover:text-blue-700">Excel / CSV</p>
-                  <p className="text-xs text-gray-500">Best for analysis and data manipulation</p>
+                  <p className="text-xs text-gray-500">{rows.length} request(s) in the current view</p>
                 </div>
               </div>
               <Download className="w-4 h-4 text-gray-400 group-hover:text-blue-600" />

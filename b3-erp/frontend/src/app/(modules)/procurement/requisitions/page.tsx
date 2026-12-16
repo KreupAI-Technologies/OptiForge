@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import { purchaseRequisitionService, PurchaseRequisition as PRServiceType, PRStatus, PRPriority } from '@/services/purchase-requisition.service'
 import { exportToCsv } from '@/lib/export'
+import { apiErrorMessage } from '@/services/purchase-requisition.service'
+import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal'
 
 interface PurchaseRequisition {
   id: string
@@ -33,7 +35,7 @@ interface PurchaseRequisition {
   itemsCount: number
   totalValue: number
   priority: 'low' | 'medium' | 'high' | 'urgent'
-  status: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'converted_to_po'
+  status: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'converted_to_po' | 'cancelled'
   approver: string
   approvalDate?: string
   deliveryDate: string
@@ -54,6 +56,7 @@ export default function ProcurementRequisitionsPage() {
   const [rejectModal, setRejectModal] = useState<{ id: string } | null>(null)
   const [rejectReason, setRejectReason] = useState('')
   const [rejectSubmitting, setRejectSubmitting] = useState(false)
+  const [convertFor, setConvertFor] = useState<{ id: string; prNumber: string } | null>(null)
   const itemsPerPage = 10
 
   // Map service status to local status
@@ -64,7 +67,7 @@ export default function ProcurementRequisitionsPage() {
       'Approved': 'approved',
       'Rejected': 'rejected',
       'Converted to PO': 'converted_to_po',
-      'Cancelled': 'rejected'
+      'Cancelled': 'cancelled'
     }
     return statusMap[status] || 'draft'
   }
@@ -154,7 +157,8 @@ export default function ProcurementRequisitionsPage() {
       pending_approval: 'bg-yellow-100 text-yellow-800 border-yellow-300',
       approved: 'bg-green-100 text-green-800 border-green-300',
       rejected: 'bg-red-100 text-red-800 border-red-300',
-      converted_to_po: 'bg-purple-100 text-purple-800 border-purple-300'
+      converted_to_po: 'bg-purple-100 text-purple-800 border-purple-300',
+      cancelled: 'bg-gray-100 text-gray-500 border-gray-300'
     }
     return badges[status as keyof typeof badges] || badges.draft
   }
@@ -176,11 +180,11 @@ export default function ProcurementRequisitionsPage() {
   }
 
   const handleView = (id: string) => {
-    router.push(`/procurement/requisitions/${id}`)
+    router.push(`/procurement/requisitions/view/${id}`)
   }
 
   const handleEdit = (id: string) => {
-    router.push(`/procurement/requisitions/${id}/edit`)
+    router.push(`/procurement/requisitions/edit/${id}`)
   }
 
   const handleApprove = async (id: string) => {
@@ -189,8 +193,7 @@ export default function ProcurementRequisitionsPage() {
       await purchaseRequisitionService.approveRequisition(id)
       await loadRequisitions()
     } catch (err) {
-      console.error('Error approving requisition:', err)
-      setError('Failed to approve requisition. Please try again.')
+      setError(apiErrorMessage(err, 'Failed to approve requisition.'))
     } finally {
       setActioningId(null)
     }
@@ -203,6 +206,10 @@ export default function ProcurementRequisitionsPage() {
 
   const confirmReject = async () => {
     if (!rejectModal || rejectSubmitting) return
+    if (!rejectReason.trim()) {
+      setError('Enter a reason for rejecting the requisition.')
+      return
+    }
     const id = rejectModal.id
     try {
       setRejectSubmitting(true)
@@ -211,26 +218,16 @@ export default function ProcurementRequisitionsPage() {
       await loadRequisitions()
       setRejectModal(null)
     } catch (err) {
-      console.error('Error rejecting requisition:', err)
-      setError('Failed to reject requisition. Please try again.')
+      setError(apiErrorMessage(err, 'Failed to reject requisition.'))
     } finally {
       setActioningId(null)
       setRejectSubmitting(false)
     }
   }
 
-  const handleConvertToPO = async (id: string) => {
-    if (!window.confirm('Convert this approved requisition to a Purchase Order?')) return
-    try {
-      setActioningId(id)
-      await purchaseRequisitionService.convertToPO(id)
-      await loadRequisitions()
-    } catch (err) {
-      console.error('Error converting requisition:', err)
-      setError('Failed to convert requisition to PO. Please try again.')
-    } finally {
-      setActioningId(null)
-    }
+  const handleConvertToPO = (id: string) => {
+    const req = requisitions.find((r) => r.id === id)
+    setConvertFor({ id, prNumber: req?.prNumber ?? '' })
   }
 
   if (isLoading) {
@@ -334,6 +331,7 @@ export default function ProcurementRequisitionsPage() {
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                   <option value="converted_to_po">Converted to PO</option>
+                  <option value="cancelled">Cancelled</option>
                 </select>
               </div>
 
@@ -447,13 +445,15 @@ export default function ProcurementRequisitionsPage() {
                         >
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => handleEdit(req.id)}
-                          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-
-                        >
-                          <Edit2 className="w-4 h-4" />
-                        </button>
+                        {(req.status === 'draft' || req.status === 'rejected') && (
+                          <button
+                            onClick={() => handleEdit(req.id)}
+                            title="Edit"
+                            className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                          >
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                        )}
                         {req.status === 'pending_approval' && (
                           <>
                             <button
@@ -583,6 +583,14 @@ export default function ProcurementRequisitionsPage() {
             </div>
           </div>
         </div>
+      )}
+      {convertFor && (
+        <ConvertRequisitionToPoModal
+          requisitionId={convertFor.id}
+          prNumber={convertFor.prNumber}
+          onClose={() => setConvertFor(null)}
+          onConverted={({ poId }) => router.push(`/procurement/purchase-orders/view/${poId}`)}
+        />
       )}
     </div>
   )

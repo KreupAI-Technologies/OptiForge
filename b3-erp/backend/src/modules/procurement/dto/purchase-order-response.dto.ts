@@ -79,4 +79,52 @@ export class PurchaseOrderResponseDto {
 
   @ApiProperty()
   updatedAt: Date;
+
+  @ApiPropertyOptional()
+  prId?: string;
+
+  @ApiPropertyOptional()
+  prNumber?: string;
+
+  @ApiPropertyOptional()
+  department?: string;
+
+  @ApiPropertyOptional()
+  approverName?: string;
+
+  @ApiPropertyOptional()
+  approvalNotes?: string;
+
+  @ApiPropertyOptional()
+  rejectionReason?: string;
+
+  @ApiPropertyOptional()
+  rejectedAt?: Date;
+
+  @ApiPropertyOptional()
+  infoRequested?: boolean;
+
+  @ApiPropertyOptional()
+  infoRequestMessage?: string;
+
+  @ApiPropertyOptional()
+  delegatedTo?: string;
+
+  @ApiPropertyOptional()
+  balanceAmount?: number;
+
+  @ApiPropertyOptional({ description: 'Budget the approved order is committed against' })
+  budgetCommitment?: { budgetId: string; budgetName: string; amount: number; committedAt: string } | null;
+
+  @ApiPropertyOptional()
+  sentAt?: string;
+
+  @ApiPropertyOptional()
+  sentTo?: string;
+
+  @ApiPropertyOptional()
+  cancellationReason?: string;
+
+  @ApiPropertyOptional({ description: 'Order lines (on the detail read)' })
+  items?: unknown[];
 }

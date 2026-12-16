@@ -40,6 +40,7 @@ import {
 } from 'lucide-react'
 import { purchaseOrderService, PurchaseOrder as POServiceType, POStatus } from '@/services/purchase-order.service'
 import { exportToCsv, printCurrentView } from '@/lib/export'
+import { apiErrorMessage } from '@/services/purchase-requisition.service'
 
 interface PurchaseOrder {
   id: string
@@ -48,7 +49,7 @@ interface PurchaseOrder {
   vendorName: string
   vendorCode: string
   category: 'Accessories' | 'Fittings' | 'Raw Materials' | 'Equipment' | 'Consumables' | 'Other'
-  status: 'draft' | 'pending_approval' | 'approved' | 'sent' | 'acknowledged' | 'partially_delivered' | 'delivered' | 'closed' | 'cancelled'
+  status: 'draft' | 'pending_approval' | 'approved' | 'rejected' | 'sent' | 'acknowledged' | 'partially_delivered' | 'delivered' | 'closed' | 'cancelled'
   priority: 'low' | 'medium' | 'high' | 'urgent'
   totalAmount: number
   currency: string
@@ -82,6 +83,42 @@ export default function PurchaseOrdersPage() {
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month' | 'quarter' | 'all'>('month')
 
   const [error, setError] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const PAGE_SIZE = 20
+  const [busyId, setBusyId] = useState<string | null>(null)
+
+  const runRowAction = async (id: string, fn: () => Promise<unknown>) => {
+    setBusyId(id)
+    setError(null)
+    try {
+      await fn()
+      await loadPurchaseOrders()
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Action failed'))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  /** The next lifecycle step for an order, if any. */
+  const nextAction = (order: PurchaseOrder): { label: string; run: () => Promise<unknown> } | null => {
+    switch (order.status) {
+      case 'pending_approval':
+        return { label: 'Approve', run: () => purchaseOrderService.approvePurchaseOrder(order.id) }
+      case 'approved':
+        return { label: 'Mark Sent', run: () => purchaseOrderService.sendToVendor(order.id) }
+      case 'partially_delivered':
+      case 'delivered':
+        return { label: 'Close', run: () => purchaseOrderService.closePurchaseOrder(order.id) }
+      default:
+        return null
+    }
+  }
+
+  const mailtoFor = (order: PurchaseOrder) =>
+    `mailto:?subject=${encodeURIComponent(`Purchase Order ${order.poNumber}`)}&body=${encodeURIComponent(
+      `Dear ${order.vendorName},\n\nPlease find our purchase order ${order.poNumber} for ${order.currency} ${order.totalAmount.toLocaleString()}, delivery by ${order.deliveryDate}.\n\nPlease confirm receipt.`,
+    )}`
 
   // Map service PO status to local status
   const mapStatus = (status: POStatus): PurchaseOrder['status'] => {
@@ -89,6 +126,7 @@ export default function PurchaseOrdersPage() {
       'Draft': 'draft',
       'Pending Approval': 'pending_approval',
       'Approved': 'approved',
+      'Rejected': 'rejected',
       'Sent to Vendor': 'sent',
       'Partially Received': 'partially_delivered',
       'Fully Received': 'delivered',
@@ -151,8 +189,7 @@ export default function PurchaseOrdersPage() {
       setPurchaseOrders(mappedOrders)
       setFilteredOrders(mappedOrders)
     } catch (err) {
-      console.error('Error loading purchase orders:', err)
-      setError('Failed to load purchase orders. Please try again.')
+      setError(apiErrorMessage(err, 'Failed to load purchase orders.'))
     } finally {
       setIsLoading(false)
     }
@@ -240,6 +277,7 @@ export default function PurchaseOrdersPage() {
     })
 
     setFilteredOrders(filtered)
+    setPage(1)
   }, [purchaseOrders, searchTerm, selectedStatus, selectedPriority, selectedVendor, selectedCategory, dateRange, sortBy, sortOrder])
 
   const getStatusColor = (status: string) => {
@@ -247,6 +285,7 @@ export default function PurchaseOrdersPage() {
       draft: 'bg-gray-100 text-gray-700 border-gray-300',
       pending_approval: 'bg-yellow-100 text-yellow-700 border-yellow-300',
       approved: 'bg-green-100 text-green-700 border-green-300',
+      rejected: 'bg-orange-100 text-orange-700 border-orange-300',
       sent: 'bg-blue-100 text-blue-700 border-blue-300',
       acknowledged: 'bg-indigo-100 text-indigo-700 border-indigo-300',
       partially_delivered: 'bg-orange-100 text-orange-700 border-orange-300',
@@ -262,6 +301,7 @@ export default function PurchaseOrdersPage() {
       draft: FileText,
       pending_approval: Clock,
       approved: CheckCircle,
+      rejected: XCircle,
       sent: Send,
       acknowledged: MessageSquare,
       partially_delivered: Truck,
@@ -315,19 +355,21 @@ export default function PurchaseOrdersPage() {
       } else if (action === 'send') {
         await Promise.all(ids.map(id => purchaseOrderService.submitPurchaseOrder(id)))
       } else if (action === 'delete') {
-        // No delete/cancel endpoint on purchaseOrderService; close is the
-        // nearest terminal lifecycle action for the selected orders.
-        await Promise.all(ids.map(id => purchaseOrderService.closePurchaseOrder(id)))
+        if (!window.confirm(`Cancel ${ids.length} purchase order(s)? Budget commitments are released.`)) return
+        await Promise.all(ids.map(id => purchaseOrderService.cancelPurchaseOrder(id, 'Cancelled from the list')))
       }
       await loadPurchaseOrders()
     } catch (err) {
-      console.error(`Failed to ${action} purchase orders:`, err)
-      setError(`Failed to ${action} selected purchase orders. Please try again.`)
+      await loadPurchaseOrders()
+      setError(apiErrorMessage(err, `Failed to ${action} some of the selected purchase orders.`))
     } finally {
       setSelectedOrders([])
       setShowBulkActions(false)
     }
   }
+
+  const pageCount = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE))
+  const pagedOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   const stats = {
     total: purchaseOrders.length,
@@ -347,10 +389,14 @@ export default function PurchaseOrdersPage() {
           <p className="text-gray-500 mt-1">Manage and track all purchase orders</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <Link
+            href="/procurement/orders/add"
+            title="Create a PO and use Bulk Import to load lines from Excel/CSV"
+            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+          >
             <Upload className="h-4 w-4" />
             Import
-          </button>
+          </Link>
           <button
             onClick={() => exportToCsv('purchase-orders', filteredOrders as unknown as Record<string, unknown>[])}
             className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
@@ -459,6 +505,7 @@ export default function PurchaseOrdersPage() {
               <option value="draft">Draft</option>
               <option value="pending_approval">Pending Approval</option>
               <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
               <option value="sent">Sent</option>
               <option value="acknowledged">Acknowledged</option>
               <option value="partially_delivered">Partially Delivered</option>
@@ -627,7 +674,7 @@ export default function PurchaseOrdersPage() {
               className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1"
             >
               <Send className="h-4 w-4" />
-              Send
+              Submit
             </button>
             <button
               onClick={() => handleBulkAction('export')}
@@ -641,7 +688,7 @@ export default function PurchaseOrdersPage() {
               className="px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm flex items-center gap-1"
             >
               <Trash2 className="h-4 w-4" />
-              Delete
+              Cancel
             </button>
           </div>
         </div>
@@ -709,7 +756,7 @@ export default function PurchaseOrdersPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {filteredOrders.map((order) => {
+              {pagedOrders.map((order) => {
                 const StatusIcon = getStatusIcon(order.status)
                 return (
                   <tr key={order.id} className="hover:bg-gray-50">
@@ -776,7 +823,7 @@ export default function PurchaseOrdersPage() {
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-2">
                         <Link
-                          href={`/procurement/purchase-orders/${order.id}`}
+                          href={`/procurement/purchase-orders/view/${order.id}`}
                           className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                         >
                           <Eye className="h-4 w-4 text-gray-600" />
@@ -784,17 +831,10 @@ export default function PurchaseOrdersPage() {
                         </Link>
 
                         {/* Submit for Approval - show for draft or approved orders */}
-                        {(order.status === 'draft' || order.status === 'approved') && (
+                        {(order.status === 'draft' || order.status === 'rejected') && (
                           <button
-                            onClick={async () => {
-                              try {
-                                await purchaseOrderService.submitPurchaseOrder(order.id);
-                                await loadPurchaseOrders();
-                              } catch (err) {
-                                console.error('Failed to submit PO for approval:', err);
-                                setError(`Failed to submit PO ${order.poNumber} for approval. Please try again.`);
-                              }
-                            }}
+                            disabled={busyId === order.id}
+                            onClick={() => runRowAction(order.id, () => purchaseOrderService.submitPurchaseOrder(order.id))}
                             className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
                           >
                             <CheckCircle className="h-4 w-4" />
@@ -813,18 +853,32 @@ export default function PurchaseOrdersPage() {
                           </Link>
                         )}
 
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Edit className="h-4 w-4 text-gray-600" />
-                          <span className="text-gray-700">Edit</span>
-                        </button>
+                        {(order.status === 'draft' || order.status === 'rejected') && (
+                          <Link
+                            href={`/procurement/orders/edit/${order.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                          >
+                            <Edit className="h-4 w-4 text-gray-600" />
+                            <span className="text-gray-700">Edit</span>
+                          </Link>
+                        )}
                         <button onClick={() => printCurrentView()} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Printer className="h-4 w-4 text-gray-600" />
                           <span className="text-gray-700">Print</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <MoreVertical className="h-4 w-4 text-gray-600" />
-                          <span className="text-gray-700">More</span>
-                        </button>
+                        {(() => {
+                          const next = nextAction(order)
+                          return next ? (
+                            <button
+                              disabled={busyId === order.id}
+                              onClick={() => runRowAction(order.id, next.run)}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                            >
+                              <MoreVertical className="h-4 w-4 text-gray-600" />
+                              <span className="text-gray-700">{next.label}</span>
+                            </button>
+                          ) : null
+                        })()}
                       </div>
                     </td>
                   </tr>
@@ -835,7 +889,7 @@ export default function PurchaseOrdersPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {filteredOrders.map((order) => {
+          {pagedOrders.map((order) => {
             const StatusIcon = getStatusIcon(order.status)
             return (
               <div key={order.id} className="bg-white rounded-lg border border-gray-200 hover:shadow-lg transition-shadow">
@@ -927,29 +981,46 @@ export default function PurchaseOrdersPage() {
                   <div className="flex justify-between items-center pt-3 border-t">
                     <div className="flex gap-2">
                       <Link
-                        href={`/procurement/purchase-orders/${order.id}`}
+                        href={`/procurement/purchase-orders/view/${order.id}`}
                         className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                       >
                         <Eye className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </Link>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit className="h-4 w-4 text-gray-600" />
-                        <span className="text-gray-700">Edit</span>
-                      </button>
+                      {(order.status === 'draft' || order.status === 'rejected') && (
+                        <Link
+                          href={`/procurement/orders/edit/${order.id}`}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                        >
+                          <Edit className="h-4 w-4 text-gray-600" />
+                          <span className="text-gray-700">Edit</span>
+                        </Link>
+                      )}
                       <button onClick={() => printCurrentView()} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Printer className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">Print</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <a
+                        href={mailtoFor(order)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
                         <Mail className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">Email</span>
-                      </button>
+                      </a>
                     </div>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <MoreVertical className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">More</span>
-                    </button>
+                    {(() => {
+                      const next = nextAction(order)
+                      return next ? (
+                        <button
+                          disabled={busyId === order.id}
+                          onClick={() => runRowAction(order.id, next.run)}
+                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                        >
+                          <MoreVertical className="h-4 w-4 text-gray-600" />
+                          <span className="text-gray-700">{next.label}</span>
+                        </button>
+                      ) : null
+                    })()}
                   </div>
                 </div>
               </div>
@@ -963,22 +1034,32 @@ export default function PurchaseOrdersPage() {
         <div className="bg-white rounded-lg border border-gray-200 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-sm text-gray-700">
-              Showing <span className="font-medium">{filteredOrders.length}</span> of{' '}
+              Showing <span className="font-medium">{pagedOrders.length}</span> of{' '}
               <span className="font-medium">{purchaseOrders.length}</span> results
             </span>
           </div>
           <div className="flex gap-2">
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page <= 1}
+              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Previous
             </button>
-            <button className="px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">1</button>
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
-              2
-            </button>
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
-              3
-            </button>
-            <button className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+            {Array.from({ length: pageCount }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPage(p)}
+                className={p === page ? 'px-3 py-1 bg-blue-600 text-white rounded-lg text-sm' : 'px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50'}
+              >
+                {p}
+              </button>
+            ))}
+            <button
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              disabled={page >= pageCount}
+              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
               Next
             </button>
           </div>

@@ -7,7 +7,10 @@ import {
   Search, Download, Settings, List, Grid, Info, X, Edit, Trash2,
   Bell, ArrowRight, Tag, Building2, CalendarDays, Eye
 } from 'lucide-react'
-import { procurementCalendarService } from '@/services/procurement-calendar.service'
+import Link from 'next/link'
+import { procurementCalendarService, UpsertCalendarEventPayload } from '@/services/procurement-calendar.service'
+import { purchaseOrderService } from '@/services/purchase-order.service'
+import { exportToCsv } from '@/lib/export'
 
 type CalendarEventView = {
   id: string
@@ -22,6 +25,134 @@ type CalendarEventView = {
   value?: number
   status?: string
   priority?: string
+  /** Set for delivery dates taken from open purchase orders (read-only here). */
+  poId?: string
+}
+
+const toDateInput = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Add or edit a calendar event (procurement/calendar-events). */
+function EventForm({
+  initial,
+  onCancel,
+  onSaved,
+}: {
+  initial?: CalendarEventView
+  onCancel: () => void
+  onSaved: () => void
+}) {
+  const [form, setForm] = useState({
+    title: initial?.title ?? '',
+    type: initial?.type ?? 'delivery',
+    priority: initial?.priority ?? 'medium',
+    eventDate: initial ? toDateInput(initial.date) : toDateInput(new Date()),
+    time: initial?.time ?? '',
+    vendor: initial?.vendor ?? '',
+    location: initial?.location ?? '',
+    description: initial?.description ?? '',
+    value: initial?.value != null ? String(initial.value) : '',
+  })
+  const [saving, setSaving] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }))
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!form.title.trim() || !form.eventDate) {
+      setErr('Title and date are required')
+      return
+    }
+    setSaving(true)
+    setErr(null)
+    const payload: UpsertCalendarEventPayload = {
+      title: form.title.trim(),
+      type: form.type,
+      priority: form.priority,
+      eventDate: form.eventDate,
+      time: form.time || undefined,
+      vendor: form.vendor || undefined,
+      location: form.location || undefined,
+      description: form.description || undefined,
+      value: form.value === '' ? undefined : Number(form.value),
+    }
+    try {
+      if (initial?.id) await procurementCalendarService.updateEvent(initial.id, payload)
+      else await procurementCalendarService.createEvent({ ...payload, status: 'scheduled' })
+      onSaved()
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : 'Failed to save the event')
+      setSaving(false)
+    }
+  }
+
+  const input = 'w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500'
+  return (
+    <form onSubmit={submit} className="p-6 space-y-2">
+      {err && <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Event Title *</label>
+        <input value={form.title} onChange={(e) => set('title', e.target.value)} className={input} placeholder="Enter event title" />
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Event Type</label>
+          <select value={form.type} onChange={(e) => set('type', e.target.value)} className={input}>
+            <option value="delivery">Delivery</option>
+            <option value="rfq">RFQ Deadline</option>
+            <option value="contract">Contract</option>
+            <option value="meeting">Meeting</option>
+            <option value="inspection">Inspection</option>
+            <option value="payment">Payment</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+          <select value={form.priority} onChange={(e) => set('priority', e.target.value)} className={input}>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Date *</label>
+          <input type="date" value={form.eventDate} onChange={(e) => set('eventDate', e.target.value)} className={input} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Time</label>
+          <input type="time" value={form.time} onChange={(e) => set('time', e.target.value)} className={input} />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
+          <input value={form.vendor} onChange={(e) => set('vendor', e.target.value)} className={input} placeholder="Vendor name" />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Value (₹)</label>
+          <input type="number" min={0} value={form.value} onChange={(e) => set('value', e.target.value)} className={input} />
+        </div>
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
+        <input value={form.location} onChange={(e) => set('location', e.target.value)} className={input} placeholder="Enter location" />
+      </div>
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
+        <textarea value={form.description} onChange={(e) => set('description', e.target.value)} rows={2} className={input} />
+      </div>
+      <div className="flex gap-3 pt-2">
+        <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+          {saving ? 'Saving…' : initial?.id ? 'Save Event' : 'Add Event'}
+        </button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 border rounded-lg hover:bg-gray-50">
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
 }
 
 // Known event-type styles; anything else falls back to a neutral style.
@@ -38,41 +169,122 @@ export default function ProcurementCalendar() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const [editing, setEditing] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [showSettings, setShowSettings] = useState(false)
+  const [showPoDeliveries, setShowPoDeliveries] = useState(true)
+  const [poEvents, setPoEvents] = useState<CalendarEventView[]>([])
+
   useEffect(() => {
-    let active = true
-    ;(async () => {
-      try {
-        setLoading(true)
-        const rows = await procurementCalendarService.getEvents()
-        if (!active) return
-        setEvents(
-          (rows || []).map((r) => ({
-            id: r.id,
-            title: r.title,
-            type: KNOWN_TYPES.includes((r.type || '').toLowerCase())
-              ? (r.type || '').toLowerCase()
-              : 'meeting',
-            date: r.eventDate ? new Date(r.eventDate) : new Date(),
-            time: r.time,
-            vendor: r.vendor,
-            description: r.description,
-            location: r.location,
-            items: r.items != null ? Number(r.items) : undefined,
-            value: r.value != null ? Number(r.value) : undefined,
-            status: r.status,
-            priority: r.priority,
-          })),
-        )
-      } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : 'Failed to load events')
-      } finally {
-        if (active) setLoading(false)
-      }
-    })()
-    return () => {
-      active = false
+    if (typeof window !== 'undefined') {
+      setShowPoDeliveries(window.localStorage.getItem('procurement-calendar-po-deliveries') !== 'off')
     }
   }, [])
+
+  const loadEvents = React.useCallback(async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const rows = await procurementCalendarService.getEvents()
+      setEvents(
+        (rows || []).map((r) => ({
+          id: r.id,
+          title: r.title,
+          type: KNOWN_TYPES.includes((r.type || '').toLowerCase()) ? (r.type || '').toLowerCase() : 'meeting',
+          date: r.eventDate ? new Date(`${String(r.eventDate).slice(0, 10)}T00:00:00`) : new Date(),
+          time: r.time,
+          vendor: r.vendor,
+          description: r.description,
+          location: r.location,
+          items: r.items != null ? Number(r.items) : undefined,
+          value: r.value != null ? Number(r.value) : undefined,
+          status: r.status,
+          priority: r.priority,
+        })),
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load events')
+    } finally {
+      setLoading(false)
+    }
+    // Expected deliveries of open purchase orders.
+    try {
+      const { data } = await purchaseOrderService.getAllPurchaseOrders()
+      setPoEvents(
+        data
+          .filter((po) => ['Approved', 'Sent to Vendor', 'Partially Received'].includes(po.status) && po.deliveryDate)
+          .map((po) => ({
+            id: `po-${po.id}`,
+            poId: po.id,
+            title: `Delivery due: ${po.poNumber}`,
+            type: 'delivery',
+            date: new Date(`${po.deliveryDate}T00:00:00`),
+            vendor: po.vendorName,
+            value: po.totalAmount,
+            items: po.items.length || undefined,
+            status: po.status,
+            priority: 'medium',
+          })),
+      )
+    } catch {
+      setPoEvents([])
+    }
+  }, [])
+
+  useEffect(() => {
+    loadEvents()
+  }, [loadEvents])
+
+  const allEvents = showPoDeliveries ? [...events, ...poEvents] : events
+
+  const closeModal = () => {
+    setShowEventModal(false)
+    setSelectedEvent(null)
+    setEditing(false)
+    setActionError(null)
+  }
+
+  const deleteSelected = async () => {
+    if (!selectedEvent?.id || !window.confirm(`Delete "${selectedEvent.title}"?`)) return
+    try {
+      await procurementCalendarService.deleteEvent(selectedEvent.id)
+      closeModal()
+      await loadEvents()
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to delete the event')
+    }
+  }
+
+  const completeSelected = async () => {
+    if (!selectedEvent?.id) return
+    try {
+      await procurementCalendarService.updateEvent(selectedEvent.id, { status: 'completed' })
+      closeModal()
+      await loadEvents()
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to update the event')
+    }
+  }
+
+  const downloadEvents = () =>
+    exportToCsv(
+      'procurement-calendar',
+      allEvents
+        .filter((e) => filterType === 'all' || e.type === filterType)
+        .sort((a, b) => a.date.getTime() - b.date.getTime())
+        .map((e) => ({
+          date: toDateInput(e.date),
+          time: e.time ?? '',
+          title: e.title,
+          type: e.type,
+          vendor: e.vendor ?? '',
+          location: e.location ?? '',
+          value: e.value ?? '',
+          status: e.status ?? '',
+          priority: e.priority ?? '',
+          source: e.poId ? 'purchase order' : 'calendar',
+        })),
+    )
 
   const eventTypes = {
     delivery: { color: 'bg-blue-100 text-blue-700 border-blue-200', icon: Truck },
@@ -126,7 +338,7 @@ export default function ProcurementCalendar() {
   }
 
   const getEventsForDate = (date: Date) => {
-    return events.filter(event =>
+    return allEvents.filter(event =>
       event.date.getDate() === date.getDate() &&
       event.date.getMonth() === date.getMonth() &&
       event.date.getFullYear() === date.getFullYear() &&
@@ -149,7 +361,7 @@ export default function ProcurementCalendar() {
   const monthYear = currentMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
   const days = getDaysInMonth(currentMonth)
 
-  const upcomingEvents = events
+  const upcomingEvents = allEvents
     .filter(e => e.date >= new Date() && (filterType === 'all' || e.type === filterType))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 5)
@@ -160,13 +372,10 @@ export default function ProcurementCalendar() {
         <div className="p-6 border-b">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">
-              {selectedEvent ? 'Event Details' : 'Add New Event'}
+              {editing ? 'Edit Event' : selectedEvent ? 'Event Details' : 'Add New Event'}
             </h3>
             <button
-              onClick={() => {
-                setShowEventModal(false)
-                setSelectedEvent(null)
-              }}
+              onClick={closeModal}
               className="p-2 hover:bg-gray-100 rounded-lg"
             >
               <X className="h-5 w-5" />
@@ -174,8 +383,9 @@ export default function ProcurementCalendar() {
           </div>
         </div>
 
-        {selectedEvent ? (
+        {selectedEvent && !editing ? (
           <div className="p-6">
+            {actionError && <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>}
             <div className="mb-3">
               <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
                 eventTypes[selectedEvent.type as keyof typeof eventTypes].color
@@ -194,7 +404,7 @@ export default function ProcurementCalendar() {
                 <div>
                   <label className="text-sm text-gray-500">Date & Time</label>
                   <p className="font-medium">
-                    {selectedEvent.date.toLocaleDateString()} at {selectedEvent.time}
+                    {selectedEvent.date.toLocaleDateString()}{selectedEvent.time ? ` at ${selectedEvent.time}` : ''}
                   </p>
                 </div>
                 <div>
@@ -223,7 +433,7 @@ export default function ProcurementCalendar() {
               {selectedEvent.value && (
                 <div>
                   <label className="text-sm text-gray-500">Value</label>
-                  <p className="font-medium text-lg">${selectedEvent.value.toLocaleString()}</p>
+                  <p className="font-medium text-lg">₹{selectedEvent.value.toLocaleString('en-IN')}</p>
                 </div>
               )}
 
@@ -246,107 +456,54 @@ export default function ProcurementCalendar() {
               </div>
             </div>
 
+            {selectedEvent.description && <p className="mt-3 text-sm text-gray-700">{selectedEvent.description}</p>}
             <div className="flex gap-3 mt-6">
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                <Edit className="h-4 w-4" />
-                Edit Event
-              </button>
-              <button className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2">
-                <Eye className="h-4 w-4" />
-                View Details
-              </button>
-              <button className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 flex items-center gap-2">
-                <Trash2 className="h-4 w-4" />
-                Delete
-              </button>
+              {selectedEvent.poId ? (
+                <Link
+                  href={`/procurement/purchase-orders/view/${selectedEvent.poId}`}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                >
+                  <Eye className="h-4 w-4" />
+                  Open Purchase Order
+                </Link>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setEditing(true)}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                  >
+                    <Edit className="h-4 w-4" />
+                    Edit Event
+                  </button>
+                  {selectedEvent.status !== 'completed' && (
+                    <button
+                      onClick={completeSelected}
+                      className="px-4 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2"
+                    >
+                      <CheckCircle className="h-4 w-4" />
+                      Mark Completed
+                    </button>
+                  )}
+                  <button
+                    onClick={deleteSelected}
+                    className="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 flex items-center gap-2"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </button>
+                </>
+              )}
             </div>
           </div>
         ) : (
-          <div className="p-6">
-            <form className="space-y-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Event Title</label>
-                <input
-                  type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter event title"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Event Type</label>
-                  <select className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
-                    <option value="delivery">Delivery</option>
-                    <option value="rfq">RFQ Deadline</option>
-                    <option value="contract">Contract</option>
-                    <option value="meeting">Meeting</option>
-                    <option value="inspection">Inspection</option>
-                    <option value="payment">Payment</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
-                  <select className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Date</label>
-                  <input
-                    type="date"
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Time</label>
-                  <input
-                    type="time"
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Vendor</label>
-                <input
-                  type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter vendor name"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Location</label>
-                <input
-                  type="text"
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-                  placeholder="Enter location"
-                />
-              </div>
-
-              <div className="flex gap-3">
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                >
-                  Add Event
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEventModal(false)}
-                  className="px-4 py-2 border rounded-lg hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
+          <EventForm
+            initial={editing ? selectedEvent : undefined}
+            onCancel={closeModal}
+            onSaved={async () => {
+              closeModal()
+              await loadEvents()
+            }}
+          />
         )}
       </div>
     </div>
@@ -362,16 +519,41 @@ export default function ProcurementCalendar() {
             <p className="text-gray-600 mt-1">Track deliveries, deadlines, and procurement events</p>
           </div>
           <div className="flex gap-3">
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Settings className="h-5 w-5 text-gray-600" />
-              <span className="text-gray-700">Settings</span>
-            </button>
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
+            <div className="relative">
+              <button
+                onClick={() => setShowSettings((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50"
+              >
+                <Settings className="h-5 w-5 text-gray-600" />
+                <span className="text-gray-700">Settings</span>
+              </button>
+              {showSettings && (
+                <div className="absolute right-0 z-20 mt-2 w-72 rounded-lg border bg-white p-3 shadow-lg">
+                  <label className="flex items-start gap-2 text-sm text-gray-700">
+                    <input
+                      type="checkbox"
+                      checked={showPoDeliveries}
+                      onChange={(e) => {
+                        setShowPoDeliveries(e.target.checked)
+                        window.localStorage.setItem('procurement-calendar-po-deliveries', e.target.checked ? 'on' : 'off')
+                      }}
+                      className="mt-0.5"
+                    />
+                    Show expected deliveries of open purchase orders
+                  </label>
+                </div>
+              )}
+            </div>
+            <button onClick={downloadEvents} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
               <Download className="h-5 w-5 text-gray-600" />
               <span className="text-gray-700">Download</span>
             </button>
             <button
-              onClick={() => setShowEventModal(true)}
+              onClick={() => {
+                setSelectedEvent(null)
+                setEditing(false)
+                setShowEventModal(true)
+              }}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
             >
               <Plus className="h-4 w-4" />

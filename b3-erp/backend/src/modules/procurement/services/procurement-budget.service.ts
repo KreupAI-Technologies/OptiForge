@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
@@ -59,20 +59,35 @@ export class ProcurementBudgetService {
 
   async create(dto: UpsertBudgetDto): Promise<ProcurementBudget> {
     const entity = this.repo.create(dto);
+    entity.available = (Number(entity.budget) || 0) - (Number(entity.spent) || 0) - (Number(entity.committed) || 0);
     return this.repo.save(entity);
   }
 
+  /** Name, type, year and amount; committed and spent stay as purchase orders left them. */
   async update(
     id: string,
-    dto: Partial<UpsertBudgetDto>,
-  ): Promise<ProcurementBudget | null> {
-    await this.repo.update(id, dto);
-    return this.repo.findOne({ where: { id } });
+    dto: { name?: string; budgetType?: string; fiscalYear?: string; budget?: number },
+  ): Promise<ProcurementBudget> {
+    const row = await this.repo.findOne({ where: { id } });
+    if (!row) {
+      throw new NotFoundException(`Budget ${id} not found`);
+    }
+    if (dto.name !== undefined) row.name = dto.name;
+    if (dto.budgetType !== undefined) row.budgetType = dto.budgetType;
+    if (dto.fiscalYear !== undefined) row.fiscalYear = dto.fiscalYear;
+    if (dto.budget !== undefined) row.budget = dto.budget;
+    row.available = (Number(row.budget) || 0) - (Number(row.spent) || 0) - (Number(row.committed) || 0);
+    return this.repo.save(row);
   }
 
   async remove(id: string): Promise<{ deleted: boolean }> {
-    const res = await this.repo.delete(id);
-    return { deleted: (res.affected ?? 0) > 0 };
+    const row = await this.repo.findOne({ where: { id } });
+    if (!row) return { deleted: false };
+    if ((Number(row.committed) || 0) > 0) {
+      throw new BadRequestException('This budget has commitments from open purchase orders; close or cancel them first');
+    }
+    await this.repo.remove(row);
+    return { deleted: true };
   }
 
   /**

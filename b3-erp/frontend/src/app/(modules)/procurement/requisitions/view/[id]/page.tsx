@@ -2,7 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
+import Link from 'next/link';
+import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service';
+import ConvertRequisitionToPoModal from '@/components/procurement/ConvertRequisitionToPoModal';
+import ReasonDialog from '@/components/procurement/ReasonDialog';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
 import {
   ArrowLeft,
   Edit,
@@ -79,6 +83,9 @@ interface Requisition {
   approvalHistory: ApprovalHistoryItem[];
   linkedRFQ: string;
   linkedPO: string;
+  linkedPOId?: string;
+  infoRequestMessage?: string;
+  rejectionReason?: string;
   notes: string;
   attachments: string[];
   createdAt: string;
@@ -148,6 +155,34 @@ const actionColors = {
   pending: 'bg-yellow-100 text-yellow-700 border-yellow-300',
 };
 
+/** The approval trail the backend records on the requisition itself. */
+function buildHistory(raw: any): ApprovalHistoryItem[] {
+  const out: ApprovalHistoryItem[] = [];
+  const at = (v?: string) => (v ? String(v) : '');
+  out.push({
+    id: 'raised', level: 'L1', approver: raw.requestedByName ?? '', approverTitle: 'Requester',
+    action: 'submitted', comments: raw.title ?? '', date: at(raw.requestDate), timestamp: at(raw.createdAt),
+  });
+  if (raw.approvedAt) {
+    out.push({
+      id: 'approved', level: 'L1', approver: raw.approvedByName ?? raw.approvedBy ?? '', approverTitle: 'Approver',
+      action: 'approved', comments: raw.approvalNotes ?? '', date: at(raw.approvedAt).slice(0, 10), timestamp: at(raw.approvedAt),
+    });
+  } else if (raw.rejectedAt) {
+    out.push({
+      id: 'rejected', level: 'L1', approver: raw.rejectedByName ?? '', approverTitle: 'Approver',
+      action: 'rejected', comments: raw.rejectionReason ?? '', date: at(raw.rejectedAt).slice(0, 10), timestamp: at(raw.rejectedAt),
+    });
+  } else if (raw.status === 'Pending Approval') {
+    out.push({
+      id: 'pending', level: 'L1', approver: '', approverTitle: 'Approver',
+      action: 'pending', comments: raw.infoRequested ? `Information requested: ${raw.infoRequestMessage ?? ''}` : '',
+      date: '', timestamp: '',
+    });
+  }
+  return out;
+}
+
 export default function ViewRequisitionPage() {
   const router = useRouter();
   const params = useParams();
@@ -208,6 +243,10 @@ export default function ViewRequisitionPage() {
             approverName: raw.approvedByName ?? prev.approverName,
             approvalDate: raw.approvedAt ?? prev.approvalDate,
             linkedPO: raw.convertedToPONumber ?? prev.linkedPO,
+            linkedPOId: raw.convertedToPOId ?? '',
+            infoRequestMessage: raw.infoRequested ? raw.infoRequestMessage ?? '' : '',
+            rejectionReason: raw.rejectionReason ?? '',
+            approvalHistory: buildHistory(raw),
             notes: raw.description ?? prev.notes,
             items: mappedItems ?? prev.items,
             totalItems: mappedItems ? mappedItems.length : prev.totalItems,
@@ -225,6 +264,30 @@ export default function ViewRequisitionPage() {
 
   const [activeTab, setActiveTab] = useState<'overview' | 'items' | 'approvals'>('overview');
   const [approvalComment, setApprovalComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<null | 'reject' | 'cancel' | 'info' | 'convert'>(null);
+
+  const run = async (fn: () => Promise<unknown>, done: string) => {
+    setBusy(true);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await fn();
+      setNotice(done);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(apiErrorMessage(err, 'Action failed'));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const submitPr = () => run(() => purchaseRequisitionService.submitRequisition(requisitionId), 'Submitted for approval.');
+  const approvePr = () =>
+    run(() => purchaseRequisitionService.approveRequisition(requisitionId, approvalComment || undefined), 'Requisition approved.');
+  const canCancel = ['draft', 'pending_approval', 'approved', 'rejected'].includes(requisition.status);
+  const canEdit = requisition.status === 'draft' || requisition.status === 'rejected' || !!requisition.infoRequestMessage;
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: FileText },
@@ -316,8 +379,8 @@ export default function ViewRequisitionPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
-              {requisition.status === 'draft' && (
+            <div className="flex flex-wrap items-center gap-2">
+              {canEdit && (
                 <button
                   onClick={() => router.push(`/procurement/requisitions/edit/${requisitionId}`)}
                   className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
@@ -326,42 +389,100 @@ export default function ViewRequisitionPage() {
                   <span>Edit</span>
                 </button>
               )}
-              {requisition.status === 'draft' && (
-                <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+              {(requisition.status === 'draft' || (requisition.status === 'pending_approval' && !!requisition.infoRequestMessage)) && (
+                <button
+                  onClick={submitPr}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                >
                   <Send className="h-4 w-4" />
-                  <span>Submit for Approval</span>
+                  <span>{requisition.status === 'draft' ? 'Submit for Approval' : 'Resubmit'}</span>
                 </button>
               )}
-              {requisition.status === 'pending_approval' && (
+              {requisition.status === 'pending_approval' && !requisition.infoRequestMessage && (
                 <>
-                  <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                  <button
+                    onClick={approvePr}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                  >
                     <ThumbsUp className="h-4 w-4" />
                     <span>Approve</span>
                   </button>
-                  <button className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                  <button
+                    onClick={() => setDialog('reject')}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                  >
                     <ThumbsDown className="h-4 w-4" />
                     <span>Reject</span>
+                  </button>
+                  <button
+                    onClick={() => setDialog('info')}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors disabled:opacity-50"
+                  >
+                    <MessageSquare className="h-4 w-4" />
+                    <span>Request Info</span>
                   </button>
                 </>
               )}
               {requisition.status === 'approved' && (
                 <>
-                  <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                  <Link
+                    href="/rfq/add"
+                    className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                  >
                     <FileCheck className="h-4 w-4" />
                     <span>Create RFQ</span>
-                  </button>
-                  <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                  </Link>
+                  <button
+                    onClick={() => setDialog('convert')}
+                    disabled={busy}
+                    className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  >
                     <ShoppingBag className="h-4 w-4" />
                     <span>Create PO</span>
                   </button>
                 </>
               )}
-              <button className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
-                <Ban className="h-4 w-4" />
-                <span>Cancel</span>
-              </button>
+              {requisition.status === 'converted_to_po' && requisition.linkedPOId && (
+                <Link
+                  href={`/procurement/purchase-orders/view/${requisition.linkedPOId}`}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>Open {requisition.linkedPO}</span>
+                </Link>
+              )}
+              {canCancel && (
+                <button
+                  onClick={() => setDialog('cancel')}
+                  disabled={busy}
+                  className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors disabled:opacity-50"
+                >
+                  <Ban className="h-4 w-4" />
+                  <span>Cancel</span>
+                </button>
+              )}
             </div>
           </div>
+          {actionError && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+          )}
+          {notice && (
+            <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+          )}
+          {requisition.infoRequestMessage && (
+            <div className="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 text-sm text-yellow-800">
+              Information requested by the approver: {requisition.infoRequestMessage}. Edit the requisition if needed, then resubmit.
+            </div>
+          )}
+          {requisition.status === 'rejected' && requisition.rejectionReason && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              Rejected: {requisition.rejectionReason}. Edit it to reopen as a draft.
+            </div>
+          )}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
@@ -699,22 +820,13 @@ export default function ViewRequisitionPage() {
               )}
 
               {/* Attachments */}
-              {requisition.attachments.length > 0 && (
-                <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
-                  <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                    <FileText className="h-5 w-5 mr-2 text-blue-600" />
-                    Attachments ({requisition.attachments.length})
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {requisition.attachments.map((attachment, index) => (
-                      <div key={index} className="flex items-center space-x-2 p-3 bg-gray-50 rounded border border-gray-200 hover:bg-gray-100 cursor-pointer">
-                        <FileText className="h-5 w-5 text-blue-600" />
-                        <span className="text-sm text-gray-900">{attachment}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <div className="md:col-span-2 border border-gray-200 rounded-lg p-3">
+                <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
+                  <FileText className="h-5 w-5 mr-2 text-blue-600" />
+                  Attachments
+                </h3>
+                <RecordAttachments entityType="purchase-requisition" entityId={requisitionId} />
+              </div>
             </div>
           </div>
         )}
@@ -841,7 +953,7 @@ export default function ViewRequisitionPage() {
             </div>
 
             {/* Approval Action Panel */}
-            {requisition.status === 'pending_approval' && (
+            {requisition.status === 'pending_approval' && !requisition.infoRequestMessage && (
               <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <h4 className="text-lg font-bold text-gray-900 mb-2">Approval Action</h4>
                 <div className="space-y-2">
@@ -858,11 +970,19 @@ export default function ViewRequisitionPage() {
                     />
                   </div>
                   <div className="flex items-center space-x-3">
-                    <button className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                    <button
+                      onClick={approvePr}
+                      disabled={busy}
+                      className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
+                    >
                       <ThumbsUp className="h-5 w-5" />
                       <span>Approve</span>
                     </button>
-                    <button className="flex items-center space-x-2 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                    <button
+                      onClick={() => setDialog('reject')}
+                      disabled={busy}
+                      className="flex items-center space-x-2 px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold disabled:opacity-50"
+                    >
                       <ThumbsDown className="h-5 w-5" />
                       <span>Reject</span>
                     </button>
@@ -873,6 +993,59 @@ export default function ViewRequisitionPage() {
           </div>
         )}
       </div>
+      {dialog === 'reject' && (
+        <ReasonDialog
+          title={`Reject ${requisition.prNumber}`}
+          label="Reason"
+          confirmLabel="Reject"
+          required
+          onClose={() => setDialog(null)}
+          onConfirm={async (reason) => {
+            await purchaseRequisitionService.rejectRequisition(requisitionId, reason);
+            setDialog(null);
+            setNotice('Requisition rejected.');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {dialog === 'info' && (
+        <ReasonDialog
+          title="Request more information"
+          label="What do you need to know?"
+          confirmLabel="Send back"
+          tone="primary"
+          required
+          onClose={() => setDialog(null)}
+          onConfirm={async (message) => {
+            await purchaseRequisitionService.requestInfo(requisitionId, message);
+            setDialog(null);
+            setNotice('Sent back to the requester for information.');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {dialog === 'cancel' && (
+        <ReasonDialog
+          title={`Cancel ${requisition.prNumber}`}
+          label="Reason"
+          confirmLabel="Cancel requisition"
+          onClose={() => setDialog(null)}
+          onConfirm={async (reason) => {
+            await purchaseRequisitionService.cancelRequisition(requisitionId, reason || undefined);
+            setDialog(null);
+            setNotice('Requisition cancelled.');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {dialog === 'convert' && (
+        <ConvertRequisitionToPoModal
+          requisitionId={requisitionId}
+          prNumber={requisition.prNumber}
+          onClose={() => setDialog(null)}
+          onConverted={({ poId }) => router.push(`/procurement/purchase-orders/view/${poId}`)}
+        />
+      )}
       </>
       )}
     </div>

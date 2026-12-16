@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { MasterDataService, mdLabel, MDEmployee, MDWarehouse } from '@/services/master-data.service'
-import { purchaseRequisitionService, CreatePurchaseRequisitionDto, PRPriority } from '@/services/purchase-requisition.service'
+import { purchaseRequisitionService, CreatePurchaseRequisitionDto, PRPriority, apiErrorMessage } from '@/services/purchase-requisition.service'
+import { AttachmentsService } from '@/services/attachments.service'
 import {
   ArrowLeft,
   ArrowRight,
@@ -362,8 +363,13 @@ export default function AddRequisitionPage() {
     justification: form.justification,
     projectId: form.projectCode || undefined,
     budgetCode: form.budgetCode || undefined,
+    costCenter: form.costCenter || undefined,
     items: form.items.map(i => ({
       itemId: i.itemCode,
+      itemCode: i.itemCode,
+      itemName: i.itemName || i.description || i.itemCode,
+      uom: i.unit,
+      description: i.specifications || i.description,
       quantity: i.quantity,
       estimatedUnitPrice: i.estimatedPrice,
       requiredDate: form.deliveryDate,
@@ -381,12 +387,15 @@ export default function AddRequisitionPage() {
     setSubmitError(null)
     try {
       const created = await purchaseRequisitionService.createRequisition(buildRequisitionDto())
+      for (const file of form.attachments) {
+        await AttachmentsService.upload(file, 'purchase-requisition', created.id)
+      }
       if (!isDraft) {
-        await purchaseRequisitionService.submitRequisition((created as any).id)
+        await purchaseRequisitionService.submitRequisition(created.id)
       }
       router.push('/procurement/requisitions')
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to save requisition. Please try again.')
+      setSubmitError(apiErrorMessage(err, 'Failed to save requisition. Please try again.'))
       setIsSaving(false)
     }
   }
@@ -1223,8 +1232,20 @@ export default function AddRequisitionPage() {
                 <Upload className="h-10 w-10 text-gray-400 mb-3" />
                 <p className="text-sm text-gray-600 mb-2">Drag and drop files here, or click to browse</p>
                 <p className="text-xs text-gray-500 mb-3">Supported formats: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG (Max 10MB)</p>
+                <input
+                  id="pr-attachments"
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? [])
+                    setForm({ ...form, attachments: [...form.attachments, ...picked] })
+                    e.target.value = ''
+                  }}
+                />
                 <button
                   type="button"
+                  onClick={() => document.getElementById('pr-attachments')?.click()}
                   className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50"
                 >
                   Select Files

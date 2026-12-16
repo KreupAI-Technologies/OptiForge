@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { purchaseOrderService } from '@/services/purchase-order.service';
-import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
+import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
 import {
   ArrowLeft,
@@ -181,6 +181,7 @@ export default function AddPurchaseOrderPage() {
   // Modal state for the three "quick create" inputs (replaces window.prompt).
   const [prModalOpen, setPrModalOpen] = useState(false);
   const [prIdInput, setPrIdInput] = useState('');
+  const [loadedPrId, setLoadedPrId] = useState('');
   const [rfqModalOpen, setRfqModalOpen] = useState(false);
   const [rfqIdInput, setRfqIdInput] = useState('');
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
@@ -355,7 +356,16 @@ export default function AddPurchaseOrderPage() {
     setSuccessMessage(null);
     try {
       setSubmitting(true);
-      const pr = await purchaseRequisitionService.getRequisitionById(prId.trim());
+      // Accept the requisition number (PR-...) or its id.
+      let id = prId;
+      if (!/^[0-9a-f-]{36}$/i.test(prId)) {
+        const { data } = await purchaseRequisitionService.getAllRequisitions({ search: prId });
+        const hit = data.find((r) => r.prNumber.toLowerCase() === prId.toLowerCase()) ?? data[0];
+        if (!hit) throw new Error(`No requisition matches ${prId}`);
+        id = hit.id;
+      }
+      const pr = await purchaseRequisitionService.getRequisitionById(id);
+      setLoadedPrId(pr.id);
       setCreateFromRequisition(true);
       updateFormData('requisitionRef', pr.prNumber || prId.trim());
       const items: LineItem[] = (pr.items ?? []).map((it) => ({
@@ -374,7 +384,7 @@ export default function AddPurchaseOrderPage() {
       setSuccessMessage(`Loaded ${items.length} item(s) from ${pr.prNumber || prId.trim()}.`);
       setPrModalOpen(false);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to load purchase requisition');
+      setSubmitError(apiErrorMessage(err, 'Failed to load purchase requisition'));
     } finally {
       setSubmitting(false);
     }
@@ -454,27 +464,10 @@ export default function AddPurchaseOrderPage() {
       discountPercent: String(r.discount ?? r.discountPercentage ?? 0),
     }));
 
-    try {
-      setSubmitting(true);
-      // Persist via the bulk-import endpoint (creates a draft PO from parsed rows).
-      const created = await procurementPagesService.bulkImportPurchaseOrder(parsed, {
-        vendorId: selectedVendorId || formData.vendorName || undefined,
-        vendorName: formData.vendorName || undefined,
-        deliveryDate: formData.expectedDelivery || undefined,
-        deliveryAddress:
-          `${formData.deliveryAddress.street}, ${formData.deliveryAddress.city}`.trim() || undefined,
-      });
-      updateFormData('lineItems', importedItems);
-      const poNo = created?.poNumber ? ` (${created.poNumber})` : '';
-      setSuccessMessage(`Imported ${importedItems.length} line item(s)${poNo}. Review and save below.`);
-      setBulkModalOpen(false);
-    } catch (err) {
-      // Still populate the form so the user can proceed manually if the backend rejected it.
-      updateFormData('lineItems', importedItems);
-      setSubmitError(err instanceof Error ? err.message : 'Bulk import failed on the server.');
-    } finally {
-      setSubmitting(false);
-    }
+    // The lines join the form; Save / Submit below creates the PO once.
+    updateFormData('lineItems', [...formData.lineItems.filter((l) => l.itemCode || l.description), ...importedItems]);
+    setSuccessMessage(`Imported ${importedItems.length} line item(s). Review and save below.`);
+    setBulkModalOpen(false);
   };
 
   // Line Items Management
@@ -639,12 +632,20 @@ export default function AddPurchaseOrderPage() {
 
   const buildPODto = () => ({
     vendorId: selectedVendorId || formData.vendorName,
+    vendorName: formData.vendorName,
     deliveryDate: formData.expectedDelivery || new Date().toISOString().split('T')[0],
+    deliveryAddress:
+      [formData.deliveryAddress.street, formData.deliveryAddress.city].filter(Boolean).join(', ') || undefined,
     paymentTerms: formData.paymentTerms || 'Net 30',
     currency: 'INR',
+    prNumber: formData.requisitionRef || undefined,
+    prId: loadedPrId || undefined,
     notes: formData.requisitionRef ? `Requisition: ${formData.requisitionRef}` : undefined,
     items: formData.lineItems.map((it) => ({
       itemId: it.itemCode || it.description,
+      itemCode: it.itemCode || it.description,
+      itemName: it.description || it.itemCode,
+      uom: it.unit,
       quantity: Number(it.quantity || 0),
       unitPrice: Number(it.unitPrice || 0),
       discount: Number(it.discountPercent || 0),
@@ -654,8 +655,8 @@ export default function AddPurchaseOrderPage() {
   });
 
   const persistPO = async (): Promise<string | null> => {
-    const created = (await purchaseOrderService.createPurchaseOrder(buildPODto())) as any;
-    return created?.id ?? null;
+    const created = await purchaseOrderService.createPurchaseOrder(buildPODto());
+    return created.id;
   };
 
   const handleSaveDraft = async () => {
@@ -671,7 +672,7 @@ export default function AddPurchaseOrderPage() {
       setSuccessMessage('Purchase order saved as draft. Redirecting…');
       router.push('/procurement/purchase-orders');
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to save purchase order');
+      setSubmitError(apiErrorMessage(err, 'Failed to save purchase order'));
     } finally {
       setSubmitting(false);
     }
@@ -689,9 +690,9 @@ export default function AddPurchaseOrderPage() {
       const id = await persistPO();
       if (id) await purchaseOrderService.submitPurchaseOrder(id);
       setSuccessMessage('Purchase order submitted for approval. Redirecting…');
-      router.push('/procurement/purchase-orders');
+      router.push(id ? `/procurement/purchase-orders/view/${id}` : '/procurement/purchase-orders');
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to submit purchase order');
+      setSubmitError(apiErrorMessage(err, 'Failed to submit purchase order'));
     } finally {
       setSubmitting(false);
     }
@@ -708,10 +709,11 @@ export default function AddPurchaseOrderPage() {
       setSubmitting(true);
       const id = await persistPO();
       if (id) await purchaseOrderService.submitPurchaseOrder(id);
-      setSuccessMessage('Purchase order sent to vendor. Redirecting…');
-      router.push('/procurement/purchase-orders');
+      // A PO goes to the vendor only once it is approved (budget check); open it there.
+      setSuccessMessage('Purchase order submitted for approval; send it to the vendor once approved. Redirecting…');
+      router.push(id ? `/procurement/purchase-orders/view/${id}` : '/procurement/purchase-orders');
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to send purchase order');
+      setSubmitError(apiErrorMessage(err, 'Failed to send purchase order'));
     } finally {
       setSubmitting(false);
     }

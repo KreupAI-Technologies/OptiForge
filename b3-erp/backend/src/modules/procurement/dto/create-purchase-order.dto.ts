@@ -33,9 +33,10 @@ class POItemDto {
   @IsNotEmpty()
   itemName: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  description: string;
+  @IsOptional()
+  description?: string;
 
   @ApiProperty()
   @IsString()
@@ -81,20 +82,22 @@ class POItemDto {
 }
 
 export class CreatePurchaseOrderDto {
-  @ApiProperty()
+  /** Defaults to today. */
+  @ApiPropertyOptional()
   @IsDateString()
-  @IsNotEmpty()
-  poDate: string;
+  @IsOptional()
+  poDate?: string;
 
   @ApiProperty()
   @IsDateString()
   @IsNotEmpty()
   deliveryDate: string;
 
-  @ApiProperty({ enum: POType })
+  /** Defaults to Standard. */
+  @ApiPropertyOptional({ enum: POType })
   @IsEnum(POType)
-  @IsNotEmpty()
-  poType: POType;
+  @IsOptional()
+  poType?: POType;
 
   @ApiPropertyOptional()
   @IsString()
@@ -116,10 +119,11 @@ export class CreatePurchaseOrderDto {
   @IsNotEmpty()
   vendorName: string;
 
-  @ApiProperty()
+  /** Defaults to the main warehouse. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  deliveryAddress: string;
+  @IsOptional()
+  deliveryAddress?: string;
 
   @ApiPropertyOptional({ enum: DeliveryTerms })
   @IsEnum(DeliveryTerms)
@@ -142,15 +146,35 @@ export class CreatePurchaseOrderDto {
   @Type(() => POItemDto)
   items: POItemDto[];
 
-  @ApiProperty()
+  /** Defaults to the signed-in user. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  buyerId: string;
+  @IsOptional()
+  buyerId?: string;
 
-  @ApiProperty()
+  /** Defaults to the signed-in user. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  buyerName: string;
+  @IsOptional()
+  buyerName?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  prId?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  costCenter?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  project?: string;
 
   @ApiPropertyOptional()
   @IsString()

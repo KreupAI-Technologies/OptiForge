@@ -740,6 +740,7 @@ export default function ApprovalsPage() {
       <ExportApprovalsModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}
+        rows={filteredRequests}
       />
     </div>
   )

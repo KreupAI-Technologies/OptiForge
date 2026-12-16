@@ -61,7 +61,7 @@ describe('PurchaseRequisitionService', () => {
     it('rejects updating a non-draft PR', async () => {
       repo.findOne.mockResolvedValue({ id: 'pr1', status: PRStatus.SUBMITTED } as any);
       await expect(service.update('pr1', {} as any)).rejects.toThrow(
-        'Only draft PRs can be updated',
+        'Only draft, rejected or returned-for-information PRs can be updated',
       );
     });
 
@@ -78,7 +78,7 @@ describe('PurchaseRequisitionService', () => {
 
   describe('submit', () => {
     it('moves DRAFT to SUBMITTED', async () => {
-      const pr: any = { id: 'pr1', status: PRStatus.DRAFT };
+      const pr: any = { id: 'pr1', status: PRStatus.DRAFT, items: [{ estimatedTotal: 1 }] };
       repo.findOne.mockResolvedValue(pr);
       repo.save.mockImplementation(async (e: any) => e);
       const result = await service.submit('pr1');

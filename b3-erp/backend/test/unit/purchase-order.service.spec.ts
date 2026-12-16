@@ -96,7 +96,7 @@ describe('PurchaseOrderService', () => {
 
     describe('submit', () => {
         it('should change status to SUBMITTED', async () => {
-            const po = ProcurementFactory.createPurchaseOrder({ status: POStatus.DRAFT });
+            const po = ProcurementFactory.createPurchaseOrder({ status: POStatus.DRAFT, totalAmount: 100 });
             poRepository.findOne.mockResolvedValue(po as any);
             poRepository.save.mockResolvedValue({ ...po, status: POStatus.SUBMITTED } as any);
 
@@ -120,6 +120,19 @@ describe('PurchaseOrderService', () => {
             };
 
             poRepository.save.mockResolvedValue({ ...po, status: POStatus.APPROVED, isApproved: true } as any);
+            // Approval runs in a transaction; no budget row applies to this PO.
+            const budgetQb: any = {
+                setLock: jest.fn().mockReturnThis(),
+                where: jest.fn().mockReturnThis(),
+                andWhere: jest.fn().mockReturnThis(),
+                orderBy: jest.fn().mockReturnThis(),
+                getMany: jest.fn().mockResolvedValue([]),
+            };
+            const m: any = {
+                getRepository: (e: any) =>
+                    e === PurchaseOrder ? poRepository : { createQueryBuilder: () => budgetQb },
+            };
+            (poRepository as any).manager = { transaction: async (cb: any) => cb(m) };
 
             const result = await service.approve(po.id, approverData);
 
@@ -138,7 +151,7 @@ describe('PurchaseOrderService', () => {
             poRepository.findOne.mockResolvedValue(po as any);
 
             await expect(service.update(po.id, {})).rejects.toThrow(BadRequestException);
-            await expect(service.update(po.id, {})).rejects.toThrow('Only draft POs can be updated');
+            await expect(service.update(po.id, {})).rejects.toThrow('Only draft or rejected POs can be updated');
         });
 
         it('should update if status is DRAFT', async () => {

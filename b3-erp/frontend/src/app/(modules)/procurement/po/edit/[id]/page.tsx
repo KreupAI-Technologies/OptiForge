@@ -9,6 +9,7 @@ import {
   type POStatus,
   type UpdatePurchaseOrderDto,
 } from '@/services/purchase-order.service';
+import { apiErrorMessage } from '@/services/purchase-requisition.service';
 
 interface FormState {
   poNumber: string;
@@ -23,17 +24,6 @@ interface FormState {
   terms: string;
   totalAmount: number;
 }
-
-const PO_STATUS_OPTIONS: POStatus[] = [
-  'Draft',
-  'Pending Approval',
-  'Approved',
-  'Sent to Vendor',
-  'Partially Received',
-  'Fully Received',
-  'Closed',
-  'Cancelled',
-];
 
 export default function PurchaseOrderEditPage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
   const params = use(paramsPromise);
@@ -103,12 +93,11 @@ export default function PurchaseOrderEditPage({ params: paramsPromise }: { param
         currency: form.currency,
         notes: form.notes,
         terms: form.terms,
-        status: form.status,
       };
       await purchaseOrderService.updatePurchaseOrder(params.id, payload);
       router.push('/procurement/po');
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Failed to save purchase order');
+      setSaveError(apiErrorMessage(err, 'Failed to save purchase order'));
     } finally {
       setIsSaving(false);
     }
@@ -192,13 +181,8 @@ export default function PurchaseOrderEditPage({ params: paramsPromise }: { param
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-700 mb-1">Status</label>
-              <select value={form.status} onChange={(e) => setField('status', e.target.value as POStatus)} className={inputCls}>
-                {PO_STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+              <input type="text" value={form.status} readOnly className={`${inputCls} bg-gray-50`} />
+              <p className="mt-1 text-xs text-gray-500">Changed through submit, approve, send, close or cancel on the order.</p>
             </div>
             <div className="md:col-span-2 lg:col-span-3">
               <label className="block text-xs font-medium text-gray-700 mb-1">Notes</label>

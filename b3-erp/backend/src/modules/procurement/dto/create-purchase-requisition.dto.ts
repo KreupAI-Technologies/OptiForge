@@ -99,15 +99,17 @@ export class CreatePurchaseRequisitionDto {
   @IsNotEmpty()
   prType: PRType;
 
-  @ApiProperty()
+  /** Defaults to the signed-in user. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  requesterId: string;
+  @IsOptional()
+  requesterId?: string;
 
-  @ApiProperty()
+  /** Defaults to the signed-in user. */
+  @ApiPropertyOptional()
   @IsString()
-  @IsNotEmpty()
-  requesterName: string;
+  @IsOptional()
+  requesterName?: string;
 
   @ApiPropertyOptional()
   @IsString()

@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import RecordAttachments from './RecordAttachments'
 import {
   X,
   FileText,
@@ -1337,26 +1338,11 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
           {/* Related Documents */}
           <div className="bg-gray-50 p-3 rounded-lg">
             <h3 className="font-semibold text-gray-900 mb-3">Related Documents</h3>
-            <div className="space-y-2">
-              {[
-                { name: 'Original Requisition Form', type: 'PDF', size: '245 KB' },
-                { name: 'Budget Approval Document', type: 'PDF', size: '189 KB' },
-                { name: 'Supplier Quote - Option 1', type: 'PDF', size: '312 KB' }
-              ].map((doc, index) => (
-                <div key={index} className="flex items-center justify-between bg-white p-3 rounded border border-gray-200">
-                  <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-gray-400" />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{doc.name}</p>
-                      <p className="text-xs text-gray-500">{doc.type} • {doc.size}</p>
-                    </div>
-                  </div>
-                  <button className="text-blue-600 hover:text-blue-700 p-1">
-                    <Download className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
+            {requisition?.id ? (
+              <RecordAttachments entityType="purchase-requisition" entityId={requisition.id} readOnly />
+            ) : (
+              <p className="text-sm text-gray-500">No attachments.</p>
+            )}
           </div>
         </div>
 

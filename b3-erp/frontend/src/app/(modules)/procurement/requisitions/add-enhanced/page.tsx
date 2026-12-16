@@ -358,6 +358,9 @@ export default function AddRequisitionEnhancedPage() {
       budgetCode: form.budgetCode || undefined,
       items: form.items.map((it) => ({
         itemId: it.itemCode,
+        itemCode: it.itemCode,
+        itemName: it.itemName || it.itemCode,
+        uom: it.unit,
         quantity: Number(it.quantity ?? 0),
         estimatedUnitPrice: Number(it.estimatedPrice ?? 0),
         requiredDate: form.deliveryDate || new Date().toISOString().split('T')[0],
@@ -371,7 +374,7 @@ export default function AddRequisitionEnhancedPage() {
     if (!validateStep(currentStep)) return;
     try {
       const created = await purchaseRequisitionService.createRequisition(buildRequisitionDto());
-      await purchaseRequisitionService.submitRequisition((created as any).id);
+      await purchaseRequisitionService.submitRequisition(created.id);
       clearDraft();
       alert('Requisition submitted successfully!');
       router.push('/procurement/requisitions');

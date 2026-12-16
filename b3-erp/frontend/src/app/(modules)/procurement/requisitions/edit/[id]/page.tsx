@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { fetchRecordById } from '@/services/master-data.service';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
+import { purchaseRequisitionService, apiErrorMessage, PRPriority } from '@/services/purchase-requisition.service';
 import {
   ArrowLeft,
   Save,
@@ -102,46 +103,24 @@ export default function EditRequisitionPage() {
   const requisitionId = params.id as string;
 
   const [formData, setFormData] = useState<RequisitionFormData>({
-    prNumber: 'PR-2025-0142',
-    requestedBy: 'Anil Kumar Sharma',
-    requesterEmail: 'anil.sharma@b3macbis.com',
-    requesterDepartment: 'Production',
-    requestDate: '2025-10-15',
-    requiredByDate: '2025-10-30',
-    priority: 'high',
-    purpose: 'Replacement of worn-out machinery parts and critical raw materials for ongoing production',
-    justification: 'Current machinery parts are showing significant wear and tear affecting production efficiency by 15%. Immediate replacement required to maintain production targets for Q4 2025. Raw materials stock has reached reorder level.',
-    budgetCode: 'PROD-2025-Q4',
-    costCenter: 'PROD-001',
-    items: [
-      {
-        id: '1',
-        itemCode: 'SP-CNC-2045',
-        description: 'CNC Router Spindle Bearing Assembly',
-        specifications: 'High-precision bearing, SKF/NSK brand, 60mm bore, 110mm OD, sealed type',
-        quantity: 2,
-        unit: 'Nos',
-        estimatedUnitPrice: 12500,
-        estimatedTotal: 25000,
-        preferredVendor: 'SKF India Ltd',
-        category: 'spare_parts',
-      },
-      {
-        id: '2',
-        itemCode: 'RM-PLY-001',
-        description: 'Commercial Grade Plywood 19mm',
-        specifications: 'BWP grade, 8x4 ft, ISI marked, moisture resistant, smooth finish both sides',
-        quantity: 150,
-        unit: 'Sheets',
-        estimatedUnitPrice: 1850,
-        estimatedTotal: 277500,
-        preferredVendor: 'Greenply Industries',
-        category: 'raw_materials',
-      },
-    ],
-    notes: 'Urgent requirement for production line 3. Please expedite approval process.',
-    attachments: ['technical_specs.pdf', 'machinery_inspection_report.pdf'],
+    prNumber: '',
+    requestedBy: '',
+    requesterEmail: '',
+    requesterDepartment: '',
+    requestDate: '',
+    requiredByDate: '',
+    priority: 'medium',
+    purpose: '',
+    justification: '',
+    budgetCode: '',
+    costCenter: '',
+    items: [],
+    notes: '',
+    attachments: [],
   });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const [newItem, setNewItem] = useState<Partial<RequisitionItem>>({
     itemCode: '',
@@ -155,14 +134,46 @@ export default function EditRequisitionPage() {
     category: '',
   });
 
-  // Fetch the live record and prefill when available; existing mock stays as fallback
   useEffect(() => {
     if (!requisitionId) return;
-    fetchRecordById<RequisitionFormData>('/procurement/purchase-requisitions', requisitionId).then((record) => {
-      if (record) {
-        setFormData((prev) => ({ ...prev, ...record }));
-      }
-    });
+    let cancelled = false;
+    purchaseRequisitionService
+      .getRequisitionById(requisitionId)
+      .then((pr) => {
+        if (cancelled) return;
+        setFormData({
+          prNumber: pr.prNumber,
+          requestedBy: pr.requestedByName,
+          requesterEmail: '',
+          requesterDepartment: pr.department,
+          requestDate: pr.requestDate,
+          requiredByDate: pr.requiredDate,
+          priority: (pr.priority?.toLowerCase() as RequisitionFormData['priority']) || 'medium',
+          purpose: pr.title,
+          justification: pr.justification ?? '',
+          budgetCode: pr.budgetCode ?? '',
+          costCenter: '',
+          items: pr.items.map((it) => ({
+            id: it.id,
+            itemCode: it.itemCode,
+            description: it.itemName,
+            specifications: it.description ?? '',
+            quantity: it.quantity,
+            unit: it.unit || 'Nos',
+            estimatedUnitPrice: it.estimatedUnitPrice,
+            estimatedTotal: it.estimatedTotalPrice,
+            preferredVendor: '',
+            category: 'raw_materials',
+          })),
+          notes: pr.description ?? '',
+          attachments: [],
+        });
+      })
+      .catch((err) => !cancelled && setError(apiErrorMessage(err, 'Failed to load requisition')))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
   }, [requisitionId]);
 
   const updateFormData = (field: keyof RequisitionFormData, value: any) => {
@@ -229,10 +240,41 @@ export default function EditRequisitionPage() {
     }).format(amount);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Form submitted:', formData);
-    router.push(`/procurement/requisitions/view/${requisitionId}`);
+    if (!formData.items.length) {
+      setError('Add at least one item.');
+      return;
+    }
+    const priorityMap: Record<string, PRPriority> = { low: 'Low', medium: 'Medium', high: 'High', urgent: 'Urgent' };
+    setSaving(true);
+    setError(null);
+    try {
+      await purchaseRequisitionService.updateRequisition(requisitionId, {
+        title: formData.purpose,
+        description: formData.notes,
+        department: formData.requesterDepartment,
+        priority: priorityMap[formData.priority || 'medium'],
+        requiredDate: formData.requiredByDate,
+        justification: formData.justification,
+        budgetCode: formData.budgetCode || undefined,
+        costCenter: formData.costCenter || undefined,
+        items: formData.items.map((it) => ({
+          itemId: it.itemCode,
+          itemCode: it.itemCode,
+          itemName: it.description || it.itemCode,
+          description: it.specifications,
+          uom: it.unit,
+          quantity: Number(it.quantity) || 0,
+          estimatedUnitPrice: Number(it.estimatedUnitPrice) || 0,
+          requiredDate: formData.requiredByDate,
+        })),
+      });
+      router.push(`/procurement/requisitions/view/${requisitionId}`);
+    } catch (err) {
+      setError(apiErrorMessage(err, 'Failed to save requisition'));
+      setSaving(false);
+    }
   };
 
   const handleCancel = () => {
@@ -267,15 +309,22 @@ export default function EditRequisitionPage() {
               </button>
               <button
                 onClick={handleSubmit}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                disabled={saving || loading}
+                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
-                <span>Save Changes</span>
+                <span>{saving ? 'Saving...' : 'Save Changes'}</span>
               </button>
             </div>
           </div>
         </div>
       </div>
+      {loading && (
+        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading requisition...</div>
+      )}
+      {error && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         {/* Requester Information */}
@@ -763,35 +812,7 @@ export default function EditRequisitionPage() {
             <Upload className="h-6 w-6 mr-2 text-blue-600" />
             Attachments
           </h2>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center">
-            <Upload className="h-12 w-12 text-gray-400 mb-3" />
-            <p className="text-sm text-gray-600 mb-2">Upload specifications, drawings, or quotes</p>
-            <button
-              type="button"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Browse Files
-            </button>
-          </div>
-          {formData.attachments.length > 0 && (
-            <div className="mt-4 space-y-2">
-              {formData.attachments.map((file, index) => (
-                <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded border border-gray-200">
-                  <div className="flex items-center space-x-2">
-                    <FileText className="h-5 w-5 text-blue-600" />
-                    <span className="text-sm text-gray-900">{file}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
-                  >
-                    <Trash2 className="h-5 w-5 text-red-600" />
-                    <span className="text-red-600">Delete</span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
+          <RecordAttachments entityType="purchase-requisition" entityId={requisitionId} />
         </div>
 
         {/* Action Buttons */}

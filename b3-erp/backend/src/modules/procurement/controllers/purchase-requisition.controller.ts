@@ -18,7 +18,13 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { PurchaseRequisitionService } from '../services/purchase-requisition.service';
+import { PurchaseOrderService } from '../services/purchase-order.service';
 import {
+  ApprovePurchaseRequisitionDto,
+  CancelPurchaseRequisitionDto,
+  ConvertRequisitionToPoDto,
+  RejectPurchaseRequisitionDto,
+  RequestPurchaseRequisitionInfoDto,
   CreatePurchaseRequisitionDto,
   UpdatePurchaseRequisitionDto,
   PurchaseRequisitionResponseDto,
@@ -29,6 +35,7 @@ import {
 export class PurchaseRequisitionController {
   constructor(
     private readonly prService: PurchaseRequisitionService,
+    private readonly poService: PurchaseOrderService,
   ) {}
 
   @Post()
@@ -58,8 +65,22 @@ export class PurchaseRequisitionController {
     @Query('status') status?: string,
     @Query('requesterId') requesterId?: string,
     @Query('department') department?: string,
+    @Query('priority') priority?: string,
+    @Query('search') search?: string,
   ): Promise<PurchaseRequisitionResponseDto[]> {
-    return this.prService.findAll({ status, requesterId, department });
+    return this.prService.findAll({ status, requesterId, department, priority, search });
+  }
+
+  @Get('pending-approvals')
+  @ApiOperation({ summary: 'Requisitions waiting for approval' })
+  async pendingApprovals(): Promise<PurchaseRequisitionResponseDto[]> {
+    return this.prService.pendingApprovals();
+  }
+
+  @Get('department-summary')
+  @ApiOperation({ summary: 'Requisition count and value per department' })
+  async departmentSummary(): Promise<{ department: string; count: number; totalValue: number }[]> {
+    return this.prService.departmentSummary();
   }
 
   @Get(':id')
@@ -123,9 +144,9 @@ export class PurchaseRequisitionController {
   })
   async approve(
     @Param('id') id: string,
-    @Body() approverData: any,
+    @Body() dto: ApprovePurchaseRequisitionDto,
   ): Promise<PurchaseRequisitionResponseDto> {
-    return this.prService.approve(id, approverData);
+    return this.prService.approve(id, { notes: dto.notes });
   }
 
   @Post(':id/reject')
@@ -138,9 +159,9 @@ export class PurchaseRequisitionController {
   })
   async reject(
     @Param('id') id: string,
-    @Body() rejectionData: any,
+    @Body() dto: RejectPurchaseRequisitionDto,
   ): Promise<PurchaseRequisitionResponseDto> {
-    return this.prService.reject(id, rejectionData);
+    return this.prService.reject(id, { reason: dto.reason });
   }
 
   @Post(':id/request-info')
@@ -153,23 +174,28 @@ export class PurchaseRequisitionController {
   })
   async requestInfo(
     @Param('id') id: string,
-    @Body() infoData: any,
+    @Body() dto: RequestPurchaseRequisitionInfoDto,
   ): Promise<PurchaseRequisitionResponseDto> {
-    return this.prService.requestInfo(id, infoData);
+    return this.prService.requestInfo(id, { message: dto.message });
+  }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: 'Cancel purchase requisition' })
+  async cancel(
+    @Param('id') id: string,
+    @Body() dto: CancelPurchaseRequisitionDto,
+  ): Promise<PurchaseRequisitionResponseDto> {
+    return this.prService.cancel(id, dto.reason);
   }
 
   @Post(':id/convert-to-po')
-  @ApiOperation({ summary: 'Convert PR to Purchase Order' })
+  @ApiOperation({ summary: 'Raise a draft purchase order from an approved requisition' })
   @ApiParam({ name: 'id', description: 'Purchase Requisition ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Purchase requisition converted to PO successfully',
-    type: PurchaseRequisitionResponseDto,
-  })
   async convertToPO(
     @Param('id') id: string,
-    @Body() poData: any,
-  ): Promise<PurchaseRequisitionResponseDto> {
-    return this.prService.convertToPO(id, poData);
+    @Body() dto: ConvertRequisitionToPoDto,
+  ): Promise<{ requisition: PurchaseRequisitionResponseDto; poId: string; poNumber: string }> {
+    const { poId, poNumber } = await this.poService.createFromRequisition(id, dto);
+    return { requisition: await this.prService.findOne(id), poId, poNumber };
   }
 }
