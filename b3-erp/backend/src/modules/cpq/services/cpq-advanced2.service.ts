@@ -59,6 +59,18 @@ export class CPQMarginGuardrailService {
     return this.marginGuardrailRepository.save(entity);
   }
 
+  async update(
+    companyId: string,
+    id: string,
+    data: Partial<CPQMarginGuardrail>,
+  ): Promise<CPQMarginGuardrail> {
+    const entity = await this.findOne(companyId, id);
+    const { id: _i, companyId: _c, createdAt: _a, updatedAt: _u, ...rest } =
+      data as Partial<CPQMarginGuardrail> & Record<string, unknown>;
+    Object.assign(entity, rest);
+    return this.marginGuardrailRepository.save(entity);
+  }
+
   async findAll(companyId: string): Promise<CPQMarginGuardrail[]> {
     return this.marginGuardrailRepository.find({
       where: { companyId },

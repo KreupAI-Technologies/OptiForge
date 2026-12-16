@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Repository } from 'typeorm';
 import {
   CPQDocumentTemplate,
@@ -44,6 +45,27 @@ export class CPQDocumentService {
   ): Promise<CPQDocumentTemplate> {
     const entity = this.templateRepo.create({ ...data, companyId });
     return this.templateRepo.save(entity);
+  }
+
+  async updateTemplate(
+    companyId: string,
+    id: string,
+    data: Partial<CPQDocumentTemplate>,
+  ): Promise<CPQDocumentTemplate> {
+    const entity = await this.findTemplate(companyId, id);
+    const { id: _id, companyId: _c, createdAt: _a, ...rest } = data as Partial<CPQDocumentTemplate> & { createdAt?: unknown };
+    Object.assign(entity, rest);
+    return this.templateRepo.save(entity);
+  }
+
+  /** Templates that generated documents refer to are kept. */
+  async deleteTemplate(companyId: string, id: string): Promise<void> {
+    const entity = await this.findTemplate(companyId, id);
+    const used = await this.documentRepo.count({ where: { companyId, templateId: id } });
+    if (used > 0) {
+      throw new ConflictException(`Template is used by ${used} generated document(s); archive it instead`);
+    }
+    await this.templateRepo.remove(entity);
   }
 
   async findTemplate(
@@ -95,7 +117,6 @@ export class CPQDocumentService {
       customerName?: string;
       content?: string;
       variables?: Record<string, unknown>;
-      generatedBy?: string;
     },
   ): Promise<CPQGeneratedDocument> {
     let baseContent = data.content ?? '';
@@ -129,9 +150,22 @@ export class CPQDocumentService {
       customerName: data.customerName ?? undefined,
       content: resolvedContent,
       status: 'generated',
-      generatedBy: data.generatedBy ?? undefined,
+      generatedBy: TenantContext.current()?.username ?? undefined,
     });
     return this.documentRepo.save(doc);
+  }
+
+  /** Record that a generated document went to the customer (generated -> sent only). */
+  async markSent(companyId: string, id: string): Promise<CPQGeneratedDocument> {
+    const result = await this.documentRepo.update(
+      { id, companyId, status: 'generated' },
+      { status: 'sent' },
+    );
+    if (!result.affected) {
+      const doc = await this.findDocument(companyId, id);
+      throw new ConflictException(`Document is ${doc.status}; only a generated document can be marked sent`);
+    }
+    return this.findDocument(companyId, id);
   }
 
   /**

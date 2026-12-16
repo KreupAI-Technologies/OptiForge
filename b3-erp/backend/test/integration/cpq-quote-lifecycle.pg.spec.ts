@@ -21,6 +21,10 @@ import {
   ProductConfiguration,
   ProductOption,
 } from '../../src/modules/cpq/entities/product-configuration.entity';
+import { CPQPricingVersion } from '../../src/modules/cpq/entities/cpq-advanced.entity';
+import { CPQPricingVersionService } from '../../src/modules/cpq/services/cpq-advanced.service';
+import { CPQDocumentTemplate, CPQGeneratedDocument } from '../../src/modules/cpq/entities/cpq-document.entity';
+import { CPQDocumentService } from '../../src/modules/cpq/services/cpq-document.service';
 import { CPQAnalyticsDashboardsService } from '../../src/modules/cpq/services/cpq-analytics-dashboards.service';
 import {
   ContentLibraryItem,
@@ -339,5 +343,33 @@ describePg('CPQ quote lifecycle', () => {
     await rep(() => docs.recordProposalView(A, p.id));
     const accepted = await rep(() => docs.recordProposalResponse(A, p.id, true));
     expect(accepted).toMatchObject({ status: ProposalStatus.ACCEPTED, viewCount: 1, approvedBy: 'manager' });
+  });
+
+  it('pricing versions: activation by someone else supersedes the live one; the live one is not archived', async () => {
+    const versions = new CPQPricingVersionService(ds.getRepository(CPQPricingVersion));
+    const v1 = await rep(() => versions.create(A, { version: 'PB-1', name: 'Base', status: 'active' } as Partial<CPQPricingVersion>));
+    expect(v1).toMatchObject({ status: 'draft', createdBy: 'rep' });
+    await expect(rep(() => versions.activate(A, v1.id))).rejects.toThrow(/approve/);
+    expect((await manager(() => versions.activate(A, v1.id))).status).toBe('active');
+    const v2 = await rep(() => versions.create(A, { version: 'PB-2', name: 'Spring' } as Partial<CPQPricingVersion>));
+    await manager(() => versions.activate(A, v2.id));
+    expect((await rep(() => versions.findOne(A, v1.id))).status).toBe('superseded');
+    await expect(rep(() => versions.archive(A, v2.id))).rejects.toThrow(/active version/);
+    expect((await rep(() => versions.archive(A, v1.id))).status).toBe('archived');
+  });
+
+  it('document templates in use are kept; generated documents record the actor and are sent once', async () => {
+    const documents = new CPQDocumentService(ds.getRepository(CPQDocumentTemplate), ds.getRepository(CPQGeneratedDocument));
+    const t = await rep(() => documents.createTemplate(A, { name: 'Cover', documentType: 'quote', content: 'Dear {{customerName}}' }));
+    const edited = await rep(() => documents.updateTemplate(A, t.id, { name: 'Cover letter', companyId: 'other' } as Partial<CPQDocumentTemplate>));
+    expect(edited).toMatchObject({ name: 'Cover letter', companyId: A });
+    const doc = await rep(() => documents.generate(A, { templateId: t.id, customerName: 'Harbour Grill' }));
+    expect(doc).toMatchObject({ content: 'Dear Harbour Grill', generatedBy: 'rep', status: 'generated' });
+    await expect(rep(() => documents.deleteTemplate(A, t.id))).rejects.toThrow(/used by 1/);
+    expect((await rep(() => documents.markSent(A, doc.id))).status).toBe('sent');
+    await expect(rep(() => documents.markSent(A, doc.id))).rejects.toThrow(/only a generated/);
+    const spare = await rep(() => documents.createTemplate(A, { name: 'Spare', documentType: 'quote' }));
+    await rep(() => documents.deleteTemplate(A, spare.id));
+    expect(await rep(() => documents.findAllTemplates(A))).toHaveLength(1);
   });
 });
