@@ -150,25 +150,7 @@ export class OrderController {
     );
   }
 
-  @Post(':id/handover-package')
-  async createHandoverPackage(
-    @Param('id') id: string,
-    @Body('createdBy') createdBy: string,
-  ) {
-    return this.orderService.createHandoverPackage(id, createdBy);
-  }
-
-  @Patch(':id/handover-to-production')
-  async handoverToProduction(
-    @Param('id') id: string,
-    @Body() handoverData: { acceptedBy: string; acceptanceRemarks?: string },
-  ): Promise<SalesOrder> {
-    return this.orderService.handoverToProduction(
-      id,
-      handoverData.acceptedBy,
-      handoverData.acceptanceRemarks,
-    );
-  }
+  // Handover to the project team / production: sales/handovers (HandoverService).
 
   // Approval Workflow Endpoints
   @Get('approvals/pending')

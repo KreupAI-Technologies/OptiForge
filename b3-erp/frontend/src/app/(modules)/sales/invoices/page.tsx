@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft,
   FileText,
@@ -17,44 +17,32 @@ import {
   Eye
 } from 'lucide-react';
 import Link from 'next/link';
-import { InvoiceService } from '@/services/invoice.service';
+import { Invoice, InvoiceService, InvoiceStatus, InvoiceType } from '@/services/invoice.service';
+import { bucketOf } from '@/components/sales/SalesInvoicesBoard';
+import { exportToCsv } from '@/lib/export';
 
-interface InvoiceSummary {
-  total: number;
-  count: number;
-}
+type Bucket = 'pending' | 'paid' | 'overdue';
 
 interface RecentInvoice {
   id: string;
   invoiceNumber: string;
   customerName: string;
-  date: string;
-  dueDate: string;
+  dueDate: Date;
   amount: number;
-  status: string;
-  paymentDate?: string;
+  status: Bucket;
 }
 
-// Map backend InvoiceStatus enum values to the page's simplified status buckets.
-const normalizeStatus = (raw: string): string => {
-  const s = (raw ?? '').toString().toUpperCase();
-  if (s === 'PAID') return 'paid';
-  if (s === 'OVERDUE') return 'overdue';
-  if (s === 'PARTIALLY_PAID' || s === 'POSTED' || s === 'APPROVED' || s === 'PENDING_APPROVAL' || s === 'DRAFT') {
-    return 'pending';
-  }
-  return 'pending';
-};
+const empty = () => ({
+  pending: { total: 0, count: 0 },
+  paid: { total: 0, count: 0 },
+  overdue: { total: 0, count: 0 },
+  creditNotes: { total: 0, count: 0 },
+});
 
 export default function InvoicesPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [recentInvoices, setRecentInvoices] = useState<RecentInvoice[]>([]);
-  const [summaryData, setSummaryData] = useState({
-    pending: { total: 0, count: 0 },
-    paid: { total: 0, count: 0 },
-    overdue: { total: 0, count: 0 },
-    creditNotes: { total: 0, count: 0 },
-  });
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [summaryData, setSummaryData] = useState(empty());
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -64,56 +52,31 @@ export default function InvoicesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const response = (await InvoiceService.getAllInvoices({ limit: 100 })) as any;
-        const raw: any[] = Array.isArray(response) ? response : (response?.data ?? []);
-
-        const mapped: RecentInvoice[] = raw.map((inv) => ({
-          id: String(inv.id ?? ''),
-          invoiceNumber: inv.invoiceNumber ?? inv.number ?? '',
-          customerName: inv.customerName ?? inv.customer?.name ?? '',
-          date: inv.invoiceDate ?? inv.date ?? '',
-          dueDate: inv.dueDate ?? '',
-          amount: Number(inv.totalAmount ?? inv.amount ?? 0),
-          status: normalizeStatus(inv.status),
-          paymentDate: inv.paidAt ?? inv.paymentDate ?? undefined,
-        }));
-
-        // Derive summary buckets defensively from the fetched invoices.
-        const summary = {
-          pending: { total: 0, count: 0 },
-          paid: { total: 0, count: 0 },
-          overdue: { total: 0, count: 0 },
-          creditNotes: { total: 0, count: 0 },
-        };
-        raw.forEach((inv) => {
-          const amount = Number(inv.totalAmount ?? inv.amount ?? 0);
-          const type = (inv.type ?? '').toString().toUpperCase();
-          if (type === 'CREDIT_NOTE') {
-            summary.creditNotes.total += amount;
-            summary.creditNotes.count += 1;
-            return;
-          }
-          const bucket = normalizeStatus(inv.status);
-          if (bucket === 'paid') {
-            summary.paid.total += amount;
-            summary.paid.count += 1;
-          } else if (bucket === 'overdue') {
-            summary.overdue.total += amount;
-            summary.overdue.count += 1;
-          } else {
-            summary.pending.total += amount;
-            summary.pending.count += 1;
-          }
+        const [sales, notes] = await Promise.all([
+          InvoiceService.getAllInvoices({ type: InvoiceType.SALES }),
+          InvoiceService.getAllInvoices({ type: InvoiceType.CREDIT_NOTE }),
+        ]);
+        const summary = empty();
+        const live = sales.data.filter((inv) => bucketOf(inv));
+        live.forEach((inv) => {
+          const b = bucketOf(inv)!;
+          summary[b].total += b === 'paid' ? inv.totalAmount : inv.amountDue;
+          summary[b].count += 1;
         });
-
+        notes.data
+          .filter((n) => n.status !== InvoiceStatus.CANCELLED && n.status !== InvoiceStatus.VOID)
+          .forEach((n) => {
+            summary.creditNotes.total += n.totalAmount;
+            summary.creditNotes.count += 1;
+          });
         if (!cancelled) {
-          setRecentInvoices(mapped.slice(0, 5));
+          setInvoices(live);
           setSummaryData(summary);
         }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load invoices');
-          setRecentInvoices([]);
+          setInvoices([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -124,6 +87,53 @@ export default function InvoicesPage() {
       cancelled = true;
     };
   }, []);
+
+  const recentInvoices: RecentInvoice[] = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return invoices
+      .filter((i) => !q || i.invoiceNumber.toLowerCase().includes(q) || i.partyName.toLowerCase().includes(q))
+      .sort((a, b) => new Date(b.invoiceDate).getTime() - new Date(a.invoiceDate).getTime())
+      .slice(0, q ? 20 : 5)
+      .map((i) => ({
+        id: i.id,
+        invoiceNumber: i.invoiceNumber,
+        customerName: i.partyName,
+        dueDate: i.dueDate,
+        amount: i.totalAmount,
+        status: bucketOf(i)!,
+      }));
+  }, [invoices, searchQuery]);
+
+  // Collection rate: share of the posted value already received. Days to pay: invoice date
+  // to the last change on fully paid invoices (when the settling receipt posted).
+  const posted = invoices.filter((i) => i.isPosted);
+  const postedValue = posted.reduce((s, i) => s + i.totalAmount, 0);
+  const received = posted.reduce((s, i) => s + i.amountPaid, 0);
+  const collectionRate = postedValue > 0 ? Math.round((received / postedValue) * 100) : null;
+  const paid = invoices.filter((i) => bucketOf(i) === 'paid');
+  const avgDaysToPay = paid.length
+    ? Math.round(
+        paid.reduce((s, i) => s + Math.max(0, new Date(i.updatedAt).getTime() - new Date(i.invoiceDate).getTime()), 0) /
+          paid.length /
+          86_400_000,
+      )
+    : null;
+
+  const exportAll = () =>
+    exportToCsv(
+      `sales-invoices-${new Date().toISOString().slice(0, 10)}`,
+      invoices.map((i) => ({
+        invoice: i.invoiceNumber,
+        customer: i.partyName,
+        invoiceDate: new Date(i.invoiceDate).toISOString().slice(0, 10),
+        dueDate: new Date(i.dueDate).toISOString().slice(0, 10),
+        status: i.statusLabel || i.status,
+        total: i.totalAmount,
+        paid: i.amountPaid,
+        due: i.amountDue,
+        currency: i.currency,
+      })),
+    );
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -167,7 +177,11 @@ export default function InvoicesPage() {
             <ArrowLeft className="w-5 h-5 text-gray-700" />
           </button>
           <div className="flex items-center gap-3 ml-auto">
-            <button className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">
+            <button
+              onClick={exportAll}
+              disabled={!invoices.length}
+              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors disabled:opacity-50"
+            >
               <Download className="w-4 h-4 inline mr-2" />
               Export
             </button>
@@ -309,7 +323,11 @@ export default function InvoicesPage() {
                 </div>
               )}
               {recentInvoices.map((invoice) => (
-                <div key={invoice.id} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors border border-gray-100">
+                <Link
+                  key={invoice.id}
+                  href={`/sales/invoices/${invoice.id}`}
+                  className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
+                >
                   <div className="flex items-center gap-3">
                     <div className={`p-2 rounded-lg ${getStatusColor(invoice.status)}`}>
                       {getStatusIcon(invoice.status)}
@@ -323,30 +341,30 @@ export default function InvoicesPage() {
                     <p className="font-semibold text-gray-900">₹{invoice.amount.toLocaleString('en-IN')}</p>
                     <p className="text-sm text-gray-600">Due: {new Date(invoice.dueDate).toLocaleDateString('en-IN')}</p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Monthly Overview */}
+        {/* Overview */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
           <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-blue-600" />
-            Monthly Overview
+            Overview
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Total Invoiced</p>
-              <p className="text-2xl font-bold text-gray-900">₹{((summaryData.pending.total + summaryData.paid.total + summaryData.overdue.total) / 10000000).toFixed(2)}Cr</p>
+              <p className="text-2xl font-bold text-gray-900">₹{(invoices.reduce((t, i) => t + i.totalAmount, 0) / 10000000).toFixed(2)}Cr</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Collection Rate</p>
-              <p className="text-2xl font-bold text-green-600">73%</p>
+              <p className="text-2xl font-bold text-green-600">{collectionRate === null ? '—' : `${collectionRate}%`}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Avg Payment Time</p>
-              <p className="text-2xl font-bold text-gray-900">28 days</p>
+              <p className="text-2xl font-bold text-gray-900">{avgDaysToPay === null ? '—' : `${avgDaysToPay} days`}</p>
             </div>
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-2">Outstanding</p>

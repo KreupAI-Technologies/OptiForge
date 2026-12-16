@@ -38,9 +38,7 @@ import { SalesReportService } from './services/sales-report.service';
 import { Handover } from './entities/handover.entity';
 import { HandoverPackageDocument } from './entities/handover-package-document.entity';
 import { HandoverController } from './controllers/handover.controller';
-import { HandoverPackageDocumentController } from './controllers/handover-package-document.controller';
 import { HandoverService } from './services/handover.service';
-import { HandoverPackageDocumentService } from './services/handover-package-document.service';
 import { RFPController } from './rfp.controller';
 import { RFPService } from './rfp.service';
 import { ApprovalWorkflowService } from './services/approval-workflow.service';
@@ -56,6 +54,7 @@ import { SalesMastersService } from './services/sales-masters.service';
 import { OrderFulfilmentListener } from './listeners/order-fulfilment.listener';
 import { FinanceModule } from '../finance/finance.module';
 import { InventoryModule } from '../inventory/inventory.module';
+import { ProjectManagementModule } from '../project-management/project-management.module';
 import { SalesReturnService } from './services/sales-return.service';
 import { SalesReturnController } from './controllers/sales-return.controller';
 
@@ -85,6 +84,7 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     forwardRef(() => WorkflowModule),
     forwardRef(() => FinanceModule),
     forwardRef(() => InventoryModule),
+    forwardRef(() => ProjectManagementModule),
   ],
   controllers: [
     RFPController,
@@ -103,7 +103,6 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     SpecialPriceController,
     PriceListItemController,
     HandoverController,
-    HandoverPackageDocumentController,
   ],
   providers: [
     RFPService,
@@ -124,7 +123,6 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     SalesTargetService,
     SalesReportService,
     HandoverService,
-    HandoverPackageDocumentService,
     OrderFulfilmentListener,
     SalesReturnService,
   ],

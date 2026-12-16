@@ -16,6 +16,5 @@ function asArray<T>(d: any): T[] { return Array.isArray(d) ? d : (d?.data ?? [])
 
 export const salesPagesService = {
   async getQuotations(): Promise<any[]> { return asArray(await request('/sales/quotations')); },
-  async getHandovers(): Promise<any[]> { return asArray(await request('/sales/handovers')); },
   async getPaymentTerms(): Promise<any[]> { return asArray(await request('/sales/settings/terms')); },
 };
