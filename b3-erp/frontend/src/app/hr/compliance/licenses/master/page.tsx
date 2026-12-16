@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Award, Search, CheckCircle, AlertCircle, Clock, FileText, Download } from 'lucide-react';
+import { HRComplianceService } from '@/services/hr-compliance.service';
 import { HrComplianceDocsService, ComplianceLicense } from '@/services/hr-compliance-docs.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
@@ -42,7 +43,7 @@ export default function Page() {
         category: (r.category as License['category']) || 'other',
         issueDate: r.issueDate || '',
         expiryDate: r.expiryDate || '',
-        status: (r.status as License['status']) || 'active',
+        status: (r.status === 'renewal_in_progress' ? 'pending_renewal' : (r.status as License['status'])) || 'active',
         location: r.location || '',
         applicableTo: r.applicableTo || '',
         renewalFrequency: (r.renewalFrequency as License['renewalFrequency']) || 'annual',
@@ -97,8 +98,8 @@ export default function Page() {
   const handleInitiateRenewal = async (id: string) => {
     try {
       setUpdatingId(id);
-      await HrComplianceDocsService.updateLicense(id, { status: 'under_renewal' });
-      setLicenses(prev => prev.map(l => l.id === id ? { ...l, status: 'under_renewal' as License['status'] } : l));
+      await HRComplianceService.startLicenceRenewal(id, {});
+      setLicenses(prev => prev.map(l => l.id === id ? { ...l, status: 'pending_renewal' as License['status'] } : l));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed to initiate renewal');
     } finally {
@@ -476,7 +477,7 @@ export default function Page() {
                 <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
                   <option value="active">Active</option>
                   <option value="expired">Expired</option>
-                  <option value="under_renewal">Under Renewal</option>
+                  <option value="pending_renewal">Renewal in progress</option>
                 </select>
               </div>
               <div>

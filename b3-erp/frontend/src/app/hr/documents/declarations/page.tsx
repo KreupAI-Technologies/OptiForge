@@ -2,8 +2,9 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { FileSignature, Plus, Eye, Edit, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import apiClient from '@/lib/api-client';
+import { AttachmentsService } from '@/services/attachments.service';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
-import { DocumentManagementService, ComplianceDocument } from '@/services/document-management.service';
 
 interface Declaration {
   id: string;
@@ -16,6 +17,7 @@ interface Declaration {
   approvedBy?: string;
   approvedOn?: string;
   remarks?: string;
+  meta?: Record<string, unknown>;
 }
 
 export default function DeclarationsPage() {
@@ -66,15 +68,35 @@ export default function DeclarationsPage() {
     });
   };
 
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  // Attach the investment proof to the declaration; HR verifies it later.
+  const uploadProof = async (dec: Declaration, file: File) => {
+    setUploadingId(dec.id);
+    try {
+      const attachment = await AttachmentsService.upload(file, 'hr-document', dec.id);
+      await apiClient.put(`/hr/documents/${dec.id}`, {
+        fileName: file.name,
+        fileUrl: AttachmentsService.downloadUrl(attachment.id),
+        meta: { ...(dec.meta ?? {}), proofStatus: 'submitted', proofUploadedOn: new Date().toISOString().slice(0, 10) },
+      });
+      setMockDeclarations(prev => prev.map(d => d.id === dec.id ? { ...d, proofStatus: 'submitted' } : d));
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to upload the proof');
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
   const saveEdit = async () => {
     if (!editing) return;
     setIsSaving(true);
     try {
-      const payload = {
-        documentName: editForm.declarationType,
-        financialYear: editForm.financialYear,
-      } as Partial<ComplianceDocument>;
-      await DocumentManagementService.updateComplianceDocument(editing.id, payload);
+      await apiClient.put(`/hr/documents/${editing.id}`, {
+        documentType: editForm.declarationType,
+        title: editForm.declarationType,
+        meta: { ...(editing.meta ?? {}), financialYear: editForm.financialYear, amount: Number(editForm.amount) || 0 },
+      });
       setMockDeclarations(prev => prev.map(d => d.id === editing.id ? { ...d, ...editForm } : d));
       setEditing(null);
     } catch (err) {
@@ -102,6 +124,7 @@ export default function DeclarationsPage() {
           approvedBy: row.verifiedBy ?? '',
           approvedOn: row.verifiedOn ?? '',
           remarks: row.remarks ?? '',
+          meta,
         };
       });
       setMockDeclarations(mapped);
@@ -306,10 +329,6 @@ export default function DeclarationsPage() {
             )}
 
             <div className="flex gap-2 pt-4 border-t border-gray-200">
-              <button className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm">
-                <Eye className="h-4 w-4" />
-                View Details
-              </button>
               {dec.status === 'draft' && (
                 <button
                   onClick={() => openEdit(dec)}
@@ -319,10 +338,21 @@ export default function DeclarationsPage() {
                   Edit & Submit
                 </button>
               )}
-              {dec.status === 'submitted' && dec.proofStatus === 'submitted' && (
-                <button className="flex items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium text-sm">
-                  Upload Proof
-                </button>
+              {dec.status !== 'draft' && dec.status !== 'rejected' && dec.proofStatus !== 'verified' && (
+                <label className="flex cursor-pointer items-center gap-2 px-4 py-2 text-green-600 hover:bg-green-50 rounded-lg font-medium text-sm">
+                  {uploadingId === dec.id ? 'Uploading…' : dec.proofStatus === 'submitted' ? 'Replace Proof' : 'Upload Proof'}
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    className="hidden"
+                    disabled={uploadingId === dec.id}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (file) uploadProof(dec, file);
+                    }}
+                  />
+                </label>
               )}
             </div>
           </div>

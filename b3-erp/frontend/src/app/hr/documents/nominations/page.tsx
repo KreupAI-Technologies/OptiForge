@@ -349,10 +349,6 @@ export default function NominationsPage() {
               )}
 
               <div className="flex gap-2 pt-4 border-t border-gray-200">
-                <button className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm">
-                  <Eye className="h-4 w-4" />
-                  View Details
-                </button>
                 {nom.status !== 'approved' && (
                   <button
                     onClick={() => openEdit(nom)}

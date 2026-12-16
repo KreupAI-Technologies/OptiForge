@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Download, AlertCircle } from 'lucide-react';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
+import { exportToCsv } from '@/lib/export';
 
 interface StatutoryReport {
   id: string;
@@ -10,6 +11,7 @@ interface StatutoryReport {
   type: string;
   dueDate: string;
   status: string;
+  raw: Record<string, unknown>;
 }
 
 export default function Page() {
@@ -31,6 +33,7 @@ export default function Page() {
           type: row.returnType ?? meta.type ?? '',
           dueDate: row.dueDate ?? '',
           status: row.status ?? meta.status ?? 'pending',
+          raw: row as unknown as Record<string, unknown>,
         };
       });
       setReports(mapped);
@@ -49,7 +52,7 @@ export default function Page() {
   const handleSubmit = async (id: string) => {
     try {
       setSubmittingId(id);
-      await HrComplianceDocsService.submitReturn(id);
+      await HrComplianceDocsService.submitReturn(id, HrComplianceDocsService.askFilingReference());
       await load();
       setLoadError(null);
     } catch (err) {
@@ -92,7 +95,7 @@ export default function Page() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                {r.status !== 'submitted' && r.status !== 'filed' && (
+                {r.status !== 'submitted' && r.status !== 'filed' && r.status !== 'filed_late' && (
                   <button
                     onClick={() => handleSubmit(r.id)}
                     disabled={submittingId === r.id}
@@ -101,7 +104,13 @@ export default function Page() {
                     {submittingId === r.id ? 'Submitting…' : 'Submit'}
                   </button>
                 )}
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    const { meta: _meta, companyId: _c, ...fields } = r.raw as Record<string, unknown>;
+                    exportToCsv(`${r.type || 'statutory'}-return-${String(r.raw.returnPeriod ?? r.raw.returnMonth ?? r.id)}`, [fields]);
+                  }}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2"
+                >
                   <Download className="h-4 w-4" />
                   Download
                 </button>

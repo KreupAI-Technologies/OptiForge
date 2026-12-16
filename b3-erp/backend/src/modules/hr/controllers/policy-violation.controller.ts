@@ -14,6 +14,9 @@ import { PolicyViolation } from '../entities/policy-violation.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Set only by the /hr/compliance workflow actions (file a return, act on a violation, complete an audit). */
+const WORKFLOW_OWNED = ['actionTaken'];
+
 @ApiTags('HR - Policy Violations')
 @Controller('hr/policy-violations')
 export class PolicyViolationController {
@@ -42,7 +45,7 @@ export class PolicyViolationController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PolicyViolation)) body: Partial<PolicyViolation>,
+    @Body(new EntityBodyPipe(PolicyViolation, { deny: WORKFLOW_OWNED })) body: Partial<PolicyViolation>,
   ): Promise<PolicyViolation> {
     return this.service.update(id, body);
   }

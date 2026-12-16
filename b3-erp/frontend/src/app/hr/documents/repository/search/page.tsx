@@ -154,10 +154,6 @@ export default function SearchRepositoryPage() {
           >
             Search
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filters
-          </button>
         </div>
 
         {/* Filter pills filter the loaded results client-side by file type and recency. */}
