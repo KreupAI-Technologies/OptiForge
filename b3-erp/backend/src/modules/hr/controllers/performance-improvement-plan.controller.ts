@@ -48,7 +48,7 @@ export class PerformanceImprovementPlanController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(PerformanceImprovementPlan)) body: Partial<PerformanceImprovementPlan>,
+    @Body(new EntityBodyPipe(PerformanceImprovementPlan, { deny: ['status', 'outcome'] })) body: Partial<PerformanceImprovementPlan>,
   ): Promise<PerformanceImprovementPlan> {
     return this.service.update(id, body);
   }

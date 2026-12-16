@@ -1,7 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PerformanceImprovementPlan } from '../entities/performance-improvement-plan.entity';
+
+/** Where a PIP may go next: a draft starts, an open plan ends in an outcome or is extended once more. */
+export const PIP_TRANSITIONS: Record<string, string[]> = {
+  draft: ['active', 'terminated'],
+  active: ['extended', 'passed', 'failed', 'terminated'],
+  extended: ['extended', 'passed', 'failed', 'terminated'],
+};
 
 @Injectable()
 export class PerformanceImprovementPlanService {
@@ -30,7 +37,8 @@ export class PerformanceImprovementPlanService {
   async create(
     data: Partial<PerformanceImprovementPlan> & { companyId: string },
   ): Promise<PerformanceImprovementPlan> {
-    const entity = this.repo.create({ status: 'active', progress: 0, ...data });
+    if (data.startDate && data.endDate && data.endDate < data.startDate) throw new BadRequestException('The plan ends before it starts');
+    const entity = this.repo.create({ progress: 0, ...data, status: data.status === 'draft' ? 'draft' : 'active' });
     return this.repo.save(entity);
   }
 
@@ -53,11 +61,22 @@ export class PerformanceImprovementPlanService {
     reviewNotes?: string,
   ): Promise<PerformanceImprovementPlan> {
     const entity = await this.findOne(id);
+    const allowed = PIP_TRANSITIONS[entity.status] ?? [];
+    if (!allowed.includes(status)) {
+      throw new BadRequestException(`A ${entity.status} plan cannot become ${status}${allowed.length ? ` (allowed: ${allowed.join(', ')})` : ''}`);
+    }
+    if (['passed', 'failed', 'terminated', 'extended'].includes(status) && !reviewNotes?.trim()) {
+      throw new BadRequestException('Record the review notes behind this outcome');
+    }
+    if (status === 'active' && (!entity.startDate || !entity.endDate)) {
+      throw new BadRequestException('Set the plan start and end dates before starting it');
+    }
     entity.status = status;
     if (reviewNotes !== undefined) {
       entity.reviewNotes = reviewNotes;
-      entity.outcome = reviewNotes;
+      if (['passed', 'failed', 'terminated'].includes(status)) entity.outcome = reviewNotes;
     }
+    if (status === 'passed') entity.progress = 100;
     return this.repo.save(entity);
   }
 
