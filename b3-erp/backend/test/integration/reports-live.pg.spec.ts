@@ -1,0 +1,107 @@
+import 'reflect-metadata';
+import { Logger } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
+import { ReportLiveService } from '../../src/modules/reports/services/report-live.service';
+
+/**
+ * GAP-23 Reports: report pages compute their figures from the live module
+ * tables of the caller's company. Every definition runs against the migrated
+ * schema, and figures from another company never leak in.
+ */
+const baseUrl = process.env.TENANT_TEST_DATABASE_URL;
+const describePg = baseUrl ? describe : describe.skip;
+const DB = 'misc_reports_live_it';
+const A = '00000000-0000-4000-8000-0000000000a1';
+const B = '00000000-0000-4000-8000-0000000000b2';
+
+describePg('Live report datasets', () => {
+  jest.setTimeout(600_000);
+  let admin: DataSource;
+  let ds: DataSource;
+  let live: ReportLiveService;
+
+  beforeAll(async () => {
+    admin = new DataSource({ type: 'postgres', url: baseUrl });
+    await admin.initialize();
+    await admin.query(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
+    await admin.query(`CREATE DATABASE ${DB}`);
+    const u = new URL(baseUrl!);
+    u.pathname = `/${DB}`;
+    ds = new DataSource({
+      type: 'postgres',
+      url: u.toString(),
+      entities: [ENTITIES_GLOB],
+      migrations: [MIGRATIONS_GLOB],
+      migrationsTableName: MIGRATIONS_TABLE,
+    });
+    await ds.initialize();
+    await ds.runMigrations();
+    live = new ReportLiveService(ds);
+
+    for (const [company, n, amount, status] of [
+      [A, 'SO-A1', 1000, 'delivered'],
+      [A, 'SO-A2', 500, 'approved'],
+      [A, 'SO-A3', 250, 'shipped'],
+      [B, 'SO-B1', 99999, 'delivered'],
+    ] as const) {
+      await ds.query(
+        `INSERT INTO sales_orders (id, "orderNumber", "customerId", "customerName", "totalAmount", status, "companyId",
+           "orderDate", "promisedDeliveryDate", "deliveredAt", "createdAt", "updatedAt")
+         VALUES (gen_random_uuid()::text, $1, 'c1', 'Harbour Grill', $2, $3, $4, now(), now() + interval '1 day',
+           CASE WHEN $3 = 'delivered' THEN now() END, now(), now())`,
+        [n, amount, status, company],
+      );
+    }
+    await ds.query(
+      `INSERT INTO ncrs (id, "ncrNumber", title, source, description, "reportedBy", severity, status, "reportedDate", "companyId")
+       VALUES (gen_random_uuid(), 'NCR-1', 'Weld crack', 'production', 'x', 'qa', 'major', 'open', CURRENT_DATE - 3, $1),
+              (gen_random_uuid(), 'NCR-2', 'Paint', 'production', 'x', 'qa', 'minor', 'closed', CURRENT_DATE - 9, $1),
+              (gen_random_uuid(), 'NCR-9', 'Other company', 'production', 'x', 'qa', 'critical', 'open', CURRENT_DATE, $2)`,
+      [A, B],
+    );
+  });
+
+  afterAll(async () => {
+    await ds?.destroy();
+    await admin?.query(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
+    await admin?.destroy();
+  });
+
+  it('every live report runs against the migrated schema', async () => {
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    for (const key of live.keys()) {
+      const report = await live.build(A, key);
+      expect(report?.payload).toBeDefined();
+    }
+    // A missing table or column is skipped with a warning in production;
+    // against the full schema there must be none.
+    expect(warn.mock.calls).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('order fulfilment counts only the caller company', async () => {
+    const r = await live.build(A, 'sales.orders');
+    expect(r!.payload).toEqual({
+      totalOrders: 3,
+      pendingOrders: 1,
+      shippedOrders: 1,
+      deliveredOrders: 1,
+      onTimeDelivery: 100,
+    });
+    const rows = (await live.build(A, 'sales.orders.status'))!.payload.rows as Array<{ id: string; status: string }>;
+    expect(rows.map((r) => r.id).sort()).toEqual(['SO-A1', 'SO-A2', 'SO-A3']);
+    expect(rows.find((r) => r.id === 'SO-A3')!.status).toBe('Shipped');
+  });
+
+  it('NCR and CAPA figures come from the quality tables', async () => {
+    const r = (await live.build(A, 'quality.ncr-capa'))!.payload;
+    expect(r.openNCRs).toBe(1);
+    expect(r.closedNCRs).toBe(1);
+    expect((r.ncrs as Array<{ number: string; age: number }>)[0]).toMatchObject({ number: 'NCR-1', age: 3 });
+  });
+
+  it('a key without a live definition returns null', async () => {
+    expect(await live.build(A, 'finance.balance-sheet')).toBeNull();
+  });
+});

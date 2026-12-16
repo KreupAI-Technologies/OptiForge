@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, Package, AlertTriangle } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface StockAgingData {
     totalValue: number;
@@ -17,22 +18,11 @@ interface StockAgingData {
 }
 
 const DEFAULT_DATA: StockAgingData = {
-    totalValue: 5680000,
-    slowMoving: 1250000,
-    obsolete: 285000,
-    agingBuckets: [
-        { bucket: '0-30 days', value: 2850000, count: 520 },
-        { bucket: '31-90 days', value: 1295000, count: 285 },
-        { bucket: '91-180 days', value: 850000, count: 198 },
-        { bucket: '181-365 days', value: 450000, count: 125 },
-        { bucket: '365+ days (Obsolete)', value: 235000, count: 119 },
-    ],
-    slowMovingItems: [
-        { item: 'Brake Pads Model X', qty: 450, value: 22500, age: 245, id: 'ITEM-006' },
-        { item: 'Filter Cartridges', qty: 350, value: 17500, age: 198, id: 'ITEM-007' },
-        { item: 'Bearing Sets Obsolete', qty: 125, value: 12500, age: 420, id: 'ITEM-008' },
-        { item: 'Legacy Components', qty: 85, value: 8500, age: 385, id: 'ITEM-009' },
-    ],
+    totalValue: 0,
+    slowMoving: 0,
+    obsolete: 0,
+    agingBuckets: [],
+    slowMovingItems: [],
 };
 
 export default function StockAgingReport() {
@@ -74,11 +64,11 @@ export default function StockAgingReport() {
                     <h1 className="text-3xl font-bold mb-2">Stock Aging Report</h1>
                     <p className="text-gray-600">Slow-moving and obsolete inventory analysis</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Stock Aging Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Stock Value</p><p className="text-2xl font-bold text-blue-600">${(data.totalValue / 1000000).toFixed(2)}M</p></CardContent></Card>

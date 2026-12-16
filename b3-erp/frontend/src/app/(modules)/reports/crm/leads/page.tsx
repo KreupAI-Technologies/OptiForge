@@ -17,6 +17,7 @@ import {
     Calendar
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface LeadAnalysisData {
     totalLeads: number;
@@ -28,12 +29,12 @@ interface LeadAnalysisData {
 }
 
 const DEFAULT_DATA: LeadAnalysisData = {
-    totalLeads: 450,
-    newLeads: 45,
-    qualifiedCount: 120,
-    conversionRate: 15,
-    activeCampaigns: 12,
-    costPerLead: 24.50
+    totalLeads: 0,
+    newLeads: 0,
+    qualifiedCount: 0,
+    conversionRate: 0,
+    activeCampaigns: 0,
+    costPerLead: 0
 };
 
 export default function LeadAnalysisReport() {
@@ -86,10 +87,10 @@ export default function LeadAnalysisReport() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
-                            <Filter className="mr-2 h-4 w-4" /> Filter Channels
+                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200" onClick={() => router.push('/reports/crm/leads/source')}>
+                            <Filter className="mr-2 h-4 w-4" /> Leads by Source
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Lead Analysis', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Report
                         </Button>
                     </div>
@@ -99,7 +100,7 @@ export default function LeadAnalysisReport() {
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
                 {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-                {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+                {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
                 {/* KPI Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <Card

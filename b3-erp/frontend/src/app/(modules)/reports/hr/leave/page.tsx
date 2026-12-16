@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Download, Calendar, Users, CheckCircle, XCircle } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface LeaveData {
     totalRequests: number;
@@ -19,26 +20,14 @@ interface LeaveData {
 }
 
 const DEFAULT_DATA: LeaveData = {
-    totalRequests: 124,
-    approved: 98,
-    pending: 18,
-    rejected: 8,
-    approvalRate: 79.0,
-    avgLeaveDays: 2.3,
-    byType: [
-        { type: 'Annual Leave', count: 52, days: 148 },
-        { type: 'Sick Leave', count: 38, days: 52 },
-        { type: 'Personal Leave', count: 24, days: 36 },
-        { type: 'Emergency', count: 10, days: 12 },
-    ],
-    byDepartment: [
-        { dept: 'Production', requests: 32, days: 68 },
-        { dept: 'Sales', requests: 28, days: 75 },
-        { dept: 'Engineering', requests: 24, days: 52 },
-        { dept: 'Admin', requests: 18, days: 38 },
-        { dept: 'Quality', requests: 12, days: 24 },
-        { dept: 'Logistics', requests: 10, days: 21 },
-    ],
+    totalRequests: 0,
+    approved: 0,
+    pending: 0,
+    rejected: 0,
+    approvalRate: 0,
+    avgLeaveDays: 0,
+    byType: [],
+    byDepartment: [],
 };
 
 export default function LeaveReport() {
@@ -88,12 +77,12 @@ export default function LeaveReport() {
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Leave Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
                 <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Requests</p><p className="text-2xl font-bold">{data.totalRequests}</p></CardContent></Card>

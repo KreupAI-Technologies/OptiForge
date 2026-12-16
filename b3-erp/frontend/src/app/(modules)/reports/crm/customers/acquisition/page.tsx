@@ -19,12 +19,14 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { fetchDomainList } from '@/services/reports-data.service';
+import { exportReport } from '@/lib/report-export';
 
 export default function CustomerAcquisitionDetail() {
     const router = useRouter();
 
     const [customers, setCustomers] = useState<any[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [search, setSearch] = useState('');
     const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -52,6 +54,8 @@ export default function CustomerAcquisitionDetail() {
         return () => { cancelled = true; };
     }, []);
 
+    const shown = customers.filter((r) => !search || JSON.stringify(r).toLowerCase().includes(search.toLowerCase()));
+
     return (
         <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
             {/* Header */}
@@ -77,11 +81,11 @@ export default function CustomerAcquisitionDetail() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
+                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200" onClick={() => exportReport('Customer Acquisition', shown)}>
                             <Download className="mr-2 h-4 w-4" /> Export Leads
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
-                            Add Participant
+                        <Button onClick={() => router.push('/crm/customers/add')} className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                            Add Customer
                         </Button>
                     </div>
                 </div>
@@ -143,12 +147,14 @@ export default function CustomerAcquisitionDetail() {
                                 <input
                                     type="text"
                                     placeholder="Search customers..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     className="pl-8 pr-4 py-1.5 border border-gray-100 rounded-lg text-[10px] focus:ring-1 focus:ring-orange-500 w-48"
                                 />
                             </div>
                         </div>
-                        <Button variant="ghost" size="sm" className="font-black uppercase text-[9px] tracking-widest text-gray-500">
-                            <Filter className="w-3 h-3 mr-2" /> More Filters
+                        <Button variant="ghost" size="sm" className="font-black uppercase text-[9px] tracking-widest text-gray-500" onClick={() => setSearch('')} disabled={!search}>
+                            <Filter className="w-3 h-3 mr-2" /> Clear Search
                         </Button>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -165,7 +171,7 @@ export default function CustomerAcquisitionDetail() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {customers.map((cust) => (
+                                    {shown.map((cust) => (
                                         <tr
                                             key={cust.id}
                                             className="hover:bg-gray-50/50 transition-colors cursor-pointer group"
@@ -195,9 +201,9 @@ export default function CustomerAcquisitionDetail() {
                                                 </div>
                                             </td>
                                             <td className="px-3 py-2 text-right">
-                                                <button className="p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-4 group-hover:translate-x-0">
+                                                <span className="inline-flex p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-4 group-hover:translate-x-0">
                                                     <ChevronRight className="w-4 h-4 text-gray-400" />
-                                                </button>
+                                                </span>
                                             </td>
                                         </tr>
                                     ))}

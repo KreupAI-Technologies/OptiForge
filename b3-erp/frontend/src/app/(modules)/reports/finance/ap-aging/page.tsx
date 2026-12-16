@@ -18,19 +18,10 @@ interface APAgingData {
 }
 
 const DEFAULT_DATA: APAgingData = {
-    totalAP: 1800000,
-    overdueAmount: 320000,
-    agingBuckets: [
-        { bucket: 'Current (0-30 days)', amount: 950000, count: 45 },
-        { bucket: '31-60 days', amount: 350000, count: 12 },
-        { bucket: '61-90 days', amount: 180000, count: 8 },
-        { bucket: '90+ days (Overdue)', amount: 320000, count: 5 },
-    ],
-    topVendors: [
-        { vendor: 'Steel Suppliers Ltd', current: 450000, overdue: 0, total: 450000, id: 'VEN-001' },
-        { vendor: 'Logistics Partners', current: 120000, overdue: 45000, total: 165000, id: 'VEN-002' },
-        { vendor: 'Office Depot', current: 25000, overdue: 12000, total: 37000, id: 'VEN-003' },
-    ],
+    totalAP: 0,
+    overdueAmount: 0,
+    agingBuckets: [],
+    topVendors: [],
 };
 
 export default function APAgingReport() {
@@ -75,7 +66,7 @@ export default function APAgingReport() {
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                 <ClickableKPICard

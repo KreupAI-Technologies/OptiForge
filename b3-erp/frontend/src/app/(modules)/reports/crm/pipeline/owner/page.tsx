@@ -18,6 +18,7 @@ import {
     PieChart
 } from 'lucide-react';
 import { fetchDomainList } from '@/services/reports-data.service';
+import { exportReport } from '@/lib/report-export';
 
 function PipelineByOwnerContent() {
     const router = useRouter();
@@ -54,6 +55,9 @@ function PipelineByOwnerContent() {
     }, []);
 
     const filteredOpps = owner === 'All Sales Reps' || owner === 'All' ? opportunities : opportunities.filter(o => o.owner === owner);
+    const [search, setSearch] = useState('');
+    const shown = filteredOpps.filter((r) => !search || JSON.stringify(r).toLowerCase().includes(search.toLowerCase()));
+    const choices = Array.from(new Set(opportunities.map((r: any) => String(r.owner ?? '')).filter(Boolean))).sort();
 
     return (
         <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
@@ -80,10 +84,16 @@ function PipelineByOwnerContent() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
-                            Switch Rep
-                        </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                        <select
+                            aria-label="Switch Rep"
+                            value={choices.includes(owner) ? owner : ''}
+                            onChange={(e) => router.replace(e.target.value ? `?owner=${encodeURIComponent(e.target.value)}` : '?')}
+                            className="rounded-md border border-gray-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest"
+                        >
+                            <option value="">All</option>
+                            {choices.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Pipeline by Owner', shown)}>
                             <Download className="mr-2 h-4 w-4" /> Performance Data
                         </Button>
                     </div>
@@ -151,12 +161,14 @@ function PipelineByOwnerContent() {
                                 <input
                                     type="text"
                                     placeholder="Search portfolio..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     className="pl-8 pr-4 py-1.5 border border-gray-100 rounded-lg text-[10px] focus:ring-1 focus:ring-orange-500"
                                 />
                             </div>
                         </div>
-                        <Button variant="ghost" size="sm" className="font-black uppercase text-[9px] tracking-widest text-gray-500">
-                            Detail Analysis
+                        <Button variant="ghost" size="sm" className="font-black uppercase text-[9px] tracking-widest text-gray-500" onClick={() => setSearch('')} disabled={!search}>
+                            Clear Search
                         </Button>
                     </CardHeader>
                     <CardContent className="p-0">
@@ -172,7 +184,7 @@ function PipelineByOwnerContent() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {filteredOpps.map((opp) => (
+                                    {shown.map((opp) => (
                                         <tr
                                             key={opp.id}
                                             className="hover:bg-gray-50/50 transition-colors cursor-pointer group"
@@ -202,9 +214,9 @@ function PipelineByOwnerContent() {
                                                 <p className="text-sm font-black text-gray-900 italic tracking-tight">${opp.value.toLocaleString()}</p>
                                             </td>
                                             <td className="px-3 py-2 text-right">
-                                                <button className="p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-2 group-hover:translate-x-0">
+                                                <span className="inline-flex p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-2 group-hover:translate-x-0">
                                                     <ChevronRight className="w-4 h-4 text-gray-400" />
-                                                </button>
+                                                </span>
                                             </td>
                                         </tr>
                                     ))}

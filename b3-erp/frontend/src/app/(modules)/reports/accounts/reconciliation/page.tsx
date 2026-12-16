@@ -9,6 +9,7 @@ import { Download, Building, CheckCircle, XCircle, AlertCircle } from 'lucide-re
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ReconciliationData {
     accountBalance: number;
@@ -20,18 +21,12 @@ interface ReconciliationData {
 }
 
 const DEFAULT_DATA: ReconciliationData = {
-    accountBalance: 1250000,
-    statementBalance: 1268500,
-    difference: 18500,
-    reconciledCount: 142,
-    unmatchedCount: 8,
-    unmatched: [
-        { id: 'TXN-001', date: '2025-01-20', description: 'Wire Transfer - Vendor Payment', amount: 12500, type: 'Debit' },
-        { id: 'TXN-002', date: '2025-01-18', description: 'Customer Deposit', amount: 8500, type: 'Credit' },
-        { id: 'TXN-003', date: '2025-01-15', description: 'Bank Charges', amount: -125, type: 'Debit' },
-        { id: 'TXN-004', date: '2025-01-12', description: 'Interest Income', amount: 450, type: 'Credit' },
-        { id: 'TXN-005', date: '2025-01-10', description: 'Check #1245', amount: -2850, type: 'Debit' },
-    ],
+    accountBalance: 0,
+    statementBalance: 0,
+    difference: 0,
+    reconciledCount: 0,
+    unmatchedCount: 0,
+    unmatched: [],
 };
 
 export default function BankReconciliationReport() {
@@ -82,12 +77,12 @@ export default function BankReconciliationReport() {
                         <option value="payroll-account">Payroll Account</option>
                         <option value="savings-account">Savings Account</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Bank Reconciliation Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

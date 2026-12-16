@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Download, Users, TrendingUp, Award } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface HeadcountData {
     totalEmployees: number;
@@ -17,28 +18,17 @@ interface HeadcountData {
 }
 
 const DEFAULT_DATA: HeadcountData = {
-    totalEmployees: 245,
-    newHires: 12,
-    terminations: 5,
-    turnoverRate: 8.2,
-    byDepartment: [
-        { dept: 'Production', count: 85, change: +5 },
-        { dept: 'Engineering', count: 42, change: +2 },
-        { dept: 'Sales', count: 38, change: +1 },
-        { dept: 'Admin', count: 28, change: 0 },
-        { dept: 'Quality', count: 24, change: +2 },
-        { dept: 'Logistics', count: 28, change: +2 },
-    ],
-    byType: [
-        { type: 'Full-time', count: 215 },
-        { type: 'Part-time', count: 18 },
-        { type: 'Contract', count: 12 },
-    ],
+    totalEmployees: 0,
+    newHires: 0,
+    terminations: 0,
+    turnoverRate: 0,
+    byDepartment: [],
+    byType: [],
     demographics: {
-        avgAge: 35.5,
-        avgTenure: 4.2,
-        maleCount: 158,
-        femaleCount: 87,
+        avgAge: 0,
+        avgTenure: 0,
+        maleCount: 0,
+        femaleCount: 0,
     },
 };
 
@@ -83,11 +73,11 @@ export default function HeadcountReport() {
                     <h1 className="text-3xl font-bold mb-2">Headcount Report</h1>
                     <p className="text-gray-600">Employee demographics and distribution</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Headcount Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <Card><CardContent className="pt-6"><p className="text-sm text-gray-600">Total Employees</p><p className="text-2xl font-bold text-blue-600">{data.totalEmployees}</p></CardContent></Card>

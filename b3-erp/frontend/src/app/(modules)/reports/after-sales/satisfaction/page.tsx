@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, Star } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface SatisfactionData {
     avgRating: number;
@@ -19,25 +20,13 @@ interface SatisfactionData {
 }
 
 const DEFAULT_DATA: SatisfactionData = {
-    avgRating: 4.3,
-    totalResponses: 245,
-    nps: 42,
-    promoters: 125,
-    detractors: 28,
-    byCategory: [
-        { id: 'CAT-001', category: 'Product Quality', rating: 4.5, responses: 245 },
-        { id: 'CAT-002', category: 'Delivery Time', rating: 4.2, responses: 245 },
-        { id: 'CAT-003', category: 'Customer Service', rating: 4.4, responses: 245 },
-        { id: 'CAT-004', category: 'Value for Money', rating: 4.1, responses: 245 },
-        { id: 'CAT-005', category: 'After-Sales Support', rating: 4.3, responses: 245 },
-    ],
-    ratingDistribution: [
-        { stars: 5, count: 125, percentage: 51.0 },
-        { stars: 4, count: 72, percentage: 29.4 },
-        { stars: 3, count: 20, percentage: 8.2 },
-        { stars: 2, count: 15, percentage: 6.1 },
-        { stars: 1, count: 13, percentage: 5.3 },
-    ],
+    avgRating: 0,
+    totalResponses: 0,
+    nps: 0,
+    promoters: 0,
+    detractors: 0,
+    byCategory: [],
+    ratingDistribution: [],
 };
 
 export default function CustomerSatisfactionReport() {
@@ -81,11 +70,11 @@ export default function CustomerSatisfactionReport() {
                     <h1 className="text-3xl font-bold mb-2">Customer Satisfaction Report</h1>
                     <p className="text-gray-600">Customer feedback and NPS scores</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Customer Satisfaction Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

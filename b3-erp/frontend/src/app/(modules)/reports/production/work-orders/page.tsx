@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, Factory, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface WorkOrderData {
     totalActive: number;
@@ -16,10 +17,10 @@ interface WorkOrderData {
 }
 
 const DEFAULT_DATA: WorkOrderData = {
-    totalActive: 45,
-    inProgress: 28,
-    delayed: 5,
-    completedToday: 12,
+    totalActive: 0,
+    inProgress: 0,
+    delayed: 0,
+    completedToday: 0,
 };
 
 export default function WorkOrderReport() {
@@ -61,11 +62,11 @@ export default function WorkOrderReport() {
                     <h1 className="text-3xl font-bold mb-2">Work Orders</h1>
                     <p className="text-gray-600">Track production status and delays</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Work Orders', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

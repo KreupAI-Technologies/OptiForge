@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, FileText, CheckCircle, XCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface QuotationAnalysisData {
     totalQuotes: number;
@@ -18,12 +19,12 @@ interface QuotationAnalysisData {
 }
 
 const DEFAULT_DATA: QuotationAnalysisData = {
-    totalQuotes: 85,
-    totalValue: 4500000,
-    accepted: 32,
-    rejected: 15,
-    pending: 38,
-    conversionRate: 37.6,
+    totalQuotes: 0,
+    totalValue: 0,
+    accepted: 0,
+    rejected: 0,
+    pending: 0,
+    conversionRate: 0,
 };
 
 export default function QuotationAnalysisReport() {
@@ -67,11 +68,11 @@ export default function QuotationAnalysisReport() {
                     <h1 className="text-3xl font-bold mb-2">Quotation Analysis</h1>
                     <p className="text-gray-600">Track quotation status and conversion rates</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Quotation Analysis', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

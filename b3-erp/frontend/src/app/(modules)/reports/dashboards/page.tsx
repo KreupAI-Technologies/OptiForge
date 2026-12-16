@@ -111,7 +111,13 @@ interface LayoutConfig {
   columns: number;
   rows: number;
   gap: number;
+  /** Widget kinds removed from this dashboard (saved with the dashboard). */
+  hiddenWidgets?: Widget['type'][];
+  /** Chart style of the trend widget. */
+  chartType?: 'bar' | 'line' | 'area' | 'pie';
 }
+
+const CHART_TYPES: NonNullable<LayoutConfig['chartType']>[] = ['bar', 'line', 'area', 'pie'];
 
 interface MetricData {
   value: string;
@@ -141,7 +147,6 @@ export default function DashboardsPage() {
     { id: 'metric', name: 'Metric Card', icon: <Target className="w-5 h-5" /> },
     { id: 'chart', name: 'Chart', icon: <BarChart3 className="w-5 h-5" /> },
     { id: 'table', name: 'Data Table', icon: <Grid className="w-5 h-5" /> },
-    { id: 'gauge', name: 'Gauge', icon: <Activity className="w-5 h-5" /> },
     { id: 'list', name: 'List', icon: <CheckCircle className="w-5 h-5" /> },
   ];
 
@@ -272,7 +277,12 @@ export default function DashboardsPage() {
     }
   };
 
-  const buildWidgets = (data: DashboardWidgetData): Widget[] => {
+  const buildWidgets = (data: DashboardWidgetData, layout?: LayoutConfig): Widget[] => {
+    const hidden = new Set(layout?.hiddenWidgets ?? []);
+    return buildAllWidgets(data, layout).filter((w) => !hidden.has(w.type));
+  };
+
+  const buildAllWidgets = (data: DashboardWidgetData, layout?: LayoutConfig): Widget[] => {
     const widgets: Widget[] = [];
 
     (data.metrics ?? []).forEach((metric, index) => {
@@ -292,7 +302,7 @@ export default function DashboardsPage() {
       type: 'chart',
       title: 'Trend',
       data: { series: data.chart?.series ?? [], pieData: data.chart?.pieData ?? [] },
-      config: { chartType: 'bar' },
+      config: { chartType: layout?.chartType ?? 'bar' },
       position: { x: 0, y: 1 },
       size: { width: 2, height: 2 },
     });
@@ -320,11 +330,14 @@ export default function DashboardsPage() {
     return widgets;
   };
 
-  const loadDashboardWidgets = async (dashboardId: string) => {
+  const loadDashboardWidgets = async (dashboardId: string, layout?: LayoutConfig) => {
     setIsLoadingWidgets(true);
     try {
       const data = await fetchDashboardWidgetData(undefined, dashboardId);
-      const widgets = buildWidgets(data);
+      const widgets = buildWidgets(
+        data,
+        layout ?? dashboards.find((d) => d.id === dashboardId)?.layout ?? selectedDashboard?.layout,
+      );
       setSelectedDashboard((prev) =>
         prev && prev.id === dashboardId ? { ...prev, widgets } : prev,
       );
@@ -336,6 +349,32 @@ export default function DashboardsPage() {
     } finally {
       setIsLoadingWidgets(false);
     }
+  };
+
+  /** Save a layout change (widgets shown, chart style) and redraw. */
+  const saveLayout = async (patch: Partial<LayoutConfig>) => {
+    if (!selectedDashboard) return;
+    const layout = { ...selectedDashboard.layout, ...patch };
+    setLoadError(null);
+    try {
+      await updateReportDashboard(selectedDashboard.id, { layout: layout as unknown as Record<string, unknown> });
+      setSelectedDashboard((prev) => (prev && prev.id === selectedDashboard.id ? { ...prev, layout } : prev));
+      setDashboards((prev) => prev.map((d) => (d.id === selectedDashboard.id ? { ...d, layout } : d)));
+      await loadDashboardWidgets(selectedDashboard.id, layout);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to save dashboard layout');
+    }
+  };
+
+  const handleAddWidget = async (type: Widget['type']) => {
+    const hidden = (selectedDashboard?.layout.hiddenWidgets ?? []).filter((t) => t !== type);
+    await saveLayout({ hiddenWidgets: hidden });
+    setShowWidgetLibrary(false);
+  };
+
+  const handleCycleChartType = () => {
+    const current = selectedDashboard?.layout.chartType ?? 'bar';
+    saveLayout({ chartType: CHART_TYPES[(CHART_TYPES.indexOf(current) + 1) % CHART_TYPES.length] });
   };
 
   const handleRefreshDashboard = () => {
@@ -391,9 +430,14 @@ export default function DashboardsPage() {
       <div className="bg-white rounded-lg shadow-sm p-3">
         <div className="flex justify-between items-center mb-2">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <button className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm">
+          <button
+            onClick={handleCycleChartType}
+            disabled={selectedDashboard?.isLocked}
+            title="Change chart style"
+            className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50"
+          >
             <Settings className="w-4 h-4 text-gray-600" />
-            <span className="text-gray-700">Settings</span>
+            <span className="text-gray-700 capitalize">{type} chart</span>
           </button>
         </div>
         {series.length === 0 ? (
@@ -853,10 +897,25 @@ export default function DashboardsPage() {
                   {selectedDashboard.widgets.map((widget) => (
                     <div
                       key={widget.id}
-                      className={
+                      className={`relative ${
                         widget.size?.width && widget.size.width > 1 ? 'md:col-span-2' : ''
-                      }
+                      }`}
                     >
+                      {isEditing && !selectedDashboard.isLocked && (
+                        <button
+                          onClick={() =>
+                            saveLayout({
+                              hiddenWidgets: Array.from(
+                                new Set([...(selectedDashboard.layout.hiddenWidgets ?? []), widget.type]),
+                              ),
+                            })
+                          }
+                          title="Remove from dashboard"
+                          className="absolute right-2 top-2 z-10 rounded bg-white/90 p-1 text-gray-500 shadow hover:text-red-600"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
                       {widget.type === 'metric'
                         ? renderMetricWidget(
                             widget.title,
@@ -900,7 +959,10 @@ export default function DashboardsPage() {
                 {widgetTypes.map((widget) => (
                   <button
                     key={widget.id}
-                    className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all flex items-center gap-3"
+                    onClick={() => handleAddWidget(widget.id as Widget['type'])}
+                    disabled={!(selectedDashboard?.layout.hiddenWidgets ?? []).includes(widget.id as Widget['type'])}
+                    title={(selectedDashboard?.layout.hiddenWidgets ?? []).includes(widget.id as Widget['type']) ? 'Add to dashboard' : 'Already on this dashboard'}
+                    className="disabled:opacity-50 p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all flex items-center gap-3"
                   >
                     <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
                       {widget.icon}

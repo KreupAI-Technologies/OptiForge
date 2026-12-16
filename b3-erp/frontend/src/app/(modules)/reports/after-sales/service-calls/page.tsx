@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Download, Wrench, Clock, CheckCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ServiceCallsData {
     totalCalls: number;
@@ -19,22 +20,12 @@ interface ServiceCallsData {
 }
 
 const DEFAULT_DATA: ServiceCallsData = {
-    totalCalls: 186,
-    openCalls: 24,
-    avgResolutionTime: 4.5,
-    firstTimeFix: 82.5,
-    byPriority: [
-        { priority: 'Critical', count: 12, avgTime: 2.1 },
-        { priority: 'High', count: 45, avgTime: 3.8 },
-        { priority: 'Medium', count: 82, avgTime: 5.2 },
-        { priority: 'Low', count: 47, avgTime: 6.8 },
-    ],
-    byStatus: [
-        { status: 'Open', count: 24 },
-        { status: 'In Progress', count: 18 },
-        { status: 'Resolved', count: 132 },
-        { status: 'Closed', count: 12 },
-    ],
+    totalCalls: 0,
+    openCalls: 0,
+    avgResolutionTime: 0,
+    firstTimeFix: 0,
+    byPriority: [],
+    byStatus: [],
 };
 
 export default function ServiceCallReport() {
@@ -84,12 +75,12 @@ export default function ServiceCallReport() {
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Service Call Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

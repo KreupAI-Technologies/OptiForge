@@ -17,6 +17,7 @@ import {
     Layers
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface PipelineData {
     totalPipeline: number;
@@ -28,12 +29,12 @@ interface PipelineData {
 }
 
 const DEFAULT_DATA: PipelineData = {
-    totalPipeline: 2500000,
-    openDeals: 45,
-    avgDealSize: 55000,
-    winRate: 32,
-    weightedValue: 1850000,
-    pipelineVelocity: 18.2
+    totalPipeline: 0,
+    openDeals: 0,
+    avgDealSize: 0,
+    winRate: 0,
+    weightedValue: 0,
+    pipelineVelocity: 0
 };
 
 export default function PipelineAnalysisReport() {
@@ -86,10 +87,10 @@ export default function PipelineAnalysisReport() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
-                            <Filter className="mr-2 h-4 w-4" /> Config Forecast
+                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200" onClick={() => router.push('/reports/crm/pipeline/stage')}>
+                            <Filter className="mr-2 h-4 w-4" /> Pipeline by Stage
                         </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Pipeline Analysis', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Pipeline
                         </Button>
                     </div>
@@ -99,7 +100,7 @@ export default function PipelineAnalysisReport() {
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
                 {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-                {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+                {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
                 {/* Visual KPI Row */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <Card

@@ -263,6 +263,19 @@ export default function CustomReportsPage() {
     resetForm();
   };
 
+  // /reports/custom?new=1 opens the builder straight away.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('new') === '1') handleCreateReport();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleUseTemplate = (template: ReportTemplate) => {
+    handleCreateReport();
+    setReportName(template.name);
+    setReportDescription(template.description);
+    setReportCategory(template.category);
+  };
+
   const resetForm = () => {
     setReportName('');
     setReportDescription('');
@@ -859,11 +872,12 @@ export default function CustomReportsPage() {
 
         {/* Report Templates */}
         <div className="bg-white rounded-lg shadow-sm p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Quick Start Templates</h2>
+          <h2 id="templates" className="text-xl font-bold text-gray-900 mb-2">Quick Start Templates</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
             {reportTemplates.map((template) => (
               <button
                 key={template.id}
+                onClick={() => handleUseTemplate(template)}
                 className="p-4 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-left"
               >
                 <div className="flex items-center gap-3 mb-2">

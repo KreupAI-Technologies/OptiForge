@@ -8,6 +8,7 @@ import { Download, Users } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ResourceAllocationData {
     totalResources: number;
@@ -18,16 +19,11 @@ interface ResourceAllocationData {
 }
 
 const DEFAULT_DATA: ResourceAllocationData = {
-    totalResources: 85,
-    allocated: 72,
-    available: 13,
-    utilizationRate: 84.7,
-    byProject: [
-        { id: 'PRJ-001', project: 'Factory Automation Phase 2', resources: 28, hours: 4480, utilization: 92 },
-        { id: 'PRJ-002', project: 'ERP System Upgrade', resources: 18, hours: 2880, utilization: 85 },
-        { id: 'PRJ-003', project: 'Warehouse Expansion', resources: 16, hours: 2560, utilization: 82 },
-        { id: 'PRJ-004', project: 'Quality System ISO Cert', resources: 10, hours: 1600, utilization: 78 },
-    ],
+    totalResources: 0,
+    allocated: 0,
+    available: 0,
+    utilizationRate: 0,
+    byProject: [],
 };
 
 export default function ResourceAllocationReport() {
@@ -69,11 +65,11 @@ export default function ResourceAllocationReport() {
                     <h1 className="text-3xl font-bold mb-2">Resource Allocation Report</h1>
                     <p className="text-gray-600">Project resource distribution</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Resource Allocation Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

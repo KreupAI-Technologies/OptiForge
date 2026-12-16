@@ -1,13 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ReportDataset } from '../entities/report-dataset.entity';
+import { ReportLiveService } from './report-live.service';
 
 @Injectable()
 export class ReportDatasetService {
   constructor(
     @InjectRepository(ReportDataset)
     private readonly repo: Repository<ReportDataset>,
+    @Optional() private readonly live?: ReportLiveService,
   ) {}
 
   /** List all datasets for a company (optionally filtered by category). */
@@ -27,6 +29,19 @@ export class ReportDatasetService {
     companyId: string,
     reportKey: string,
   ): Promise<ReportDataset | null> {
+    const live = await this.live?.build(companyId, reportKey);
+    if (live) {
+      return {
+        companyId,
+        reportKey,
+        title: live.title,
+        category: live.category,
+        payload: live.payload,
+        isActive: true,
+        live: true,
+        generatedAt: new Date(),
+      } as unknown as ReportDataset;
+    }
     return this.repo.findOne({
       where: { companyId, reportKey, isActive: true },
     });
@@ -49,9 +64,12 @@ export class ReportDatasetService {
     rows: Record<string, unknown>[];
     summary: Record<string, unknown>;
   }> {
-    const ds = await this.repo.findOne({
-      where: { companyId, reportKey, isActive: true },
-    });
+    const live = await this.live?.build(companyId, reportKey);
+    const ds = live
+      ? ({ title: live.title, payload: live.payload } as Pick<ReportDataset, 'title' | 'payload'>)
+      : await this.repo.findOne({
+          where: { companyId, reportKey, isActive: true },
+        });
 
     const payload = (ds?.payload ?? {}) as Record<string, unknown>;
     const rawRows = payload.rows;

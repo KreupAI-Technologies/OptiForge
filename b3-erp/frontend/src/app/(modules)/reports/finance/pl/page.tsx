@@ -26,33 +26,19 @@ interface PLStatement {
 }
 
 const DEFAULT_DATA: PLStatement = {
-    revenue: [
-        { category: 'Product Sales', amount: 2850000 },
-        { category: 'Service Revenue', amount: 450000 },
-        { category: 'Consulting', amount: 200000 },
-    ],
-    totalRevenue: 3500000,
-    cogs: [
-        { category: 'Raw Materials', amount: 1200000 },
-        { category: 'Direct Labor', amount: 450000 },
-        { category: 'Manufacturing Overhead', amount: 350000 },
-    ],
-    totalCOGS: 2000000,
-    grossProfit: 1500000,
-    grossMargin: 42.9,
-    operatingExpenses: [
-        { category: 'Salaries & Wages', amount: 580000 },
-        { category: 'Rent & Utilities', amount: 120000 },
-        { category: 'Marketing & Sales', amount: 180000 },
-        { category: 'R&D', amount: 150000 },
-        { category: 'Administrative', amount: 90000 },
-    ],
-    totalOpEx: 1120000,
-    operatingIncome: 380000,
-    otherIncome: 25000,
-    otherExpenses: 45000,
-    netIncome: 360000,
-    netMargin: 10.3,
+    revenue: [],
+    totalRevenue: 0,
+    cogs: [],
+    totalCOGS: 0,
+    grossProfit: 0,
+    grossMargin: 0,
+    operatingExpenses: [],
+    totalOpEx: 0,
+    operatingIncome: 0,
+    otherIncome: 0,
+    otherExpenses: 0,
+    netIncome: 0,
+    netMargin: 0,
 };
 
 export default function ProfitLossReport() {
@@ -143,7 +129,7 @@ export default function ProfitLossReport() {
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
             {exportError && <p className="text-xs text-red-600 mb-2">{exportError}</p>}
 
             {/* Summary Cards - NOW CLICKABLE */}

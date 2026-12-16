@@ -8,6 +8,7 @@ import { Download, Users, CheckCircle, XCircle, Clock } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface AttendanceData {
     totalEmployees: number;
@@ -22,28 +23,15 @@ interface AttendanceData {
 }
 
 const DEFAULT_DATA: AttendanceData = {
-    totalEmployees: 245,
-    avgAttendance: 96.5,
-    presentToday: 238,
-    absentToday: 4,
-    lateToday: 3,
-    absenteeismRate: 3.5,
-    overtimeHours: 1240,
-    byDepartment: [
-        { dept: 'Production', employees: 85, attendance: 95.2, late: 8, absent: 4 },
-        { dept: 'Engineering', employees: 42, attendance: 97.8, late: 2, absent: 1 },
-        { dept: 'Sales', employees: 38, attendance: 98.1, late: 1, absent: 1 },
-        { dept: 'Admin', employees: 28, attendance: 96.4, late: 2, absent: 1 },
-        { dept: 'Quality', employees: 24, attendance: 97.5, late: 1, absent: 1 },
-        { dept: 'Logistics', employees: 28, attendance: 94.6, late: 3, absent: 2 },
-    ],
-    weeklyTrend: [
-        { day: 'Mon', present: 241, absent: 4 },
-        { day: 'Tue', present: 242, absent: 3 },
-        { day: 'Wed', present: 240, absent: 5 },
-        { day: 'Thu', present: 243, absent: 2 },
-        { day: 'Fri', present: 238, absent: 7 },
-    ],
+    totalEmployees: 0,
+    avgAttendance: 0,
+    presentToday: 0,
+    absentToday: 0,
+    lateToday: 0,
+    absenteeismRate: 0,
+    overtimeHours: 0,
+    byDepartment: [],
+    weeklyTrend: [],
 };
 
 export default function AttendanceReport() {
@@ -96,12 +84,12 @@ export default function AttendanceReport() {
                         <option value="this-week">This Week</option>
                         <option value="this-month">This Month</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Attendance Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-3">
                 <ClickableKPICard

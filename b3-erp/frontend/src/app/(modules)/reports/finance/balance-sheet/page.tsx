@@ -20,13 +20,13 @@ interface BalanceSheetData {
 }
 
 const DEFAULT_DATA: BalanceSheetData = {
-    totalAssets: 15500000,
-    totalLiabilities: 8200000,
-    totalEquity: 7300000,
-    currentAssets: 6500000,
-    fixedAssets: 9000000,
-    currentLiabilities: 3200000,
-    longTermLiabilities: 5000000,
+    totalAssets: 0,
+    totalLiabilities: 0,
+    totalEquity: 0,
+    currentAssets: 0,
+    fixedAssets: 0,
+    currentLiabilities: 0,
+    longTermLiabilities: 0,
 };
 
 export default function BalanceSheetReport() {
@@ -74,7 +74,7 @@ export default function BalanceSheetReport() {
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             {/* Summary KPIs */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">

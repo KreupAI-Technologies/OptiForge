@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, ShoppingCart, Clock, CheckCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface PurchaseOrderData {
     totalPO: number;
@@ -16,10 +17,10 @@ interface PurchaseOrderData {
 }
 
 const DEFAULT_DATA: PurchaseOrderData = {
-    totalPO: 125,
-    issued: 45,
-    received: 72,
-    overdue: 8,
+    totalPO: 0,
+    issued: 0,
+    received: 0,
+    overdue: 0,
 };
 
 export default function PurchaseOrderReport() {
@@ -60,11 +61,11 @@ export default function PurchaseOrderReport() {
                     <h1 className="text-3xl font-bold mb-2">Purchase Orders</h1>
                     <p className="text-gray-600">Track procurement status and deliveries</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Purchase Orders', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

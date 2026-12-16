@@ -1,109 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { ShoppingCart, FileText, ArrowLeft, Download, Eye, Calendar } from 'lucide-react';
-import { fetchReportCatalog } from '@/services/reports-management.service';
-
-interface CatalogReport {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  frequency: string;
-  lastGenerated?: string;
-}
-
-const defaultSalesReports: CatalogReport[] = [
-  { id: '1', name: 'Sales Performance Report', description: 'Overall sales metrics and KPIs', category: 'Performance', frequency: 'Monthly', lastGenerated: '2025-10-27' },
-  { id: '2', name: 'Revenue Analysis', description: 'Revenue breakdown by product/service', category: 'Revenue', frequency: 'Monthly', lastGenerated: '2025-10-27' },
-  { id: '3', name: 'Customer Sales Analysis', description: 'Sales performance by customer', category: 'Customers', frequency: 'Monthly', lastGenerated: '2025-10-26' },
-  { id: '4', name: 'Order Pipeline Report', description: 'Current order status and pipeline', category: 'Orders', frequency: 'Weekly', lastGenerated: '2025-10-27' },
-  { id: '5', name: 'Quotation Conversion Report', description: 'Quotation to order conversion rates', category: 'Quotations', frequency: 'Monthly', lastGenerated: '2025-10-26' },
-  { id: '6', name: 'Sales Forecast Report', description: 'Projected sales based on trends', category: 'Forecasting', frequency: 'Quarterly', lastGenerated: '2025-10-15' },
-  { id: '7', name: 'Product Mix Analysis', description: 'Sales distribution by product category', category: 'Products', frequency: 'Monthly', lastGenerated: '2025-10-26' },
-  { id: '8', name: 'Territory Sales Report', description: 'Sales performance by territory', category: 'Territory', frequency: 'Monthly', lastGenerated: '2025-10-26' },
-  { id: '9', name: 'Salesperson Performance', description: 'Individual salesperson metrics', category: 'Performance', frequency: 'Monthly', lastGenerated: '2025-10-26' },
-];
+import { ShoppingCart } from 'lucide-react';
+import { ReportCategoryCatalog } from '@/components/reports/ReportCategoryCatalog';
 
 export default function SalesReportsPage() {
-  const [filterCategory, setFilterCategory] = useState('all');
-  const [salesReports, setSalesReports] = useState<CatalogReport[]>(defaultSalesReports);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchReportCatalog('sales')
-      .then((items) => {
-        if (cancelled || items.length === 0) return;
-        setSalesReports(
-          items.map((it) => ({
-            id: it.id,
-            name: it.name,
-            description: it.description ?? '',
-            category: it.category ?? 'General',
-            frequency: it.frequency ?? 'On-Demand',
-            lastGenerated: it.lastGenerated ?? undefined,
-          })),
-        );
-      })
-      .catch(() => {
-        // Keep built-in defaults when the catalog endpoint is unavailable.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const categories = ['all', ...Array.from(new Set(salesReports.map(r => r.category)))];
-  const filteredReports = filterCategory === 'all' ? salesReports : salesReports.filter(r => r.category === filterCategory);
-
   return (
-    <div className="min-h-screen bg-gray-50 p-3">
-      <div className="w-full">
-        <div className="mb-3">
-          <Link href="/reports" className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-2">
-            <ArrowLeft className="w-4 h-4" />
-            Back to Reports
-          </Link>
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <ShoppingCart className="w-6 h-6 text-blue-600" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Sales Reports</h1>
-              <p className="text-gray-600">Sales performance and revenue analytics</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-3 mb-3">
-          <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="px-4 py-2 border border-gray-300 rounded-lg">
-            {categories.map(cat => (<option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>))}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filteredReports.map((report) => (
-            <div key={report.id} className="bg-white rounded-lg shadow border border-gray-200 hover:shadow-lg transition-all p-3">
-              <div className="flex items-start justify-between mb-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                </div>
-                <span className="text-xs px-2 py-1 bg-blue-100 text-blue-600 rounded">{report.frequency}</span>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">{report.name}</h3>
-              <p className="text-sm text-gray-600 mb-3">{report.description}</p>
-              <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                <span className="flex items-center gap-1 text-xs text-gray-500"><Calendar className="w-3 h-3" />{report.lastGenerated}</span>
-                <div className="flex gap-2">
-                  <button className="p-1.5 text-blue-600 hover:bg-blue-50 rounded"><Eye className="w-4 h-4" /></button>
-                  <button className="p-1.5 text-green-600 hover:bg-green-50 rounded"><Download className="w-4 h-4" /></button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <ReportCategoryCatalog
+      title="Sales Reports"
+      subtitle="Sales performance and revenue analytics"
+      icon={ShoppingCart}
+      reports={[
+        { reportKey: 'sales.performance', name: 'Sales Performance', description: 'Revenue, order value, top products and salespeople', category: 'Performance', href: '/reports/sales/performance' },
+        { reportKey: 'sales.orders', name: 'Order Fulfillment', description: 'Orders by stage and on-time delivery', category: 'Orders', href: '/reports/sales/orders' },
+        { reportKey: 'sales.orders.status', rows: true, name: 'Orders by Status', description: 'Every order with customer, value and status', category: 'Orders', href: '/reports/sales/orders/status' },
+        { reportKey: 'sales.quotations', name: 'Quotation Conversion', description: 'Quotation value and conversion rate', category: 'Quotations', href: '/reports/sales/quotations' },
+        { reportKey: 'sales.today', rows: true, name: "Today's Sales", description: 'Orders booked today', category: 'Orders', href: '/reports/sales/today' },
+      ]}
+    />
   );
 }

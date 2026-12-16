@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, ArrowRightLeft, Truck, History } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface StockMovementData {
     totalMovements: number;
@@ -16,10 +17,10 @@ interface StockMovementData {
 }
 
 const DEFAULT_DATA: StockMovementData = {
-    totalMovements: 145,
-    transfers: 45,
-    receipts: 62,
-    issues: 38,
+    totalMovements: 0,
+    transfers: 0,
+    receipts: 0,
+    issues: 0,
 };
 
 export default function StockMovementReport() {
@@ -60,11 +61,11 @@ export default function StockMovementReport() {
                     <h1 className="text-3xl font-bold mb-2">Stock Movement</h1>
                     <p className="text-gray-600">Track transfers, receipts, and issues</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Stock Movement', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

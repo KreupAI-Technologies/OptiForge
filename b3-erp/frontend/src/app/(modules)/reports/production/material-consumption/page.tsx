@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, Package, AlertCircle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface MaterialConsumptionData {
     totalCost: number;
@@ -16,10 +17,10 @@ interface MaterialConsumptionData {
 }
 
 const DEFAULT_DATA: MaterialConsumptionData = {
-    totalCost: 450000,
-    variance: 12000,
-    topMaterial: 'Steel Sheet 2mm',
-    wastage: 2.5,
+    totalCost: 0,
+    variance: 0,
+    topMaterial: '',
+    wastage: 0,
 };
 
 export default function MaterialConsumptionReport() {
@@ -61,11 +62,11 @@ export default function MaterialConsumptionReport() {
                     <h1 className="text-3xl font-bold mb-2">Material Consumption</h1>
                     <p className="text-gray-600">Track material usage and variance</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Material Consumption', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

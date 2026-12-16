@@ -13,6 +13,7 @@ import {
   ApiQuery,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import { companyOr } from '../../common/tenancy/tenant-context';
 import { ReportDatasetService } from './services/report-dataset.service';
 
 /**
@@ -39,12 +40,12 @@ export class ReportDatasetController {
   @Get(':reportKey')
   @ApiOperation({ summary: 'Get a stored report dataset by reportKey' })
   @ApiParam({ name: 'reportKey', description: 'e.g. finance.ar-aging' })
-  @ApiQuery({ name: 'companyId', required: true })
+  @ApiQuery({ name: 'companyId', required: false })
   getByKey(
     @Param('reportKey') reportKey: string,
     @Query('companyId') companyId: string,
   ) {
-    return this.service.getByKey(companyId, reportKey);
+    return this.service.getByKey(companyOr(companyId, 'default'), reportKey);
   }
 
   @Get(':reportKey/rows')
@@ -52,12 +53,12 @@ export class ReportDatasetController {
     summary: 'Get the tabular rows + summary for a report detail page',
   })
   @ApiParam({ name: 'reportKey', description: 'e.g. sales.orders.status' })
-  @ApiQuery({ name: 'companyId', required: true })
+  @ApiQuery({ name: 'companyId', required: false })
   getRows(
     @Param('reportKey') reportKey: string,
     @Query('companyId') companyId: string,
   ) {
-    return this.service.getRows(companyId, reportKey);
+    return this.service.getRows(companyOr(companyId, 'default'), reportKey);
   }
 
   @Put(':reportKey')

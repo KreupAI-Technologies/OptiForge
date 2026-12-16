@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Clock, Loader2, AlertCircle } from 'lucide-react';
 import { approvalService, type ApprovalRequest } from '@/services/ApprovalService';
+import { exportReport } from '@/lib/report-export';
 
 function slaColor(sla: string): string {
   if (sla === 'overdue') return 'bg-red-100 text-red-700 border-red-200';
@@ -44,7 +45,7 @@ export default function PendingApprovalsReport() {
           <h1 className="text-3xl font-bold mb-2">Pending Approvals</h1>
           <p className="text-gray-600">Requests awaiting a decision</p>
         </div>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => exportReport('Pending Approvals', rows)}>
           <Download className="mr-2 h-4 w-4" />
           Export
         </Button>

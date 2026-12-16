@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, CheckCircle, Clock, Truck } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface OrderFulfillmentData {
     totalOrders: number;
@@ -17,11 +18,11 @@ interface OrderFulfillmentData {
 }
 
 const DEFAULT_DATA: OrderFulfillmentData = {
-    totalOrders: 145,
-    pendingOrders: 25,
-    shippedOrders: 45,
-    deliveredOrders: 75,
-    onTimeDelivery: 92,
+    totalOrders: 0,
+    pendingOrders: 0,
+    shippedOrders: 0,
+    deliveredOrders: 0,
+    onTimeDelivery: 0,
 };
 
 export default function OrderFulfillmentReport() {
@@ -64,11 +65,11 @@ export default function OrderFulfillmentReport() {
                     <h1 className="text-3xl font-bold mb-2">Order Fulfillment</h1>
                     <p className="text-gray-600">Track order status and delivery performance</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Order Fulfillment', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard
@@ -104,7 +105,7 @@ export default function OrderFulfillmentReport() {
                         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-300">
                             <div className="text-center">
                                 <Clock className="w-8 h-8 text-orange-400 mb-2" />
-                                <p className="text-gray-500">Click to view 25 pending orders</p>
+                                <p className="text-gray-500">Click to view {data.pendingOrders} pending orders</p>
                             </div>
                         </div>
                     </CardContent>
@@ -116,7 +117,7 @@ export default function OrderFulfillmentReport() {
                         <div className="flex items-center justify-center h-40 bg-gray-50 rounded-lg border border-dashed border-gray-300">
                             <div className="text-center">
                                 <Truck className="w-8 h-8 text-purple-400 mb-2" />
-                                <p className="text-gray-500">Click to track 45 active shipments</p>
+                                <p className="text-gray-500">Click to track {data.shippedOrders} active shipments</p>
                             </div>
                         </div>
                     </CardContent>
