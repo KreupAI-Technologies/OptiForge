@@ -8,9 +8,47 @@ import {
   Award, BarChart3, ShoppingCart, Truck, CreditCard, MessageSquare, HelpCircle,
   LogOut, ChevronRight, Star, ArrowUp, ArrowDown, Paperclip, Send, Zap, Target, Activity
 } from 'lucide-react'
+import Link from 'next/link'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import apiClient from '@/lib/api-client'
+import { exportToCsv } from '@/lib/export'
+
+interface PortalSupplier {
+  id: string
+  name: string
+  code: string
+  status: string
+  category: string
+  rating: number
+  totalSpend: number
+  activeOrders: number
+  onTimeDelivery: number
+  qualityScore: number
+  contact: { name: string; email: string; phone: string }
+}
+
+interface PortalDocument {
+  id: string
+  documentType: string
+  fileName: string
+  fileUrl?: string | null
+  expiryDate?: string | null
+  status: string
+}
+
+interface PortalMessage {
+  id: string
+  subject: string
+  message: string
+  type: string
+  status: string
+  createdAt: string
+}
+
+const OPEN_PO = ['draft', 'submitted', 'approved', 'in progress', 'partially received', 'pending']
 
 interface SupplierPurchaseOrder {
+  uuid: string
   id: string
   date: string
   items: number
@@ -29,25 +67,27 @@ export default function SupplierPortal() {
   const [autoRefresh, setAutoRefresh] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
 
-  // Supplier Info
+  // Suppliers the buyer can view the portal as (real vendor rows).
+  const [suppliers, setSuppliers] = useState<PortalSupplier[]>([])
+  const [supplierId, setSupplierId] = useState('')
+  useEffect(() => {
+    procurementPagesService
+      .getSupplierPortalSuppliers()
+      .then((rows) => {
+        const list = (rows ?? []) as PortalSupplier[]
+        setSuppliers(list)
+        setSupplierId((cur) => cur || (list.find((x) => x.status === 'active') ?? list[0])?.id || '')
+      })
+      .catch(() => setSuppliers([]))
+  }, [])
+  const supplier = suppliers.find((x) => x.id === supplierId)
   const supplierInfo = {
-    name: 'TechSupply Solutions Ltd.',
-    id: 'SUP-2024-001',
-    rating: 4.8,
-    status: 'Active',
-    memberSince: '2020',
-    category: 'Technology & Equipment',
-    certifications: ['ISO 9001', 'ISO 14001', 'OHSAS 18001'],
-  }
-
-  // Dashboard Metrics
-  const metrics = {
-    activePos: 12,
-    pendingInvoices: 5,
-    totalRevenue: 1250000,
-    onTimeDelivery: 96.5,
-    qualityScore: 98.2,
-    responseRate: 94.3,
+    name: supplier?.name ?? 'No supplier selected',
+    id: supplier?.id ?? '',
+    code: supplier?.code || supplier?.id?.slice(0, 8) || '—',
+    rating: supplier?.rating ?? 0,
+    status: supplier?.status ?? '—',
+    category: supplier?.category ?? '',
   }
 
   // Purchase Orders
@@ -57,13 +97,19 @@ export default function SupplierPortal() {
 
   useEffect(() => {
     let cancelled = false
+    if (!supplierId) {
+      setPurchaseOrders([])
+      setIsLoading(false)
+      return
+    }
     setIsLoading(true)
     setLoadError(null)
     procurementPagesService
-      .getPurchaseOrders()
+      .getSupplierPortalPurchaseOrders(supplierId)
       .then((rows) => {
         if (cancelled) return
         const mapped: SupplierPurchaseOrder[] = (rows ?? []).map((r: any) => ({
+          uuid: r.id ?? '',
           id: r.poNumber ?? r.id ?? '',
           date: (r.poDate ?? '').toString().split('T')[0] || '',
           items: Number(r.lineItemCount ?? r.itemCount ?? r.items ?? 0) || 0,
@@ -84,13 +130,14 @@ export default function SupplierPortal() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [supplierId])
 
   // RFQs (loaded from API)
   const [rfqs, setRfqs] = useState<Array<{ id: string; title: string; deadline: string; items: number; status: string }>>([])
 
   // Invoices (loaded from API)
-  const [invoices, setInvoices] = useState<Array<{ id: string; poNumber: string; date: string; amount: number; status: string; dueDate: string }>>([])
+  const [allInvoices, setInvoices] = useState<Array<{ uuid: string; vendorId: string; id: string; poNumber: string; date: string; amount: number; status: string; dueDate: string }>>([])
+  const invoices = allInvoices.filter((i) => !supplierId || i.vendorId === supplierId)
 
   useEffect(() => {
     let cancelled = false
@@ -117,6 +164,8 @@ export default function SupplierPortal() {
         if (cancelled) return
         setInvoices(
           (rows ?? []).map((r: any) => ({
+            uuid: r.id ?? '',
+            vendorId: String(r.vendorId ?? ''),
             id: r.invoiceNumber ?? r.id ?? '',
             poNumber: r.poNumber ?? r.purchaseOrderNumber ?? '',
             date: (r.invoiceDate ?? r.date ?? '').toString().split('T')[0] || '',
@@ -134,12 +183,173 @@ export default function SupplierPortal() {
     }
   }, [])
 
+  // Dashboard metrics from the selected supplier's live records.
+  const metrics = {
+    activePos: purchaseOrders.filter((po) => OPEN_PO.includes(po.status.toLowerCase())).length,
+    pendingInvoices: invoices.filter((i) => !['paid', 'cancelled', 'rejected'].includes(i.status.toLowerCase())).length,
+    totalRevenue: purchaseOrders.reduce((sum, po) => sum + po.value, 0),
+    onTimeDelivery: supplier?.onTimeDelivery ?? 0,
+    qualityScore: supplier?.qualityScore ?? 0,
+    responseRate: 0,
+  }
+
+  // Documents and messages exchanged with the selected supplier.
+  const [documents, setDocuments] = useState<PortalDocument[]>([])
+  const [messages, setMessages] = useState<PortalMessage[]>([])
+  const reloadSupplierRecords = React.useCallback(async () => {
+    if (!supplierId) {
+      setDocuments([])
+      setMessages([])
+      return
+    }
+    try {
+      const [docs, msgs] = await Promise.all([
+        procurementPagesService.getSupplierPortalDocuments(supplierId),
+        procurementPagesService.getSupplierPortalMessages(supplierId),
+      ])
+      setDocuments(docs as PortalDocument[])
+      setMessages(msgs as PortalMessage[])
+    } catch {
+      setDocuments([])
+      setMessages([])
+    }
+  }, [supplierId])
+  useEffect(() => {
+    void reloadSupplierRecords()
+  }, [reloadSupplierRecords])
+  if (messages.length) {
+    const answered = messages.filter((m) => ['replied', 'resolved', 'responded'].includes(m.status)).length
+    metrics.responseRate = Math.round((answered / messages.length) * 100)
+  }
+
+  const [poStatusFilter, setPoStatusFilter] = useState('all')
+  const [poSearch, setPoSearch] = useState('')
+  const visiblePos = purchaseOrders.filter(
+    (po) =>
+      (poStatusFilter === 'all' || po.status === poStatusFilter) &&
+      (!poSearch.trim() || po.id.toLowerCase().includes(poSearch.trim().toLowerCase())),
+  )
+  const exportPos = (rows: SupplierPurchaseOrder[], name: string) =>
+    exportToCsv(
+      name,
+      rows.map((po) => ({ poNumber: po.id, date: po.date, items: po.items, value: po.value, status: po.status, delivery: po.delivery })),
+    )
+
+  const [viewRfq, setViewRfq] = useState<{ id: string; title: string; deadline: string; items: number; status: string } | null>(null)
+  const [viewInvoice, setViewInvoice] = useState<(typeof invoices)[number] | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [actionNotice, setActionNotice] = useState<string | null>(null)
+
+  const submitInvoiceForApproval = async (invoice: (typeof invoices)[number]) => {
+    setActionError(null)
+    setActionNotice(null)
+    try {
+      await apiClient.post(`/procurement/purchase-invoices/${invoice.uuid}/submit`)
+      await reloadInvoices()
+      setActionNotice(`Invoice ${invoice.id} submitted for approval.`)
+    } catch (err: any) {
+      setActionError(err?.response?.data?.message ?? err?.message ?? 'Failed to submit the invoice')
+    }
+  }
+
+  // Profile edit -> vendor master through the vendor API.
+  const [profileForm, setProfileForm] = useState({ name: '', category: '' })
+  useEffect(() => {
+    setProfileForm({ name: supplier?.name ?? '', category: supplier?.category ?? '' })
+  }, [supplier?.name, supplier?.category])
+  const [profileSaving, setProfileSaving] = useState(false)
+  const saveProfile = async () => {
+    if (!supplier) return
+    if (!profileForm.name.trim()) {
+      setActionError('Company name is required.')
+      return
+    }
+    setProfileSaving(true)
+    setActionError(null)
+    try {
+      await procurementPagesService.updateVendor(supplier.id, {
+        legalName: profileForm.name.trim(),
+        categories: profileForm.category.trim() ? [profileForm.category.trim()] : [],
+      })
+      setSuppliers((prev) =>
+        prev.map((x) => (x.id === supplier.id ? { ...x, name: profileForm.name.trim(), category: profileForm.category.trim() } : x)),
+      )
+      setShowProfileEdit(false)
+      setActionNotice('Profile saved to the vendor record.')
+    } catch (err: any) {
+      setActionError(err?.message ?? 'Failed to save the profile')
+    } finally {
+      setProfileSaving(false)
+    }
+  }
+
+  // Document upload (record with a file reference) and support messages.
+  const [showDocModal, setShowDocModal] = useState(false)
+  const [docForm, setDocForm] = useState({ documentType: '', fileName: '', fileUrl: '', expiryDate: '' })
+  const [showMessageModal, setShowMessageModal] = useState(false)
+  const [messageForm, setMessageForm] = useState({ subject: '', message: '', type: 'support' })
+  const [modalBusy, setModalBusy] = useState(false)
+  const [modalError, setModalError] = useState<string | null>(null)
+  const submitDocument = async () => {
+    if (!supplier) return
+    if (!docForm.documentType.trim() || !docForm.fileName.trim()) {
+      setModalError('Document type and file name are required.')
+      return
+    }
+    setModalBusy(true)
+    setModalError(null)
+    try {
+      await procurementPagesService.createSupplierPortalDocument({
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        documentType: docForm.documentType.trim(),
+        fileName: docForm.fileName.trim(),
+        fileUrl: docForm.fileUrl.trim() || undefined,
+        expiryDate: docForm.expiryDate || undefined,
+      })
+      setShowDocModal(false)
+      setDocForm({ documentType: '', fileName: '', fileUrl: '', expiryDate: '' })
+      await reloadSupplierRecords()
+    } catch (err: any) {
+      setModalError(err?.message ?? 'Failed to save the document')
+    } finally {
+      setModalBusy(false)
+    }
+  }
+  const submitMessage = async () => {
+    if (!supplier) return
+    if (!messageForm.subject.trim() || !messageForm.message.trim()) {
+      setModalError('Subject and message are required.')
+      return
+    }
+    setModalBusy(true)
+    setModalError(null)
+    try {
+      await procurementPagesService.createSupplierPortalMessage({
+        supplierId: supplier.id,
+        supplierName: supplier.name,
+        type: messageForm.type,
+        subject: messageForm.subject.trim(),
+        message: messageForm.message.trim(),
+      })
+      setShowMessageModal(false)
+      setMessageForm({ subject: '', message: '', type: 'support' })
+      await reloadSupplierRecords()
+    } catch (err: any) {
+      setModalError(err?.message ?? 'Failed to send the message')
+    } finally {
+      setModalBusy(false)
+    }
+  }
+
   // Reload invoices/RFQs after a mutation.
   const reloadInvoices = React.useCallback(async () => {
     try {
       const rows = await procurementPagesService.getPurchaseInvoices()
       setInvoices(
         (rows ?? []).map((r: any) => ({
+            uuid: r.id ?? '',
+            vendorId: String(r.vendorId ?? ''),
           id: r.invoiceNumber ?? r.internalInvoiceNumber ?? r.id ?? '',
           poNumber: r.poNumber ?? r.purchaseOrderNumber ?? '',
           date: (r.invoiceDate ?? r.date ?? '').toString().split('T')[0] || '',
@@ -307,16 +517,16 @@ export default function SupplierPortal() {
               </div>
               <div className="flex items-center gap-2">
                 <Award className="h-5 w-5" />
-                <span>Member Since {supplierInfo.memberSince}</span>
+                <span className="capitalize">{supplierInfo.status}</span>
               </div>
             </div>
           </div>
           <div className="flex gap-2">
-            <button className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
+            <Link href="/procurement/notifications" className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
               <Bell className="h-5 w-5" />
               <span>Notifications</span>
-            </button>
-            <button className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
+            </Link>
+            <button onClick={() => setActiveTab('profile')} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white/20 rounded-lg hover:bg-white/30 transition-colors">
               <Settings className="h-5 w-5" />
               <span>Settings</span>
             </button>
@@ -393,7 +603,7 @@ export default function SupplierPortal() {
           </div>
           <h3 className="text-2xl font-bold text-gray-900">{metrics.pendingInvoices}</h3>
           <p className="text-sm text-gray-600 mt-1">Pending Invoices</p>
-          <button className="text-sm text-blue-600 hover:text-blue-700 mt-3">View all →</button>
+          <button onClick={() => setActiveTab('invoices')} className="text-sm text-blue-600 hover:text-blue-700 mt-3">View all →</button>
         </div>
 
         <div className="bg-white rounded-lg shadow-sm p-3 border">
@@ -441,7 +651,7 @@ export default function SupplierPortal() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
+            <button onClick={() => setActiveTab('orders')} className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
               View All Orders →
             </button>
           </div>
@@ -477,9 +687,9 @@ export default function SupplierPortal() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
+            <Link href="/procurement/supplier-scorecard" className="block text-center w-full mt-4 text-blue-600 hover:text-blue-700 text-sm font-medium">
               View Full Report →
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -496,15 +706,24 @@ export default function SupplierPortal() {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
                 type="text"
+                value={poSearch}
+                onChange={(e) => setPoSearch(e.target.value)}
                 placeholder="Search orders..."
                 className="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
               />
             </div>
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
-              <Filter className="h-4 w-4 text-gray-600" />
-              <span className="text-gray-700">Filter</span>
-            </button>
-            <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
+            <select
+              value={poStatusFilter}
+              onChange={(e) => setPoStatusFilter(e.target.value)}
+              aria-label="Filter by status"
+              className="px-3 py-2 border rounded-lg"
+            >
+              <option value="all">All statuses</option>
+              {Array.from(new Set(purchaseOrders.map((po) => po.status))).map((st) => (
+                <option key={st} value={st}>{st}</option>
+              ))}
+            </select>
+            <button onClick={() => exportPos(visiblePos, 'supplier-purchase-orders.csv')} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50">
               <Download className="h-4 w-4 text-gray-600" />
               <span className="text-gray-700">Download</span>
             </button>
@@ -525,7 +744,14 @@ export default function SupplierPortal() {
               </tr>
             </thead>
             <tbody>
-              {purchaseOrders.map((po) => (
+              {visiblePos.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="py-6 text-center text-sm text-gray-500">
+                    {isLoading ? 'Loading…' : loadError ?? 'No purchase orders for this supplier.'}
+                  </td>
+                </tr>
+              )}
+              {visiblePos.map((po) => (
                 <tr key={po.id} className="border-b hover:bg-gray-50">
                   <td className="py-3 px-4">
                     <div className="font-medium text-gray-900">{po.id}</div>
@@ -544,20 +770,14 @@ export default function SupplierPortal() {
                   <td className="py-3 px-4 text-gray-600">{po.delivery}</td>
                   <td className="py-3 px-4">
                     <div className="flex justify-center gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <Link href={`/procurement/purchase-orders/view/${po.uuid}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
-                      </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      </Link>
+                      <button onClick={() => exportPos([po], `${po.id}.csv`)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Download className="h-4 w-4 text-gray-600" />
                         <span className="text-gray-700">Download</span>
                       </button>
-                      {po.status === 'In Progress' && (
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 text-sm">
-                          <Truck className="h-4 w-4 text-blue-600" />
-                          <span className="text-blue-600">Track</span>
-                        </button>
-                      )}
                     </div>
                   </td>
                 </tr>
@@ -591,7 +811,7 @@ export default function SupplierPortal() {
                 }`}>
                 {rfq.status}
               </span>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+              <button onClick={() => setViewRfq(rfq)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                 <Eye className="h-4 w-4 text-gray-600" />
                 <span className="text-gray-700">View</span>
               </button>
@@ -609,7 +829,13 @@ export default function SupplierPortal() {
               </div>
             </div>
             {rfq.status === 'Open' && (
-              <button className="w-full mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button
+                onClick={() => {
+                  setQuoteForm({ ...emptyQuoteForm, rfqId: rfq.id })
+                  setShowQuoteModal(true)
+                }}
+                className="w-full mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
                 Submit Quote
               </button>
             )}
@@ -665,18 +891,25 @@ export default function SupplierPortal() {
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex justify-center gap-2">
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewInvoice(invoice)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="h-4 w-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button
+                          onClick={() =>
+                            exportToCsv(`${invoice.id}.csv`, [
+                              { invoice: invoice.id, poNumber: invoice.poNumber, date: invoice.date, amount: invoice.amount, dueDate: invoice.dueDate, status: invoice.status },
+                            ])
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                        >
                           <Download className="h-4 w-4 text-gray-600" />
                           <span className="text-gray-700">Download</span>
                         </button>
-                        {invoice.status === 'Pending' && (
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 text-sm">
+                        {['Draft', 'Rejected'].includes(invoice.status) && (
+                          <button onClick={() => submitInvoiceForApproval(invoice)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-blue-300 rounded-lg hover:bg-blue-50 text-sm">
                             <Send className="h-4 w-4 text-blue-600" />
-                            <span className="text-blue-600">Send</span>
+                            <span className="text-blue-600">Submit</span>
                           </button>
                         )}
                       </div>
@@ -712,7 +945,8 @@ export default function SupplierPortal() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
               <input
                 type="text"
-                value={supplierInfo.name}
+                value={showProfileEdit ? profileForm.name : supplierInfo.name}
+                onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
                 disabled={!showProfileEdit}
                 className="w-full px-3 py-2 border rounded-lg bg-gray-50"
               />
@@ -721,7 +955,7 @@ export default function SupplierPortal() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Supplier ID</label>
               <input
                 type="text"
-                value={supplierInfo.id}
+                value={supplierInfo.code}
                 disabled
                 className="w-full px-3 py-2 border rounded-lg bg-gray-50"
               />
@@ -730,7 +964,8 @@ export default function SupplierPortal() {
               <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
               <input
                 type="text"
-                value={supplierInfo.category}
+                value={showProfileEdit ? profileForm.category : supplierInfo.category}
+                onChange={(e) => setProfileForm({ ...profileForm, category: e.target.value })}
                 disabled={!showProfileEdit}
                 className="w-full px-3 py-2 border rounded-lg bg-gray-50"
               />
@@ -747,43 +982,32 @@ export default function SupplierPortal() {
           </div>
 
           <div className="mt-6">
-            <h4 className="font-medium text-gray-900 mb-3">Contact Information</h4>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <h4 className="font-medium text-gray-900 mb-3">Primary Contact</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <div className="flex items-center gap-3">
+                <User className="h-4 w-4 text-gray-400" />
+                <span className="text-gray-600">{supplier?.contact?.name || '—'}</span>
+              </div>
               <div className="flex items-center gap-3">
                 <Mail className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600">supplier@techsupply.com</span>
+                <span className="text-gray-600">{supplier?.contact?.email || '—'}</span>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600">+1 234 567 8900</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <MapPin className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600">New York, USA</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Globe className="h-4 w-4 text-gray-400" />
-                <span className="text-gray-600">www.techsupply.com</span>
+                <span className="text-gray-600">{supplier?.contact?.phone || '—'}</span>
               </div>
             </div>
-          </div>
-
-          <div className="mt-6">
-            <h4 className="font-medium text-gray-900 mb-3">Certifications</h4>
-            <div className="flex flex-wrap gap-2">
-              {supplierInfo.certifications.map((cert) => (
-                <span key={cert} className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">
-                  <Shield className="h-3 w-3 inline mr-1" />
-                  {cert}
-                </span>
-              ))}
-            </div>
+            {supplier && (
+              <Link href={`/procurement/vendors/${supplier.id}`} className="inline-block mt-3 text-sm text-blue-600 hover:underline">
+                Open full vendor record →
+              </Link>
+            )}
           </div>
 
           {showProfileEdit && (
             <div className="mt-6 flex gap-3">
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Save Changes
+              <button onClick={saveProfile} disabled={profileSaving} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                {profileSaving ? 'Saving…' : 'Save Changes'}
               </button>
               <button
                 onClick={() => setShowProfileEdit(false)}
@@ -802,32 +1026,35 @@ export default function SupplierPortal() {
         </div>
         <div className="p-6">
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-gray-600" />
-                <div>
-                  <div className="font-medium text-gray-900">Business License</div>
-                  <div className="text-sm text-gray-500">Expires: Dec 31, 2024</div>
+            {documents.length === 0 && <p className="text-sm text-gray-500">No documents on file for this supplier.</p>}
+            {documents.map((doc) => (
+              <div key={doc.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <FileText className="h-5 w-5 text-gray-600" />
+                  <div>
+                    <div className="font-medium text-gray-900">{doc.documentType} — {doc.fileName}</div>
+                    <div className="text-sm text-gray-500">
+                      {doc.expiryDate ? `Expires: ${String(doc.expiryDate).slice(0, 10)}` : 'No expiry'} · {doc.status}
+                    </div>
+                  </div>
                 </div>
+                {doc.fileUrl ? (
+                  <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="p-2 hover:bg-white rounded-lg" title="Open document">
+                    <Download className="h-4 w-4 text-gray-600" />
+                  </a>
+                ) : (
+                  <span className="text-xs text-gray-400">No file link</span>
+                )}
               </div>
-              <button className="p-2 hover:bg-white rounded-lg">
-                <Download className="h-4 w-4 text-gray-600" />
-              </button>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-gray-600" />
-                <div>
-                  <div className="font-medium text-gray-900">Insurance Certificate</div>
-                  <div className="text-sm text-gray-500">Expires: Jun 30, 2024</div>
-                </div>
-              </div>
-              <button className="p-2 hover:bg-white rounded-lg">
-                <Download className="h-4 w-4 text-gray-600" />
-              </button>
-            </div>
+            ))}
           </div>
-          <button className="w-full mt-4 px-4 py-2 border border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center justify-center gap-2">
+          <button
+            onClick={() => {
+              setModalError(null)
+              setShowDocModal(true)
+            }}
+            disabled={!supplier}
+            className="w-full mt-4 px-4 py-2 border border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center justify-center gap-2">
             <Upload className="h-4 w-4" />
             Upload Document
           </button>
@@ -843,31 +1070,30 @@ export default function SupplierPortal() {
           <h3 className="text-lg font-semibold">Help & Support</h3>
         </div>
         <div className="p-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="text-center">
-              <div className="p-4 bg-blue-100 rounded-lg inline-block mb-3">
-                <MessageSquare className="h-8 w-8 text-blue-600" />
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-sm text-gray-600">Messages between procurement and {supplierInfo.name}.</p>
+            <button
+              onClick={() => {
+                setModalError(null)
+                setShowMessageModal(true)
+              }}
+              disabled={!supplier}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
+              <MessageSquare className="h-4 w-4" /> New Message
+            </button>
+          </div>
+          <div className="space-y-2">
+            {messages.length === 0 && <p className="text-sm text-gray-500">No messages yet.</p>}
+            {messages.map((m) => (
+              <div key={m.id} className="p-3 bg-gray-50 rounded-lg">
+                <div className="flex justify-between">
+                  <span className="font-medium text-gray-900">{m.subject}</span>
+                  <span className="text-xs text-gray-500">{String(m.createdAt).slice(0, 10)} · {m.status}</span>
+                </div>
+                <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{m.message}</p>
               </div>
-              <h4 className="font-medium text-gray-900 mb-2">Live Chat</h4>
-              <p className="text-sm text-gray-600 mb-3">Chat with our support team</p>
-              <button className="text-blue-600 hover:text-blue-700 font-medium">Start Chat →</button>
-            </div>
-            <div className="text-center">
-              <div className="p-4 bg-green-100 rounded-lg inline-block mb-3">
-                <Phone className="h-8 w-8 text-green-600" />
-              </div>
-              <h4 className="font-medium text-gray-900 mb-2">Phone Support</h4>
-              <p className="text-sm text-gray-600 mb-3">Mon-Fri, 9 AM - 6 PM</p>
-              <button className="text-blue-600 hover:text-blue-700 font-medium">+1 234 567 8900</button>
-            </div>
-            <div className="text-center">
-              <div className="p-4 bg-purple-100 rounded-lg inline-block mb-3">
-                <Mail className="h-8 w-8 text-purple-600" />
-              </div>
-              <h4 className="font-medium text-gray-900 mb-2">Email Support</h4>
-              <p className="text-sm text-gray-600 mb-3">24/7 email assistance</p>
-              <button className="text-blue-600 hover:text-blue-700 font-medium">support@company.com</button>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -904,30 +1130,29 @@ export default function SupplierPortal() {
               <Building2 className="h-8 w-8 text-blue-600" />
               <div>
                 <h1 className="text-xl font-bold text-gray-900">Supplier Portal</h1>
-                <p className="text-sm text-gray-500">Supplier ID: {supplierInfo.id}</p>
+                <p className="text-sm text-gray-500">Supplier: {supplierInfo.code}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button className="p-2 hover:bg-gray-100 rounded-lg relative">
+              <select
+                value={supplierId}
+                onChange={(e) => setSupplierId(e.target.value)}
+                aria-label="Supplier"
+                className="px-3 py-2 border rounded-lg text-sm max-w-xs"
+              >
+                {suppliers.length === 0 && <option value="">No suppliers</option>}
+                {suppliers.map((x) => (
+                  <option key={x.id} value={x.id}>{x.name}</option>
+                ))}
+              </select>
+              <Link href="/procurement/notifications" className="p-2 hover:bg-gray-100 rounded-lg" title="Notifications">
                 <Bell className="h-5 w-5 text-gray-600" />
-                <span className="absolute -top-1 -right-1 h-4 w-4 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">
-                  3
-                </span>
-              </button>
-              <button className="p-2 hover:bg-gray-100 rounded-lg">
+              </Link>
+              <button onClick={() => setActiveTab('support')} className="p-2 hover:bg-gray-100 rounded-lg" title="Support">
                 <HelpCircle className="h-5 w-5 text-gray-600" />
               </button>
-              <div className="flex items-center gap-3 pl-4 border-l">
-                <div className="text-right">
-                  <div className="text-sm font-medium text-gray-900">John Doe</div>
-                  <div className="text-xs text-gray-500">Account Manager</div>
-                </div>
-                <button className="p-2 hover:bg-gray-100 rounded-lg">
-                  <User className="h-5 w-5 text-gray-600" />
-                </button>
-              </div>
-              <button className="p-2 hover:bg-gray-100 rounded-lg text-red-600">
-                <LogOut className="h-5 w-5" />
+              <button onClick={() => setActiveTab('profile')} className="p-2 hover:bg-gray-100 rounded-lg" title="Profile">
+                <User className="h-5 w-5 text-gray-600" />
               </button>
             </div>
           </div>
@@ -1147,6 +1372,12 @@ export default function SupplierPortal() {
             {loadError}
           </div>
         )}
+        {actionError && (
+          <div className="mb-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{actionError}</div>
+        )}
+        {actionNotice && (
+          <div className="mb-3 text-sm text-green-700 bg-green-50 border border-green-200 rounded px-3 py-2">{actionNotice}</div>
+        )}
         {activeTab === 'dashboard' && renderDashboard()}
         {activeTab === 'orders' && renderPurchaseOrders()}
         {activeTab === 'rfqs' && renderRFQs()}
@@ -1305,6 +1536,99 @@ export default function SupplierPortal() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+      {(viewRfq || viewInvoice || showDocModal || showMessageModal) && (
+        <div
+          className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4"
+          onClick={() => {
+            setViewRfq(null)
+            setViewInvoice(null)
+            setShowDocModal(false)
+            setShowMessageModal(false)
+          }}
+        >
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            {modalError && (showDocModal || showMessageModal) && (
+              <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{modalError}</div>
+            )}
+            {viewRfq && (
+              <>
+                <h3 className="text-lg font-semibold">{viewRfq.id}</h3>
+                <p className="text-gray-700">{viewRfq.title || 'No title'}</p>
+                <div className="text-sm space-y-1">
+                  <div>Status: <span className="font-medium">{viewRfq.status}</span></div>
+                  <div>Items: <span className="font-medium">{viewRfq.items}</span></div>
+                  <div>Deadline: <span className="font-medium">{viewRfq.deadline || '—'}</span></div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setViewRfq(null)} className="px-4 py-2 border rounded-lg">Close</button>
+                  <button
+                    onClick={() => {
+                      setQuoteForm({ ...emptyQuoteForm, rfqId: viewRfq.id })
+                      setViewRfq(null)
+                      setShowQuoteModal(true)
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
+                    Submit Quote
+                  </button>
+                </div>
+              </>
+            )}
+            {viewInvoice && (
+              <>
+                <h3 className="text-lg font-semibold">Invoice {viewInvoice.id}</h3>
+                <div className="text-sm space-y-1">
+                  <div>PO: <span className="font-medium">{viewInvoice.poNumber || '—'}</span></div>
+                  <div>Date: <span className="font-medium">{viewInvoice.date}</span></div>
+                  <div>Due: <span className="font-medium">{viewInvoice.dueDate}</span></div>
+                  <div>Amount: <span className="font-medium">{viewInvoice.amount.toLocaleString()}</span></div>
+                  <div>Status: <span className="font-medium">{viewInvoice.status}</span></div>
+                </div>
+                <div className="flex justify-end">
+                  <button onClick={() => setViewInvoice(null)} className="px-4 py-2 border rounded-lg">Close</button>
+                </div>
+              </>
+            )}
+            {showDocModal && (
+              <>
+                <h3 className="text-lg font-semibold">Add Document for {supplierInfo.name}</h3>
+                <input className="w-full px-3 py-2 border rounded-lg" placeholder="Document type (e.g. ISO 9001 certificate)" value={docForm.documentType} onChange={(e) => setDocForm({ ...docForm, documentType: e.target.value })} />
+                <input className="w-full px-3 py-2 border rounded-lg" placeholder="File name" value={docForm.fileName} onChange={(e) => setDocForm({ ...docForm, fileName: e.target.value })} />
+                <input className="w-full px-3 py-2 border rounded-lg" placeholder="Link to the file (optional)" value={docForm.fileUrl} onChange={(e) => setDocForm({ ...docForm, fileUrl: e.target.value })} />
+                <label className="block text-sm text-gray-600">
+                  Expiry date
+                  <input type="date" className="w-full px-3 py-2 border rounded-lg mt-1" value={docForm.expiryDate} onChange={(e) => setDocForm({ ...docForm, expiryDate: e.target.value })} />
+                </label>
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setShowDocModal(false)} className="px-4 py-2 border rounded-lg">Cancel</button>
+                  <button onClick={submitDocument} disabled={modalBusy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                    {modalBusy ? 'Saving…' : 'Save Document'}
+                  </button>
+                </div>
+              </>
+            )}
+            {showMessageModal && (
+              <>
+                <h3 className="text-lg font-semibold">Message about {supplierInfo.name}</h3>
+                <select className="w-full px-3 py-2 border rounded-lg" value={messageForm.type} onChange={(e) => setMessageForm({ ...messageForm, type: e.target.value })}>
+                  <option value="support">Support</option>
+                  <option value="order">Order</option>
+                  <option value="invoice">Invoice</option>
+                  <option value="general">General</option>
+                </select>
+                <input className="w-full px-3 py-2 border rounded-lg" placeholder="Subject" value={messageForm.subject} onChange={(e) => setMessageForm({ ...messageForm, subject: e.target.value })} />
+                <textarea rows={4} className="w-full px-3 py-2 border rounded-lg" placeholder="Message" value={messageForm.message} onChange={(e) => setMessageForm({ ...messageForm, message: e.target.value })} />
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setShowMessageModal(false)} className="px-4 py-2 border rounded-lg">Cancel</button>
+                  <button onClick={submitMessage} disabled={modalBusy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
+                    {modalBusy ? 'Sending…' : 'Send Message'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
