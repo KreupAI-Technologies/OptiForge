@@ -130,9 +130,8 @@ export function packagingTypeIn(body: any, creating: boolean) {
   };
 }
 
-// Carrier rates and contracts (read-only screens)
+// Carrier rates
 type RateRow = Prisma.CarrierRateGetPayload<{ include: { carrier: true } }>;
-type ContractRow = Prisma.CarrierContractGetPayload<{ include: { carrier: true } }>;
 
 export function carrierRateOut(r: RateRow) {
   return {
@@ -153,21 +152,5 @@ export function carrierRateOut(r: RateRow) {
     currency: r.currency,
     isActive: r.isActive && r.status === 'active',
     lastUpdated: r.updatedAt,
-  };
-}
-
-export function carrierContractOut(c: ContractRow) {
-  return {
-    id: c.id,
-    contractNo: c.contractCode,
-    name: c.contractName,
-    carrier: c.carrier?.carrierName ?? '',
-    type: c.contractType,
-    startDate: c.startDate,
-    endDate: c.endDate,
-    value: num(c.minimumGuarantee),
-    status: c.status,
-    sla: c.slaTerms ? JSON.stringify(c.slaTerms) : '',
-    renewalStatus: c.autoRenew ? 'Auto-Renew' : 'Manual',
   };
 }

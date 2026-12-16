@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Not, Repository } from 'typeorm';
 import { Trip, TripStatus } from '../entities';
 import {
   CreateTripDto,
@@ -101,6 +101,37 @@ export class TripService {
     await this.tripRepository.remove(trip);
   }
 
+  /**
+   * Release a planned trip for dispatch. The vehicle and driver must not
+   * already be on another scheduled or running trip.
+   */
+  async scheduleTrip(id: string): Promise<TripResponseDto> {
+    const trip = await this.tripRepository.findOne({ where: { id } });
+    if (!trip) {
+      throw new NotFoundException(`Trip with ID ${id} not found`);
+    }
+    if (trip.status !== TripStatus.PLANNED && trip.status !== TripStatus.ON_HOLD) {
+      throw new BadRequestException(`A ${trip.status} trip cannot be scheduled`);
+    }
+    if (!trip.vehicleId || !trip.driverId) {
+      throw new BadRequestException('Assign a vehicle and a driver before scheduling');
+    }
+    const busy = await this.tripRepository.findOne({
+      where: [
+        { id: Not(id), vehicleId: trip.vehicleId, status: In([TripStatus.SCHEDULED, TripStatus.IN_PROGRESS]) },
+        { id: Not(id), driverId: trip.driverId, status: In([TripStatus.SCHEDULED, TripStatus.IN_PROGRESS]) },
+      ],
+    });
+    if (busy) {
+      throw new BadRequestException(
+        `${busy.vehicleId === trip.vehicleId ? 'The vehicle' : 'The driver'} is already on trip ${busy.tripNumber} (${busy.status})`,
+      );
+    }
+    trip.status = TripStatus.SCHEDULED;
+    const updated = await this.tripRepository.save(trip);
+    return this.mapToResponseDto(updated);
+  }
+
   async startTrip(id: string): Promise<TripResponseDto> {
     const trip = await this.tripRepository.findOne({ where: { id } });
 
@@ -151,6 +182,9 @@ export class TripService {
       throw new NotFoundException(`Trip with ID ${id} not found`);
     }
 
+    if (trip.status === TripStatus.COMPLETED || trip.status === TripStatus.CANCELLED) {
+      throw new BadRequestException(`A ${trip.status} trip cannot be cancelled`);
+    }
     trip.status = TripStatus.CANCELLED;
     trip.cancellationReason = reason;
 

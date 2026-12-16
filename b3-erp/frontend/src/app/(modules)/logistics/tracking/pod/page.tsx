@@ -5,53 +5,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Camera, CheckCircle, Clock, Crosshair, Download, Eraser, Eye, FileText, MapPin, Search, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { SignatureCanvas } from '@/components/logistics/SignaturePad';
 import { currentPosition, gpsTrackingService, LogisticsShipment, osmUrl, toNum } from '@/services/gps-tracking.service';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 const fileUrl = (u?: string | null) => (u ? (u.startsWith('http') ? u : `${API}${u}`) : '');
 const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
-
-/** Finger / mouse signature pad. */
-function SignaturePad({ onChange }: { onChange: (dirty: boolean) => void }, ref: React.Ref<HTMLCanvasElement>) {
-  const canvas = useRef<HTMLCanvasElement | null>(null);
-  const drawing = useRef(false);
-  React.useImperativeHandle(ref, () => canvas.current as HTMLCanvasElement);
-  const pos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * e.currentTarget.width, ((e.clientY - r.top) / r.height) * e.currentTarget.height];
-  };
-  return (
-    <canvas
-      ref={canvas}
-      width={600}
-      height={180}
-      className="h-36 w-full touch-none rounded-lg border border-gray-300 bg-white"
-      onPointerDown={(e) => {
-        const ctx = e.currentTarget.getContext('2d')!;
-        const [x, y] = pos(e);
-        ctx.lineWidth = 2.5;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = '#111827';
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        drawing.current = true;
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={(e) => {
-        if (!drawing.current) return;
-        const ctx = e.currentTarget.getContext('2d')!;
-        const [x, y] = pos(e);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-        onChange(true);
-      }}
-      onPointerUp={() => {
-        drawing.current = false;
-      }}
-    />
-  );
-}
-const SignatureCanvas = React.forwardRef(SignaturePad);
 
 interface Capture {
   shipment: LogisticsShipment;

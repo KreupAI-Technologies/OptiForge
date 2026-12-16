@@ -181,6 +181,8 @@ export interface ProofOfDelivery {
   latitude?: number;
   longitude?: number;
   remarks?: string;
+  /** Per-line site count; a short or damaged line makes the delivery partial. */
+  lines?: Array<{ shipmentItemId: string; deliveredQuantity: number; damagedQuantity?: number; notes?: string }>;
 }
 
 const BASE = '/logistics/tracking';

@@ -1,14 +1,85 @@
 'use client';
 
-import React from 'react';
-import { Package, MapPin, Clock, Truck, CheckCircle, Eye } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Package, MapPin, Clock, CheckCircle, Eye } from 'lucide-react';
+import { gpsTrackingService, type LogisticsShipment, type Trace } from '@/services/gps-tracking.service';
+import { errorMessage } from './RecordDialogs';
 
+interface Tracked {
+  id: string;
+  number: string;
+  status: string;
+  location: string;
+  eta: string;
+  progress: number;
+}
+
+const DONE = ['Delivered', 'Partially Delivered'];
+
+function fromTrace(s: LogisticsShipment, t: Trace | null): Tracked {
+  const travelled = t?.distanceTravelledKm ?? 0;
+  const remaining = t?.distanceRemainingKm ?? null;
+  const delivered = DONE.includes(s.status);
+  const progress = delivered
+    ? 100
+    : remaining != null && travelled + remaining > 0
+      ? Math.round((travelled / (travelled + remaining)) * 100)
+      : ['Dispatched', 'In Transit', 'Out for Delivery'].includes(s.status) ? 10 : 0;
+  const lastEvent = t?.events?.[t.events.length - 1];
+  return {
+    id: s.id,
+    number: s.trackingNumber || s.shipmentNumber,
+    status: s.status,
+    location: delivered
+      ? s.destinationName ?? s.destinationCity ?? ''
+      : lastEvent?.locationName ?? lastEvent?.city ?? (t?.lastPosition ? `${t.lastPosition.latitude.toFixed(3)}, ${t.lastPosition.longitude.toFixed(3)}` : s.originName ?? '—'),
+    eta: delivered ? 'Delivered' : t?.plannedArrival ? new Date(t.plannedArrival).toLocaleString() : '—',
+    progress,
+  };
+}
+
+/** Shipment status by tracking number, from the live shipment trace. */
 export default function CustomerVisibilityPortal() {
-  const customerShipments = [
-    { id: 'TRK-2025-4567', status: 'In Transit', location: 'Near Nagpur', eta: '2025-01-25 08:30', progress: 65 },
-    { id: 'TRK-2025-4568', status: 'Out for Delivery', location: 'Bangalore Hub', eta: '2025-01-24 18:00', progress: 90 },
-    { id: 'TRK-2025-4569', status: 'Delivered', location: 'Chennai Office', eta: 'Delivered', progress: 100 },
-  ];
+  const [query, setQuery] = useState('');
+  const [all, setAll] = useState<LogisticsShipment[]>([]);
+  const [shown, setShown] = useState<Tracked[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const rows = await gpsTrackingService.shipments();
+        const list = Array.isArray(rows) ? rows : [];
+        setAll(list);
+        const recent = list.filter((s) => s.status !== 'Draft' && s.status !== 'Cancelled').slice(0, 5);
+        setShown(await Promise.all(recent.map(async (s) => fromTrace(s, await gpsTrackingService.shipmentTrace(s.id).catch(() => null)))));
+      } catch (e) {
+        setError(errorMessage(e));
+      }
+    })();
+  }, []);
+
+  const track = async () => {
+    const q = query.trim().toLowerCase();
+    if (!q) return;
+    const s = all.find((x) => [x.trackingNumber, x.shipmentNumber, x.referenceNumber].some((v) => v && v.toLowerCase() === q));
+    if (!s) {
+      setError(`No shipment with tracking number ${query.trim()}`);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const t = await gpsTrackingService.shipmentTrace(s.id);
+      const row = fromTrace(s, t);
+      setShown((list) => [row, ...list.filter((x) => x.id !== row.id)]);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="w-full h-full bg-gradient-to-br from-gray-50 via-purple-50 to-pink-50 p-3">
@@ -23,44 +94,48 @@ export default function CustomerVisibilityPortal() {
             <Eye className="w-8 h-8 text-purple-600" />
             <div>
               <h2 className="text-2xl font-bold text-gray-900">Track Your Shipment</h2>
-              <p className="text-sm text-gray-600">Enter tracking number to view real-time status</p>
+              <p className="text-sm text-gray-600">Enter tracking or shipment number to view real-time status</p>
             </div>
           </div>
 
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Enter tracking number (e.g., TRK-2025-4567)"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && track()}
+              placeholder="Enter tracking number"
               className="flex-1 px-4 py-3 border-2 border-gray-300 rounded-lg focus:border-purple-500 focus:outline-none"
             />
-            <button className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium">
-              Track
+            <button onClick={track} disabled={busy} className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium disabled:opacity-50">
+              {busy ? 'Tracking…' : 'Track'}
             </button>
           </div>
+          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         </div>
 
         <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Your Recent Shipments</h2>
-
+          <h2 className="text-2xl font-bold text-gray-900 mb-3">Shipments</h2>
+          {shown.length === 0 && <p className="text-sm text-gray-500">No shipments to show.</p>}
           <div className="space-y-2">
-            {customerShipments.map((shipment) => (
+            {shown.map((shipment) => (
               <div key={shipment.id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-3 border border-purple-200">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <Package className="w-6 h-6 text-purple-600" />
                     <div>
-                      <h3 className="font-semibold text-gray-900">Tracking #{shipment.id}</h3>
+                      <h3 className="font-semibold text-gray-900">Tracking #{shipment.number}</h3>
                       <p className="text-sm text-gray-600">{shipment.status}</p>
                     </div>
                   </div>
                   {shipment.progress === 100 ? (
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 flex items-center gap-1">
                       <CheckCircle className="w-4 h-4" />
-                      DELIVERED
+                      {shipment.status.toUpperCase()}
                     </span>
                   ) : (
                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                      IN TRANSIT
+                      {shipment.status.toUpperCase()}
                     </span>
                   )}
                 </div>

@@ -7,6 +7,28 @@ import {
   Award, FileText, Calendar, TrendingUp
 } from 'lucide-react';
 import { logisticsService } from '@/services/logistics.service';
+import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
+
+/** Fields of the transport company DTO (POST/PUT /logistics/transport-companies). */
+const TRANSPORTER_FIELDS: FieldDef[] = [
+  { name: 'companyCode', label: 'Code', required: true },
+  { name: 'companyName', label: 'Name', required: true },
+  { name: 'serviceType', label: 'Mode', type: 'select', required: true, options: ['Road', 'Rail', 'Air', 'Sea', 'Courier', 'Multimodal'] },
+  { name: 'companyType', label: 'Company type', type: 'select', options: ['Own Fleet', 'Third Party', 'Courier', 'Freight Forwarder', 'Shipping Line', 'Airline', 'Railway'] },
+  { name: 'contactPersonName', label: 'Contact person', required: true },
+  { name: 'contactPersonPhone', label: 'Contact phone', required: true },
+  { name: 'contactPersonEmail', label: 'Contact email', required: true },
+  { name: 'phone', label: 'Office phone', required: true },
+  { name: 'email', label: 'Office email', required: true },
+  { name: 'gstNumber', label: 'GSTIN' },
+  { name: 'address', label: 'Address', required: true, wide: true },
+  { name: 'city', label: 'City', required: true },
+  { name: 'state', label: 'State', required: true },
+  { name: 'postalCode', label: 'PIN code', required: true },
+  { name: 'country', label: 'Country', required: true },
+  { name: 'numberOfVehicles', label: 'Vehicles', type: 'number' },
+  { name: 'baseRate', label: 'Base rate', type: 'number' },
+];
 
 interface Transporter {
   id: string;
@@ -51,6 +73,7 @@ export default function TransporterMaster() {
   const [transporters, setTransporters] = useState<Transporter[]>([]);
   const [selectedTransporter, setSelectedTransporter] = useState<Transporter | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [raw, setRaw] = useState<Record<string, Record<string, unknown>>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('All');
   const [filterStatus, setFilterStatus] = useState<string>('All');
@@ -66,21 +89,21 @@ export default function TransporterMaster() {
         id: String(r.id ?? r._id ?? ''),
         code: r.companyCode || r.code || '',
         name: r.companyName || r.name || '',
-        type: (r.transportMode || r.type || 'Road') as Transporter['type'],
-        contactPerson: r.contactPerson || '',
+        type: ((Array.isArray(r.serviceTypes) && r.serviceTypes[0]) || r.transportMode || r.type || 'Road') as Transporter['type'],
+        contactPerson: r.contactPersonName || r.contactPerson || '',
         phone: r.phone || r.contactPhone || '',
         email: r.email || r.contactEmail || '',
         address: r.address || '',
         city: r.city || '',
         state: r.state || '',
         country: r.country || '',
-        pincode: r.pincode || r.zipCode || '',
+        pincode: r.postalCode || r.pincode || r.zipCode || '',
         gstNumber: r.gstNumber || '',
         panNumber: r.panNumber || '',
         rating: Number(r.rating) || 0,
         services: Array.isArray(r.services) ? r.services : [],
-        vehicles: Number(r.vehicles) || 0,
-        coverage: Array.isArray(r.coverage) ? r.coverage : [],
+        vehicles: Number(r.numberOfVehicles ?? r.vehicles) || 0,
+        coverage: Array.isArray(r.serviceAreas) ? r.serviceAreas : Array.isArray(r.coverage) ? r.coverage : [],
         rates: {
           baseRate: Number(r.rates?.baseRate ?? r.baseRate) || 0,
           perKmRate: Number(r.rates?.perKmRate ?? r.perKmRate) || 0,
@@ -101,6 +124,7 @@ export default function TransporterMaster() {
         },
       }));
       setTransporters(mapped);
+      setRaw(Object.fromEntries(rows.map((r: any) => [String(r.id), r])));
     } catch {
       setTransporters([]);
     }
@@ -326,139 +350,23 @@ export default function TransporterMaster() {
         </div>
 
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white rounded-lg w-full max-w-3xl max-h-[90vh] overflow-hidden">
-              <div className="p-4 border-b border-gray-200 flex justify-between items-center">
-                <h3 className="text-lg font-semibold">
-                  {selectedTransporter ? 'Edit Transporter' : 'Add New Transporter'}
-                </h3>
-                <button onClick={() => setIsModalOpen(false)} className="text-gray-500 hover:text-gray-700">
-                  ✕
-                </button>
-              </div>
-
-              <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Code *
-                      </label>
-                      <input
-                        type="text"
-                        defaultValue={selectedTransporter?.code}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                        placeholder="TRNS-XXX"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Name *
-                      </label>
-                      <input
-                        type="text"
-                        defaultValue={selectedTransporter?.name}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                        placeholder="Transporter name"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Type *
-                      </label>
-                      <select
-                        defaultValue={selectedTransporter?.type || 'Road'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="Road">Road</option>
-                        <option value="Rail">Rail</option>
-                        <option value="Air">Air</option>
-                        <option value="Sea">Sea</option>
-                        <option value="Multimodal">Multimodal</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Status
-                      </label>
-                      <select
-                        defaultValue={selectedTransporter?.status || 'Active'}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                        <option value="Blacklisted">Blacklisted</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Contact Person *
-                      </label>
-                      <input
-                        type="text"
-                        defaultValue={selectedTransporter?.contactPerson}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                        placeholder="Name"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
-                        Phone *
-                      </label>
-                      <input
-                        type="text"
-                        defaultValue={selectedTransporter?.phone}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                        placeholder="+91-XXXXXXXXXX"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email *
-                    </label>
-                    <input
-                      type="email"
-                      defaultValue={selectedTransporter?.email}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      placeholder="email@example.com"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Address *
-                    </label>
-                    <textarea
-                      defaultValue={selectedTransporter?.address}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                      rows={2}
-                      placeholder="Complete address"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-gray-200 flex justify-end gap-2">
-                <button
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Save Transporter
-                </button>
-              </div>
-            </div>
-          </div>
+          <RecordFormDialog
+            title={selectedTransporter ? 'Edit Transporter' : 'Add New Transporter'}
+            fields={TRANSPORTER_FIELDS}
+            initial={selectedTransporter ? { ...raw[selectedTransporter.id], serviceType: selectedTransporter.type } : { country: 'India', serviceType: 'Road' }}
+            submitLabel="Save Transporter"
+            onSubmit={async (values: FormValues) => {
+              const { serviceType, ...rest } = values;
+              const body = { ...rest, serviceTypes: [serviceType] };
+              if (selectedTransporter) await logisticsService.updateTransportCompany(selectedTransporter.id, body);
+              else await logisticsService.createTransportCompany(body);
+              await loadTransporters();
+            }}
+            onClose={() => {
+              setIsModalOpen(false);
+              setSelectedTransporter(null);
+            }}
+          />
         )}
       </div>
     </div>

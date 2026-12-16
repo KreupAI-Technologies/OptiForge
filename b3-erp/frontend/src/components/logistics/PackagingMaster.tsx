@@ -6,6 +6,7 @@ import {
   Download, Filter, CheckCircle2, AlertTriangle, DollarSign
 } from 'lucide-react';
 import { logisticsService, PackagingTypeDto } from '@/services/logistics.service';
+import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
 
 interface PackagingType {
   id: string;
@@ -21,111 +22,17 @@ interface PackagingType {
   status: 'Active' | 'Inactive' | 'Discontinued';
 }
 
-const mockPackaging: PackagingType[] = [
-  {
-    id: '1',
-    code: 'PKG-001',
-    name: 'Standard Cardboard Box - Small',
-    type: 'Box',
-    material: 'Corrugated Cardboard',
-    dimensions: '30x20x20 cm',
-    maxWeight: 10,
-    cost: 25,
-    reusable: false,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '2',
-    code: 'PKG-002',
-    name: 'Standard Cardboard Box - Medium',
-    type: 'Box',
-    material: 'Corrugated Cardboard',
-    dimensions: '40x30x30 cm',
-    maxWeight: 25,
-    cost: 50,
-    reusable: false,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '3',
-    code: 'PKG-003',
-    name: 'Standard Cardboard Box - Large',
-    type: 'Box',
-    material: 'Corrugated Cardboard',
-    dimensions: '60x40x40 cm',
-    maxWeight: 50,
-    cost: 85,
-    reusable: false,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '4',
-    code: 'PKG-004',
-    name: 'Wooden Pallet - Standard',
-    type: 'Pallet',
-    material: 'Heat-Treated Wood',
-    dimensions: '120x100x15 cm',
-    maxWeight: 1500,
-    cost: 450,
-    reusable: true,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '5',
-    code: 'PKG-005',
-    name: 'Plastic Crate - Heavy Duty',
-    type: 'Crate',
-    material: 'High-Density Polyethylene',
-    dimensions: '60x40x35 cm',
-    maxWeight: 80,
-    cost: 350,
-    reusable: true,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '6',
-    code: 'PKG-006',
-    name: 'Polypropylene Bag - 50kg',
-    type: 'Bag',
-    material: 'Polypropylene Woven',
-    dimensions: '90x60x15 cm',
-    maxWeight: 50,
-    cost: 15,
-    reusable: false,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '7',
-    code: 'PKG-007',
-    name: 'Shipping Container - 20ft',
-    type: 'Container',
-    material: 'Corrugated Steel',
-    dimensions: '589x235x239 cm',
-    maxWeight: 28000,
-    cost: 250000,
-    reusable: true,
-    recyclable: true,
-    status: 'Active'
-  },
-  {
-    id: '8',
-    code: 'PKG-008',
-    name: 'Bubble Wrap Roll',
-    type: 'Roll',
-    material: 'Polyethylene Air Bubble',
-    dimensions: '5000x100x10 cm',
-    maxWeight: 5,
-    cost: 800,
-    reusable: false,
-    recyclable: false,
-    status: 'Active'
-  }
+const PACKAGING_FIELDS: FieldDef[] = [
+  { name: 'code', label: 'Code', required: true },
+  { name: 'name', label: 'Name', required: true },
+  { name: 'type', label: 'Type', type: 'select', required: true, options: ['Box', 'Pallet', 'Crate', 'Bag', 'Container', 'Roll'] },
+  { name: 'material', label: 'Material' },
+  { name: 'dimensions', label: 'Dimensions (L x W x H)' },
+  { name: 'maxWeight', label: 'Max weight (kg)', type: 'number' },
+  { name: 'cost', label: 'Cost per unit', type: 'number' },
+  { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive', 'Discontinued'] },
+  { name: 'reusable', label: 'Reusable', type: 'checkbox' },
+  { name: 'recyclable', label: 'Recyclable', type: 'checkbox' },
 ];
 
 const statusColors = {
@@ -141,6 +48,7 @@ export default function PackagingMaster() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editing, setEditing] = useState<PackagingType | null>(null);
   const [selectedPackaging, setSelectedPackaging] = useState<PackagingType | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [packaging, setPackaging] = useState<PackagingType[]>([]);
@@ -435,6 +343,7 @@ export default function PackagingMaster() {
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
+                        onClick={() => setEditing(pkg)}
                         className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                         title="Edit"
                       >
@@ -522,29 +431,24 @@ export default function PackagingMaster() {
         </div>
       )}
 
-      {/* Add Modal Placeholder */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full shadow-2xl">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white">Add New Packaging</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-white hover:text-gray-200 transition-colors">
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-            <div className="p-6">
-              <p className="text-center text-gray-600">Form implementation coming soon...</p>
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {(showAddModal || editing) && (
+        <RecordFormDialog
+          title={editing ? `Edit Packaging · ${editing.name}` : 'Add New Packaging'}
+          fields={PACKAGING_FIELDS}
+          initial={editing ? (editing as unknown as Record<string, unknown>) : undefined}
+          submitLabel={editing ? 'Save changes' : 'Create'}
+          onSubmit={async (values: FormValues) => {
+            const body = values as Record<string, any>;
+            if (editing) await logisticsService.updatePackagingType(editing.id, body);
+            else await logisticsService.createPackagingType(body);
+            setToast({ message: `${String(values.name)} saved`, type: 'success' });
+            loadPackaging();
+          }}
+          onClose={() => {
+            setShowAddModal(false);
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );

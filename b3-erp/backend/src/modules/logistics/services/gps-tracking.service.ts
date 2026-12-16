@@ -12,11 +12,13 @@ import { Attachment } from '../../attachments/entities/attachment.entity';
 import {
   EscalateExceptionDto,
   IngestPositionsDto,
+  PodLineDto,
   ProofOfDeliveryDto,
   ReportExceptionDto,
   ResolveExceptionDto,
 } from '../dto/gps-tracking.dto';
 import { Shipment, ShipmentStatus } from '../entities/shipment.entity';
+import { ShipmentItem } from '../entities/shipment-item.entity';
 import {
   EventSeverity,
   TrackingEvent,
@@ -35,6 +37,7 @@ const FUTURE_TOLERANCE_MS = 2 * 60_000;
 
 export const EXCEPTION_GPS_SILENT = 'GPS Silent';
 export const EXCEPTION_ETA_OVERDUE = 'ETA Overdue';
+export const EXCEPTION_SHORT_DELIVERY = 'Short Delivery';
 
 const RUNNING_TRIPS = [TripStatus.IN_PROGRESS, TripStatus.DELAYED];
 const MOVING_SHIPMENTS = [
@@ -735,11 +738,57 @@ export class GpsTrackingService {
       take: 200,
     });
     const delivered = await this.shipments.find({
-      where: { status: ShipmentStatus.DELIVERED },
+      where: { status: In([ShipmentStatus.DELIVERED, ShipmentStatus.PARTIALLY_DELIVERED]) },
       order: { actualDeliveryDate: 'DESC' },
       take: 200,
     });
     return { pending, delivered };
+  }
+
+  /**
+   * Checks the site count against the shipped quantities. Every line must be
+   * counted; nothing can arrive beyond what was shipped. A line received
+   * short or damaged makes the delivery partial.
+   */
+  private async countLines(shipment: Shipment, lines?: PodLineDto[]) {
+    if (!lines?.length) return { items: [] as ShipmentItem[], short: [] as string[] };
+    const items = await this.ds.getRepository(ShipmentItem).find({ where: { shipmentId: shipment.id } });
+    const byId = new Map(items.map((i) => [i.id, i]));
+    const seen = new Set<string>();
+    const short: string[] = [];
+    for (const line of lines) {
+      const item = byId.get(line.shipmentItemId);
+      if (!item) throw new BadRequestException(`Line ${line.shipmentItemId} is not on shipment ${shipment.shipmentNumber}`);
+      if (seen.has(item.id)) throw new BadRequestException(`${item.itemCode} is counted twice`);
+      seen.add(item.id);
+      const expected = Number(item.shippedQuantity) || Number(item.orderedQuantity) || 0;
+      const damaged = line.damagedQuantity ?? 0;
+      if (line.deliveredQuantity + damaged > expected) {
+        throw new BadRequestException(
+          `${item.itemCode}: ${line.deliveredQuantity + damaged} counted but only ${expected} ${item.unit} shipped`,
+        );
+      }
+      item.deliveredQuantity = line.deliveredQuantity;
+      item.damagedQuantity = damaged;
+      if (line.deliveredQuantity < expected) {
+        const missing = expected - line.deliveredQuantity - damaged;
+        short.push(
+          [
+            `${item.itemCode} ${line.deliveredQuantity}/${expected} ${item.unit}`,
+            damaged ? `${damaged} damaged` : '',
+            missing ? `${missing} missing` : '',
+            line.notes ?? '',
+          ]
+            .filter(Boolean)
+            .join(', '),
+        );
+      }
+    }
+    const uncounted = items.filter((i) => !seen.has(i.id));
+    if (uncounted.length) {
+      throw new BadRequestException(`Count every line: ${uncounted.map((i) => i.itemCode).join(', ')} not counted`);
+    }
+    return { items, short };
   }
 
   async recordPod(id: string, dto: ProofOfDeliveryDto) {
@@ -758,6 +807,7 @@ export class GpsTrackingService {
       const f = fileBy.get(a);
       if (!f || f.entityId !== shipment.id) throw new BadRequestException(`Attachment ${a} is not a file of this shipment`);
     }
+    const count = await this.countLines(shipment, dto.lines);
     const now = new Date();
     const url = (a: string) => `/attachments/${a}/download`;
     const photos = (dto.photoAttachmentIds ?? []).map((a) => ({
@@ -767,7 +817,7 @@ export class GpsTrackingService {
     }));
     const previous = shipment.status;
     Object.assign(shipment, {
-      status: ShipmentStatus.DELIVERED,
+      status: count.short.length ? ShipmentStatus.PARTIALLY_DELIVERED : ShipmentStatus.DELIVERED,
       actualDeliveryDate: now,
       deliveredToName: dto.receivedByName,
       deliveredToDesignation: dto.receivedByDesignation ?? null,
@@ -777,6 +827,7 @@ export class GpsTrackingService {
       deliveryLongitude: dto.longitude ?? null,
       deliveryRemarks: dto.remarks ?? null,
     });
+    if (count.items.length) await this.ds.getRepository(ShipmentItem).save(count.items);
     const saved = await this.shipments.save(shipment);
     const due = shipment.estimatedDeliveryDate ?? shipment.plannedDeliveryDate;
     await this.raise({
@@ -807,6 +858,22 @@ export class GpsTrackingService {
       { shipmentId: shipment.id, isException: true, isResolved: false, exceptionType: EXCEPTION_ETA_OVERDUE },
       { isResolved: true, resolvedAt: now, resolvedBy: actor(), exceptionStatus: 'Resolved', resolutionAction: 'Delivered' },
     );
+    if (count.short.length) {
+      await this.raise({
+        eventType: TrackingEventType.EXCEPTION,
+        severity: EventSeverity.WARNING,
+        shipmentId: shipment.id,
+        tripId: shipment.tripId ?? undefined,
+        vehicleId: shipment.vehicleId ?? undefined,
+        locationName: shipment.destinationName,
+        eventTimestamp: now,
+        description: `Short or damaged delivery: ${count.short.join('; ')}`,
+        isException: true,
+        exceptionType: EXCEPTION_SHORT_DELIVERY,
+        exceptionReason: count.short.join('; '),
+        exceptionStatus: 'Open',
+      });
+    }
     return saved;
   }
 }

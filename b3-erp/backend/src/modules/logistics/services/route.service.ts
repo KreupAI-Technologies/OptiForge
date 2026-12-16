@@ -270,36 +270,76 @@ export class RouteService {
     ) as NonNullable<Route['stops']>;
   }
 
-  async optimizeRoute(id: string): Promise<RouteResponseDto> {
+  /**
+   * Re-sequence one route's intermediate stops (nearest neighbour, origin and
+   * destination fixed) and report the straight-line path length before and
+   * after, so the caller can see what the new order saves.
+   */
+  async optimizeRoute(id: string): Promise<
+    RouteResponseDto & {
+      optimization: { reordered: boolean; beforeKm: number | null; afterKm: number | null; savedKm: number | null };
+    }
+  > {
     const route = await this.routeRepository.findOne({ where: { id } });
 
     if (!route) {
       throw new NotFoundException(`Route with ID ${id} not found`);
     }
 
-    // Simulate route optimization logic (reordering stops if any)
-    if (route.stops && route.stops.length > 2) {
-      // Keep origin and destination, shuffle intermediate stops as a simulation
-      const origin = route.stops.find(s => s.stopNumber === 1);
-      const destination = route.stops.find(s => s.stopNumber === route.stops.length);
-      const intermediate = route.stops.filter(s => s.stopNumber !== 1 && s.stopNumber !== route.stops.length);
-
-      // Artificial reordering
-      const optimizedIntermediate = [...intermediate].reverse();
-
-      route.stops = [
-        origin!,
-        ...optimizedIntermediate.map((s, idx) => ({ ...s, stopNumber: idx + 2 })),
-        { ...destination!, stopNumber: route.stops.length }
-      ];
+    const stops = Array.isArray(route.stops) ? route.stops : [];
+    const beforeKm = this.pathKm(stops);
+    let reordered = false;
+    let afterKm = beforeKm;
+    if (stops.length > 2) {
+      const before = [...stops].sort((a, b) => a.stopNumber - b.stopNumber);
+      const optimized = this.reorderStopsDeterministic(stops).map((s, idx) => ({ ...s, stopNumber: idx + 1 }));
+      reordered = optimized.some((s, idx) => s.stopName !== before[idx].stopName || s.address !== before[idx].address);
+      const candidateKm = this.pathKm(optimized);
+      // Only keep the new order when it is not longer than the current one.
+      if (reordered && (beforeKm == null || candidateKm == null || candidateKm <= beforeKm)) {
+        route.stops = optimized;
+        afterKm = candidateKm;
+      } else {
+        reordered = false;
+      }
     }
 
     route.isOptimized = true;
     route.lastOptimizedAt = new Date();
-    route.notes = (route.notes || '') + '\n[System] Route optimized for fuel efficiency.';
+    if (reordered) {
+      route.notes = (route.notes || '') + '\n[System] Stops re-sequenced (nearest neighbour).';
+    }
 
     const updated = await this.routeRepository.save(route);
-    return this.mapToResponseDto(updated);
+    const round = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
+    return {
+      ...this.mapToResponseDto(updated),
+      optimization: {
+        reordered,
+        beforeKm: round(beforeKm),
+        afterKm: round(afterKm),
+        savedKm: beforeKm != null && afterKm != null ? round(beforeKm - afterKm) : null,
+      },
+    };
+  }
+
+  /** Great-circle length of the stop sequence in km; null when a stop has no coordinates. */
+  private pathKm(stops: NonNullable<Route['stops']>): number | null {
+    const seq = [...stops].sort((a, b) => a.stopNumber - b.stopNumber);
+    if (seq.length < 2) return null;
+    if (seq.some((s) => s.latitude == null || s.longitude == null || Number.isNaN(Number(s.latitude)) || Number.isNaN(Number(s.longitude)))) {
+      return null;
+    }
+    const rad = (d: number) => (d * Math.PI) / 180;
+    let km = 0;
+    for (let i = 1; i < seq.length; i++) {
+      const [lat1, lon1, lat2, lon2] = [seq[i - 1].latitude, seq[i - 1].longitude, seq[i].latitude, seq[i].longitude].map(Number);
+      const h =
+        Math.sin(rad(lat2 - lat1) / 2) ** 2 +
+        Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+      km += 2 * 6371 * Math.asin(Math.sqrt(h));
+    }
+    return km;
   }
 
   async calculateDistance(id: string): Promise<any> {
