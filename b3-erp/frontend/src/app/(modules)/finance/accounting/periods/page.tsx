@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { FinanceBankingService } from '@/services/finance-banking.service';
 import { FinanceService } from '@/services/finance.service';
 import {
   Plus,
@@ -23,6 +24,7 @@ import {
   Users,
   Save,
   X,
+  Shield,
 } from 'lucide-react';
 
 interface FinancialYear {
@@ -284,28 +286,59 @@ export default function FinancialPeriodsPage() {
   const handleManagementReview = () =>
     completeChecklistStep('management_review', () => setShowReviewModal(false), 'Management review marked complete.');
 
-  // Close/open a period. No dedicated close endpoint exists, so we PATCH the
-  // status via updateFinancialPeriod (status enum: Open | Closed | Locked).
+  // Period control: close (in order, no unposted journals), lock (final),
+  // reopen (with a reason). Posting into a closed or locked period is refused.
   const handleSetPeriodStatus = async (
     period: FinancialPeriod,
-    newStatus: 'Open' | 'Closed',
+    action: 'close' | 'reopen' | 'lock',
   ) => {
-    const verb = newStatus === 'Closed' ? 'close' : 'reopen';
-    if (!confirm(`Are you sure you want to ${verb} period "${period.periodName}"?`)) return;
+    let reason = '';
+    if (action === 'reopen') {
+      reason = window.prompt(`Why is "${period.periodName}" being reopened?`)?.trim() ?? '';
+      if (!reason) return;
+    } else if (
+      !confirm(
+        action === 'close'
+          ? `Close "${period.periodName}"? Nothing can be posted into it until it is reopened.`
+          : `Lock "${period.periodName}"? A locked period can never be reopened.`,
+      )
+    ) {
+      return;
+    }
 
     setProcessingPeriod(period.id);
     setActionMessage(null);
     try {
-      await FinanceService.updateFinancialPeriod(period.id, { status: newStatus });
-      setActionMessage({ type: 'success', text: `Period "${period.periodName}" ${newStatus === 'Closed' ? 'closed' : 'reopened'}.` });
+      if (action === 'close') await FinanceBankingService.closePeriod(period.id);
+      else if (action === 'lock') await FinanceBankingService.lockPeriod(period.id);
+      else await FinanceBankingService.reopenPeriod(period.id, reason);
+      setActionMessage({
+        type: 'success',
+        text: `Period "${period.periodName}" ${action === 'close' ? 'closed' : action === 'lock' ? 'locked' : 'reopened'}.`,
+      });
       await loadData();
     } catch (err) {
-      setActionMessage({
-        type: 'error',
-        text: err instanceof Error ? err.message : `Failed to ${verb} period.`,
-      });
+      setActionMessage({ type: 'error', text: err instanceof Error ? err.message : `Failed to ${action} period.` });
     } finally {
       setProcessingPeriod(null);
+    }
+  };
+
+  const yearAction = async (year: FinancialYear, action: 'generate' | 'close') => {
+    if (action === 'close' && !confirm(`Close financial year ${year.yearCode}? All its periods must be closed.`)) return;
+    setActionMessage(null);
+    try {
+      if (action === 'generate') {
+        const created = await FinanceBankingService.generatePeriods(year.id);
+        setActionMessage({ type: 'success', text: `${created.length} monthly period(s) created for ${year.yearCode}.` });
+      } else {
+        await FinanceBankingService.closeYear(year.id);
+        setActionMessage({ type: 'success', text: `Financial year ${year.yearCode} closed.` });
+      }
+      setDetailYear(null);
+      await loadData();
+    } catch (err) {
+      setActionMessage({ type: 'error', text: err instanceof Error ? err.message : 'The action failed.' });
     }
   };
 
@@ -537,7 +570,7 @@ export default function FinancialPeriodsPage() {
                           </button>
                           {period.status === 'Open' && (
                             <button
-                              onClick={() => handleSetPeriodStatus(period, 'Closed')}
+                              onClick={() => handleSetPeriodStatus(period, 'close')}
                               disabled={processingPeriod === period.id}
                               title="Close Period"
                               className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -546,14 +579,24 @@ export default function FinancialPeriodsPage() {
                             </button>
                           )}
                           {period.status === 'Closed' && (
-                            <button
-                              onClick={() => handleSetPeriodStatus(period, 'Open')}
-                              disabled={processingPeriod === period.id}
-                              title="Reopen Period"
-                              className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              <Unlock className="w-4 h-4" />
-                            </button>
+                            <>
+                              <button
+                                onClick={() => handleSetPeriodStatus(period, 'reopen')}
+                                disabled={processingPeriod === period.id}
+                                title="Reopen Period"
+                                className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <Unlock className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => handleSetPeriodStatus(period, 'lock')}
+                                disabled={processingPeriod === period.id}
+                                title="Lock Period (final)"
+                                className="p-1.5 text-gray-700 hover:bg-gray-100 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <Shield className="w-4 h-4" />
+                              </button>
+                            </>
                           )}
                         </div>
                       </div>
@@ -1090,6 +1133,22 @@ export default function FinancialPeriodsPage() {
                   ))}
                   {periods.filter((p) => p.yearCode === detailYear.yearCode).length === 0 && (
                     <div className="px-3 py-2 text-sm text-gray-500">No periods defined.</div>
+                  )}
+                </div>
+                <div className="flex justify-end gap-2 mt-3">
+                  <button
+                    onClick={() => yearAction(detailYear, 'generate')}
+                    className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+                  >
+                    Create monthly periods
+                  </button>
+                  {detailYear.status === 'Open' && (
+                    <button
+                      onClick={() => yearAction(detailYear, 'close')}
+                      className="px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700"
+                    >
+                      Close year
+                    </button>
                   )}
                 </div>
               </div>
