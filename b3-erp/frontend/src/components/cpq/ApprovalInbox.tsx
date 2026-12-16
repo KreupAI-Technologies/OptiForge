@@ -11,6 +11,7 @@ import {
 import { errorText } from '@/services/cpq/http';
 import { exportToCsv } from '@/lib/export';
 import { Notice, NoticeState, ReasonDialog, money, day } from './CpqUi';
+import { RaiseReviewDialog, RaiseReviewConfig } from './RaiseReviewDialog';
 
 const STATUS_STYLE: Record<ApprovalItemStatus, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -32,7 +33,22 @@ type Dialog = null | { kind: 'approve' | 'reject' | 'escalate' | 'comment'; item
  * rejecting an item decides the quote, proposal or contract behind it on
  * the server.
  */
-export function ApprovalInbox({ categories, title, subtitle }: { categories?: ApprovalCategory[]; title: string; subtitle: string }) {
+export function ApprovalInbox({
+  categories,
+  title,
+  subtitle,
+  include,
+  raise,
+}: {
+  categories?: ApprovalCategory[];
+  title: string;
+  subtitle: string;
+  /** Also show items outside `categories` that match (e.g. escalations). */
+  include?: (item: CPQApprovalItem) => boolean;
+  /** Lets the page raise a new review request of this kind. */
+  raise?: RaiseReviewConfig;
+}) {
+  const [raising, setRaising] = useState(false);
   const router = useRouter();
   const [items, setItems] = useState<CPQApprovalItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,7 +63,7 @@ export function ApprovalInbox({ categories, title, subtitle }: { categories?: Ap
     setLoading(true);
     try {
       const rows = await cpqApprovalService.findAll();
-      setItems(rows.filter((r) => !categories || categories.includes(r.category)));
+      setItems(rows.filter((r) => !categories || categories.includes(r.category) || (include ? include(r) : false)));
     } catch (err) {
       setNotice({ kind: 'error', text: errorText(err, 'Could not load approvals') });
     } finally {
@@ -96,6 +112,16 @@ export function ApprovalInbox({ categories, title, subtitle }: { categories?: Ap
           <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
           <p className="text-sm text-gray-600">{subtitle}</p>
         </div>
+        <div className="flex gap-2">
+        {raise && (
+          <button
+            type="button"
+            onClick={() => setRaising(true)}
+            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+          >
+            {raise.buttonLabel}
+          </button>
+        )}
         <button
           onClick={() =>
             exportToCsv(
@@ -119,7 +145,18 @@ export function ApprovalInbox({ categories, title, subtitle }: { categories?: Ap
         >
           <Download className="h-4 w-4" /> Export
         </button>
+        </div>
       </div>
+      {raising && raise && (
+        <RaiseReviewDialog
+          config={raise}
+          onClose={() => setRaising(false)}
+          onRaised={async (ref) => {
+            setNotice({ kind: 'ok', text: `Review requested for ${ref}` });
+            await load();
+          }}
+        />
+      )}
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">

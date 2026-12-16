@@ -205,6 +205,32 @@ describePg('CPQ quote lifecycle', () => {
     expect(items.find((i) => i.reference === q2.quoteNumber)?.status).toBe('approved');
   });
 
+  it('a legal review is a recorded sign-off that does not move its contract', async () => {
+    const c = await rep(() =>
+      docs.createContract(A, {
+        name: 'NDA',
+        customerId: CUSTOMER,
+        customerName: 'Harbour Grill',
+        totalValue: 0,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-12-31'),
+      } as Partial<Contract>),
+    );
+    const item = await rep(() =>
+      inbox.create(A, {
+        category: 'legal',
+        reference: c.contractNumber,
+        requestedBy: 'someone-else',
+        status: 'approved',
+        payload: { recordId: c.id, recordType: 'contract', reviewType: 'nda' },
+      } as never),
+    );
+    expect(item).toMatchObject({ status: 'pending', requestedBy: 'rep' });
+    await expect(rep(() => inbox.decide(A, item.id, 'approved'))).rejects.toThrow();
+    expect((await manager(() => inbox.decide(A, item.id, 'approved', 'fine'))).status).toBe('approved');
+    expect((await rep(() => docs.findContractById(A, c.id))).status).toBe(ContractStatus.DRAFT);
+  });
+
   it('contract: approval, signatures by each signatory, activation, renewal', async () => {
     const c = await rep(() =>
       docs.createContract(A, {

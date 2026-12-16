@@ -167,9 +167,12 @@ export class CPQApprovalItemService {
           ? this.proposalsContracts.approveProposal(companyId, recordId)
           : this.proposalsContracts.returnProposal(companyId, recordId, note));
         return;
-      case 'contract':
+      // Legal and executive reviews are sign-offs recorded on the item; they
+      // link to their quote or contract but do not move it.
       case 'legal':
       case 'executive':
+        return;
+      case 'contract':
         if (!this.proposalsContracts) return;
         await (approve
           ? this.proposalsContracts.approveContract(companyId, recordId, note || undefined)

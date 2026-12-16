@@ -65,5 +65,6 @@ export function approvalRecordHref(item: CPQApprovalItem): string | null {
   if (!id) return null;
   if (item.category === 'quote' || item.category === 'discount') return `/cpq/quotes/view/${id}`;
   if (item.category === 'proposal') return `/cpq/proposals/${id}`;
+  if (item.payload?.recordType === 'quote') return `/cpq/quotes/view/${id}`;
   return `/cpq/contracts/${id}`;
 }
