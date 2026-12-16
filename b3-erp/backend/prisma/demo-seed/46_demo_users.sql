@@ -1,11 +1,10 @@
--- Demo seed — named users for B3 MACBIS, created in BOTH auth stores.
+-- Demo seed — named users for B3 MACBIS.
 --   Ayushi.Gupta@OptiForge.com  — admin rights
 --   Didiya.Sujith@OptiForge.com — general user rights
 --   Sabu.John@OptiForge.com     — Finance/Production/Stores roles
 -- Passwords were provided out-of-band; only one-way hashes are stored here.
 -- NestJS store: it_users (bcrypt; username = full email because auth
 -- validateUser matches the username column exactly) + it_roles/it_user_roles.
--- Django store: auth_user (pbkdf2, ids 9004-9006) + groups + tenant membership.
 -- Idempotent: deletes scoped to these three emails / the DEMO- role codes.
 \set company '''b3000000-0000-4000-8000-000000000001'''
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -57,40 +56,3 @@ FROM (VALUES
 ) AS m(email, role_code, is_primary)
 JOIN it_users u ON u.email = m.email
 JOIN it_roles r ON r.code = m.role_code;
-
--- ============ Django: auth_user + groups + tenant membership ============
-
-DELETE FROM identity_tenantmembership WHERE user_id IN (9004,9005,9006);
-DELETE FROM auth_user_groups WHERE user_id IN (9004,9005,9006);
-DELETE FROM auth_user WHERE id IN (9004,9005,9006);
-INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined) VALUES
-  (9004,'pbkdf2_sha256$600000$SGMCdqBSU7j6hm9HoT3bAM$gKVst/GiUE+Uo+iE9/fLLNFJvb9hadA8qCO9L9p97ww=',NULL,true,
-   'Ayushi.Gupta@OptiForge.com','Ayushi','Gupta','Ayushi.Gupta@OptiForge.com',true,true,'2026-09-11 09:00:00+00'),
-  (9005,'pbkdf2_sha256$600000$2ugQpnVBCP2ZMNtR23XyNd$86eqzCTZDczJzi8zsgHwBaODQvA7LVY+IqNr25db6KU=',NULL,false,
-   'Didiya.Sujith@OptiForge.com','Didiya','Sujith','Didiya.Sujith@OptiForge.com',false,true,'2026-09-11 09:00:00+00'),
-  (9006,'pbkdf2_sha256$600000$rkf6Iv0rzexaRyFiZnLT2j$JaWMp5+YZksMenu6rjG9LKpaUD3r4GmD8Bi9WOCBtUs=',NULL,false,
-   'Sabu.John@OptiForge.com','Sabu','John','Sabu.John@OptiForge.com',false,true,'2026-09-11 09:00:00+00');
-
--- Production (9004) and Stores (9005) groups; Finance (9003) exists from file 38
-DELETE FROM auth_group_permissions WHERE group_id IN (9004,9005);
-DELETE FROM auth_group WHERE id IN (9004,9005);
-INSERT INTO auth_group (id, name) VALUES (9004,'Production'), (9005,'Stores');
-INSERT INTO auth_group_permissions (group_id, permission_id)
-SELECT g.gid, p.id FROM (VALUES (9004), (9005)) AS g(gid)
-JOIN auth_permission p ON p.content_type_id IN (
-  SELECT ct.id FROM django_content_type ct
-  WHERE (g.gid = 9004 AND ct.app_label IN ('production_planning','mes'))
-     OR (g.gid = 9005 AND ct.app_label IN ('inventory','wms'))
-);
-
-INSERT INTO auth_user_groups (user_id, group_id) VALUES
-  (9004, 9001),            -- Ayushi -> Admins
-  (9005, 9002),            -- Didiya -> Operations
-  (9006, 9003),            -- Sabu -> Finance
-  (9006, 9004),            -- Sabu -> Production
-  (9006, 9005);            -- Sabu -> Stores
-
-INSERT INTO identity_tenantmembership (id, role, created_at, tenant_id, user_id, is_delegated_admin) VALUES
-  ('de460000-0000-4000-8000-000000000021','tenant_admin','2026-09-11 09:00:00+00',:company,9004,true),
-  ('de460000-0000-4000-8000-000000000022','user','2026-09-11 09:00:00+00',:company,9005,false),
-  ('de460000-0000-4000-8000-000000000023','manager','2026-09-11 09:00:00+00',:company,9006,false);

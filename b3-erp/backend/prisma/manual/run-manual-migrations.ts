@@ -16,7 +16,7 @@
  *   - Every file is idempotent (CREATE TABLE / ADD COLUMN ... IF NOT EXISTS),
  *     so applying is safe even against a partially-migrated database.
  *
- * Uses the same TypeORM connection settings as src/data-source.ts (honours the
+ * Uses the same TypeORM connection settings as src/database/data-source.ts (honours the
  * kreupai_factory_os schema and DATABASE_URL), so it targets the same database
  * as the running app.
  *

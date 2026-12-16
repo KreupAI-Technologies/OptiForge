@@ -44,19 +44,7 @@ Timeline: 2025-10-01 → 2026-09-10.
 | 35 | After-sales + Project (complaints, spares, KB; BOQs, surveys, approvals) |
 | 36 | Approvals, collaboration, accounts, reports, proposals, CMS, portal, IoT, attachments |
 | 37 | FK-deferred stragglers (asset depreciation/maintenance, reconciliation matches) |
-| 38 | Django foundation: tenant (same anchor UUID), auth users/groups, identity, HR mirror |
-| 39–45 | Django/OptiForge platform apps: finance/audit/analytics, CRM/sales/procurement, inventory/WMS/logistics/packaging, production-planning/MES/commissioning/ETO, QMS/EHS, CMMS/PLM/S&OP/field-service, project/support/documents/notifications/workflow/integration |
+| 46 | Named demo users and their roles |
 
-The Django files (38–45) seed the platform backend's tables in the same shared DB.
-Where a NestJS twin exists, rows are mirrored via `INSERT..SELECT` (chart of accounts,
-journals, employees, items, work centers, BOMs, OEE, shipments, …) so both backends
-tell one coherent story. Django FKs are `DEFERRABLE INITIALLY DEFERRED`; each file
-starts with `SET CONSTRAINTS ALL IMMEDIATE;` so the rollback-validation harness
-actually exercises them (the statement is a harmless warning when applied outside a
-transaction). Django auth users: admin / demo / sarah.mitchell, password `Demo@1234`.
-
-## Intentionally empty (2 tables)
-
-`django_session` and `django_admin_log` are Django runtime tables (ephemeral login
-sessions, admin-UI action log). Empty is their correct at-rest state; rows appear
-through actual use.
+Files 38–45 seeded the retired Django backend's tables and were removed with it
+(ADR-0005); they live on the `archive/django-backend` branch.
