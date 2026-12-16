@@ -7,11 +7,18 @@ import {
   Post,
   Put,
   Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { SafetyIncidentService } from '../services/safety-incident.service';
 import { SafetyIncident } from '../entities/safety-incident.entity';
 
+import {
+  CompleteActionDto,
+  RecordFindingsDto,
+  ReportIncidentDto,
+  StartInvestigationDto,
+} from '../dto/safety-incident.dto';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Safety Incidents')
@@ -23,8 +30,9 @@ export class SafetyIncidentController {
   findAll(
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
+    @Query('type') type?: string,
   ): Promise<SafetyIncident[]> {
-    return this.service.findAll(companyOr(companyId, 'company-1'), status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status, type);
   }
 
   // Static route MUST be declared before the greedy ':id' param route.
@@ -54,14 +62,34 @@ export class SafetyIncidentController {
     return this.service.findOne(id);
   }
 
+  /** Report an incident or near miss (numbered, reported by the signed-in user). */
   @Post()
-  create(
-    @Body(new EntityBodyPipe(SafetyIncident)) body: Partial<SafetyIncident> & { companyId: string },
+  report(@Body() body: ReportIncidentDto): Promise<SafetyIncident> {
+    return this.service.report({ ...body, companyId: companyOr(undefined, 'company-1') });
+  }
+
+  @Post(':id/investigate')
+  investigate(@Param('id') id: string, @Body() body: StartInvestigationDto): Promise<SafetyIncident> {
+    return this.service.startInvestigation(id, body.investigator);
+  }
+
+  @Post(':id/findings')
+  findings(@Param('id') id: string, @Body() body: RecordFindingsDto): Promise<SafetyIncident> {
+    return this.service.recordFindings(id, body);
+  }
+
+  @Post(':id/actions/:index/complete')
+  completeAction(
+    @Param('id') id: string,
+    @Param('index', ParseIntPipe) index: number,
+    @Body() body: CompleteActionDto,
   ): Promise<SafetyIncident> {
-    return this.service.create({
-      ...body,
-      companyId: companyOr(body.companyId, 'company-1'),
-    });
+    return this.service.completeAction(id, index, body?.note);
+  }
+
+  @Post(':id/close')
+  close(@Param('id') id: string): Promise<SafetyIncident> {
+    return this.service.close(id);
   }
 
   @Put(':id')
