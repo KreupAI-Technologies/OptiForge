@@ -23,6 +23,7 @@ import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-dut
 import { CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { closeApprovalItems, openApprovalItem } from './approval-inbox';
+import { numberFormat } from './cpq-numbering';
 
 const actor = (): string => TenantContext.current()?.username ?? 'system';
 
@@ -909,22 +910,18 @@ export class ProposalContractService {
 
   // Helpers
   private async generateProposalNumber(companyId: string): Promise<string> {
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
     return nextDocumentNumber(this.proposalRepository, 'proposalNumber', {
       companyId,
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `PR-${year}-${String(next).padStart(5, '0')}`;
-      },
+      format: numberFormat(settings?.numberingSchemes, 'proposal', settings?.proposalNumberPrefix),
     });
   }
 
   private async generateContractNumber(companyId: string): Promise<string> {
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
     return nextDocumentNumber(this.contractRepository, 'contractNumber', {
       companyId,
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `CT-${year}-${String(next).padStart(5, '0')}`;
-      },
+      format: numberFormat(settings?.numberingSchemes, 'contract', settings?.contractNumberPrefix),
     });
   }
 }

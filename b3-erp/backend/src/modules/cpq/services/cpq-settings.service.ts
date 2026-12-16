@@ -1,3 +1,4 @@
+import { cleanSchemes } from './cpq-numbering';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -50,6 +51,9 @@ export class CPQSettingsService {
     companyId: string,
     data: Partial<CPQSettings>,
   ): Promise<CPQSettings> {
+    if ('numberingSchemes' in data) {
+      data = { ...data, numberingSchemes: cleanSchemes(data.numberingSchemes) };
+    }
     let settings = await this.settingsRepository.findOne({
       where: { companyId },
     });

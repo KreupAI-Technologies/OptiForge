@@ -21,6 +21,7 @@ import { OrderService } from '../../sales/services/order.service';
 import { CPQSettings } from '../entities/cpq-settings.entity';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 import { closeApprovalItems, openApprovalItem } from './approval-inbox';
+import { numberFormat } from './cpq-numbering';
 
 @Injectable()
 export class QuoteService {
@@ -740,12 +741,10 @@ export class QuoteService {
   }
 
   private async generateQuoteNumber(companyId: string): Promise<string> {
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
     return nextDocumentNumber(this.quoteRepository, 'quoteNumber', {
       companyId,
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `QT-${year}-${String(next).padStart(5, '0')}`;
-      },
+      format: numberFormat(settings?.numberingSchemes, 'quote', settings?.quoteNumberPrefix),
     });
   }
 }

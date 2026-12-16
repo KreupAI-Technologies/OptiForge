@@ -125,6 +125,15 @@ export class CPQNotificationSettingRowController {
     return this.service.update(companyId, id, data);
   }
 
+  /** Sends the template, with sample values, to the signed-in user. */
+  @Post(':id/test')
+  sendTest(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<{ sentTo: string; title: string }> {
+    return this.service.sendTest(companyId, id);
+  }
+
   @Delete(':id')
   remove(
     @Headers('x-company-id') companyId: string,

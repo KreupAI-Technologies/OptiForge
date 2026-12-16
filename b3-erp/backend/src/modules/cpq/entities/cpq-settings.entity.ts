@@ -1,3 +1,4 @@
+import type { NumberingSchemes } from '../services/cpq-numbering';
 import {
   Column,
   CreateDateColumn,
@@ -116,6 +117,10 @@ export class CPQSettings {
 
   @Column({ type: 'int', default: 7 })
   expirationReminderDays: number;
+
+  // Numbering schemes (prefix, separator, year/month, counter width) per document
+  @Column({ type: 'json', nullable: true })
+  numberingSchemes: NumberingSchemes | null;
 
   @Column({ type: 'varchar', nullable: true })
   updatedBy: string;

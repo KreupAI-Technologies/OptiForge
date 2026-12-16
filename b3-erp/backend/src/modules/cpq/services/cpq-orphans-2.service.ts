@@ -1,7 +1,10 @@
+import { NotificationService } from '../../notifications/services/notification.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
@@ -102,12 +105,53 @@ export class CPQQuoteVersionRowService {
   }
 }
 
+/** Sample values for a template test send. */
+const SAMPLE_VARS: Record<string, string> = {
+  quote_number: 'QT-2026-00001',
+  customer_name: 'Sample Customer',
+  quote_value: '1,00,000.00',
+  valid_until: new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10),
+  discount_percent: '10',
+  days_left: '7',
+};
+
+export function renderTemplate(text: string, vars: Record<string, string>): string {
+  return text.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, key: string) => vars[key.toLowerCase()] ?? m);
+}
+
 @Injectable()
 export class CPQNotificationSettingRowService {
   constructor(
     @InjectRepository(CPQNotificationSettingRow)
     private readonly repo: Repository<CPQNotificationSettingRow>,
+    @Optional() private readonly notifications?: NotificationService,
   ) {}
+
+  /**
+   * Sends an email template, filled with sample values, to the signed-in
+   * user as an in-app notification (and an email when SMTP is configured).
+   */
+  async sendTest(companyId: string, id: string): Promise<{ sentTo: string; title: string }> {
+    const item = await this.repo.findOne({ where: { id, companyId } });
+    if (!item) throw new NotFoundException(`Notification setting ${id} not found`);
+    if (item.settingType !== 'email-template') throw new BadRequestException('Only email templates can be test-sent');
+    const userId = TenantContext.current()?.userId;
+    if (!userId) throw new BadRequestException('Sign in to send a test');
+    if (!this.notifications) throw new BadRequestException('Notifications are not available on this server');
+    const vars = { ...SAMPLE_VARS, sales_rep_name: TenantContext.current()?.username ?? 'you' };
+    const title = renderTemplate(item.subject || item.name || 'CPQ notification test', vars).slice(0, 200);
+    const body = renderTemplate(String((item.config as Record<string, unknown> | null)?.body ?? ''), vars);
+    await this.notifications.createNotification({
+      userId,
+      type: 'cpq_template_test',
+      title: `[Test] ${title}`,
+      message: body || title,
+      metadata: { cpqTemplateId: item.id, test: true },
+      priority: 'info',
+      sendEmail: true,
+    });
+    return { sentTo: TenantContext.current()?.username ?? userId, title };
+  }
 
   async findAll(
     companyId: string,

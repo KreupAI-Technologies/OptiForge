@@ -2,7 +2,27 @@ import { apiClient } from './http';
 
 // ==================== TypeScript Interfaces ====================
 
+export interface NumberingScheme {
+  prefix: string;
+  separator: '-' | '/' | '.' | '';
+  yearFormat: 'YYYY' | 'YY' | '';
+  includeMonth: boolean;
+  sequenceLength: number;
+}
+export type NumberedDocument = 'quote' | 'proposal' | 'contract';
+
+export interface CPQNotificationToggles {
+  quoteCreated: boolean;
+  quoteApprovalRequired: boolean;
+  quoteExpiring: boolean;
+  proposalViewed: boolean;
+  contractExpiring: boolean;
+}
+
 export interface CPQSettings {
+  notifications?: CPQNotificationToggles | null;
+  expirationReminderDays?: number;
+  numberingSchemes?: Partial<Record<NumberedDocument, NumberingScheme>> | null;
   id: string;
   companyId: string;
   quoteNumberPrefix: string;

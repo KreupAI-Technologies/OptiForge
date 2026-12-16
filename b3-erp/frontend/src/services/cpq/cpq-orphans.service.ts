@@ -297,7 +297,51 @@ export const cpqNotificationSettingService = {
     const q = settingType ? `?settingType=${settingType}` : '';
     return getJson<CPQNotificationSettingRow>(`/cpq/notification-settings${q}`);
   },
+  create: (data: Partial<CPQNotificationSettingRow>) =>
+    postJson<CPQNotificationSettingRow>('/cpq/notification-settings', data),
+  update: (id: string, data: Partial<CPQNotificationSettingRow>) =>
+    patchJson<CPQNotificationSettingRow>(`/cpq/notification-settings/${id}`, data),
+  remove: async (id: string) => {
+    await deleteJson(`/cpq/notification-settings/${id}`);
+  },
+  /** Sends an email template with sample values to the signed-in user. */
+  sendTest: (id: string) => postJson<{ sentTo: string; title: string }>(`/cpq/notification-settings/${id}/test`, {}),
 };
+
+/**
+ * CRUD adapter over one kind of notification setting row: the row's
+ * `config` keys are flattened into the record and `enabled` reads as isActive.
+ */
+export function notificationRows(settingType: CPQNotificationSettingRow['settingType'], configKeys: string[]) {
+  type Flat = CPQNotificationSettingRow & { isActive: boolean } & Record<string, unknown>;
+  const toFlat = (r: CPQNotificationSettingRow): Flat => ({ ...(r.config ?? {}), ...r, isActive: r.enabled !== false });
+  const toRow = (d: Partial<Flat>): Partial<CPQNotificationSettingRow> => {
+    const config: Record<string, unknown> = {};
+    configKeys.forEach((k) => {
+      if (k in d) config[k] = d[k];
+    });
+    const row: Partial<CPQNotificationSettingRow> = { settingType };
+    if ('name' in d) row.name = d.name ?? null;
+    if ('subject' in d) row.subject = d.subject ?? null;
+    if ('isActive' in d) row.enabled = !!d.isActive;
+    if (Object.keys(config).length) row.config = config;
+    return row;
+  };
+  return {
+    list: async () => (await cpqNotificationSettingService.findAll(settingType)).map(toFlat),
+    create: async (d: Partial<Flat>) => toFlat(await cpqNotificationSettingService.create(toRow(d))),
+    update: async (id: string, d: Partial<Flat>) => {
+      // A partial update (e.g. the active toggle) must not wipe the config.
+      const patch = toRow(d);
+      if (patch.config) {
+        const current = (await cpqNotificationSettingService.findAll(settingType)).find((r) => r.id === id);
+        patch.config = { ...(current?.config ?? {}), ...patch.config };
+      }
+      return toFlat(await cpqNotificationSettingService.update(id, patch));
+    },
+    remove: (id: string) => cpqNotificationSettingService.remove(id),
+  };
+}
 
 // -------- Permission roles (settings/permissions) -----------------------
 
