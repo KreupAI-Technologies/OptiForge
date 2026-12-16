@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
+import { Kit as KitRecord } from '@/services/kitting.service';
+import { KitFormDialog, KitViewDialog, componentsToText } from '../_components/KitDialogs';
 import {
   Package,
   Boxes,
@@ -38,6 +41,10 @@ export default function KitsPage() {
   const [selectedStatus, setSelectedStatus] = useState('active');
 
   const [kits, setKits] = useState<Kit[]>([]);
+  const [records, setRecords] = useState<KitRecord[]>([]);
+  const [editing, setEditing] = useState<KitRecord | 'new' | null>(null);
+  const [viewing, setViewing] = useState<KitRecord | null>(null);
+  const recordOf = (id: string) => records.find((r) => r.id === id) ?? null;
 
   const loadKits = async () => {
     try {
@@ -46,6 +53,7 @@ export default function KitsPage() {
         setKits([]);
         return;
       }
+      setRecords(rows as KitRecord[]);
       const mapped: Kit[] = rows.map((row: any) => ({
         id: String(row?.id ?? ''),
         kitNumber: row?.kitNumber ?? '',
@@ -123,11 +131,31 @@ export default function KitsPage() {
           <p className="text-gray-600 mt-1">Manage kit definitions and component lists</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                'kits',
+                filteredKits.map((k) => ({
+                  kitNumber: k.kitNumber,
+                  kitName: k.kitName,
+                  category: k.category,
+                  components: componentsToText(recordOf(k.id)?.components).replace(/\n/g, ' | '),
+                  outputQuantity: k.outputQuantity,
+                  outputUOM: k.outputUOM,
+                  assemblies: k.assemblyCount,
+                  status: k.status,
+                })),
+              )
+            }
+            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button
+            onClick={() => setEditing('new')}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
+          >
             <Plus className="w-4 h-4" />
             <span>Create Kit</span>
           </button>
@@ -280,11 +308,17 @@ export default function KitsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button
+                        onClick={() => setViewing(recordOf(kit.id))}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button
+                        onClick={() => setEditing(recordOf(kit.id))}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
@@ -303,6 +337,26 @@ export default function KitsPage() {
           </div>
         )}
       </div>
+      {viewing && (
+        <KitViewDialog
+          kit={viewing}
+          onClose={() => setViewing(null)}
+          onEdit={() => {
+            setEditing(viewing);
+            setViewing(null);
+          }}
+        />
+      )}
+      {editing && (
+        <KitFormDialog
+          kit={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            setEditing(null);
+            loadKits();
+          }}
+        />
+      )}
     </div>
   );
 }
