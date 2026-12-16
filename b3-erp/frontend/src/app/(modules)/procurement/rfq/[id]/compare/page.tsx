@@ -32,13 +32,20 @@ export default function QuotationComparisonPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  /** vendorId -> quote id, to score a vendor's quote. */
+  const [quoteIds, setQuoteIds] = useState<Record<string, string>>({})
 
   const loadComparison = async () => {
     try {
       setIsLoading(true)
       setError(null)
-      const result = await procurementRFQService.compareQuotes(rfqId)
+      const [result, rfq] = await Promise.all([
+        procurementRFQService.compareQuotes(rfqId),
+        procurementRFQService.getRFQById(rfqId),
+      ])
       setComparison(result)
+      setQuoteIds(Object.fromEntries(rfq.quotes.map((q) => [q.vendorId, q.id])))
     } catch (err) {
       console.error('Error loading quote comparison:', err)
       setError(err instanceof Error ? err.message : 'Failed to load quote comparison.')
@@ -61,18 +68,41 @@ export default function QuotationComparisonPage() {
 
   const handleExport = () => {
     if (!comparison) return
-    exportToCsv('rfq-comparison', comparison.vendorSummary as unknown as Record<string, unknown>[])
+    exportToCsv(`${comparison.rfqNumber}-comparison`, comparison.vendorSummary as unknown as Record<string, unknown>[])
   }
 
   const handleAwardContract = async (vendorId: string) => {
     if (!confirm('Award this RFQ to the selected vendor?')) return
     try {
       setSubmitting(true)
+      setActionError(null)
       await procurementRFQService.awardRFQ(rfqId, vendorId)
-      alert('RFQ awarded to vendor successfully.')
-      router.push('/procurement/rfq')
+      // The RFQ page offers "Create PO" for the awarded quote.
+      router.push(`/rfq/view/${rfqId}`)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to award RFQ')
+      setActionError(err instanceof Error ? err.message : 'Failed to award RFQ')
+      setSubmitting(false)
+    }
+  }
+
+  const handleScore = async (vendorId: string, vendorName: string) => {
+    const quoteId = quoteIds[vendorId]
+    if (!quoteId) return
+    const input = window.prompt(`Evaluation score for ${vendorName} (0-100)`)
+    if (input == null) return
+    const score = Number(input)
+    if (!Number.isFinite(score) || score < 0 || score > 100) {
+      setActionError('Score must be a number from 0 to 100.')
+      return
+    }
+    try {
+      setSubmitting(true)
+      setActionError(null)
+      await procurementRFQService.evaluateQuote(rfqId, quoteId, score)
+      await loadComparison()
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to score the quote')
+    } finally {
       setSubmitting(false)
     }
   }
@@ -157,7 +187,10 @@ export default function QuotationComparisonPage() {
           </div>
         </div>
         <div className="flex gap-3">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <button
+            onClick={() => window.print()}
+            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+          >
             <Printer className="h-4 w-4" />
             Print
           </button>
@@ -170,6 +203,13 @@ export default function QuotationComparisonPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {actionError}
+        </div>
+      )}
 
       {/* Vendor Summary Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
@@ -258,8 +298,13 @@ export default function QuotationComparisonPage() {
                   >
                     <Award className="h-4 w-4 text-gray-600" />
                   </button>
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-                    <Mail className="h-4 w-4 text-gray-600" />
+                  <button
+                    onClick={() => handleScore(vendor.vendorId, vendor.vendorName)}
+                    disabled={submitting || !quoteIds[vendor.vendorId]}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                    title="Score this quote"
+                  >
+                    <Star className="h-4 w-4 text-gray-600" />
                   </button>
                 </div>
               </div>

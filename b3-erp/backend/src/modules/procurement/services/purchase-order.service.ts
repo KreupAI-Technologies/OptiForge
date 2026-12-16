@@ -38,8 +38,11 @@ export class PurchaseOrderService {
 
     const totalAmount = subtotal + taxAmount;
 
+    // Lines are saved below with their computed amounts; passing the raw DTO
+    // lines here would cascade-insert them without netUnitPrice/lineTotal.
+    const { items: _lines, ...header } = createDto;
     const po = this.poRepository.create({
-      ...createDto,
+      ...header,
       poNumber,
       subtotal,
       taxAmount,
