@@ -1,4 +1,15 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Inject,
+  Optional,
+  forwardRef,
+} from '@nestjs/common';
+import { InvoiceService } from '../../finance/services/invoice.service';
+import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
+import { DataSource } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { v4 as uuidv4 } from 'uuid';
 import {
   SalesOrder,
@@ -54,12 +65,214 @@ const EXTRA_FIELDS: (keyof SalesOrder)[] = [
   'tags',
 ];
 
+/** Fulfilment steps after approval, with the statuses each may start from. */
+export const ORDER_STEPS = {
+  'start-production': {
+    from: [OrderStatus.APPROVED, OrderStatus.HANDOVER_ACCEPTED],
+    to: OrderStatus.IN_PRODUCTION,
+  },
+  ready: {
+    from: [OrderStatus.APPROVED, OrderStatus.HANDOVER_ACCEPTED, OrderStatus.IN_PRODUCTION],
+    to: OrderStatus.READY_FOR_DISPATCH,
+  },
+  ship: { from: [OrderStatus.READY_FOR_DISPATCH], to: OrderStatus.SHIPPED },
+  deliver: { from: [OrderStatus.SHIPPED], to: OrderStatus.DELIVERED },
+  complete: { from: [OrderStatus.DELIVERED], to: OrderStatus.COMPLETED },
+  cancel: {
+    from: [
+      OrderStatus.DRAFT,
+      OrderStatus.CONFIRMED,
+      OrderStatus.APPROVED,
+      OrderStatus.HANDOVER_PENDING,
+      OrderStatus.HANDOVER_ACCEPTED,
+      OrderStatus.IN_PRODUCTION,
+      OrderStatus.READY_FOR_DISPATCH,
+    ],
+    to: OrderStatus.CANCELLED,
+  },
+} as const;
+export type OrderStep = keyof typeof ORDER_STEPS;
+
+/** One-line postal address from the order's address object. */
+function formatAddress(a: unknown): string | undefined {
+  if (!a) return undefined;
+  if (typeof a === 'string') return a.trim() || undefined;
+  const o = a as Record<string, unknown>;
+  const parts = [o.addressLine1, o.addressLine2, o.city, o.state, o.postalCode, o.country]
+    .map((v) => (typeof v === 'string' ? v.trim() : ''))
+    .filter(Boolean);
+  return parts.length ? parts.join(', ') : undefined;
+}
+
+/** Orders far enough along to bill. */
+const BILLABLE = [
+  OrderStatus.APPROVED,
+  OrderStatus.HANDOVER_PENDING,
+  OrderStatus.HANDOVER_ACCEPTED,
+  OrderStatus.IN_PRODUCTION,
+  OrderStatus.READY_FOR_DISPATCH,
+  OrderStatus.SHIPPED,
+  OrderStatus.DELIVERED,
+  OrderStatus.COMPLETED,
+];
+
 @Injectable()
 export class OrderService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventBusService: EventBusService,
+    @Optional() @Inject(forwardRef(() => InvoiceService)) private readonly invoices?: InvoiceService,
+    @Optional() private readonly dataSource?: DataSource,
   ) {}
+
+  /**
+   * Moves an order one fulfilment step on. The status check and the update are
+   * one statement, so two clerks cannot ship the same order twice.
+   */
+  async advance(
+    id: string,
+    step: OrderStep,
+    data: { carrier?: string; trackingNumber?: string; shippingMethod?: string; date?: string; reason?: string } = {},
+  ): Promise<SalesOrder> {
+    const rule = ORDER_STEPS[step];
+    if (!rule) {
+      throw new BadRequestException(`Unknown order step ${step}`);
+    }
+    const order = await this.findOne(id);
+    if (!(rule.from as readonly OrderStatus[]).includes(order.status)) {
+      throw new BadRequestException(
+        `Order ${order.orderNumber} is ${order.status.replace(/_/g, ' ')}; it cannot ${step.replace('-', ' ')} now`,
+      );
+    }
+    const when = data.date ? new Date(data.date) : new Date();
+    if (Number.isNaN(when.getTime())) {
+      throw new BadRequestException('Give the date as YYYY-MM-DD');
+    }
+    const patch: Record<string, unknown> = { status: rule.to };
+    if (step === 'ship') {
+      if (!data.carrier?.trim() && !data.trackingNumber?.trim()) {
+        throw new BadRequestException('Give the carrier or the tracking number');
+      }
+      Object.assign(patch, {
+        shippedAt: when,
+        carrier: data.carrier?.trim() || null,
+        trackingNumber: data.trackingNumber?.trim() || null,
+        shippingMethod: data.shippingMethod?.trim() || (order as any).shippingMethod || null,
+      });
+    } else if (step === 'deliver') {
+      patch.deliveredAt = when;
+    } else if (step === 'complete') {
+      patch.completedAt = when;
+    } else if (step === 'cancel') {
+      if (!data.reason?.trim()) {
+        throw new BadRequestException('Give the reason for cancelling the order');
+      }
+      Object.assign(patch, { cancelledAt: when, cancellationReason: data.reason.trim() });
+    }
+    const moved = await this.prisma.salesOrder.updateMany({
+      where: { id, status: { in: [...rule.from] } },
+      data: patch as any,
+    });
+    if (moved.count !== 1) {
+      throw new BadRequestException(`Order ${order.orderNumber} changed meanwhile; reload and try again`);
+    }
+    return this.findOne(id);
+  }
+
+  /**
+   * Bills an order: a draft sales invoice in finance with the order's lines,
+   * linked back to the order (referenceId). One live invoice per order; a
+   * cancelled or voided one can be replaced.
+   */
+  async createInvoice(id: string): Promise<{ invoiceId: string; invoiceNumber: string }> {
+    if (!this.invoices || !this.dataSource) {
+      throw new BadRequestException('Invoicing is not available');
+    }
+    const order = await this.findOne(id);
+    if (!BILLABLE.includes(order.status)) {
+      throw new BadRequestException(`Order ${order.orderNumber} must be approved before it is invoiced`);
+    }
+    if (!order.customerId) {
+      throw new BadRequestException(`Order ${order.orderNumber} has no customer to bill`);
+    }
+    if (!order.items?.length) {
+      throw new BadRequestException(`Order ${order.orderNumber} has no lines to bill`);
+    }
+    const existing = await this.dataSource.getRepository(Invoice).find({ where: { referenceId: id } });
+    const live = existing.find(
+      (i) => i.invoiceType === InvoiceType.SALES_INVOICE && ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status),
+    );
+    if (live) {
+      throw new BadRequestException(`Order ${order.orderNumber} is already invoiced as ${live.invoiceNumber}`);
+    }
+    const today = new Date().toISOString().slice(0, 10);
+    const days = Number(String(order.paymentTerms ?? '').match(/(\d+)/)?.[1] ?? 30);
+    const due = new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const created: any = await this.invoices.create({
+      invoiceType: InvoiceType.SALES_INVOICE,
+      invoiceDate: today,
+      dueDate: due,
+      partyId: order.customerId,
+      partyName: order.customerName,
+      partyType: 'Customer',
+      billingAddress: formatAddress(order.billingAddress),
+      shippingAddress: formatAddress(order.shippingAddress),
+      referenceNumber: order.orderNumber,
+      referenceId: order.id,
+      notes: order.poNumber ? `Customer PO ${order.poNumber}` : undefined,
+      lines: order.items.map((it, i) => {
+        const qty = Number(it.quantity) || 0;
+        const price = Number(it.unitPrice) || 0;
+        const gross = qty * price;
+        const pct =
+          it.discountType === 'percentage'
+            ? Number(it.discount) || 0
+            : gross
+              ? ((Number(it.discount) || 0) / gross) * 100
+              : 0;
+        return {
+          lineNumber: i + 1,
+          productId: it.itemId || undefined,
+          productName: it.itemName || it.itemCode || `Line ${i + 1}`,
+          productCode: it.itemCode || undefined,
+          description: it.description,
+          quantity: qty,
+          unit: it.unit || 'Nos',
+          unitPrice: price,
+          discountPercentage: Math.round(pct * 10000) / 10000,
+          discountAmount: Math.round(gross * pct) / 100,
+          taxRate: Number(it.taxRate) || 0,
+          taxAmount: Number(it.taxAmount) || 0,
+        };
+      }),
+      createdBy: TenantContext.current()?.username,
+    } as any);
+    return { invoiceId: created.id, invoiceNumber: created.invoiceNumber };
+  }
+
+  /**
+   * Keeps the order in step with production and logistics events that name it.
+   * A shipment can leave before anyone marked the order ready, so events may
+   * skip steps forward, never back.
+   */
+  async syncFromEvent(orderId: string | undefined, step: 'start-production' | 'ship' | 'deliver'): Promise<void> {
+    if (!orderId) return;
+    const open = [OrderStatus.APPROVED, OrderStatus.HANDOVER_PENDING, OrderStatus.HANDOVER_ACCEPTED];
+    const from: Record<typeof step, OrderStatus[]> = {
+      'start-production': open,
+      ship: [...open, OrderStatus.IN_PRODUCTION, OrderStatus.READY_FOR_DISPATCH],
+      deliver: [...open, OrderStatus.IN_PRODUCTION, OrderStatus.READY_FOR_DISPATCH, OrderStatus.SHIPPED],
+    };
+    const now = new Date();
+    await this.prisma.salesOrder.updateMany({
+      where: { id: orderId, status: { in: from[step] } },
+      data: {
+        status: ORDER_STEPS[step].to,
+        ...(step === 'ship' ? { shippedAt: now } : {}),
+        ...(step === 'deliver' ? { deliveredAt: now } : {}),
+      },
+    });
+  }
 
   async create(createOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {
     const orderNumber = await this.generateOrderNumber();
@@ -615,6 +828,15 @@ export class OrderService {
       }
     }
 
+    const at = (date: string | undefined, status: string, description: string) => {
+      if (date) timeline.push({ status, date, description });
+    };
+    at(order.shippedAt, 'shipped', `Shipped${order.carrier ? ` via ${order.carrier}` : ''}${order.trackingNumber ? ` (tracking ${order.trackingNumber})` : ''}`);
+    at(order.actualDeliveryDate, 'delivered', 'Delivered to the customer');
+    at(order.completedAt, 'completed', 'Order closed');
+    at(order.cancelledAt, 'cancelled', `Cancelled: ${order.cancellationReason ?? ''}`.trim());
+    timeline.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
     return { order, timeline };
   }
 
@@ -872,6 +1094,13 @@ export class OrderService {
       requestedDeliveryDate: row.requestedDeliveryDate ? row.requestedDeliveryDate.toISOString() : '',
       promisedDeliveryDate: row.promisedDeliveryDate ? row.promisedDeliveryDate.toISOString() : undefined,
       actualDeliveryDate: row.deliveredAt ? row.deliveredAt.toISOString() : undefined,
+      shippingMethod: row.shippingMethod ?? undefined,
+      carrier: row.carrier ?? undefined,
+      trackingNumber: row.trackingNumber ?? undefined,
+      shippedAt: row.shippedAt ? row.shippedAt.toISOString() : undefined,
+      completedAt: row.completedAt ? row.completedAt.toISOString() : undefined,
+      cancelledAt: row.cancelledAt ? row.cancelledAt.toISOString() : undefined,
+      cancellationReason: row.cancellationReason ?? undefined,
       specialInstructions: row.notes ?? undefined,
       qualityRequirements: extras.qualityRequirements ?? undefined,
       packagingRequirements: extras.packagingRequirements ?? undefined,

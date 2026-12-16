@@ -53,6 +53,8 @@ import { PaymentTermsSeederService } from './services/payment-terms-seeder.servi
 import { PricingService } from './services/pricing.service';
 import { QuotationService } from './services/quotation.service';
 import { SalesMastersService } from './services/sales-masters.service';
+import { OrderFulfilmentListener } from './listeners/order-fulfilment.listener';
+import { FinanceModule } from '../finance/finance.module';
 
 @Module({
   imports: [
@@ -78,6 +80,7 @@ import { SalesMastersService } from './services/sales-masters.service';
       HandoverPackageDocument,
     ]),
     forwardRef(() => WorkflowModule),
+    forwardRef(() => FinanceModule),
   ],
   controllers: [
     RFPController,
@@ -117,6 +120,7 @@ import { SalesMastersService } from './services/sales-masters.service';
     SalesReportService,
     HandoverService,
     HandoverPackageDocumentService,
+    OrderFulfilmentListener,
   ],
   exports: [
     RFPService,

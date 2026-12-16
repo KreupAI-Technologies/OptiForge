@@ -157,6 +157,13 @@ export interface SalesOrder {
   requestedDeliveryDate: string;
   promisedDeliveryDate?: string;
   actualDeliveryDate?: string;
+  shippingMethod?: string;
+  carrier?: string;
+  trackingNumber?: string;
+  shippedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  cancellationReason?: string;
 
   // Special Instructions
   specialInstructions?: string;
