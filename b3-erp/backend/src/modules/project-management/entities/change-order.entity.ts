@@ -65,7 +65,8 @@ export class ChangeOrderEntity {
   @Column({ name: 'revised_end_date', type: 'varchar', nullable: true })
   revisedEndDate: string;
 
-  @Column({ type: 'varchar', default: 'Pending' })
+  /** Draft -> Submitted -> Approved | Rejected; Approved -> In Progress -> Completed. */
+  @Column({ type: 'varchar', default: 'Draft' })
   status: string;
 
   @Column({ name: 'approved_by', type: 'varchar', nullable: true })
@@ -85,6 +86,39 @@ export class ChangeOrderEntity {
 
   @Column({ type: 'text', nullable: true })
   remarks: string;
+
+  /** Login of the user who raised it (separation of duties: they cannot approve it). */
+  @Column({ name: 'created_by', type: 'varchar', nullable: true })
+  createdBy: string;
+
+  @Column({ name: 'submitted_by', type: 'varchar', nullable: true })
+  submittedBy: string;
+
+  @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
+  submittedAt: Date;
+
+  @Column({ name: 'rejected_by', type: 'varchar', nullable: true })
+  rejectedBy: string;
+
+  @Column({ name: 'rejected_at', type: 'timestamp', nullable: true })
+  rejectedAt: Date;
+
+  @Column({ name: 'rejection_reason', type: 'text', nullable: true })
+  rejectionReason: string;
+
+  @Column({ name: 'implementation_progress', type: 'int', default: 0 })
+  implementationProgress: number;
+
+  @Column({ name: 'implementation_notes', type: 'text', nullable: true })
+  implementationNotes: string;
+
+  /** True once approval has added impactOnCost / impactOnSchedule to the project. */
+  @Column({ name: 'applied_to_project', type: 'boolean', default: false })
+  appliedToProject: boolean;
+
+  /** Audit trail shown in the History dialog: one entry per transition. */
+  @Column({ type: 'jsonb', nullable: true })
+  history: Array<{ at: string; by: string; action: string; details?: string; status?: string }>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

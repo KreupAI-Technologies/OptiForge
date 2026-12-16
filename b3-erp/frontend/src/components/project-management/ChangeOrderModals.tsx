@@ -1,6 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  changeOrdersService,
+  ChangeOrderAttachment,
+  ChangeOrderRecord,
+  ChangeOrderInput,
+  ProjectOption,
+} from '@/services/project-change-orders.service';
 import {
   FileEdit,
   Plus,
@@ -24,32 +31,31 @@ import {
 // INTERFACES
 // ============================================================
 
-interface ChangeOrder {
-  id: string;
-  changeOrderNumber: string;
-  projectId: string;
-  projectName: string;
-  requestDate: string;
-  requestedBy: string;
-  requestedByRole: 'Client' | 'Project Manager' | 'Engineer' | 'Site Supervisor';
-  changeType: 'Scope Change' | 'Design Change' | 'Material Change' | 'Schedule Change' | 'Other';
-  priority: 'Critical' | 'High' | 'Medium' | 'Low';
-  title: string;
-  description: string;
-  reason: string;
-  impactOnCost: number;
-  impactOnSchedule: number;
-  originalBudget: number;
-  revisedBudget: number;
-  originalEndDate: string;
-  revisedEndDate: string;
-  status: 'Pending' | 'Under Review' | 'Approved' | 'Rejected' | 'In Progress' | 'Completed';
-  approvedBy: string;
-  approvalDate: string;
-  implementationDate: string;
-  completionDate: string;
-  attachments: number;
-  remarks: string;
+type ChangeOrder = ChangeOrderRecord;
+
+// ============================================================
+// Shared: run an async action with busy/error state
+// ============================================================
+
+function useAction() {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError((e as Error).message || 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, run, setError };
+}
+
+function ErrorLine({ error }: { error: string | null }) {
+  return error ? <p className="text-sm text-red-600">{error}</p> : null;
 }
 
 // ============================================================
@@ -59,10 +65,11 @@ interface ChangeOrder {
 interface CreateChangeOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (data: any) => void;
+  onCreate: (data: ChangeOrderInput) => Promise<void>;
 }
 
 export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChangeOrderModalProps) {
+  const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [projectId, setProjectId] = useState('');
   const [changeType, setChangeType] = useState('Scope Change');
   const [priority, setPriority] = useState('Medium');
@@ -71,213 +78,146 @@ export function CreateChangeOrderModal({ isOpen, onClose, onCreate }: CreateChan
   const [reason, setReason] = useState('');
   const [impactOnCost, setImpactOnCost] = useState('');
   const [impactOnSchedule, setImpactOnSchedule] = useState('');
-  const [originalBudget, setOriginalBudget] = useState('');
-  const [originalEndDate, setOriginalEndDate] = useState('');
-  const [attachments, setAttachments] = useState<File[]>([]);
+  const [requestedByRole, setRequestedByRole] = useState('Project Manager');
+  const { busy, error, run, setError } = useAction();
 
-  const handleSubmit = () => {
-    const revisedBudget = parseFloat(originalBudget) + parseFloat(impactOnCost || '0');
-    onCreate({
-      projectId,
-      changeType,
-      priority,
-      title,
-      description,
-      reason,
-      impactOnCost: parseFloat(impactOnCost || '0'),
-      impactOnSchedule: parseInt(impactOnSchedule || '0'),
-      originalBudget: parseFloat(originalBudget),
-      revisedBudget,
-      originalEndDate,
-      attachments: attachments.length,
-      status: 'Pending',
+  useEffect(() => {
+    if (!isOpen) return;
+    changeOrdersService.projects().then(setProjects).catch((e) => setError(e.message));
+  }, [isOpen, setError]);
+
+  const project = projects.find((p) => p.id === projectId);
+  const cost = parseFloat(impactOnCost || '0') || 0;
+
+  const save = (submit: boolean) =>
+    run(async () => {
+      await onCreate({
+        projectId,
+        changeType,
+        priority,
+        title,
+        description,
+        reason,
+        requestedByRole,
+        impactOnCost: cost,
+        impactOnSchedule: parseInt(impactOnSchedule || '0', 10) || 0,
+        submit,
+      });
+      setTitle('');
+      setDescription('');
+      setReason('');
+      setImpactOnCost('');
+      setImpactOnSchedule('');
+      onClose();
     });
-    onClose();
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setAttachments(Array.from(e.target.files));
-    }
-  };
 
   if (!isOpen) return null;
 
+  const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500';
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
           <div className="flex items-center space-x-3">
             <Plus className="h-6 w-6" />
             <h2 className="text-xl font-bold">Create New Change Order</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
 
         <div className="p-6 space-y-3">
-          {/* Project Selection */}
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Project *</label>
-              <select
-                value={projectId}
-                onChange={(e) => setProjectId(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
+              <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className={input}>
                 <option value="">Select Project</option>
-                <option value="PRJ-2025-001">PRJ-2025-001 - Taj Hotels Kitchen</option>
-                <option value="PRJ-2025-002">PRJ-2025-002 - BigBasket Cold Room</option>
-                <option value="PRJ-2025-003">PRJ-2025-003 - L&T Industrial Kitchen</option>
-                <option value="PRJ-2025-004">PRJ-2025-004 - ITC Bakery Setup</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.projectCode ? `${p.projectCode} - ` : ''}{p.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Priority *</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
+              <select value={priority} onChange={(e) => setPriority(e.target.value)} className={input}>
+                {['Low', 'Medium', 'High', 'Critical'].map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
           </div>
 
-          {/* Change Type and Title */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Change Type *</label>
-              <select
-                value={changeType}
-                onChange={(e) => setChangeType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="Scope Change">Scope Change</option>
-                <option value="Design Change">Design Change</option>
-                <option value="Material Change">Material Change</option>
-                <option value="Schedule Change">Schedule Change</option>
-                <option value="Other">Other</option>
+              <select value={changeType} onChange={(e) => setChangeType(e.target.value)} className={input}>
+                {['Scope Change', 'Design Change', 'Material Change', 'Schedule Change', 'Other'].map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Requested By (role)</label>
+              <select value={requestedByRole} onChange={(e) => setRequestedByRole(e.target.value)} className={input}>
+                {['Client', 'Project Manager', 'Engineer', 'Site Supervisor'].map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Title *</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Brief title for the change order"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
+              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Brief title" className={input} />
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Description *</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Detailed description of the proposed change..."
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
+            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={input}
+              placeholder="Detailed description of the proposed change..." />
           </div>
 
-          {/* Reason */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Reason for Change *</label>
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Justification and rationale for this change..."
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={input}
+              placeholder="Justification and rationale for this change..." />
           </div>
 
-          {/* Impact Analysis */}
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Impact Analysis</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Cost Impact (₹)</label>
-                <input
-                  type="number"
-                  value={impactOnCost}
-                  onChange={(e) => setImpactOnCost(e.target.value)}
-                  placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
+                <input type="number" value={impactOnCost} onChange={(e) => setImpactOnCost(e.target.value)} placeholder="0" className={input} />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Schedule Impact (days)</label>
-                <input
-                  type="number"
-                  value={impactOnSchedule}
-                  onChange={(e) => setImpactOnSchedule(e.target.value)}
-                  placeholder="0"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
+                <input type="number" value={impactOnSchedule} onChange={(e) => setImpactOnSchedule(e.target.value)} placeholder="0" className={input} />
               </div>
             </div>
-          </div>
-
-          {/* Current Project Details */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Original Budget (₹)</label>
-              <input
-                type="number"
-                value={originalBudget}
-                onChange={(e) => setOriginalBudget(e.target.value)}
-                placeholder="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Original End Date</label>
-              <input
-                type="date"
-                value={originalEndDate}
-                onChange={(e) => setOriginalEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          {/* Attachments */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Attachments</label>
-            <input
-              type="file"
-              multiple
-              onChange={handleFileChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-            />
-            {attachments.length > 0 && (
-              <p className="text-sm text-gray-600 mt-2">{attachments.length} file(s) selected</p>
+            {project && (
+              <p className="text-xs text-gray-600 mt-3">
+                Current project budget ₹{(project.budgetAllocated ?? 0).toLocaleString('en-IN')}
+                {project.endDate ? `, ends ${String(project.endDate).slice(0, 10)}` : ''}. On approval the budget becomes
+                ₹{((project.budgetAllocated ?? 0) + cost).toLocaleString('en-IN')}.
+              </p>
             )}
           </div>
+          <p className="text-xs text-gray-500">Add drawings or quotes from the Attachments action once the change order is saved.</p>
+          <ErrorLine error={error} />
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
           <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
+            onClick={() => save(false)}
+            disabled={busy || !projectId || !title.trim()}
+            className="px-4 py-2 border border-blue-600 text-blue-700 rounded-lg hover:bg-blue-50 disabled:opacity-50"
           >
-            Cancel
+            Save Draft
           </button>
           <button
-            onClick={handleSubmit}
-            disabled={!projectId || !title || !description || !reason}
+            onClick={() => save(true)}
+            disabled={busy || !projectId || !title.trim() || !description.trim() || !reason.trim()}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
-            Submit Change Order
+            {busy ? 'Saving…' : 'Submit for Approval'}
           </button>
         </div>
       </div>
@@ -293,133 +233,100 @@ interface EditChangeOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: ChangeOrder | null;
-  onUpdate: (data: any) => void;
+  onUpdate: (id: string, data: ChangeOrderInput) => Promise<void>;
 }
 
-export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditChangeOrderModalProps) {
-  const [title, setTitle] = useState(order?.title || '');
-  const [description, setDescription] = useState(order?.description || '');
-  const [reason, setReason] = useState(order?.reason || '');
-  const [priority, setPriority] = useState(order?.priority || 'Medium');
-  const [impactOnCost, setImpactOnCost] = useState(order?.impactOnCost?.toString() || '');
-  const [impactOnSchedule, setImpactOnSchedule] = useState(order?.impactOnSchedule?.toString() || '');
+const EDITABLE_STATUSES = ['Draft', 'Submitted', 'Rejected'];
 
-  const handleSubmit = () => {
-    onUpdate({
-      ...order,
-      title,
-      description,
-      reason,
-      priority,
-      impactOnCost: parseFloat(impactOnCost),
-      impactOnSchedule: parseInt(impactOnSchedule),
-    });
-    onClose();
-  };
+export function EditChangeOrderModal({ isOpen, onClose, order, onUpdate }: EditChangeOrderModalProps) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [reason, setReason] = useState('');
+  const [priority, setPriority] = useState('Medium');
+  const [impactOnCost, setImpactOnCost] = useState('');
+  const [impactOnSchedule, setImpactOnSchedule] = useState('');
+  const { busy, error, run } = useAction();
+
+  useEffect(() => {
+    if (!order || !isOpen) return;
+    setTitle(order.title || '');
+    setDescription(order.description || '');
+    setReason(order.reason || '');
+    setPriority(order.priority || 'Medium');
+    setImpactOnCost(String(order.impactOnCost ?? ''));
+    setImpactOnSchedule(String(order.impactOnSchedule ?? ''));
+  }, [order, isOpen]);
 
   if (!isOpen || !order) return null;
+  const editable = EDITABLE_STATUSES.includes(order.status);
 
+  const save = () =>
+    run(async () => {
+      await onUpdate(order.id, {
+        title,
+        description,
+        reason,
+        priority,
+        impactOnCost: parseFloat(impactOnCost || '0') || 0,
+        impactOnSchedule: parseInt(impactOnSchedule || '0', 10) || 0,
+      });
+      onClose();
+    });
+
+  const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 disabled:bg-gray-100';
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
           <div className="flex items-center space-x-3">
             <FileEdit className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Edit Change Order</h2>
+            <h2 className="text-xl font-bold">Edit {order.changeOrderNumber}</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-sm text-gray-700">
-              <span className="font-semibold">Change Order:</span> {order.changeOrderNumber} |
-              <span className="font-semibold ml-2">Project:</span> {order.projectName}
+          {!editable && (
+            <p className="text-sm bg-yellow-50 border border-yellow-200 rounded p-2 text-yellow-800">
+              This change order is {order.status} and can no longer be edited.
             </p>
-          </div>
-
+          )}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Title *</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              />
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Title</label>
+              <input disabled={!editable} value={title} onChange={(e) => setTitle(e.target.value)} className={input} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Priority</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as "Critical" | "High" | "Medium" | "Low")}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
+              <select disabled={!editable} value={priority} onChange={(e) => setPriority(e.target.value)} className={input}>
+                {['Low', 'Medium', 'High', 'Critical'].map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
           </div>
-
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Description *</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-            />
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+            <textarea disabled={!editable} value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={input} />
           </div>
-
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Reason for Change *</label>
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-            />
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Reason</label>
+            <textarea disabled={!editable} value={reason} onChange={(e) => setReason(e.target.value)} rows={3} className={input} />
           </div>
-
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Cost Impact (₹)</label>
-              <input
-                type="number"
-                value={impactOnCost}
-                onChange={(e) => setImpactOnCost(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              />
+              <input disabled={!editable} type="number" value={impactOnCost} onChange={(e) => setImpactOnCost(e.target.value)} className={input} />
             </div>
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">Schedule Impact (days)</label>
-              <input
-                type="number"
-                value={impactOnSchedule}
-                onChange={(e) => setImpactOnSchedule(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500"
-              />
+              <input disabled={!editable} type="number" value={impactOnSchedule} onChange={(e) => setImpactOnSchedule(e.target.value)} className={input} />
             </div>
           </div>
+          <ErrorLine error={error} />
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={!title || !description || !reason}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300"
-          >
-            Update Change Order
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
+          <button onClick={save} disabled={busy || !editable || !title.trim()}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-300">
+            {busy ? 'Saving…' : 'Save Changes'}
           </button>
         </div>
       </div>
@@ -435,28 +342,30 @@ interface ApprovalModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: ChangeOrder | null;
-  onApprove: (data: any) => void;
+  onSubmit: (id: string) => Promise<void>;
+  onDecide: (id: string, decision: 'Approved' | 'Rejected', remarks: string) => Promise<void>;
 }
 
-export function ApprovalModal({ isOpen, onClose, order, onApprove }: ApprovalModalProps) {
+export function ApprovalModal({ isOpen, onClose, order, onSubmit, onDecide }: ApprovalModalProps) {
   const [decision, setDecision] = useState<'Approved' | 'Rejected'>('Approved');
-  const [approverName, setApproverName] = useState('');
-  const [approverRole, setApproverRole] = useState('Project Manager');
   const [remarks, setRemarks] = useState('');
-  const [conditions, setConditions] = useState('');
-
-  const handleSubmit = () => {
-    onApprove({
-      ...order,
-      status: decision,
-      approvedBy: `${approverName} (${approverRole})`,
-      approvalDate: new Date().toISOString().split('T')[0],
-      remarks: remarks || conditions,
-    });
-    onClose();
-  };
+  const { busy, error, run } = useAction();
 
   if (!isOpen || !order) return null;
+  const awaiting = order.status === 'Submitted';
+  const draft = order.status === 'Draft' || order.status === 'Rejected';
+
+  const decide = () =>
+    run(async () => {
+      await onDecide(order.id, decision, remarks);
+      setRemarks('');
+      onClose();
+    });
+  const submit = () =>
+    run(async () => {
+      await onSubmit(order.id);
+      onClose();
+    });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -466,143 +375,74 @@ export function ApprovalModal({ isOpen, onClose, order, onApprove }: ApprovalMod
             <CheckCircle className="h-6 w-6" />
             <h2 className="text-xl font-bold">Approve/Reject Change Order</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Change Order Summary */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-gray-900 mb-3">Change Order Details</h3>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Change Order:</span>
-                <span className="font-medium">{order.changeOrderNumber}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Project:</span>
-                <span className="font-medium">{order.projectName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Title:</span>
-                <span className="font-medium">{order.title}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Cost Impact:</span>
-                <span className="font-medium text-red-600">₹{(order.impactOnCost / 100000).toFixed(2)}L</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Schedule Impact:</span>
-                <span className="font-medium">{order.impactOnSchedule > 0 ? '+' : ''}{order.impactOnSchedule} days</span>
-              </div>
-            </div>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
+            <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
+            <p className="text-gray-600">{order.projectName} · status {order.status}</p>
+            <p className="text-gray-600 mt-1">
+              Cost impact ₹{order.impactOnCost.toLocaleString('en-IN')} · schedule impact {order.impactOnSchedule} days.
+              Approving adds these to the project budget (₹{order.originalBudget.toLocaleString('en-IN')} → ₹
+              {(order.originalBudget + order.impactOnCost).toLocaleString('en-IN')}) and end date.
+            </p>
+            {order.rejectionReason && <p className="text-red-700 mt-1">Last rejection: {order.rejectionReason}</p>}
           </div>
 
-          {/* Decision */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Decision *</label>
-            <div className="flex space-x-4">
-              <button
-                onClick={() => setDecision('Approved')}
-                className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium ${
-                  decision === 'Approved'
-                    ? 'border-green-600 bg-green-50 text-green-700'
-                    : 'border-gray-300 bg-white text-gray-700'
-                }`}
-              >
-                <CheckCircle className="h-5 w-5 inline mr-2" />
-                Approve
-              </button>
-              <button
-                onClick={() => setDecision('Rejected')}
-                className={`flex-1 px-4 py-3 rounded-lg border-2 font-medium ${
-                  decision === 'Rejected'
-                    ? 'border-red-600 bg-red-50 text-red-700'
-                    : 'border-gray-300 bg-white text-gray-700'
-                }`}
-              >
-                <XCircle className="h-5 w-5 inline mr-2" />
-                Reject
-              </button>
-            </div>
-          </div>
-
-          {/* Approver Details */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Approver Name *</label>
-              <input
-                type="text"
-                value={approverName}
-                onChange={(e) => setApproverName(e.target.value)}
-                placeholder="Enter your name"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Role *</label>
-              <select
-                value={approverRole}
-                onChange={(e) => setApproverRole(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              >
-                <option value="Project Manager">Project Manager</option>
-                <option value="Senior Management">Senior Management</option>
-                <option value="Client Representative">Client Representative</option>
-                <option value="Technical Lead">Technical Lead</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Remarks */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              {decision === 'Approved' ? 'Approval Remarks' : 'Rejection Reason'} *
-            </label>
-            <textarea
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              placeholder={
-                decision === 'Approved'
-                  ? 'Enter any remarks or conditions for approval...'
-                  : 'Provide detailed reason for rejection...'
-              }
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-            />
-          </div>
-
-          {decision === 'Approved' && (
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Conditions (if any)</label>
-              <textarea
-                value={conditions}
-                onChange={(e) => setConditions(e.target.value)}
-                placeholder="Any conditions or requirements for implementation..."
-                rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
-              />
-            </div>
+          {draft && (
+            <p className="text-sm text-gray-700">
+              This change order is {order.status.toLowerCase()}. Submit it so another user can approve or reject it.
+            </p>
           )}
-        </div>
+          {!awaiting && !draft && <p className="text-sm text-gray-700">This change order has already been decided ({order.status}).</p>}
 
+          {awaiting && (
+            <>
+              <div className="flex gap-2">
+                {(['Approved', 'Rejected'] as const).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setDecision(d)}
+                    className={`flex-1 px-4 py-2 rounded-lg border-2 ${
+                      decision === d
+                        ? d === 'Approved' ? 'border-green-600 bg-green-50 text-green-700' : 'border-red-600 bg-red-50 text-red-700'
+                        : 'border-gray-300 text-gray-700'
+                    }`}
+                  >
+                    {d === 'Approved' ? 'Approve' : 'Reject'}
+                  </button>
+                ))}
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  {decision === 'Approved' ? 'Approval remarks / conditions' : 'Rejection reason *'}
+                </label>
+                <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={3}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500" />
+              </div>
+              <p className="text-xs text-gray-500">You cannot decide on a change order you raised or submitted yourself.</p>
+            </>
+          )}
+          <ErrorLine error={error} />
+        </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={!approverName || !remarks}
-            className={`px-4 py-2 text-white rounded-lg disabled:bg-gray-300 ${
-              decision === 'Approved' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
-            }`}
-          >
-            {decision === 'Approved' ? 'Approve' : 'Reject'} Change Order
-          </button>
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Cancel</button>
+          {draft && (
+            <button onClick={submit} disabled={busy} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-300">
+              {busy ? 'Submitting…' : 'Submit for Approval'}
+            </button>
+          )}
+          {awaiting && (
+            <button
+              onClick={decide}
+              disabled={busy || (decision === 'Rejected' && !remarks.trim())}
+              className={`px-4 py-2 text-white rounded-lg disabled:bg-gray-300 ${
+                decision === 'Approved' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
+              }`}
+            >
+              {busy ? 'Saving…' : `${decision === 'Approved' ? 'Approve' : 'Reject'} Change Order`}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -805,29 +645,29 @@ interface ImplementationTrackingModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: ChangeOrder | null;
-  onUpdateStatus: (data: any) => void;
+  onUpdateStatus: (id: string, progress: number, notes: string) => Promise<void>;
 }
 
 export function ImplementationTrackingModal({ isOpen, onClose, order, onUpdateStatus }: ImplementationTrackingModalProps) {
-  const [implementationStatus, setImplementationStatus] = useState('Not Started');
-  const [progressPercentage, setProgressPercentage] = useState(0);
-  const [currentPhase, setCurrentPhase] = useState('Planning');
-  const [implementationNotes, setImplementationNotes] = useState('');
-  const [estimatedCompletion, setEstimatedCompletion] = useState('');
-  const [issuesEncountered, setIssuesEncountered] = useState('');
+  const [progress, setProgress] = useState(0);
+  const [notes, setNotes] = useState('');
+  const { busy, error, run } = useAction();
 
-  const handleSubmit = () => {
-    onUpdateStatus({
-      ...order,
-      status: progressPercentage === 100 ? 'Completed' : 'In Progress',
-      implementationProgress: progressPercentage,
-      currentPhase,
-      implementationNotes,
-    });
-    onClose();
-  };
+  useEffect(() => {
+    if (order && isOpen) {
+      setProgress(order.implementationProgress ?? 0);
+      setNotes('');
+    }
+  }, [order, isOpen]);
 
   if (!isOpen || !order) return null;
+  const allowed = order.status === 'Approved' || order.status === 'In Progress';
+
+  const save = () =>
+    run(async () => {
+      await onUpdateStatus(order.id, progress, notes);
+      onClose();
+    });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -837,151 +677,53 @@ export function ImplementationTrackingModal({ isOpen, onClose, order, onUpdateSt
             <Settings className="h-6 w-6" />
             <h2 className="text-xl font-bold">Implementation Tracking</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Change Order Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-gray-900">{order.title}</h3>
-            <p className="text-xs text-gray-600 mt-1">{order.changeOrderNumber} | Approved: {order.approvalDate}</p>
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm">
+            <p className="font-semibold text-gray-900">{order.changeOrderNumber} — {order.title}</p>
+            <p className="text-gray-600">
+              Status {order.status}
+              {order.implementationDate ? ` · started ${order.implementationDate}` : ''}
+              {order.completionDate ? ` · completed ${order.completionDate}` : ''}
+            </p>
+            {order.implementationNotes && <p className="text-gray-600 mt-1">Last note: {order.implementationNotes}</p>}
           </div>
-
-          {/* Implementation Progress */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Implementation Progress</label>
-            <div className="space-y-3">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={progressPercentage}
-                onChange={(e) => setProgressPercentage(parseInt(e.target.value))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-              />
-              <div className="flex justify-between items-center">
-                <div className="w-full bg-gray-200 rounded-full h-4">
-                  <div
-                    className="bg-indigo-600 h-4 rounded-full flex items-center justify-center text-xs text-white font-semibold"
-                    style={{ width: `${progressPercentage}%` }}
-                  >
-                    {progressPercentage > 10 && `${progressPercentage}%`}
-                  </div>
+          {!allowed && (
+            <p className="text-sm text-gray-700">
+              {order.status === 'Completed'
+                ? 'This change order has been implemented.'
+                : 'Implementation can be tracked once the change order is approved.'}
+            </p>
+          )}
+          {allowed && (
+            <>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Progress: {progress}%</label>
+                <input type="range" min={0} max={100} step={5} value={progress}
+                  onChange={(e) => setProgress(parseInt(e.target.value, 10))} className="w-full" />
+                <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
+                  <div className="bg-indigo-600 h-2 rounded-full" style={{ width: `${progress}%` }} />
                 </div>
-                <span className="ml-3 text-2xl font-bold text-indigo-600 min-w-[60px]">{progressPercentage}%</span>
+                <p className="text-xs text-gray-500 mt-1">100% marks the change order Completed.</p>
               </div>
-            </div>
-          </div>
-
-          {/* Implementation Status */}
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Status</label>
-              <select
-                value={implementationStatus}
-                onChange={(e) => setImplementationStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="Not Started">Not Started</option>
-                <option value="In Progress">In Progress</option>
-                <option value="On Hold">On Hold</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Current Phase</label>
-              <select
-                value={currentPhase}
-                onChange={(e) => setCurrentPhase(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="Planning">Planning</option>
-                <option value="Procurement">Procurement</option>
-                <option value="Execution">Execution</option>
-                <option value="Testing">Testing</option>
-                <option value="Handover">Handover</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Estimated Completion */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Estimated Completion Date</label>
-            <input
-              type="date"
-              value={estimatedCompletion}
-              onChange={(e) => setEstimatedCompletion(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          {/* Implementation Notes */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Implementation Notes</label>
-            <textarea
-              value={implementationNotes}
-              onChange={(e) => setImplementationNotes(e.target.value)}
-              placeholder="Provide details about current implementation activities..."
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          {/* Issues Encountered */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Issues/Challenges (if any)</label>
-            <textarea
-              value={issuesEncountered}
-              onChange={(e) => setIssuesEncountered(e.target.value)}
-              placeholder="Document any issues or challenges encountered during implementation..."
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          {/* Milestone Checklist */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Implementation Milestones</h4>
-            <div className="space-y-2">
-              {[
-                { label: 'Approval Received', checked: order.status !== 'Pending' },
-                { label: 'Resources Allocated', checked: progressPercentage >= 20 },
-                { label: 'Materials Procured', checked: progressPercentage >= 40 },
-                { label: 'Execution Started', checked: progressPercentage >= 60 },
-                { label: 'Testing/QC Complete', checked: progressPercentage >= 80 },
-                { label: 'Implementation Complete', checked: progressPercentage === 100 },
-              ].map((milestone, index) => (
-                <div key={index} className="flex items-center space-x-2">
-                  <input
-                    type="checkbox"
-                    checked={milestone.checked}
-                    readOnly
-                    className="h-4 w-4 text-indigo-600 rounded"
-                  />
-                  <span className={`text-sm ${milestone.checked ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
-                    {milestone.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Notes</label>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
+                  placeholder="What was done, issues encountered..."
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </>
+          )}
+          <ErrorLine error={error} />
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
-          >
-            Update Implementation Status
-          </button>
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
+          {allowed && (
+            <button onClick={save} disabled={busy} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:bg-gray-300">
+              {busy ? 'Saving…' : 'Update Progress'}
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -999,50 +741,16 @@ interface ChangeOrderHistoryModalProps {
 }
 
 export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderHistoryModalProps) {
-  if (!isOpen || !order) return null;
+  const [files, setFiles] = useState<ChangeOrderAttachment[]>([]);
+  useEffect(() => {
+    if (!isOpen || !order) return;
+    changeOrdersService.attachments(order.id).then(setFiles).catch(() => setFiles([]));
+  }, [isOpen, order]);
 
-  const historyEntries = [
-    {
-      date: order.requestDate,
-      user: order.requestedBy,
-      action: 'Change Order Created',
-      details: `Change order ${order.changeOrderNumber} was submitted for review`,
-      status: 'Created',
-    },
-    ...(order.approvalDate
-      ? [
-          {
-            date: order.approvalDate,
-            user: order.approvedBy,
-            action: order.status === 'Approved' ? 'Change Order Approved' : 'Change Order Rejected',
-            details: order.remarks,
-            status: order.status,
-          },
-        ]
-      : []),
-    ...(order.implementationDate
-      ? [
-          {
-            date: order.implementationDate,
-            user: 'System',
-            action: 'Implementation Started',
-            details: 'Change order implementation has been initiated',
-            status: 'In Progress',
-          },
-        ]
-      : []),
-    ...(order.completionDate
-      ? [
-          {
-            date: order.completionDate,
-            user: 'Project Team',
-            action: 'Implementation Completed',
-            details: 'All change order activities have been completed successfully',
-            status: 'Completed',
-          },
-        ]
-      : []),
-  ];
+  if (!isOpen || !order) return null;
+  const entries = order.history?.length
+    ? order.history
+    : [{ at: order.requestDate, by: order.requestedBy, action: 'Created', status: order.status }];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1052,110 +760,43 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
             <History className="h-6 w-6" />
             <h2 className="text-xl font-bold">Change Order History</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Change Order Summary */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-lg font-semibold text-gray-900">{order.title}</h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {order.changeOrderNumber} | {order.projectName}
-            </p>
-            <div className="flex items-center space-x-3 mt-2">
-              <span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full">{order.changeType}</span>
-              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded-full">{order.priority} Priority</span>
-              <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full">{order.status}</span>
-            </div>
-          </div>
-
-          {/* Timeline */}
-          <div className="space-y-2">
-            <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
-            <div className="relative border-l-2 border-teal-200 ml-3 pl-6 space-y-3">
-              {historyEntries.map((entry, index) => (
-                <div key={index} className="relative">
-                  <div className="absolute -left-[29px] top-1 w-4 h-4 bg-teal-600 rounded-full border-2 border-white" />
-                  <div className="bg-white border border-gray-200 rounded-lg p-3 shadow-sm">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center space-x-2">
-                        {entry.status === 'Approved' && <CheckCircle className="h-5 w-5 text-green-600" />}
-                        {entry.status === 'Rejected' && <XCircle className="h-5 w-5 text-red-600" />}
-                        {entry.status === 'In Progress' && <Clock className="h-5 w-5 text-blue-600" />}
-                        {entry.status === 'Completed' && <CheckCircle className="h-5 w-5 text-purple-600" />}
-                        {entry.status === 'Created' && <FileEdit className="h-5 w-5 text-gray-600" />}
-                        <h4 className="text-sm font-semibold text-gray-900">{entry.action}</h4>
-                      </div>
-                      <span className="text-xs text-gray-500">{entry.date}</span>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-2">{entry.details}</p>
-                    <p className="text-xs text-gray-500">By: {entry.user}</p>
-                  </div>
+          <p className="text-sm text-gray-700">
+            <span className="font-semibold">{order.changeOrderNumber}</span> — {order.title}
+          </p>
+          <ol className="space-y-2">
+            {[...entries].reverse().map((h, i) => (
+              <li key={i} className="border-l-4 border-teal-500 bg-gray-50 rounded p-3">
+                <div className="flex justify-between text-sm">
+                  <span className="font-semibold text-gray-900">{h.action}</span>
+                  <span className="text-gray-500">{h.at ? new Date(h.at).toLocaleString() : ''}</span>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Document History */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-3">Document Versions</h4>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center space-x-2">
-                  <FileText className="h-4 w-4 text-gray-600" />
-                  <span className="text-gray-700">Change Order Request v1.0</span>
-                </div>
-                <span className="text-xs text-gray-500">{order.requestDate}</span>
-              </div>
-              {order.approvalDate && (
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-2">
-                    <FileText className="h-4 w-4 text-gray-600" />
-                    <span className="text-gray-700">Approval Document v1.0</span>
-                  </div>
-                  <span className="text-xs text-gray-500">{order.approvalDate}</span>
-                </div>
-              )}
-              {order.completionDate && (
-                <div className="flex items-center justify-between text-sm">
-                  <div className="flex items-center space-x-2">
-                    <FileText className="h-4 w-4 text-gray-600" />
-                    <span className="text-gray-700">Completion Report v1.0</span>
-                  </div>
-                  <span className="text-xs text-gray-500">{order.completionDate}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Attachments */}
-          {order.attachments > 0 && (
+                <p className="text-xs text-gray-600">by {h.by}{h.status ? ` · ${h.status}` : ''}</p>
+                {h.details && <p className="text-sm text-gray-700 mt-1">{h.details}</p>}
+              </li>
+            ))}
+          </ol>
+          {files.length > 0 && (
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <h4 className="text-sm font-semibold text-gray-900 mb-3">Attachments ({order.attachments})</h4>
+              <h4 className="text-sm font-semibold text-gray-900 mb-3">Attachments ({files.length})</h4>
               <div className="space-y-2">
-                {Array.from({ length: order.attachments }).map((_, index) => (
-                  <div key={index} className="flex items-center justify-between text-sm">
+                {files.map((f) => (
+                  <div key={f.id} className="flex items-center justify-between text-sm">
                     <div className="flex items-center space-x-2">
                       <FileText className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">Attachment_{index + 1}.pdf</span>
+                      <span className="text-gray-700">{f.fileName}</span>
                     </div>
-                    <button className="text-teal-600 hover:text-teal-700 text-xs">Download</button>
+                    <a href={changeOrdersService.fileUrl(f.id)} className="text-teal-600 hover:text-teal-700 text-xs">Download</a>
                   </div>
                 ))}
               </div>
             </div>
           )}
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
-          >
-            Close
-          </button>
+          <button onClick={onClose} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Close</button>
         </div>
       </div>
     </div>
@@ -1166,136 +807,99 @@ export function ChangeOrderHistoryModal({ isOpen, onClose, order }: ChangeOrderH
 // MODAL 7: BULK CHANGE ORDER MODAL (Yellow Gradient)
 // ============================================================
 
+type BulkAction = 'submit' | 'approve' | 'reject' | 'delete';
+
 interface BulkChangeOrderModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onBulkAction: (action: string, orders: string[]) => void;
+  orders: ChangeOrder[];
+  onBulkAction: (action: BulkAction, ids: string[], remarks: string) => Promise<string>;
 }
 
-export function BulkChangeOrderModal({ isOpen, onClose, onBulkAction }: BulkChangeOrderModalProps) {
-  const [action, setAction] = useState('approve');
-  const [selectedOrders, setSelectedOrders] = useState<string[]>([]);
+const BULK_ELIGIBLE: Record<BulkAction, string[]> = {
+  submit: ['Draft', 'Rejected'],
+  approve: ['Submitted'],
+  reject: ['Submitted'],
+  delete: ['Draft'],
+};
+
+export function BulkChangeOrderModal({ isOpen, onClose, orders, onBulkAction }: BulkChangeOrderModalProps) {
+  const [action, setAction] = useState<BulkAction>('approve');
+  const [selected, setSelected] = useState<string[]>([]);
   const [remarks, setRemarks] = useState('');
-
-  const pendingOrders = [
-    { id: 'CO-001', number: 'CHG-2025-001', title: 'Additional Exhaust Hood Installation', project: 'Taj Hotels' },
-    { id: 'CO-002', number: 'CHG-2025-002', title: 'Upgrade Insulation Thickness', project: 'BigBasket' },
-    { id: 'CO-009', number: 'CHG-2025-009', title: 'Include Pastry Section Renovation', project: 'Marriott Hotel' },
-  ];
-
-  const toggleOrder = (orderId: string) => {
-    setSelectedOrders((prev) =>
-      prev.includes(orderId) ? prev.filter((id) => id !== orderId) : [...prev, orderId]
-    );
-  };
-
-  const handleSubmit = () => {
-    onBulkAction(action, selectedOrders);
-    onClose();
-  };
+  const [result, setResult] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
   if (!isOpen) return null;
+  const eligible = orders.filter((o) => BULK_ELIGIBLE[action].includes(o.status));
+  const toggle = (id: string) => setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+
+  const apply = () =>
+    run(async () => {
+      const ids = selected.filter((id) => eligible.some((o) => o.id === id));
+      setResult(await onBulkAction(action, ids, remarks));
+      setSelected([]);
+    });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-gradient-to-r from-yellow-600 to-yellow-700 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
+        <div className="sticky top-0 bg-gradient-to-r from-yellow-500 to-yellow-600 text-white px-3 py-2 flex justify-between items-center rounded-t-lg">
           <div className="flex items-center space-x-3">
             <FileEdit className="h-6 w-6" />
-            <h2 className="text-xl font-bold">Bulk Change Order Actions</h2>
+            <h2 className="text-xl font-bold">Bulk Actions</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Action Selection */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Select Action</label>
-            <select
-              value={action}
-              onChange={(e) => setAction(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
-            >
-              <option value="approve">Approve Selected</option>
-              <option value="reject">Reject Selected</option>
-              <option value="review">Send for Review</option>
-              <option value="export">Export Selected</option>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Action</label>
+            <select value={action} onChange={(e) => { setAction(e.target.value as BulkAction); setSelected([]); setResult(null); }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg">
+              <option value="submit">Submit for approval (drafts)</option>
+              <option value="approve">Approve (submitted)</option>
+              <option value="reject">Reject (submitted)</option>
+              <option value="delete">Delete (drafts only)</option>
             </select>
           </div>
-
-          {/* Change Orders List */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Select Change Orders ({selectedOrders.length} selected)
-            </label>
-            <div className="space-y-2 max-h-96 overflow-y-auto">
-              {pendingOrders.map((order) => (
-                <div
-                  key={order.id}
-                  className={`border rounded-lg p-3 cursor-pointer transition-colors ${
-                    selectedOrders.includes(order.id)
-                      ? 'border-yellow-500 bg-yellow-50'
-                      : 'border-gray-200 bg-white hover:bg-gray-50'
-                  }`}
-                  onClick={() => toggleOrder(order.id)}
-                >
-                  <div className="flex items-start space-x-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedOrders.includes(order.id)}
-                      onChange={() => toggleOrder(order.id)}
-                      className="mt-1 h-4 w-4 text-yellow-600 rounded"
-                    />
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-semibold text-gray-900">{order.number}</h4>
-                        <span className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-full">{order.project}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 mt-1">{order.title}</p>
-                    </div>
+            <div className="flex justify-between mb-2">
+              <label className="text-sm font-semibold text-gray-700">Change orders ({eligible.length})</label>
+              <button onClick={() => setSelected(selected.length === eligible.length ? [] : eligible.map((o) => o.id))}
+                className="text-xs text-blue-600 hover:underline">
+                {selected.length === eligible.length && eligible.length > 0 ? 'Clear' : 'Select all'}
+              </button>
+            </div>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {eligible.length === 0 && <p className="text-sm text-gray-500">No change orders can take this action.</p>}
+              {eligible.map((o) => (
+                <label key={o.id} className="flex items-center space-x-3 bg-gray-50 border border-gray-200 rounded-lg p-3 cursor-pointer">
+                  <input type="checkbox" checked={selected.includes(o.id)} onChange={() => toggle(o.id)} />
+                  <div className="text-sm">
+                    <p className="font-medium text-gray-900">{o.changeOrderNumber} — {o.title}</p>
+                    <p className="text-xs text-gray-500">{o.projectName} · ₹{o.impactOnCost.toLocaleString('en-IN')}</p>
                   </div>
-                </div>
+                </label>
               ))}
             </div>
           </div>
-
-          {/* Remarks */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Remarks (Optional)</label>
-            <textarea
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              placeholder="Add bulk action remarks..."
-              rows={3}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500"
-            />
-          </div>
-
-          {/* Action Summary */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2">Action Summary</h4>
-            <p className="text-sm text-gray-700">
-              You are about to <span className="font-semibold">{action}</span>{' '}
-              <span className="font-semibold">{selectedOrders.length}</span> change order(s).
-            </p>
-          </div>
+          {(action === 'approve' || action === 'reject') && (
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                {action === 'reject' ? 'Rejection reason *' : 'Remarks'}
+              </label>
+              <textarea value={remarks} onChange={(e) => setRemarks(e.target.value)} rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+          )}
+          {result && <p className="text-sm text-gray-800 bg-yellow-50 border border-yellow-200 rounded p-2 whitespace-pre-line">{result}</p>}
+          <ErrorLine error={error} />
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            disabled={selectedOrders.length === 0}
-            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:bg-gray-300"
-          >
-            Execute Bulk Action
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
+          <button onClick={apply} disabled={busy || selected.length === 0 || (action === 'reject' && !remarks.trim())}
+            className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:bg-gray-300">
+            {busy ? 'Working…' : `Apply to ${selected.length}`}
           </button>
         </div>
       </div>
@@ -1311,52 +915,49 @@ interface AttachmentManagementModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: ChangeOrder | null;
-  onUpload: (files: File[]) => void;
+  onChanged?: () => void;
 }
 
-export function AttachmentManagementModal({ isOpen, onClose, order, onUpload }: AttachmentManagementModalProps) {
+export function AttachmentManagementModal({ isOpen, onClose, order, onChanged }: AttachmentManagementModalProps) {
   const [files, setFiles] = useState<File[]>([]);
+  const [existing, setExisting] = useState<ChangeOrderAttachment[]>([]);
   const [dragActive, setDragActive] = useState(false);
+  const { busy, error, run } = useAction();
+
+  const load = useCallback(async () => {
+    if (order) setExisting(await changeOrdersService.attachments(order.id));
+  }, [order]);
+
+  useEffect(() => {
+    if (isOpen) load().catch(() => setExisting([]));
+  }, [isOpen, load]);
+
+  if (!isOpen || !order) return null;
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
+    setDragActive(e.type === 'dragenter' || e.type === 'dragover');
   };
-
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setFiles(Array.from(e.dataTransfer.files));
-    }
+    if (e.dataTransfer.files?.length) setFiles(Array.from(e.dataTransfer.files));
   };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(Array.from(e.target.files));
-    }
-  };
-
-  const handleUpload = () => {
-    onUpload(files);
-    setFiles([]);
-    onClose();
-  };
-
-  if (!isOpen || !order) return null;
-
-  const existingAttachments = [
-    { name: 'Technical_Drawing_Rev2.pdf', size: '2.4 MB', date: '2025-01-15', type: 'PDF' },
-    { name: 'Cost_Breakdown.xlsx', size: '156 KB', date: '2025-01-15', type: 'Excel' },
-    { name: 'Site_Photos.zip', size: '8.7 MB', date: '2025-01-16', type: 'Archive' },
-    { name: 'Approval_Email.pdf', size: '89 KB', date: '2025-01-17', type: 'PDF' },
-  ];
+  const upload = () =>
+    run(async () => {
+      await changeOrdersService.upload(order.id, files);
+      setFiles([]);
+      await load();
+      onChanged?.();
+    });
+  const remove = (id: string) =>
+    run(async () => {
+      await changeOrdersService.removeAttachment(id);
+      await load();
+      onChanged?.();
+    });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1366,82 +967,60 @@ export function AttachmentManagementModal({ isOpen, onClose, order, onUpload }: 
             <Upload className="h-6 w-6" />
             <h2 className="text-xl font-bold">Attachment Management</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Change Order Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <p className="text-sm text-gray-700">
               <span className="font-semibold">Change Order:</span> {order.changeOrderNumber} | {order.title}
             </p>
           </div>
-
-          {/* Upload Area */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">Upload New Attachments</label>
-            <div
-              className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                dragActive ? 'border-pink-500 bg-pink-50' : 'border-gray-300 bg-gray-50'
-              }`}
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-            >
-              <Upload className="h-12 w-12 text-gray-400 mb-3" />
-              <p className="text-sm text-gray-600 mb-2">Drag and drop files here, or click to select</p>
-              <input
-                type="file"
-                multiple
-                onChange={handleFileChange}
-                className="hidden"
-                id="file-upload"
-              />
-              <label
-                htmlFor="file-upload"
-                className="inline-block px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 cursor-pointer"
-              >
-                Select Files
-              </label>
-              {files.length > 0 && (
-                <div className="mt-4 text-left">
-                  <p className="text-sm font-semibold text-gray-700 mb-2">{files.length} file(s) selected:</p>
-                  <ul className="text-sm text-gray-600 space-y-1">
-                    {files.map((file, index) => (
-                      <li key={index} className="flex items-center justify-between bg-white px-3 py-2 rounded border border-gray-200">
-                        <span>{file.name}</span>
-                        <span className="text-xs text-gray-500">{(file.size / 1024).toFixed(1)} KB</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+          <div
+            className={`border-2 border-dashed rounded-lg p-8 text-center ${dragActive ? 'border-pink-500 bg-pink-50' : 'border-gray-300 bg-gray-50'}`}
+            onDragEnter={handleDrag}
+            onDragLeave={handleDrag}
+            onDragOver={handleDrag}
+            onDrop={handleDrop}
+          >
+            <Upload className="h-12 w-12 text-gray-400 mb-3 mx-auto" />
+            <p className="text-sm text-gray-600 mb-2">Drag and drop files here, or click to select</p>
+            <input type="file" multiple onChange={(e) => e.target.files && setFiles(Array.from(e.target.files))} className="hidden" id="co-file-upload" />
+            <label htmlFor="co-file-upload" className="inline-block px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 cursor-pointer">
+              Select Files
+            </label>
+            {files.length > 0 && (
+              <ul className="mt-4 text-left text-sm text-gray-600 space-y-1">
+                {files.map((f, i) => (
+                  <li key={i} className="flex justify-between bg-white px-3 py-2 rounded border border-gray-200">
+                    <span>{f.name}</span>
+                    <span className="text-xs text-gray-500">{(f.size / 1024).toFixed(1)} KB</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-
-          {/* Existing Attachments */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Existing Attachments ({existingAttachments.length})</h3>
+            <h3 className="text-sm font-semibold text-gray-700 mb-3">Existing Attachments ({existing.length})</h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
-              {existingAttachments.map((attachment, index) => (
-                <div key={index} className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg p-3">
+              {existing.length === 0 && <p className="text-sm text-gray-500">No attachments yet.</p>}
+              {existing.map((a) => (
+                <div key={a.id} className="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center space-x-3">
                     <FileText className="h-5 w-5 text-gray-600" />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
+                      <p className="text-sm font-medium text-gray-900">{a.fileName}</p>
                       <p className="text-xs text-gray-500">
-                        {attachment.size} • {attachment.type} • {attachment.date}
+                        {a.size ? `${(a.size / 1024).toFixed(1)} KB` : ''}
+                        {a.createdAt ? ` • ${String(a.createdAt).slice(0, 10)}` : ''}
+                        {a.uploadedBy ? ` • ${a.uploadedBy}` : ''}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <button className="p-1 text-blue-600 hover:text-blue-700">
+                    <a href={changeOrdersService.fileUrl(a.id)} className="p-1 text-blue-600 hover:text-blue-700" title="Download">
                       <Download className="h-4 w-4" />
-                    </button>
-                    <button className="p-1 text-red-600 hover:text-red-700">
+                    </a>
+                    <button onClick={() => remove(a.id)} disabled={busy} className="p-1 text-red-600 hover:text-red-700" title="Delete">
                       <XCircle className="h-4 w-4" />
                     </button>
                   </div>
@@ -1449,28 +1028,13 @@ export function AttachmentManagementModal({ isOpen, onClose, order, onUpload }: 
               ))}
             </div>
           </div>
-
-          {/* File Types Info */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-gray-700">
-              <span className="font-semibold">Supported formats:</span> PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, ZIP (Max 25 MB per file)
-            </p>
-          </div>
+          <ErrorLine error={error} />
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleUpload}
-            disabled={files.length === 0}
-            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:bg-gray-300"
-          >
-            Upload {files.length > 0 && `(${files.length})`}
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
+          <button onClick={upload} disabled={busy || files.length === 0}
+            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:bg-gray-300">
+            {busy ? 'Uploading…' : `Upload ${files.length || ''} File(s)`}
           </button>
         </div>
       </div>
@@ -1977,38 +1541,32 @@ interface StakeholderNotificationModalProps {
   isOpen: boolean;
   onClose: () => void;
   order: ChangeOrder | null;
-  onSendNotification: (data: any) => void;
+  onSendNotification: (id: string, data: { recipients: string[]; subject: string; message: string; includeDetails: boolean }) => Promise<string>;
 }
 
 export function StakeholderNotificationModal({ isOpen, onClose, order, onSendNotification }: StakeholderNotificationModalProps) {
-  const [selectedStakeholders, setSelectedStakeholders] = useState<string[]>([]);
-  const [notificationType, setNotificationType] = useState('email');
+  const [recipients, setRecipients] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [includeDetails, setIncludeDetails] = useState(true);
-  const [includeAttachments, setIncludeAttachments] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+  const { busy, error, run } = useAction();
 
-  const stakeholders = [
-    { id: '1', name: 'Client Representative', email: 'client@example.com', role: 'Client' },
-    { id: '2', name: 'Project Manager', email: 'pm@company.com', role: 'PM' },
-    { id: '3', name: 'Technical Lead', email: 'tech@company.com', role: 'Technical' },
-    { id: '4', name: 'Finance Manager', email: 'finance@company.com', role: 'Finance' },
-    { id: '5', name: 'Site Supervisor', email: 'site@company.com', role: 'Site' },
-  ];
-
-  const handleSend = () => {
-    onSendNotification({
-      stakeholders: selectedStakeholders,
-      type: notificationType,
-      subject,
-      message,
-      includeDetails,
-      includeAttachments,
-    });
-    onClose();
-  };
+  useEffect(() => {
+    if (order && isOpen) {
+      setSubject(`Change order ${order.changeOrderNumber}: ${order.title} (${order.status})`);
+      setResult(null);
+    }
+  }, [order, isOpen]);
 
   if (!isOpen || !order) return null;
+  const emails = recipients.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
+  const invalid = emails.filter((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+
+  const send = () =>
+    run(async () => {
+      setResult(await onSendNotification(order.id, { recipients: emails, subject, message, includeDetails }));
+    });
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -2018,149 +1576,42 @@ export function StakeholderNotificationModal({ isOpen, onClose, order, onSendNot
             <Users className="h-6 w-6" />
             <h2 className="text-xl font-bold">Notify Stakeholders</h2>
           </div>
-          <button onClick={onClose} className="text-white hover:text-gray-200">
-            ✕
-          </button>
+          <button onClick={onClose} className="text-white hover:text-gray-200">✕</button>
         </div>
-
         <div className="p-6 space-y-3">
-          {/* Change Order Info */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
             <h3 className="text-sm font-semibold text-gray-900">{order.title}</h3>
             <p className="text-xs text-gray-600 mt-1">{order.changeOrderNumber} | Status: {order.status}</p>
           </div>
-
-          {/* Notification Type */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Notification Method</label>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { value: 'email', label: 'Email' },
-                { value: 'sms', label: 'SMS' },
-              ].map((option) => (
-                <button
-                  key={option.value}
-                  onClick={() => setNotificationType(option.value)}
-                  className={`p-3 rounded-lg border-2 font-medium ${
-                    notificationType === option.value
-                      ? 'border-cyan-600 bg-cyan-50 text-cyan-700'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Recipients (emails, comma separated) *</label>
+            <textarea value={recipients} onChange={(e) => setRecipients(e.target.value)} rows={2}
+              placeholder="client@example.com, finance@example.com"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
+            {invalid.length > 0 && <p className="text-xs text-red-600 mt-1">Not an email: {invalid.join(', ')}</p>}
           </div>
-
-          {/* Select Stakeholders */}
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
-              Select Recipients ({selectedStakeholders.length} selected)
-            </label>
-            <div className="space-y-2 max-h-48 overflow-y-auto">
-              {stakeholders.map((stakeholder) => (
-                <label
-                  key={stakeholder.id}
-                  className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer ${
-                    selectedStakeholders.includes(stakeholder.id)
-                      ? 'border-cyan-500 bg-cyan-50'
-                      : 'border-gray-200 bg-white hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-center space-x-3">
-                    <input
-                      type="checkbox"
-                      checked={selectedStakeholders.includes(stakeholder.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedStakeholders([...selectedStakeholders, stakeholder.id]);
-                        } else {
-                          setSelectedStakeholders(selectedStakeholders.filter((id) => id !== stakeholder.id));
-                        }
-                      }}
-                      className="h-4 w-4 text-cyan-600 rounded"
-                    />
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{stakeholder.name}</p>
-                      <p className="text-xs text-gray-500">{stakeholder.email} • {stakeholder.role}</p>
-                    </div>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Subject */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Subject *</label>
-            <input
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder={`Change Order Update: ${order.changeOrderNumber}`}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
-            />
+            <input value={subject} onChange={(e) => setSubject(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
           </div>
-
-          {/* Message */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Message *</label>
-            <textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Enter notification message..."
-              rows={5}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500"
-            />
+            <label className="block text-sm font-semibold text-gray-700 mb-2">Message</label>
+            <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500" />
           </div>
-
-          {/* Options */}
-          <div className="space-y-2">
-            <label className="flex items-center space-x-2 text-sm">
-              <input
-                type="checkbox"
-                checked={includeDetails}
-                onChange={(e) => setIncludeDetails(e.target.checked)}
-                className="h-4 w-4 text-cyan-600 rounded"
-              />
-              <span className="text-gray-700">Include change order details</span>
-            </label>
-            <label className="flex items-center space-x-2 text-sm">
-              <input
-                type="checkbox"
-                checked={includeAttachments}
-                onChange={(e) => setIncludeAttachments(e.target.checked)}
-                className="h-4 w-4 text-cyan-600 rounded"
-              />
-              <span className="text-gray-700">Include attachments ({order.attachments} files)</span>
-            </label>
-          </div>
-
-          {/* Preview */}
-          <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2">Notification Preview</h4>
-            <div className="text-sm text-gray-700 space-y-1">
-              <p><span className="font-medium">To:</span> {selectedStakeholders.length} recipient(s)</p>
-              <p><span className="font-medium">Method:</span> {notificationType.toUpperCase()}</p>
-              <p><span className="font-medium">Subject:</span> {subject || '(Not set)'}</p>
-            </div>
-          </div>
+          <label className="flex items-center space-x-2 text-sm text-gray-700">
+            <input type="checkbox" checked={includeDetails} onChange={(e) => setIncludeDetails(e.target.checked)} />
+            <span>Include change order details (cost and schedule impact)</span>
+          </label>
+          {result && <p className="text-sm bg-cyan-50 border border-cyan-200 rounded p-2 text-gray-800">{result}</p>}
+          <ErrorLine error={error} />
         </div>
-
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSend}
-            disabled={selectedStakeholders.length === 0 || !subject || !message}
-            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:bg-gray-300"
-          >
-            Send Notification
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
+          <button onClick={send} disabled={busy || emails.length === 0 || invalid.length > 0 || !subject.trim()}
+            className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:bg-gray-300">
+            {busy ? 'Sending…' : 'Send Email'}
           </button>
         </div>
       </div>

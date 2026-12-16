@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { GitBranch, Search, Filter, PlusCircle, Download, AlertTriangle, CheckCircle, Clock, DollarSign, Calendar } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
@@ -33,6 +34,7 @@ const CHANGE_STATUSES: ChangeRequest['status'][] = ['draft', 'submitted', 'under
 const CHANGE_SCOPES: ChangeRequest['impactScope'][] = ['major', 'moderate', 'minor'];
 
 export default function ChangeRequestsPage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [projectFilter, setProjectFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -58,7 +60,9 @@ export default function ChangeRequestsPage() {
           const priority = CHANGE_PRIORITIES.includes(priorityRaw as ChangeRequest['priority'])
             ? (priorityRaw as ChangeRequest['priority'])
             : 'medium';
-          const statusRaw = String(r.status ?? '').toLowerCase().replace(/_/g, '-');
+          const statusRaw = ({ 'in progress': 'approved', completed: 'implemented', pending: 'submitted', 'under review': 'under-review' } as Record<string, string>)[
+            String(r.status ?? '').toLowerCase()
+          ] ?? String(r.status ?? '').toLowerCase().replace(/_/g, '-');
           const status = CHANGE_STATUSES.includes(statusRaw as ChangeRequest['status'])
             ? (statusRaw as ChangeRequest['status'])
             : 'draft';
@@ -220,7 +224,10 @@ export default function ChangeRequestsPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button
+              onClick={() => router.push('/project-management/change-orders?new=1')}
+              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+            >
               <PlusCircle className="h-4 w-4" />
               New Change Request
             </button>

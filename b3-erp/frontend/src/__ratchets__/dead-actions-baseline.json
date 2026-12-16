@@ -7,7 +7,6 @@
   "app/(modules)/crm/advanced-features/workflow-automation/page.tsx": 1,
   "app/(modules)/crm/contracts/view/[id]/page.tsx": 1,
   "app/(modules)/project-management/analytics/page.tsx": 7,
-  "app/(modules)/project-management/change-orders/page.tsx": 7,
   "app/(modules)/project-management/issues/page.tsx": 1,
   "app/(modules)/project-management/page.tsx": 6,
   "app/(modules)/project-management/progress/page.tsx": 8,
