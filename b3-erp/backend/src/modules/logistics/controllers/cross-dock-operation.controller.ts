@@ -1,39 +1,29 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CrossDockOperation } from '../entities/warehouse-yard.entity';
 
+/** Cross-dock operations of the caller's company (tenant-filtered TypeORM repository). */
 @ApiTags('Logistics - Cross-Dock Operations')
 @Controller('logistics/cross-dock-operations')
 export class CrossDockOperationController {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectRepository(CrossDockOperation)
+    private readonly operations: Repository<CrossDockOperation>,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all cross-dock operations' })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'priority', required: false })
-  async findAll(
+  findAll(
     @Query('status') status?: string,
     @Query('priority') priority?: string,
-  ): Promise<any[]> {
-    try {
-      const clauses: string[] = [];
-      const params: any[] = [];
-      if (status) {
-        params.push(status);
-        clauses.push(`"status" = $${params.length}`);
-      }
-      if (priority) {
-        params.push(priority);
-        clauses.push(`"priority" = $${params.length}`);
-      }
-      const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-      return await this.dataSource.query(
-        `SELECT * FROM "logistics_cross_dock_operations" ${where} ORDER BY "createdAt" DESC`,
-        params,
-      );
-    } catch {
-      return [];
-    }
+  ): Promise<CrossDockOperation[]> {
+    return this.operations.find({
+      where: { ...(status ? { status } : {}), ...(priority ? { priority } : {}) },
+      order: { createdAt: 'DESC' },
+    });
   }
 }

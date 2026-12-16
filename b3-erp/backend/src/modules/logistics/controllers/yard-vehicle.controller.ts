@@ -1,39 +1,26 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { YardVehicle } from '../entities/warehouse-yard.entity';
 
+/** Vehicles in the caller's company yard (tenant-filtered TypeORM repository). */
 @ApiTags('Logistics - Yard Vehicles')
 @Controller('logistics/yard-vehicles')
 export class YardVehicleController {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(@InjectRepository(YardVehicle) private readonly vehicles: Repository<YardVehicle>) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all yard vehicles' })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'vehicleType', required: false })
-  async findAll(
+  findAll(
     @Query('status') status?: string,
     @Query('vehicleType') vehicleType?: string,
-  ): Promise<any[]> {
-    try {
-      const clauses: string[] = [];
-      const params: any[] = [];
-      if (status) {
-        params.push(status);
-        clauses.push(`"status" = $${params.length}`);
-      }
-      if (vehicleType) {
-        params.push(vehicleType);
-        clauses.push(`"vehicleType" = $${params.length}`);
-      }
-      const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-      return await this.dataSource.query(
-        `SELECT * FROM "logistics_yard_vehicles" ${where} ORDER BY "checkInTime" DESC`,
-        params,
-      );
-    } catch {
-      return [];
-    }
+  ): Promise<YardVehicle[]> {
+    return this.vehicles.find({
+      where: { ...(status ? { status } : {}), ...(vehicleType ? { vehicleType } : {}) },
+      order: { checkInTime: 'DESC', createdAt: 'DESC' },
+    });
   }
 }

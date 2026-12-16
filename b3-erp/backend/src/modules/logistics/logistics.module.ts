@@ -65,6 +65,7 @@ import { GatePassService } from './services/gate-pass.service';
 import { LogisticsManagementService } from './services/logistics-management.service';
 import { LogisticsManagementController } from './controllers/logistics-management.controller';
 import { NotificationLogService } from './services/notification-log.service';
+import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-yard.entity';
 
 @Module({
   imports: [
@@ -83,6 +84,9 @@ import { NotificationLogService } from './services/notification-log.service';
       DeliveryCoordination,
       FuelRecord,
       NotificationLog,
+      DockDoor,
+      YardVehicle,
+      CrossDockOperation,
     ]),
   ],
   controllers: [
