@@ -84,6 +84,12 @@ export class TravelRequest {
   @Column({ type: 'text', nullable: true })
   rejectionReason: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  createdBy: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  employeeId: string;
+
   @CreateDateColumn()
   createdAt: Date;
 

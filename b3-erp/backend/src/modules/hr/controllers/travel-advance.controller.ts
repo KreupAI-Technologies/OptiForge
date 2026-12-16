@@ -14,6 +14,8 @@ import { TravelAdvance } from '../entities/travel-advance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { Permissions } from '../../../common/decorators/permissions.decorator';
+import { DisburseAdvanceDto, ReasonDto, SettleAdvanceDto } from '../expenses/expense.dto';
 @ApiTags('HR - Travel Advances')
 @Controller('hr/travel-advances')
 export class TravelAdvanceController {
@@ -54,5 +56,27 @@ export class TravelAdvanceController {
   async remove(@Param('id') id: string): Promise<{ success: boolean }> {
     await this.service.remove(id);
     return { success: true };
+  }
+
+  @Post(':id/approve')
+  approve(@Param('id') id: string): Promise<TravelAdvance> {
+    return this.service.approve(id);
+  }
+
+  @Post(':id/reject')
+  reject(@Param('id') id: string, @Body() body: ReasonDto): Promise<TravelAdvance> {
+    return this.service.reject(id, body.reason);
+  }
+
+  @Post(':id/disburse')
+  @Permissions('HR_APPROVE')
+  disburse(@Param('id') id: string, @Body() body: DisburseAdvanceDto): Promise<TravelAdvance> {
+    return this.service.disburse(id, body);
+  }
+
+  @Post(':id/settle')
+  @Permissions('HR_APPROVE')
+  settle(@Param('id') id: string, @Body() body: SettleAdvanceDto): Promise<TravelAdvance> {
+    return this.service.settle(id, body);
   }
 }

@@ -89,12 +89,18 @@ describe('ExpenseClaimService', () => {
     expect(result).toEqual([{ id: 'e1' }]);
   });
 
-  it('update merges data and saves', async () => {
-    const entity: any = { id: 'e1', status: 'Pending' };
+  it('update merges a draft but leaves its status to the workflow', async () => {
+    const entity: any = { id: 'e1', status: 'draft', employeeName: 'Asha', amount: 100 };
     repo.findOne.mockResolvedValue(entity);
     repo.save.mockImplementation(async (x: any) => x);
-    const result = await service.update('e1', { status: 'Approved' } as any);
-    expect(result.status).toBe('Approved');
+    const result = await service.update('e1', { status: 'approved', amount: 250 } as any);
+    expect(result.status).toBe('draft');
+    expect(result.amount).toBe(250);
+  });
+
+  it('update refuses a submitted claim', async () => {
+    repo.findOne.mockResolvedValue({ id: 'e1', status: 'pending', employeeName: 'Asha', amount: 100 } as any);
+    await expect(service.update('e1', { amount: 5 } as any)).rejects.toThrow(/can't be edited/);
   });
 
   it('remove throws when missing', async () => {
@@ -134,12 +140,17 @@ describe('TravelRequestService', () => {
     await expect(service.findOne('x')).rejects.toThrow(NotFoundException);
   });
 
-  it('create saves the constructed entity', async () => {
-    const dto = { companyId: 'c1', destination: 'Pune' } as any;
-    repo.create.mockReturnValue(dto);
-    repo.save.mockResolvedValue(dto);
+  it('create submits the request and works out its duration', async () => {
+    const dto = { companyId: 'c1', requestNumber: 'TR-1', employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-11' } as any;
+    repo.create.mockImplementation((x: any) => x);
+    repo.save.mockImplementation(async (x: any) => x);
     const result = await service.create(dto);
-    expect(repo.save).toHaveBeenCalledWith(dto);
-    expect(result).toBe(dto);
+    expect(result).toMatchObject({ status: 'pending', duration: 2, requestNumber: 'TR-1' });
+  });
+
+  it('create refuses a trip that ends before it starts', async () => {
+    await expect(
+      service.create({ companyId: 'c1', employeeName: 'Asha', toLocation: 'Pune', startDate: '2027-01-10', endDate: '2027-01-09' } as any),
+    ).rejects.toThrow(/before it starts/);
   });
 });

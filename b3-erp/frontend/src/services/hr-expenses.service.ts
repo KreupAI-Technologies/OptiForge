@@ -2,7 +2,7 @@
  * HR Expenses & Travel Service (orphan-endpoint wiring)
  *
  * Typed client for the expense-management and travel pages under
- * src/app/(modules)/hr/expenses/*. Talks to the NestJS domain backend
+ * src/app/hr/travel/* (bookings, cards, reports). Talks to the NestJS domain backend
  * (port 3001, /api/v1). Reuses existing endpoints:
  *   - /hr/expense-claims (status/kind discriminated)
  *   - /hr/travel-requests, /hr/travel-advances
@@ -12,20 +12,24 @@
  * `{ data: [] }` envelope and always resolves to an array.
  */
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import apiClient from '@/lib/api-client';
 
 const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'company-1';
 
+// Through apiClient so the session cookie goes with every call.
+function apiError(err: any): Error {
+  const data = err?.response?.data;
+  const msg = Array.isArray(data?.message) ? data.message.join('; ') : data?.message;
+  return new Error(msg || err?.message || 'Request failed');
+}
+
 async function request<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-  });
-  if (!res.ok) {
-    throw new Error(`API Error ${res.status}: ${res.statusText}`);
+  try {
+    return (await apiClient.get<T>(path)).data;
+  } catch (err) {
+    throw apiError(err);
   }
-  return res.json() as Promise<T>;
 }
 
 function toArray<T = any>(raw: unknown): T[] {
@@ -46,23 +50,6 @@ function withCompany(query: Record<string, string | undefined> = {}): string {
 }
 
 export const HrExpensesService = {
-  // ---- Create expense claim (POST) ----------------------------------------
-  async createExpenseClaim(payload: Record<string, any>): Promise<any> {
-    const body = {
-      companyId: DEFAULT_COMPANY_ID,
-      ...payload,
-    };
-    const res = await fetch(`${API_BASE_URL}/hr/expense-claims`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      throw new Error(`API Error ${res.status}: ${res.statusText}`);
-    }
-    return res.json();
-  },
-
   // ---- Expense claims (status-discriminated) ------------------------------
   async getExpenseClaims(status?: string): Promise<any[]> {
     return toArray(await request(`/hr/expense-claims${withCompany({ status })}`));
@@ -116,55 +103,6 @@ export const HrExpensesService = {
     );
   },
 
-  // ---- Update expense claim (PUT) -----------------------------------------
-  // The expense-claim controller has no dedicated approve/reject routes;
-  // status transitions (approve/reject/pay) are applied via PUT.
-  async updateExpenseClaim(id: string, body: Record<string, any>): Promise<any> {
-    const res = await fetch(`${API_BASE_URL}/hr/expense-claims/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      throw new Error(`API Error ${res.status}: ${res.statusText}`);
-    }
-    return res.json();
-  },
-
-  // ---- Delete expense claim (DELETE) --------------------------------------
-  async deleteExpenseClaim(id: string): Promise<{ success: boolean }> {
-    const res = await fetch(`${API_BASE_URL}/hr/expense-claims/${id}`, {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) {
-      throw new Error(`API Error ${res.status}: ${res.statusText}`);
-    }
-    return res.json();
-  },
-
-  // ---- Travel requests (POST/PUT) -----------------------------------------
-  async createTravelRequest(payload: Record<string, any>): Promise<any> {
-    return sendJson('/hr/travel-requests', 'POST', {
-      companyId: DEFAULT_COMPANY_ID,
-      ...payload,
-    });
-  },
-  async updateTravelRequest(id: string, body: Record<string, any>): Promise<any> {
-    return sendJson(`/hr/travel-requests/${id}`, 'PUT', body);
-  },
-
-  // ---- Travel advances (POST/PUT) -----------------------------------------
-  async createTravelAdvance(payload: Record<string, any>): Promise<any> {
-    return sendJson('/hr/travel-advances', 'POST', {
-      companyId: DEFAULT_COMPANY_ID,
-      ...payload,
-    });
-  },
-  async updateTravelAdvance(id: string, body: Record<string, any>): Promise<any> {
-    return sendJson(`/hr/travel-advances/${id}`, 'PUT', body);
-  },
-
   // ---- Corporate cards (POST/PUT) -----------------------------------------
   async createCorporateCard(payload: Record<string, any>): Promise<any> {
     return sendJson('/hr/corporate-cards', 'POST', {
@@ -198,15 +136,11 @@ export const HrExpensesService = {
 };
 
 async function sendJson(path: string, method: string, body: Record<string, any>): Promise<any> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    throw new Error(`API Error ${res.status}: ${res.statusText}`);
+  try {
+    return (await apiClient.request({ url: path, method, data: body })).data;
+  } catch (err) {
+    throw apiError(err);
   }
-  return res.json();
 }
 
 export default HrExpensesService;

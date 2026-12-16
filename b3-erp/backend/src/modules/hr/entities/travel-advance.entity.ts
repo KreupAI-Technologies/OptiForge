@@ -68,6 +68,18 @@ export class TravelAdvance {
   @Column({ type: 'numeric', precision: 14, scale: 2, nullable: true })
   balanceAmount: number;
 
+  @Column({ type: 'varchar', nullable: true })
+  createdBy: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  travelRequestId: string;
+
+  @Column({ type: 'text', nullable: true })
+  rejectionReason: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  paymentReference: string;
+
   @CreateDateColumn()
   createdAt: Date;
 
