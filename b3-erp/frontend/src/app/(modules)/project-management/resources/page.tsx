@@ -39,7 +39,8 @@ import {
  ResourceComparisonModal,
 } from '@/components/project-management/ResourceModals';
 
-import { projectManagementService, Project, ProjectResource } from '@/services/ProjectManagementService'
+import { projectManagementService } from '@/services/ProjectManagementService'
+import { apiError, pmPlanningService, ProjectOption, ResourceAllocation } from '@/services/pm-planning.service'
 
 interface PageResource {
  id: string;
@@ -65,8 +66,11 @@ interface PageResource {
 
 export default function ResourcesListPage() {
  const [resources, setResources] = useState<PageResource[]>([])
- const [projects, setProjects] = useState<Project[]>([])
+ const [projects, setProjects] = useState<ProjectOption[]>([])
  const [selectedProjectId, setSelectedProjectId] = useState<string>('')
+ const [allAllocations, setAllAllocations] = useState<ResourceAllocation[]>([])
+ const [actionError, setActionError] = useState<string | null>(null)
+ const [actionNotice, setActionNotice] = useState<string | null>(null)
  const [isLoading, setIsLoading] = useState(true)
  const [searchTerm, setSearchTerm] = useState('');
  const [statusFilter, setStatusFilter] = useState('All');
@@ -102,11 +106,12 @@ export default function ResourcesListPage() {
   if (selectedProjectId) {
    fetchProjectResources(selectedProjectId)
   }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [selectedProjectId])
 
  const fetchProjects = async () => {
   try {
-   const data = await projectManagementService.getProjects()
+   const data = await pmPlanningService.listProjects()
    setProjects(data)
    if (data.length > 0) {
     setSelectedProjectId(data[0].id)
@@ -114,43 +119,58 @@ export default function ResourcesListPage() {
     setIsLoading(false)
    }
   } catch (error) {
-   console.error('Failed to fetch projects:', error)
+   setActionError(apiError(error, 'Failed to load projects'))
    setIsLoading(false)
   }
  }
 
+ /** People are the resource allocations (pm_resource_allocations) of the selected project. */
  const fetchProjectResources = async (projectId: string) => {
   setIsLoading(true)
   try {
-   const data = await projectManagementService.getResources(projectId)
-   const mappedResources: PageResource[] = data.map((r: any) => ({
-    id: r.id,
-    employeeId: r.user?.employeeId || 'N/A',
-    name: r.user?.name || 'Unknown User',
-    role: r.role || 'Team Member',
-    department: r.user?.department || 'Engineering',
-    email: r.user?.email || '',
-    phone: r.user?.phone || '',
-    skills: r.user?.skills || [],
-    currentProject: projects.find(p => p.id === projectId)?.name || 'Unknown',
-    currentProjectId: projectId,
-    allocation: r.allocationPercentage,
-    availability: 100 - r.allocationPercentage,
-    status: r.allocationPercentage >= 100 ? 'Fully Allocated' : r.allocationPercentage > 0 ? 'Partially Available' : 'Available',
-    totalProjects: 0,
-    completedProjects: 0,
-    efficiency: 90,
-    costRate: 0,
-    location: 'On Site',
-    experienceYears: 0,
-   }))
-   setResources(mappedResources)
+   const all = await pmPlanningService.listAllocations()
+   setAllAllocations(all)
+   const keyOf = (a: ResourceAllocation) => (a.resourceId || a.resourceName || '').toLowerCase()
+   const skills = new Map<string, string[]>()
+   const mapped: PageResource[] = all
+    .filter((a) => a.projectId === projectId)
+    .map((a) => {
+     const mine = all.filter((x) => x.status === 'active' && keyOf(x) === keyOf(a))
+     const load = mine.reduce((sum, x) => sum + Number(x.allocation || 0), 0)
+     return {
+      id: a.id,
+      employeeId: a.resourceId || '—',
+      name: a.resourceName || a.resourceId || 'Unnamed',
+      role: a.role || 'Team Member',
+      department: a.projectPhase || '—',
+      email: '',
+      phone: '',
+      skills: skills.get(keyOf(a)) ?? [],
+      currentProject: a.projectName || projects.find((p) => p.id === projectId)?.name || '',
+      currentProjectId: projectId,
+      allocation: Number(a.allocation || 0),
+      availability: Math.max(0, 100 - load),
+      status: a.status !== 'active' ? 'On Leave' : load >= 100 ? 'Fully Allocated' : load > 0 ? 'Partially Available' : 'Available',
+      totalProjects: new Set(all.filter((x) => keyOf(x) === keyOf(a)).map((x) => x.projectId)).size,
+      completedProjects: all.filter((x) => keyOf(x) === keyOf(a) && x.status === 'completed').length,
+      efficiency: 0,
+      costRate: Number(a.hourlyRate || 0),
+      location: '—',
+      experienceYears: 0,
+     }
+    })
+   setResources(mapped)
   } catch (error) {
-   console.error('Failed to fetch resources:', error)
+   setActionError(apiError(error, 'Failed to load resources'))
   } finally {
    setIsLoading(false)
   }
  }
+
+ const allocationsOf = (r: PageResource) =>
+  allAllocations.filter((a) => (a.resourceId && a.resourceId === r.employeeId) || (a.resourceName || '') === r.name)
+
+ const projectName = (id: string) => projects.find((p) => p.id === id)?.name
 
  const openModal = (modalName: keyof typeof modals, resource?: PageResource) => {
   if (resource) setSelectedResource(resource);
@@ -162,9 +182,108 @@ export default function ResourcesListPage() {
   setSelectedResource(null);
  };
 
- const handleModalSubmit = (modalName: string, data: any) => {
-  console.log(`${modalName} submitted:`, data);
-  // Here you would typically make an API call to save the data
+ const handleModalSubmit = async (modalName: string, data: any) => {
+  setActionError(null)
+  setActionNotice(null)
+  const r = selectedResource
+  const project = { projectId: selectedProjectId, projectName: projectName(selectedProjectId) }
+  try {
+   switch (modalName) {
+    case 'addResource':
+     await pmPlanningService.createAllocation({
+      ...project,
+      resourceName: data.name,
+      role: data.role,
+      projectPhase: data.department || undefined,
+      hourlyRate: Number(data.costRate || 0),
+      allocation: 0,
+     })
+     if (data.skills?.length) await projectManagementService.saveResourceSkills({ resourceId: data.name, resourceName: data.name, skills: data.skills })
+     setActionNotice(`${data.name} added to the project`)
+     break
+    case 'editResource':
+     await pmPlanningService.updateAllocation(r!.id, {
+      resourceName: data.name,
+      role: data.role,
+      allocation: Number(data.allocation ?? r!.allocation),
+      hourlyRate: Number(data.costRate ?? r!.costRate),
+     })
+     setActionNotice('Resource updated')
+     break
+    case 'assignToProject':
+     await pmPlanningService.createAllocation({
+      resourceId: r!.employeeId !== '—' ? r!.employeeId : undefined,
+      resourceName: r!.name,
+      role: r!.role,
+      projectId: data.projectId,
+      projectName: data.projectName || projectName(data.projectId),
+      allocation: Number(data.allocation),
+      startDate: data.startDate || undefined,
+      endDate: data.endDate || undefined,
+     })
+     setActionNotice(`${r!.name} assigned to ${data.projectName || 'the project'}`)
+     break
+    case 'skillsMatrix':
+     await projectManagementService.saveResourceSkills({
+      resourceId: r!.employeeId !== '—' ? r!.employeeId : r!.name,
+      resourceName: r!.name,
+      skills: (data as Array<{ skill: string }>).map((s) => s.skill),
+     })
+     setActionNotice('Skills saved')
+     break
+    case 'costRates':
+     await pmPlanningService.updateAllocation(r!.id, { hourlyRate: Number(data.standardRate || 0) })
+     setActionNotice('Cost rate saved')
+     break
+    case 'availabilityPlanning':
+     // Time away is booked as a 100% allocation so it blocks capacity and shows up as a conflict.
+     await pmPlanningService.createAllocation({
+      resourceId: r!.employeeId !== '—' ? r!.employeeId : undefined,
+      resourceName: r!.name,
+      role: r!.role,
+      projectName: `Unavailable: ${data.leaveType || 'Leave'}`,
+      projectPhase: data.reason || data.leaveType,
+      allocation: 100,
+      startDate: data.startDate,
+      endDate: data.endDate,
+     })
+     setActionNotice('Unavailability booked')
+     break
+    case 'requestResource':
+     await pmPlanningService.createResourceRequest({
+      projectId: data.projectId || undefined,
+      projectName: data.projectName || projectName(data.projectId),
+      resourceType: data.role,
+      role: data.role,
+      skillsRequired: (data.skillsRequired ?? []).join(', ') || undefined,
+      allocationPercentage: Number(data.allocation || 100),
+      startDate: data.startDate || undefined,
+      endDate: data.endDate || undefined,
+      priority: String(data.urgency || 'medium').toLowerCase(),
+      justification: data.justification || undefined,
+     })
+     setActionNotice('Resource request submitted for approval')
+     break
+    case 'bulkAssign':
+     for (const res of selectedResources) {
+      await pmPlanningService.createAllocation({
+       resourceId: res.employeeId !== '—' ? res.employeeId : undefined,
+       resourceName: res.name,
+       role: res.role,
+       projectId: data.projectId,
+       projectName: projectName(data.projectId),
+       allocation: Number(data.allocation),
+       startDate: data.startDate || undefined,
+       endDate: data.endDate || undefined,
+      })
+     }
+     setActionNotice(`${selectedResources.length} resource(s) assigned`)
+     break
+   }
+   if (selectedProjectId) await fetchProjectResources(selectedProjectId)
+  } catch (error) {
+   setActionError(apiError(error, 'Save failed'))
+  }
  };
 
  // Calculate statistics
@@ -225,6 +344,8 @@ export default function ResourcesListPage() {
 
  return (
   <div className="w-full min-h-screen px-3 py-2 space-y-3">
+   {actionError && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{actionError}</div>}
+   {actionNotice && <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">{actionNotice}</div>}
    {/* Header Actions */}
    <div className="flex justify-between items-center mb-2">
     <div className="flex gap-2 items-center">
@@ -659,6 +780,7 @@ export default function ResourcesListPage() {
       isOpen={modals.assignToProject}
       onClose={() => closeModal('assignToProject')}
       resource={selectedResource}
+      projects={projects}
       onSubmit={(data) => handleModalSubmit('assignToProject', data)}
      />
 
@@ -672,6 +794,7 @@ export default function ResourcesListPage() {
       isOpen={modals.resourceWorkload}
       onClose={() => closeModal('resourceWorkload')}
       resource={selectedResource}
+      allocations={allocationsOf(selectedResource)}
      />
 
      <SkillsMatrixModal
@@ -699,6 +822,7 @@ export default function ResourcesListPage() {
       isOpen={modals.resourceHistory}
       onClose={() => closeModal('resourceHistory')}
       resource={selectedResource}
+      allocations={allocationsOf(selectedResource)}
      />
     </>
    )}
@@ -706,6 +830,7 @@ export default function ResourcesListPage() {
    <RequestResourceModal
     isOpen={modals.requestResource}
     onClose={() => closeModal('requestResource')}
+    projects={projects}
     onSubmit={(data) => handleModalSubmit('requestResource', data)}
    />
 
@@ -713,6 +838,7 @@ export default function ResourcesListPage() {
     isOpen={modals.bulkAssign}
     onClose={() => closeModal('bulkAssign')}
     selectedResources={selectedResources}
+    projects={projects}
     onSubmit={(data) => handleModalSubmit('bulkAssign', data)}
    />
 

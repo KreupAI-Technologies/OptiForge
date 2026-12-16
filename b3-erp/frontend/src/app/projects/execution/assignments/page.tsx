@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { UserPlus, Search, Filter, PlusCircle, Users, Calendar, Clock, AlertTriangle, CheckCircle2, User } from 'lucide-react';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { pmPlanningService } from '@/services/pm-planning.service';
+import { AllocationDialog } from '@/components/project-management/AllocationDialog';
 
 type Assignment = {
   id: string;
@@ -30,7 +31,7 @@ const ALLOWED_STATUSES: Assignment['status'][] = ['assigned', 'in-progress', 'co
 const ALLOWED_PRIORITIES: Assignment['priority'][] = ['critical', 'high', 'medium', 'low'];
 
 function mapAssignment(a: any, index: number): Assignment {
-  const rawStatus = String(a?.status ?? '').toLowerCase();
+  const rawStatus = ({ active: 'in-progress', cancelled: 'on-hold' } as Record<string, string>)[String(a?.status ?? '').toLowerCase()] ?? String(a?.status ?? '').toLowerCase();
   const status = (ALLOWED_STATUSES.includes(rawStatus as Assignment['status'])
     ? rawStatus
     : 'assigned') as Assignment['status'];
@@ -43,7 +44,7 @@ function mapAssignment(a: any, index: number): Assignment {
     id: String(a?.id ?? a?.resourceId ?? a?.userId ?? index),
     assignmentNumber: String(a?.assignmentNumber ?? a?.code ?? a?.id ?? `ASG-${index + 1}`),
     taskCode: String(a?.taskCode ?? a?.taskId ?? ''),
-    taskName: String(a?.taskName ?? a?.task ?? ''),
+    taskName: String(a?.taskName ?? a?.task ?? a?.projectPhase ?? ''),
     projectCode: String(a?.projectCode ?? a?.projectId ?? ''),
     projectName: String(a?.projectName ?? a?.project ?? ''),
     resourceName: String(a?.resourceName ?? a?.assignee ?? a?.userName ?? ''),
@@ -53,11 +54,11 @@ function mapAssignment(a: any, index: number): Assignment {
     assignedDate: String(a?.assignedDate ?? ''),
     startDate: String(a?.startDate ?? ''),
     endDate: String(a?.endDate ?? ''),
-    estimatedHours: Number(a?.estimatedHours ?? 0) || 0,
+    estimatedHours: Number(a?.estimatedHours ?? a?.allocatedHours ?? 0) || 0,
     actualHours: Number(a?.actualHours ?? 0) || 0,
     status,
     priority,
-    utilizationPercent: Number(a?.utilizationPercent ?? a?.allocationPercentage ?? 0) || 0,
+    utilizationPercent: Number(a?.utilizationPercent ?? a?.allocationPercentage ?? a?.allocation ?? 0) || 0,
     notes: String(a?.notes ?? '')
   };
 }
@@ -70,6 +71,9 @@ export default function TaskAssignmentsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'assigned' | 'in-progress' | 'completed' | 'on-hold' | 'reassigned'>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | 'critical' | 'high' | 'medium' | 'low'>('all');
   const [deptFilter, setDeptFilter] = useState<string>('all');
+  const [showFilters, setShowFilters] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,7 +81,8 @@ export default function TaskAssignmentsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = await projectManagementService.getProjectsResourcesList();
+        // Assignments are resource allocations (who is booked on which project/task).
+        const raw = await pmPlanningService.listAllocations();
         const mapped = Array.isArray(raw) ? raw.map((a: any, i: number) => mapAssignment(a, i)) : [];
         if (!cancelled) setAssignments(mapped);
       } catch (e) {
@@ -93,7 +98,7 @@ export default function TaskAssignmentsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const departments = useMemo(
     () => ['all', ...Array.from(new Set(assignments.map(a => a.department).filter(Boolean)))],
@@ -153,11 +158,11 @@ export default function TaskAssignmentsPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => setCreating(true)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <PlusCircle className="h-4 w-4" />
               New Assignment
             </button>
@@ -224,7 +229,7 @@ export default function TaskAssignmentsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -436,6 +441,16 @@ export default function TaskAssignmentsPage() {
           </div>
         </div>
       </div>
+      {creating && (
+        <AllocationDialog
+          title="New Assignment"
+          onClose={() => setCreating(false)}
+          onSaved={() => {
+            setCreating(false);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

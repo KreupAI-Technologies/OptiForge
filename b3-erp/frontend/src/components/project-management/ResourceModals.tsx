@@ -36,6 +36,38 @@ interface BaseModalProps {
   onClose: () => void;
 }
 
+/** A project to pick from (real projects, passed in by the page). */
+export interface ProjectChoice {
+  id: string;
+  name: string;
+}
+
+/** A resource allocation (pm_resource_allocations) of the selected resource. */
+export interface AllocationRow {
+  id: string;
+  projectId?: string | null;
+  projectName?: string | null;
+  projectPhase?: string | null;
+  role?: string | null;
+  allocatedHours?: number;
+  allocation: number;
+  startDate?: string | null;
+  endDate?: string | null;
+  status: string;
+}
+
+/** Download rows as a CSV file. */
+function downloadCsv(filename: string, header: string[], rows: Array<Array<string | number | null | undefined>>) {
+  const esc = (v: string | number | null | undefined) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [header, ...rows].map((r) => r.map(esc).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 interface Resource {
   id?: string;
   employeeId?: string;
@@ -611,9 +643,10 @@ export function EditResourceModal({ isOpen, onClose, resource, onSubmit }: EditR
 interface AssignToProjectModalProps extends BaseModalProps {
   resource: Resource;
   onSubmit: (data: { projectId: string; projectName: string; allocation: number; startDate: string; endDate: string }) => void;
+  projects?: ProjectChoice[];
 }
 
-export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit }: AssignToProjectModalProps) {
+export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit, projects = [] }: AssignToProjectModalProps) {
   const [formData, setFormData] = useState({
     projectId: '',
     projectName: '',
@@ -630,13 +663,6 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit }: As
     onClose();
   };
 
-  const mockProjects = [
-    { id: 'PRJ-2024-001', name: 'Taj Hotel Commercial Kitchen' },
-    { id: 'PRJ-2024-002', name: 'BigBasket Cold Storage' },
-    { id: 'PRJ-2024-003', name: 'L&T Switchgear Panel' },
-    { id: 'PRJ-2024-004', name: 'ITC Grand Kitchen' },
-    { id: 'PRJ-2024-005', name: 'Godrej Cold Room' },
-  ];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -667,15 +693,15 @@ export function AssignToProjectModal({ isOpen, onClose, resource, onSubmit }: As
               required
               value={formData.projectId}
               onChange={(e) => {
-                const project = mockProjects.find(p => p.id === e.target.value);
+                const project = projects.find(p => p.id === e.target.value);
                 setFormData({ ...formData, projectId: e.target.value, projectName: project?.name || '' });
               }}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             >
               <option value="">Select project</option>
-              {mockProjects.map(project => (
+              {projects.map(project => (
                 <option key={project.id} value={project.id}>
-                  {project.id} - {project.name}
+                  {project.name}
                 </option>
               ))}
             </select>
@@ -911,25 +937,42 @@ export function ResourceCalendarModal({ isOpen, onClose, resource }: ResourceCal
 // 5. RESOURCE WORKLOAD MODAL
 // ==============================================
 interface ResourceWorkloadModalProps extends BaseModalProps {
+  allocations?: AllocationRow[];
   resource: Resource;
 }
 
-export function ResourceWorkloadModal({ isOpen, onClose, resource }: ResourceWorkloadModalProps) {
+export function ResourceWorkloadModal({ isOpen, onClose, resource, allocations = [] }: ResourceWorkloadModalProps) {
   if (!isOpen) return null;
 
+  // Built from the resource's active allocations: a 100% allocation is a 40h week.
+  const active = allocations.filter((a) => a.status === 'active');
+  const total = active.reduce((sum, a) => sum + Number(a.allocation || 0), 0);
+  const colors = ['bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-orange-500', 'bg-pink-500'];
   const mockWorkload = {
-    currentWeek: { planned: 40, actual: 35, overtime: 5 },
-    nextWeek: { planned: 40, actual: 0, overtime: 0 },
-    projects: [
-      { name: 'Taj Hotel Kitchen', hours: 32, percentage: 80, color: 'bg-blue-500' },
-      { name: 'ITC Grand Design', hours: 8, percentage: 20, color: 'bg-green-500' },
-    ],
-    tasks: [
-      { id: 1, task: 'Site Installation - Phase 1', project: 'Taj Hotel Kitchen', hours: 20, dueDate: '2024-03-15', priority: 'High', status: 'In Progress' },
-      { id: 2, task: 'Equipment Testing', project: 'Taj Hotel Kitchen', hours: 12, dueDate: '2024-03-18', priority: 'High', status: 'In Progress' },
-      { id: 3, task: '3D Design Review', project: 'ITC Grand Design', hours: 8, dueDate: '2024-03-20', priority: 'Medium', status: 'Pending' },
-    ],
+    currentWeek: { planned: Math.round(total * 0.4), actual: 0, overtime: Math.max(0, Math.round((total - 100) * 0.4)) },
+    nextWeek: { planned: Math.round(total * 0.4), actual: 0, overtime: 0 },
+    projects: active.map((a, i) => ({
+      name: a.projectName || a.projectPhase || 'Unassigned',
+      hours: Math.round(Number(a.allocation || 0) * 0.4),
+      percentage: Number(a.allocation || 0),
+      color: colors[i % colors.length],
+    })),
+    tasks: active.map((a) => ({
+      id: a.id,
+      task: a.projectPhase || a.role || 'Allocation',
+      project: a.projectName || '—',
+      hours: Number(a.allocatedHours || 0),
+      dueDate: a.endDate || '—',
+      priority: a.allocation >= 80 ? 'High' : a.allocation >= 40 ? 'Medium' : 'Low',
+      status: 'In Progress',
+    })),
   };
+  const exportReport = () =>
+    downloadCsv(
+      `workload-${resource.name}.csv`,
+      ['Task', 'Project', 'Allocation %', 'Hours', 'Start', 'End'],
+      active.map((a) => [a.projectPhase || a.role, a.projectName, a.allocation, a.allocatedHours, a.startDate, a.endDate]),
+    );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1068,7 +1111,7 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource }: ResourceWor
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-xl">
-          <button className="px-4 py-2 text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors flex items-center gap-2">
+          <button onClick={exportReport} className="px-4 py-2 text-cyan-600 hover:bg-cyan-50 rounded-lg transition-colors flex items-center gap-2">
             <Download className="w-4 h-4" />
             Export Report
           </button>
@@ -1089,9 +1132,10 @@ export function ResourceWorkloadModal({ isOpen, onClose, resource }: ResourceWor
 // ==============================================
 interface RequestResourceModalProps extends BaseModalProps {
   onSubmit: (data: any) => void;
+  projects?: ProjectChoice[];
 }
 
-export function RequestResourceModal({ isOpen, onClose, onSubmit }: RequestResourceModalProps) {
+export function RequestResourceModal({ isOpen, onClose, onSubmit, projects = [] }: RequestResourceModalProps) {
   const [formData, setFormData] = useState({
     projectId: '',
     projectName: '',
@@ -1149,12 +1193,21 @@ export function RequestResourceModal({ isOpen, onClose, onSubmit }: RequestResou
               <select
                 required
                 value={formData.projectId}
-                onChange={(e) => setFormData({ ...formData, projectId: e.target.value })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    projectId: e.target.value,
+                    projectName: projects.find((p) => p.id === e.target.value)?.name ?? '',
+                  })
+                }
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
               >
                 <option value="">Select project</option>
-                <option value="PRJ-2024-001">PRJ-2024-001 - Taj Hotel Kitchen</option>
-                <option value="PRJ-2024-002">PRJ-2024-002 - BigBasket Cold Storage</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -1323,12 +1376,16 @@ interface SkillsMatrixModalProps extends BaseModalProps {
 }
 
 export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: SkillsMatrixModalProps) {
-  const [skills, setSkills] = useState([
-    { skill: 'Project Planning', level: 4, yearsOfExp: 8, certifications: ['PMP', 'Prince2'] },
-    { skill: 'Budgeting', level: 5, yearsOfExp: 10, certifications: ['CPA'] },
-    { skill: 'Team Leadership', level: 4, yearsOfExp: 12, certifications: [] },
-    { skill: 'Client Management', level: 5, yearsOfExp: 12, certifications: [] },
-  ]);
+  const [skills, setSkills] = useState<Array<{ skill: string; level: number; yearsOfExp: number; certifications: string[] }>>(
+    () => (resource.skills ?? []).map((skill) => ({ skill, level: 3, yearsOfExp: 0, certifications: [] })),
+  );
+  const [newSkill, setNewSkill] = useState('');
+  const addSkill = () => {
+    const name = newSkill.trim();
+    if (!name || skills.some((s) => s.skill.toLowerCase() === name.toLowerCase())) return;
+    setSkills([...skills, { skill: name, level: 3, yearsOfExp: 0, certifications: [] }]);
+    setNewSkill('');
+  };
 
   if (!isOpen) return null;
 
@@ -1444,10 +1501,28 @@ export function SkillsMatrixModal({ isOpen, onClose, resource, onSubmit }: Skill
             ))}
           </div>
 
-          <button className="w-full py-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-pink-500 hover:text-pink-600 transition-colors flex items-center justify-center gap-2">
-            <Plus className="w-5 h-5" />
-            Add New Skill
-          </button>
+          <div className="flex gap-2">
+            <input
+              value={newSkill}
+              onChange={(e) => setNewSkill(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  addSkill();
+                }
+              }}
+              placeholder="New skill"
+              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg"
+            />
+            <button
+              type="button"
+              onClick={addSkill}
+              className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-pink-500 hover:text-pink-600 transition-colors flex items-center justify-center gap-2"
+            >
+              <Plus className="w-5 h-5" />
+              Add New Skill
+            </button>
+          </div>
         </div>
 
         {/* Footer */}
@@ -1866,53 +1941,32 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit 
 // 10. RESOURCE HISTORY MODAL
 // ==============================================
 interface ResourceHistoryModalProps extends BaseModalProps {
+  allocations?: AllocationRow[];
   resource: Resource;
 }
 
-export function ResourceHistoryModal({ isOpen, onClose, resource }: ResourceHistoryModalProps) {
+export function ResourceHistoryModal({ isOpen, onClose, resource, allocations = [] }: ResourceHistoryModalProps) {
   if (!isOpen) return null;
 
-  const projectHistory = [
-    {
-      id: 1,
-      project: 'Taj Hotel Commercial Kitchen',
-      projectId: 'PRJ-2024-001',
-      role: 'Project Manager',
-      startDate: '2024-01-15',
-      endDate: '2024-03-30',
-      status: 'In Progress',
-      allocation: 100,
-      performance: 92,
-      deliverables: 8,
-      completedDeliverables: 6,
-    },
-    {
-      id: 2,
-      project: 'ITC Grand Kitchen Design',
-      projectId: 'PRJ-2023-045',
-      role: 'Senior Designer',
-      startDate: '2023-10-01',
-      endDate: '2023-12-31',
-      status: 'Completed',
-      allocation: 80,
-      performance: 95,
-      deliverables: 12,
-      completedDeliverables: 12,
-    },
-    {
-      id: 3,
-      project: 'Oberoi Cold Room Installation',
-      projectId: 'PRJ-2023-032',
-      role: 'Project Manager',
-      startDate: '2023-07-15',
-      endDate: '2023-09-30',
-      status: 'Completed',
-      allocation: 100,
-      performance: 88,
-      deliverables: 10,
-      completedDeliverables: 10,
-    },
-  ];
+  const projectHistory = allocations.map((a) => ({
+    id: a.id,
+    project: a.projectName || a.projectPhase || 'Unassigned',
+    projectId: a.projectId || '—',
+    role: a.role || resource.role,
+    startDate: a.startDate || '—',
+    endDate: a.endDate || '—',
+    status: a.status === 'active' ? 'In Progress' : a.status === 'completed' ? 'Completed' : 'Cancelled',
+    allocation: Number(a.allocation || 0),
+    performance: 0,
+    deliverables: 0,
+    completedDeliverables: 0,
+  }));
+  const exportHistory = () =>
+    downloadCsv(
+      `history-${resource.name}.csv`,
+      ['Project', 'Role', 'Start', 'End', 'Allocation %', 'Status'],
+      projectHistory.map((p) => [p.project, p.role, p.startDate, p.endDate, p.allocation, p.status]),
+    );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -2017,7 +2071,7 @@ export function ResourceHistoryModal({ isOpen, onClose, resource }: ResourceHist
 
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex justify-between items-center rounded-b-xl">
-          <button className="px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg flex items-center gap-2">
+          <button onClick={exportHistory} className="px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg flex items-center gap-2">
             <Download className="w-4 h-4" />
             Export History
           </button>
@@ -2039,9 +2093,10 @@ export function ResourceHistoryModal({ isOpen, onClose, resource }: ResourceHist
 interface BulkAssignModalProps extends BaseModalProps {
   selectedResources: Resource[];
   onSubmit: (data: any) => void;
+  projects?: ProjectChoice[];
 }
 
-export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit }: BulkAssignModalProps) {
+export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit, projects = [] }: BulkAssignModalProps) {
   const [formData, setFormData] = useState({
     projectId: '',
     allocation: 50,
@@ -2103,9 +2158,11 @@ export function BulkAssignModal({ isOpen, onClose, selectedResources, onSubmit }
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500"
             >
               <option value="">Select project</option>
-              <option value="PRJ-2024-001">PRJ-2024-001 - Taj Hotel Kitchen</option>
-              <option value="PRJ-2024-002">PRJ-2024-002 - BigBasket Cold Storage</option>
-              <option value="PRJ-2024-003">PRJ-2024-003 - L&T Switchgear Panel</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
             </select>
           </div>
 

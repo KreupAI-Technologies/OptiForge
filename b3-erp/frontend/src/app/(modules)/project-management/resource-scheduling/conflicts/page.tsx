@@ -1,92 +1,97 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
-import {
-  ArrowLeft,
-  AlertTriangle,
-  CheckCircle,
-  XCircle,
-  Split,
-  RefreshCw,
-  Calendar,
-  User,
-  ArrowRight,
-} from 'lucide-react';
+import { ArrowLeft, AlertTriangle, Split, RefreshCw, Calendar, User, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
+import { apiError, pmPlanningService, ResourceAllocation, ResourceConflict } from '@/services/pm-planning.service';
 
-interface Conflict {
-  id: number;
-  resource: string;
-  role: string;
-  type: string;
-  severity: string;
-  description: string;
-  date: string;
-  projects: string[];
-}
+const nextDay = (d: string) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + 1);
+  return x.toISOString().slice(0, 10);
+};
+const proj = (a: ResourceAllocation) => a.projectName || a.projectPhase || 'Unassigned';
 
+/** Over-allocations detected by the backend from active resource allocations. */
 export default function ConflictResolutionPage() {
   const router = useRouter();
-  const [selectedConflict, setSelectedConflict] = useState<any>(null);
-  const [showResolveModal, setShowResolveModal] = useState(false);
-  const [conflicts, setConflicts] = useState<Conflict[]>([]);
+  const [selected, setSelected] = useState<ResourceConflict | null>(null);
+  const [conflicts, setConflicts] = useState<ResourceConflict[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [reassignTo, setReassignTo] = useState('');
+  const [people, setPeople] = useState<Array<{ id: string; name: string }>>([]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = await projectManagementService.getPmResourceAllocations();
-        const mapped: Conflict[] = (raw || []).map((r: any, i: number) => {
-          const projects = Array.isArray(r.projects)
-            ? r.projects
-            : [r.project ?? r.projectName ?? r.project_name].filter(Boolean);
-          return {
-            id: r.id ?? i + 1,
-            resource: r.resource ?? r.resourceName ?? r.resource_name ?? r.resource?.name ?? '',
-            role: r.role ?? r.resourceRole ?? r.resource?.role ?? '',
-            type: r.conflictType ?? r.type ?? 'Double Booking',
-            severity: r.severity ?? 'Medium',
-            description: r.description ?? '',
-            date: r.date ?? r.conflictDate ?? r.startDate ?? '',
-            projects,
-          };
-        });
-        if (!cancelled) setConflicts(mapped);
-      } catch (e) {
-        if (!cancelled) {
-          setLoadError(e instanceof Error ? e.message : 'Failed to load');
-          setConflicts([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => { cancelled = true; };
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      setConflicts(await pmPlanningService.listConflicts());
+    } catch (e) {
+      setError(apiError(e, 'Failed to load'));
+      setConflicts([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const severityCounts = useMemo(() => ({
-    high: conflicts.filter((c) => c.severity === 'High').length,
-    medium: conflicts.filter((c) => c.severity === 'Medium').length,
-    low: conflicts.filter((c) => c.severity === 'Low').length,
-  }), [conflicts]);
+  useEffect(() => {
+    load();
+    pmPlanningService.listPeople().then(setPeople);
+  }, [load]);
 
-  const handleResolveClick = (conflict: any) => {
-    setSelectedConflict(conflict);
-    setShowResolveModal(true);
+  const severityCounts = useMemo(
+    () => ({
+      high: conflicts.filter((c) => c.severity === 'High').length,
+      medium: conflicts.filter((c) => c.severity === 'Medium').length,
+      low: conflicts.filter((c) => c.severity === 'Low').length,
+    }),
+    [conflicts],
+  );
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      setSelected(null);
+      await load();
+    } catch (e) {
+      setError(apiError(e));
+    } finally {
+      setBusy(false);
+    }
   };
+
+  // The later-starting booking is the one moved, split or reassigned.
+  const [first, second] = selected
+    ? [...selected.allocations].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))
+    : [];
+
+  const reschedule = () =>
+    run(async () => {
+      const start = nextDay(first.endDate!);
+      const length = new Date(second.endDate!).getTime() - new Date(second.startDate!).getTime();
+      const end = new Date(new Date(start).getTime() + length).toISOString().slice(0, 10);
+      await pmPlanningService.updateAllocation(second.id, { startDate: start, endDate: end });
+    });
+  const split = () =>
+    run(() => pmPlanningService.updateAllocation(second.id, { allocation: Math.max(0, 100 - Number(first.allocation)) }));
+  const reassign = () =>
+    run(async () => {
+      if (!reassignTo.trim()) throw new Error('Choose who takes over the booking');
+      const person = people.find((p) => p.name === reassignTo);
+      await pmPlanningService.updateAllocation(second.id, { resourceName: reassignTo.trim(), resourceId: person?.id ?? '' });
+    });
+  const ignore = (c: ResourceConflict) =>
+    run(() => pmPlanningService.acknowledgeConflict(c.allocations[0].id, c.allocations[1].id));
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
         <div className=" px-3 py-4">
           <div className="flex items-center gap-2">
@@ -96,7 +101,7 @@ export default function ConflictResolutionPage() {
             </Button>
             <div>
               <h1 className="text-xl font-bold text-gray-900">Conflict Resolution</h1>
-              <p className="text-sm text-gray-500">Identify and resolve resource scheduling conflicts</p>
+              <p className="text-sm text-gray-500">People booked over 100% on overlapping dates</p>
             </div>
           </div>
         </div>
@@ -104,80 +109,70 @@ export default function ConflictResolutionPage() {
 
       <div className="flex-1 overflow-y-auto p-3 sm:p-6 lg:p-8">
         <div className=" space-y-3">
-          {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-            <Card className="bg-red-50 border-red-100">
-              <CardContent className="p-6 flex items-center gap-2">
-                <div className="p-3 bg-red-100 rounded-full">
-                  <AlertTriangle className="h-6 w-6 text-red-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-red-900">High Severity</p>
-                  <h3 className="text-2xl font-bold text-red-700">{severityCounts.high}</h3>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-orange-50 border-orange-100">
-              <CardContent className="p-6 flex items-center gap-2">
-                <div className="p-3 bg-orange-100 rounded-full">
-                  <AlertTriangle className="h-6 w-6 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-orange-900">Medium Severity</p>
-                  <h3 className="text-2xl font-bold text-orange-700">{severityCounts.medium}</h3>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="bg-yellow-50 border-yellow-100">
-              <CardContent className="p-6 flex items-center gap-2">
-                <div className="p-3 bg-yellow-100 rounded-full">
-                  <AlertTriangle className="h-6 w-6 text-yellow-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-yellow-900">Low Severity</p>
-                  <h3 className="text-2xl font-bold text-yellow-700">{severityCounts.low}</h3>
-                </div>
-              </CardContent>
-            </Card>
+            {(
+              [
+                ['High', severityCounts.high, ['bg-red-50 border-red-100', 'bg-red-100', 'text-red-600', 'text-red-900', 'text-red-700']],
+                ['Medium', severityCounts.medium, ['bg-orange-50 border-orange-100', 'bg-orange-100', 'text-orange-600', 'text-orange-900', 'text-orange-700']],
+                ['Low', severityCounts.low, ['bg-yellow-50 border-yellow-100', 'bg-yellow-100', 'text-yellow-600', 'text-yellow-900', 'text-yellow-700']],
+              ] as const
+            ).map(([name, count, c]) => (
+              <Card key={name} className={c[0]}>
+                <CardContent className="p-6 flex items-center gap-2">
+                  <div className={`p-3 rounded-full ${c[1]}`}>
+                    <AlertTriangle className={`h-6 w-6 ${c[2]}`} />
+                  </div>
+                  <div>
+                    <p className={`text-sm font-medium ${c[3]}`}>{name} Severity</p>
+                    <h3 className={`text-2xl font-bold ${c[4]}`}>{count}</h3>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
-          {/* Conflicts List */}
           <Card>
             <CardHeader>
               <CardTitle>Active Conflicts</CardTitle>
-              <CardDescription>Review and take action on the following issues</CardDescription>
+              <CardDescription>High: 150%+ booked; Medium: over 120%; Low: just over 100%</CardDescription>
             </CardHeader>
             <CardContent>
-              {isLoading && (
-                <div className="text-sm text-gray-500 py-4">Loading conflicts…</div>
-              )}
-              {loadError && (
-                <div className="text-sm text-red-600 py-4">{loadError}</div>
-              )}
-              {!isLoading && !loadError && conflicts.length === 0 && (
-                <div className="text-sm text-gray-500 py-4">No conflicts found.</div>
+              {isLoading && <div className="text-sm text-gray-500 py-4">Loading conflicts…</div>}
+              {error && !selected && <div className="text-sm text-red-600 py-4">{error}</div>}
+              {!isLoading && !error && conflicts.length === 0 && (
+                <div className="text-sm text-gray-500 py-4">No over-allocated resources.</div>
               )}
               <div className="space-y-2">
                 {conflicts.map((conflict) => (
-                  <div key={conflict.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm transition-shadow">
+                  <div
+                    key={conflict.id}
+                    className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:shadow-sm transition-shadow"
+                  >
                     <div className="flex items-start gap-2 mb-2 md:mb-0">
-                      <div className={`p-2 rounded-lg ${conflict.severity === 'High' ? 'bg-red-100 text-red-600' :
-                          conflict.severity === 'Medium' ? 'bg-orange-100 text-orange-600' :
-                            'bg-yellow-100 text-yellow-600'
-                        }`}>
+                      <div
+                        className={`p-2 rounded-lg ${
+                          conflict.severity === 'High'
+                            ? 'bg-red-100 text-red-600'
+                            : conflict.severity === 'Medium'
+                              ? 'bg-orange-100 text-orange-600'
+                              : 'bg-yellow-100 text-yellow-600'
+                        }`}
+                      >
                         <AlertTriangle className="h-5 w-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold text-gray-900">{conflict.resource}</h3>
-                          <span className="text-sm text-gray-500">• {conflict.role}</span>
+                          {conflict.role && <span className="text-sm text-gray-500">• {conflict.role}</span>}
                         </div>
-                        <p className="text-sm font-medium text-gray-900 mt-1">{conflict.type}</p>
+                        <p className="text-sm font-medium text-gray-900 mt-1">
+                          {conflict.type} · {conflict.totalAllocation}%
+                        </p>
                         <p className="text-sm text-gray-500 mt-1">{conflict.description}</p>
                         <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
-                            {conflict.date}
+                            {conflict.overlapStart} – {conflict.overlapEnd}
                           </span>
                           <span className="flex items-center gap-1">
                             <User className="h-3 w-3" />
@@ -191,11 +186,22 @@ export default function ConflictResolutionPage() {
                         variant="outline"
                         size="sm"
                         className="flex-1 md:flex-none"
-                        onClick={() => handleResolveClick(conflict)}
+                        onClick={() => {
+                          setReassignTo('');
+                          setError(null);
+                          setSelected(conflict);
+                        }}
                       >
                         Resolve
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-gray-400 hover:text-gray-600"
+                        disabled={busy}
+                        title="Accept this overlap as intended"
+                        onClick={() => ignore(conflict)}
+                      >
                         Ignore
                       </Button>
                     </div>
@@ -207,57 +213,76 @@ export default function ConflictResolutionPage() {
         </div>
       </div>
 
-      {/* Resolution Modal */}
-      <ModalWrapper
-        isOpen={showResolveModal}
-        onClose={() => setShowResolveModal(false)}
-        title="Resolve Conflict"
-        size="lg"
-      >
-        <div className="space-y-3">
-          <div className="bg-gray-50 p-3 rounded-lg">
-            <h4 className="font-medium text-gray-900 mb-2">Conflict Details</h4>
-            <p className="text-sm text-gray-600">{selectedConflict?.description}</p>
-          </div>
-
-          <div>
-            <h4 className="font-medium text-gray-900 mb-2">Suggested Actions</h4>
+      <ModalWrapper isOpen={!!selected} onClose={() => setSelected(null)} title="Resolve Conflict" size="lg">
+        {selected && first && second && (
+          <div className="space-y-3">
+            <div className="bg-gray-50 p-3 rounded-lg">
+              <h4 className="font-medium text-gray-900 mb-2">Conflict Details</h4>
+              <p className="text-sm text-gray-600">{selected.description}</p>
+            </div>
+            {error && <p className="text-sm text-red-600">{error}</p>}
             <div className="grid grid-cols-1 gap-2">
-              <button className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-blue-50 hover:border-blue-200 transition-colors text-left group">
-                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg group-hover:bg-blue-200">
+              <div className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg">
+                <div className="p-2 bg-blue-100 text-blue-600 rounded-lg">
                   <RefreshCw className="h-5 w-5" />
                 </div>
-                <div>
-                  <h5 className="font-medium text-gray-900">Reassign Task</h5>
-                  <p className="text-sm text-gray-500 mt-1">Assign "Project B" task to an available resource with similar skills (e.g., Suresh Patel).</p>
+                <div className="flex-1">
+                  <h5 className="font-medium text-gray-900">Reassign</h5>
+                  <p className="text-sm text-gray-500 mt-1">Give the {proj(second)} booking to someone else.</p>
+                  <input
+                    list="pm-conflict-people"
+                    className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                    placeholder="Person"
+                    value={reassignTo}
+                    onChange={(e) => setReassignTo(e.target.value)}
+                  />
+                  <datalist id="pm-conflict-people">
+                    {people.map((p) => (
+                      <option key={p.id} value={p.name} />
+                    ))}
+                  </datalist>
                 </div>
-                <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:text-blue-500" />
-              </button>
+                <Button size="sm" disabled={busy} onClick={reassign}>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
 
-              <button className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-green-50 hover:border-green-200 transition-colors text-left group">
+              <button
+                disabled={busy}
+                onClick={reschedule}
+                className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-green-50 hover:border-green-200 transition-colors text-left group"
+              >
                 <div className="p-2 bg-green-100 text-green-600 rounded-lg group-hover:bg-green-200">
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div>
                   <h5 className="font-medium text-gray-900">Reschedule</h5>
-                  <p className="text-sm text-gray-500 mt-1">Move "Project A" task to start on 13th Jun (Next available slot).</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Move the {proj(second)} booking to start {first.endDate ? nextDay(first.endDate) : '—'}, keeping its length.
+                  </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:text-green-500" />
               </button>
 
-              <button className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-purple-50 hover:border-purple-200 transition-colors text-left group">
+              <button
+                disabled={busy}
+                onClick={split}
+                className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-purple-50 hover:border-purple-200 transition-colors text-left group"
+              >
                 <div className="p-2 bg-purple-100 text-purple-600 rounded-lg group-hover:bg-purple-200">
                   <Split className="h-5 w-5" />
                 </div>
                 <div>
                   <h5 className="font-medium text-gray-900">Split Allocation</h5>
-                  <p className="text-sm text-gray-500 mt-1">Split the task between Rajesh Kumar and another resource.</p>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Cut the {proj(second)} booking to {Math.max(0, 100 - Number(first.allocation))}% so the total is 100%.
+                  </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:text-purple-500" />
               </button>
             </div>
           </div>
-        </div>
+        )}
       </ModalWrapper>
     </div>
   );

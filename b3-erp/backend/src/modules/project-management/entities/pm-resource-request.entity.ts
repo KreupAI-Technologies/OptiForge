@@ -52,6 +52,39 @@ export class PmResourceRequest {
   @Column({ name: 'requested_by', type: 'varchar', nullable: true })
   requestedBy: string;
 
+  /** Role or position wanted (e.g. "Installation Lead"). */
+  @Column({ type: 'varchar', nullable: true })
+  role: string;
+
+  @Column({ name: 'project_name', type: 'varchar', nullable: true })
+  projectName: string;
+
+  /** Who was assigned when the request was approved. */
+  @Column({ name: 'resource_id', type: 'varchar', nullable: true })
+  resourceId: string;
+
+  @Column({ name: 'resource_name', type: 'varchar', nullable: true })
+  resourceName: string;
+
+  /** The allocation created on approval. */
+  @Column({ name: 'allocation_id', type: 'varchar', nullable: true })
+  allocationId: string;
+
+  @Column({ name: 'approved_by', type: 'varchar', nullable: true })
+  approvedBy: string;
+
+  @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
+  approvedAt: Date;
+
+  @Column({ name: 'rejected_by', type: 'varchar', nullable: true })
+  rejectedBy: string;
+
+  @Column({ name: 'rejected_at', type: 'timestamp', nullable: true })
+  rejectedAt: Date;
+
+  @Column({ name: 'rejection_reason', type: 'text', nullable: true })
+  rejectionReason: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

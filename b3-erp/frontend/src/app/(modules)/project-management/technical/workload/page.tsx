@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { Shell } from '@/components/sales/DialogShell';
 import {
     Clock,
     User,
@@ -28,6 +29,41 @@ export default function DesignerWorkloadPage() {
     const [tasks, setTasks] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [showFilter, setShowFilter] = useState(false);
+    const [statusFilter, setStatusFilter] = useState('All');
+    const [editing, setEditing] = useState<Task | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
+
+    const visible = tasks.filter((t) => {
+        const q = search.toLowerCase();
+        const hit = !q || [t.name, t.project, t.assignee].some((v) => v.toLowerCase().includes(q));
+        return hit && (statusFilter === 'All' || t.status === statusFilter);
+    });
+    const active = tasks.filter((t) => t.status !== 'Completed');
+    const assignees = new Set(active.map((t) => t.assignee).filter(Boolean));
+    const done = tasks.filter((t) => t.status === 'Completed').length;
+
+    const saveTask = async () => {
+        if (!editing) return;
+        setBusy(true);
+        setSaveError(null);
+        try {
+            const saved = await projectManagementService.updateDesignerTask(editing.id, {
+                status: editing.status,
+                progress: editing.progress,
+                targetDate: editing.targetDate,
+            } as any);
+            if (!saved) throw new Error('Save failed');
+            setTasks((ts) => ts.map((t) => (t.id === editing.id ? editing : t)));
+            setEditing(null);
+        } catch (e) {
+            setSaveError(e instanceof Error ? e.message : 'Save failed');
+        } finally {
+            setBusy(false);
+        }
+    };
 
     useEffect(() => {
         let active = true;
@@ -80,23 +116,40 @@ export default function DesignerWorkloadPage() {
                     <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                         <input
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search tasks or engineers..."
                             className="pl-10 pr-4 py-2 bg-slate-50 border border-gray-100 rounded-lg text-xs font-bold focus:ring-2 focus:ring-rose-500 outline-none w-64"
                         />
                     </div>
-                    <button className="p-2 bg-slate-100 text-slate-500 rounded-lg hover:bg-slate-200 transition-all border border-gray-200">
+                    <button
+                        onClick={() => setShowFilter((v) => !v)}
+                        title="Filter by status"
+                        className="p-2 bg-slate-100 text-slate-500 rounded-lg hover:bg-slate-200 transition-all border border-gray-200"
+                    >
                         <Filter className="w-5 h-5" />
                     </button>
+                    {showFilter && (
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="px-3 py-2 bg-white border border-gray-200 rounded-lg text-xs font-bold"
+                        >
+                            {['All', 'In Progress', 'Pending Review', 'Delayed', 'Completed'].map((s) => (
+                                <option key={s} value={s}>{s}</option>
+                            ))}
+                        </select>
+                    )}
                 </div>
             </div>
 
             {/* Metrics Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {[
-                    { label: 'Total Active Tasks', value: '24', icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-50' },
-                    { label: 'Delayed Milestones', value: '3', icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-50' },
-                    { label: 'Avg. Load / Designer', value: '4.2', icon: User, color: 'text-indigo-600', bg: 'bg-indigo-50' },
-                    { label: 'Design Velocity', value: '88%', icon: Clock, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+                    { label: 'Total Active Tasks', value: String(active.length), icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-50' },
+                    { label: 'Delayed Tasks', value: String(tasks.filter((t) => t.status === 'Delayed').length), icon: AlertTriangle, color: 'text-rose-600', bg: 'bg-rose-50' },
+                    { label: 'Avg. Load / Designer', value: assignees.size ? (active.length / assignees.size).toFixed(1) : '0', icon: User, color: 'text-indigo-600', bg: 'bg-indigo-50' },
+                    { label: 'Completed', value: tasks.length ? `${Math.round((done / tasks.length) * 100)}%` : '0%', icon: Clock, color: 'text-emerald-600', bg: 'bg-emerald-50' },
                 ].map((stat, idx) => (
                     <div key={idx} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
                         <div>
@@ -128,7 +181,7 @@ export default function DesignerWorkloadPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
-                            {tasks.map(task => (
+                            {visible.map(task => (
                                 <tr key={task.id} className="hover:bg-slate-50/50 transition-colors group">
                                     <td className="p-4">
                                         <div className="space-y-1">
@@ -166,13 +219,17 @@ export default function DesignerWorkloadPage() {
                                         </div>
                                     </td>
                                     <td className="p-4 text-right">
-                                        <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-all">
+                                        <button
+                                            onClick={() => { setSaveError(null); setEditing(task); }}
+                                            title="Update progress"
+                                            className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-900 transition-all"
+                                        >
                                             <ArrowUpRight className="w-4 h-4" />
                                         </button>
                                     </td>
                                 </tr>
                             ))}
-                            {!loading && tasks.length === 0 && (
+                            {!loading && visible.length === 0 && (
                                 <tr>
                                     <td colSpan={5} className="p-10 text-center text-xs font-bold text-gray-400">No tasks found.</td>
                                 </tr>
@@ -181,6 +238,21 @@ export default function DesignerWorkloadPage() {
                     </table>
                 </div>
             </div>
+            {editing && (
+                <Shell title="Update Task" subtitle={editing.name} onClose={() => setEditing(null)} onSubmit={saveTask} submitLabel="Save" busy={busy} error={saveError}>
+                    <label className="block text-sm">Status
+                        <select className="w-full px-3 py-2 border rounded-lg" value={editing.status} onChange={(e) => setEditing({ ...editing, status: e.target.value as Task['status'] })}>
+                            {['In Progress', 'Pending Review', 'Delayed', 'Completed'].map((s) => <option key={s} value={s}>{s}</option>)}
+                        </select>
+                    </label>
+                    <label className="block text-sm">Progress (%)
+                        <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg" value={editing.progress} onChange={(e) => setEditing({ ...editing, progress: Math.max(0, Math.min(100, Number(e.target.value))) })} />
+                    </label>
+                    <label className="block text-sm">Target date
+                        <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editing.targetDate?.slice(0, 10) ?? ''} onChange={(e) => setEditing({ ...editing, targetDate: e.target.value })} />
+                    </label>
+                </Shell>
+            )}
         </div>
     );
 }

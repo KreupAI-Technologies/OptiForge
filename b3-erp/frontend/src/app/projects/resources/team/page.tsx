@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Users, Search, Filter, PlusCircle, UserPlus, Shield, Mail } from 'lucide-react';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import apiClient from '@/lib/api-client';
+import { apiError, pmPlanningService } from '@/services/pm-planning.service';
+import { AllocationDialog } from '@/components/project-management/AllocationDialog';
 
 type Member = {
   id: string;
@@ -15,6 +18,7 @@ type Member = {
 };
 
 export default function TeamManagementPage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [deptFilter, setDeptFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState<'all'|'active'|'inactive'>('all');
@@ -23,35 +27,48 @@ export default function TeamManagementPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [showFilters, setShowFilters] = useState(true);
+  const [adding, setAdding] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  // The team is everyone booked on a project (resource allocations); contact
+  // details and department come from their employee record when there is one.
   useEffect(() => {
     let cancelled = false;
     async function load() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const rows = await projectManagementService.getProjectsResourcesList();
-        const mapped: Member[] = (Array.isArray(rows) ? rows : []).map((r: any) => {
-          const status = (r?.status ?? '').toString().toLowerCase();
-          const active =
-            typeof r?.active === 'boolean'
-              ? r.active
-              : status
-              ? status === 'active'
-              : true;
-          return {
-            id: String(r?.id ?? r?.resourceId ?? r?.userId ?? ''),
-            name: r?.resourceName ?? r?.userName ?? r?.name ?? 'Unknown',
-            email: r?.email ?? '',
-            role: r?.role ?? r?.designation ?? '',
-            department: r?.department ?? r?.dept ?? '',
-            projects: Number(r?.projects ?? r?.projectCount ?? 0) || 0,
-            active,
+        const [allocations, employees] = await Promise.all([
+          pmPlanningService.listAllocations(),
+          apiClient.get('/hr/employees').then((r) => (Array.isArray(r.data) ? r.data : r.data?.data ?? [])).catch(() => []),
+        ]);
+        const byKey = new Map<string, Member & { projectIds: Set<string> }>();
+        for (const a of allocations) {
+          const key = (a.resourceId || a.resourceName || '').toLowerCase();
+          if (!key) continue;
+          const emp = (employees as any[]).find((e) => String(e.id) === a.resourceId);
+          const m = byKey.get(key) ?? {
+            id: a.resourceId || a.resourceName || key,
+            name: a.resourceName || a.resourceId || 'Unknown',
+            email: emp?.email ?? emp?.workEmail ?? '',
+            role: a.role ?? '',
+            department: emp?.department?.name ?? emp?.departmentName ?? (typeof emp?.department === 'string' ? emp.department : ''),
+            projects: 0,
+            active: false,
+            projectIds: new Set<string>(),
           };
-        });
-        if (!cancelled) setTeam(mapped);
+          if (a.status === 'active') {
+            m.active = true;
+            m.projectIds.add(a.projectId || a.projectName || a.id);
+          }
+          m.projects = m.projectIds.size;
+          byKey.set(key, m);
+        }
+        if (!cancelled) setTeam(Array.from(byKey.values()).sort((a, b) => a.name.localeCompare(b.name)));
       } catch (err: any) {
         if (!cancelled) {
-          setLoadError(err?.message ?? 'Failed to load team members');
+          setLoadError(apiError(err, 'Failed to load team members'));
           setTeam([]);
         }
       } finally {
@@ -62,7 +79,7 @@ export default function TeamManagementPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const depts = useMemo(() => ['all', ...Array.from(new Set(team.map(t => t.department).filter(Boolean)))], [team]);
   const filtered = useMemo(() => team.filter(m => {
@@ -101,11 +118,11 @@ export default function TeamManagementPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => setAdding(true)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <UserPlus className="h-4 w-4" />
               Add Team Member
             </button>
@@ -154,7 +171,7 @@ export default function TeamManagementPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      {showFilters && <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
         <div className="flex items-center gap-3">
           <Filter className="h-4 w-4 text-gray-500" />
           <select value={deptFilter} onChange={(e)=>setDeptFilter(e.target.value)} className="px-3 py-2 border rounded-lg text-sm">
@@ -165,9 +182,8 @@ export default function TeamManagementPage() {
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
           </select>
-          <button className="ml-auto px-3 py-2 text-sm bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center gap-2"><UserPlus className="h-4 w-4" /> Add Member</button>
         </div>
-      </div>
+      </div>}
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -206,8 +222,13 @@ export default function TeamManagementPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-3">
-                      <button className="text-gray-700 hover:text-gray-900 text-sm flex items-center gap-1"><Mail className="h-4 w-4" /> Contact</button>
-                      <button className="text-teal-700 hover:text-teal-900 text-sm flex items-center gap-1"><Shield className="h-4 w-4" /> Permissions</button>
+                      <button
+                        disabled={!m.email}
+                        title={m.email ? `Email ${m.email}` : 'No email on file'}
+                        onClick={() => { window.location.href = `mailto:${m.email}`; }}
+                        className="text-gray-700 hover:text-gray-900 text-sm flex items-center gap-1 disabled:opacity-40"
+                      ><Mail className="h-4 w-4" /> Contact</button>
+                      <button onClick={() => router.push('/it-admin/users')} className="text-teal-700 hover:text-teal-900 text-sm flex items-center gap-1"><Shield className="h-4 w-4" /> Permissions</button>
                     </div>
                   </td>
                 </tr>
@@ -219,6 +240,16 @@ export default function TeamManagementPage() {
           </table>
         </div>
       </div>
+      {adding && (
+        <AllocationDialog
+          title="Add Team Member"
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            setAdding(false);
+            setReload((n) => n + 1);
+          }}
+        />
+      )}
     </div>
   );
 }
