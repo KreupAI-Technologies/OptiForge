@@ -9331,6 +9331,8 @@ model PackagingType {
   stackingLimit        Int?
   temperatureRange     Json? // min, max
   hazmatCompatible     Boolean  @default(false)
+  recyclable           Boolean  @default(false)
+  status               String   @default("Active") // Active, Inactive
   companyId            String
   isActive             Boolean  @default(true)
   createdAt            DateTime @default(now())
@@ -9377,6 +9379,8 @@ model Port {
   customsOffice    String?
   operatingHours   Json? // Opening/closing times
   facilities       String[] // container_yard, warehouse, cold_storage
+  customsAvailable Boolean  @default(false)
+  status           String   @default("Active") // Active, Inactive
   handlingCapacity Json?
   contactInfo      Json?
   companyId        String

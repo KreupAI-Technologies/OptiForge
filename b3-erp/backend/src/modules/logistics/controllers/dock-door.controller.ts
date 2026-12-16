@@ -1,143 +1,64 @@
 import {
+  Body,
   Controller,
   Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
   Post,
   Put,
-  Body,
-  Param,
   Query,
-  NotFoundException,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiQuery, ApiParam } from '@nestjs/swagger';
-import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { nextSequentialNumber } from '../../../common/numbering/next-sequential-number';
+import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { DockDoor } from '../entities/warehouse-yard.entity';
 
-interface DockDoorPayload {
-  doorNo?: string;
-  doorName?: string;
-  type?: string;
-  status?: string;
-  currentVehicle?: string;
-  carrier?: string;
-  waitTime?: number;
-  assignedTo?: string;
-  location?: string;
-  notes?: string;
-}
-
-// Whitelist of writable columns (quoted camelCase to match the table).
-const WRITABLE_COLUMNS = [
-  'doorNo',
-  'doorName',
-  'type',
-  'status',
-  'currentVehicle',
-  'carrier',
-  'waitTime',
-  'assignedTo',
-  'location',
-  'notes',
-] as const;
-
+/** Dock doors of the caller's company (tenant-filtered TypeORM repository). */
 @ApiTags('Logistics - Dock Doors')
 @Controller('logistics/dock-doors')
 export class DockDoorController {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    @InjectRepository(DockDoor) private readonly doors: Repository<DockDoor>,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all dock doors' })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'type', required: false })
-  async findAll(
-    @Query('status') status?: string,
-    @Query('type') type?: string,
-  ): Promise<any[]> {
-    try {
-      const clauses: string[] = [];
-      const params: any[] = [];
-      if (status) {
-        params.push(status);
-        clauses.push(`"status" = $${params.length}`);
-      }
-      if (type) {
-        params.push(type);
-        clauses.push(`"type" = $${params.length}`);
-      }
-      const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-      return await this.dataSource.query(
-        `SELECT * FROM "logistics_dock_doors" ${where} ORDER BY "doorNo" ASC`,
-        params,
-      );
-    } catch {
-      return [];
-    }
+  findAll(@Query('status') status?: string, @Query('type') type?: string): Promise<DockDoor[]> {
+    return this.doors.find({
+      where: { ...(status ? { status } : {}), ...(type ? { type } : {}) },
+      order: { doorNo: 'ASC' },
+    });
   }
 
   @Post()
   @ApiOperation({ summary: 'Create a dock door' })
-  async create(@Body() payload: DockDoorPayload): Promise<any> {
-    const cols: string[] = [];
-    const placeholders: string[] = [];
-    const params: any[] = [];
-
-    for (const col of WRITABLE_COLUMNS) {
-      const value = (payload as Record<string, unknown>)[col];
-      if (value !== undefined) {
-        params.push(value);
-        cols.push(`"${col}"`);
-        placeholders.push(`$${params.length}`);
-      }
-    }
-
-    // Ensure a doorNo is always present (NOT NULL column).
-    if (!cols.includes('"doorNo"')) {
-      params.push(`DOCK-${Date.now()}`);
-      cols.push('"doorNo"');
-      placeholders.push(`$${params.length}`);
-    }
-
-    const rows = await this.dataSource.query(
-      `INSERT INTO "logistics_dock_doors" (${cols.join(', ')})
-       VALUES (${placeholders.join(', ')})
-       RETURNING *`,
-      params,
-    );
-    return rows[0];
+  create(@Body(new EntityBodyPipe(DockDoor)) data: Partial<DockDoor>): Promise<DockDoor> {
+    return this.dataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(DockDoor);
+      const doorNo =
+        data.doorNo ||
+        (await nextSequentialNumber(manager, DockDoor, 'doorNo', { prefix: 'DOCK-', width: 3 }));
+      return repo.save(repo.create({ ...data, doorNo }));
+    });
   }
 
   @Put(':id')
   @ApiOperation({ summary: 'Update a dock door (assignment / status)' })
   @ApiParam({ name: 'id', description: 'Dock door ID' })
   async update(
-    @Param('id') id: string,
-    @Body() payload: DockDoorPayload,
-  ): Promise<any> {
-    const sets: string[] = [];
-    const params: any[] = [];
-
-    for (const col of WRITABLE_COLUMNS) {
-      const value = (payload as Record<string, unknown>)[col];
-      if (value !== undefined) {
-        params.push(value);
-        sets.push(`"${col}" = $${params.length}`);
-      }
-    }
-
-    // Always bump updatedAt.
-    sets.push(`"updatedAt" = now()`);
-
-    params.push(id);
-    const rows = await this.dataSource.query(
-      `UPDATE "logistics_dock_doors"
-       SET ${sets.join(', ')}
-       WHERE "id" = $${params.length}
-       RETURNING *`,
-      params,
-    );
-
-    if (!rows.length) {
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body(new EntityBodyPipe(DockDoor)) data: Partial<DockDoor>,
+  ): Promise<DockDoor> {
+    const door = await this.doors.findOne({ where: { id } });
+    if (!door) {
       throw new NotFoundException(`Dock door with ID ${id} not found`);
     }
-    return rows[0];
+    return this.doors.save(this.doors.merge(door, data));
   }
 }
