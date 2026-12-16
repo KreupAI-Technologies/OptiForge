@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 // Types
 export type ApprovalStatus = 'pending' | 'approved' | 'rejected' | 'revision_requested';
@@ -15,6 +15,8 @@ export interface CustomerMilestone {
   actualDate?: Date;
   status: 'completed' | 'in_progress' | 'upcoming';
   requiresApproval: boolean;
+  /** Set when this row is a customer approval request rather than a plain milestone. */
+  approvalId?: string;
   approvalStatus?: ApprovalStatus;
   approvedBy?: string;
   approvedAt?: Date;
@@ -26,8 +28,9 @@ export interface CustomerDocument {
   name: string;
   type: 'drawing' | 'spec' | 'report' | 'certificate' | 'photo' | 'invoice';
   uploadedAt: Date;
-  size: number;
+  size?: number;
   url: string;
+  approvalStatus?: ApprovalStatus;
 }
 
 export interface CustomerOrder {
@@ -38,11 +41,14 @@ export interface CustomerOrder {
   progress: number;
   currentPhase: ProjectPhase;
   orderDate: Date;
-  estimatedDelivery: Date;
+  estimatedDelivery: Date | null;
   actualDelivery?: Date;
-  totalValue: number;
+  totalValue?: number | null;
   currency: string;
+  customerName?: string;
   milestones: CustomerMilestone[];
+  /** Documents shared on the portal (not tied to a milestone). */
+  documents?: CustomerDocument[];
   recentUpdates: CustomerUpdate[];
   contacts: CustomerContact[];
 }
@@ -68,162 +74,33 @@ export interface CustomerContact {
 interface CustomerPortalProps {
   className?: string;
   orderId?: string;
+  /** Portal records from /production/collaboration/customer-portal. */
+  data?: CustomerOrder[];
+  onRespondApproval?: (order: CustomerOrder, milestone: CustomerMilestone, status: ApprovalStatus) => Promise<void>;
+  onMarkUpdateRead?: (order: CustomerOrder, update: CustomerUpdate) => Promise<void>;
 }
 
-// Mock data
-const generateOrder = (): CustomerOrder => ({
-  id: 'ord1',
-  orderNumber: 'PO-2024-1547',
-  projectName: 'Custom Assembly Project Alpha',
-  status: 'active',
-  progress: 58,
-  currentPhase: 'production',
-  orderDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-  estimatedDelivery: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-  totalValue: 125000,
-  currency: 'USD',
-  milestones: [
-    {
-      id: 'cm1',
-      name: 'Design Approval',
-      description: 'Final design review and customer approval',
-      phase: 'design',
-      plannedDate: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 24 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      requiresApproval: true,
-      approvalStatus: 'approved',
-      approvedBy: 'John Smith (Customer)',
-      approvedAt: new Date(Date.now() - 24 * 24 * 60 * 60 * 1000),
-      documents: [
-        { id: 'd1', name: 'Final_Design_v3.pdf', type: 'drawing', uploadedAt: new Date(Date.now() - 26 * 24 * 60 * 60 * 1000), size: 2500000, url: '#' },
-        { id: 'd2', name: 'Material_Spec.pdf', type: 'spec', uploadedAt: new Date(Date.now() - 26 * 24 * 60 * 60 * 1000), size: 850000, url: '#' }
-      ]
-    },
-    {
-      id: 'cm2',
-      name: 'Material Procurement',
-      description: 'All materials ordered and received',
-      phase: 'procurement',
-      plannedDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      requiresApproval: false
-    },
-    {
-      id: 'cm3',
-      name: 'Production Start',
-      description: 'Manufacturing production begins',
-      phase: 'production',
-      plannedDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      status: 'completed',
-      requiresApproval: false,
-      documents: [
-        { id: 'd3', name: 'Production_Photos_Week1.zip', type: 'photo', uploadedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), size: 15000000, url: '#' }
-      ]
-    },
-    {
-      id: 'cm4',
-      name: 'Phase 1 Inspection',
-      description: 'First batch quality inspection - customer review',
-      phase: 'quality',
-      plannedDate: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-      status: 'in_progress',
-      requiresApproval: true,
-      approvalStatus: 'pending',
-      documents: [
-        { id: 'd4', name: 'QC_Report_Batch1.pdf', type: 'report', uploadedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000), size: 1200000, url: '#' }
-      ]
-    },
-    {
-      id: 'cm5',
-      name: 'Production Complete',
-      description: 'All units manufactured and inspected',
-      phase: 'production',
-      plannedDate: new Date(Date.now() + 25 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      requiresApproval: false
-    },
-    {
-      id: 'cm6',
-      name: 'Final QC & Certificates',
-      description: 'Final quality check with certificates',
-      phase: 'quality',
-      plannedDate: new Date(Date.now() + 35 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      requiresApproval: true,
-      approvalStatus: 'pending'
-    },
-    {
-      id: 'cm7',
-      name: 'Shipment',
-      description: 'Products shipped to customer',
-      phase: 'shipping',
-      plannedDate: new Date(Date.now() + 40 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      requiresApproval: false
-    },
-    {
-      id: 'cm8',
-      name: 'Delivery Confirmation',
-      description: 'Delivery confirmed and accepted',
-      phase: 'delivered',
-      plannedDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-      status: 'upcoming',
-      requiresApproval: true,
-      approvalStatus: 'pending'
-    }
-  ],
-  recentUpdates: [
-    {
-      id: 'u1',
-      date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-      title: 'Quality Report Ready for Review',
-      description: 'Phase 1 inspection complete. QC report uploaded for your review and approval.',
-      type: 'approval_request',
-      isRead: false
-    },
-    {
-      id: 'u2',
-      date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-      title: 'Production Photos Uploaded',
-      description: 'Week 1 production photos are now available in the documents section.',
-      type: 'document',
-      isRead: true
-    },
-    {
-      id: 'u3',
-      date: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      title: 'Production Started',
-      description: 'Manufacturing has begun. Expected Phase 1 completion in 2 weeks.',
-      type: 'milestone',
-      isRead: true
-    },
-    {
-      id: 'u4',
-      date: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-      title: 'Materials Received',
-      description: 'All materials have been received and inspected. Ready for production.',
-      type: 'progress',
-      isRead: true
-    }
-  ],
-  contacts: [
-    { id: 'c1', name: 'Sarah Chen', role: 'Account Manager', email: 'sarah.chen@company.com', phone: '+1 555-0123', avatar: 'SC' },
-    { id: 'c2', name: 'James Park', role: 'Production Lead', email: 'james.park@company.com', phone: '+1 555-0124', avatar: 'JP' },
-    { id: 'c3', name: 'Mike Rodriguez', role: 'Quality Manager', email: 'mike.rodriguez@company.com', phone: '+1 555-0125', avatar: 'MR' }
-  ]
-});
-
-const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
-  const [order, setOrder] = useState<CustomerOrder | null>(null);
+const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '', orderId, data, onRespondApproval, onMarkUpdateRead }) => {
+  const orders = data ?? [];
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(orderId ?? null);
+  const order = orders.find(o => o.id === selectedOrderId) ?? orders[0] ?? null;
   const [activeTab, setActiveTab] = useState<'overview' | 'milestones' | 'documents' | 'updates'>('overview');
   const [selectedMilestone, setSelectedMilestone] = useState<CustomerMilestone | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setOrder(generateOrder());
-  }, []);
+  const respond = async (milestone: CustomerMilestone, status: ApprovalStatus) => {
+    if (!order || !onRespondApproval) return;
+    setBusy(milestone.id);
+    setError(null);
+    try {
+      await onRespondApproval(order, milestone, status);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not record the response');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const getPhaseColor = (phase: ProjectPhase): string => {
     switch (phase) {
@@ -277,10 +154,18 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   };
 
-  if (!order) return null;
+  if (!order) {
+    return (
+      <div className={`bg-white border border-gray-200 rounded-lg p-8 text-center ${className}`}>
+        <div className="text-4xl mb-2">🌐</div>
+        <h3 className="font-medium text-gray-800">No customer portal records</h3>
+        <p className="text-sm text-gray-500">Orders shared with customers on the portal appear here.</p>
+      </div>
+    );
+  }
 
   const pendingApprovals = order.milestones.filter(m => m.requiresApproval && m.approvalStatus === 'pending');
-  const allDocuments = order.milestones.flatMap(m => m.documents || []);
+  const allDocuments = [...(order.documents ?? []), ...order.milestones.flatMap(m => m.documents || [])];
   const unreadUpdates = order.recentUpdates.filter(u => !u.isRead).length;
 
   const renderOverview = () => (
@@ -303,10 +188,12 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <div className="text-sm text-gray-500 mb-1">Est. Delivery</div>
-          <div className="text-xl font-semibold">{formatDate(order.estimatedDelivery)}</div>
-          <div className="text-xs text-gray-400 mt-1">
-            {Math.ceil((order.estimatedDelivery.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} days remaining
-          </div>
+          <div className="text-xl font-semibold">{order.estimatedDelivery ? formatDate(order.estimatedDelivery) : '—'}</div>
+          {order.estimatedDelivery && (
+            <div className="text-xs text-gray-400 mt-1">
+              {Math.ceil((order.estimatedDelivery.getTime() - Date.now()) / (1000 * 60 * 60 * 24))} days remaining
+            </div>
+          )}
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-5">
           <div className="text-sm text-gray-500 mb-1">Pending Approvals</div>
@@ -493,18 +380,26 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
 
           {milestone.requiresApproval && milestone.approvalStatus === 'pending' && (
             <div className="mt-4 pt-4 border-t flex justify-end gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+              <button
+                onClick={() => respond(milestone, 'revision_requested')}
+                disabled={!onRespondApproval || busy === milestone.id}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
                 Request Revision
               </button>
-              <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-                Approve Milestone
+              <button
+                onClick={() => respond(milestone, 'approved')}
+                disabled={!onRespondApproval || busy === milestone.id}
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+              >
+                Approve
               </button>
             </div>
           )}
 
           {milestone.approvalStatus === 'approved' && milestone.approvedBy && (
             <div className="mt-3 text-xs text-gray-500">
-              ✓ Approved by {milestone.approvedBy} on {formatDate(milestone.approvedAt!)}
+              ✓ Approved by {milestone.approvedBy}{milestone.approvedAt ? ` on ${formatDate(milestone.approvedAt)}` : ''}
             </div>
           )}
         </div>
@@ -526,8 +421,12 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
             </tr>
           </thead>
           <tbody>
-            {order.milestones.filter(m => m.documents && m.documents.length > 0).flatMap(milestone =>
-              milestone.documents!.map(doc => (
+            {allDocuments.length === 0 && (
+              <tr><td colSpan={5} className="p-6 text-center text-sm text-gray-400">No documents shared yet.</td></tr>
+            )}
+            {allDocuments.map(doc => {
+              const milestone = order.milestones.find(m => m.documents?.some(d => d.id === doc.id));
+              return (
                 <tr key={doc.id} className="border-t hover:bg-gray-50">
                   <td className="p-4">
                     <div className="flex items-center gap-2">
@@ -535,17 +434,27 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
                       <span className="font-medium text-sm">{doc.name}</span>
                     </div>
                   </td>
-                  <td className="p-4 text-sm text-gray-600">{milestone.name}</td>
+                  <td className="p-4 text-sm text-gray-600">{milestone?.name ?? (doc.approvalStatus ? doc.approvalStatus.replace('_', ' ') : '—')}</td>
                   <td className="p-4 text-center text-sm">{formatDate(doc.uploadedAt)}</td>
-                  <td className="p-4 text-center text-sm text-gray-500">{formatFileSize(doc.size)}</td>
+                  <td className="p-4 text-center text-sm text-gray-500">{doc.size != null ? formatFileSize(doc.size) : '—'}</td>
                   <td className="p-4 text-center">
-                    <button className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
-                      Download
-                    </button>
+                    {doc.url ? (
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        download
+                        className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+                      >
+                        Download
+                      </a>
+                    ) : (
+                      <span className="text-xs text-gray-400">No file</span>
+                    )}
                   </td>
                 </tr>
-              ))
-            )}
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -559,6 +468,14 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
           key={update.id}
           className={`bg-white border border-gray-200 rounded-xl p-5 ${!update.isRead ? 'ring-2 ring-blue-200' : ''}`}
         >
+          {!update.isRead && onMarkUpdateRead && (
+            <button
+              onClick={() => onMarkUpdateRead(order, update).catch((e) => setError(e instanceof Error ? e.message : 'Could not mark as read'))}
+              className="float-right ml-2 text-xs text-blue-600 hover:underline"
+            >
+              Mark as read
+            </button>
+          )}
           <div className="flex justify-between items-start">
             <div className="flex items-start gap-3">
               <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
@@ -599,10 +516,25 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
             <div className="flex items-center gap-2 text-sm text-blue-100">
               <span>Order Date: {formatDate(order.orderDate)}</span>
               <span>•</span>
-              <span>Value: ${order.totalValue.toLocaleString()} {order.currency}</span>
+              {order.totalValue != null ? (
+                <span>Value: {order.totalValue.toLocaleString()} {order.currency}</span>
+              ) : (
+                order.customerName && <span>Customer: {order.customerName}</span>
+              )}
             </div>
           </div>
-          <div className="text-right">
+          <div className="text-right space-y-2">
+            {orders.length > 1 && (
+              <select
+                value={order.id}
+                onChange={(e) => setSelectedOrderId(e.target.value)}
+                className="block px-2 py-1 rounded text-sm text-gray-800"
+              >
+                {orders.map(o => (
+                  <option key={o.id} value={o.id}>{o.orderNumber} — {o.customerName ?? o.projectName}</option>
+                ))}
+              </select>
+            )}
             <span className={`px-3 py-1 rounded-full text-sm font-medium ${
               order.status === 'active' ? 'bg-green-500' :
               order.status === 'on_hold' ? 'bg-amber-500' : 'bg-gray-500'
@@ -612,6 +544,10 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-2 mb-3">
@@ -669,12 +605,20 @@ const CustomerPortal: React.FC<CustomerPortalProps> = ({ className = '' }) => {
                     <span className="text-xl">{getDocumentIcon(doc.type)}</span>
                     <div>
                       <div className="font-medium text-sm">{doc.name}</div>
-                      <div className="text-xs text-gray-500">{formatFileSize(doc.size)}</div>
+                      <div className="text-xs text-gray-500">{doc.size != null ? formatFileSize(doc.size) : ''}</div>
                     </div>
                   </div>
-                  <button className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
-                    Download
-                  </button>
+                  {doc.url && (
+                    <a
+                      href={doc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                      className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700"
+                    >
+                      Download
+                    </a>
+                  )}
                 </div>
               ))}
             </div>

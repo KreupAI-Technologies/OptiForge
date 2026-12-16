@@ -10,11 +10,39 @@ import {
   GreenSupplierBadges,
 } from '@/components/industry4';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { useApiList } from '@/components/production/advanced/shared';
+import { toEsgView } from '@/components/production/advanced/industry4-mappers';
+import type { Period } from '@/components/industry4/SustainabilityScorecard';
 
 type ViewType = 'carbon' | 'energy' | 'waste' | 'water' | 'scorecard' | 'suppliers';
 
 export default function SustainabilityPage() {
   const [currentView, setCurrentView] = useState<ViewType>('scorecard');
+  const [esgPeriod, setEsgPeriod] = useState<Period>('quarterly');
+  const esgScores = useApiList(() => api.getEsgScores());
+  const esg = React.useMemo(() => toEsgView(esgScores.items, esgPeriod), [esgScores.items, esgPeriod]);
+  const latestEsg = React.useMemo(() => toEsgView(esgScores.items, 'quarterly').esgScore ?? toEsgView(esgScores.items, 'yearly').esgScore ?? toEsgView(esgScores.items, 'monthly').esgScore, [esgScores.items]);
+  const scorecard = (
+    <>
+      {esgScores.error && (
+        <div className="mb-3 rounded-lg border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-300">
+          Could not load ESG scores: {esgScores.error}
+        </div>
+      )}
+      <SustainabilityScorecard
+        kpis={esg.kpis}
+        esgScore={esg.esgScore}
+        historicalData={esg.historicalData}
+        initiatives={esg.initiatives}
+        certifications={esg.certifications}
+        reportTitle={esg.reportTitle}
+        executiveSummary={esg.executiveSummary}
+        selectedPeriod={esgPeriod}
+        onPeriodChange={setEsgPeriod}
+      />
+    </>
+  );
 
   // Live energy-consumption data (NestJS domain backend, raw ORM array).
   const [energyRecords, setEnergyRecords] = useState<any[]>([]);
@@ -56,7 +84,7 @@ export default function SustainabilityPage() {
   const renderContent = () => {
     switch (currentView) {
       case 'scorecard':
-        return <SustainabilityScorecard />;
+        return scorecard;
       case 'carbon':
         return <CarbonFootprintTracker />;
       case 'energy':
@@ -68,7 +96,7 @@ export default function SustainabilityPage() {
       case 'suppliers':
         return <GreenSupplierBadges />;
       default:
-        return <SustainabilityScorecard />;
+        return scorecard;
     }
   };
 
@@ -90,7 +118,7 @@ export default function SustainabilityPage() {
           <div className="flex items-center gap-2">
             <div className="text-right">
               <p className="text-sm text-gray-400">ESG Score</p>
-              <p className="text-2xl font-bold text-green-400">81/100</p>
+              <p className="text-2xl font-bold text-green-400">{latestEsg ? `${latestEsg.overall}/100` : '—'}</p>
             </div>
             <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
               <span className="text-2xl">🌱</span>

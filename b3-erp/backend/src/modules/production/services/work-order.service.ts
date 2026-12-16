@@ -395,7 +395,7 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
-  async updateProgress(id: string, producedQty: number): Promise<WorkOrderResponseDto> {
+  async updateProgress(id: string, producedQty: number, rejectedQty?: number): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },
     });
@@ -404,7 +404,18 @@ export class WorkOrderService {
       throw new NotFoundException(`Work Order with ID ${id} not found`);
     }
 
+    producedQty = Number(producedQty);
+    if (!Number.isFinite(producedQty) || producedQty < 0) {
+      throw new BadRequestException('producedQuantity must be a non-negative number');
+    }
     workOrder.producedQuantity = producedQty;
+    if (rejectedQty !== undefined && rejectedQty !== null) {
+      const rejected = Number(rejectedQty);
+      if (!Number.isFinite(rejected) || rejected < 0) {
+        throw new BadRequestException('rejectedQuantity must be a non-negative number');
+      }
+      workOrder.rejectedQuantity = rejected;
+    }
     workOrder.pendingQuantity = workOrder.plannedQuantity - producedQty;
     workOrder.progressPercentage =
       (producedQty / workOrder.plannedQuantity) * 100;

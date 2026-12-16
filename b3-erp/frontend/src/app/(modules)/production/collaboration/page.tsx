@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   RealTimeCollaborationPanel,
   TeamChatIntegration,
@@ -8,30 +8,22 @@ import {
   CrossFunctionalTimeline,
   CustomerPortal
 } from '@/components/industry4';
-import { collaborationService, type TeamActivity } from '@/services/collaboration.service';
-
-const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'default-company-id';
+import type { ChatChannel, ChatMessage } from '@/components/industry4/TeamChatIntegration';
+import { useAuth } from '@/context/AuthContext';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import {
+  DEFAULT_CHANNEL,
+  MILESTONE_STATUS_BACK,
+  initials,
+  toCollaboration,
+  toCustomerOrders,
+  toHandoffs,
+  toProjects,
+  toTeamChat,
+} from '@/components/production/advanced/industry4-mappers';
 
 type CollaborationTab = 'overview' | 'team' | 'chat' | 'handoff' | 'timeline' | 'customer';
-
-interface CollabOverviewStats {
-  teamOnline: number;
-  teamTotal: number;
-  activeConversations: number;
-  unreadMessages: number;
-  pendingHandoffs: number;
-  customerApprovals: number;
-}
-
-interface CollabActivityItem {
-  id: string;
-  user: string;
-  avatar: string;
-  action: string;
-  target: string;
-  time: string;
-  type: string;
-}
 
 function toRelativeTime(value?: string | Date): string {
   if (!value) return '';
@@ -46,90 +38,77 @@ function toRelativeTime(value?: string | Date): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-function initialsOf(name?: string): string {
-  if (!name) return '??';
-  return name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
-}
-
 export default function CollaborationDashboardPage() {
   const [activeTab, setActiveTab] = useState<CollaborationTab>('overview');
+  const { user } = useAuth();
+  const me = { id: user?.id ?? 'unknown-user', name: user?.fullName || user?.username || 'Unknown user' };
 
-  const DEFAULT_STATS: CollabOverviewStats = {
-    teamOnline: 12,
-    teamTotal: 18,
-    activeConversations: 8,
-    unreadMessages: 3,
-    pendingHandoffs: 2,
-    customerApprovals: 3,
+  const activities = useApiList(() => api.getTeamActivities());
+  const messages = useApiList(() => api.getTeamMessages());
+  const handoffRows = useApiList(() => api.getShiftHandoffs());
+  const portals = useApiList(() => api.getCustomerPortals());
+  const { notice, setNotice } = useActionRunner();
+
+  const collab = useMemo(() => toCollaboration(activities.items), [activities.items]);
+  const chat = useMemo(() => toTeamChat(messages.items, me.id), [messages.items, me.id]);
+  const handoffs = useMemo(() => toHandoffs(handoffRows.items), [handoffRows.items]);
+  const projects = useMemo(() => toProjects(portals.items), [portals.items]);
+  const orders = useMemo(() => toCustomerOrders(portals.items), [portals.items]);
+
+  const online = collab.users.filter((u) => u.status === 'online');
+  const unread = chat.messages.filter((m) => m.status !== 'read').length;
+  const pendingApprovals = portals.items.reduce(
+    (n: number, p: any) => n + (p.pendingApprovals ?? []).filter((a: any) => a.status === 'pending').length,
+    0,
+  );
+  const stats = {
+    teamOnline: online.length,
+    teamTotal: collab.users.length,
+    activeConversations: chat.channels.filter((c) => c.lastMessage).length,
+    unreadMessages: unread,
+    pendingHandoffs: handoffs.filter((h) => h.status !== 'acknowledged').length,
+    customerApprovals: pendingApprovals,
+  };
+  const allMilestones = projects.flatMap((p) => p.milestones);
+  const activityFeed = collab.recent.slice(0, 6);
+  const loadError = activities.error || messages.error || handoffRows.error || portals.error;
+
+  // Actions — each one calls the API, then reloads the list it changed.
+  const sendMessage = async (channel: ChatChannel, content: string, replyTo?: ChatMessage) => {
+    const body = {
+      channelId: channel.id,
+      channelName: channel.name,
+      channelType: channel.type === 'announcement' ? 'broadcast' : channel.type === 'direct' || channel.type === 'project' ? channel.type : 'department',
+      senderId: me.id,
+      senderName: me.name,
+      senderAvatar: initials(me.name),
+      messageType: 'text',
+      content,
+    };
+    if (replyTo) await api.replyTeamMessage(replyTo.id, body);
+    else await api.sendTeamMessage(body);
+    await messages.reload();
+  };
+  const toggleReaction = async (message: ChatMessage, emoji: string, reacted: boolean) => {
+    if (reacted) await api.removeTeamMessageReaction(message.id, { userId: me.id, emoji });
+    else await api.addTeamMessageReaction(message.id, { userId: me.id, userName: me.name, emoji });
+    await messages.reload();
+  };
+  const togglePin = async (message: ChatMessage) => {
+    if (message.isPinned) await api.unpinTeamMessage(message.id);
+    else await api.pinTeamMessage(message.id);
+    await messages.reload();
+  };
+  const openChannel = async (_channel: ChatChannel, unreadMsgs: ChatMessage[]) => {
+    await Promise.all(unreadMsgs.slice(0, 50).map((m) => api.markTeamMessageRead(m.id, me.id)));
+    await messages.reload();
   };
 
-  const DEFAULT_ACTIVITY: CollabActivityItem[] = [
-    { id: '1', user: 'Sarah Chen', avatar: 'SC', action: 'completed milestone', target: 'Phase 1 Inspection', time: '5m ago', type: 'milestone' },
-    { id: '2', user: 'Mike Rodriguez', avatar: 'MR', action: 'uploaded', target: 'QC Report #547', time: '15m ago', type: 'document' },
-    { id: '3', user: 'James Park', avatar: 'JP', action: 'started shift handoff', target: 'Morning → Afternoon', time: '20m ago', type: 'handoff' },
-    { id: '4', user: 'Emily Watson', avatar: 'EW', action: 'approved', target: 'Material Order #892', time: '35m ago', type: 'approval' },
-    { id: '5', user: 'David Kim', avatar: 'DK', action: 'commented on', target: 'Work Order #1547', time: '45m ago', type: 'comment' },
-    { id: '6', user: 'Lisa Thompson', avatar: 'LT', action: 'updated', target: 'Design Drawing v2.3', time: '1h ago', type: 'update' },
-  ];
-
-  const [stats, setStats] = useState<CollabOverviewStats>(DEFAULT_STATS);
-  const [activityFeed, setActivityFeed] = useState<CollabActivityItem[]>(DEFAULT_ACTIVITY);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setLoadError(null);
-      try {
-        const [activeUsers, pendingHandoffs, customerAccess, recent] = await Promise.all([
-          collaborationService.getActiveUsers(COMPANY_ID).catch(() => []),
-          collaborationService.getPendingHandoffs(COMPANY_ID).catch(() => []),
-          collaborationService
-            .getCustomerPortalAccesses({ companyId: COMPANY_ID, approvalStatus: 'pending' })
-            .catch(() => []),
-          collaborationService.getRecentActivity(COMPANY_ID, 6).catch(() => [] as TeamActivity[]),
-        ]);
-
-        if (cancelled) return;
-
-        const users = Array.isArray(activeUsers) ? activeUsers : [];
-        const handoffs = Array.isArray(pendingHandoffs) ? pendingHandoffs : [];
-        const approvals = Array.isArray(customerAccess) ? customerAccess : [];
-        const recentArr = Array.isArray(recent) ? recent : [];
-
-        setStats({
-          teamOnline: users.length || DEFAULT_STATS.teamOnline,
-          teamTotal: Math.max(users.length, DEFAULT_STATS.teamTotal),
-          activeConversations: recentArr.length || DEFAULT_STATS.activeConversations,
-          unreadMessages: DEFAULT_STATS.unreadMessages,
-          pendingHandoffs: handoffs.length,
-          customerApprovals: approvals.length,
-        });
-
-        if (recentArr.length > 0) {
-          setActivityFeed(
-            recentArr.map((a: any) => ({
-              id: a.id ?? Math.random().toString(),
-              user: a.userName ?? 'Unknown',
-              avatar: initialsOf(a.userName),
-              action: a.activityType ?? 'updated',
-              target: a.resourceName ?? a.activityDescription ?? '',
-              time: toRelativeTime(a.activityAt ?? a.createdAt),
-              type: a.activityType ?? 'update',
-            })),
-          );
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load collaboration data');
-        }
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const handoffAction = async (label: string, fn: () => Promise<unknown>) => {
+    await fn();
+    await handoffRows.reload();
+    setNotice({ kind: 'success', text: label });
+  };
 
   const tabs: { id: CollaborationTab; label: string; icon: string }[] = [
     { id: 'overview', label: 'Overview', icon: '📊' },
@@ -190,7 +169,7 @@ export default function CollaborationDashboardPage() {
       <div className="grid grid-cols-3 gap-3">
         {/* Team Activity - Compact */}
         <div className="col-span-1">
-          <RealTimeCollaborationPanel compact />
+          <RealTimeCollaborationPanel compact data={collab} onMessageUser={() => setActiveTab('chat')} />
 
           {/* Quick Actions */}
           <div className="mt-4 bg-white border border-gray-200 rounded-lg p-3">
@@ -235,7 +214,7 @@ export default function CollaborationDashboardPage() {
           <div className="bg-white border border-gray-200 rounded-lg p-3">
             <h3 className="text-sm font-semibold text-gray-700 mb-2">Activity Feed</h3>
             {loadError && (
-              <p className="text-xs text-amber-600 mb-2">Live feed unavailable — showing recent samples.</p>
+              <p className="text-xs text-red-600 mb-2">Could not load collaboration data: {loadError}</p>
             )}
             <div className="space-y-2">
               {activityFeed.length === 0 && (
@@ -244,28 +223,21 @@ export default function CollaborationDashboardPage() {
               {activityFeed.map((activity, idx) => (
                 <div key={idx} className="flex items-start gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
                   <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
-                    {activity.avatar}
+                    {activity.userAvatar}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm">
-                      <span className="font-medium text-gray-800">{activity.user}</span>
+                      <span className="font-medium text-gray-800">{activity.userName}</span>
                       <span className="text-gray-600"> {activity.action} </span>
-                      <span className="font-medium text-blue-600">{activity.target}</span>
+                      <span className="font-medium text-blue-600">{activity.resourceName}</span>
                     </div>
-                    <div className="text-xs text-gray-400 mt-0.5">{activity.time}</div>
-                  </div>
-                  <div className="flex-shrink-0">
-                    {activity.type === 'milestone' && <span className="text-lg">🎯</span>}
-                    {activity.type === 'document' && <span className="text-lg">📄</span>}
-                    {activity.type === 'handoff' && <span className="text-lg">🔄</span>}
-                    {activity.type === 'approval' && <span className="text-lg">✓</span>}
-                    {activity.type === 'comment' && <span className="text-lg">💬</span>}
-                    {activity.type === 'update' && <span className="text-lg">📝</span>}
+                    {activity.details && <div className="text-xs text-gray-500">{activity.details}</div>}
+                    <div className="text-xs text-gray-400 mt-0.5">{toRelativeTime(activity.timestamp)}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <button onClick={() => setActiveTab('timeline')} className="w-full mt-4 py-2 text-center text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+            <button onClick={() => setActiveTab('team')} className="w-full mt-4 py-2 text-center text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
               View All Activity →
             </button>
           </div>
@@ -287,16 +259,16 @@ export default function CollaborationDashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pt-4 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-600">5</div>
-              <div className="text-xs text-gray-500">Active Projects</div>
+              <div className="text-xl font-bold text-blue-600">{projects.length}</div>
+              <div className="text-xs text-gray-500">Projects</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-green-600">12</div>
-              <div className="text-xs text-gray-500">Completed</div>
+              <div className="text-xl font-bold text-green-600">{allMilestones.filter((m) => m.status === 'completed').length}</div>
+              <div className="text-xs text-gray-500">Milestones done</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-amber-600">3</div>
-              <div className="text-xs text-gray-500">Upcoming</div>
+              <div className="text-xl font-bold text-amber-600">{allMilestones.filter((m) => m.status !== 'completed').length}</div>
+              <div className="text-xs text-gray-500">Open milestones</div>
             </div>
           </div>
         </div>
@@ -314,15 +286,15 @@ export default function CollaborationDashboardPage() {
           </div>
           <div className="grid grid-cols-3 gap-2 pt-4 border-t">
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-600">8</div>
+              <div className="text-xl font-bold text-blue-600">{orders.filter((o) => o.status === 'active').length}</div>
               <div className="text-xs text-gray-500">Active Orders</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-amber-600">3</div>
+              <div className="text-xl font-bold text-amber-600">{pendingApprovals}</div>
               <div className="text-xs text-gray-500">Pending Approvals</div>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-green-600">15</div>
+              <div className="text-xl font-bold text-green-600">{orders.reduce((n, o) => n + (o.documents?.length ?? 0), 0)}</div>
               <div className="text-xs text-gray-500">Documents Shared</div>
             </div>
           </div>
@@ -347,19 +319,22 @@ export default function CollaborationDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="flex -space-x-2">
-              {['SC', 'MR', 'JP', 'EW', 'DK'].map((avatar, idx) => (
+              {online.slice(0, 5).map((u) => (
                 <div
-                  key={idx}
+                  key={u.id}
+                  title={u.name}
                   className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-xs font-medium border-2 border-white"
                 >
-                  {avatar}
+                  {u.avatar}
                 </div>
               ))}
-              <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-medium border-2 border-white">
-                +7
-              </div>
+              {online.length > 5 && (
+                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-medium border-2 border-white">
+                  +{online.length - 5}
+                </div>
+              )}
             </div>
-            <span className="text-sm text-gray-500">12 online</span>
+            <span className="text-sm text-gray-500">{online.length} online</span>
           </div>
         </div>
       </div>
@@ -387,13 +362,72 @@ export default function CollaborationDashboardPage() {
         </div>
       </div>
 
+      <div className="mb-3">
+        <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+      </div>
+
       {/* Content */}
       {activeTab === 'overview' && renderOverview()}
-      {activeTab === 'team' && <RealTimeCollaborationPanel />}
-      {activeTab === 'chat' && <TeamChatIntegration />}
-      {activeTab === 'handoff' && <HandoffChecklists />}
-      {activeTab === 'timeline' && <CrossFunctionalTimeline />}
-      {activeTab === 'customer' && <CustomerPortal />}
+      {activeTab === 'team' && <RealTimeCollaborationPanel data={collab} onMessageUser={() => setActiveTab('chat')} />}
+      {activeTab === 'chat' && (
+        <TeamChatIntegration
+          data={chat}
+          defaultChannelId={chat.channels[0]?.id ?? DEFAULT_CHANNEL.id}
+          currentUserId={me.id}
+          onSendMessage={sendMessage}
+          onToggleReaction={toggleReaction}
+          onTogglePin={togglePin}
+          onChannelOpen={openChannel}
+        />
+      )}
+      {activeTab === 'handoff' && (
+        <HandoffChecklists
+          data={handoffs}
+          onToggleItem={(h, item) =>
+            handoffAction(item.isCompleted ? 'Checklist item reopened' : 'Checklist item completed', () =>
+              api.updateHandoffChecklistItem(h.id, item.id, { isCompleted: !item.isCompleted, completedBy: me.name }),
+            )
+          }
+          onStart={(h) => handoffAction('Handoff started', () => api.startShiftHandoff(h.id))}
+          onComplete={(h) => handoffAction('Handoff completed', () => api.completeShiftHandoff(h.id))}
+          onAcknowledge={(h, notes) =>
+            handoffAction('Handoff acknowledged', () =>
+              api.acknowledgeShiftHandoff(h.id, { incomingUserId: me.id, incomingUserName: me.name, notes: notes || undefined }),
+            )
+          }
+          onSaveNotes={(h, notes) => handoffAction('Notes saved', () => api.updateShiftHandoff(h.id, { generalNotes: notes }))}
+          onResolveIssue={(h, issue, resolution) =>
+            handoffAction('Issue resolved', () => api.resolveHandoffIssue(h.id, issue.id, resolution))
+          }
+        />
+      )}
+      {activeTab === 'timeline' && (
+        <CrossFunctionalTimeline
+          data={projects}
+          onUpdateMilestone={async (project, milestone, status) => {
+            const body: Record<string, unknown> = { status: MILESTONE_STATUS_BACK[status] };
+            if (status === 'completed') body.actualDate = new Date().toISOString();
+            await api.updateCustomerMilestone(project.id, milestone.id, body);
+            await portals.reload();
+            setNotice({ kind: 'success', text: `${milestone.name} set to ${status.replace('_', ' ')}` });
+          }}
+        />
+      )}
+      {activeTab === 'customer' && (
+        <CustomerPortal
+          data={orders}
+          onRespondApproval={async (order, milestone, status) => {
+            if (!milestone.approvalId) return;
+            await api.respondToCustomerApproval(order.id, milestone.approvalId, status);
+            await portals.reload();
+            setNotice({ kind: 'success', text: `${milestone.name}: ${status.replace('_', ' ')}` });
+          }}
+          onMarkUpdateRead={async (order, update) => {
+            await api.markCustomerUpdateRead(order.id, update.id);
+            await portals.reload();
+          }}
+        />
+      )}
     </div>
   );
 }

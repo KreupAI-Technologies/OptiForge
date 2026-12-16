@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { exportToCsv } from '@/lib/export';
 
 // Types
 export type KPICategory = 'carbon' | 'energy' | 'water' | 'waste' | 'social' | 'governance';
@@ -32,7 +33,27 @@ export interface PeriodData {
   target: number;
 }
 
+export interface SustainabilityInitiative {
+  id: string;
+  name: string;
+  category: 'environmental' | 'social' | 'governance';
+  status: 'planned' | 'in_progress' | 'completed';
+  impact?: string;
+}
+
+export interface SustainabilityCertification {
+  name: string;
+  issuer?: string;
+  status: 'active' | 'pending' | 'expired';
+  validUntil?: Date | null;
+}
+
 export interface SustainabilityScorecardProps {
+  /** Initiatives of the latest ESG score; "View Actions" lists them per KPI pillar. */
+  initiatives?: SustainabilityInitiative[];
+  certifications?: SustainabilityCertification[];
+  reportTitle?: string;
+  executiveSummary?: string;
   kpis?: SustainabilityKPI[];
   esgScore?: ESGScore;
   historicalData?: PeriodData[];
@@ -59,37 +80,10 @@ const statusConfig: Record<KPIStatus, { name: string; color: string; bgColor: st
   behind: { name: 'Behind', color: 'text-red-400', bgColor: 'bg-red-600' },
 };
 
-// Mock data generators
-const generateMockKPIs = (): SustainabilityKPI[] => [
-  { id: 'k1', name: 'CO₂ Emissions Intensity', category: 'carbon', current: 42.5, target: 45, unit: 'kg CO₂/unit', status: 'on_track', trend: -8.2, description: 'Carbon emissions per unit produced' },
-  { id: 'k2', name: 'Scope 1+2 Emissions', category: 'carbon', current: 1250, target: 1400, unit: 'tonnes', status: 'exceeded', trend: -12.5, description: 'Direct and indirect emissions' },
-  { id: 'k3', name: 'Renewable Energy Share', category: 'energy', current: 28, target: 30, unit: '%', status: 'at_risk', trend: 5.2, description: 'Percentage from renewable sources' },
-  { id: 'k4', name: 'Energy Intensity', category: 'energy', current: 0.85, target: 0.90, unit: 'kWh/unit', status: 'on_track', trend: -4.5, description: 'Energy consumption per unit' },
-  { id: 'k5', name: 'Water Recycling Rate', category: 'water', current: 32, target: 35, unit: '%', status: 'at_risk', trend: 3.8, description: 'Percentage of water recycled' },
-  { id: 'k6', name: 'Water Intensity', category: 'water', current: 12.5, target: 15, unit: 'L/unit', status: 'exceeded', trend: -10.2, description: 'Water usage per unit' },
-  { id: 'k7', name: 'Waste Diversion Rate', category: 'waste', current: 78, target: 80, unit: '%', status: 'on_track', trend: 4.2, description: 'Waste diverted from landfill' },
-  { id: 'k8', name: 'Hazardous Waste', category: 'waste', current: 2.1, target: 2.5, unit: 'tonnes', status: 'on_track', trend: -15.0, description: 'Hazardous waste generated' },
-  { id: 'k9', name: 'Safety Incident Rate', category: 'social', current: 0.8, target: 1.0, unit: 'per 100', status: 'on_track', trend: -20.0, description: 'Recordable incidents per 100 employees' },
-  { id: 'k10', name: 'Training Hours', category: 'social', current: 42, target: 40, unit: 'hrs/emp', status: 'exceeded', trend: 8.5, description: 'Average training hours per employee' },
-  { id: 'k11', name: 'Supplier Audits', category: 'governance', current: 85, target: 90, unit: '%', status: 'at_risk', trend: 2.0, description: 'Suppliers meeting ESG criteria' },
-  { id: 'k12', name: 'Compliance Score', category: 'governance', current: 98, target: 95, unit: '%', status: 'exceeded', trend: 1.5, description: 'Regulatory compliance rate' },
-];
+const EMPTY_SCORE: ESGScore = { environmental: 0, social: 0, governance: 0, overall: 0 };
 
-const generateMockESGScore = (): ESGScore => ({
-  environmental: 78,
-  social: 82,
-  governance: 85,
-  overall: 81,
-});
-
-const generateMockHistoricalData = (): PeriodData[] => [
-  { period: 'Q1 2023', score: 72, target: 75 },
-  { period: 'Q2 2023', score: 75, target: 76 },
-  { period: 'Q3 2023', score: 78, target: 78 },
-  { period: 'Q4 2023', score: 79, target: 80 },
-  { period: 'Q1 2024', score: 81, target: 80 },
-  { period: 'Q2 2024', score: 81, target: 82 },
-];
+const pillarOf = (category: KPICategory): SustainabilityInitiative['category'] =>
+  category === 'social' ? 'social' : category === 'governance' ? 'governance' : 'environmental';
 
 export function SustainabilityScorecard({
   kpis: initialKPIs,
@@ -98,15 +92,32 @@ export function SustainabilityScorecard({
   selectedPeriod = 'quarterly',
   onPeriodChange,
   onKPIClick,
+  initiatives = [],
+  certifications = [],
+  reportTitle,
+  executiveSummary,
   className = '',
 }: SustainabilityScorecardProps) {
+  const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [view, setView] = useState<'overview' | 'kpis' | 'trends' | 'report'>('overview');
   const [period, setPeriod] = useState<Period>(selectedPeriod);
   const [selectedCategory, setSelectedCategory] = useState<KPICategory | 'all'>('all');
 
-  const kpis = useMemo(() => initialKPIs || generateMockKPIs(), [initialKPIs]);
-  const esgScore = useMemo(() => initialESGScore || generateMockESGScore(), [initialESGScore]);
-  const historicalData = useMemo(() => initialHistoricalData || generateMockHistoricalData(), [initialHistoricalData]);
+  const kpis = useMemo(() => initialKPIs ?? [], [initialKPIs]);
+  const esgScore = initialESGScore ?? EMPTY_SCORE;
+  const historicalData = useMemo(() => initialHistoricalData ?? [], [initialHistoricalData]);
+
+  const exportReport = () => {
+    exportToCsv('sustainability-scorecard', kpis.map(k => ({
+      KPI: k.name,
+      Category: categoryConfig[k.category].name,
+      Current: k.current,
+      Target: k.target,
+      Unit: k.unit,
+      Status: statusConfig[k.status].name,
+      'Trend %': k.trend,
+    })));
+  };
 
   const filteredKPIs = useMemo(() => {
     if (selectedCategory === 'all') return kpis;
@@ -416,10 +427,29 @@ export function SustainabilityScorecard({
                       </p>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm">
-                    View Actions
+                  <button
+                    onClick={() => setActionsFor(actionsFor === kpi.id ? null : kpi.id)}
+                    className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg text-sm"
+                  >
+                    {actionsFor === kpi.id ? 'Hide Actions' : 'View Actions'}
                   </button>
                 </div>
+                {actionsFor === kpi.id && (() => {
+                  const related = initiatives.filter(i => i.category === pillarOf(kpi.category));
+                  return (
+                    <ul className="mt-3 space-y-1 text-sm">
+                      {related.length === 0 && (
+                        <li className="text-gray-400">No {pillarOf(kpi.category)} initiatives recorded on the ESG score.</li>
+                      )}
+                      {related.map(i => (
+                        <li key={i.id} className="flex justify-between text-gray-300">
+                          <span>{i.name}{i.impact ? ` — ${i.impact}` : ''}</span>
+                          <span className="text-xs text-yellow-300">{i.status.replace('_', ' ')}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                })()}
               </div>
             );
           })}
@@ -435,10 +465,14 @@ export function SustainabilityScorecard({
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="text-lg font-semibold text-white">Sustainability Report</h3>
-            <p className="text-gray-400">Q2 2024 Summary</p>
+            <p className="text-gray-400">{reportTitle ?? 'No ESG score recorded yet'}</p>
           </div>
-          <button className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2">
-            <span>📥</span> Export PDF
+          <button
+            onClick={exportReport}
+            disabled={kpis.length === 0}
+            className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center gap-2 disabled:opacity-50"
+          >
+            <span>📥</span> Export CSV
           </button>
         </div>
 
@@ -453,7 +487,7 @@ export function SustainabilityScorecard({
           </div>
           <div className="bg-gray-700 rounded-lg p-3 text-center">
             <p className="text-3xl font-bold text-blue-400">
-              {Math.round((kpisByStatus.exceeded + kpisByStatus.on_track) / kpis.length * 100)}%
+              {kpis.length ? Math.round((kpisByStatus.exceeded + kpisByStatus.on_track) / kpis.length * 100) : 0}%
             </p>
             <p className="text-gray-400">Target Achievement</p>
           </div>
@@ -461,23 +495,20 @@ export function SustainabilityScorecard({
 
         <div className="border-t border-gray-700 pt-6">
           <h4 className="text-white font-medium mb-2">Key Highlights</h4>
+          {executiveSummary && <p className="text-gray-300 mb-3 whitespace-pre-wrap">{executiveSummary}</p>}
           <ul className="space-y-3">
-            <li className="flex items-start gap-3">
-              <span className="text-green-400 mt-1">✓</span>
-              <p className="text-gray-300">CO₂ emissions reduced by 12.5% YoY, exceeding annual target</p>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-green-400 mt-1">✓</span>
-              <p className="text-gray-300">Water recycling rate improved to 32%, on track for 35% goal</p>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-yellow-400 mt-1">⚠</span>
-              <p className="text-gray-300">Renewable energy share at 28%, slightly behind 30% target</p>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-green-400 mt-1">✓</span>
-              <p className="text-gray-300">Zero lost-time safety incidents for 6 consecutive months</p>
-            </li>
+            {kpis.length === 0 && <li className="text-gray-400">No KPIs recorded.</li>}
+            {kpis.map(k => {
+              const ok = k.status === 'exceeded' || k.status === 'on_track';
+              return (
+                <li key={k.id} className="flex items-start gap-3">
+                  <span className={`${ok ? 'text-green-400' : 'text-yellow-400'} mt-1`}>{ok ? '✓' : '⚠'}</span>
+                  <p className="text-gray-300">
+                    {k.name}: {k.current} {k.unit} against a target of {k.target} {k.unit} ({statusConfig[k.status].name.toLowerCase()})
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
@@ -486,19 +517,19 @@ export function SustainabilityScorecard({
       <div className="bg-gray-800 rounded-lg p-3">
         <h3 className="text-lg font-semibold text-white mb-2">Certifications & Standards</h3>
         <div className="grid grid-cols-4 gap-2">
-          {[
-            { name: 'ISO 14001', status: 'certified', expiry: '2025-06' },
-            { name: 'ISO 50001', status: 'certified', expiry: '2024-12' },
-            { name: 'B Corp', status: 'in_progress', expiry: null },
-            { name: 'Science Based Targets', status: 'certified', expiry: '2025-03' },
-          ].map(cert => (
+          {certifications.length === 0 && <p className="text-gray-400 col-span-4">No certifications recorded.</p>}
+          {certifications.map(cert => ({
+            name: cert.name,
+            status: cert.status === 'active' ? 'certified' : cert.status === 'pending' ? 'in_progress' : 'expired',
+            expiry: cert.validUntil ? cert.validUntil.toISOString().slice(0, 7) : null,
+          })).map(cert => (
             <div key={cert.name} className="bg-gray-700 rounded-lg p-3 text-center">
               <span className="text-3xl mb-2 block">
                 {cert.status === 'certified' ? '🏆' : '⏳'}
               </span>
               <p className="text-white font-medium">{cert.name}</p>
               <p className={`text-sm ${cert.status === 'certified' ? 'text-green-400' : 'text-yellow-400'}`}>
-                {cert.status === 'certified' ? 'Certified' : 'In Progress'}
+                {cert.status === 'certified' ? 'Certified' : cert.status === 'expired' ? 'Expired' : 'In Progress'}
               </p>
               {cert.expiry && (
                 <p className="text-xs text-gray-400 mt-1">Expires: {cert.expiry}</p>

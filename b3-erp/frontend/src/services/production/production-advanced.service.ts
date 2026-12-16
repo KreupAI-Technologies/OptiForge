@@ -147,6 +147,50 @@ export const ProductionAdvancedService = {
   updateCustomerMilestone: (id: string, milestoneId: string, body: any) =>
     put(`/production/collaboration/customer-portal/${id}/milestone/${milestoneId}`, body),
 
+  addTeamMessageReaction: (id: string, body: { userId: string; userName: string; emoji: string }) =>
+    post(`/production/collaboration/team-messages/${id}/reaction`, body),
+  removeTeamMessageReaction: (id: string, body: { userId: string; emoji: string }) =>
+    call('DELETE', `/production/collaboration/team-messages/${id}/reaction`, body),
+  replyTeamMessage: (id: string, body: any) => post(`/production/collaboration/team-messages/${id}/reply`, body),
+  markTeamMessageRead: (id: string, userId: string) =>
+    post(`/production/collaboration/team-messages/${id}/read`, { userId }),
+  resolveHandoffIssue: (id: string, issueId: string, resolution: string) =>
+    put(`/production/collaboration/shift-handoffs/${id}/issue/${issueId}/resolve`, { resolution }),
+  unpinTeamMessage: (id: string) => post(`/production/collaboration/team-messages/${id}/unpin`, {}),
+  getTeamActivities: () => list('/production/collaboration/team-activities?limit=200'),
+  logTeamActivity: (body: any) => post('/production/collaboration/team-activities', body),
+  startShiftHandoff: (id: string) => post(`/production/collaboration/shift-handoffs/${id}/start`, {}),
+  completeShiftHandoff: (id: string) => post(`/production/collaboration/shift-handoffs/${id}/complete`, {}),
+  acknowledgeShiftHandoff: (id: string, body: { incomingUserId: string; incomingUserName: string; notes?: string }) =>
+    post(`/production/collaboration/shift-handoffs/${id}/acknowledge`, body),
+  updateHandoffChecklistItem: (id: string, itemId: string, body: { isCompleted: boolean; notes?: string; completedBy?: string }) =>
+    put(`/production/collaboration/shift-handoffs/${id}/checklist/${itemId}`, body),
+  respondToCustomerApproval: (id: string, approvalId: string, status: string) =>
+    put(`/production/collaboration/customer-portal/${id}/approval/${approvalId}/respond`, { status }),
+  updateCustomerDocumentApproval: (id: string, documentId: string, body: { status: string; approvedBy?: string; comments?: string }) =>
+    put(`/production/collaboration/customer-portal/${id}/document/${documentId}/approval`, body),
+  markCustomerUpdateRead: (id: string, updateId: string) =>
+    put(`/production/collaboration/customer-portal/${id}/update/${updateId}/read`, {}),
+
+  // --- Resilience (continued) ---------------------------------------------
+  updateBusinessContinuity: (id: string, body: any) => put(`/production/resilience/business-continuity/${id}`, body),
+  getRecoveryPlan: (id: string) => get(`/production/resilience/business-continuity/${id}/recovery-plan`),
+  updateScenarioPlan: (id: string, body: any) => put(`/production/resilience/scenario-planning/${id}`, body),
+  addScenarioMitigation: (id: string, body: any) => post(`/production/resilience/scenario-planning/${id}/mitigation`, body),
+  approveScenarioPlan: (id: string, approvedBy: string) =>
+    post(`/production/resilience/scenario-planning/${id}/approve`, { approvedBy }),
+  archiveScenarioPlan: (id: string) => post(`/production/resilience/scenario-planning/${id}/archive`, {}),
+  updateRiskMitigationStatus: (id: string, index: number, status: string) =>
+    put(`/production/resilience/supply-chain-risks/${id}/mitigation/${index}/status`, { status }),
+
+  // --- Sustainability -----------------------------------------------------
+  getEsgScores: () => list('/production/sustainability/esg-scores'),
+
+  // --- Operator workstation -----------------------------------------------
+  getOperatorWorkstations: () => list('/production/operator-workstations'),
+  updateWorkOrderProgress: (id: string, producedQuantity: number, rejectedQuantity?: number) =>
+    put(`/production/work-order/${id}/progress`, { producedQuantity, rejectedQuantity }),
+
   // --- Human-centric ------------------------------------------------------
   snoozeErgonomicAlert: (id: string, minutes: number) =>
     post(`/production/ergonomic-alerts/${id}/follow-up`, { followUpMinutes: minutes }),

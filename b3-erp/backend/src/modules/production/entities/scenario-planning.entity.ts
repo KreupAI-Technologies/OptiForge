@@ -6,7 +6,9 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-export type DisruptionType = 'supplier_failure' | 'demand_spike' | 'capacity_loss' | 'logistics_disruption' | 'natural_disaster' | 'market_shift' | 'regulatory_change' | 'pandemic' | 'cyber_attack';
+export type DisruptionType = 'supplier_failure' | 'demand_spike' | 'capacity_loss' | 'logistics_disruption' | 'natural_disaster' | 'market_shift' | 'regulatory_change' | 'pandemic' | 'cyber_attack'
+  // Shop-floor scenario templates (resilience page).
+  | 'demand_surge' | 'logistics_delay' | 'equipment_breakdown' | 'labor_shortage' | 'raw_material_shortage';
 export type ImpactSeverity = 'minimal' | 'moderate' | 'significant' | 'severe' | 'catastrophic';
 export type ScenarioStatus = 'draft' | 'analyzed' | 'approved' | 'archived';
 

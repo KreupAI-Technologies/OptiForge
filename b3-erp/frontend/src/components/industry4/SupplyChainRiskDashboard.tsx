@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 // Types
 export type RiskLevel = 'critical' | 'high' | 'medium' | 'low';
@@ -14,9 +14,9 @@ export interface SupplierRisk {
   sourceType: SourceType;
   riskLevel: RiskLevel;
   riskScore: number; // 0-100
-  leadTime: number; // days
-  onTimeDelivery: number; // percentage
-  qualityScore: number; // percentage
+  leadTime: number | null; // days
+  onTimeDelivery: number | null; // percentage
+  qualityScore: number | null; // percentage
   financialHealth: 'stable' | 'watch' | 'concern' | 'critical';
   geopoliticalRisk: RiskLevel;
   alternativeSuppliers: number;
@@ -29,7 +29,7 @@ export interface BufferStock {
   materialCode: string;
   materialName: string;
   category: string;
-  currentStock: number;
+  currentStock: number | null;
   bufferLevel: number;
   safetyStock: number;
   maxStock: number;
@@ -37,7 +37,7 @@ export interface BufferStock {
   status: StockStatus;
   daysOfSupply: number;
   averageDailyUsage: number;
-  lastReplenishment: Date;
+  lastReplenishment: Date | null;
   nextDelivery: Date | null;
   supplierName: string;
   sourceType: SourceType;
@@ -55,291 +55,41 @@ export interface RiskAlert {
   acknowledged: boolean;
 }
 
-interface SupplyChainRiskDashboardProps {
-  className?: string;
+export interface SupplyChainRiskData {
+  suppliers: SupplierRisk[];
+  bufferStock: BufferStock[];
+  alerts: RiskAlert[];
 }
 
-// Mock data generators
-const generateSupplierRisks = (): SupplierRisk[] => [
-  {
-    id: 'sr1',
-    supplierName: 'TechCore Electronics',
-    category: 'Electronic Components',
-    sourceType: 'sole',
-    riskLevel: 'critical',
-    riskScore: 85,
-    leadTime: 45,
-    onTimeDelivery: 78,
-    qualityScore: 94,
-    financialHealth: 'stable',
-    geopoliticalRisk: 'high',
-    alternativeSuppliers: 0,
-    lastAssessment: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    issues: ['Sole source dependency', 'Long lead time', 'Geopolitical exposure']
-  },
-  {
-    id: 'sr2',
-    supplierName: 'PrecisionCast Ltd',
-    category: 'Metal Castings',
-    sourceType: 'single',
-    riskLevel: 'high',
-    riskScore: 68,
-    leadTime: 21,
-    onTimeDelivery: 85,
-    qualityScore: 91,
-    financialHealth: 'watch',
-    geopoliticalRisk: 'low',
-    alternativeSuppliers: 2,
-    lastAssessment: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-    issues: ['Single source for critical parts', 'Financial monitoring required']
-  },
-  {
-    id: 'sr3',
-    supplierName: 'GlobalPlastics Inc',
-    category: 'Plastic Components',
-    sourceType: 'dual',
-    riskLevel: 'medium',
-    riskScore: 42,
-    leadTime: 14,
-    onTimeDelivery: 92,
-    qualityScore: 88,
-    financialHealth: 'stable',
-    geopoliticalRisk: 'medium',
-    alternativeSuppliers: 3,
-    lastAssessment: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    issues: ['Quality variations between batches']
-  },
-  {
-    id: 'sr4',
-    supplierName: 'SteelWorks Pro',
-    category: 'Raw Materials',
-    sourceType: 'multi',
-    riskLevel: 'low',
-    riskScore: 22,
-    leadTime: 7,
-    onTimeDelivery: 96,
-    qualityScore: 97,
-    financialHealth: 'stable',
-    geopoliticalRisk: 'low',
-    alternativeSuppliers: 5,
-    lastAssessment: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000),
-    issues: []
-  },
-  {
-    id: 'sr5',
-    supplierName: 'ChipMaster Semiconductors',
-    category: 'Semiconductors',
-    sourceType: 'sole',
-    riskLevel: 'critical',
-    riskScore: 92,
-    leadTime: 60,
-    onTimeDelivery: 72,
-    qualityScore: 99,
-    financialHealth: 'stable',
-    geopoliticalRisk: 'critical',
-    alternativeSuppliers: 0,
-    lastAssessment: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    issues: ['Critical sole source', 'Extended lead times', 'Regional concentration risk']
-  },
-  {
-    id: 'sr6',
-    supplierName: 'FastenPro Hardware',
-    category: 'Fasteners',
-    sourceType: 'multi',
-    riskLevel: 'low',
-    riskScore: 15,
-    leadTime: 5,
-    onTimeDelivery: 98,
-    qualityScore: 95,
-    financialHealth: 'stable',
-    geopoliticalRisk: 'low',
-    alternativeSuppliers: 8,
-    lastAssessment: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-    issues: []
-  }
-];
+interface SupplyChainRiskDashboardProps {
+  className?: string;
+  /** Risks from /production/resilience/supply-chain-risks. */
+  data?: SupplyChainRiskData;
+  /** Acknowledges an alert (moves its risk from open to monitoring). */
+  onAcknowledgeAlert?: (alert: RiskAlert) => Promise<void>;
+}
 
-const generateBufferStock = (): BufferStock[] => [
-  {
-    id: 'bs1',
-    materialCode: 'MCU-ARM-7200',
-    materialName: 'ARM Cortex M7 Microcontroller',
-    category: 'Electronic Components',
-    currentStock: 450,
-    bufferLevel: 1000,
-    safetyStock: 500,
-    maxStock: 3000,
-    unit: 'pcs',
-    status: 'critical',
-    daysOfSupply: 9,
-    averageDailyUsage: 50,
-    lastReplenishment: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    nextDelivery: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000),
-    supplierName: 'TechCore Electronics',
-    sourceType: 'sole'
-  },
-  {
-    id: 'bs2',
-    materialCode: 'ALU-6061-T6',
-    materialName: 'Aluminum Alloy 6061-T6 Sheet',
-    category: 'Raw Materials',
-    currentStock: 2500,
-    bufferLevel: 2000,
-    safetyStock: 1000,
-    maxStock: 5000,
-    unit: 'kg',
-    status: 'adequate',
-    daysOfSupply: 25,
-    averageDailyUsage: 100,
-    lastReplenishment: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-    nextDelivery: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
-    supplierName: 'SteelWorks Pro',
-    sourceType: 'multi'
-  },
-  {
-    id: 'bs3',
-    materialCode: 'CAP-MLCC-100',
-    materialName: 'MLCC Capacitor 100µF',
-    category: 'Electronic Components',
-    currentStock: 8500,
-    bufferLevel: 5000,
-    safetyStock: 2500,
-    maxStock: 15000,
-    unit: 'pcs',
-    status: 'excess',
-    daysOfSupply: 85,
-    averageDailyUsage: 100,
-    lastReplenishment: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    nextDelivery: null,
-    supplierName: 'GlobalPlastics Inc',
-    sourceType: 'dual'
-  },
-  {
-    id: 'bs4',
-    materialCode: 'SEMI-IC-5500',
-    materialName: 'Power Management IC',
-    category: 'Semiconductors',
-    currentStock: 180,
-    bufferLevel: 500,
-    safetyStock: 250,
-    maxStock: 1500,
-    unit: 'pcs',
-    status: 'low',
-    daysOfSupply: 12,
-    averageDailyUsage: 15,
-    lastReplenishment: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-    nextDelivery: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-    supplierName: 'ChipMaster Semiconductors',
-    sourceType: 'sole'
-  },
-  {
-    id: 'bs5',
-    materialCode: 'CAST-HSG-200',
-    materialName: 'Die Cast Housing Assembly',
-    category: 'Metal Castings',
-    currentStock: 320,
-    bufferLevel: 400,
-    safetyStock: 200,
-    maxStock: 800,
-    unit: 'pcs',
-    status: 'low',
-    daysOfSupply: 16,
-    averageDailyUsage: 20,
-    lastReplenishment: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
-    nextDelivery: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-    supplierName: 'PrecisionCast Ltd',
-    sourceType: 'single'
-  },
-  {
-    id: 'bs6',
-    materialCode: 'FAST-M6-SS',
-    materialName: 'M6 Stainless Steel Bolts',
-    category: 'Fasteners',
-    currentStock: 15000,
-    bufferLevel: 10000,
-    safetyStock: 5000,
-    maxStock: 25000,
-    unit: 'pcs',
-    status: 'adequate',
-    daysOfSupply: 30,
-    averageDailyUsage: 500,
-    lastReplenishment: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    nextDelivery: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-    supplierName: 'FastenPro Hardware',
-    sourceType: 'multi'
-  }
-];
-
-const generateRiskAlerts = (): RiskAlert[] => [
-  {
-    id: 'ra1',
-    type: 'sole_source',
-    severity: 'critical',
-    title: 'Critical Sole Source Dependency',
-    description: 'ARM Cortex M7 Microcontroller has no alternative suppliers qualified',
-    affectedItems: ['MCU-ARM-7200', 'Product Line A', 'Product Line C'],
-    recommendedAction: 'Initiate supplier qualification for 2 alternative sources',
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    acknowledged: false
-  },
-  {
-    id: 'ra2',
-    type: 'critical_stock',
-    severity: 'critical',
-    title: 'Critical Stock Level Alert',
-    description: 'MCU-ARM-7200 stock below safety level with 9 days supply remaining',
-    affectedItems: ['MCU-ARM-7200'],
-    recommendedAction: 'Expedite pending order or place emergency order',
-    createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    acknowledged: false
-  },
-  {
-    id: 'ra3',
-    type: 'supplier_financial',
-    severity: 'high',
-    title: 'Supplier Financial Health Warning',
-    description: 'PrecisionCast Ltd showing signs of financial stress - payment terms extended',
-    affectedItems: ['CAST-HSG-200', 'CAST-BKT-150'],
-    recommendedAction: 'Accelerate qualification of backup suppliers',
-    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    acknowledged: true
-  },
-  {
-    id: 'ra4',
-    type: 'delivery_delay',
-    severity: 'medium',
-    title: 'Expected Delivery Delay',
-    description: 'ChipMaster Semiconductors reports 2-week delay on SEMI-IC-5500 shipment',
-    affectedItems: ['SEMI-IC-5500'],
-    recommendedAction: 'Review production schedule and consider partial shipment',
-    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    acknowledged: false
-  },
-  {
-    id: 'ra5',
-    type: 'single_source',
-    severity: 'high',
-    title: 'Single Source Risk Identified',
-    description: 'Die Cast Housing Assembly relies on single qualified supplier',
-    affectedItems: ['CAST-HSG-200'],
-    recommendedAction: 'Complete qualification of alternative supplier within 60 days',
-    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
-    acknowledged: true
-  }
-];
-
-const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ className = '' }) => {
+const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ className = '', data, onAcknowledgeAlert }) => {
   const [activeView, setActiveView] = useState<'overview' | 'suppliers' | 'inventory' | 'alerts'>('overview');
-  const [supplierRisks, setSupplierRisks] = useState<SupplierRisk[]>([]);
-  const [bufferStock, setBufferStock] = useState<BufferStock[]>([]);
-  const [riskAlerts, setRiskAlerts] = useState<RiskAlert[]>([]);
+  const supplierRisks = data?.suppliers ?? [];
+  const bufferStock = data?.bufferStock ?? [];
+  const riskAlerts = data?.alerts ?? [];
   const [selectedRiskLevel, setSelectedRiskLevel] = useState<RiskLevel | 'all'>('all');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setSupplierRisks(generateSupplierRisks());
-    setBufferStock(generateBufferStock());
-    setRiskAlerts(generateRiskAlerts());
-  }, []);
+  const acknowledge = async (alert: RiskAlert) => {
+    if (!onAcknowledgeAlert) return;
+    setBusy(alert.id);
+    setError(null);
+    try {
+      await onAcknowledgeAlert(alert);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not acknowledge the alert');
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const getRiskColor = (level: RiskLevel): string => {
     switch (level) {
@@ -449,7 +199,7 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
           <div className="space-y-3">
             {(['sole', 'single', 'dual', 'multi'] as SourceType[]).map(type => {
               const count = supplierRisks.filter(s => s.sourceType === type).length;
-              const percentage = (count / supplierRisks.length) * 100;
+              const percentage = supplierRisks.length ? (count / supplierRisks.length) * 100 : 0;
               return (
                 <div key={type}>
                   <div className="flex justify-between text-sm mb-1">
@@ -583,15 +333,15 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
 
             <div className="grid grid-cols-4 gap-2 mb-3 text-center">
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.leadTime}d</div>
+                <div className="text-lg font-bold text-gray-800">{supplier.leadTime != null ? `${supplier.leadTime}d` : '—'}</div>
                 <div className="text-xs text-gray-500">Lead Time</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.onTimeDelivery}%</div>
+                <div className="text-lg font-bold text-gray-800">{supplier.onTimeDelivery != null ? `${supplier.onTimeDelivery}%` : '—'}</div>
                 <div className="text-xs text-gray-500">On-Time</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-lg font-bold text-gray-800">{supplier.qualityScore}%</div>
+                <div className="text-lg font-bold text-gray-800">{supplier.qualityScore != null ? `${supplier.qualityScore}%` : '—'}</div>
                 <div className="text-xs text-gray-500">Quality</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
@@ -649,12 +399,12 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
                   </span>
                 </td>
                 <td className="p-3 text-center">
-                  <div className="text-sm font-medium">{item.currentStock.toLocaleString()} {item.unit}</div>
+                  <div className="text-sm font-medium">{item.currentStock != null ? `${item.currentStock.toLocaleString()} ${item.unit}` : '—'}</div>
                   <div className="w-full h-1.5 bg-gray-200 rounded-full mt-1">
                     <div
                       className="h-full rounded-full"
                       style={{
-                        width: `${Math.min((item.currentStock / item.maxStock) * 100, 100)}%`,
+                        width: `${item.currentStock != null && item.maxStock ? Math.min((item.currentStock / item.maxStock) * 100, 100) : 0}%`,
                         backgroundColor: getStockStatusColor(item.status)
                       }}
                     ></div>
@@ -742,8 +492,12 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
             <span className="text-xs text-gray-500">
               Created: {alert.createdAt.toLocaleDateString()} {alert.createdAt.toLocaleTimeString()}
             </span>
-            {!alert.acknowledged && (
-              <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors">
+            {!alert.acknowledged && onAcknowledgeAlert && (
+              <button
+                onClick={() => acknowledge(alert)}
+                disabled={busy === alert.id}
+                className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
                 Acknowledge
               </button>
             )}
@@ -755,6 +509,9 @@ const SupplyChainRiskDashboard: React.FC<SupplyChainRiskDashboardProps> = ({ cla
 
   return (
     <div className={`bg-gray-50 rounded-lg p-3 ${className}`}>
+      {error && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
       <div className="flex justify-between items-center mb-3">
         <div>
           <h2 className="text-xl font-bold text-gray-800">Supply Chain Risk Dashboard</h2>

@@ -33,9 +33,32 @@ export interface DashboardSection {
   content: React.ReactNode;
 }
 
+export interface RoleMetricTile {
+  label: string;
+  value: string | number;
+  hint?: string;
+  tone?: 'good' | 'warn' | 'bad' | 'neutral';
+}
+
+export interface RoleMetricList {
+  title: string;
+  items: { label: string; value: string }[];
+  emptyText?: string;
+}
+
+export interface RoleDashboard {
+  tiles: RoleMetricTile[];
+  lists?: RoleMetricList[];
+}
+
 export interface RoleBasedViewsProps {
   currentRole?: UserRole;
   userName?: string;
+  /** Live figures per role, computed by the page from production records. */
+  dashboards?: Partial<Record<UserRole, RoleDashboard>>;
+  loading?: boolean;
+  lastUpdated?: Date | null;
+  onRefresh?: () => void;
   onRoleChange?: (role: UserRole) => void;
   onActionClick?: (action: QuickAction) => void;
   className?: string;
@@ -141,66 +164,15 @@ const quickActions: QuickAction[] = [
   { id: 'cross-plant', label: 'Cross-Plant View', icon: '🏭', action: 'crossPlantView', color: 'blue', roles: ['executive'] },
 ];
 
-// Mock data generators
-const generateOperatorMetrics = () => ({
-  currentJob: {
-    id: 'WO-2024-1847',
-    product: 'Assembly Unit A-7',
-    progress: 67,
-    target: 150,
-    completed: 101,
-    timeRemaining: '2h 15m',
-  },
-  todayStats: {
-    jobsCompleted: 4,
-    unitsProduced: 423,
-    efficiency: 94.2,
-    qualityRate: 98.7,
-  },
-  machineStatus: 'running',
-  nextBreak: '45 min',
-});
-
-const generateSupervisorMetrics = () => ({
-  teamSize: 12,
-  activeOperators: 10,
-  shiftProgress: 65,
-  openIssues: 3,
-  pendingApprovals: 5,
-  todayOutput: 2847,
-  targetOutput: 3200,
-  efficiency: 89.0,
-  topPerformer: 'John D.',
-  bottomPerformer: 'Mike S.',
-});
-
-const generateManagerMetrics = () => ({
-  weeklyOEE: 84.5,
-  qualityRate: 97.8,
-  deliveryOnTime: 92.3,
-  laborUtilization: 88.7,
-  maintenanceBacklog: 12,
-  openNCRs: 4,
-  inventoryTurns: 6.2,
-  costVariance: -2.4,
-});
-
-const generateExecutiveMetrics = () => ({
-  revenueYTD: 24.7,
-  revenueGrowth: 12.3,
-  grossMargin: 34.5,
-  operatingMargin: 18.2,
-  plantsOperational: 4,
-  totalHeadcount: 847,
-  customerSatisfaction: 94,
-  marketShare: 23.5,
-});
-
 export function RoleBasedViews({
   currentRole = 'operator',
   userName = 'User',
   onRoleChange,
   onActionClick,
+  dashboards = {},
+  loading = false,
+  lastUpdated = null,
+  onRefresh,
   className = '',
 }: RoleBasedViewsProps) {
   const [selectedRole, setSelectedRole] = useState<UserRole>(currentRole);
@@ -216,10 +188,6 @@ export function RoleBasedViews({
     [selectedRole]
   );
 
-  const operatorData = useMemo(() => generateOperatorMetrics(), []);
-  const supervisorData = useMemo(() => generateSupervisorMetrics(), []);
-  const managerData = useMemo(() => generateManagerMetrics(), []);
-  const executiveData = useMemo(() => generateExecutiveMetrics(), []);
 
   const handleRoleChange = (role: UserRole) => {
     setSelectedRole(role);
@@ -244,421 +212,51 @@ export function RoleBasedViews({
     return colors[color] || colors.blue;
   };
 
-  // Render role-specific dashboard content
-  const renderOperatorView = () => (
-    <div className="space-y-3">
-      {/* Current Job */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Current Job</h3>
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <p className="text-2xl font-bold text-white">{operatorData.currentJob.id}</p>
-            <p className="text-gray-400">{operatorData.currentJob.product}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-sm text-gray-400">Time Remaining</p>
-            <p className="text-xl font-semibold text-blue-400">{operatorData.currentJob.timeRemaining}</p>
-          </div>
-        </div>
-
-        <div className="mb-2">
-          <div className="flex justify-between text-sm mb-1">
-            <span className="text-gray-400">Progress</span>
-            <span className="text-white">{operatorData.currentJob.completed} / {operatorData.currentJob.target} units</span>
-          </div>
-          <div className="h-4 bg-gray-700 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-blue-600 rounded-full transition-all duration-500"
-              style={{ width: `${operatorData.currentJob.progress}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <div className="bg-gray-700 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-green-400">{operatorData.todayStats.efficiency}%</p>
-            <p className="text-xs text-gray-400">Efficiency</p>
-          </div>
-          <div className="bg-gray-700 rounded-lg p-3 text-center">
-            <p className="text-2xl font-bold text-blue-400">{operatorData.todayStats.qualityRate}%</p>
-            <p className="text-xs text-gray-400">Quality</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Today's Stats */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Today&apos;s Stats</h3>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="text-center">
-            <p className="text-3xl font-bold text-white">{operatorData.todayStats.jobsCompleted}</p>
-            <p className="text-sm text-gray-400">Jobs Completed</p>
-          </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-white">{operatorData.todayStats.unitsProduced}</p>
-            <p className="text-sm text-gray-400">Units Produced</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Status Indicators */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
-          <span className="text-gray-400">Machine</span>
-          <span className="flex items-center gap-2">
-            <span className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-            <span className="text-green-400 font-medium">Running</span>
-          </span>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-3 flex items-center justify-between">
-          <span className="text-gray-400">Next Break</span>
-          <span className="text-white font-medium">{operatorData.nextBreak}</span>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderSupervisorView = () => (
-    <div className="space-y-3">
-      {/* Team Overview */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Team Overview</h3>
-        <div className="grid grid-cols-3 gap-2 mb-2">
-          <div className="text-center">
-            <p className="text-3xl font-bold text-white">{supervisorData.activeOperators}/{supervisorData.teamSize}</p>
-            <p className="text-sm text-gray-400">Active Operators</p>
-          </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-yellow-400">{supervisorData.openIssues}</p>
-            <p className="text-sm text-gray-400">Open Issues</p>
-          </div>
-          <div className="text-center">
-            <p className="text-3xl font-bold text-blue-400">{supervisorData.pendingApprovals}</p>
-            <p className="text-sm text-gray-400">Pending Approvals</p>
-          </div>
-        </div>
-
-        <div className="mb-2">
-          <div className="flex justify-between text-sm mb-1">
-            <span className="text-gray-400">Shift Progress</span>
-            <span className="text-white">{supervisorData.shiftProgress}%</span>
-          </div>
-          <div className="h-3 bg-gray-700 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-green-600 rounded-full"
-              style={{ width: `${supervisorData.shiftProgress}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Production Status */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Shift Production</h3>
-        <div className="flex items-end justify-between mb-2">
-          <div>
-            <p className="text-4xl font-bold text-white">{supervisorData.todayOutput.toLocaleString()}</p>
-            <p className="text-gray-400">of {supervisorData.targetOutput.toLocaleString()} target</p>
-          </div>
-          <div className="text-right">
-            <p className="text-2xl font-bold text-green-400">{supervisorData.efficiency}%</p>
-            <p className="text-sm text-gray-400">Efficiency</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 pt-4 border-t border-gray-700">
-          <div className="flex items-center gap-2">
-            <span className="text-green-400">🏆</span>
-            <div>
-              <p className="text-sm text-gray-400">Top Performer</p>
-              <p className="text-white font-medium">{supervisorData.topPerformer}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-yellow-400">⚡</span>
-            <div>
-              <p className="text-sm text-gray-400">Needs Support</p>
-              <p className="text-white font-medium">{supervisorData.bottomPerformer}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Alerts */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <h3 className="text-lg font-semibold text-white mb-2">Recent Alerts</h3>
-        <div className="space-y-3">
-          <div className="flex items-center gap-3 p-3 bg-yellow-900/30 border border-yellow-700 rounded-lg">
-            <span className="text-yellow-400">⚠️</span>
-            <div className="flex-1">
-              <p className="text-white text-sm">Machine MC-04 efficiency below target</p>
-              <p className="text-xs text-gray-400">5 minutes ago</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 p-3 bg-blue-900/30 border border-blue-700 rounded-lg">
-            <span className="text-blue-400">📋</span>
-            <div className="flex-1">
-              <p className="text-white text-sm">New work order WO-2024-1852 assigned</p>
-              <p className="text-xs text-gray-400">12 minutes ago</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderManagerView = () => (
-    <div className="space-y-3">
-      {/* KPI Overview */}
-      <div className="grid grid-cols-4 gap-2">
-        <div className="bg-gray-800 rounded-lg p-3">
-          <p className="text-sm text-gray-400 mb-1">Weekly OEE</p>
-          <p className="text-2xl font-bold text-green-400">{managerData.weeklyOEE}%</p>
-          <p className="text-xs text-green-400">+2.3% vs last week</p>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-3">
-          <p className="text-sm text-gray-400 mb-1">Quality Rate</p>
-          <p className="text-2xl font-bold text-blue-400">{managerData.qualityRate}%</p>
-          <p className="text-xs text-blue-400">Target: 98%</p>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-3">
-          <p className="text-sm text-gray-400 mb-1">On-Time Delivery</p>
-          <p className="text-2xl font-bold text-purple-400">{managerData.deliveryOnTime}%</p>
-          <p className="text-xs text-yellow-400">-1.2% vs target</p>
-        </div>
-        <div className="bg-gray-800 rounded-lg p-3">
-          <p className="text-sm text-gray-400 mb-1">Labor Utilization</p>
-          <p className="text-2xl font-bold text-amber-400">{managerData.laborUtilization}%</p>
-          <p className="text-xs text-gray-400">87 active workers</p>
-        </div>
-      </div>
-
-      {/* Production Chart Placeholder */}
-      <div className="bg-gray-800 rounded-lg p-3">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-white">Weekly Production Trend</h3>
-          <select className="bg-gray-700 text-white text-sm rounded-lg px-3 py-1 border border-gray-600">
-            <option>This Week</option>
-            <option>Last Week</option>
-            <option>This Month</option>
-          </select>
-        </div>
-        <div className="h-48 flex items-end justify-around gap-2 px-4">
-          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => {
-            const heights = [65, 78, 82, 71, 88, 45, 30];
-            return (
-              <div key={day} className="flex-1 flex flex-col items-center gap-2">
-                <div
-                  className="w-full bg-blue-600 rounded-t transition-all duration-300"
-                  style={{ height: `${heights[i]}%` }}
-                />
-                <span className="text-xs text-gray-400">{day}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Issues & Actions */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">Open Issues</h3>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-              <div className="flex items-center gap-3">
-                <span className="text-red-400">🔴</span>
-                <span className="text-white">Maintenance Backlog</span>
-              </div>
-              <span className="text-red-400 font-bold">{managerData.maintenanceBacklog}</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-              <div className="flex items-center gap-3">
-                <span className="text-yellow-400">🟡</span>
-                <span className="text-white">Open NCRs</span>
-              </div>
-              <span className="text-yellow-400 font-bold">{managerData.openNCRs}</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-gray-700 rounded-lg">
-              <div className="flex items-center gap-3">
-                <span className="text-blue-400">🔵</span>
-                <span className="text-white">Inventory Turns</span>
-              </div>
-              <span className="text-blue-400 font-bold">{managerData.inventoryTurns}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">Cost Analysis</h3>
-          <div className="space-y-2">
-            <div>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="text-gray-400">Budget Variance</span>
-                <span className={managerData.costVariance < 0 ? 'text-green-400' : 'text-red-400'}>
-                  {managerData.costVariance}%
-                </span>
-              </div>
-              <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full ${managerData.costVariance < 0 ? 'bg-green-600' : 'bg-red-600'}`}
-                  style={{ width: `${Math.abs(managerData.costVariance) * 10}%` }}
-                />
-              </div>
-            </div>
-            <p className="text-sm text-gray-400">
-              {managerData.costVariance < 0
-                ? `Under budget by ${Math.abs(managerData.costVariance)}%`
-                : `Over budget by ${managerData.costVariance}%`
-              }
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderExecutiveView = () => (
-    <div className="space-y-3">
-      {/* Financial Overview */}
-      <div className="grid grid-cols-4 gap-2">
-        <div className="bg-gradient-to-br from-green-900/50 to-green-800/30 border border-green-700 rounded-lg p-3">
-          <p className="text-sm text-green-300 mb-1">Revenue YTD</p>
-          <p className="text-3xl font-bold text-white">${executiveData.revenueYTD}M</p>
-          <p className="text-sm text-green-400">+{executiveData.revenueGrowth}% YoY</p>
-        </div>
-        <div className="bg-gradient-to-br from-blue-900/50 to-blue-800/30 border border-blue-700 rounded-lg p-3">
-          <p className="text-sm text-blue-300 mb-1">Gross Margin</p>
-          <p className="text-3xl font-bold text-white">{executiveData.grossMargin}%</p>
-          <p className="text-sm text-blue-400">Target: 35%</p>
-        </div>
-        <div className="bg-gradient-to-br from-purple-900/50 to-purple-800/30 border border-purple-700 rounded-lg p-3">
-          <p className="text-sm text-purple-300 mb-1">Operating Margin</p>
-          <p className="text-3xl font-bold text-white">{executiveData.operatingMargin}%</p>
-          <p className="text-sm text-purple-400">+1.2% vs plan</p>
-        </div>
-        <div className="bg-gradient-to-br from-amber-900/50 to-amber-800/30 border border-amber-700 rounded-lg p-3">
-          <p className="text-sm text-amber-300 mb-1">Market Share</p>
-          <p className="text-3xl font-bold text-white">{executiveData.marketShare}%</p>
-          <p className="text-sm text-amber-400">+0.8% QoQ</p>
-        </div>
-      </div>
-
-      {/* Strategic Overview */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">Operations</h3>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-gray-400">Plants Operational</span>
-              <span className="text-2xl font-bold text-green-400">{executiveData.plantsOperational}/4</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-gray-400">Total Headcount</span>
-              <span className="text-2xl font-bold text-white">{executiveData.totalHeadcount}</span>
-            </div>
-            <div className="h-px bg-gray-700" />
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-gray-700 rounded p-2 text-center">
-                <p className="text-xs text-gray-400">Plant 1</p>
-                <p className="text-green-400 font-medium">98.2%</p>
-              </div>
-              <div className="bg-gray-700 rounded p-2 text-center">
-                <p className="text-xs text-gray-400">Plant 2</p>
-                <p className="text-green-400 font-medium">96.7%</p>
-              </div>
-              <div className="bg-gray-700 rounded p-2 text-center">
-                <p className="text-xs text-gray-400">Plant 3</p>
-                <p className="text-yellow-400 font-medium">87.4%</p>
-              </div>
-              <div className="bg-gray-700 rounded p-2 text-center">
-                <p className="text-xs text-gray-400">Plant 4</p>
-                <p className="text-green-400 font-medium">94.1%</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">Customer Metrics</h3>
-          <div className="flex flex-col items-center justify-center h-40">
-            <div className="relative w-32 h-32">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="none"
-                  stroke="#374151"
-                  strokeWidth="8"
-                />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="none"
-                  stroke="#10B981"
-                  strokeWidth="8"
-                  strokeDasharray={`${executiveData.customerSatisfaction * 2.51} 251`}
-                  strokeLinecap="round"
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-3xl font-bold text-white">{executiveData.customerSatisfaction}</span>
-                <span className="text-xs text-gray-400">CSAT Score</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-gray-800 rounded-lg p-3">
-          <h3 className="text-lg font-semibold text-white mb-2">Strategic Initiatives</h3>
-          <div className="space-y-3">
-            <div className="p-3 bg-green-900/30 border border-green-700 rounded-lg">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-white text-sm">Digital Transformation</span>
-                <span className="text-green-400 text-sm">78%</span>
-              </div>
-              <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-green-600 rounded-full" style={{ width: '78%' }} />
-              </div>
-            </div>
-            <div className="p-3 bg-blue-900/30 border border-blue-700 rounded-lg">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-white text-sm">Sustainability Goals</span>
-                <span className="text-blue-400 text-sm">62%</span>
-              </div>
-              <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-blue-600 rounded-full" style={{ width: '62%' }} />
-              </div>
-            </div>
-            <div className="p-3 bg-purple-900/30 border border-purple-700 rounded-lg">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-white text-sm">Market Expansion</span>
-                <span className="text-purple-400 text-sm">45%</span>
-              </div>
-              <div className="h-1.5 bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-purple-600 rounded-full" style={{ width: '45%' }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const toneClass = (tone?: RoleMetricTile['tone']) =>
+    tone === 'good' ? 'text-green-400' : tone === 'warn' ? 'text-yellow-400' : tone === 'bad' ? 'text-red-400' : 'text-white';
 
   const renderDashboardContent = () => {
-    switch (selectedRole) {
-      case 'operator':
-        return renderOperatorView();
-      case 'supervisor':
-        return renderSupervisorView();
-      case 'manager':
-        return renderManagerView();
-      case 'executive':
-        return renderExecutiveView();
-      default:
-        return renderOperatorView();
+    const dashboard = dashboards[selectedRole];
+    if (loading && !dashboard) {
+      return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">Loading…</div>;
     }
+    if (!dashboard || dashboard.tiles.length === 0) {
+      return <div className="bg-gray-800 rounded-lg p-6 text-gray-400">No figures available for this role yet.</div>;
+    }
+    return (
+      <div className="space-y-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {dashboard.tiles.map(tile => (
+            <div key={tile.label} className="bg-gray-800 rounded-lg p-3">
+              <p className="text-sm text-gray-400">{tile.label}</p>
+              <p className={`text-2xl font-bold ${toneClass(tile.tone)}`}>{tile.value}</p>
+              {tile.hint && <p className="text-xs text-gray-500 mt-1">{tile.hint}</p>}
+            </div>
+          ))}
+        </div>
+        {(dashboard.lists ?? []).length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {(dashboard.lists ?? []).map(list => (
+              <div key={list.title} className="bg-gray-800 rounded-lg p-3">
+                <h3 className="text-lg font-semibold text-white mb-2">{list.title}</h3>
+                {list.items.length === 0 ? (
+                  <p className="text-sm text-gray-500">{list.emptyText ?? 'Nothing to show.'}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {list.items.map((item, i) => (
+                      <li key={i} className="flex justify-between gap-3 p-2 bg-gray-700 rounded">
+                        <span className="text-gray-300 truncate">{item.label}</span>
+                        <span className="text-white font-medium whitespace-nowrap">{item.value}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -718,8 +316,13 @@ export function RoleBasedViews({
 
         <div className="flex items-center gap-2">
           <span className="text-sm text-gray-400">Last updated:</span>
-          <span className="text-white">Just now</span>
-          <button className="ml-4 p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors">
+          <span className="text-white">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+          <button
+            onClick={onRefresh}
+            disabled={!onRefresh || loading}
+            title="Refresh"
+            className="ml-4 p-2 bg-gray-800 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50"
+          >
             <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>

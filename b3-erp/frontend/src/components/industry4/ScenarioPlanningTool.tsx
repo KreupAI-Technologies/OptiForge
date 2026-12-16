@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 // Types
 export type DisruptionType = 'supplier_failure' | 'demand_surge' | 'logistics_delay' | 'natural_disaster' | 'equipment_breakdown' | 'labor_shortage' | 'raw_material_shortage' | 'cyber_attack';
 export type ImpactSeverity = 'catastrophic' | 'major' | 'moderate' | 'minor';
-export type ScenarioStatus = 'draft' | 'analyzing' | 'completed' | 'archived';
+export type ScenarioStatus = 'draft' | 'analyzing' | 'completed' | 'approved' | 'archived';
 
 export interface ScenarioParameter {
   id: string;
@@ -49,13 +49,32 @@ export interface Scenario {
   createdAt: Date;
   lastAnalyzed: Date | null;
   overallImpact: ImpactSeverity;
-  estimatedLoss: number;
-  recoveryTime: number; // days
+  estimatedLoss: number | null;
+  recoveryTime: number | null; // days
+  /** Revenue exposed per day of disruption; prices the loss when analysed. */
+  exposurePerDay?: number | null;
 }
 
 interface ScenarioPlanningToolProps {
   className?: string;
+  /** Scenarios from /production/resilience/scenario-planning. */
+  data?: Scenario[];
+  /** Saves a new scenario; with analyze=true it is analysed right after. */
+  onSaveScenario?: (scenario: Scenario, analyze: boolean) => Promise<void>;
+  onAnalyze?: (scenario: Scenario) => Promise<void>;
+  onAddMitigation?: (scenario: Scenario, mitigation: Omit<MitigationAction, 'id'>) => Promise<void>;
+  onApprove?: (scenario: Scenario) => Promise<void>;
+  onArchive?: (scenario: Scenario) => Promise<void>;
 }
+
+const fmtMoney = (v: number | null | undefined) => {
+  if (v == null) return '—';
+  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+  if (Math.abs(v) >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
+  return v.toFixed(0);
+};
+
+const EMPTY_MITIGATION: Omit<MitigationAction, 'id'> = { action: '', effectiveness: 50, cost: 0, timeToImplement: 7, priority: 'medium' };
 
 // Disruption templates
 const disruptionTemplates: Record<DisruptionType, { name: string; description: string; icon: string; defaultParameters: Omit<ScenarioParameter, 'id'>[] }> = {
@@ -142,96 +161,51 @@ const disruptionTemplates: Record<DisruptionType, { name: string; description: s
 };
 
 // Mock scenarios
-const generateScenarios = (): Scenario[] => [
-  {
-    id: 'sc1',
-    name: 'Critical Semiconductor Supplier Failure',
-    description: 'What-if scenario for ChipMaster Semiconductors going offline',
-    disruptionType: 'supplier_failure',
-    status: 'completed',
-    probability: 15,
-    parameters: [
-      { id: 'p1', name: 'Affected Suppliers', type: 'count', value: 1, min: 1, max: 10, unit: 'suppliers' },
-      { id: 'p2', name: 'Supply Reduction', type: 'percentage', value: 100, min: 10, max: 100, unit: '%' },
-      { id: 'p3', name: 'Duration', type: 'days', value: 60, min: 7, max: 180, unit: 'days' }
-    ],
-    impacts: [
-      { category: 'Production', metric: 'Output Volume', baselineValue: 10000, impactedValue: 6500, change: -3500, changePercent: -35, severity: 'major' },
-      { category: 'Revenue', metric: 'Monthly Revenue', baselineValue: 2500000, impactedValue: 1625000, change: -875000, changePercent: -35, severity: 'major' },
-      { category: 'Customer', metric: 'On-Time Delivery', baselineValue: 95, impactedValue: 72, change: -23, changePercent: -24, severity: 'major' },
-      { category: 'Inventory', metric: 'Stock Availability', baselineValue: 90, impactedValue: 45, change: -45, changePercent: -50, severity: 'catastrophic' }
-    ],
-    mitigations: [
-      { id: 'm1', action: 'Qualify secondary supplier immediately', effectiveness: 70, cost: 50000, timeToImplement: 90, priority: 'critical' },
-      { id: 'm2', action: 'Increase buffer stock levels', effectiveness: 40, cost: 200000, timeToImplement: 30, priority: 'high' },
-      { id: 'm3', action: 'Redesign products for alternative components', effectiveness: 80, cost: 150000, timeToImplement: 180, priority: 'high' }
-    ],
-    createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    lastAnalyzed: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    overallImpact: 'major',
-    estimatedLoss: 2625000,
-    recoveryTime: 90
-  },
-  {
-    id: 'sc2',
-    name: 'Q4 Holiday Demand Surge',
-    description: 'Modeling 80% demand increase during peak season',
-    disruptionType: 'demand_surge',
-    status: 'completed',
-    probability: 75,
-    parameters: [
-      { id: 'p1', name: 'Demand Increase', type: 'percentage', value: 80, min: 10, max: 200, unit: '%' },
-      { id: 'p2', name: 'Affected Products', type: 'count', value: 12, min: 1, max: 20, unit: 'products' },
-      { id: 'p3', name: 'Duration', type: 'days', value: 45, min: 14, max: 365, unit: 'days' }
-    ],
-    impacts: [
-      { category: 'Production', metric: 'Capacity Utilization', baselineValue: 75, impactedValue: 135, change: 60, changePercent: 80, severity: 'major' },
-      { category: 'Customer', metric: 'Backorder Rate', baselineValue: 5, impactedValue: 28, change: 23, changePercent: 460, severity: 'major' },
-      { category: 'Labor', metric: 'Overtime Hours', baselineValue: 200, impactedValue: 850, change: 650, changePercent: 325, severity: 'moderate' },
-      { category: 'Quality', metric: 'Defect Rate', baselineValue: 1.2, impactedValue: 2.1, change: 0.9, changePercent: 75, severity: 'moderate' }
-    ],
-    mitigations: [
-      { id: 'm1', action: 'Pre-build inventory starting October', effectiveness: 60, cost: 300000, timeToImplement: 60, priority: 'high' },
-      { id: 'm2', action: 'Arrange temporary workforce', effectiveness: 50, cost: 120000, timeToImplement: 14, priority: 'high' },
-      { id: 'm3', action: 'Negotiate expedited shipping with carriers', effectiveness: 35, cost: 80000, timeToImplement: 7, priority: 'medium' }
-    ],
-    createdAt: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
-    lastAnalyzed: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    overallImpact: 'major',
-    estimatedLoss: 450000,
-    recoveryTime: 60
-  },
-  {
-    id: 'sc3',
-    name: 'Facility Flood Event',
-    description: 'Impact assessment for warehouse flooding scenario',
-    disruptionType: 'natural_disaster',
-    status: 'analyzing',
-    probability: 8,
-    parameters: [
-      { id: 'p1', name: 'Facility Damage', type: 'percentage', value: 25, min: 10, max: 100, unit: '%' },
-      { id: 'p2', name: 'Recovery Time', type: 'days', value: 21, min: 14, max: 365, unit: 'days' },
-      { id: 'p3', name: 'Insurance Coverage', type: 'percentage', value: 80, min: 0, max: 100, unit: '%' }
-    ],
-    impacts: [],
-    mitigations: [],
-    createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    lastAnalyzed: null,
-    overallImpact: 'moderate',
-    estimatedLoss: 0,
-    recoveryTime: 21
-  }
-];
-
-const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className = '' }) => {
+const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({
+  className = '',
+  data,
+  onSaveScenario,
+  onAnalyze,
+  onAddMitigation,
+  onApprove,
+  onArchive,
+}) => {
   const [activeView, setActiveView] = useState<'scenarios' | 'create' | 'analyze'>('scenarios');
-  const [scenarios, setScenarios] = useState<Scenario[]>([]);
-  const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
+  const scenarios = data ?? [];
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedScenario = scenarios.find(sc => sc.id === selectedId) ?? null;
+  const setSelectedScenario = (sc: Scenario | null) => setSelectedId(sc?.id ?? null);
   const [newScenario, setNewScenario] = useState<Partial<Scenario> | null>(null);
+  const [mitigationDraft, setMitigationDraft] = useState<Omit<MitigationAction, 'id'> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setScenarios(generateScenarios());
-  }, []);
+  const run = async (fn: () => Promise<void>): Promise<boolean> => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveNew = async (analyze: boolean) => {
+    if (!newScenario || !onSaveScenario) return;
+    if (!newScenario.name?.trim()) {
+      setError('Give the scenario a name first.');
+      return;
+    }
+    const ok = await run(() => onSaveScenario(newScenario as Scenario, analyze));
+    if (ok) {
+      setNewScenario(null);
+      setActiveView('scenarios');
+    }
+  };
 
   const getSeverityColor = (severity: ImpactSeverity): string => {
     switch (severity) {
@@ -247,6 +221,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
       case 'draft': return '#6b7280';
       case 'analyzing': return '#3b82f6';
       case 'completed': return '#22c55e';
+      case 'approved': return '#15803d';
       case 'archived': return '#9ca3af';
     }
   };
@@ -274,9 +249,10 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
       mitigations: [],
       createdAt: new Date(),
       lastAnalyzed: null,
-      overallImpact: 'moderate',
-      estimatedLoss: 0,
-      recoveryTime: 30
+      overallImpact: 'minor',
+      estimatedLoss: null,
+      recoveryTime: null,
+      exposurePerDay: null
     });
     setActiveView('create');
   };
@@ -305,6 +281,11 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
       <div>
         <h3 className="text-sm font-semibold text-gray-700 mb-3">Saved Scenarios</h3>
         <div className="space-y-3">
+          {scenarios.length === 0 && (
+            <p className="text-sm text-gray-400 bg-white border border-dashed border-gray-300 rounded-lg p-6 text-center">
+              No scenarios saved yet. Pick a disruption type above to create one.
+            </p>
+          )}
           {scenarios.map(scenario => (
             <div
               key={scenario.id}
@@ -337,7 +318,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
                   >
                     {scenario.status.charAt(0).toUpperCase() + scenario.status.slice(1)}
                   </span>
-                  {scenario.status === 'completed' && (
+                  {(scenario.status === 'completed' || scenario.status === 'approved') && (
                     <span
                       className="px-2 py-1 rounded text-xs font-medium text-white"
                       style={{ backgroundColor: getSeverityColor(scenario.overallImpact) }}
@@ -348,17 +329,17 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
                 </div>
               </div>
 
-              {scenario.status === 'completed' && (
+              {(scenario.status === 'completed' || scenario.status === 'approved') && (
                 <div className="grid grid-cols-3 gap-2 mt-4 pt-4 border-t">
                   <div className="text-center">
                     <div className="text-lg font-bold text-red-600">
-                      ${(scenario.estimatedLoss / 1000000).toFixed(2)}M
+                      {fmtMoney(scenario.estimatedLoss)}
                     </div>
                     <div className="text-xs text-gray-500">Estimated Loss</div>
                   </div>
                   <div className="text-center">
                     <div className="text-lg font-bold text-amber-600">
-                      {scenario.recoveryTime} days
+                      {scenario.recoveryTime != null ? `${scenario.recoveryTime} days` : '—'}
                     </div>
                     <div className="text-xs text-gray-500">Recovery Time</div>
                   </div>
@@ -473,6 +454,20 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
             </div>
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Revenue exposed per day (optional)</label>
+            <input
+              type="number"
+              min={0}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Used to price the loss: revenue x days x impact"
+              value={newScenario.exposurePerDay ?? ''}
+              onChange={(e) => setNewScenario({ ...newScenario, exposurePerDay: e.target.value === '' ? null : Number(e.target.value) })}
+            />
+          </div>
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
           <div className="flex justify-end gap-3 pt-4 border-t">
             <button
               onClick={() => {
@@ -484,12 +479,16 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
               Cancel
             </button>
             <button
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              onClick={() => saveNew(false)}
+              disabled={busy || !onSaveScenario}
+              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50"
             >
               Save as Draft
             </button>
             <button
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+              onClick={() => saveNew(true)}
+              disabled={busy || !onSaveScenario}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -525,7 +524,34 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
               <p className="text-sm text-gray-600">{selectedScenario.description}</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            {(selectedScenario.status === 'draft' || selectedScenario.status === 'completed') && onAnalyze && (
+              <button
+                onClick={() => run(() => onAnalyze(selectedScenario))}
+                disabled={busy}
+                className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 disabled:opacity-50"
+              >
+                {selectedScenario.status === 'draft' ? 'Run Analysis' : 'Re-run Analysis'}
+              </button>
+            )}
+            {selectedScenario.status === 'completed' && onApprove && (
+              <button
+                onClick={() => run(() => onApprove(selectedScenario))}
+                disabled={busy}
+                className="px-3 py-1 bg-green-600 text-white rounded text-sm hover:bg-green-700 disabled:opacity-50"
+              >
+                Approve
+              </button>
+            )}
+            {selectedScenario.status !== 'archived' && onArchive && (
+              <button
+                onClick={() => run(() => onArchive(selectedScenario))}
+                disabled={busy}
+                className="px-3 py-1 border border-gray-300 text-gray-700 rounded text-sm hover:bg-gray-50 disabled:opacity-50"
+              >
+                Archive
+              </button>
+            )}
             <span
               className="px-3 py-1 rounded text-sm font-medium text-white"
               style={{ backgroundColor: getStatusColor(selectedScenario.status) }}
@@ -605,13 +631,15 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
             <div className="grid grid-cols-2 gap-2 mt-4 pt-4 border-t">
               <div className="bg-red-50 rounded-lg p-3 text-center">
                 <div className="text-3xl font-bold text-red-600">
-                  ${(selectedScenario.estimatedLoss / 1000000).toFixed(2)}M
+                  {fmtMoney(selectedScenario.estimatedLoss)}
                 </div>
-                <div className="text-sm text-red-700">Estimated Financial Impact</div>
+                <div className="text-sm text-red-700">
+                  Estimated Financial Impact{selectedScenario.estimatedLoss == null ? ' (add revenue exposed per day to price it)' : ''}
+                </div>
               </div>
               <div className="bg-amber-50 rounded-lg p-3 text-center">
                 <div className="text-3xl font-bold text-amber-600">
-                  {selectedScenario.recoveryTime} days
+                  {selectedScenario.recoveryTime != null ? `${selectedScenario.recoveryTime} days` : '—'}
                 </div>
                 <div className="text-sm text-amber-700">Estimated Recovery Time</div>
               </div>
@@ -619,10 +647,81 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
           </div>
         )}
 
+        {error && activeView === 'analyze' && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+        )}
+
         {/* Mitigation Actions */}
-        {selectedScenario.mitigations.length > 0 && (
-          <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-700 mb-3">Recommended Mitigation Actions</h4>
+        <div className="bg-white border border-gray-200 rounded-lg p-3">
+          <div className="flex justify-between items-center mb-3">
+            <h4 className="text-sm font-semibold text-gray-700">Mitigation Actions</h4>
+            {onAddMitigation && !mitigationDraft && selectedScenario.status !== 'archived' && (
+              <button
+                onClick={() => setMitigationDraft({ ...EMPTY_MITIGATION })}
+                className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
+              >
+                + Add Mitigation
+              </button>
+            )}
+          </div>
+          {mitigationDraft && onAddMitigation && (
+            <div className="border border-blue-200 bg-blue-50 rounded-lg p-3 mb-3 grid grid-cols-6 gap-2 items-end">
+              <label className="col-span-6 text-xs text-gray-600">
+                Action
+                <input
+                  className="mt-1 w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                  value={mitigationDraft.action}
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, action: e.target.value })}
+                  placeholder="e.g. Qualify a second supplier for castings"
+                />
+              </label>
+              <label className="col-span-1 text-xs text-gray-600">
+                Effectiveness %
+                <input type="number" min={0} max={100} className="mt-1 w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                  value={mitigationDraft.effectiveness}
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, effectiveness: Number(e.target.value) })} />
+              </label>
+              <label className="col-span-2 text-xs text-gray-600">
+                Est. cost
+                <input type="number" min={0} className="mt-1 w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                  value={mitigationDraft.cost}
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, cost: Number(e.target.value) })} />
+              </label>
+              <label className="col-span-1 text-xs text-gray-600">
+                Days
+                <input type="number" min={0} className="mt-1 w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                  value={mitigationDraft.timeToImplement}
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, timeToImplement: Number(e.target.value) })} />
+              </label>
+              <label className="col-span-2 text-xs text-gray-600">
+                Priority
+                <select className="mt-1 w-full px-2 py-1 border border-gray-300 rounded text-sm"
+                  value={mitigationDraft.priority}
+                  onChange={(e) => setMitigationDraft({ ...mitigationDraft, priority: e.target.value as MitigationAction['priority'] })}>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </label>
+              <div className="col-span-6 flex justify-end gap-2">
+                <button onClick={() => setMitigationDraft(null)} className="px-3 py-1 border border-gray-300 rounded text-sm">Cancel</button>
+                <button
+                  onClick={async () => {
+                    const draft = mitigationDraft;
+                    if (!draft.action.trim()) { setError('Describe the mitigation action.'); return; }
+                    if (await run(() => onAddMitigation(selectedScenario, draft))) setMitigationDraft(null);
+                  }}
+                  disabled={busy}
+                  className="px-3 py-1 bg-blue-600 text-white rounded text-sm disabled:opacity-50"
+                >
+                  Save Mitigation
+                </button>
+              </div>
+            </div>
+          )}
+          {selectedScenario.mitigations.length === 0 && !mitigationDraft && (
+            <p className="text-sm text-gray-400">No mitigation actions recorded.</p>
+          )}
             <div className="space-y-3">
               {selectedScenario.mitigations.map(mitigation => (
                 <div
@@ -646,7 +745,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
                       <div className="text-xs text-green-700">Effectiveness</div>
                     </div>
                     <div className="text-center bg-blue-50 rounded p-2">
-                      <div className="text-lg font-bold text-blue-600">${(mitigation.cost / 1000).toFixed(0)}K</div>
+                      <div className="text-lg font-bold text-blue-600">{fmtMoney(mitigation.cost)}</div>
                       <div className="text-xs text-blue-700">Est. Cost</div>
                     </div>
                     <div className="text-center bg-amber-50 rounded p-2">
@@ -658,7 +757,6 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
               ))}
             </div>
           </div>
-        )}
       </div>
     );
   };
@@ -672,7 +770,7 @@ const ScenarioPlanningTool: React.FC<ScenarioPlanningToolProps> = ({ className =
         </div>
         {activeView === 'scenarios' && (
           <div className="text-sm text-gray-500">
-            {scenarios.length} scenarios • {scenarios.filter(s => s.status === 'completed').length} analyzed
+            {scenarios.length} scenarios • {scenarios.filter(s => s.status === 'completed' || s.status === 'approved').length} analyzed
           </div>
         )}
       </div>

@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 // Types
 export type HealthStatus = 'healthy' | 'degraded' | 'at_risk' | 'critical';
-export type ProcessCategory = 'production' | 'supply_chain' | 'it_systems' | 'workforce' | 'facilities' | 'logistics';
+export type ProcessCategory = 'production' | 'supply_chain' | 'it_systems' | 'workforce' | 'facilities' | 'logistics' | 'finance' | 'customer_service';
 export type RecoveryPriority = 'critical' | 'high' | 'medium' | 'low';
 
 export interface CriticalProcess {
@@ -17,13 +17,15 @@ export interface CriticalProcess {
   rto: number; // Recovery Time Objective in hours
   rpo: number; // Recovery Point Objective in hours
   mtpd: number; // Maximum Tolerable Period of Disruption in hours
-  lastTested: Date;
+  lastTested: Date | null;
+  nextDrill?: Date | null;
+  hasRecoveryPlan?: boolean;
   recoveryPriority: RecoveryPriority;
   dependencies: string[];
   backupProcedure: string;
   responsibleTeam: string;
   metrics: {
-    uptime: number; // percentage
+    uptime: number | null; // percentage
     incidentCount: number; // last 30 days
     avgRecoveryTime: number; // hours
   };
@@ -67,226 +69,55 @@ export interface ContinuityMetric {
   status: 'good' | 'warning' | 'critical';
 }
 
-interface BusinessContinuityStatusProps {
-  className?: string;
+export interface DrillStats {
+  drillsYTD: number;
+  avgRecoveryHours: number | null;
+  avgRto: number | null;
+  successRate: number | null;
 }
 
-// Mock data generators
-const generateCriticalProcesses = (): CriticalProcess[] => [
-  {
-    id: 'cp1',
-    name: 'ERP System',
-    category: 'it_systems',
-    description: 'Core enterprise resource planning system for all operations',
-    status: 'healthy',
-    healthScore: 98,
-    rto: 4,
-    rpo: 1,
-    mtpd: 24,
-    lastTested: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'critical',
-    dependencies: ['Database Server', 'Network Infrastructure', 'Cloud Services'],
-    backupProcedure: 'Failover to DR site with automated replication',
-    responsibleTeam: 'IT Operations',
-    metrics: { uptime: 99.9, incidentCount: 1, avgRecoveryTime: 0.5 }
-  },
-  {
-    id: 'cp2',
-    name: 'Production Line Alpha',
-    category: 'production',
-    description: 'Primary assembly line for flagship products',
-    status: 'healthy',
-    healthScore: 92,
-    rto: 8,
-    rpo: 2,
-    mtpd: 48,
-    lastTested: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'critical',
-    dependencies: ['ERP System', 'MES', 'Power Supply', 'Raw Materials'],
-    backupProcedure: 'Switch to Production Line Beta with manual changeover',
-    responsibleTeam: 'Production Operations',
-    metrics: { uptime: 96.5, incidentCount: 3, avgRecoveryTime: 2.5 }
-  },
-  {
-    id: 'cp3',
-    name: 'Supplier Portal',
-    category: 'supply_chain',
-    description: 'Electronic interface for supplier orders and communication',
-    status: 'degraded',
-    healthScore: 72,
-    rto: 12,
-    rpo: 4,
-    mtpd: 72,
-    lastTested: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'high',
-    dependencies: ['ERP System', 'Email Server', 'EDI Gateway'],
-    backupProcedure: 'Manual order processing via email and phone',
-    responsibleTeam: 'Supply Chain Management',
-    metrics: { uptime: 94.2, incidentCount: 5, avgRecoveryTime: 4.0 }
-  },
-  {
-    id: 'cp4',
-    name: 'Warehouse Management',
-    category: 'logistics',
-    description: 'Inventory tracking and warehouse operations system',
-    status: 'healthy',
-    healthScore: 95,
-    rto: 6,
-    rpo: 2,
-    mtpd: 36,
-    lastTested: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'critical',
-    dependencies: ['ERP System', 'Barcode Scanners', 'Network'],
-    backupProcedure: 'Paper-based tracking with post-incident reconciliation',
-    responsibleTeam: 'Warehouse Operations',
-    metrics: { uptime: 99.1, incidentCount: 2, avgRecoveryTime: 1.5 }
-  },
-  {
-    id: 'cp5',
-    name: 'HVAC Systems',
-    category: 'facilities',
-    description: 'Climate control for production and storage areas',
-    status: 'at_risk',
-    healthScore: 58,
-    rto: 2,
-    rpo: 0,
-    mtpd: 8,
-    lastTested: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'high',
-    dependencies: ['Power Supply', 'Building Management System'],
-    backupProcedure: 'Portable cooling units and reduced operations',
-    responsibleTeam: 'Facilities Management',
-    metrics: { uptime: 91.5, incidentCount: 8, avgRecoveryTime: 3.0 }
-  },
-  {
-    id: 'cp6',
-    name: 'Quality Control Lab',
-    category: 'production',
-    description: 'Product testing and quality assurance facility',
-    status: 'healthy',
-    healthScore: 88,
-    rto: 24,
-    rpo: 8,
-    mtpd: 72,
-    lastTested: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'high',
-    dependencies: ['Lab Equipment', 'LIMS', 'Power Supply'],
-    backupProcedure: 'Third-party lab partnership for emergency testing',
-    responsibleTeam: 'Quality Assurance',
-    metrics: { uptime: 98.2, incidentCount: 2, avgRecoveryTime: 2.0 }
-  },
-  {
-    id: 'cp7',
-    name: 'Workforce Scheduling',
-    category: 'workforce',
-    description: 'Employee scheduling and time tracking system',
-    status: 'critical',
-    healthScore: 35,
-    rto: 12,
-    rpo: 4,
-    mtpd: 48,
-    lastTested: new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'medium',
-    dependencies: ['HR System', 'ERP System'],
-    backupProcedure: 'Manual scheduling with spreadsheet backup',
-    responsibleTeam: 'Human Resources',
-    metrics: { uptime: 82.5, incidentCount: 12, avgRecoveryTime: 6.0 }
-  },
-  {
-    id: 'cp8',
-    name: 'Customer Order Portal',
-    category: 'it_systems',
-    description: 'B2B customer ordering and tracking system',
-    status: 'healthy',
-    healthScore: 94,
-    rto: 4,
-    rpo: 1,
-    mtpd: 24,
-    lastTested: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    recoveryPriority: 'critical',
-    dependencies: ['ERP System', 'CDN', 'Payment Gateway'],
-    backupProcedure: 'Phone/email order processing with dedicated team',
-    responsibleTeam: 'IT Operations',
-    metrics: { uptime: 99.5, incidentCount: 1, avgRecoveryTime: 0.8 }
-  }
-];
+export interface BusinessContinuityData {
+  processes: CriticalProcess[];
+  incidents: IncidentHistory[];
+  metrics: ContinuityMetric[];
+  drills: DrillStats;
+}
 
-const generateIncidentHistory = (): IncidentHistory[] => [
-  {
-    id: 'ih1',
-    processId: 'cp7',
-    processName: 'Workforce Scheduling',
-    type: 'outage',
-    severity: 'critical',
-    startTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    endTime: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000 + 6 * 60 * 60 * 1000),
-    duration: 6,
-    rootCause: 'Database corruption due to failed update',
-    lessonsLearned: 'Implement pre-update backup verification',
-    resolved: true
-  },
-  {
-    id: 'ih2',
-    processId: 'cp5',
-    processName: 'HVAC Systems',
-    type: 'degradation',
-    severity: 'at_risk',
-    startTime: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    endTime: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000),
-    duration: 4,
-    rootCause: 'Compressor failure in Zone B',
-    lessonsLearned: 'Increase preventive maintenance frequency',
-    resolved: true
-  },
-  {
-    id: 'ih3',
-    processId: 'cp3',
-    processName: 'Supplier Portal',
-    type: 'near_miss',
-    severity: 'degraded',
-    startTime: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-    endTime: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
-    duration: 2,
-    rootCause: 'Certificate expiration detected before outage',
-    lessonsLearned: 'Implement certificate monitoring alerts',
-    resolved: true
-  },
-  {
-    id: 'ih4',
-    processId: 'cp1',
-    processName: 'ERP System',
-    type: 'drill',
-    severity: 'healthy',
-    startTime: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-    endTime: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000 + 0.5 * 60 * 60 * 1000),
-    duration: 0.5,
-    rootCause: 'Scheduled DR failover test',
-    lessonsLearned: 'DR site recovered within RTO, no issues identified',
-    resolved: true
-  }
-];
+interface BusinessContinuityStatusProps {
+  className?: string;
+  /** Plans from /production/resilience/business-continuity. */
+  data?: BusinessContinuityData;
+  /** Sets the next drill date of a process. */
+  onScheduleDrill?: (process: CriticalProcess, date: Date) => Promise<void>;
+  /** Loads a process's recovery plan (steps, owners). */
+  onLoadRecoveryPlan?: (process: CriticalProcess) => Promise<RecoveryPlan>;
+}
 
-const generateContinuityMetrics = (): ContinuityMetric[] => [
-  { name: 'Overall BCP Score', value: 78, target: 90, unit: '%', trend: 'up', status: 'warning' },
-  { name: 'Critical Process Uptime', value: 97.2, target: 99, unit: '%', trend: 'stable', status: 'warning' },
-  { name: 'Avg Recovery Time', value: 2.8, target: 4, unit: 'hrs', trend: 'down', status: 'good' },
-  { name: 'Plans Tested (90d)', value: 6, target: 8, unit: '', trend: 'up', status: 'warning' },
-  { name: 'Open Incidents', value: 2, target: 0, unit: '', trend: 'stable', status: 'warning' },
-  { name: 'Staff Trained', value: 92, target: 95, unit: '%', trend: 'up', status: 'warning' }
-];
+const EMPTY_DRILLS: DrillStats = { drillsYTD: 0, avgRecoveryHours: null, avgRto: null, successRate: null };
 
-const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ className = '' }) => {
+const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ className = '', data, onScheduleDrill, onLoadRecoveryPlan }) => {
   const [activeView, setActiveView] = useState<'dashboard' | 'processes' | 'incidents' | 'drills'>('dashboard');
-  const [processes, setProcesses] = useState<CriticalProcess[]>([]);
-  const [incidents, setIncidents] = useState<IncidentHistory[]>([]);
-  const [metrics, setMetrics] = useState<ContinuityMetric[]>([]);
+  const processes = data?.processes ?? [];
+  const incidents = data?.incidents ?? [];
+  const metrics = data?.metrics ?? [];
+  const drills = data?.drills ?? EMPTY_DRILLS;
   const [selectedCategory, setSelectedCategory] = useState<ProcessCategory | 'all'>('all');
+  const [scheduling, setScheduling] = useState<{ process: CriticalProcess; date: string } | null>(null);
+  const [plan, setPlan] = useState<RecoveryPlan | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setProcesses(generateCriticalProcesses());
-    setIncidents(generateIncidentHistory());
-    setMetrics(generateContinuityMetrics());
-  }, []);
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const getHealthColor = (status: HealthStatus): string => {
     switch (status) {
@@ -314,6 +145,9 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       case 'workforce': return '👥';
       case 'facilities': return '🏢';
       case 'logistics': return '🚚';
+      case 'finance': return '💰';
+      case 'customer_service': return '🎧';
+      default: return '📁';
     }
   };
 
@@ -337,7 +171,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
     critical: processes.filter(p => p.status === 'critical').length
   };
 
-  const overallHealth = processes.reduce((sum, p) => sum + p.healthScore, 0) / processes.length;
+  const overallHealth = processes.length ? processes.reduce((sum, p) => sum + p.healthScore, 0) / processes.length : 0;
 
   const renderDashboard = () => (
     <div className="space-y-3">
@@ -393,7 +227,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             </div>
             <div className="h-4 bg-gray-100 rounded-full overflow-hidden flex">
               {(['healthy', 'degraded', 'at_risk', 'critical'] as HealthStatus[]).map(status => {
-                const width = (statusCounts[status] / processes.length) * 100;
+                const width = processes.length ? (statusCounts[status] / processes.length) * 100 : 0;
                 return width > 0 ? (
                   <div
                     key={status}
@@ -468,7 +302,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                   <div className="text-xs text-gray-500">RTO</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-sm font-medium text-gray-800">{process.metrics.uptime}%</div>
+                  <div className="text-sm font-medium text-gray-800">{process.metrics.uptime != null ? `${process.metrics.uptime}%` : '—'}</div>
                   <div className="text-xs text-gray-500">Uptime</div>
                 </div>
                 <span
@@ -527,7 +361,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
     <div className="space-y-2">
       {/* Category Filter */}
       <div className="flex gap-2 flex-wrap">
-        {(['all', 'production', 'supply_chain', 'it_systems', 'workforce', 'facilities', 'logistics'] as const).map(cat => (
+        {(['all', 'production', 'supply_chain', 'it_systems', 'workforce', 'facilities', 'logistics', 'finance', 'customer_service'] as const).map(cat => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}
@@ -596,7 +430,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                 <div className="text-xs text-gray-500">RPO</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
-                <div className="text-sm font-bold text-gray-800">{process.metrics.uptime}%</div>
+                <div className="text-sm font-bold text-gray-800">{process.metrics.uptime != null ? `${process.metrics.uptime}%` : '—'}</div>
                 <div className="text-xs text-gray-500">Uptime</div>
               </div>
               <div className="bg-gray-50 rounded p-2">
@@ -606,7 +440,7 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
             </div>
 
             <div className="text-xs text-gray-500 mb-2">
-              <span className="font-medium">Last Tested:</span> {process.lastTested.toLocaleDateString()}
+              <span className="font-medium">Last Tested:</span> {process.lastTested ? process.lastTested.toLocaleDateString() : 'never'}
             </div>
 
             {process.dependencies.length > 0 && (
@@ -687,29 +521,34 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       <div className="grid grid-cols-3 gap-2">
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Drills Completed (YTD)</div>
-          <div className="text-3xl font-bold text-blue-600">12</div>
-          <div className="text-xs text-gray-500 mt-1">Target: 16</div>
+          <div className="text-3xl font-bold text-blue-600">{drills.drillsYTD}</div>
+          <div className="text-xs text-gray-500 mt-1">{processes.length} plans on record</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Avg Recovery Time</div>
-          <div className="text-3xl font-bold text-green-600">2.1h</div>
-          <div className="text-xs text-gray-500 mt-1">Target RTO: 4h</div>
+          <div className="text-3xl font-bold text-green-600">{drills.avgRecoveryHours != null ? `${drills.avgRecoveryHours.toFixed(1)}h` : '—'}</div>
+          <div className="text-xs text-gray-500 mt-1">{drills.avgRto != null ? `Avg RTO: ${drills.avgRto.toFixed(1)}h` : 'No RTO set'}</div>
         </div>
         <div className="bg-white border border-gray-200 rounded-lg p-3">
           <div className="text-sm text-gray-600 mb-1">Success Rate</div>
-          <div className="text-3xl font-bold text-green-600">92%</div>
-          <div className="text-xs text-gray-500 mt-1">Target: 95%</div>
+          <div className="text-3xl font-bold text-green-600">{drills.successRate != null ? `${drills.successRate.toFixed(0)}%` : '—'}</div>
+          <div className="text-xs text-gray-500 mt-1">Successful drills of all drills run</div>
         </div>
       </div>
 
+      {error && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
+
       <div className="bg-white border border-gray-200 rounded-lg p-3">
         <h3 className="text-sm font-semibold text-gray-700 mb-2">Drill Schedule</h3>
+        {processes.length === 0 && <p className="text-sm text-gray-400">No continuity plans on record.</p>}
         <div className="space-y-3">
-          {processes.slice(0, 4).map(process => {
-            const nextDrill = new Date(process.lastTested);
-            nextDrill.setDate(nextDrill.getDate() + 90);
-            const daysUntil = Math.ceil((nextDrill.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-            const overdue = daysUntil < 0;
+          {processes.map(process => {
+            const nextDrill = process.nextDrill ?? null;
+            const daysUntil = nextDrill ? Math.ceil((nextDrill.getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
+            const overdue = daysUntil != null && daysUntil < 0;
+            const isScheduling = scheduling?.process.id === process.id;
 
             return (
               <div key={process.id} className="flex items-center justify-between p-3 rounded-lg border border-gray-200">
@@ -718,20 +557,49 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
                   <div>
                     <div className="font-medium text-sm">{process.name}</div>
                     <div className="text-xs text-gray-500">
-                      Last tested: {process.lastTested.toLocaleDateString()}
+                      Last tested: {process.lastTested ? process.lastTested.toLocaleDateString() : 'never'}
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="text-right">
-                    <div className={`text-sm font-medium ${overdue ? 'text-red-600' : daysUntil < 14 ? 'text-amber-600' : 'text-gray-800'}`}>
-                      {overdue ? `${Math.abs(daysUntil)} days overdue` : `${daysUntil} days until next`}
-                    </div>
-                    <div className="text-xs text-gray-500">Next: {nextDrill.toLocaleDateString()}</div>
-                  </div>
-                  <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors">
-                    Schedule
-                  </button>
+                  {isScheduling && scheduling ? (
+                    <>
+                      <input
+                        type="date"
+                        value={scheduling.date}
+                        onChange={(e) => setScheduling({ process, date: e.target.value })}
+                        className="px-2 py-1 border border-gray-300 rounded text-xs"
+                      />
+                      <button
+                        onClick={() => onScheduleDrill && scheduling.date && run(async () => {
+                          await onScheduleDrill(process, new Date(`${scheduling.date}T09:00:00`));
+                          setScheduling(null);
+                        })}
+                        disabled={busy || !scheduling.date}
+                        className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 disabled:opacity-50"
+                      >
+                        Save
+                      </button>
+                      <button onClick={() => setScheduling(null)} className="px-2 py-1 text-xs text-gray-500">Cancel</button>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-right">
+                        <div className={`text-sm font-medium ${overdue ? 'text-red-600' : daysUntil != null && daysUntil < 14 ? 'text-amber-600' : 'text-gray-800'}`}>
+                          {daysUntil == null ? 'Not scheduled' : overdue ? `${Math.abs(daysUntil)} days overdue` : `${daysUntil} days until next`}
+                        </div>
+                        {nextDrill && <div className="text-xs text-gray-500">Next: {nextDrill.toLocaleDateString()}</div>}
+                      </div>
+                      {onScheduleDrill && (
+                        <button
+                          onClick={() => setScheduling({ process, date: nextDrill ? nextDrill.toISOString().slice(0, 10) : '' })}
+                          className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+                        >
+                          Schedule
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
             );
@@ -740,25 +608,49 @@ const BusinessContinuityStatus: React.FC<BusinessContinuityStatusProps> = ({ cla
       </div>
 
       <div className="bg-white border border-gray-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-gray-700 mb-2">Recovery Plan Templates</h3>
+        <h3 className="text-sm font-semibold text-gray-700 mb-2">Recovery Plans</h3>
+        {processes.filter(p => p.hasRecoveryPlan).length === 0 && (
+          <p className="text-sm text-gray-400">No recovery procedures recorded yet.</p>
+        )}
         <div className="grid grid-cols-2 gap-2">
-          {['IT System Failover', 'Production Line Switch', 'Supplier Contingency', 'Facility Evacuation'].map((template, idx) => (
-            <div key={idx} className="border border-gray-200 rounded-lg p-3 hover:border-blue-500 cursor-pointer transition-colors">
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="font-medium text-sm">{template}</div>
-                  <div className="text-xs text-gray-500">Last updated: {new Date(Date.now() - idx * 30 * 24 * 60 * 60 * 1000).toLocaleDateString()}</div>
-                </div>
-                <button className="text-blue-600 hover:text-blue-800">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
+          {processes.filter(p => p.hasRecoveryPlan).map(process => (
+            <button
+              key={process.id}
+              onClick={() => onLoadRecoveryPlan && run(async () => setPlan(await onLoadRecoveryPlan(process)))}
+              disabled={busy || !onLoadRecoveryPlan}
+              className="border border-gray-200 rounded-lg p-3 hover:border-blue-500 transition-colors text-left flex justify-between items-center"
+            >
+              <div>
+                <div className="font-medium text-sm">{process.name}</div>
+                <div className="text-xs text-gray-500">{process.responsibleTeam || 'No owner'}</div>
               </div>
-            </div>
+              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           ))}
         </div>
       </div>
+
+      {plan && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setPlan(null)}>
+          <div className="bg-white rounded-lg p-4 max-w-lg w-full mx-4" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="font-semibold text-gray-800">Recovery plan — {plan.processName}</h3>
+              <button onClick={() => setPlan(null)} className="text-gray-400 hover:text-gray-600">✕</button>
+            </div>
+            {plan.steps.length === 0 && <p className="text-sm text-gray-500">No steps recorded.</p>}
+            <ol className="space-y-2">
+              {plan.steps.map(step => (
+                <li key={step.order} className="p-2 bg-gray-50 rounded text-sm">
+                  <span className="font-medium">{step.order}. {step.action}</span>
+                  <div className="text-xs text-gray-500">{step.responsible} • {step.estimatedTime} min</div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      )}
     </div>
   );
 
