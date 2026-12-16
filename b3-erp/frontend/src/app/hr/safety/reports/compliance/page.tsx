@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
+import { InspectionRecord, SafetyInspectionsService } from '@/services/safety-incidents.service';
 import {
   FileCheck,
   Shield,
@@ -59,57 +62,16 @@ interface NonComplianceRow {
   owner: string;
 }
 
-// Fallback defaults for the framework/category/deadline/audit breakdowns;
-// overwritten by the server-aggregated feed (getReportBreakdowns('compliance'))
-// so the dashboard never renders empty if the fetch fails.
-const DEFAULT_FRAMEWORKS: RegulatoryFramework[] = [
-  { name: 'OSHA Standards', total: 48, compliant: 46, score: 96, status: 'Compliant' },
-  { name: 'EPA Regulations', total: 32, compliant: 30, score: 94, status: 'Compliant' },
-  { name: 'DOT Requirements', total: 24, compliant: 24, score: 100, status: 'Compliant' },
-  { name: 'State Safety Code', total: 28, compliant: 26, score: 93, status: 'Minor Issues' },
-  { name: 'Industry Standards (ISO)', total: 24, compliant: 21, score: 88, status: 'Action Required' }
-];
-
-const DEFAULT_CATEGORIES: ComplianceCategory[] = [
-  { category: 'PPE Requirements', compliant: 98 },
-  { category: 'Emergency Procedures', compliant: 95 },
-  { category: 'Hazard Communication', compliant: 92 },
-  { category: 'Machine Guarding', compliant: 89 },
-  { category: 'Electrical Safety', compliant: 96 },
-  { category: 'Fire Protection', compliant: 94 }
-];
-
-const DEFAULT_DEADLINES: ComplianceDeadline[] = [
-  { id: 'REQ-2024-089', requirement: 'Annual Fire Extinguisher Inspection', framework: 'OSHA', dueDate: '2024-02-15', daysLeft: 24, priority: 'High' },
-  { id: 'REQ-2024-092', requirement: 'Forklift Operator Recertification', framework: 'OSHA', dueDate: '2024-02-28', daysLeft: 37, priority: 'Medium' },
-  { id: 'REQ-2024-095', requirement: 'Hazmat Storage Audit', framework: 'EPA', dueDate: '2024-03-01', daysLeft: 39, priority: 'High' },
-  { id: 'REQ-2024-101', requirement: 'Emergency Drill Documentation', framework: 'State', dueDate: '2024-03-15', daysLeft: 53, priority: 'Medium' },
-  { id: 'REQ-2024-105', requirement: 'PPE Inventory Assessment', framework: 'OSHA', dueDate: '2024-03-20', daysLeft: 58, priority: 'Low' }
-];
-
-const DEFAULT_AUDIT_HISTORY: AuditHistoryRow[] = [
-  { date: '2024-01-15', type: 'Internal Audit', scope: 'Full Site', score: 94, findings: 3, status: 'Closed' },
-  { date: '2023-11-20', type: 'External Audit', scope: 'Manufacturing', score: 92, findings: 5, status: 'Closed' },
-  { date: '2023-09-10', type: 'OSHA Inspection', scope: 'Warehouse', score: 96, findings: 2, status: 'Closed' },
-  { date: '2023-07-05', type: 'Insurance Audit', scope: 'Full Site', score: 89, findings: 8, status: 'Closed' }
-];
-
 export default function ComplianceReportsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFramework, setSelectedFramework] = useState('all');
   const [nonComplianceItems, setNonComplianceItems] = useState<NonComplianceRow[]>([]);
-  const [regulatoryFrameworks, setRegulatoryFrameworks] = useState<RegulatoryFramework[]>(
-    DEFAULT_FRAMEWORKS,
-  );
-  const [complianceByCategory, setComplianceByCategory] = useState<ComplianceCategory[]>(
-    DEFAULT_CATEGORIES,
-  );
-  const [upcomingDeadlines, setUpcomingDeadlines] = useState<ComplianceDeadline[]>(
-    DEFAULT_DEADLINES,
-  );
-  const [auditHistory, setAuditHistory] = useState<AuditHistoryRow[]>(
-    DEFAULT_AUDIT_HISTORY,
-  );
+  const [regulatoryFrameworks, setRegulatoryFrameworks] = useState<RegulatoryFramework[]>([]);
+  const [complianceByCategory, setComplianceByCategory] = useState<ComplianceCategory[]>([]);
+  const [upcomingDeadlines, setUpcomingDeadlines] = useState<ComplianceDeadline[]>([]);
+  const [auditHistory, setAuditHistory] = useState<AuditHistoryRow[]>([]);
+  const [nextInspection, setNextInspection] = useState<InspectionRecord | null>(null);
+  const [syncedAt, setSyncedAt] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -132,15 +94,15 @@ export default function ComplianceReportsPage() {
     { name: 'Score', value: complianceStats.overallScore, fill: '#22c55e' },
   ];
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
+  const load = useCallback(async (isCancelled: () => boolean = () => false) => {
+      const cancelled = isCancelled();
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [rows, breakdown] = await Promise.all([
+        const [rows, breakdown, scheduled] = await Promise.all([
           HrSafetyService.getReports('compliance'),
           HrSafetyService.getReportBreakdowns('compliance'),
+          SafetyInspectionsService.list('inspection,schedule', 'scheduled').catch(() => [] as InspectionRecord[]),
         ]);
         const mapped: NonComplianceRow[] = rows.map((row: SafetyReport) => {
           const meta = (row.meta || {}) as any;
@@ -154,35 +116,42 @@ export default function ComplianceReportsPage() {
             owner: meta.owner ?? '',
           };
         });
-        if (!cancelled) {
+        if (!cancelled && !isCancelled()) {
           setNonComplianceItems(mapped);
-          if (breakdown.regulatoryFrameworks.length > 0) {
-            setRegulatoryFrameworks(breakdown.regulatoryFrameworks);
-          }
-          if (breakdown.complianceByCategory.length > 0) {
-            setComplianceByCategory(breakdown.complianceByCategory);
-          }
-          if (breakdown.upcomingDeadlines.length > 0) {
-            setUpcomingDeadlines(breakdown.upcomingDeadlines);
-          }
-          if (breakdown.auditHistory.length > 0) {
-            setAuditHistory(breakdown.auditHistory);
-          }
+          setRegulatoryFrameworks(breakdown.regulatoryFrameworks);
+          setComplianceByCategory(breakdown.complianceByCategory);
+          setUpcomingDeadlines(breakdown.upcomingDeadlines);
+          setAuditHistory(breakdown.auditHistory);
+          const upcoming = [...scheduled].sort((a, b) => (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? ''));
+          setNextInspection(upcoming[0] ?? null);
+          setSyncedAt(new Date().toLocaleTimeString());
         }
       } catch (err) {
-        if (!cancelled) {
+        if (!isCancelled()) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load compliance items');
           setNonComplianceItems([]);
         }
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!isCancelled()) setIsLoading(false);
       }
-    };
-    load();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    load(() => cancelled);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [load]);
+
+  /** Audit-readiness checklist: every open non-compliance and every upcoming deadline. */
+  const handlePrepareChecklist = () =>
+    exportToCsv('audit-readiness-checklist', [
+      ...nonComplianceItems
+        .filter((i) => (i.status || '').toLowerCase() !== 'closed')
+        .map((i) => ({ item: i.requirement, framework: i.framework, owner: i.owner, due: '', source: 'Open non-compliance', done: '' })),
+      ...upcomingDeadlines.map((d) => ({ item: d.requirement, framework: d.framework, owner: '', due: d.dueDate, source: `Deadline (${d.priority})`, done: '' })),
+    ]);
 
   const handleExport = () => {
     const csv = rowsToCsv(
@@ -216,7 +185,12 @@ export default function ComplianceReportsPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="px-4 py-2 border border-blue-100 bg-blue-50 text-blue-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-blue-100 transition-colors flex items-center gap-2">
+          <button
+            onClick={() => load()}
+            disabled={isLoading}
+            title={syncedAt ? `Last synced ${syncedAt}` : undefined}
+            className="px-4 py-2 border border-blue-100 bg-blue-50 text-blue-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-blue-100 transition-colors flex items-center gap-2 disabled:opacity-50"
+          >
             <RefreshCcw className="w-4 h-4" /> Sync Status
           </button>
           <button
@@ -314,9 +288,9 @@ export default function ComplianceReportsPage() {
             <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
               <Scale className="w-4 h-4 text-orange-600" /> Regulatory Framework Status
             </h3>
-            <button className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
+            <Link href="/hr/safety/audits/findings" className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
               View Details <ChevronRight className="w-3 h-3" />
-            </button>
+            </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -477,9 +451,9 @@ export default function ComplianceReportsPage() {
           <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
             <FileText className="w-4 h-4 text-orange-600" /> Recent Audit History
           </h3>
-          <button className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
+          <Link href="/hr/safety/audits/inspections" className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
             View All Audits <ChevronRight className="w-3 h-3" />
-          </button>
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -527,10 +501,21 @@ export default function ComplianceReportsPage() {
           <Info className="w-5 h-5" />
         </div>
         <div>
-          <p className="text-[11px] font-bold text-blue-900">Next scheduled external audit: March 15, 2024</p>
-          <p className="text-[10px] text-blue-700 mt-1">OSHA compliance inspection covering manufacturing and warehouse facilities. Prepare documentation and ensure all corrective actions are closed.</p>
+          <p className="text-[11px] font-bold text-blue-900">
+            {nextInspection
+              ? `Next scheduled inspection: ${nextInspection.scheduledDate} · ${nextInspection.title}`
+              : 'No inspection is scheduled'}
+          </p>
+          <p className="text-[10px] text-blue-700 mt-1">
+            {nextInspection
+              ? `${nextInspection.auditType ?? 'Inspection'} of ${nextInspection.area ?? 'the site'} by ${nextInspection.auditor ?? 'the auditor'}. Close open non-compliances and corrective actions before it.`
+              : 'Schedule inspections under Safety > Audits.'}
+          </p>
         </div>
-        <button className="ml-auto px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-colors flex items-center gap-1 whitespace-nowrap">
+        <button
+          onClick={handlePrepareChecklist}
+          className="ml-auto px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-blue-700 transition-colors flex items-center gap-1 whitespace-nowrap"
+        >
           Prepare Checklist <ExternalLink className="w-3 h-3" />
         </button>
       </div>

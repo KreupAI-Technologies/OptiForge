@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   BarChart3,
   TrendingUp,
@@ -40,9 +41,9 @@ import {
   AreaChart,
   Legend
 } from 'recharts';
+import { Incident, SafetyIncidentsService } from '@/services/safety-incidents.service';
 import {
   HrSafetyService,
-  SafetyReport,
   IncidentShiftBucket,
   IncidentRootCause,
   rowsToCsv,
@@ -61,21 +62,14 @@ interface RecentIncidentRow {
 // Type -> palette map (colors are stable labels, not data)
 const INCIDENT_TYPE_COLORS = ['#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6', '#6b7280'];
 
-// Fallback defaults for the shift/root-cause breakdowns; overwritten by the
-// server-aggregated feed (getIncidentBreakdowns) so the UI never renders empty.
-const DEFAULT_INCIDENTS_BY_SHIFT: IncidentShiftBucket[] = [
-  { shift: 'Morning (6AM-2PM)', count: 22, percentage: 47 },
-  { shift: 'Afternoon (2PM-10PM)', count: 15, percentage: 32 },
-  { shift: 'Night (10PM-6AM)', count: 10, percentage: 21 }
-];
-
-const DEFAULT_ROOT_CAUSES: IncidentRootCause[] = [
-  { cause: 'Inadequate Training', count: 14, percentage: 30 },
-  { cause: 'Equipment Failure', count: 11, percentage: 23 },
-  { cause: 'Procedural Violation', count: 9, percentage: 19 },
-  { cause: 'Environmental', count: 8, percentage: 17 },
-  { cause: 'Human Error', count: 5, percentage: 11 }
-];
+const SEVERITY_BAND: Record<string, string> = { critical: 'High', serious: 'High', moderate: 'Medium', minor: 'Low' };
+const STATUS_LABEL: Record<string, string> = {
+  reported: 'Reported',
+  investigating: 'Under Investigation',
+  'action-pending': 'Action Required',
+  closed: 'Closed',
+};
+const DAY = 86400000;
 
 export default function IncidentAnalyticsPage() {
   const [dateRange, setDateRange] = useState('last6months');
@@ -83,31 +77,43 @@ export default function IncidentAnalyticsPage() {
   const [monthlyTrends, setMonthlyTrends] = useState<
     Array<{ month: string; incidents: number; nearMisses: number; lostDays: number }>
   >([]);
-  const [incidentsByShift, setIncidentsByShift] = useState<IncidentShiftBucket[]>(
-    DEFAULT_INCIDENTS_BY_SHIFT,
-  );
-  const [rootCauses, setRootCauses] = useState<IncidentRootCause[]>(
-    DEFAULT_ROOT_CAUSES,
-  );
+  const [incidentsByShift, setIncidentsByShift] = useState<IncidentShiftBucket[]>([]);
+  const [rootCauses, setRootCauses] = useState<IncidentRootCause[]>([]);
+  const [allIncidents, setAllIncidents] = useState<Incident[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [severityFilter, setSeverityFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // derived from fetched recentIncidents
+  // Window = the chosen date range; the prior window of the same length gives the trends.
+  const windowDays = dateRange === 'last30days' ? 30 : dateRange === 'last3months' ? 91 : dateRange === 'lastyear' ? 365 : 182;
+  const now = Date.now();
+  const inWindow = (i: Incident, from: number, to: number) => {
+    const t = new Date(i.incidentDate).getTime();
+    return t >= from && t < to;
+  };
+  const current = allIncidents.filter((i) => inWindow(i, now - windowDays * DAY, now + DAY));
+  const prior = allIncidents.filter((i) => inWindow(i, now - 2 * windowDays * DAY, now - windowDays * DAY));
+  const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 1000) / 10 : 0);
+  const resolutionDays = (rows: Incident[]) => {
+    const closed = rows.filter((i) => i.closedAt);
+    return closed.length
+      ? Math.round((closed.reduce((t, i) => t + (new Date(i.closedAt!).getTime() - new Date(i.reportedDate).getTime()) / DAY, 0) / closed.length) * 10) / 10
+      : 0;
+  };
+  const closedShare = (rows: Incident[]) => (rows.length ? Math.round((rows.filter((i) => i.status === 'closed').length / rows.length) * 1000) / 10 : 0);
+  const nearMissCount = (rows: Incident[]) => rows.filter((i) => i.type === 'near-miss').length;
   const analyticsStats = {
     totalIncidents: recentIncidents.length,
-    incidentsTrend: -12, // derived trend unavailable without prior-period data
-    avgResolutionTime: 4.2, // derived: resolution durations not on report list
-    resolutionTrend: -8,
-    nearMisses: recentIncidents.filter((i) => (i.severity || '').toLowerCase() === 'low').length,
-    nearMissTrend: 15,
-    safetyScore: recentIncidents.length
-      ? Math.round(
-          (recentIncidents.filter((i) => i.status === 'Closed').length /
-            recentIncidents.length) *
-            1000,
-        ) / 10
-      : 0,
-    scoreTrend: 2.1,
+    incidentsTrend: pct(current.length, prior.length),
+    avgResolutionTime: resolutionDays(current),
+    resolutionTrend: pct(resolutionDays(current), resolutionDays(prior)),
+    nearMisses: nearMissCount(current),
+    nearMissTrend: pct(nearMissCount(current), nearMissCount(prior)),
+    // Share of incidents in the window that are fully closed out.
+    safetyScore: closedShare(current),
+    scoreTrend: Math.round((closedShare(current) - closedShare(prior)) * 10) / 10,
   };
 
   const incidentsByType = (() => {
@@ -152,23 +158,12 @@ export default function IncidentAnalyticsPage() {
               : 6;
       try {
         const [rows, trends, breakdowns] = await Promise.all([
-          HrSafetyService.getReports('analytics'),
+          SafetyIncidentsService.list(),
           HrSafetyService.getTrends(monthsBack),
           HrSafetyService.getIncidentBreakdowns(),
         ]);
-        const mapped: RecentIncidentRow[] = rows.map((row: SafetyReport) => {
-          const meta = (row.meta || {}) as any;
-          return {
-            id: String(row.id),
-            type: row.label ?? row.category ?? '',
-            location: row.department ?? meta.location ?? '',
-            date: row.period ?? row.dueDate ?? '',
-            severity: row.severity ?? '',
-            status: row.status ?? '',
-          };
-        });
         if (!cancelled) {
-          setRecentIncidents(mapped);
+          setAllIncidents(rows);
           setMonthlyTrends(
             trends.monthlyTrends.map((m) => ({
               month: m.month,
@@ -177,17 +172,13 @@ export default function IncidentAnalyticsPage() {
               lostDays: m.lostDays,
             })),
           );
-          if (breakdowns.incidentsByShift.length > 0) {
-            setIncidentsByShift(breakdowns.incidentsByShift);
-          }
-          if (breakdowns.rootCauses.length > 0) {
-            setRootCauses(breakdowns.rootCauses);
-          }
+          setIncidentsByShift(breakdowns.incidentsByShift);
+          setRootCauses(breakdowns.rootCauses);
         }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load incident analytics');
-          setRecentIncidents([]);
+          setAllIncidents([]);
           setMonthlyTrends([]);
         }
       } finally {
@@ -199,6 +190,23 @@ export default function IncidentAnalyticsPage() {
       cancelled = true;
     };
   }, [dateRange]);
+
+  useEffect(() => {
+    const cutoff = Date.now() - windowDays * DAY;
+    setRecentIncidents(
+      allIncidents
+        .filter((i) => new Date(i.incidentDate).getTime() >= cutoff)
+        .map((i) => ({
+          id: i.incidentNumber,
+          type: i.type,
+          location: i.department ? `${i.location} · ${i.department}` : i.location,
+          date: i.incidentDate,
+          severity: SEVERITY_BAND[i.severity] ?? i.severity,
+          status: STATUS_LABEL[i.status] ?? i.status,
+        }))
+        .filter((i) => (!severityFilter || i.severity === severityFilter) && (!statusFilter || i.status === statusFilter)),
+    );
+  }, [allIncidents, windowDays, severityFilter, statusFilter]);
 
   const handleExport = () => {
     const csv = rowsToCsv(
@@ -241,7 +249,10 @@ export default function IncidentAnalyticsPage() {
             <option value="last6months">Last 6 Months</option>
             <option value="lastyear">Last Year</option>
           </select>
-          <button className="px-4 py-2 border border-blue-100 bg-blue-50 text-blue-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-blue-100 transition-colors flex items-center gap-2">
+          <button
+            onClick={() => setShowFilters((v) => !v)}
+            className="px-4 py-2 border border-blue-100 bg-blue-50 text-blue-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-blue-100 transition-colors flex items-center gap-2"
+          >
             <Filter className="w-4 h-4" /> Advanced Filters
           </button>
           <button
@@ -253,6 +264,32 @@ export default function IncidentAnalyticsPage() {
           </button>
         </div>
       </div>
+
+      {showFilters && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-xs">
+          <label className="flex items-center gap-1">
+            Severity
+            <select value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="border rounded px-2 py-1 bg-white">
+              <option value="">All</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </label>
+          <label className="flex items-center gap-1">
+            Status
+            <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="border rounded px-2 py-1 bg-white">
+              <option value="">All</option>
+              {Object.values(STATUS_LABEL).map((l) => (
+                <option key={l}>{l}</option>
+              ))}
+            </select>
+          </label>
+          <button onClick={() => { setSeverityFilter(''); setStatusFilter(''); }} className="text-blue-700 underline">
+            Clear
+          </button>
+        </div>
+      )}
 
       {isLoading && (
         <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
@@ -281,7 +318,7 @@ export default function IncidentAnalyticsPage() {
           </div>
           <div className="flex items-center gap-1 mt-6">
             <ArrowDownRight className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-600 font-black">{Math.abs(analyticsStats.incidentsTrend)}% vs last period</span>
+            <span className="text-[10px] text-green-600 font-black">{analyticsStats.incidentsTrend > 0 ? '+' : ''}{analyticsStats.incidentsTrend}% vs last period</span>
           </div>
         </div>
 
@@ -297,7 +334,7 @@ export default function IncidentAnalyticsPage() {
           </div>
           <div className="flex items-center gap-1 mt-6">
             <ArrowDownRight className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-600 font-black">{Math.abs(analyticsStats.resolutionTrend)}% faster</span>
+            <span className="text-[10px] text-green-600 font-black">{analyticsStats.resolutionTrend > 0 ? '+' : ''}{analyticsStats.resolutionTrend}% vs last period</span>
           </div>
         </div>
 
@@ -313,14 +350,14 @@ export default function IncidentAnalyticsPage() {
           </div>
           <div className="flex items-center gap-1 mt-6">
             <ArrowUpRight className="w-4 h-4 text-yellow-500" />
-            <span className="text-[10px] text-yellow-600 font-black">+{analyticsStats.nearMissTrend}% reported</span>
+            <span className="text-[10px] text-yellow-600 font-black">{analyticsStats.nearMissTrend > 0 ? '+' : ''}{analyticsStats.nearMissTrend}% reported</span>
           </div>
         </div>
 
         <div className="bg-gray-900 p-3 rounded-2xl text-white shadow-xl relative overflow-hidden">
           <div className="relative z-10 flex justify-between items-start">
             <div>
-              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Safety Score</p>
+              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Closed Out</p>
               <p className="text-3xl font-black text-white mt-1 italic tracking-tighter leading-none">{analyticsStats.safetyScore}%</p>
             </div>
             <div className="p-3 bg-gray-800 rounded-xl text-green-500">
@@ -329,7 +366,7 @@ export default function IncidentAnalyticsPage() {
           </div>
           <div className="flex items-center gap-1 mt-6">
             <TrendingUp className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-500 font-black">+{analyticsStats.scoreTrend}% improvement</span>
+            <span className="text-[10px] text-green-500 font-black">{analyticsStats.scoreTrend > 0 ? '+' : ''}{analyticsStats.scoreTrend} pts closed vs last period</span>
           </div>
           <BarChart3 className="absolute -bottom-6 -right-6 w-24 h-24 text-white opacity-5 rotate-12" />
         </div>
@@ -461,9 +498,9 @@ export default function IncidentAnalyticsPage() {
           <h3 className="text-xs font-black text-gray-900 uppercase tracking-widest italic flex items-center gap-2">
             <FileWarning className="w-4 h-4 text-orange-600" /> Recent Incidents
           </h3>
-          <button className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
+          <Link href="/hr/safety/incidents/tracking" className="text-[10px] font-black text-orange-600 hover:text-orange-700 uppercase tracking-widest transition-colors flex items-center gap-1">
             View All <ChevronRight className="w-3 h-3" />
-          </button>
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
