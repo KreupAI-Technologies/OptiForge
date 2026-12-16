@@ -16,6 +16,8 @@ import {
 const today = () => new Date().toISOString().slice(0, 10);
 
 const STEP_TONE: Record<OrderStep, string> = {
+  confirm: 'bg-sky-600 hover:bg-sky-700 text-white',
+  approve: 'bg-teal-600 hover:bg-teal-700 text-white',
   'start-production': 'bg-blue-600 hover:bg-blue-700 text-white',
   ready: 'bg-indigo-600 hover:bg-indigo-700 text-white',
   ship: 'bg-purple-600 hover:bg-purple-700 text-white',
@@ -25,7 +27,7 @@ const STEP_TONE: Record<OrderStep, string> = {
 };
 
 /** Steps that need details before they run. */
-const NEEDS_DETAILS: OrderStep[] = ['ship', 'deliver', 'cancel'];
+const NEEDS_DETAILS: OrderStep[] = ['confirm', 'ship', 'deliver', 'cancel'];
 
 function StepDialog({
   order,
@@ -38,7 +40,7 @@ function StepDialog({
   onClose: () => void;
   onDone: (o: FulfilmentOrder) => void;
 }) {
-  const [details, setDetails] = useState<StepDetails>({ date: today(), shippingMethod: order.shippingMethod });
+  const [details, setDetails] = useState<StepDetails>({ date: today(), shippingMethod: order.shippingMethod, poNumber: order.poNumber });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof StepDetails) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -48,6 +50,10 @@ function StepDialog({
     e.preventDefault();
     if (step === 'ship' && !details.carrier?.trim() && !details.trackingNumber?.trim()) {
       setError('Give the carrier or the tracking number');
+      return;
+    }
+    if (step === 'confirm' && !details.poNumber?.trim()) {
+      setError("Give the customer's PO number");
       return;
     }
     if (step === 'cancel' && !details.reason?.trim()) {
@@ -96,6 +102,12 @@ function StepDialog({
               </label>
             </>
           )}
+          {step === 'confirm' && (
+            <label className="block text-sm">
+              <span className="text-gray-700">Customer PO number</span>
+              <input className={input} value={details.poNumber ?? ''} onChange={set('poNumber')} />
+            </label>
+          )}
           {step === 'cancel' && (
             <label className="block text-sm">
               <span className="text-gray-700">Reason</span>
@@ -104,7 +116,7 @@ function StepDialog({
           )}
           <label className="block text-sm">
             <span className="text-gray-700">
-              {step === 'ship' ? 'Shipped on' : step === 'deliver' ? 'Delivered on' : 'Date'}
+              {step === 'ship' ? 'Shipped on' : step === 'deliver' ? 'Delivered on' : step === 'confirm' ? 'Confirmed on' : 'Date'}
             </span>
             <input type="date" className={input} value={details.date ?? ''} max={today()} onChange={set('date')} />
           </label>
