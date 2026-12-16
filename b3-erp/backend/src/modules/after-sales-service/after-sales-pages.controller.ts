@@ -1,4 +1,15 @@
 import { Body, Controller, Get, NotFoundException, Param, Post, Put, Req } from '@nestjs/common';
+import {
+  AssignComplaintDto,
+  ComplaintNoteDto,
+  CreateComplaintDto,
+  CreateNpsDto,
+  CreateRatingDto,
+  CreateSurveyDto,
+  OptionalNoteDto,
+  SurveyResponseDto,
+  UpdateSurveyDto,
+} from './dto/feedback.dto';
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
 import { MovementKind, PartsMovementService } from './services/parts-movement.service';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
@@ -15,9 +26,49 @@ import { TroubleshootingService } from './services/troubleshooting.service';
 export class AfterSalesFeedbackController {
   constructor(private readonly feedback: ServiceFeedbackService) {}
 
+  @Get('summary')
+  summary() {
+    return this.feedback.summary();
+  }
+
   @Get('complaints')
   complaints() {
     return this.feedback.getComplaints();
+  }
+
+  @Post('complaints')
+  createComplaint(@Body() body: CreateComplaintDto) {
+    return this.feedback.createComplaint(body);
+  }
+
+  @Post('complaints/:id/acknowledge')
+  acknowledge(@Param('id') id: string) {
+    return this.feedback.acknowledge(id);
+  }
+
+  @Post('complaints/:id/assign')
+  assign(@Param('id') id: string, @Body() body: AssignComplaintDto) {
+    return this.feedback.assignComplaint(id, body.assignedTo);
+  }
+
+  @Post('complaints/:id/start')
+  start(@Param('id') id: string) {
+    return this.feedback.startComplaint(id);
+  }
+
+  @Post('complaints/:id/resolve')
+  resolve(@Param('id') id: string, @Body() body: ComplaintNoteDto) {
+    return this.feedback.resolveComplaint(id, body.text);
+  }
+
+  @Post('complaints/:id/close')
+  close(@Param('id') id: string, @Body() body: OptionalNoteDto) {
+    return this.feedback.closeComplaint(id, body.text);
+  }
+
+  @Post('complaints/:id/reopen')
+  reopen(@Param('id') id: string, @Body() body: ComplaintNoteDto) {
+    return this.feedback.reopenComplaint(id, body.text);
   }
 
   @Get('ratings')
@@ -25,14 +76,54 @@ export class AfterSalesFeedbackController {
     return this.feedback.getRatings();
   }
 
+  @Post('ratings')
+  createRating(@Body() body: CreateRatingDto) {
+    return this.feedback.createRating(body);
+  }
+
   @Get('nps')
   nps() {
     return this.feedback.getNps();
   }
 
+  @Post('nps')
+  createNps(@Body() body: CreateNpsDto) {
+    return this.feedback.createNps(body);
+  }
+
   @Get('surveys')
   surveys() {
     return this.feedback.getSurveys();
+  }
+
+  @Post('surveys')
+  createSurvey(@Body() body: CreateSurveyDto) {
+    return this.feedback.createSurvey(body);
+  }
+
+  @Get('surveys/:id')
+  survey(@Param('id') id: string) {
+    return this.feedback.getSurvey(id);
+  }
+
+  @Put('surveys/:id')
+  updateSurvey(@Param('id') id: string, @Body() body: UpdateSurveyDto) {
+    return this.feedback.updateSurvey(id, body);
+  }
+
+  @Post('surveys/:id/activate')
+  activateSurvey(@Param('id') id: string) {
+    return this.feedback.activateSurvey(id);
+  }
+
+  @Post('surveys/:id/close')
+  closeSurvey(@Param('id') id: string) {
+    return this.feedback.closeSurvey(id);
+  }
+
+  @Post('surveys/:id/responses')
+  respond(@Param('id') id: string, @Body() body: SurveyResponseDto) {
+    return this.feedback.recordSurveyResponse(id, body);
   }
 }
 
