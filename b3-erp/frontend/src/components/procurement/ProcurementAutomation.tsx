@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import { AutomationSettingsPanel } from './AutomationSettingsPanel'
 import {
   procurementAutomationRuleService,
   type ProcurementAutomationRule
@@ -108,6 +110,7 @@ interface ProcessMetric {
 }
 
 export default function ProcurementAutomation() {
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedRule, setSelectedRule] = useState<AutomationRule | null>(null)
   const [showAIConfig, setShowAIConfig] = useState(false)
@@ -744,7 +747,10 @@ export default function ProcurementAutomation() {
                         }`}>
                           {insight.status}
                         </span>
-                        <button className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition">
+                        <button
+                          onClick={() => setActiveTab('automation')}
+                          className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition"
+                        >
                           Take Action
                         </button>
                       </div>
@@ -832,7 +838,10 @@ export default function ProcurementAutomation() {
                     <Workflow className="w-16 h-16 text-gray-400 mb-2" />
                     <h4 className="text-lg font-medium text-gray-900 mb-2">Drag & Drop Workflow Designer</h4>
                     <p className="text-sm text-gray-600 mb-2">Create custom automated workflows with our visual builder</p>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <button
+                      onClick={() => router.push('/workflow/designer')}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                    >
                       Open Workflow Builder
                     </button>
                   </div>
@@ -940,110 +949,7 @@ export default function ProcurementAutomation() {
             </div>
           )}
 
-          {activeTab === 'configuration' && (
-            <div className="space-y-3">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">AI & Automation Configuration</h3>
-
-              {/* Configuration Sections */}
-              <div className="space-y-2">
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">AI Model Settings</h4>
-                  <div className="space-y-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Prediction Confidence Threshold</label>
-                      <input
-                        type="range"
-                        min="50"
-                        max="100"
-                        defaultValue="85"
-                        className="w-full"
-                      />
-                      <div className="flex justify-between text-xs text-gray-500 mt-1">
-                        <span>50%</span>
-                        <span>Current: 85%</span>
-                        <span>100%</span>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Learning Mode</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option>Continuous Learning</option>
-                        <option>Scheduled Training</option>
-                        <option>Manual Updates</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="flex items-center gap-2">
-                        <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                        <span className="text-sm text-gray-700">Enable real-time anomaly detection</span>
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Automation Rules</h4>
-                  <div className="space-y-3">
-                    <label className="flex items-center justify-between">
-                      <span className="text-sm text-gray-700">Auto-approve orders under threshold</span>
-                      <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                    </label>
-                    <label className="flex items-center justify-between">
-                      <span className="text-sm text-gray-700">Automatic supplier matching</span>
-                      <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                    </label>
-                    <label className="flex items-center justify-between">
-                      <span className="text-sm text-gray-700">Predictive demand ordering</span>
-                      <input type="checkbox" className="rounded border-gray-300" />
-                    </label>
-                    <label className="flex items-center justify-between">
-                      <span className="text-sm text-gray-700">Smart contract renewals</span>
-                      <input type="checkbox" className="rounded border-gray-300" defaultChecked />
-                    </label>
-                  </div>
-                </div>
-
-                <div className="bg-white border border-gray-200 rounded-lg p-3">
-                  <h4 className="font-semibold text-gray-900 mb-2">Integration Settings</h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">ERP Integration</label>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm">
-                          Connected: SAP S/4HANA
-                        </div>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Settings className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700">Settings</span>
-                        </button>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">AI Platform</label>
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-purple-100 text-purple-700 px-3 py-2 rounded-lg text-sm">
-                          Azure AI Services
-                        </div>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                          <Settings className="w-4 h-4 text-gray-600" />
-                          <span className="text-gray-700">Settings</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-3">
-                  <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
-                    Reset to Defaults
-                  </button>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                    Save Configuration
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
+          {activeTab === 'configuration' && <AutomationSettingsPanel />}
         </div>
       </div>
 

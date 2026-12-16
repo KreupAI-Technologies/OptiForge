@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import { SpendOpportunityModal } from './SpendOpportunityModal'
 import {
   procurementReportTemplateService,
   type ProcurementReportTemplate,
@@ -104,9 +106,12 @@ interface SavingsOpportunity {
   timeframe: string
   impact: 'low' | 'medium' | 'high'
   status: 'identified' | 'in_progress' | 'realized'
+  description?: string
 }
 
 export default function SpendAnalysis() {
+  const router = useRouter()
+  const [openOpportunity, setOpenOpportunity] = useState<SavingsOpportunity | null>(null)
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedPeriod, setSelectedPeriod] = useState('ytd')
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -140,7 +145,7 @@ export default function SpendAnalysis() {
   const [spendByCategory, setSpendByCategory] = useState<SpendData[]>([])
   const [monthlySpendTrend, setMonthlySpendTrend] = useState<{ month: string; actual: number; budget: number; forecast: number }[]>([])
   const [savingsOpportunities, setSavingsOpportunities] = useState<SavingsOpportunity[]>([])
-  const [topSupplierSpend, setTopSupplierSpend] = useState<{ supplier: string; spend: number; category: string; invoices: number; avgDays: number }[]>([])
+  const [topSupplierSpend, setTopSupplierSpend] = useState<{ vendorId: string; supplier: string; spend: number; category: string; invoices: number; avgDays: number }[]>([])
 
   useEffect(() => {
     const load = async () => {
@@ -186,12 +191,14 @@ export default function SpendAnalysis() {
             difficulty: (s.effort as SavingsOpportunity['difficulty']) ?? 'medium',
             timeframe: s.timeline ?? '',
             impact: (s.impact as SavingsOpportunity['impact']) ?? 'medium',
-            status: (s.status as SavingsOpportunity['status']) ?? 'identified'
+            status: (s.status as SavingsOpportunity['status']) ?? 'identified',
+            description: s.description ?? ''
           }))
         )
 
         setTopSupplierSpend(
           (vendors ?? []).map((v: any) => ({
+            vendorId: v.vendorId ?? '',
             supplier: v.vendorName ?? '',
             spend: v.totalSpend ?? 0,
             category: Array.isArray(v.categories) ? (v.categories[0] ?? '') : (v.categories ?? ''),
@@ -735,7 +742,11 @@ export default function SpendAnalysis() {
                             </div>
                           </td>
                           <td className="px-4 py-3">
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <button
+                              onClick={() => supplier.vendorId && router.push(`/procurement/vendors/view/${supplier.vendorId}`)}
+                              disabled={!supplier.vendorId}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                            >
                               <span className="text-gray-700">View</span>
                               <ChevronRight className="w-4 h-4 text-gray-600" />
                             </button>
@@ -866,7 +877,10 @@ export default function SpendAnalysis() {
                       </span>
                     </div>
 
-                    <button className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm">
+                    <button
+                      onClick={() => setOpenOpportunity(opp)}
+                      className="w-full px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm"
+                    >
                       View Details
                     </button>
                   </div>
@@ -1127,6 +1141,7 @@ export default function SpendAnalysis() {
           setIsDashboardCustomizationModalOpen(false)
         }}
       />
+      <SpendOpportunityModal opportunity={openOpportunity} onClose={() => setOpenOpportunity(null)} />
     </div>
   )
 }

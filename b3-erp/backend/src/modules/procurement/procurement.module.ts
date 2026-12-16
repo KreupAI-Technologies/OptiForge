@@ -107,6 +107,8 @@ import { VendorCollaborationService } from './services/vendor-collaboration.serv
 import { SupplierPortalService } from './services/supplier-portal.service';
 import { SupplierPortalController } from './controllers/supplier-portal.controller';
 import { MarketplaceService } from './services/marketplace.service';
+import { ProcurementAutomationSettings } from './entities/procurement-automation-settings.entity';
+import { ProcurementAutomationSettingsService } from './services/procurement-automation-settings.service';
 import { MarketplaceController } from './controllers/marketplace.controller';
 import { SupplierPortalMessage } from './entities/supplier-portal-message.entity';
 import { SupplierPortalDocument } from './entities/supplier-portal-document.entity';
@@ -172,6 +174,7 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
       ProcurementRiskAssessment,
       ProcurementComplianceRecord,
       SupplierDiversityProgram,
+      ProcurementAutomationSettings,
     ]),
     forwardRef(() => WorkflowModule),
     // LedgerPostingService: goods receipts post to the ledger (GAP-14).
@@ -251,6 +254,7 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
     SourcingStrategyService,
     SupplierPortalService,
     MarketplaceService,
+    ProcurementAutomationSettingsService,
     ProcurementQualityService,
     ProcurementReportTemplateService,
     ProcurementAutomationRuleService,

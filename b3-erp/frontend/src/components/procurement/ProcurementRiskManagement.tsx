@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service';
+import { SupplierRiskUpdateModal } from './SupplierRiskUpdateModal';
 import {
   procurementRiskAssessmentService,
   ProcurementRiskAssessment,
@@ -211,6 +213,8 @@ export default function ProcurementRiskManagement() {
   const [riskAssessments, setRiskAssessments] = useState<ProcurementRiskAssessment[]>([]);
   const [riskBusy, setRiskBusy] = useState(false);
   const [riskError, setRiskError] = useState<string | null>(null);
+  const [updatingSupplier, setUpdatingSupplier] = useState<{ id: string; name: string; category?: string } | null>(null);
+  const router = useRouter();
 
   const loadRisks = useCallback(async () => {
     setRiskBusy(true);
@@ -859,11 +863,19 @@ export default function ProcurementRiskManagement() {
                         <span>Last Review: {risk.lastReviewDate}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <button className="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center gap-1">
+                        <button
+                          onClick={() => risk.id && router.push(`/procurement/vendors/view/${risk.id}`)}
+                          disabled={!risk.id}
+                          className="px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center gap-1 disabled:opacity-50"
+                        >
                           <Eye className="w-4 h-4" />
                           View
                         </button>
-                        <button className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center gap-1">
+                        <button
+                          onClick={() => setUpdatingSupplier({ id: risk.id, name: risk.title, category: risk.category })}
+                          disabled={!risk.id}
+                          className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center gap-1 disabled:opacity-50"
+                        >
                           <Edit className="w-4 h-4" />
                           Update
                         </button>
@@ -876,6 +888,13 @@ export default function ProcurementRiskManagement() {
           )}
         </div>
       </div>
+      <SupplierRiskUpdateModal
+        supplier={updatingSupplier}
+        onClose={() => setUpdatingSupplier(null)}
+        onSaved={() => {
+          void loadRisks();
+        }}
+      />
     </div>
   );
 }

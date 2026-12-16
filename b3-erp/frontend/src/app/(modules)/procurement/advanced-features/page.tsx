@@ -657,10 +657,13 @@ export default function AdvancedFeaturesPage() {
                                     </p>
                                 </div>
                             </div>
-                            <Button className="bg-white text-gray-900 hover:bg-gray-100">
+                            <Link
+                                href="/support/tickets/create"
+                                className="inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-100"
+                            >
                                 Request Feature
                                 <ArrowRight className="h-4 w-4 ml-2" />
-                            </Button>
+                            </Link>
                         </div>
                     </CardContent>
                 </Card>
