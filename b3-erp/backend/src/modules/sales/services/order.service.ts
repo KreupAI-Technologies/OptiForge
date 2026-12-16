@@ -10,6 +10,7 @@ import { InvoiceService } from '../../finance/services/invoice.service';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
 import { DataSource } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { v4 as uuidv4 } from 'uuid';
 import {
   SalesOrder,
@@ -65,8 +66,12 @@ const EXTRA_FIELDS: (keyof SalesOrder)[] = [
   'tags',
 ];
 
-/** Fulfilment steps after approval, with the statuses each may start from. */
+/** Order steps (confirm, approve, then fulfilment), with the statuses each may start from. */
 export const ORDER_STEPS = {
+  /** The customer's PO is in hand: the draft becomes a confirmed order. */
+  confirm: { from: [OrderStatus.DRAFT], to: OrderStatus.CONFIRMED },
+  /** Commercial approval: the order may go to production and be billed. */
+  approve: { from: [OrderStatus.CONFIRMED], to: OrderStatus.APPROVED },
   'start-production': {
     from: [OrderStatus.APPROVED, OrderStatus.HANDOVER_ACCEPTED],
     to: OrderStatus.IN_PRODUCTION,
@@ -132,7 +137,14 @@ export class OrderService {
   async advance(
     id: string,
     step: OrderStep,
-    data: { carrier?: string; trackingNumber?: string; shippingMethod?: string; date?: string; reason?: string } = {},
+    data: {
+      carrier?: string;
+      trackingNumber?: string;
+      shippingMethod?: string;
+      date?: string;
+      reason?: string;
+      poNumber?: string;
+    } = {},
   ): Promise<SalesOrder> {
     const rule = ORDER_STEPS[step];
     if (!rule) {
@@ -149,7 +161,21 @@ export class OrderService {
       throw new BadRequestException('Give the date as YYYY-MM-DD');
     }
     const patch: Record<string, unknown> = { status: rule.to };
-    if (step === 'ship') {
+    const actor = TenantContext.current()?.username ?? 'system';
+    if (step === 'confirm') {
+      const poNumber = data.poNumber?.trim() || order.poNumber?.trim();
+      if (!poNumber) {
+        throw new BadRequestException(`Give the customer's PO number to confirm order ${order.orderNumber}`);
+      }
+      if (!order.items?.length || !(Number(order.totalAmount) > 0)) {
+        throw new BadRequestException(`Order ${order.orderNumber} has no priced lines to confirm`);
+      }
+      Object.assign(patch, { poNumber, confirmedAt: when, confirmedBy: actor });
+    } else if (step === 'approve') {
+      const raw = await (this.prisma.salesOrder as any).findUnique({ where: { id }, select: { createdBy: true } });
+      assertNotOwnRecord(raw as Record<string, unknown> | null);
+      Object.assign(patch, { approvedAt: when, approvedBy: actor });
+    } else if (step === 'ship') {
       if (!data.carrier?.trim() && !data.trackingNumber?.trim()) {
         throw new BadRequestException('Give the carrier or the tracking number');
       }
@@ -175,6 +201,12 @@ export class OrderService {
     });
     if (moved.count !== 1) {
       throw new BadRequestException(`Order ${order.orderNumber} changed meanwhile; reload and try again`);
+    }
+    if (step === 'confirm' || step === 'approve') {
+      await this.eventBusService.emit<any>(
+        step === 'confirm' ? WorkflowEventType.ORDER_CONFIRMED : WorkflowEventType.ORDER_APPROVED,
+        { orderId: id, orderNumber: order.orderNumber, userId: actor },
+      );
     }
     return this.findOne(id);
   }

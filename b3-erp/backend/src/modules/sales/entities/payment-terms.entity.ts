@@ -56,6 +56,10 @@ export class PaymentTerms {
   @Column({ default: true })
   isSystem: boolean;
 
+  /** The company's default terms for new quotations and orders (one per company). */
+  @Column({ default: false })
+  isDefault: boolean;
+
   @CreateDateColumn()
   createdAt: Date;
 

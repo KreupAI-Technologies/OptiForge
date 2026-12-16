@@ -44,6 +44,17 @@ export class SalesReport {
   @Column({ type: 'varchar', default: 'ready' })
   status: string;
 
+  /** First and last day the report covers. */
+  @Column({ type: 'date', nullable: true })
+  fromDate: Date | null;
+
+  @Column({ type: 'date', nullable: true })
+  toDate: Date | null;
+
+  /** The report's table, as generated from the orders: column headings and rows. */
+  @Column({ type: 'jsonb', nullable: true })
+  data: { columns: { key: string; label: string }[]; rows: Record<string, string | number>[] } | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
