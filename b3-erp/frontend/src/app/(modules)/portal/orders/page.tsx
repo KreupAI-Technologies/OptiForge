@@ -64,6 +64,8 @@ export default function PortalOrdersPage() {
     const [orders, setOrders] = useState<DisplayOrder[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState('');
 
     useEffect(() => {
         let cancelled = false;
@@ -106,6 +108,11 @@ export default function PortalOrdersPage() {
         return () => { cancelled = true; };
     }, []);
 
+    const q = search.trim().toLowerCase();
+    const visibleOrders = orders.filter((o) =>
+        (!statusFilter || o.status === statusFilter) &&
+        (!q || o.id.toLowerCase().includes(q) || o.items.toLowerCase().includes(q)));
+
     return (
         <div className="w-full min-h-screen bg-gray-50 p-3">
             <div className="mb-3 flex items-center justify-between">
@@ -128,13 +135,18 @@ export default function PortalOrdersPage() {
                     <input
                         type="text"
                         placeholder="Search by order ID or item name..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
                         className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                 </div>
-                <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700">
+                <label className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg text-gray-700">
                     <Filter className="w-4 h-4" />
-                    Filter Status
-                </button>
+                    <select aria-label="Filter status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="bg-transparent text-sm focus:outline-none">
+                        <option value="">All statuses</option>
+                        {Array.from(new Set(orders.map((o) => o.status))).map((s) => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                </label>
             </div>
 
             {isLoading && (
@@ -157,7 +169,7 @@ export default function PortalOrdersPage() {
 
             {/* Orders List */}
             <div className="space-y-3">
-                {orders.map((order) => (
+                {visibleOrders.map((order) => (
                     <div key={order.id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                         <div className="p-6 border-b border-gray-100 flex flex-wrap gap-2 justify-between items-start">
                             <div className="flex gap-2">
@@ -172,9 +184,9 @@ export default function PortalOrdersPage() {
                             </div>
                             <div className="text-right">
                                 <p className="text-2xl font-bold text-gray-900">{order.total}</p>
-                                <button className="text-sm text-blue-600 hover:underline mt-1 flex items-center justify-end gap-1">
-                                    View Invoice <ChevronRight className="w-4 h-4" />
-                                </button>
+                                <Link href="/portal/documents" className="text-sm text-blue-600 hover:underline mt-1 flex items-center justify-end gap-1">
+                                    Invoices &amp; Documents <ChevronRight className="w-4 h-4" />
+                                </Link>
                             </div>
                         </div>
 

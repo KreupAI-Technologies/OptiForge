@@ -85,6 +85,14 @@ const EMPTY_COUNTS: TaskCounts = {
     critical: 0,
 };
 
+const isDueToday = (due?: string) => {
+    if (!due) return false;
+    const d = new Date(due);
+    if (Number.isNaN(d.getTime())) return false;
+    const now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+};
+
 export default function TaskInbox() {
     const { user } = useAuth();
     const [tasks, setTasks] = useState<UserTask[]>([]);
@@ -93,6 +101,7 @@ export default function TaskInbox() {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -154,7 +163,7 @@ export default function TaskInbox() {
         return () => {
             cancelled = true;
         };
-    }, [user?.id]);
+    }, [user?.id, reloadKey]);
 
     const getPriorityStyles = (priority: string) => {
         switch (priority) {
@@ -193,8 +202,11 @@ export default function TaskInbox() {
         if (activeTab === 'pending') return task.status === 'pending';
         if (activeTab === 'overdue') return task.slaStatus === 'breached';
         if (activeTab === 'critical') return task.priority === 'critical';
+        if (activeTab === 'today') return isDueToday(task.dueDate);
         return true;
     });
+    const overdueCount = tasks.filter((t) => t.slaStatus === 'breached').length;
+    const dueTodayCount = tasks.filter((t) => t.status !== 'completed' && isDueToday(t.dueDate)).length;
 
     return (
         <div className="h-[calc(100vh-64px)] flex flex-col overflow-hidden bg-gray-50">
@@ -213,11 +225,12 @@ export default function TaskInbox() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-500">
-                            <RefreshCw className="w-4 h-4" />
-                        </button>
-                        <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                            <Zap className="w-4 h-4" /> Process All
+                        <button
+                            onClick={() => setReloadKey((k) => k + 1)}
+                            title="Refresh"
+                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-gray-500"
+                        >
+                            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                         </button>
                     </div>
                 </div>
@@ -442,9 +455,9 @@ export default function TaskInbox() {
                             <AlertTriangle className="w-4 h-4" /> Urgent Attention
                         </h4>
                         <p className="text-[11px] text-orange-700">
-                            2 tasks are overdue and require immediate attention. Customer quotation and quality inspection deadlines have passed.
+                            {overdueCount} task{overdueCount === 1 ? ' is' : 's are'} past their SLA and need immediate attention.
                         </p>
-                        <button className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
+                        <button onClick={() => setActiveTab('overdue')} className="mt-3 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
                             View Overdue Tasks <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>
@@ -454,9 +467,9 @@ export default function TaskInbox() {
                             <Clock className="w-4 h-4" /> Due Today
                         </h4>
                         <p className="text-[11px] text-blue-700">
-                            3 tasks are due today. Review and process them before end of business to maintain SLA compliance.
+                            {dueTodayCount} task{dueTodayCount === 1 ? ' is' : 's are'} due today. Process them before end of business to keep within SLA.
                         </p>
-                        <button className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                        <button onClick={() => setActiveTab('today')} className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
                             View Today's Tasks <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>

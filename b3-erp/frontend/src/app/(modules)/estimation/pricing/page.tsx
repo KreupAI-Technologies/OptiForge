@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, DollarSign, TrendingUp, Package, Calendar, Percent, Download, ChevronLeft, ChevronRight, Tag, Activity } from 'lucide-react';
 import { estimationPriceListService } from '@/services/estimation-price-list.service';
+import { exportReport } from '@/lib/report-export';
 
 const COMPANY_ID = 'company-001';
 
@@ -224,7 +225,7 @@ export default function PricingPage() {
           <option value="inactive">Inactive</option>
           <option value="expired">Expired</option>
         </select>
-        <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button onClick={() => exportReport('Price Lists', filteredPriceLists)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
           <Download className="h-4 w-4" />
           <span>Export</span>
         </button>

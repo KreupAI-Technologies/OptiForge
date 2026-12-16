@@ -8,6 +8,7 @@ import {
   CheckCircle, Clock, Activity, User, Building2, Package,
   MoreVertical, Download, Send, Copy, AlertCircle
 } from 'lucide-react';
+import { exportReport } from '@/lib/report-export';
 
 interface BOQItem {
   id: string;
@@ -113,6 +114,36 @@ export default function ViewBOQPage() {
 
   const [boq, setBoq] = useState<BOQ | null>(null);
   const [boqItems, setBoqItems] = useState<BOQItem[]>([]);
+  const [notes, setNotes] = useState<string>('');
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
+
+  const handleSend = async () => {
+    if (!boq) return;
+    if (boq.status !== 'draft') {
+      setActionMsg(`Only a draft BOQ can be sent for review (this one is ${boq.status.replace(/_/g, ' ')}).`);
+      return;
+    }
+    try {
+      await estimationBOQService.submitForReview(boqId);
+      setBoq({ ...boq, status: 'under_review' });
+      setActionMsg('Sent for review.');
+    } catch (e) {
+      setActionMsg(e instanceof Error ? e.message : 'Could not send the BOQ for review');
+    }
+  };
+
+  const handleAddNote = async () => {
+    const note = window.prompt('Add a note to this BOQ');
+    if (!note || !note.trim()) return;
+    const stamped = `[${new Date().toLocaleString()}] ${note.trim()}`;
+    const next = notes ? `${notes}\n${stamped}` : stamped;
+    try {
+      await estimationBOQService.update(boqId, { notes: next } as any);
+      setNotes(next);
+    } catch (e) {
+      setActionMsg(e instanceof Error ? e.message : 'Could not save the note');
+    }
+  };
   const [activities] = useState<BOQActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -124,6 +155,7 @@ export default function ViewBOQPage() {
       setLoadError(null);
       try {
         const raw = (await estimationBOQService.findOne(boqId)) as any;
+        setNotes(typeof raw?.notes === 'string' ? raw.notes : '');
         if (!cancelled && raw) {
           setBoq({
             id: raw.id ?? boqId,
@@ -191,6 +223,11 @@ export default function ViewBOQPage() {
           {loadError}
         </div>
       )}
+      {actionMsg && (
+        <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800" onClick={() => setActionMsg(null)}>
+          {actionMsg}
+        </div>
+      )}
       {!isLoading && !boq ? (
         <div className="p-6 text-gray-500">BOQ not found.</div>
       ) : !boq ? null : (
@@ -233,17 +270,13 @@ export default function ViewBOQPage() {
                 <Edit className="h-4 w-4" />
                 <span>Edit</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              <button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber}`, { ...boq, items: boqItems })} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                 <Download className="h-4 w-4" />
                 <span>Export</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+              <button onClick={handleSend} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
                 <Send className="h-4 w-4" />
                 <span>Send</span>
-              </button>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                <MoreVertical className="h-5 w-5 text-gray-600" />
-                <span className="text-gray-700">More</span>
               </button>
             </div>
           </div>
@@ -460,7 +493,7 @@ export default function ViewBOQPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">BOQ Items Breakdown</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button onClick={() => boq && exportReport(`BOQ ${boq.boqNumber} items`, boqItems)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                 <Download className="h-4 w-4" />
                 <span>Export Items</span>
               </button>
@@ -518,7 +551,7 @@ export default function ViewBOQPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Activity Timeline</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors">
+              <button onClick={handleAddNote} className="flex items-center space-x-2 px-4 py-2 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors">
                 <FileText className="h-4 w-4" />
                 <span>Add Note</span>
               </button>
@@ -526,7 +559,10 @@ export default function ViewBOQPage() {
 
             {/* Activities List */}
             <div className="space-y-2">
-              {activities.length === 0 && (
+              {notes && (
+                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-gray-800 whitespace-pre-line">{notes}</div>
+              )}
+              {activities.length === 0 && !notes && (
                 <p className="text-sm text-gray-500">No activity recorded.</p>
               )}
               {activities

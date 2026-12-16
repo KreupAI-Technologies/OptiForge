@@ -5,7 +5,7 @@ import { Folder, FileText, Image, MoreVertical, Search, Plus, Upload, Download, 
 import { collaborationOrphanService, type CollabFileItem, type CollabFolderItem } from '@/services/collaboration.service';
 
 interface FolderView { id: string; name: string; items: number; size: string; modified: string; }
-interface FileView { id: string; name: string; type: string; size: string; modified: string; owner: string; }
+interface FileView { id: string; name: string; type: string; size: string; modified: string; owner: string; starred: boolean; shared: boolean; updatedAt: number; }
 
 function formatBytes(bytes: number): string {
     const b = Number(bytes) || 0;
@@ -38,6 +38,8 @@ export default function FilesPage() {
     const [files, setFiles] = useState<FileView[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [quick, setQuick] = useState<'all' | 'recent' | 'starred' | 'shared'>('all');
 
     useEffect(() => {
         let cancelled = false;
@@ -64,6 +66,9 @@ export default function FilesPage() {
                     size: formatBytes(Number(f.sizeBytes ?? 0)),
                     modified: formatDate(f.updatedAt),
                     owner: f.owner ?? 'Unknown',
+                    starred: !!f.isStarred,
+                    shared: !!f.isShared,
+                    updatedAt: f.updatedAt ? new Date(f.updatedAt).getTime() || 0 : 0,
                 })));
             } catch (err) {
                 if (!cancelled) {
@@ -90,6 +95,13 @@ export default function FilesPage() {
         }
     };
 
+    const q = search.trim().toLowerCase();
+    const visibleFiles = files
+        .filter((f) => !q || f.name.toLowerCase().includes(q) || f.owner.toLowerCase().includes(q))
+        .filter((f) => quick !== 'starred' || f.starred)
+        .filter((f) => quick !== 'shared' || f.shared)
+        .sort((a, b) => (quick === 'recent' ? b.updatedAt - a.updatedAt : 0));
+
     return (
         <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
             <div className="w-full space-y-3">
@@ -105,29 +117,24 @@ export default function FilesPage() {
                             <input
                                 type="text"
                                 placeholder="Search files..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
                                 className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                             />
                         </div>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2 whitespace-nowrap">
-                            <Upload className="w-4 h-4" />
-                            Upload
-                        </button>
                     </div>
                 </div>
 
                 {/* Quick Access */}
                 <div className="flex gap-2 overflow-x-auto pb-2">
-                    <button className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap flex items-center gap-2">
+                    <button onClick={() => setQuick((q) => (q === 'recent' ? 'all' : 'recent'))} className={`px-4 py-2 border rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 ${quick === 'recent' ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
                         <Clock className="w-4 h-4" /> Recent
                     </button>
-                    <button className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap flex items-center gap-2">
+                    <button onClick={() => setQuick((q) => (q === 'starred' ? 'all' : 'starred'))} className={`px-4 py-2 border rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 ${quick === 'starred' ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
                         <Star className="w-4 h-4" /> Starred
                     </button>
-                    <button className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap flex items-center gap-2">
+                    <button onClick={() => setQuick((q) => (q === 'shared' ? 'all' : 'shared'))} className={`px-4 py-2 border rounded-lg text-sm font-medium whitespace-nowrap flex items-center gap-2 ${quick === 'shared' ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'}`}>
                         <Share2 className="w-4 h-4" /> Shared with me
-                    </button>
-                    <button className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 whitespace-nowrap flex items-center gap-2">
-                        <Trash2 className="w-4 h-4" /> Trash
                     </button>
                 </div>
 
@@ -150,9 +157,6 @@ export default function FilesPage() {
                             <div key={folder.id} className="bg-white p-3 rounded-xl border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                                 <div className="flex justify-between items-start mb-3">
                                     <Folder className="w-10 h-10 text-blue-500 fill-blue-100" />
-                                    <button className="p-1 hover:bg-gray-100 rounded-full">
-                                        <MoreVertical className="w-4 h-4 text-gray-400" />
-                                    </button>
                                 </div>
                                 <h3 className="font-semibold text-gray-900">{folder.name}</h3>
                                 <div className="flex justify-between items-center mt-2 text-xs text-gray-500">
@@ -187,17 +191,14 @@ export default function FilesPage() {
 
                     {isLoading ? (
                         <div className="text-sm text-gray-500 py-4">Loading files…</div>
-                    ) : files.length === 0 ? (
+                    ) : visibleFiles.length === 0 ? (
                         <div className="text-sm text-gray-500 py-4">No files found.</div>
                     ) : viewMode === 'grid' ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2">
-                            {files.map((file) => (
+                            {visibleFiles.map((file) => (
                                 <div key={file.id} className="bg-white p-3 rounded-xl border border-gray-200 hover:shadow-md transition-shadow cursor-pointer group">
                                     <div className="flex justify-between items-start mb-3">
                                         {getFileIcon(file.type)}
-                                        <button className="p-1 hover:bg-gray-100 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <MoreVertical className="w-4 h-4 text-gray-400" />
-                                        </button>
                                     </div>
                                     <h3 className="font-medium text-gray-900 truncate mb-1">{file.name}</h3>
                                     <p className="text-xs text-gray-500 mb-3">{file.size} • {file.modified}</p>
@@ -223,7 +224,7 @@ export default function FilesPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {files.map((file) => (
+                                    {visibleFiles.map((file) => (
                                         <tr key={file.id} className="hover:bg-gray-50">
                                             <td className="px-3 py-2 flex items-center gap-3">
                                                 {getFileIcon(file.type)}
@@ -233,9 +234,6 @@ export default function FilesPage() {
                                             <td className="px-3 py-2 text-sm text-gray-600">{file.modified}</td>
                                             <td className="px-3 py-2 text-sm text-gray-600">{file.owner}</td>
                                             <td className="px-3 py-2 text-right">
-                                                <button className="p-2 hover:bg-gray-100 rounded-full">
-                                                    <MoreVertical className="w-4 h-4 text-gray-400" />
-                                                </button>
                                             </td>
                                         </tr>
                                     ))}

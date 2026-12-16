@@ -70,14 +70,14 @@ export default function CollaborationPage() {
                         <p className="text-sm text-gray-500 mt-1">Connect, share, and stay updated with your team</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 relative">
+                        <Link href="/collaboration/messaging" title="Unread messages" className="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 relative">
                             <Bell className="w-5 h-5 text-gray-600" />
                             {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full"></span>}
-                        </button>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
+                        </Link>
+                        <Link href="/collaboration/feed" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
                             <Plus className="w-4 h-4" />
                             New Post
-                        </button>
+                        </Link>
                     </div>
                 </div>
 

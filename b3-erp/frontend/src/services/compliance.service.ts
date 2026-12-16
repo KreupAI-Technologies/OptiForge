@@ -98,6 +98,14 @@ export class ComplianceService {
       body: JSON.stringify({ companyId: DEFAULT_COMPANY, ...data }),
     });
   }
+
+  /** Generate a report from the company's records (GDPR or Internal). */
+  static async generateReport(reportType: 'GDPR' | 'Internal', name?: string): Promise<ComplianceReport> {
+    return request<ComplianceReport>('/compliance/reports/generate', {
+      method: 'POST',
+      body: JSON.stringify({ reportType, name }),
+    });
+  }
 }
 
 export const complianceService = ComplianceService;

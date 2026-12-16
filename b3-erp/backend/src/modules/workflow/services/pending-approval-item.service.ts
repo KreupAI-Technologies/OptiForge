@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PendingApprovalItem } from '../entities/pending-approval-item.entity';
@@ -55,6 +57,9 @@ export class PendingApprovalItemService {
     data: Partial<PendingApprovalItem>,
   ): Promise<PendingApprovalItem> {
     const item = await this.findOne(companyId, id);
+    if (data.status !== undefined && data.status !== item.status) {
+      throw new BadRequestException('Approve or reject through the decision action');
+    }
     Object.assign(item, data);
     return this.pendingApprovalRepository.save(item);
   }
@@ -62,5 +67,50 @@ export class PendingApprovalItemService {
   async delete(companyId: string, id: string): Promise<void> {
     const item = await this.findOne(companyId, id);
     await this.pendingApprovalRepository.remove(item);
+  }
+
+  /**
+   * Approve or reject the current step. Approving the last step approves the
+   * item; approving an earlier one moves it to the next step. A rejection at
+   * any step rejects it. Only pending items can be decided, and never by the
+   * person who requested them. Every decision is kept in payload.history.
+   */
+  async decide(
+    companyId: string,
+    id: string,
+    decision: 'approve' | 'reject',
+    comments?: string,
+  ): Promise<PendingApprovalItem> {
+    const item = await this.findOne(companyId, id);
+    if ((item.status ?? 'pending') !== 'pending') {
+      throw new BadRequestException(`This approval is already ${item.status}`);
+    }
+    if (decision === 'reject' && !comments?.trim()) {
+      throw new BadRequestException('A reason is required to reject');
+    }
+    assertNotOwnRecord(item as unknown as Record<string, unknown>);
+    const actor = TenantContext.current();
+    const by = actor?.username ?? actor?.userId ?? 'system';
+    const total = Math.max(1, Number(item.totalSteps ?? 1));
+    const current = Math.min(Math.max(1, Number(item.currentStep ?? 1)), total);
+    const history = Array.isArray(item.payload?.history) ? [...(item.payload.history as unknown[])] : [];
+    history.push({
+      decision,
+      step: current,
+      stepName: item.step ?? null,
+      by,
+      at: new Date().toISOString(),
+      comments: comments?.trim() || null,
+    });
+    item.payload = { ...(item.payload ?? {}), history };
+    if (decision === 'reject') {
+      item.status = 'rejected';
+    } else if (current < total) {
+      item.currentStep = current + 1;
+      item.step = `Step ${current + 1} of ${total}`;
+    } else {
+      item.status = 'approved';
+    }
+    return this.pendingApprovalRepository.save(item);
   }
 }

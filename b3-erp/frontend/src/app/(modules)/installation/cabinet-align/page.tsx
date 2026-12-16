@@ -243,7 +243,7 @@ function CabinetAlignPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -376,7 +376,12 @@ function CabinetAlignPageContent() {
                                                 >
                                                     <AlertTriangle className="h-4 w-4" />
                                                 </Button>
-                                                <Button size="sm" variant="ghost">
+                                                <Button
+                                                    size="sm"
+                                                    variant="ghost"
+                                                    title="Add photos in Photo Documentation"
+                                                    onClick={() => selectedProject && router.push(`/installation/photo-doc?projectId=${encodeURIComponent(selectedProject.id)}`)}
+                                                >
                                                     <Camera className="h-4 w-4" />
                                                 </Button>
                                             </div>

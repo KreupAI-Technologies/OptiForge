@@ -259,7 +259,7 @@ export default function ShippingBillPage() {
                                     </div>
                                 </CardContent>
                                 <CardFooter>
-                                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                         Select Project
                                     </Button>
                                 </CardFooter>
@@ -358,9 +358,9 @@ export default function ShippingBillPage() {
                                             </Button>
                                         )}
                                         {selectedBill.status === 'Printed' && (
-                                            <Button size="sm" variant="outline">
+                                            <Button size="sm" variant="outline" onClick={() => window.print()} title="Opens the print dialog; choose Save as PDF">
                                                 <Download className="h-4 w-4 mr-1" />
-                                                Download PDF
+                                                Save as PDF
                                             </Button>
                                         )}
                                     </div>

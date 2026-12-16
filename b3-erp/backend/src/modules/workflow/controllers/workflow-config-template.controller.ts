@@ -13,6 +13,10 @@ import { WorkflowConfigTemplate } from '../entities/workflow-config-template.ent
 import { WorkflowConfigTemplateService } from '../services/workflow-config-template.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
+
+// The caller's company; the header only applies to an unscoped system admin.
+const company = (header?: string) => companyOr(header, 'default');
 @Controller('workflow/config-templates')
 export class WorkflowConfigTemplateController {
   constructor(
@@ -24,7 +28,7 @@ export class WorkflowConfigTemplateController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(WorkflowConfigTemplate)) data: Partial<WorkflowConfigTemplate>,
   ): Promise<WorkflowConfigTemplate> {
-    return this.configTemplateService.create(companyId, data);
+    return this.configTemplateService.create(company(companyId), data);
   }
 
   @Get()
@@ -33,7 +37,7 @@ export class WorkflowConfigTemplateController {
     @Query('status') status?: string,
     @Query('category') category?: string,
   ): Promise<WorkflowConfigTemplate[]> {
-    return this.configTemplateService.findAll(companyId, { status, category });
+    return this.configTemplateService.findAll(company(companyId), { status, category });
   }
 
   @Get(':id')
@@ -41,7 +45,7 @@ export class WorkflowConfigTemplateController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<WorkflowConfigTemplate> {
-    return this.configTemplateService.findOne(companyId, id);
+    return this.configTemplateService.findOne(company(companyId), id);
   }
 
   @Patch(':id')
@@ -50,7 +54,7 @@ export class WorkflowConfigTemplateController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(WorkflowConfigTemplate)) data: Partial<WorkflowConfigTemplate>,
   ): Promise<WorkflowConfigTemplate> {
-    return this.configTemplateService.update(companyId, id, data);
+    return this.configTemplateService.update(company(companyId), id, data);
   }
 
   @Delete(':id')
@@ -58,6 +62,6 @@ export class WorkflowConfigTemplateController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<void> {
-    return this.configTemplateService.delete(companyId, id);
+    return this.configTemplateService.delete(company(companyId), id);
   }
 }

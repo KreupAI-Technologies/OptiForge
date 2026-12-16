@@ -2,7 +2,30 @@
 
 import { useState, useEffect } from 'react'
 import { GitBranch, Play, Plus, Settings, Zap, ArrowRight, Circle, Square, Diamond, Loader2 } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { workflowRepositoryService, WorkflowDefinitionDTO } from '@/services/workflow-repository.service'
+import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs'
+
+const NEW_WORKFLOW_FIELDS: FieldDef[] = [
+  { name: 'name', label: 'Name', required: true, wide: true },
+  { name: 'description', label: 'Description', type: 'textarea' },
+  {
+    name: 'type',
+    label: 'Type',
+    type: 'select',
+    required: true,
+    options: [
+      { value: 'custom', label: 'Custom' },
+      { value: 'sales_to_production', label: 'Sales to production' },
+      { value: 'procurement_to_inventory', label: 'Procurement to inventory' },
+      { value: 'quality_inspection', label: 'Quality inspection' },
+      { value: 'order_fulfillment', label: 'Order fulfillment' },
+      { value: 'purchase_requisition', label: 'Purchase requisition' },
+      { value: 'goods_receipt', label: 'Goods receipt' },
+    ],
+  },
+]
 
 export type NodeType = 'trigger' | 'action' | 'condition' | 'loop' | 'delay' | 'end';
 
@@ -68,6 +91,8 @@ function mapDefinitionToWorkflow(def: WorkflowDefinitionDTO): Workflow {
 
 export default function OrchestrationEngine() {
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
+  const [creating, setCreating] = useState(false);
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -108,6 +133,27 @@ export default function OrchestrationEngine() {
 
   return (
     <div className="space-y-3">
+      {creating && (
+        <RecordFormDialog
+          title="New Workflow"
+          subtitle="Created as a draft; add its steps in the designer."
+          fields={NEW_WORKFLOW_FIELDS}
+          initial={{ type: 'custom' }}
+          submitLabel="Create & Open Designer"
+          onClose={() => setCreating(false)}
+          onSubmit={async (v) => {
+            const def = await workflowRepositoryService.createDefinition({
+              name: String(v.name ?? '').trim(),
+              description: v.description ? String(v.description) : undefined,
+              type: String(v.type ?? 'custom'),
+              status: 'draft',
+              steps: [],
+              triggers: [],
+            })
+            router.push(`/workflow/designer?id=${encodeURIComponent(def.id)}`)
+          }}
+        />
+      )}
       <div className="bg-white shadow-lg p-3">
         <div className="flex items-center justify-between">
           <div>
@@ -117,7 +163,7 @@ export default function OrchestrationEngine() {
             </h2>
             <p className="text-gray-600 mt-1">Visual workflow builder with drag-and-drop nodes</p>
           </div>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700">
+          <button onClick={() => setCreating(true)} className="px-4 py-2 bg-blue-600 text-white rounded-lg flex items-center gap-2 hover:bg-blue-700">
             <Plus className="h-5 w-5" />
             New Workflow
           </button>
@@ -157,10 +203,6 @@ export default function OrchestrationEngine() {
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(workflow.status)}`}>
                   {workflow.status.toUpperCase()}
                 </span>
-                <button className="px-3 py-1 bg-green-600 text-white rounded flex items-center gap-1">
-                  <Play className="h-4 w-4" />
-                  Test
-                </button>
               </div>
             </div>
           </div>
@@ -201,10 +243,10 @@ export default function OrchestrationEngine() {
               {workflow.nodes.length} nodes • {workflow.nodes.filter(n => n.type === 'condition').length} conditions
             </div>
             <div className="flex gap-2">
-              <button className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">
+              <Link href={`/workflow/designer?id=${encodeURIComponent(workflow.id)}`} className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">
                 <Settings className="h-4 w-4" />
                 Configure
-              </button>
+              </Link>
             </div>
           </div>
         </div>

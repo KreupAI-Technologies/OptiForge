@@ -67,7 +67,15 @@ export class ApiClient {
         if (!response.ok) {
             throw await parseError(response);
         }
-        return response.json() as Promise<ApiResponse<T>>;
+        // Most endpoints answer with bare JSON (an entity or an array), some
+        // with an envelope that already has `data`. Callers read `.data`, so
+        // wrap the bare ones; an empty body (204) is `data: undefined`.
+        const text = await response.text();
+        const body: unknown = text ? JSON.parse(text) : undefined;
+        if (body && typeof body === 'object' && !Array.isArray(body) && 'data' in body) {
+            return body as ApiResponse<T>;
+        }
+        return { success: true, data: body as T };
     }
 
     async get<T>(endpoint: string): Promise<ApiResponse<T>> {

@@ -27,6 +27,7 @@ import {
   Target,
   Tag,
 } from 'lucide-react';
+import { exportReport } from '@/lib/report-export';
 
 interface PriceItem {
   id: string;
@@ -146,6 +147,30 @@ export default function ViewPricingPage() {
 
   const [priceList, setPriceList] = useState<PriceList | null>(null);
   const [priceItems] = useState<PriceItem[]>([]);
+  const [duplicating, setDuplicating] = useState(false);
+
+  // Copy this pricing as a new draft (new number; approval and customer
+  // response are not carried over) and open it.
+  const handleDuplicate = async () => {
+    setDuplicating(true);
+    try {
+      const raw = (await estimationPricingService.findOne('default', priceListId)) as any;
+      const {
+        id: _id, pricingNumber: _n, companyId: _c, createdAt: _ca, updatedAt: _ua, approvedBy: _ab, approvedAt: _aa,
+        approvalNotes: _an, sentToCustomerAt: _s, customerResponseAt: _cr, customerFeedback: _cf, createdBy: _cb, updatedBy: _ub,
+        status: _st, ...rest
+      } = raw ?? {};
+      const copy = (await estimationPricingService.create('default', {
+        ...rest,
+        title: `${raw?.title ?? 'Pricing'} (Copy)`,
+      })) as any;
+      router.push(`/estimation/pricing/view/${copy.id}`);
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : 'Could not duplicate the pricing');
+    } finally {
+      setDuplicating(false);
+    }
+  };
   const [priceHistory] = useState<PriceHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -250,21 +275,13 @@ export default function ViewPricingPage() {
                 <Edit className="h-4 w-4" />
                 <span>Edit</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              <button onClick={() => priceList && exportReport(`Pricing ${priceList.id}`, { ...priceList, items: priceItems })} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                 <Download className="h-4 w-4" />
                 <span>Export</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+              <button onClick={handleDuplicate} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
                 <Copy className="h-4 w-4" />
                 <span>Duplicate</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
-                <Archive className="h-4 w-4" />
-                <span>Archive</span>
-              </button>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                <MoreVertical className="h-5 w-5 text-gray-600" />
-                <span className="text-gray-700">More</span>
               </button>
             </div>
           </div>
@@ -513,7 +530,7 @@ export default function ViewPricingPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Price Items Breakdown</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button onClick={() => priceList && exportReport(`Pricing ${priceList.id} items`, priceItems)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                 <Download className="h-4 w-4" />
                 <span>Export Items</span>
               </button>
@@ -563,10 +580,6 @@ export default function ViewPricingPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Price Change History</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors">
-                <FileText className="h-4 w-4" />
-                <span>Add Note</span>
-              </button>
             </div>
 
             {/* History Timeline */}

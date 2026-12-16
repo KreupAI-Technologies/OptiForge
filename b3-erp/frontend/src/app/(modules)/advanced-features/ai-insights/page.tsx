@@ -22,6 +22,7 @@ export default function AIInsightsPage() {
     const [stats, setStats] = useState<AiInsightStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
@@ -45,7 +46,7 @@ export default function AIInsightsPage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [reloadKey]);
 
     const highRisk = insights.filter((i) => i.severity === 'high' || i.severity === 'critical').length;
     const topCategory = stats && Object.keys(stats.byCategory).length > 0
@@ -66,9 +67,9 @@ export default function AIInsightsPage() {
                     </div>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2">
+                    <button onClick={() => setReloadKey((k) => k + 1)} disabled={loading} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2">
                         <Brain className="w-4 h-4" />
-                        Run New Analysis
+                        Refresh Insights
                     </button>
                 </div>
             </div>

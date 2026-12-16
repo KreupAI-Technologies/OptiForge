@@ -45,6 +45,11 @@ export class ComplianceController {
     return this.service.findAllReports(companyId, reportType);
   }
 
+  @Post('reports/generate')
+  generateReport(@Body() body: { reportType?: string; name?: string }) {
+    return this.service.generateReport(String(body?.reportType ?? ''), body?.name);
+  }
+
   @Get('reports/:id')
   findReportById(@Param('id') id: string) {
     return this.service.findReportById(id);

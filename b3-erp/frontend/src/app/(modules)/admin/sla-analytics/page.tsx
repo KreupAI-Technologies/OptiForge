@@ -30,6 +30,7 @@ import {
     RefreshCw,
 } from 'lucide-react'
 import { WorkflowService, WorkflowStatistics } from '@/services/workflow.service'
+import { exportReport } from '@/lib/report-export'
 
 interface SLAMetrics {
     totalApprovals: number
@@ -182,11 +183,7 @@ export default function SLAAnalyticsPage() {
                         <option value="90d">Last 90 days</option>
                         <option value="1y">Last year</option>
                     </select>
-                    <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-                        <Filter className="h-4 w-4" />
-                        Filters
-                    </button>
-                    <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+                    <button onClick={() => exportReport('SLA Analytics', { metrics, workflowPerformance, approverPerformance, trendData })} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
                         <Download className="h-4 w-4" />
                         Export
                     </button>

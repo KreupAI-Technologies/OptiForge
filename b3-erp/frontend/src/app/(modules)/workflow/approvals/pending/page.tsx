@@ -65,6 +65,10 @@ export default function PendingApprovalsPage() {
     const [loadError, setLoadError] = useState<string | null>(null);
     const [filter, setFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [selected, setSelected] = useState<string[]>([]);
+    const [busy, setBusy] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         let active = true;
@@ -72,7 +76,7 @@ export default function PendingApprovalsPage() {
             try {
                 setIsLoading(true);
                 setLoadError(null);
-                const rows = await workflowPendingApprovalService.findAll(COMPANY_ID);
+                const rows = await workflowPendingApprovalService.findAll(COMPANY_ID, { status: 'pending' });
                 if (!active) return;
                 const mapped: PendingApproval[] = rows.map((r) => ({
                     id: r.id,
@@ -105,7 +109,34 @@ export default function PendingApprovalsPage() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [reloadKey]);
+
+    const decide = async (ids: string[], decision: 'approve' | 'reject') => {
+        let comments: string | undefined;
+        if (decision === 'reject') {
+            const reason = window.prompt(ids.length > 1 ? `Reason for rejecting ${ids.length} approvals` : 'Reason for rejecting');
+            if (!reason || !reason.trim()) return;
+            comments = reason.trim();
+        }
+        setBusy(true);
+        setActionError(null);
+        const failures: string[] = [];
+        for (const id of ids) {
+            try {
+                await workflowPendingApprovalService.decide(id, decision, comments);
+            } catch (e) {
+                const a = approvals.find((x) => x.id === id);
+                failures.push(`${a?.referenceNo || a?.title || id}: ${e instanceof Error ? e.message : 'failed'}`);
+            }
+        }
+        setBusy(false);
+        setSelected([]);
+        if (failures.length) setActionError(failures.join(' · '));
+        setReloadKey((k) => k + 1);
+    };
+
+    const toggleSelected = (id: string) =>
+        setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
     const stats = {
         total: approvals.length,
@@ -162,8 +193,12 @@ export default function PendingApprovalsPage() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                            <CheckSquare className="w-4 h-4" /> Approve Selected
+                        <button
+                            onClick={() => decide(selected, 'approve')}
+                            disabled={busy || selected.length === 0}
+                            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest disabled:opacity-50"
+                        >
+                            <CheckSquare className="w-4 h-4" /> Approve Selected{selected.length ? ` (${selected.length})` : ''}
                         </button>
                     </div>
                 </div>
@@ -180,6 +215,9 @@ export default function PendingApprovalsPage() {
                     <div className="bg-red-50 p-3 rounded-xl border border-red-100 text-sm text-red-700">
                         {loadError}
                     </div>
+                )}
+                {actionError && (
+                    <div className="bg-red-50 p-3 rounded-xl border border-red-100 text-sm text-red-700">{actionError}</div>
                 )}
                 {/* Stats Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
@@ -298,6 +336,8 @@ export default function PendingApprovalsPage() {
                                                 <input
                                                     type="checkbox"
                                                     className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
+                                                    checked={selected.includes(approval.id)}
+                                                    onChange={() => toggleSelected(approval.id)}
                                                     onClick={(e) => e.stopPropagation()}
                                                 />
                                             </div>
@@ -365,21 +405,19 @@ export default function PendingApprovalsPage() {
                                                 <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                     <button
                                                         className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200"
-                                                        onClick={(e) => { e.preventDefault(); alert('Approved!'); }}
+                                                        title="Approve"
+                                                        disabled={busy}
+                                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); decide([approval.id], 'approve'); }}
                                                     >
                                                         <CheckCircle2 className="w-4 h-4" />
                                                     </button>
                                                     <button
                                                         className="p-1.5 bg-red-100 rounded-lg text-red-600 hover:bg-red-200"
-                                                        onClick={(e) => { e.preventDefault(); alert('Rejected!'); }}
+                                                        title="Reject"
+                                                        disabled={busy}
+                                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); decide([approval.id], 'reject'); }}
                                                     >
                                                         <XCircle className="w-4 h-4" />
-                                                    </button>
-                                                    <button
-                                                        className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200"
-                                                        onClick={(e) => { e.preventDefault(); }}
-                                                    >
-                                                        <MessageSquare className="w-4 h-4" />
                                                     </button>
                                                 </div>
                                             </div>
@@ -401,9 +439,9 @@ export default function PendingApprovalsPage() {
                             <AlertTriangle className="w-4 h-4" /> Requires Immediate Action
                         </h4>
                         <p className="text-[11px] text-red-700">
-                            1 approval is overdue and 2 are marked as critical priority. Please review these immediately.
+                            {stats.overdue} approval{stats.overdue === 1 ? ' is' : 's are'} overdue and {stats.critical} marked as critical priority.
                         </p>
-                        <button className="mt-3 text-[10px] font-black text-red-800 uppercase tracking-widest flex items-center gap-1 hover:text-red-900">
+                        <button onClick={() => setFilter('critical')} className="mt-3 text-[10px] font-black text-red-800 uppercase tracking-widest flex items-center gap-1 hover:text-red-900">
                             View Critical Items <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>
@@ -413,10 +451,10 @@ export default function PendingApprovalsPage() {
                             <Clock className="w-4 h-4" /> SLA Compliance
                         </h4>
                         <p className="text-[11px] text-blue-700">
-                            Average approval time: 1.8 days. 2 items are approaching SLA deadline within 24 hours.
+                            {stats.onTrack} on track, {stats.warning} approaching their SLA deadline, {stats.overdue} overdue.
                         </p>
-                        <button className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
-                            View SLA Report <ArrowUpRight className="w-3 h-3" />
+                        <button onClick={() => setFilter(stats.overdue ? 'overdue' : 'warning')} className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                            View SLA Risks <ArrowUpRight className="w-3 h-3" />
                         </button>
                     </div>
                 </div>

@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Folder, FileText, Download, Search, Grid, List, MoreVertical, Upload } from 'lucide-react';
+import { ArrowLeft, Folder, FileText, Download, Search, Grid, List, } from 'lucide-react';
 import Link from 'next/link';
 import { PortalService, type PortalDocumentItem } from '@/services/portal.service';
 
-interface DocView { id: string; name: string; type: 'folder' | 'file'; items?: string; size?: string; date: string; }
+interface DocView { id: string; name: string; type: 'folder' | 'file'; items?: string; size?: string; date: string; downloadUrl?: string; }
 
 function formatBytes(bytes: number): string {
     const b = Number(bytes) || 0;
@@ -44,6 +44,7 @@ export default function PortalDocumentsPage() {
                         items: isFolder ? `${Number(d.itemCount ?? 0)} items` : undefined,
                         size: isFolder ? undefined : formatBytes(Number(d.sizeBytes ?? 0)),
                         date: formatDate(d.updatedAt ?? d.createdAt),
+                        downloadUrl: d.downloadUrl || undefined,
                     } as DocView;
                 }));
             } catch (err) {
@@ -73,10 +74,6 @@ export default function PortalDocumentsPage() {
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                        <Upload className="w-4 h-4" />
-                        Upload
-                    </button>
                 </div>
             </div>
 
@@ -150,9 +147,13 @@ export default function PortalDocumentsPage() {
                                     <td className="px-3 py-2 text-sm text-gray-500">{file.date}</td>
                                     <td className="px-3 py-2 text-sm text-gray-500">{file.type === 'folder' ? file.items : file.size}</td>
                                     <td className="px-3 py-2 text-right">
-                                        <button className="p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
-                                            <Download className="w-4 h-4" />
-                                        </button>
+                                        {file.downloadUrl ? (
+                                            <a href={file.downloadUrl} target="_blank" rel="noopener noreferrer" title="Download" className="inline-flex p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+                                                <Download className="w-4 h-4" />
+                                            </a>
+                                        ) : (
+                                            <span className="text-xs text-gray-400">{file.type === 'folder' ? '' : 'No file'}</span>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
@@ -173,9 +174,11 @@ export default function PortalDocumentsPage() {
                                         <FileText className="w-8 h-8" />
                                     </div>
                                 )}
-                                <button className="text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <MoreVertical className="w-5 h-5" />
-                                </button>
+                                {file.downloadUrl && (
+                                    <a href={file.downloadUrl} target="_blank" rel="noopener noreferrer" title="Download" className="text-gray-400 hover:text-gray-600">
+                                        <Download className="w-5 h-5" />
+                                    </a>
+                                )}
                             </div>
                             <h3 className="font-medium text-gray-900 truncate mb-1">{file.name}</h3>
                             <div className="flex justify-between items-center text-xs text-gray-500">
