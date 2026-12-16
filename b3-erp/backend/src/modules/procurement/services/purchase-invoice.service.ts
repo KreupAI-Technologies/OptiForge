@@ -21,6 +21,7 @@ import {
   UpdatePurchaseInvoiceDto,
   PurchaseInvoiceResponseDto,
 } from '../dto';
+import type { PurchaseInvoiceLineDto } from '../dto/create-purchase-invoice.dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 
 /** Statuses an invoice waits in for an approver. */
@@ -77,18 +78,15 @@ export class PurchaseInvoiceService {
 
   async create(createDto: CreatePurchaseInvoiceDto): Promise<PurchaseInvoiceResponseDto> {
     const internalInvoiceNumber = await this.generateInvoiceNumber();
-
-    const subtotal = createDto.items.reduce((sum, item) => sum + item.lineTotal, 0);
-    const totalTaxAmount = createDto.items.reduce((sum, item) => sum + item.taxAmount, 0);
-    const totalAmount = subtotal + totalTaxAmount;
+    const items = await this.buildLines(createDto.items, createDto.purchaseOrderId);
+    const totals = this.totalsOf(items);
 
     const invoice = this.invoiceRepository.create({
       ...createDto,
+      items,
       internalInvoiceNumber,
-      subtotal,
-      totalTaxAmount,
-      totalAmount,
-      balanceAmount: totalAmount,
+      ...totals,
+      balanceAmount: totals.totalAmount,
       status: PurchaseInvoiceStatus.DRAFT,
       matchingStatus: MatchingStatus.NOT_MATCHED,
       createdBy: this.actor().id,
@@ -96,6 +94,77 @@ export class PurchaseInvoiceService {
 
     const saved = await this.invoiceRepository.save(invoice);
     return this.mapToResponse(saved);
+  }
+
+  /**
+   * Normalises billed lines: quantity (or its older alias), discount and tax
+   * give the line total, tax and total; a line that names a purchase order
+   * line (or an item on the order) takes its item details and tax rate.
+   */
+  private async buildLines(
+    lines: PurchaseInvoiceLineDto[],
+    purchaseOrderId?: string,
+  ): Promise<PurchaseInvoice['items']> {
+    const poItems = purchaseOrderId
+      ? await this.dataSource.getRepository(PurchaseOrderItem).find({ where: { purchaseOrderId } })
+      : [];
+    return lines.map((l, idx) => {
+      const po =
+        poItems.find((p) => l.poItemId && p.id === l.poItemId) ??
+        poItems.find((p) => l.itemId && p.itemId === l.itemId) ??
+        poItems.find((p) => l.itemCode && p.itemCode === l.itemCode);
+      if (l.poItemId && !po) {
+        throw new BadRequestException(`Line ${idx + 1}: not a line of the purchase order`);
+      }
+      const qty = n(l.invoicedQuantity ?? l.quantity);
+      if (qty <= 0) {
+        throw new BadRequestException(`Line ${idx + 1}: the billed quantity must be greater than zero`);
+      }
+      const price = n(l.unitPrice);
+      const discPct = n(l.discountPercentage);
+      const gross = qty * price;
+      const discountAmount = r4((gross * discPct) / 100);
+      const lineTotal = r4(gross - discountAmount);
+      const taxRate = l.taxRate ?? (po ? n(po.taxRate) : 0);
+      const taxAmount = l.taxAmount !== undefined ? r4(n(l.taxAmount)) : r4((lineTotal * taxRate) / 100);
+      return {
+        lineNumber: idx + 1,
+        poItemId: po?.id ?? l.poItemId,
+        grnItemId: l.grnItemId,
+        itemId: l.itemId ?? po?.itemId ?? '',
+        itemCode: l.itemCode ?? po?.itemCode ?? '',
+        itemName: l.itemName ?? po?.itemName ?? l.description ?? '',
+        description: l.description ?? po?.description ?? l.itemName ?? '',
+        uom: l.uom ?? po?.uom ?? '',
+        invoicedQuantity: qty,
+        orderedQuantity: po ? n(po.orderedQuantity) : undefined,
+        unitPrice: price,
+        discountPercentage: discPct,
+        discountAmount,
+        netUnitPrice: r4(price * (1 - discPct / 100)),
+        taxCode: l.taxCode ?? '',
+        taxRate,
+        taxAmount,
+        lineTotal,
+        totalAmount: r4(lineTotal + taxAmount),
+        accountCode: l.accountCode ?? '',
+        costCenter: l.costCenter,
+        project: l.project,
+      };
+    });
+  }
+
+  private totalsOf(items: PurchaseInvoice['items']) {
+    const subtotal = r4(items.reduce((sum, i) => sum + n(i.lineTotal), 0));
+    const discountAmount = r4(items.reduce((sum, i) => sum + n(i.discountAmount), 0));
+    const totalTaxAmount = r4(items.reduce((sum, i) => sum + n(i.taxAmount), 0));
+    return {
+      subtotal,
+      discountAmount,
+      taxableAmount: subtotal,
+      totalTaxAmount,
+      totalAmount: r4(subtotal + totalTaxAmount),
+    };
   }
 
   async findAll(filters?: any): Promise<PurchaseInvoiceResponseDto[]> {
@@ -141,12 +210,12 @@ export class PurchaseInvoiceService {
       createdBy: _c,
       ...changes
     } = updateDto as any;
-    Object.assign(invoice, changes);
-    if (Array.isArray(changes.items)) {
-      invoice.subtotal = changes.items.reduce((sum: number, i: any) => sum + n(i.lineTotal), 0);
-      invoice.totalTaxAmount = changes.items.reduce((sum: number, i: any) => sum + n(i.taxAmount), 0);
-      invoice.totalAmount = invoice.subtotal + invoice.totalTaxAmount;
-      invoice.balanceAmount = invoice.totalAmount - n(invoice.paidAmount);
+    const { items: lines, ...header } = changes as UpdatePurchaseInvoiceDto;
+    Object.assign(invoice, header);
+    if (Array.isArray(lines)) {
+      invoice.items = await this.buildLines(lines, invoice.purchaseOrderId);
+      Object.assign(invoice, this.totalsOf(invoice.items));
+      invoice.balanceAmount = r4(invoice.totalAmount - n(invoice.paidAmount));
     }
     // An edited invoice goes back through matching and approval.
     invoice.status = PurchaseInvoiceStatus.DRAFT;

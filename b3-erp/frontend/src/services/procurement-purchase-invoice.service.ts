@@ -26,6 +26,35 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+/** One billed line; the server computes line total, tax and total. */
+export interface PurchaseInvoiceLineInput {
+  poItemId?: string;
+  itemId?: string;
+  itemCode?: string;
+  itemName?: string;
+  description?: string;
+  uom?: string;
+  invoicedQuantity: number;
+  unitPrice: number;
+  discountPercentage?: number;
+  taxRate?: number;
+}
+
+export interface CreatePurchaseInvoiceInput {
+  vendorInvoiceNumber: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceType: 'Standard' | 'Debit Note' | 'Credit Note' | 'Advance' | 'Final';
+  purchaseOrderId?: string;
+  purchaseOrderNumber?: string;
+  vendorId: string;
+  vendorName: string;
+  items: PurchaseInvoiceLineInput[];
+  currency?: string;
+  paymentTerms?: string;
+  notes?: string;
+}
+
 // Raw ORM shape is loosely typed; the page transforms it into its view model.
 export const procurementPurchaseInvoiceService = {
   // GET /procurement/purchase-invoices -> PurchaseInvoice[]
@@ -86,5 +115,15 @@ export const procurementPurchaseInvoiceService = {
     return request<any>(`/procurement/purchase-invoices/${encodeURIComponent(id)}/post-to-accounting`, {
       method: 'POST',
     });
+  },
+
+  // POST /procurement/purchase-invoices -> a Draft invoice (submit to match it)
+  async create(data: CreatePurchaseInvoiceInput): Promise<any> {
+    return request<any>('/procurement/purchase-invoices', { method: 'POST', body: JSON.stringify(data) });
+  },
+
+  // DELETE /procurement/purchase-invoices/:id (draft only)
+  async remove(id: string): Promise<void> {
+    await request<void>(`/procurement/purchase-invoices/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
