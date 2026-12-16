@@ -80,6 +80,12 @@ export class HandoverController {
     return this.service.accept(id, body);
   }
 
+  /** Production work orders of an accepted handover; creates them if they are missing. */
+  @Post(':id/work-orders')
+  workOrders(@Param('id') id: string) {
+    return this.service.workOrdersFor(id);
+  }
+
   @Post(':id/reject')
   reject(@Param('id') id: string, @Body() body: RejectHandoverDto) {
     return this.service.reject(id, body.reason);

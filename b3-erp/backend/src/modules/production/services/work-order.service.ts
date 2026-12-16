@@ -4,8 +4,9 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { WorkOrder, WorkOrderStatus } from '../entities/work-order.entity';
+import { In, Not, Repository } from 'typeorm';
+import { WorkOrder, WorkOrderStatus, WorkOrderPriority, WorkOrderType } from '../entities/work-order.entity';
+import { BOM, BOMStatus } from '../entities/bom.entity';
 import { WorkOrderItem } from '../entities/work-order-item.entity';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
@@ -425,6 +426,75 @@ export class WorkOrderService {
   }
 
   /** Next number in the WO-YYYY-NNNNN series, for orders created without one. */
+  /**
+   * Draft work orders for a sales order that production has accepted: one per
+   * order line with a quantity, on the line's BOM (or the item's default active
+   * BOM), due by the line's delivery date or the order's requested date.
+   * Idempotent: when the order already has live work orders they are returned
+   * and nothing new is created, so a retry never doubles production.
+   */
+  async createForSalesOrder(order: SalesOrderForProduction): Promise<{ created: boolean; workOrders: WorkOrderResponseDto[] }> {
+    if (!order?.orderId) throw new BadRequestException('A sales order is required');
+    const existing = await this.workOrderRepository.find({
+      where: { salesOrderId: order.orderId, status: Not(WorkOrderStatus.CANCELLED) },
+      order: { workOrderNumber: 'ASC' },
+    });
+    if (existing.length) {
+      return { created: false, workOrders: existing.map((wo) => this.mapToResponseDto(wo)) };
+    }
+    const lines = (order.items ?? []).filter((i) => Number(i?.quantity) > 0);
+    if (!lines.length) throw new BadRequestException('The sales order has no lines to produce');
+
+    const boms = this.workOrderRepository.manager.getRepository(BOM);
+    const itemIds = [...new Set(lines.filter((l) => !l.bomId && l.itemId).map((l) => l.itemId as string))];
+    const defaults = itemIds.length
+      ? await boms.find({ where: { itemId: In(itemIds), isActive: true, status: BOMStatus.ACTIVE } })
+      : [];
+    const bomIds = lines.map((l) => l.bomId).filter(Boolean) as string[];
+    const named = bomIds.length ? await boms.find({ where: { id: In(bomIds) } }) : [];
+    const pickBom = (line: SalesOrderLineForProduction): BOM | undefined => {
+      if (line.bomId) return named.find((b) => b.id === line.bomId);
+      const forItem = defaults.filter((b) => b.itemId === line.itemId);
+      return forItem.find((b) => b.isDefault) ?? forItem.sort((a, b) => (b.version ?? 0) - (a.version ?? 0))[0];
+    };
+
+    const day = (d?: string | Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
+    const start = day(new Date())!;
+    const fallbackDue = day(new Date(Date.now() + 14 * 86400000))!;
+    const created: WorkOrderResponseDto[] = [];
+    for (const line of lines) {
+      const due = day(line.deliveryDate) ?? day(order.requestedDeliveryDate) ?? fallbackDue;
+      const bom = pickBom(line);
+      const wo = await this.create({
+        workOrderName: `${order.orderNumber ?? 'Sales order'}: ${line.itemName ?? line.itemCode ?? 'item'}`.slice(0, 255),
+        description: line.specifications || line.description || undefined,
+        workOrderType: WorkOrderType.PRODUCTION,
+        priority: WorkOrderPriority.NORMAL,
+        itemId: line.itemId || line.itemCode || '',
+        itemCode: line.itemCode || line.itemId || 'N/A',
+        itemName: line.itemName || line.itemCode || 'Item',
+        uom: line.unit || 'PCS',
+        plannedQuantity: Number(line.quantity),
+        bomId: bom?.id,
+        bomCode: bom?.bomCode,
+        bomVersion: bom?.version,
+        plannedStartDate: start,
+        plannedEndDate: due < start ? start : due,
+        requiredByDate: due,
+        salesOrderId: order.orderId,
+        salesOrderNumber: order.orderNumber,
+        customerId: order.customerId,
+        customerName: order.customerName,
+        projectId: order.projectId,
+        projectCode: order.projectCode,
+        notes: order.projectCode ? `Project ${order.projectCode}` : undefined,
+        createdBy: order.createdBy || 'system',
+      } as any);
+      created.push(wo);
+    }
+    return { created: true, workOrders: created };
+  }
+
   async nextWorkOrderNumber(): Promise<string> {
     return nextDocumentNumber(this.workOrderRepository, 'workOrderNumber', {
       format: (n) => `WO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
@@ -468,6 +538,10 @@ export class WorkOrderService {
       productionCompleted: workOrder.productionCompleted,
       customerId: workOrder.customerId,
       customerName: workOrder.customerName,
+      salesOrderId: workOrder.salesOrderId ?? undefined,
+      salesOrderNumber: workOrder.salesOrderNumber ?? undefined,
+      projectId: workOrder.projectId ?? undefined,
+      projectCode: workOrder.projectCode ?? undefined,
       notes: workOrder.notes,
       createdBy: workOrder.createdBy,
       updatedBy: workOrder.updatedBy,
@@ -475,4 +549,28 @@ export class WorkOrderService {
       updatedAt: workOrder.updatedAt,
     };
   }
+}
+
+export interface SalesOrderLineForProduction {
+  itemId?: string;
+  itemCode?: string;
+  itemName?: string;
+  description?: string;
+  specifications?: string;
+  quantity: number;
+  unit?: string;
+  deliveryDate?: string | Date;
+  bomId?: string;
+}
+
+export interface SalesOrderForProduction {
+  orderId: string;
+  orderNumber?: string;
+  customerId?: string;
+  customerName?: string;
+  requestedDeliveryDate?: string | Date;
+  items: SalesOrderLineForProduction[];
+  projectId?: string;
+  projectCode?: string;
+  createdBy?: string;
 }

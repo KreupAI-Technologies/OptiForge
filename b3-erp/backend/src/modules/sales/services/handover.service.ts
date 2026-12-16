@@ -18,6 +18,7 @@ import { Handover, HandoverStatusName } from '../entities/handover.entity';
 import { HandoverPackageDocument } from '../entities/handover-package-document.entity';
 import { OrderStatus, SalesOrder } from '../entities/order.entity';
 import { OrderService } from './order.service';
+import { WorkOrderService } from '../../production/services/work-order.service';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
@@ -75,6 +76,9 @@ export class HandoverService {
     @Optional()
     @Inject(forwardRef(() => ProjectService))
     private readonly projects?: ProjectService,
+    @Optional()
+    @Inject(forwardRef(() => WorkOrderService))
+    private readonly workOrders?: WorkOrderService,
   ) {}
 
   async findAll(filters?: { status?: string }): Promise<Handover[]> {
@@ -362,7 +366,10 @@ export class HandoverService {
       await this.repo.update({ id }, { projectId: project.id, projectNumber: project.projectCode });
       await this.docs.update({ handoverId: id }, { projectId: project.id, projectNumber: project.projectCode });
       if (order && order.status === OrderStatus.HANDOVER_PENDING) {
-        await this.orders.handoverToProduction(order.id, actor(), input.remarks?.trim() || undefined);
+        await this.orders.handoverToProduction(order.id, actor(), input.remarks?.trim() || undefined, {
+          projectId: project.id,
+          projectCode: project.projectCode,
+        });
       }
     } catch (e) {
       // Give the handover back to the project team rather than leave it accepted with no project.
@@ -373,6 +380,32 @@ export class HandoverService {
       throw e;
     }
     return this.findOne(id);
+  }
+
+  /**
+   * The production work orders of an accepted handover. Accepting creates them
+   * (production's SalesHandoverListener); calling this again creates them if
+   * that failed and otherwise returns the existing ones, never duplicates.
+   */
+  async workOrdersFor(id: string) {
+    const row = await this.findOne(id);
+    if (row.status !== 'Accepted') {
+      throw new BadRequestException(`This handover is ${row.status}; work orders come from an accepted handover`);
+    }
+    if (!row.orderId) throw new BadRequestException('This handover has no sales order');
+    if (!this.workOrders) throw new BadRequestException('The production module is not available');
+    const order = await this.orders.findOne(row.orderId);
+    return this.workOrders.createForSalesOrder({
+      orderId: order.id,
+      orderNumber: order.orderNumber,
+      customerId: order.customerId,
+      customerName: order.customerName,
+      requestedDeliveryDate: order.requestedDeliveryDate,
+      items: order.items ?? [],
+      projectId: row.projectId || undefined,
+      projectCode: row.projectNumber || undefined,
+      createdBy: actor(),
+    });
   }
 
   // ---------------------------------------------------------------- helpers

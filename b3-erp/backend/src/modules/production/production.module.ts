@@ -29,6 +29,7 @@ import { OperationTaskController } from './controllers/operation-task.controller
 import { ProductionLineConfigController } from './controllers/production-line-config.controller';
 import { RoutingTemplateController } from './controllers/routing-template.controller';
 import { ShiftDefinitionController } from './controllers/shift-definition.controller';
+import { SalesHandoverListener } from './listeners/sales-handover.listener';
 import { ShutterOrderController } from './controllers/shutter-order.controller';
 import { TrialInstallationController } from './controllers/trial-installation.controller';
 import { DieToolAssetService } from './services/die-tool-asset.service';
@@ -517,6 +518,7 @@ import {
     // Core Services
     BOMService,
     WorkOrderService,
+    SalesHandoverListener,
     ProductionPlanService,
     ShopFloorControlService,
     OperationService,
