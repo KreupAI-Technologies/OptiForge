@@ -73,6 +73,8 @@ import { SupportManagementService } from './services/support-management.service'
 import { SupportSeederService } from './services/support-seeder.service';
 import { SupportSettingsService } from './services/support-settings.service';
 import { SupportController } from './support.controller';
+import { SupportTicketsController } from './controllers/support-tickets.controller';
+import { SupportDeskService } from './services/support-desk.service';
 
 @Module({
   imports: [
@@ -102,9 +104,10 @@ import { SupportController } from './support.controller';
   ],
   controllers: [
     // Register the specific static routes (e.g. tickets/categories) BEFORE
-    // SupportController, whose `tickets/:id` param route would otherwise shadow
-    // and 500 them (old Prisma handler with no backing table).
+    // SupportTicketsController, whose `tickets/:id` param route would otherwise
+    // shadow them.
     SupportTicketCategoryController,
+    SupportTicketsController,
     SupportAutomationRuleController,
     SupportFaqController,
     SupportResponseTemplateController,
@@ -158,6 +161,7 @@ import { SupportController } from './support.controller';
     SupportSeederService,
     SupportSettingsService,
     SupportManagementService,
+    SupportDeskService,
   ],
   exports: [
     SupportAutomationRuleService,

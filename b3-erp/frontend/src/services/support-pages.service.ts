@@ -4,6 +4,7 @@ const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json', 'x-company-id': COMPANY_ID },
     ...init,
   });
@@ -37,8 +38,20 @@ const ONBOARDING_COMPANY = 'company-1';
 
 export const supportPagesService = {
   // --- Support KPI overview (SLA compliance dashboard) ---
-  async getSupportOverview(companyId = 'company-1'): Promise<SupportOverview> {
-    return request<SupportOverview>(`/support/sla/dashboard?companyId=${encodeURIComponent(companyId)}`);
+  async getSupportOverview(): Promise<SupportOverview> {
+    const d = await request<{
+      targets: unknown[];
+      breaches: unknown[];
+      resolutionCompliance: number | null;
+      totalTickets: number;
+    }>('/support/sla/dashboard');
+    return {
+      activePolicies: d.targets?.length ?? 0,
+      breachesLast30Days: d.breaches?.length ?? 0,
+      complianceRate: d.resolutionCompliance ?? 100,
+      totalTickets: d.totalTickets ?? 0,
+      breachedTickets: d.breaches?.length ?? 0,
+    };
   },
 
   // --- Onboarding checklist tasks (net-new: /support/onboarding/tasks) ---

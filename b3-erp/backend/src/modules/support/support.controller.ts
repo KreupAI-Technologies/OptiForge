@@ -23,7 +23,6 @@ import {
 } from '@nestjs/swagger';
 import { SupportManagementService } from './services/support-management.service';
 import { KnowledgeBaseService } from './services/knowledge-base.service';
-import { SLATrackingService } from './services/sla-tracking.service';
 import { CSATService } from './services/csat.service';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
@@ -34,82 +33,8 @@ export class SupportController {
     constructor(
         private readonly supportService: SupportManagementService,
         private readonly knowledgeBaseService: KnowledgeBaseService,
-        private readonly slaTrackingService: SLATrackingService,
         private readonly csatService: CSATService,
     ) { }
-
-    // ─── Tickets ──────────────────────────────────────────────────────────────
-
-    @Get('tickets')
-    @ApiOperation({ summary: 'List support tickets with pagination and filters' })
-    @ApiQuery({ name: 'companyId', required: true })
-    @ApiQuery({ name: 'status', required: false })
-    @ApiQuery({ name: 'priority', required: false })
-    @ApiQuery({ name: 'channel', required: false })
-    @ApiQuery({ name: 'search', required: false })
-    @ApiQuery({ name: 'page', required: false })
-    @ApiQuery({ name: 'limit', required: false })
-    getTickets(
-        @Query('companyId') companyId: string,
-        @Query('status') status?: string,
-        @Query('priority') priority?: string,
-        @Query('channel') channel?: string,
-        @Query('search') search?: string,
-        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number = 1,
-        @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number = 20,
-    ) {
-        return this.supportService.getTickets({ companyId, status, priority, channel, search, page, limit });
-    }
-
-    @Get('tickets/:id')
-    @ApiOperation({ summary: 'Get ticket details by ID' })
-    @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    getTicket(@Param('id') id: string, @Query('companyId') companyId: string) {
-        return this.supportService.getTicketById(id, companyId);
-    }
-
-    @Post('tickets')
-    @ApiOperation({ summary: 'Create a new support ticket' })
-    @ApiResponse({ status: 201, description: 'Ticket created' })
-    createTicket(@Body() body: any) {
-        return this.supportService.createTicket(body);
-    }
-
-    @Put('tickets/:id')
-    @ApiOperation({ summary: 'Update a support ticket' })
-    @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    updateTicket(@Param('id') id: string, @Body(new PrismaBodyPipe('SupportTicket')) body: any) {
-        const { companyId, ...data } = body;
-        return this.supportService.updateTicket(id, companyId, data);
-    }
-
-    @Patch('tickets/:id/assign')
-    @ApiOperation({ summary: 'Assign ticket to an agent' })
-    @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    assignTicket(
-        @Param('id') id: string,
-        @Body() body: { companyId: string; agentId: string },
-    ) {
-        return this.supportService.assignTicket(id, body.companyId, body.agentId);
-    }
-
-    @Post('tickets/:id/comments')
-    @ApiOperation({ summary: 'Add a comment or reply to a ticket' })
-    @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    addComment(
-        @Param('id') ticketId: string,
-        @Query('companyId') companyId: string,
-        @Body() body: any,
-    ) {
-        return this.supportService.addTicketComment(ticketId, companyId, body);
-    }
-
-    @Get('tickets/:id/history')
-    @ApiOperation({ summary: 'Get ticket change history' })
-    @ApiParam({ name: 'id', description: 'Ticket UUID' })
-    getTicketHistory(@Param('id') ticketId: string, @Query('companyId') companyId: string) {
-        return this.supportService.getTicketHistory(ticketId, companyId);
-    }
 
     // ─── Categories ───────────────────────────────────────────────────────────
 
@@ -205,12 +130,6 @@ export class SupportController {
         @Query('resolved') resolved?: boolean,
     ) {
         return this.supportService.getSLABreaches({ companyId, breachType, resolved });
-    }
-
-    @Get('sla/dashboard')
-    @ApiOperation({ summary: 'SLA compliance dashboard metrics' })
-    getSLADashboard(@Query('companyId') companyId: string) {
-        return this.supportService.getSLADashboard(companyId);
     }
 
     // ─── IT Assets ────────────────────────────────────────────────────────────
