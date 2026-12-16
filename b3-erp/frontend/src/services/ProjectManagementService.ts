@@ -3209,6 +3209,29 @@ class ProjectManagementService {
     getProductionNesting(projectId: string) { return this.pmModuleGet<any>(`/api/production/nesting/${projectId}`); }
     getInstallationReadiness(projectId: string) { return this.pmModuleGet<any>(`/api/logistics-installation/readiness/${projectId}`); }
     getInstallationTasks(projectId: string) { return this.pmModuleGet<any>(`/api/logistics-installation/tasks/${projectId}`); }
+    // Site readiness + field installation writes (logistics-installation).
+    // Uses apiClient so the server's validation message reaches the user.
+    async addInstallationReadinessCheck(projectId: string, data: { item: string; notes?: string }): Promise<any> {
+        return (await apiClient.post<any>(`/api/logistics-installation/readiness/${projectId}`, data)) as any; // raw JSON body (no envelope)
+    }
+    async updateInstallationReadiness(id: string, data: { status?: 'ready' | 'not_ready' | 'waiting'; notes?: string; photos?: string[] }): Promise<any> {
+        return (await apiClient.patch<any>(`/api/logistics-installation/readiness/${id}`, data)) as any; // raw JSON body (no envelope)
+    }
+    async confirmSiteAttendance(projectId: string, data: { manpowerCount?: number; notes?: string }): Promise<any> {
+        return (await apiClient.post<any>(`/api/logistics-installation/confirm-attendance/${projectId}`, data)) as any; // raw JSON body (no envelope)
+    }
+    async addInstallationTask(projectId: string, data: { taskName: string; installerId?: string }): Promise<any> {
+        return (await apiClient.post<any>(`/api/logistics-installation/tasks/${projectId}`, data)) as any; // raw JSON body (no envelope)
+    }
+    async updateInstallationTask(
+        id: string,
+        data: { progress?: number; status?: 'todo' | 'in_progress' | 'done' | 'blocked'; completionPhotos?: string[]; snagNotes?: string },
+    ): Promise<any> {
+        return (await apiClient.patch<any>(`/api/logistics-installation/task/${id}`, data)) as any; // raw JSON body (no envelope)
+    }
+    async completeInstallationSite(projectId: string, data: { notes?: string } = {}): Promise<any> {
+        return (await apiClient.post<any>(`/api/logistics-installation/complete-site/${projectId}`, data)) as any; // raw JSON body (no envelope)
+    }
     getDesignVerificationSurveys(projectId: string) { return this.pmModuleGet<any>(`/api/design-verification/surveys/${projectId}`); }
     getProjectClosureStatus(projectId: string) { return this.pmModuleGetObject<any>(`/api/project-closure/status/${projectId}`); }
 

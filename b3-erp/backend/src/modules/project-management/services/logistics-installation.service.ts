@@ -9,6 +9,7 @@ import { DailyInstallReport } from '../entities/daily-install-report.entity';
 import { InstallationTeamAssignment } from '../entities/installation-team-assignment.entity';
 import { HandoverChecklistStep, HandoverStepStatus } from '../entities/handover-checklist-step.entity';
 import { ToolDeployment } from '../entities/tool-deployment.entity';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 /**
  * The 8 standard client-handover checklist steps (workflow items 8.13–8.20).
@@ -24,6 +25,27 @@ export const STANDARD_HANDOVER_STEPS: { stepNo: number; title: string }[] = [
     { stepNo: 7, title: 'Client Signature Captured' },
     { stepNo: 8, title: 'Project Closed' },
 ];
+
+/** Standard site-readiness checks seeded for every project (phase 7.7). */
+export const STANDARD_READINESS_CHECKS: string[] = [
+    'Civil Work & Flooring Complete',
+    'Electrical Power Availability',
+    'Plumbing & Drain Points Ready',
+    'Gas Line & Exhaust Provision',
+    'Site Access & Storage Area',
+];
+
+/** Standard installation stages seeded as field tasks (workflow 8.4–8.12). */
+export const STANDARD_INSTALLATION_TASKS: string[] = [
+    'Trial Wall Installation',
+    'Cabinet Alignment',
+    'Accessory Fixing',
+    'Final Alignment',
+    'Kitchen Cleaning',
+    'Final Inspection',
+];
+
+const currentUser = (): string | undefined => TenantContext.current()?.username ?? TenantContext.current()?.userId;
 
 @Injectable()
 export class LogisticsInstallationService {
@@ -48,16 +70,71 @@ export class LogisticsInstallationService {
 
     // --- Site Readiness ---
 
+    /** Read a project's site-readiness checks, seeding the standard list on first access. */
     async getReadiness(projectId: string): Promise<SiteReadiness[]> {
-        return this.readinessRepository.find({ where: { projectId } });
+        const existing = await this.readinessRepository.find({ where: { projectId }, order: { createdAt: 'ASC' } });
+        if (existing.length > 0) return existing;
+        const seeded = STANDARD_READINESS_CHECKS.map((item) =>
+            this.readinessRepository.create({ projectId, item, status: ReadinessStatus.WAITING }),
+        );
+        return this.readinessRepository.save(seeded);
     }
 
-    async updateReadiness(id: string, status: ReadinessStatus, verifiedBy: string): Promise<SiteReadiness> {
+    async addReadinessCheck(projectId: string, data: { item: string; notes?: string }): Promise<SiteReadiness> {
+        await this.getReadiness(projectId);
+        return this.readinessRepository.save(
+            this.readinessRepository.create({ projectId, item: data.item.trim(), notes: data.notes, status: ReadinessStatus.WAITING }),
+        );
+    }
+
+    async updateReadiness(
+        id: string,
+        data: { status?: ReadinessStatus; notes?: string; photos?: string[] },
+    ): Promise<SiteReadiness> {
         const check = await this.readinessRepository.findOne({ where: { id } });
         if (!check) throw new NotFoundException('Readiness check not found');
-        check.status = status;
-        check.verifiedBy = verifiedBy;
+        if (data.status !== undefined) {
+            check.status = data.status;
+            check.verifiedBy = (data.status === ReadinessStatus.READY ? currentUser() : null) as any;
+        }
+        if (data.notes !== undefined) check.notes = data.notes;
+        if (data.photos !== undefined) check.photos = data.photos;
         return this.readinessRepository.save(check);
+    }
+
+    /**
+     * The installer team confirms it reached site. Only allowed once every
+     * readiness check is READY; recorded as the day's install report.
+     */
+    async confirmAttendance(
+        projectId: string,
+        data: { manpowerCount?: number; notes?: string },
+    ): Promise<DailyInstallReport> {
+        const checks = await this.getReadiness(projectId);
+        const pending = checks.filter((c) => c.status !== ReadinessStatus.READY);
+        if (pending.length > 0) {
+            throw new BadRequestException(
+                `Site is not ready: ${pending.map((c) => c.item).join(', ')} still pending`,
+            );
+        }
+        const team = await this.teamRepository.count({ where: { projectId, isActive: true } });
+        const note = data.notes?.trim();
+        return this.dailyReportRepository.save(
+            this.dailyReportRepository.create({
+                projectId,
+                workDone: `Site attendance confirmed by ${currentUser() ?? 'installer team'}; all ${checks.length} readiness checks verified.${note ? ' ' + note : ''}`,
+                manpowerCount: data.manpowerCount ?? team,
+                overallProgress: await this.latestProgress(projectId),
+            }),
+        );
+    }
+
+    private async latestProgress(projectId: string): Promise<number> {
+        const last = await this.dailyReportRepository.findOne({
+            where: { projectId },
+            order: { reportDate: 'DESC', createdAt: 'DESC' },
+        });
+        return last ? Number(last.overallProgress || 0) : 0;
     }
 
     // --- Dispatch Logic ---
@@ -85,16 +162,83 @@ export class LogisticsInstallationService {
 
     // --- Field Installation ---
 
+    /** A project's installation tasks, seeding the standard installation stages on first access. */
     async getInstallerTasks(projectId: string): Promise<InstallationTask[]> {
-        return this.installationRepository.find({ where: { projectId }, order: { createdAt: 'ASC' } });
+        const existing = await this.installationRepository.find({ where: { projectId }, order: { createdAt: 'ASC' } });
+        if (existing.length > 0) return existing;
+        const seeded: InstallationTask[] = [];
+        // Saved one by one so createdAt keeps the stage order.
+        for (const taskName of STANDARD_INSTALLATION_TASKS) {
+            seeded.push(await this.installationRepository.save(
+                this.installationRepository.create({ projectId, taskName, status: InstallationStatus.TODO, progress: 0 }),
+            ));
+        }
+        return seeded;
     }
 
-    async updateInstallationProgress(id: string, progress: number, status: InstallationStatus): Promise<InstallationTask> {
+    async addInstallerTask(projectId: string, data: { taskName: string; installerId?: string }): Promise<InstallationTask> {
+        await this.getInstallerTasks(projectId);
+        return this.installationRepository.save(
+            this.installationRepository.create({
+                projectId,
+                taskName: data.taskName.trim(),
+                installerId: data.installerId,
+                status: InstallationStatus.TODO,
+                progress: 0,
+            }),
+        );
+    }
+
+    /**
+     * Update a task. Progress and status stay consistent: 100% means done,
+     * any progress on a to-do task starts it, and done means 100%.
+     */
+    async updateInstallationProgress(
+        id: string,
+        data: { progress?: number; status?: InstallationStatus; completionPhotos?: string[]; snagNotes?: string },
+    ): Promise<InstallationTask> {
         const task = await this.installationRepository.findOne({ where: { id } });
         if (!task) throw new NotFoundException('Task not found');
-        task.progress = progress;
-        task.status = status;
+        if (data.progress !== undefined) {
+            task.progress = data.progress;
+            if (data.status === undefined) {
+                if (data.progress >= 100) task.status = InstallationStatus.DONE;
+                else if (data.progress > 0 && task.status !== InstallationStatus.BLOCKED) task.status = InstallationStatus.IN_PROGRESS;
+                else if (data.progress === 0 && task.status === InstallationStatus.DONE) task.status = InstallationStatus.IN_PROGRESS;
+            }
+        }
+        if (data.status !== undefined) {
+            task.status = data.status;
+            if (data.status === InstallationStatus.DONE) task.progress = 100;
+        }
+        if (data.completionPhotos !== undefined) task.completionPhotos = data.completionPhotos;
+        if (data.snagNotes !== undefined) task.snagNotes = data.snagNotes;
         return this.installationRepository.save(task);
+    }
+
+    /**
+     * Field supervisor declares site work complete: every task must be done.
+     * Records a 100% daily report so progress, handover and closure see it.
+     */
+    async completeSite(projectId: string, data: { notes?: string }): Promise<DailyInstallReport> {
+        const tasks = await this.getInstallerTasks(projectId);
+        const open = tasks.filter((t) => t.status !== InstallationStatus.DONE);
+        if (open.length > 0) {
+            throw new BadRequestException(
+                `${open.length} task(s) are not done yet: ${open.map((t) => t.taskName).join(', ')}`,
+            );
+        }
+        const team = await this.teamRepository.count({ where: { projectId, isActive: true } });
+        const note = data.notes?.trim();
+        return this.dailyReportRepository.save(
+            this.dailyReportRepository.create({
+                projectId,
+                overallProgress: 100,
+                workDone: `Site installation completed (${tasks.length} tasks) by ${currentUser() ?? 'field team'}.${note ? ' ' + note : ''}`,
+                manpowerCount: team,
+                progressPhotos: tasks.flatMap((t) => t.completionPhotos ?? []),
+            }),
+        );
     }
 
     // --- Daily Progress & Cleaning ---
@@ -113,7 +257,7 @@ export class LogisticsInstallationService {
     async getDailyReports(projectId: string): Promise<DailyInstallReport[]> {
         return this.dailyReportRepository.find({
             where: { projectId },
-            order: { reportDate: 'DESC' },
+            order: { reportDate: 'DESC', createdAt: 'DESC' },
         });
     }
 
@@ -231,7 +375,7 @@ export class LogisticsInstallationService {
             this.installationRepository.find({ where: { projectId } }),
             this.dailyReportRepository.find({
                 where: { projectId },
-                order: { reportDate: 'DESC' },
+                order: { reportDate: 'DESC', createdAt: 'DESC' },
             }),
         ]);
 
@@ -299,7 +443,7 @@ export class LogisticsInstallationService {
             this.crateRepository.find({ where: { projectId } }),
             this.dailyReportRepository.find({
                 where: { projectId },
-                order: { reportDate: 'DESC' },
+                order: { reportDate: 'DESC', createdAt: 'DESC' },
             }),
         ]);
 
