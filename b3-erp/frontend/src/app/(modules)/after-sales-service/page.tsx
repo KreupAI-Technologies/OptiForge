@@ -149,10 +149,13 @@ export default function AfterSalesServiceDashboard() {
               <Layers className="h-5 w-5" />
               Spare Parts
             </Link>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white rounded-lg hover:from-rose-700 hover:to-pink-700 transition-all shadow-md">
+            <Link
+              href="/after-sales-service/service-requests/add"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white rounded-lg hover:from-rose-700 hover:to-pink-700 transition-all shadow-md"
+            >
               <Wrench className="h-5 w-5" />
               New Service Ticket
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -206,10 +209,10 @@ export default function AfterSalesServiceDashboard() {
           <div className="p-6 border-b border-gray-200">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-gray-900">Recent Service Tickets</h2>
-              <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+              <Link href="/after-sales-service/service-requests" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                 View All
                 <ArrowUpRight className="h-4 w-4" />
-              </button>
+              </Link>
             </div>
           </div>
           <div className="p-6">
@@ -234,7 +237,7 @@ export default function AfterSalesServiceDashboard() {
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="font-semibold text-gray-900">{ticket.id}</p>
+                        <Link href={`/after-sales-service/service-requests/view/${ticket.id}`} className="font-semibold text-gray-900 hover:text-blue-600">{(ticket as any).requestNumber ?? ticket.id}</Link>
                         <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
                           {ticket.priority.toUpperCase()}
                         </span>

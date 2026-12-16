@@ -1,9 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { DocumentStore } from '../../../common/persistence/document-store';
+import { ServiceRequestRecord } from '../../after-sales-service/entities/service-request-record.entity';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
 import { PrismaService } from '../../prisma/prisma.service';
+import { slaState } from '../../after-sales-service/service-requests/sla';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InformationRequest } from '../entities/information-request.entity';
 
@@ -72,7 +73,8 @@ export class Customer360Service {
     @InjectRepository(Invoice) private readonly invoices: Repository<Invoice>,
     @InjectRepository(InformationRequest)
     private readonly infoRequests: Repository<InformationRequest>,
-    private readonly store: DocumentStore,
+    @InjectRepository(ServiceRequestRecord)
+    private readonly serviceRequests: Repository<ServiceRequestRecord>,
   ) {}
 
   async build(customerId: string) {
@@ -112,7 +114,7 @@ export class Customer360Service {
       this.prisma.crmInteraction.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { dateTime: 'desc' } }),
       this.prisma.crmActivity.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
       this.infoRequests.find({ where: { customerId }, order: { createdAt: 'DESC' } }),
-      this.serviceRequestsOf(customerId),
+      this.serviceRequests.find({ where: { customerId, isActive: true }, order: { createdAt: 'DESC' } }),
     ]);
 
     const now = Date.now();
@@ -237,8 +239,8 @@ export class Customer360Service {
       ...serviceRequests.map((r) => ({
         kind: 'service_request' as const,
         id: r.id,
-        type: String(r.serviceType ?? 'service'),
-        title: `Service request ${r.requestNumber}: ${r.subject ?? ''}`.trim(),
+        type: r.requestType,
+        title: `Service request ${r.requestNumber}: ${r.problemReported ?? r.issueDescription}`,
         status: String(r.status),
         date: iso(r.createdAt)!,
       })),
@@ -399,10 +401,10 @@ export class Customer360Service {
       serviceRequests: serviceRequests.slice(0, LIST_LIMIT).map((r) => ({
         id: r.id,
         number: r.requestNumber,
-        subject: r.subject,
+        subject: r.problemReported ?? r.issueDescription,
         status: r.status,
         priority: r.priority,
-        slaStatus: r.slaStatus ?? null,
+        slaStatus: slaState(r),
         createdAt: iso(r.createdAt),
       })),
       tickets: [
@@ -440,14 +442,6 @@ export class Customer360Service {
       })),
       timeline,
     };
-  }
-
-  /** After-sales service requests (stored in app_documents) raised for the customer. */
-  private async serviceRequestsOf(customerId: string): Promise<any[]> {
-    const all = await this.store.collection<any>('after-sales.service-requests').all();
-    return all
-      .filter((r) => r.customerId === customerId)
-      .sort((a, b) => String(iso(b.createdAt)).localeCompare(String(iso(a.createdAt))));
   }
 
   /**

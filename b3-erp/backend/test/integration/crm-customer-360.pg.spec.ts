@@ -2,9 +2,8 @@ import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 import { installTenantQueryFilter, TenantSubscriber } from '../../src/common/tenancy';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
-import { AppDocument, AppDocumentCounter } from '../../src/common/persistence/app-document.entity';
-import { DocumentStore } from '../../src/common/persistence/document-store';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
+import { ServiceRequestRecord } from '../../src/modules/after-sales-service/entities/service-request-record.entity';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
 import { CrmCustomer } from '../../src/modules/crm/entities/crm-customer.entity';
 import { InformationRequest } from '../../src/modules/crm/entities/information-request.entity';
@@ -35,7 +34,6 @@ describePg('CRM Customer 360 and information requests', () => {
   let prisma: PrismaService;
   let requests: InformationRequestService;
   let c360: Customer360Service;
-  let store: DocumentStore;
   const url = () => {
     const u = new URL(baseUrl!);
     u.pathname = `/${DB}`;
@@ -63,7 +61,6 @@ describePg('CRM Customer 360 and information requests', () => {
 
     process.env.DATABASE_URL = url();
     prisma = new PrismaService();
-    store = new DocumentStore(ds.getRepository(AppDocument), ds.getRepository(AppDocumentCounter));
     requests = new InformationRequestService(
       ds.getRepository(InformationRequest),
       ds.getRepository(CrmCustomer),
@@ -75,7 +72,7 @@ describePg('CRM Customer 360 and information requests', () => {
       ds.getRepository(CrmCustomer),
       ds.getRepository(Invoice),
       ds.getRepository(InformationRequest),
-      store,
+      ds.getRepository(ServiceRequestRecord),
     );
   });
 
@@ -177,16 +174,19 @@ describePg('CRM Customer 360 and information requests', () => {
           status: InvoiceStatus.PARTIALLY_PAID,
         } as any),
       );
-      await store.collection<any>('after-sales.service-requests').insert({
-        id: 'SR-T1',
-        companyId: A,
-        requestNumber: 'SR-2026-T1',
-        subject: 'Annual service',
-        customerId: cust.id,
-        status: 'open',
-        priority: 'P3',
-        createdAt: new Date(),
-      });
+      await ds.getRepository(ServiceRequestRecord).save(
+        ds.getRepository(ServiceRequestRecord).create({
+          requestCode: 'SR-2026-T1',
+          requestNumber: 'SR-2026-T1',
+          requestType: 'repair',
+          customerId: cust.id,
+          customerName: cust.customerName,
+          problemReported: 'Annual service',
+          issueDescription: 'Annual service',
+          priority: 'medium',
+          status: 'open',
+        }),
+      );
       await requests.create({ subject: 'Warranty terms', customerId: cust.id });
     });
 
