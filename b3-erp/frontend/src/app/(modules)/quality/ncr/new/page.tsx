@@ -53,12 +53,15 @@ export default function CreateNCRPage() {
             priority: formData.severity === 'critical' ? NCRPriority.HIGH
                 : formData.severity === 'major' ? NCRPriority.MEDIUM : NCRPriority.LOW,
             sourceType: sourceMap[formData.source] || 'internal',
-            productName: formData.title,
-            productCode: 'N/A',
+            productName: '',
+            productCode: '',
             totalQuantity: 0,
             affectedQuantity: 0,
-            discoveredLocation: 'N/A',
-            discoveredBy: 'default-user-id',
+            // Raised from a failed inspection (/quality/ncr/new?inspectionId=...).
+            discoveredLocation: new URLSearchParams(window.location.search).get('inspectionId')
+                ? `inspection ${new URLSearchParams(window.location.search).get('inspectionId')}`
+                : '',
+            discoveredBy: formData.reportedBy || '',
             discoveredByName: formData.reportedBy || 'Unknown',
         };
 

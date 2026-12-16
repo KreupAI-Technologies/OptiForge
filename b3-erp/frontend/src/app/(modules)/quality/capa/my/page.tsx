@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/context/AuthContext';
 import { capaService as CAPAService, CAPA, CAPAStatus, CAPAType } from '@/services/capa.service';
 import {
   Shield,
@@ -42,8 +43,10 @@ export default function MyCAPAsPage() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  // Simulated current user - in production this would come from auth context
-  const currentUser = 'Current User';
+  const { user } = useAuth();
+  const myNames = [user?.username, user?.fullName, user?.id, user?.email]
+    .filter((v): v is string => !!v)
+    .map((v) => v.toLowerCase());
 
   // Project selection state
   const [projects, setProjects] = useState<ProjectInfo[]>([]);
@@ -93,7 +96,7 @@ export default function MyCAPAsPage() {
     if (selectedProject) {
       loadCAPAs();
     }
-  }, [selectedProject]);
+  }, [selectedProject, user]);
 
   const loadCAPAs = async () => {
     setLoading(true);
@@ -101,11 +104,10 @@ export default function MyCAPAsPage() {
       const data = await CAPAService.getAllCAPAs();
       // Filter CAPAs assigned to current user or initiated by current user
       // In production, this filtering would be done server-side
-      const myCAPAs = data.filter((c: CAPA) =>
-        c.ownerName === currentUser ||
-        c.ownerId === currentUser ||
-        // For demo purposes, show all CAPAs that are open or in-progress
-        [CAPAStatus.INITIATED, CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTATION, CAPAStatus.VERIFICATION].includes(c.status)
+      // Mine: CAPAs I own, or ones I raised that have no owner yet.
+      const mine = (v?: string) => !!v && myNames.includes(v.toLowerCase());
+      const myCAPAs = data.filter((c: CAPA & { createdBy?: string; initiatedBy?: string }) =>
+        mine(c.ownerName) || mine(c.ownerId) || (!c.ownerName && (mine(c.createdBy) || mine(c.initiatedBy)))
       );
       setCapas(myCAPAs);
     } catch (error) {
@@ -126,7 +128,7 @@ export default function MyCAPAsPage() {
     if (actioningId) return;
     setActioningId(capa.id);
     try {
-      await CAPAService.implementCAPA(capa.id, currentUser);
+      await CAPAService.startCAPA(capa.id);
       toast({ title: 'CAPA Started', description: `${capa.capaNumber ?? capa.id} moved to implementation.` });
       await loadCAPAs();
     } catch (error) {
@@ -141,7 +143,7 @@ export default function MyCAPAsPage() {
     if (actioningId) return;
     setActioningId(capa.id);
     try {
-      await CAPAService.verifyCAPA(capa.id, currentUser, true);
+      await CAPAService.submitForVerification(capa.id);
       toast({ title: 'Submitted for Verification', description: `${capa.capaNumber ?? capa.id} moved to verification.` });
       await loadCAPAs();
     } catch (error) {
@@ -284,7 +286,7 @@ export default function MyCAPAsPage() {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button className="w-full bg-purple-600 hover:bg-purple-700">
+                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-purple-600 hover:bg-purple-700">
                       View My CAPAs
                     </Button>
                   </CardFooter>

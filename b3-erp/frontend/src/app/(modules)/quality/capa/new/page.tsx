@@ -53,16 +53,22 @@ export default function CreateCAPAPage() {
             impactDescription: formData.description,
             affectedAreas: [],
             targetCompletionDate: new Date(formData.targetDate),
-            ownerId: 'default-user-id',
-            ownerName: formData.ownerName || 'Unassigned',
+            ownerId: '',
+            ownerName: formData.ownerName || '',
             ownerDepartment: 'Quality',
-            notes: [formData.rootCauseAnalysis, formData.actionPlan, formData.notes]
-                .filter(Boolean)
-                .join('\n\n') || undefined,
+            notes: formData.notes || undefined,
         };
+        // Raised from an NCR (/quality/capa/new?ncrId=...): link it.
+        const ncrId = new URLSearchParams(window.location.search).get('ncrId') || undefined;
+        const body = {
+            ...payload,
+            rootCauseAnalysis: formData.rootCauseAnalysis,
+            actionPlan: formData.actionPlan,
+            ncrId,
+        } as unknown as CreateCAPADto;
 
         try {
-            await capaService.createCAPA(payload);
+            await capaService.createCAPA(body);
 
             addToast({
                 title: 'Success',

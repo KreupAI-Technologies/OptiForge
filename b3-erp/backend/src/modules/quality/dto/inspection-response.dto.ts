@@ -61,4 +61,22 @@ export class InspectionResponseDto {
 
   @ApiProperty()
   updatedAt: Date;
+
+  @ApiProperty({ required: false }) criticalDefects?: number;
+  @ApiProperty({ required: false }) majorDefects?: number;
+  @ApiProperty({ required: false }) minorDefects?: number;
+  @ApiProperty({ required: false }) itemId?: string;
+  @ApiProperty({ required: false }) batchNumber?: string;
+  @ApiProperty({ required: false }) lotNumber?: string;
+  @ApiProperty({ required: false }) workOrderId?: string;
+  @ApiProperty({ required: false }) workOrderNumber?: string;
+  @ApiProperty({ required: false }) inspectionLocation?: string;
+  @ApiProperty({ required: false }) actualStartTime?: Date;
+  @ApiProperty({ required: false }) actualEndTime?: Date;
+  @ApiProperty({ required: false }) approvedBy?: string;
+  @ApiProperty({ required: false }) approvedAt?: Date;
+  @ApiProperty({ required: false }) rejectedBy?: string;
+  @ApiProperty({ required: false }) rejectedAt?: Date;
+  @ApiProperty({ required: false }) rejectionReason?: string;
+  @ApiProperty({ required: false }) notes?: string;
 }

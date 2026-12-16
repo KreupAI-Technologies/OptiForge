@@ -38,6 +38,7 @@ import {
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { defectService } from '@/services/defect.service';
+import { QualityService } from '@/services/quality.service';
 
 interface ProjectInfo {
     id: string;
@@ -107,6 +108,34 @@ export default function DefectManagementPage() {
     const [filterStatus, setFilterStatus] = useState<string>('all');
     const [loading, setLoading] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
+
+    // Send-to-rework dialog
+    const [reworkTarget, setReworkTarget] = useState<Defect | null>(null);
+    const [reworkForm, setReworkForm] = useState({ assignedTo: '', priority: 'Medium' as 'High' | 'Medium' | 'Low', notes: '' });
+    const [reworkSaving, setReworkSaving] = useState(false);
+
+    const sendToRework = async () => {
+        if (!reworkTarget || !selectedProject) return;
+        setReworkSaving(true);
+        try {
+            const item = await QualityService.createReworkItem({
+                component: reworkTarget.productName,
+                defectId: reworkTarget.id,
+                projectId: selectedProject.id,
+                defectType: reworkTarget.defectType,
+                priority: reworkForm.priority,
+                assignedTo: reworkForm.assignedTo.trim() || undefined,
+                notes: reworkForm.notes.trim() || reworkTarget.description,
+            });
+            toast({ title: 'Sent to rework', description: `${item.reworkCode ?? 'Rework item'} raised for ${reworkTarget.woNumber}.` });
+            setReworkTarget(null);
+            setRefreshKey((k) => k + 1);
+        } catch (error) {
+            toast({ title: 'Error', description: error instanceof Error ? error.message : 'Failed to raise rework', variant: 'destructive' });
+        } finally {
+            setReworkSaving(false);
+        }
+    };
 
     // Create dialog state
     const [createOpen, setCreateOpen] = useState(false);
@@ -187,7 +216,14 @@ export default function DefectManagementPage() {
             setLoading(true);
             try {
                 // Backend returns raw NCR ORM rows; map to the page's Defect model.
-                const raw = (await defectService.getAllDefects()) as any[];
+                const [raw, rework] = await Promise.all([
+                    defectService.getAllDefects() as Promise<any[]>,
+                    QualityService.getReworkItems().catch(() => []),
+                ]);
+                const reworkByDefect = new Map<string, string>();
+                for (const r of rework) {
+                    if (r.defectId) reworkByDefect.set(r.defectId, `${r.assignedTo || 'Unassigned'} (${r.reworkCode ?? ''} ${r.status ?? ''})`.trim());
+                }
                 const mapped: Defect[] = raw.map((n) => ({
                     id: String(n.id ?? n.ncrNumber ?? ''),
                     woNumber: n.workOrderNumber ?? n.ncrNumber ?? '—',
@@ -200,6 +236,7 @@ export default function DefectManagementPage() {
                         ? String(n.reportedDate).slice(0, 10)
                         : '',
                     description: n.description ?? n.title ?? '',
+                    reworkAssignedTo: reworkByDefect.get(String(n.id)),
                 }));
                 if (!cancelled) setDefects(mapped);
             } catch (error) {
@@ -326,7 +363,7 @@ export default function DefectManagementPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                             Select Project
                                         </Button>
                                     </CardFooter>
@@ -480,6 +517,13 @@ export default function DefectManagementPage() {
                                             <div className="bg-blue-50 border border-blue-200 rounded p-2 text-sm text-blue-800">
                                                 <strong>Description:</strong> {defect.description}
                                             </div>
+                                            {!defect.reworkAssignedTo && (
+                                                <div className="flex justify-end mt-3">
+                                                    <Button size="sm" variant="outline" onClick={() => { setReworkTarget(defect); setReworkForm({ assignedTo: '', priority: defect.severity === 'Critical' ? 'High' : 'Medium', notes: '' }); }}>
+                                                        Send to Rework
+                                                    </Button>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -494,6 +538,41 @@ export default function DefectManagementPage() {
                     </>
                 )}
             </div>
+
+            {/* Send to Rework Dialog */}
+            <Dialog open={!!reworkTarget} onOpenChange={(open) => { if (!open) setReworkTarget(null); }}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Send to Rework</DialogTitle>
+                        <DialogDescription>{reworkTarget?.defectType} defect on {reworkTarget?.productName}</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-3 py-2">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="rw-assignee">Rework team / assignee</Label>
+                            <Input id="rw-assignee" value={reworkForm.assignedTo}
+                                onChange={(e) => setReworkForm({ ...reworkForm, assignedTo: e.target.value })} placeholder="e.g. Fabrication team B" />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="rw-priority">Priority</Label>
+                            <select id="rw-priority" className="w-full px-3 py-2 border rounded-md text-sm" value={reworkForm.priority}
+                                onChange={(e) => setReworkForm({ ...reworkForm, priority: e.target.value as 'High' | 'Medium' | 'Low' })}>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="rw-notes">Instructions</Label>
+                            <Textarea id="rw-notes" rows={3} value={reworkForm.notes}
+                                onChange={(e) => setReworkForm({ ...reworkForm, notes: e.target.value })} />
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setReworkTarget(null)} disabled={reworkSaving}>Cancel</Button>
+                        <Button className="bg-blue-600 hover:bg-blue-700" onClick={sendToRework} disabled={reworkSaving}>Raise Rework</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             {/* Create Defect Dialog */}
             <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetForm(); }}>

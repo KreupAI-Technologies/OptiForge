@@ -2,6 +2,7 @@
 // Handles NCR operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { ncrFromApi, ncrCreateToApi, ncrStatusFromApi, rekey } from './quality-normalize';
 const USE_MOCK_DATA = false;
 
 // ==================== ENUMS ====================
@@ -894,7 +895,8 @@ export class NCRService {
     }
 
     const queryString = params.toString();
-    return this.request<NCR[]>(`/quality/ncr${queryString ? `?${queryString}` : ''}`);
+    const rows = await this.request<any[]>(`/quality/ncr${queryString ? `?${queryString}` : ''}`);
+    return (Array.isArray(rows) ? rows : []).map((r) => ncrFromApi<NCR>(r));
   }
 
   // Create an NCR matching the backend CreateNCRDto (quality/ncr POST).
@@ -908,7 +910,7 @@ export class NCRService {
     reportedDate?: string;
     assignedTo?: string;
   }): Promise<NCR> {
-    return this.request<NCR>('/quality/ncr', {
+    const created = await this.request<any>('/quality/ncr', {
       method: 'POST',
       body: JSON.stringify({
         title: data.title,
@@ -920,6 +922,7 @@ export class NCRService {
         ...(data.assignedTo ? { assignedTo: data.assignedTo } : {}),
       }),
     });
+    return ncrFromApi<NCR>(created);
   }
 
   // Get NCR by ID
@@ -932,7 +935,7 @@ export class NCRService {
       }
       return ncr;
     }
-    return this.request<NCR>(`/quality/ncr/${id}`);
+    return ncrFromApi<NCR>(await this.request<any>(`/quality/ncr/${id}`));
   }
 
   // Create a new NCR
@@ -987,10 +990,11 @@ export class NCRService {
       return newNCR;
     }
 
-    return this.request<NCR>('/quality/ncr', {
+    const created = await this.request<any>('/quality/ncr', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(ncrCreateToApi(data)),
     });
+    return ncrFromApi<NCR>(created);
   }
 
   // Update an NCR
@@ -1010,10 +1014,38 @@ export class NCRService {
       return MOCK_NCRS[index];
     }
 
-    return this.request<NCR>(`/quality/ncr/${id}`, {
+    // Only the fields the backend NCR record keeps; workflow moves go through assignNCR / closeNCR.
+    const body: Record<string, unknown> = {};
+    if (data.title) body.title = data.title;
+    if (data.description) body.description = data.description;
+    if (data.severity) body.severity = data.severity;
+    if (data.containmentActions?.length) {
+      body.containmentAction = data.containmentActions.map((c) => c.description).join('\n');
+    }
+    if (data.rootCauseAnalysis?.rootCause) body.rootCause = data.rootCauseAnalysis.rootCause;
+    const updated = await this.request<any>(`/quality/ncr/${id}`, {
       method: 'PATCH',
+      body: JSON.stringify(body),
+    });
+    return ncrFromApi<NCR>(updated);
+  }
+
+  // Move an open NCR to another workflow stage and/or owner.
+  static async assignNCR(id: string, data: { status?: NCRStatus; assignedTo?: string }): Promise<NCR> {
+    const updated = await this.request<any>(`/quality/ncr/${id}/assign`, {
+      method: 'POST',
       body: JSON.stringify(data),
     });
+    return ncrFromApi<NCR>(updated);
+  }
+
+  // Reject an NCR raised in error.
+  static async rejectNCR(id: string, reason: string): Promise<NCR> {
+    const updated = await this.request<any>(`/quality/ncr/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+    return ncrFromApi<NCR>(updated);
   }
 
   // Add containment action
@@ -1089,10 +1121,11 @@ export class NCRService {
       return MOCK_NCRS[index];
     }
 
-    return this.request<NCR>(`/quality/ncr/${id}/close`, {
+    const closed = await this.request<any>(`/quality/ncr/${id}/close`, {
       method: 'POST',
-      body: JSON.stringify(closureData),
+      body: JSON.stringify({ closureNotes: closureData.closureNotes }),
     });
+    return ncrFromApi<NCR>(closed);
   }
 
   // Delete NCR
@@ -1165,7 +1198,17 @@ export class NCRService {
       };
     }
 
-    return this.request('/quality/ncr/statistics');
+    const s = await this.request<any>('/quality/ncr/statistics');
+    return {
+      total: Number(s?.total ?? 0),
+      open: Number(s?.open ?? 0),
+      closed: Number(s?.closed ?? 0),
+      byStatus: rekey(s?.byStatus, ncrStatusFromApi) as Record<NCRStatus, number>,
+      byCategory: {} as Record<NCRCategory, number>,
+      bySeverity: (s?.bySeverity ?? {}) as Record<NCRSeverity, number>,
+      totalCost: 0,
+      avgResolutionDays: Number(s?.avgResolutionDays ?? 0),
+    };
   }
 }
 

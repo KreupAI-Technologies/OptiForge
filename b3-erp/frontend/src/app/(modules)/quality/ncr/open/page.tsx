@@ -108,7 +108,7 @@ export default function OpenNCRsPage() {
       const data = await NCRService.getAllNCRs();
       // Filter only open NCRs (status is OPEN, UNDER_REVIEW, CONTAINMENT, ROOT_CAUSE, DISPOSITION, CAPA_REQUIRED, CAPA_IN_PROGRESS)
       const openNCRs = data.filter((n: NCR) =>
-        [NCRStatus.OPEN, NCRStatus.UNDER_REVIEW, NCRStatus.CONTAINMENT, NCRStatus.ROOT_CAUSE, NCRStatus.DISPOSITION, NCRStatus.CAPA_REQUIRED, NCRStatus.CAPA_IN_PROGRESS].includes(n.status)
+        ![NCRStatus.CLOSED, NCRStatus.REJECTED].includes(n.status)
       );
       setNcrs(openNCRs);
     } catch (error) {
@@ -144,7 +144,7 @@ export default function OpenNCRsPage() {
     if (!assignTarget) return;
     setAssignSubmitting(true);
     try {
-      await NCRService.updateNCR(assignTarget.id, { status: assignStatus, discoveredByName: assignedTo || assignTarget.discoveredByName });
+      await NCRService.assignNCR(assignTarget.id, { status: assignStatus, ...(assignedTo.trim() ? { assignedTo: assignedTo.trim() } : {}) });
       toast({ title: 'NCR Updated', description: `${assignTarget.ncrNumber} status updated to ${assignStatus}.` });
       setAssignTarget(null);
       setAssignedTo('');
@@ -294,7 +294,7 @@ export default function OpenNCRsPage() {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button className="w-full bg-red-600 hover:bg-red-700">
+                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-red-600 hover:bg-red-700">
                       View Open NCRs
                     </Button>
                   </CardFooter>
@@ -448,7 +448,7 @@ export default function OpenNCRsPage() {
                               {ncr.severity}
                             </span>
                             <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(ncr.status)}`}>
-                              {ncr.status}
+                              {String(ncr.status).replace(/_/g, ' ')}
                             </span>
                           </div>
                         </div>
@@ -459,6 +459,9 @@ export default function OpenNCRsPage() {
                               <User className="w-3 h-3" />
                               {ncr.discoveredByName}
                             </p>
+                            {(ncr as NCR & { assignedTo?: string }).assignedTo && (
+                              <p className="text-xs text-gray-500 mt-1">Assigned: {(ncr as NCR & { assignedTo?: string }).assignedTo}</p>
+                            )}
                           </div>
                           <div>
                             <p className="text-xs text-gray-500">Date</p>
@@ -502,7 +505,7 @@ export default function OpenNCRsPage() {
                             variant="outline"
                             size="sm"
                             className="border-blue-300 text-blue-700 hover:bg-blue-50"
-                            onClick={() => { setAssignTarget(ncr); setAssignStatus(NCRStatus.UNDER_REVIEW); setAssignedTo(''); }}
+                            onClick={() => { setAssignTarget(ncr); setAssignStatus(ncr.status === NCRStatus.OPEN ? NCRStatus.UNDER_REVIEW : ncr.status); setAssignedTo((ncr as NCR & { assignedTo?: string }).assignedTo ?? ''); }}
                           >
                             <UserCheck className="w-4 h-4 mr-1" />
                             Assign
@@ -587,6 +590,7 @@ export default function OpenNCRsPage() {
                   <option value={NCRStatus.DISPOSITION}>Disposition</option>
                   <option value={NCRStatus.CAPA_REQUIRED}>CAPA Required</option>
                   <option value={NCRStatus.CAPA_IN_PROGRESS}>CAPA In Progress</option>
+                  <option value={NCRStatus.VERIFICATION}>Verification</option>
                 </select>
               </div>
               <div>

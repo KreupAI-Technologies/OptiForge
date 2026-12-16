@@ -1,7 +1,8 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiParam, ApiQuery } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { CAPAService } from '../services/capa.service';
 import { CreateCAPADto, UpdateCAPADto, CAPAResponseDto } from '../dto';
+import { CAPAActorDto, RejectCAPADto, VerifyCAPADto } from '../dto/capa-actions.dto';
 
 @ApiTags('Quality - CAPA')
 @Controller('quality/capa')
@@ -17,8 +18,20 @@ export class CAPAController {
   @Get()
   @ApiOperation({ summary: 'Get all CAPAs' })
   @ApiQuery({ name: 'status', required: false })
-  async findAll(@Query('status') status?: any): Promise<CAPAResponseDto[]> {
-    return this.capaService.findAll({ status });
+  @ApiQuery({ name: 'ownerName', required: false })
+  @ApiQuery({ name: 'ncrId', required: false })
+  async findAll(
+    @Query('status') status?: any,
+    @Query('ownerName') ownerName?: string,
+    @Query('ncrId') ncrId?: string,
+  ): Promise<CAPAResponseDto[]> {
+    return this.capaService.findAll({ status, ownerName, ncrId });
+  }
+
+  @Get('statistics')
+  @ApiOperation({ summary: 'CAPA counts for the quality dashboard' })
+  async statistics() {
+    return this.capaService.statistics();
   }
 
   @Get(':id')
@@ -41,30 +54,50 @@ export class CAPAController {
   }
 
   @Post(':id/initiate')
-  @ApiOperation({ summary: 'Initiate CAPA' })
-  async initiate(@Param('id') id: string, @Body('initiatedBy') initiatedBy: string): Promise<CAPAResponseDto> {
-    return this.capaService.initiate(id, initiatedBy);
+  @ApiOperation({ summary: 'Submit CAPA for approval' })
+  async initiate(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.initiate(id, body.initiatedBy);
+  }
+
+  @Post(':id/approve')
+  @ApiOperation({ summary: 'Approve a submitted CAPA' })
+  async approve(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.approve(id, body.approvedBy);
+  }
+
+  @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject a submitted CAPA' })
+  async reject(@Param('id') id: string, @Body() body: RejectCAPADto): Promise<CAPAResponseDto> {
+    return this.capaService.reject(id, body.reason, body.rejectedBy);
+  }
+
+  @Post(':id/start')
+  @ApiOperation({ summary: 'Start work on an approved CAPA' })
+  async start(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.start(id, body.startedBy);
   }
 
   @Post(':id/implement')
   @ApiOperation({ summary: 'Implement CAPA' })
-  async implement(@Param('id') id: string, @Body('implementedBy') implementedBy: string): Promise<CAPAResponseDto> {
-    return this.capaService.implement(id, implementedBy);
+  async implement(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.implement(id, body.implementedBy);
+  }
+
+  @Post(':id/submit-verification')
+  @ApiOperation({ summary: 'Hand a worked CAPA to quality for verification' })
+  async submitForVerification(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.submitForVerification(id, body.submittedBy);
   }
 
   @Post(':id/verify')
-  @ApiOperation({ summary: 'Verify CAPA' })
-  async verify(
-    @Param('id') id: string,
-    @Body('verifiedBy') verifiedBy: string,
-    @Body('isEffective') isEffective: boolean,
-  ): Promise<CAPAResponseDto> {
-    return this.capaService.verify(id, verifiedBy, isEffective);
+  @ApiOperation({ summary: 'Verify CAPA effectiveness' })
+  async verify(@Param('id') id: string, @Body() body: VerifyCAPADto): Promise<CAPAResponseDto> {
+    return this.capaService.verify(id, body.verifiedBy, body.isEffective !== false, body.results);
   }
 
   @Post(':id/close')
   @ApiOperation({ summary: 'Close CAPA' })
-  async close(@Param('id') id: string, @Body('closedBy') closedBy: string): Promise<CAPAResponseDto> {
-    return this.capaService.close(id, closedBy);
+  async close(@Param('id') id: string, @Body() body: CAPAActorDto): Promise<CAPAResponseDto> {
+    return this.capaService.close(id, body.closedBy);
   }
 }

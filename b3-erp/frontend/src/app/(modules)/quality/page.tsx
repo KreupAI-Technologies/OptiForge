@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ClipboardCheck, AlertTriangle, CheckCircle2, Clock, TrendingUp, Activity, Loader2 } from 'lucide-react';
+import { ClipboardCheck, AlertTriangle, CheckCircle2, Clock, Activity, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { InspectionService, InspectionStatus } from '@/services/inspection.service';
 import { NCRService, NCRStatus } from '@/services/ncr.service';
@@ -55,8 +55,10 @@ export default function QualityDashboard() {
             ]);
 
             // Calculate stats from service responses
-            const pendingCount = inspectionStats.byStatus[InspectionStatus.SCHEDULED] || 0 +
-                                 inspectionStats.byStatus[InspectionStatus.DRAFT] || 0;
+            const pendingCount =
+                (inspectionStats.byStatus[InspectionStatus.SCHEDULED] || 0) +
+                (inspectionStats.byStatus[InspectionStatus.DRAFT] || 0) +
+                (inspectionStats.byStatus[InspectionStatus.IN_PROGRESS] || 0);
 
             setStats({
                 totalInspections: inspectionStats.totalInspections,
@@ -64,7 +66,7 @@ export default function QualityDashboard() {
                 openNCRs: ncrStats.open,
                 activeCAPAs: capaStats.open,
                 passRate: Math.round(inspectionStats.passRate * 10) / 10,
-                complianceRate: 98.2, // This would come from audit data when available
+                complianceRate: capaStats.effectivenessRate, // verified CAPAs judged effective
             });
 
             // Generate alerts based on real data
@@ -198,22 +200,18 @@ export default function QualityDashboard() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-green-600">{stats.passRate}%</div>
-                        <p className="text-xs text-gray-500 mt-1">Last 30 days</p>
-                        <div className="mt-2 flex items-center text-xs text-green-600">
-                            <TrendingUp className="h-3 w-3 mr-1" />
-                            +2.3% from last month
-                        </div>
+                        <p className="text-xs text-gray-500 mt-1">Of inspections with a recorded result</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600">Compliance Rate</CardTitle>
+                        <CardTitle className="text-sm font-medium text-gray-600">CAPA Effectiveness</CardTitle>
                         <ClipboardCheck className="h-4 w-4 text-purple-600" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-purple-600">{stats.complianceRate}%</div>
-                        <p className="text-xs text-gray-500 mt-1">Audit compliance</p>
+                        <p className="text-xs text-gray-500 mt-1">Verified CAPAs judged effective</p>
                     </CardContent>
                 </Card>
 

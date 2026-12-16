@@ -11,11 +11,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { InspectionType, InspectionPriority } from '../entities/inspection.entity';
 
 export class CreateInspectionDto {
-  @ApiProperty({ description: 'Inspection number', maxLength: 50 })
+  @ApiPropertyOptional({ description: 'Inspection number; generated when omitted', maxLength: 50 })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(50)
-  inspectionNumber: string;
+  inspectionNumber?: string;
 
   @ApiProperty({ description: 'Inspection name', maxLength: 255 })
   @IsString()
@@ -42,10 +42,10 @@ export class CreateInspectionDto {
   @IsOptional()
   qcTemplateId?: string;
 
-  @ApiProperty({ description: 'Item ID' })
+  @ApiPropertyOptional({ description: 'Item ID; the item code is used when omitted' })
   @IsString()
-  @IsNotEmpty()
-  itemId: string;
+  @IsOptional()
+  itemId?: string;
 
   @ApiProperty({ description: 'Item code' })
   @IsString()
@@ -76,6 +76,18 @@ export class CreateInspectionDto {
   @IsString()
   @IsOptional()
   workOrderId?: string;
+
+  @ApiPropertyOptional({ description: 'Work order number' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  workOrderNumber?: string;
+
+  @ApiPropertyOptional({ description: 'Lot number' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  lotNumber?: string;
 
   @ApiPropertyOptional({ description: 'Purchase order ID' })
   @IsString()

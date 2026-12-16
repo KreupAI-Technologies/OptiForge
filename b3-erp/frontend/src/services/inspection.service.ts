@@ -2,6 +2,7 @@
 // Handles quality inspection operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { inspectionFromApi, inspectionCreateToApi, inspectionStatusFromApi, inspectionTypeFromApi, inspectionResultFromApi, rekey, INSPECTION_RESULT_TO_API } from './quality-normalize';
 const USE_MOCK_DATA = false;
 
 // ==================== ENUMS ====================
@@ -647,6 +648,7 @@ export class InspectionService {
     options?: RequestInit
   ): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      credentials: 'include',
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -706,7 +708,8 @@ export class InspectionService {
     }
 
     const queryString = params.toString();
-    return this.request<Inspection[]>(`/quality/inspection${queryString ? `?${queryString}` : ''}`);
+    const rows = await this.request<any[]>(`/quality/inspection${queryString ? `?${queryString}` : ''}`);
+    return (Array.isArray(rows) ? rows : []).map((r) => inspectionFromApi<Inspection>(r));
   }
 
   // Get inspection by ID
@@ -719,7 +722,7 @@ export class InspectionService {
       }
       return inspection;
     }
-    return this.request<Inspection>(`/quality/inspection/${id}`);
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}`));
   }
 
   // Get inspection statistics
@@ -801,7 +804,25 @@ export class InspectionService {
     }
 
     const endpoint = id ? `/quality/inspection/${id}/statistics` : '/quality/inspection/statistics';
-    return this.request<InspectionStatistics>(endpoint);
+    if (id) return this.request<InspectionStatistics>(endpoint);
+    const s = await this.request<any>(endpoint);
+    const defects = s?.defectsByType ?? {};
+    return {
+      totalInspections: Number(s?.totalInspections ?? 0),
+      passRate: Number(s?.passRate ?? 0),
+      failRate: Number(s?.failRate ?? 0),
+      avgDefectsPerInspection: Number(s?.avgDefectsPerInspection ?? 0),
+      byStatus: rekey(s?.byStatus, inspectionStatusFromApi) as Record<InspectionStatus, number>,
+      byType: rekey(s?.byType, inspectionTypeFromApi) as Record<InspectionType, number>,
+      byResult: rekey(s?.byResult, inspectionResultFromApi) as Record<InspectionResult, number>,
+      defectsByType: {
+        critical: Number(defects.critical ?? 0),
+        major: Number(defects.major ?? 0),
+        minor: Number(defects.minor ?? 0),
+        cosmetic: 0,
+      },
+      recentTrend: [],
+    };
   }
 
   // Create a new inspection
@@ -844,10 +865,30 @@ export class InspectionService {
       return newInspection;
     }
 
-    return this.request<Inspection>('/quality/inspection', {
+    return inspectionFromApi<Inspection>(await this.request<any>('/quality/inspection', {
       method: 'POST',
-      body: JSON.stringify(data),
-    });
+      body: JSON.stringify(inspectionCreateToApi(data)),
+    }));
+  }
+
+  // Record the outcome of an inspection (completes it for QC approval).
+  static async recordResult(
+    id: string,
+    data: {
+      result: InspectionResult;
+      acceptedQuantity: number;
+      rejectedQuantity: number;
+      criticalDefects?: number;
+      majorDefects?: number;
+      minorDefects?: number;
+      notes?: string;
+    },
+  ): Promise<Inspection> {
+    const { result, ...rest } = data;
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}/record-result`, {
+      method: 'POST',
+      body: JSON.stringify({ ...rest, result: INSPECTION_RESULT_TO_API[result] ?? 'Passed' }),
+    }));
   }
 
   // Update an inspection
@@ -867,10 +908,10 @@ export class InspectionService {
       return MOCK_INSPECTIONS[index];
     }
 
-    return this.request<Inspection>(`/quality/inspection/${id}`, {
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
-    });
+    }));
   }
 
   // Start an inspection
@@ -891,9 +932,9 @@ export class InspectionService {
       return MOCK_INSPECTIONS[index];
     }
 
-    return this.request<Inspection>(`/quality/inspection/${id}/start`, {
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}/start`, {
       method: 'POST',
-    });
+    }));
   }
 
   // Submit inspection for review
@@ -914,9 +955,9 @@ export class InspectionService {
       return MOCK_INSPECTIONS[index];
     }
 
-    return this.request<Inspection>(`/quality/inspection/${id}/submit`, {
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}/submit`, {
       method: 'POST',
-    });
+    }));
   }
 
   // Approve an inspection
@@ -938,10 +979,10 @@ export class InspectionService {
       return MOCK_INSPECTIONS[index];
     }
 
-    return this.request<Inspection>(`/quality/inspection/${id}/approve`, {
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ approvedBy: approverId }),
-    });
+    }));
   }
 
   // Reject an inspection
@@ -961,10 +1002,10 @@ export class InspectionService {
       return MOCK_INSPECTIONS[index];
     }
 
-    return this.request<Inspection>(`/quality/inspection/${id}/reject`, {
+    return inspectionFromApi<Inspection>(await this.request<any>(`/quality/inspection/${id}/reject`, {
       method: 'POST',
       body: JSON.stringify({ rejectedBy, reason }),
-    });
+    }));
   }
 
   // Delete an inspection

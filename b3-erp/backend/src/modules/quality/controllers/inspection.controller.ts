@@ -2,6 +2,7 @@ import { Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpS
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { InspectionService } from '../services/inspection.service';
 import { CreateInspectionDto, UpdateInspectionDto, InspectionResponseDto } from '../dto';
+import { RecordInspectionResultDto } from '../dto/record-inspection-result.dto';
 
 @ApiTags('Quality - Inspection')
 @Controller('quality/inspection')
@@ -23,6 +24,12 @@ export class InspectionController {
     @Query('inspectionType') inspectionType?: string,
   ): Promise<InspectionResponseDto[]> {
     return this.inspectionService.findAll({ status, inspectionType });
+  }
+
+  @Get('statistics')
+  @ApiOperation({ summary: 'Inspection counts and pass rate for the quality dashboard' })
+  async statistics() {
+    return this.inspectionService.statistics();
   }
 
   @Get(':id')
@@ -52,6 +59,12 @@ export class InspectionController {
     @Body('inspectedByName') inspectedByName: string,
   ): Promise<InspectionResponseDto> {
     return this.inspectionService.start(id, inspectedById, inspectedByName);
+  }
+
+  @Post(':id/record-result')
+  @ApiOperation({ summary: 'Record the inspection outcome; completes it for QC approval' })
+  async recordResult(@Param('id') id: string, @Body() dto: RecordInspectionResultDto): Promise<InspectionResponseDto> {
+    return this.inspectionService.recordResult(id, dto);
   }
 
   @Post(':id/submit')

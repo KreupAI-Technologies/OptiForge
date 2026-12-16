@@ -46,6 +46,19 @@ interface ProjectInfo {
     status: string;
 }
 
+const STATUS_LABEL: Record<string, string> = {
+    [CAPAStatus.DRAFT]: 'Draft',
+    [CAPAStatus.PENDING_APPROVAL]: 'Pending Approval',
+    [CAPAStatus.APPROVED]: 'Approved',
+    [CAPAStatus.IN_PROGRESS]: 'In Progress',
+    [CAPAStatus.IMPLEMENTATION]: 'Implemented',
+    [CAPAStatus.VERIFICATION]: 'Pending Verification',
+    [CAPAStatus.EFFECTIVENESS_REVIEW]: 'Verified',
+    [CAPAStatus.CLOSED]: 'Closed',
+    [CAPAStatus.REJECTED]: 'Rejected',
+    [CAPAStatus.CANCELLED]: 'Cancelled',
+};
+
 export default function CAPAPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -169,6 +182,35 @@ export default function CAPAPage() {
         }
     };
 
+    const [actioningId, setActioningId] = useState<string | null>(null);
+    const [rejectTarget, setRejectTarget] = useState<CAPA | null>(null);
+    const [rejectReason, setRejectReason] = useState('');
+
+    const runAction = async (capa: CAPA, action: () => Promise<unknown>, done: string) => {
+        if (actioningId) return;
+        setActioningId(capa.id);
+        try {
+            await action();
+            toast({ title: 'CAPA Updated', description: `${capa.capaNumber} ${done}.` });
+            await loadCAPAs();
+        } catch (error) {
+            toast({ title: 'Error', description: error instanceof Error ? error.message : 'Action failed', variant: 'destructive' });
+        } finally {
+            setActioningId(null);
+        }
+    };
+
+    const confirmReject = async () => {
+        if (!rejectTarget) return;
+        if (!rejectReason.trim()) {
+            toast({ title: 'Reason required', description: 'Enter why the CAPA is rejected.', variant: 'destructive' });
+            return;
+        }
+        const target = rejectTarget;
+        setRejectTarget(null);
+        await runAction(target, () => CAPAService.rejectCAPA(target.id, rejectReason.trim()), 'rejected');
+    };
+
     const handleProjectSelect = (project: ProjectInfo) => {
         setSelectedProject(project);
         router.push(`/quality/capa?projectId=${project.id}`);
@@ -188,13 +230,16 @@ export default function CAPAPage() {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'closed':
+            case CAPAStatus.CLOSED:
                 return 'bg-green-100 text-green-800 border-green-300';
-            case 'in-progress':
+            case CAPAStatus.IN_PROGRESS:
+            case CAPAStatus.IMPLEMENTATION:
                 return 'bg-blue-100 text-blue-800 border-blue-300';
-            case 'open':
+            case CAPAStatus.PENDING_APPROVAL:
+            case CAPAStatus.APPROVED:
                 return 'bg-red-100 text-red-800 border-red-300';
-            case 'pending-verification':
+            case CAPAStatus.VERIFICATION:
+            case CAPAStatus.EFFECTIVENESS_REVIEW:
                 return 'bg-yellow-100 text-yellow-800 border-yellow-300';
             default:
                 return 'bg-gray-100 text-gray-800 border-gray-300';
@@ -214,8 +259,8 @@ export default function CAPAPage() {
 
     const stats = {
         total: capas.length,
-        open: capas.filter((c) => c.status === CAPAStatus.INITIATED).length,
-        inProgress: capas.filter((c) => c.status === CAPAStatus.IN_PROGRESS).length,
+        open: capas.filter((c) => [CAPAStatus.DRAFT, CAPAStatus.PENDING_APPROVAL, CAPAStatus.APPROVED].includes(c.status)).length,
+        inProgress: capas.filter((c) => [CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTATION, CAPAStatus.VERIFICATION, CAPAStatus.EFFECTIVENESS_REVIEW].includes(c.status)).length,
         closed: capas.filter((c) => c.status === CAPAStatus.CLOSED).length,
     };
 
@@ -275,7 +320,7 @@ export default function CAPAPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                             Select Project
                                         </Button>
                                     </CardFooter>
@@ -370,15 +415,20 @@ export default function CAPAPage() {
                             <div className="flex gap-2">
                                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
                                     <option value="all">All Status</option>
-                                    <option value="open">Open</option>
-                                    <option value="in-progress">In Progress</option>
-                                    <option value="pending-verification">Pending Verification</option>
-                                    <option value="closed">Closed</option>
+                                    <option value={CAPAStatus.DRAFT}>Draft</option>
+                                    <option value={CAPAStatus.PENDING_APPROVAL}>Pending Approval</option>
+                                    <option value={CAPAStatus.APPROVED}>Approved</option>
+                                    <option value={CAPAStatus.IN_PROGRESS}>In Progress</option>
+                                    <option value={CAPAStatus.VERIFICATION}>Pending Verification</option>
+                                    <option value={CAPAStatus.EFFECTIVENESS_REVIEW}>Verified</option>
+                                    <option value={CAPAStatus.CLOSED}>Closed</option>
+                                    <option value={CAPAStatus.REJECTED}>Rejected</option>
                                 </select>
                                 <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 border rounded-lg">
                                     <option value="all">All Types</option>
                                     <option value="corrective">Corrective</option>
                                     <option value="preventive">Preventive</option>
+                                    <option value="both">Combined</option>
                                 </select>
                             </div>
                         </div>
@@ -402,7 +452,7 @@ export default function CAPAPage() {
                                                         {capa.type}
                                                     </span>
                                                     <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(capa.status)}`}>
-                                                        {capa.status}
+                                                        {STATUS_LABEL[capa.status] ?? capa.status}
                                                     </span>
                                                 </div>
                                             </div>
@@ -436,6 +486,61 @@ export default function CAPAPage() {
                                             <div className="bg-blue-50 border border-blue-200 rounded p-2 text-sm text-blue-800">
                                                 <strong>Root Cause:</strong> {capa.rootCauseAnalysis?.rootCause || 'Under investigation'}
                                             </div>
+                                            {(capa as CAPA & { rejectionReason?: string }).rejectionReason && capa.status === CAPAStatus.REJECTED && (
+                                                <div className="mt-2 bg-red-50 border border-red-200 rounded p-2 text-sm text-red-800">
+                                                    <strong>Rejected:</strong> {(capa as CAPA & { rejectionReason?: string }).rejectionReason}
+                                                </div>
+                                            )}
+                                            <div className="flex flex-wrap justify-end gap-2 mt-3">
+                                                {[CAPAStatus.DRAFT, CAPAStatus.REJECTED].includes(capa.status) && (
+                                                    <Button size="sm" variant="outline" disabled={actioningId === capa.id}
+                                                        onClick={() => runAction(capa, () => CAPAService.initiateCAPA(capa.id), 'submitted for approval')}>
+                                                        Submit for Approval
+                                                    </Button>
+                                                )}
+                                                {capa.status === CAPAStatus.PENDING_APPROVAL && (
+                                                    <>
+                                                        <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={actioningId === capa.id}
+                                                            onClick={() => runAction(capa, () => CAPAService.approveCAPA(capa.id), 'approved')}>
+                                                            Approve
+                                                        </Button>
+                                                        <Button size="sm" variant="outline" className="text-red-600 border-red-300" disabled={actioningId === capa.id}
+                                                            onClick={() => { setRejectTarget(capa); setRejectReason(''); }}>
+                                                            Reject
+                                                        </Button>
+                                                    </>
+                                                )}
+                                                {capa.status === CAPAStatus.APPROVED && (
+                                                    <Button size="sm" variant="outline" disabled={actioningId === capa.id}
+                                                        onClick={() => runAction(capa, () => CAPAService.startCAPA(capa.id), 'started')}>
+                                                        Start
+                                                    </Button>
+                                                )}
+                                                {[CAPAStatus.IN_PROGRESS, CAPAStatus.IMPLEMENTATION].includes(capa.status) && (
+                                                    <Button size="sm" variant="outline" disabled={actioningId === capa.id}
+                                                        onClick={() => runAction(capa, () => CAPAService.submitForVerification(capa.id), 'submitted for verification')}>
+                                                        Submit for Verification
+                                                    </Button>
+                                                )}
+                                                {capa.status === CAPAStatus.VERIFICATION && (
+                                                    <>
+                                                        <Button size="sm" className="bg-green-600 hover:bg-green-700" disabled={actioningId === capa.id}
+                                                            onClick={() => runAction(capa, () => CAPAService.verifyCAPA(capa.id, undefined, true), 'verified as effective')}>
+                                                            Verify Effective
+                                                        </Button>
+                                                        <Button size="sm" variant="outline" className="text-red-600 border-red-300" disabled={actioningId === capa.id}
+                                                            onClick={() => runAction(capa, () => CAPAService.verifyCAPA(capa.id, undefined, false), 'returned to the owner as not effective')}>
+                                                            Not Effective
+                                                        </Button>
+                                                    </>
+                                                )}
+                                                {capa.status === CAPAStatus.EFFECTIVENESS_REVIEW && (
+                                                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700" disabled={actioningId === capa.id}
+                                                        onClick={() => runAction(capa, () => CAPAService.closeCAPA(capa.id, { closedBy: '', closedByName: '', closureNotes: '' } as any), 'closed')}>
+                                                        Close CAPA
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -444,6 +549,25 @@ export default function CAPAPage() {
                     </>
                 )}
             </div>
+
+            {/* Reject CAPA Dialog */}
+            <Dialog open={!!rejectTarget} onOpenChange={(open) => { if (!open) setRejectTarget(null); }}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Reject CAPA</DialogTitle>
+                        <DialogDescription>{rejectTarget?.capaNumber}: {rejectTarget?.title}</DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-1.5 py-2">
+                        <Label htmlFor="capa-reject-reason">Reason *</Label>
+                        <Textarea id="capa-reject-reason" rows={3} value={rejectReason}
+                            onChange={(e) => setRejectReason(e.target.value)} placeholder="What needs to change before approval" />
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setRejectTarget(null)}>Cancel</Button>
+                        <Button className="bg-red-600 hover:bg-red-700" onClick={confirmReject}>Reject</Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
 
             {/* Create CAPA Dialog */}
             <Dialog open={createOpen} onOpenChange={(open) => { setCreateOpen(open); if (!open) resetForm(); }}>

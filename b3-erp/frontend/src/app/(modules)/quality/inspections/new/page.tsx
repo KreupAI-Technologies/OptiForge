@@ -52,7 +52,7 @@ export default function CreateInspectionPage() {
             totalQuantity: Number(formData.lotQuantity),
             sampledQuantity: Number(formData.sampleSize),
             scheduledDate: new Date(formData.scheduledDate),
-            inspectorId: 'default-user-id',
+            inspectorId: '',
             inspectorName: formData.assignedToName || 'Unassigned',
             notes: formData.description || undefined,
         };

@@ -18,7 +18,8 @@ export class CreateNCRDto {
     reportedBy: string;
 
     @IsDateString()
-    reportedDate: string;
+    @IsOptional()
+    reportedDate?: string;
 
     @IsString()
     @IsOptional()

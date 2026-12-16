@@ -144,7 +144,10 @@ export default function ReworkLoopPage() {
         // Optimistic update
         setReworkItems((prev) => prev.map((r) => (r.id === item.id ? { ...r, status: newStatus } : r)));
         try {
-            await QualityService.updateReworkItem(item.dbId, { status: newStatus });
+            const saved = await QualityService.updateReworkItem(item.dbId, { status: newStatus });
+            setReworkItems((prev) =>
+                prev.map((r) => (r.id === item.id ? { ...r, status: newStatus, iterations: Number(saved?.iterations ?? r.iterations) } : r)),
+            );
             toast({
                 title: 'Status Updated',
                 description: `Rework item ${item.id} moved to ${newStatus}`,
@@ -236,7 +239,7 @@ export default function ReworkLoopPage() {
                                     </div>
                                 </CardContent>
                                 <CardFooter>
-                                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                         Select Project
                                     </Button>
                                 </CardFooter>
@@ -404,6 +407,29 @@ export default function ReworkLoopPage() {
                                                                 )}
                                                                 Send to QC
                                                             </Button>
+                                                        )}
+                                                        {item.status === 'Re-inspection' && (
+                                                            <>
+                                                                <Button
+                                                                    size="sm"
+                                                                    className="bg-green-600 hover:bg-green-700"
+                                                                    disabled={updatingId === item.id}
+                                                                    onClick={() => handleStatusChange(item, 'Completed')}
+                                                                >
+                                                                    <CheckCircle2 className="h-4 w-4 mr-1" />
+                                                                    Pass
+                                                                </Button>
+                                                                <Button
+                                                                    size="sm"
+                                                                    variant="outline"
+                                                                    className="text-red-600 border-red-300"
+                                                                    disabled={updatingId === item.id}
+                                                                    onClick={() => handleStatusChange(item, 'In Rework')}
+                                                                >
+                                                                    <Wrench className="h-4 w-4 mr-1" />
+                                                                    Fail, Rework Again
+                                                                </Button>
+                                                            </>
                                                         )}
                                                     </div>
                                                 </td>
