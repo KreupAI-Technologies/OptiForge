@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -12,6 +13,7 @@ import { Label } from '@/components/ui/label';
 
 interface DieTool {
     id: string;
+    code: string;
     name: string;
     type: string;
     status: string;
@@ -25,6 +27,56 @@ export default function DiesToolsManagerPage() {
     const [tools, setTools] = useState<DieTool[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [createOpen, setCreateOpen] = useState(false);
+    const [form, setForm] = useState({ assetCode: '', name: '', type: 'Tool', maxLife: '', location: '' });
+    const [saving, setSaving] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const createTool = async () => {
+        setSaving(true);
+        setActionError(null);
+        try {
+            await ProductionPlanningWiring.dieTools.create({
+                assetCode: form.assetCode.trim(),
+                name: form.name.trim(),
+                type: form.type.trim() || 'Tool',
+                maxLife: Number(form.maxLife || 0),
+                location: form.location.trim() || null,
+                status: 'Available',
+            });
+            setForm({ assetCode: '', name: '', type: 'Tool', maxLife: '', location: '' });
+            setCreateOpen(false);
+            setReloadKey((k) => k + 1);
+        } catch (err) {
+            setActionError(err instanceof Error ? err.message : 'Could not create tool');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const issueTool = async (tool: DieTool) => {
+        const workOrder = window.prompt(`Issue ${tool.code} to which work order?`);
+        if (!workOrder) return;
+        try {
+            await ProductionPlanningWiring.dieTools.issue(tool.id, { workOrder: workOrder.trim() });
+            setReloadKey((k) => k + 1);
+        } catch (err) {
+            window.alert(err instanceof Error ? err.message : 'Issue failed');
+        }
+    };
+
+    const returnTool = async (tool: DieTool) => {
+        const cycles = window.prompt(`Cycles run by ${tool.code} since it was issued?`, '0');
+        if (cycles === null) return;
+        const condition = window.confirm('Is the tool in good condition? (Cancel sends it to maintenance)') ? 'Good' : 'Damaged';
+        try {
+            await ProductionPlanningWiring.dieTools.returnTool(tool.id, { cyclesUsed: Number(cycles) || 0, condition });
+            setReloadKey((k) => k + 1);
+        } catch (err) {
+            window.alert(err instanceof Error ? err.message : 'Return failed');
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -34,7 +86,8 @@ export default function DiesToolsManagerPage() {
             try {
                 const raw = (await ProductionOrphanService.getDieToolAssets()) as any[];
                 const mapped: DieTool[] = (Array.isArray(raw) ? raw : []).map((d: any, i: number) => ({
-                    id: d?.assetCode ?? d?.id ?? String(i),
+                    id: String(d?.id ?? i),
+                    code: d?.assetCode ?? '',
                     name: d?.name ?? '',
                     type: d?.type ?? 'Tool',
                     status: d?.status ?? 'Available',
@@ -55,7 +108,7 @@ export default function DiesToolsManagerPage() {
         };
         load();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -70,7 +123,7 @@ export default function DiesToolsManagerPage() {
         <div className="w-full py-2 space-y-3">
             <div className="flex justify-between items-center">
                 <h1 className="text-3xl font-bold">Dies & Tools Management</h1>
-                <Dialog>
+                <Dialog open={createOpen} onOpenChange={setCreateOpen}>
                     <DialogTrigger asChild>
                         <Button>Add New Tool</Button>
                     </DialogTrigger>
@@ -81,21 +134,28 @@ export default function DiesToolsManagerPage() {
                         <div className="space-y-2">
                             <div className="space-y-2">
                                 <Label>Tool ID</Label>
-                                <Input placeholder="Enter tool ID" />
+                                <Input placeholder="Enter tool ID" value={form.assetCode} onChange={(e) => setForm({ ...form, assetCode: e.target.value })} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Name</Label>
-                                <Input placeholder="Enter tool name" />
+                                <Input placeholder="Enter tool name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Type</Label>
-                                <Input placeholder="Die/Tool" />
+                                <Input placeholder="Die/Tool" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} />
                             </div>
                             <div className="space-y-2">
                                 <Label>Max Life</Label>
-                                <Input type="number" placeholder="Enter max life cycles" />
+                                <Input type="number" placeholder="Enter max life cycles" value={form.maxLife} onChange={(e) => setForm({ ...form, maxLife: e.target.value })} />
                             </div>
-                            <Button className="w-full">Create Tool</Button>
+                            <div className="space-y-2">
+                                <Label>Location</Label>
+                                <Input placeholder="Tool crib / rack" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} />
+                            </div>
+                            {actionError && <p className="text-sm text-red-600">{actionError}</p>}
+                            <Button className="w-full" onClick={createTool} disabled={saving || !form.assetCode.trim() || !form.name.trim()}>
+                                {saving ? 'Creating...' : 'Create Tool'}
+                            </Button>
                         </div>
                     </DialogContent>
                 </Dialog>
@@ -130,7 +190,7 @@ export default function DiesToolsManagerPage() {
                             )}
                             {!isLoading && !loadError && tools.map((tool) => (
                                 <TableRow key={tool.id}>
-                                    <TableCell className="font-medium">{tool.id}</TableCell>
+                                    <TableCell className="font-medium">{tool.code}</TableCell>
                                     <TableCell>{tool.name}</TableCell>
                                     <TableCell>{tool.type}</TableCell>
                                     <TableCell>
@@ -151,10 +211,10 @@ export default function DiesToolsManagerPage() {
                                     <TableCell>
                                         <div className="flex gap-2">
                                             {tool.status === 'Available' && (
-                                                <Button size="sm" variant="outline">Issue</Button>
+                                                <Button size="sm" variant="outline" onClick={() => issueTool(tool)}>Issue</Button>
                                             )}
                                             {tool.status === 'Issued' && (
-                                                <Button size="sm" variant="outline">Return</Button>
+                                                <Button size="sm" variant="outline" onClick={() => returnTool(tool)}>Return</Button>
                                             )}
                                         </div>
                                     </TableCell>

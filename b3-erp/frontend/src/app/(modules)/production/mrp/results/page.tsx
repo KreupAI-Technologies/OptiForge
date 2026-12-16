@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, RefreshCw, TrendingUp, AlertTriangle, CheckCircle, Package, Calendar, Filter, Eye } from 'lucide-react';
 import { ApproveActionModal, RejectActionModal, ViewActionDetailsModal } from '@/components/production/ActionMessageModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToCsv } from '@/lib/export';
+import { describeRun, runMrp } from '../_lib/run-mrp';
 
 interface MRPRunResult {
   id: string;
@@ -35,11 +37,12 @@ interface ActionMessage {
   reason: string;
   affectedWOs: string[];
   status: 'pending' | 'approved' | 'rejected' | 'implemented';
+  runId?: string | null;
 }
 
 export default function MRPResultsPage() {
   const router = useRouter();
-  const [selectedRun, setSelectedRun] = useState<string>('MRP-2025-1015');
+  const [selectedRun, setSelectedRun] = useState<string>('');
   const [filterMessageType, setFilterMessageType] = useState<string>('all');
   const [filterPriority, setFilterPriority] = useState<string>('all');
 
@@ -53,33 +56,81 @@ export default function MRPResultsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // Action messages are the MRP run's planned orders: approve firms one,
+  // reject cancels it.
+  const [actionMessages, setActionMessages] = useState<ActionMessage[]>([]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getMrpRuns()) as any[];
-        const mapped: MRPRunResult[] = (raw || []).map((r: any, idx: number) => ({
-          id: String(r?.id ?? idx + 1),
-          runNumber: String(r?.runNumber ?? ''),
-          runDate: String(r?.runDate ?? ''),
-          runTime: String(r?.runTime ?? ''),
-          runDuration: String(r?.runDuration ?? ''),
-          planningHorizon: String(r?.planningHorizon ?? ''),
-          status: (r?.status ?? 'completed') as MRPRunResult['status'],
-          totalMaterialsAnalyzed: Number(r?.totalMaterialsAnalyzed ?? 0),
-          materialsWithShortages: Number(r?.materialsWithShortages ?? 0),
-          plannedOrdersGenerated: Number(r?.plannedOrdersGenerated ?? 0),
-          actionMessagesCreated: Number(r?.actionMessagesCreated ?? 0),
-          criticalIssues: Number(r?.criticalIssues ?? 0),
-          runBy: String(r?.runBy ?? ''),
-        }));
-        if (!cancelled) setMrpRuns(mapped);
+        const [raw, orders] = await Promise.all([
+          ProductionOrphanService.getMrpRuns() as Promise<any[]>,
+          ProductionOrphanService.getPlannedOrders() as Promise<any[]>,
+        ]);
+        const mapped: MRPRunResult[] = (raw || []).map((r: any, idx: number) => {
+          const started = r?.runStartedAt ? new Date(r.runStartedAt) : null;
+          const done = r?.runCompletedAt ? new Date(r.runCompletedAt) : null;
+          const at = started ?? (r?.createdAt ? new Date(r.createdAt) : null);
+          return {
+            id: String(r?.id ?? idx + 1),
+            runNumber: String(r?.runNumber ?? ''),
+            runDate: at ? at.toISOString().slice(0, 10) : '',
+            runTime: at ? at.toTimeString().slice(0, 5) : '',
+            runDuration: started && done ? `${Math.max(0, Math.round((done.getTime() - started.getTime()) / 1000))}s` : '',
+            planningHorizon: r?.planningHorizonDays ? `${r.planningHorizonDays} days` : '',
+            status: (r?.status === 'running' || r?.status === 'pending'
+              ? 'in-progress'
+              : r?.status === 'failed'
+                ? 'failed'
+                : 'completed') as MRPRunResult['status'],
+            totalMaterialsAnalyzed: Number(r?.itemsProcessed ?? 0),
+            materialsWithShortages: Number(r?.actionMessagesGenerated ?? 0),
+            plannedOrdersGenerated: Number(r?.plannedOrdersCreated ?? 0),
+            actionMessagesCreated: Number(r?.plannedOrdersCreated ?? 0),
+            criticalIssues: Number(r?.summary?.exceptions ?? 0),
+            runBy: String(r?.createdBy ?? ''),
+          };
+        });
+        const statusMap: Record<string, ActionMessage['status']> = {
+          planned: 'pending',
+          firmed: 'approved',
+          released: 'implemented',
+          cancelled: 'rejected',
+        };
+        const messages: ActionMessage[] = (orders || []).map((o: any) => {
+          const prio = Number(o?.priority ?? 5);
+          const due = o?.dueDate ? String(o.dueDate).slice(0, 10) : '';
+          return {
+            id: String(o?.id),
+            messageType: 'create-order',
+            priority: prio >= 9 ? 'critical' : prio >= 7 ? 'high' : prio >= 4 ? 'medium' : 'low',
+            materialCode: o?.itemCode ?? '',
+            materialName: o?.itemName ?? '',
+            currentDate: due,
+            suggestedDate: o?.plannedStartDate ? String(o.plannedStartDate).slice(0, 10) : due,
+            quantity: Number(o?.quantity ?? 0),
+            uom: o?.uom ?? '',
+            reason: `${o?.orderType ?? 'purchase'} order ${o?.orderNumber ?? ''} suggested by MRP`,
+            affectedWOs: Array.isArray(o?.demandSources) ? o.demandSources.map((d: any) => d?.sourceId).filter(Boolean) : [],
+            status: statusMap[o?.status] ?? 'pending',
+            runId: o?.mrpRunId ?? null,
+          } as ActionMessage;
+        });
+        if (!cancelled) {
+          setMrpRuns(mapped);
+          setActionMessages(messages);
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load');
           setMrpRuns([]);
+          setActionMessages([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -88,7 +139,22 @@ export default function MRPResultsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
+
+  const handleRunMrp = async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const run = await runMrp();
+      setNotice(describeRun(run));
+      if (run?.runNumber) setSelectedRun(String(run.runNumber));
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'MRP run failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const EMPTY_RUN: MRPRunResult = {
     id: '',
@@ -106,153 +172,10 @@ export default function MRPResultsPage() {
     runBy: '',
   };
 
-  // Mock data for action messages
-  const [actionMessages, setActionMessages] = useState<ActionMessage[]>([
-    {
-      id: '1',
-      messageType: 'expedite',
-      priority: 'critical',
-      materialCode: 'RM-BRASS-002',
-      materialName: 'Brass Rod (25mm diameter)',
-      currentDate: '2025-10-23',
-      suggestedDate: '2025-10-21',
-      quantity: 500,
-      uom: 'meter',
-      reason: 'Critical shortage detected - WO-2025-1138 at risk of delay',
-      affectedWOs: ['WO-2025-1138', 'WO-2025-1140'],
-      status: 'approved'
-    },
-    {
-      id: '2',
-      messageType: 'expedite',
-      priority: 'critical',
-      materialCode: 'CP-GASKET-007',
-      materialName: 'Silicone Gasket (Food Grade)',
-      currentDate: '2025-10-24',
-      suggestedDate: '2025-10-22',
-      quantity: 600,
-      uom: 'pcs',
-      reason: 'Multiple work orders affected - production stoppage risk',
-      affectedWOs: ['WO-2025-1135', 'WO-2025-1142', 'WO-2025-1147'],
-      status: 'implemented'
-    },
-    {
-      id: '3',
-      messageType: 'create-order',
-      priority: 'critical',
-      materialCode: 'CP-MOTOR-009',
-      materialName: 'Electric Motor (250W) - Kitchen Appliance',
-      currentDate: '2025-10-22',
-      suggestedDate: '2025-10-22',
-      quantity: 200,
-      uom: 'pcs',
-      reason: 'Severe shortage - immediate purchase order required',
-      affectedWOs: ['WO-2025-1143'],
-      status: 'pending'
-    },
-    {
-      id: '4',
-      messageType: 'increase-quantity',
-      priority: 'high',
-      materialCode: 'RM-GRANITE-004',
-      materialName: 'Granite Slab - Black Galaxy',
-      currentDate: '2025-10-26',
-      suggestedDate: '2025-10-26',
-      quantity: 200,
-      uom: 'sq.ft',
-      reason: 'Increase order quantity to meet safety stock levels',
-      affectedWOs: ['WO-2025-1145'],
-      status: 'approved'
-    },
-    {
-      id: '5',
-      messageType: 'expedite',
-      priority: 'high',
-      materialCode: 'RM-CERAMIC-010',
-      materialName: 'Ceramic Coating Material',
-      currentDate: '2025-10-28',
-      suggestedDate: '2025-10-26',
-      quantity: 100,
-      uom: 'liter',
-      reason: 'Advance delivery date to avoid production delay',
-      affectedWOs: ['WO-2025-1146', 'WO-2025-1148'],
-      status: 'implemented'
-    },
-    {
-      id: '6',
-      messageType: 'reschedule',
-      priority: 'medium',
-      materialCode: 'RM-SS304-001',
-      materialName: 'Stainless Steel 304 Sheet (2mm)',
-      currentDate: '2025-10-25',
-      suggestedDate: '2025-10-27',
-      quantity: 500,
-      uom: 'kg',
-      reason: 'Existing inventory sufficient - reschedule to optimize cash flow',
-      affectedWOs: ['WO-2025-1135', 'WO-2025-1142'],
-      status: 'pending'
-    },
-    {
-      id: '7',
-      messageType: 'create-order',
-      priority: 'medium',
-      materialCode: 'CP-HANDLE-005',
-      materialName: 'Chrome Plated Lever Handle',
-      currentDate: '2025-10-27',
-      suggestedDate: '2025-10-27',
-      quantity: 300,
-      uom: 'pcs',
-      reason: 'Create production order - internal manufacturing required',
-      affectedWOs: ['WO-2025-1138', 'WO-2025-1140', 'WO-2025-1142'],
-      status: 'approved'
-    },
-    {
-      id: '8',
-      messageType: 'cancel',
-      priority: 'medium',
-      materialCode: 'RM-ALUMINUM-006',
-      materialName: 'Aluminum Extrusion Profile',
-      currentDate: '2025-10-29',
-      suggestedDate: '-',
-      quantity: 500,
-      uom: 'meter',
-      reason: 'Cancel planned order - sufficient inventory with scheduled receipts',
-      affectedWOs: ['WO-2025-1147'],
-      status: 'pending'
-    },
-    {
-      id: '9',
-      messageType: 'reschedule',
-      priority: 'low',
-      materialCode: 'RM-WOOD-008',
-      materialName: 'Hardwood Plywood (18mm)',
-      currentDate: '2025-10-30',
-      suggestedDate: '2025-11-02',
-      quantity: 50,
-      uom: 'sheet',
-      reason: 'Delay order - work order scheduled later than originally planned',
-      affectedWOs: ['WO-2025-1150'],
-      status: 'pending'
-    },
-    {
-      id: '10',
-      messageType: 'increase-quantity',
-      priority: 'low',
-      materialCode: 'CP-VALVE-003',
-      materialName: 'Ceramic Disc Valve Cartridge',
-      currentDate: '2025-11-03',
-      suggestedDate: '2025-11-03',
-      quantity: 150,
-      uom: 'pcs',
-      reason: 'Increase production order quantity for better economies of scale',
-      affectedWOs: ['WO-2025-1152', 'WO-2025-1153'],
-      status: 'rejected'
-    }
-  ]);
-
   const currentRun = mrpRuns.find(run => run.runNumber === selectedRun) ?? mrpRuns[0] ?? EMPTY_RUN;
 
   const filteredMessages = actionMessages.filter(msg => {
+    if (currentRun.id && msg.runId && msg.runId !== currentRun.id) return false;
     const typeMatch = filterMessageType === 'all' || msg.messageType === filterMessageType;
     const priorityMatch = filterPriority === 'all' || msg.priority === filterPriority;
     return typeMatch && priorityMatch;
@@ -314,21 +237,31 @@ export default function MRPResultsPage() {
     setIsViewActionOpen(true);
   };
 
-  const handleApproveActionSubmit = (data: any) => {
+  // Approve firms the planned order; reject cancels it.
+  const handleApproveActionSubmit = async (data: any) => {
     if (selectedActionMessage) {
-      setActionMessages(prev =>
-        prev.map(m => (m.id === selectedActionMessage.id ? { ...m, status: 'approved' } : m)),
-      );
+      try {
+        await ProductionOrphanService.firmPlannedOrder(selectedActionMessage.id);
+        setReloadKey((k) => k + 1);
+      } catch (err) {
+        setNotice(err instanceof Error ? err.message : 'Could not firm the planned order');
+      }
     }
     setIsApproveActionOpen(false);
     setSelectedActionMessage(null);
   };
 
-  const handleRejectActionSubmit = (data: any) => {
+  const handleRejectActionSubmit = async (data: any) => {
     if (selectedActionMessage) {
-      setActionMessages(prev =>
-        prev.map(m => (m.id === selectedActionMessage.id ? { ...m, status: 'rejected' } : m)),
-      );
+      try {
+        await ProductionOrphanService.updatePlannedOrder(selectedActionMessage.id, {
+          status: 'cancelled',
+          notes: data?.reason ?? data?.comments ?? null,
+        });
+        setReloadKey((k) => k + 1);
+      } catch (err) {
+        setNotice(err instanceof Error ? err.message : 'Could not cancel the planned order');
+      }
     }
     setIsRejectActionOpen(false);
     setSelectedActionMessage(null);
@@ -337,6 +270,12 @@ export default function MRPResultsPage() {
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
       {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
+      {notice && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
+        </div>
+      )}
       {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
       {/* Inline Header */}
       <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -353,11 +292,19 @@ export default function MRPResultsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
-            <span>Run MRP</span>
+          <button onClick={handleRunMrp} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-50">
+            <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
+            <span>{busy ? 'Running...' : 'Run MRP'}</span>
           </button>
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                `mrp-results-${currentRun.runNumber || 'all'}`,
+                filteredMessages.map((m) => ({ ...m, affectedWOs: m.affectedWOs.join(' ') })),
+              )
+            }
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

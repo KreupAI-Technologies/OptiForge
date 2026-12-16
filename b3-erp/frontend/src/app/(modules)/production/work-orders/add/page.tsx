@@ -39,7 +39,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { PurchaseRequisitionModal } from '@/components/production/PurchaseRequisitionModal';
-import { workOrderService } from '@/services/work-order.service';
+import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 import { purchaseRequisitionService } from '@/services/purchase-requisition.service';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 
@@ -101,110 +101,38 @@ interface WorkOrderFormData {
   attachments: File[];
 }
 
-// Mock data for dropdowns
-const products = [
-  {
-    code: 'MKC-CAB-001',
-    name: 'Premium Modular Kitchen Cabinet - Upper Unit',
-    description: '900mm x 600mm x 300mm Wall-mounted Cabinet with Soft-close Hinges',
-    drawingNumber: 'DRG-MKC-001-Rev3',
-    revision: 'C',
-    bomRef: 'BOM-MKC-CAB-001-Rev2',
-    routingRef: 'RTG-MKC-CAB-001',
-  },
-  {
-    code: 'MKC-DRW-002',
-    name: 'Modular Kitchen Drawer Unit - 3 Drawer',
-    description: '600mm x 600mm x 850mm Base Unit with Soft-close Drawers',
-    drawingNumber: 'DRG-MKC-002-Rev2',
-    revision: 'B',
-    bomRef: 'BOM-MKC-DRW-002-Rev1',
-    routingRef: 'RTG-MKC-DRW-002',
-  },
-  {
-    code: 'SFC-TBL-002',
-    name: 'Steel Office Table - Executive',
-    description: '1500mm x 750mm x 750mm with powder coating',
-    drawingNumber: 'DRG-SFC-TBL-002-Rev2',
-    revision: 'B',
-    bomRef: 'BOM-SFC-TBL-002-Rev1',
-    routingRef: 'RTG-SFC-TBL-002',
-  },
-  {
-    code: 'SFC-CHR-003',
-    name: 'Steel Office Chair - Ergonomic',
-    description: 'Revolving chair with adjustable height and lumbar support',
-    drawingNumber: 'DRG-SFC-CHR-003-Rev3',
-    revision: 'C',
-    bomRef: 'BOM-SFC-CHR-003-Rev2',
-    routingRef: 'RTG-SFC-CHR-003',
-  },
-  {
-    code: 'ELP-PNL-003',
-    name: 'Electrical Control Panel - 32A',
-    description: 'MCB Distribution Panel with 32A Rating',
-    drawingNumber: 'DRG-ELP-003-Rev4',
-    revision: 'D',
-    bomRef: 'BOM-ELP-PNL-003-Rev3',
-    routingRef: 'RTG-ELP-PNL-003',
-  },
-  {
-    code: 'ELP-PNL-004',
-    name: 'Electrical Control Panel - 63A',
-    description: 'MCB Distribution Panel with 63A Rating',
-    drawingNumber: 'DRG-ELP-004-Rev2',
-    revision: 'B',
-    bomRef: 'BOM-ELP-PNL-004-Rev1',
-    routingRef: 'RTG-ELP-PNL-004',
-  },
-  {
-    code: 'MTR-ASM-004',
-    name: '3-Phase Motor Assembly - 5HP',
-    description: 'Industrial motor with gearbox assembly',
-    drawingNumber: 'DRG-MTR-004-Rev2',
-    revision: 'B',
-    bomRef: 'BOM-MTR-ASM-004-Rev1',
-    routingRef: 'RTG-MTR-ASM-004',
-  },
-  {
-    code: 'MTR-ASM-005',
-    name: '3-Phase Motor Assembly - 10HP',
-    description: 'Heavy-duty industrial motor with gearbox',
-    drawingNumber: 'DRG-MTR-005-Rev3',
-    revision: 'C',
-    bomRef: 'BOM-MTR-ASM-005-Rev2',
-    routingRef: 'RTG-MTR-ASM-005',
-  },
-];
+// Dropdown option shapes (loaded from the backend on mount)
+interface ProductOption {
+  code: string;
+  name: string;
+  description: string;
+  drawingNumber: string;
+  revision: string;
+  bomRef: string;
+  bomCode: string;
+  itemId: string;
+  uom: string;
+  routingRef: string;
+}
 
-const salesOrders = [
-  { ref: 'SO-2025-0892', customer: 'Sharma Modular Kitchens Pvt Ltd', productCode: 'MKC-CAB-001', quantity: 50, dueDate: '2025-10-25' },
-  { ref: 'SO-2025-0895', customer: 'Metro Office Interiors', productCode: 'SFC-TBL-002', quantity: 100, dueDate: '2025-10-30' },
-  { ref: 'SO-2025-0898', customer: 'Electrical Solutions India', productCode: 'ELP-PNL-003', quantity: 75, dueDate: '2025-11-05' },
-  { ref: 'SO-2025-0901', customer: 'Industrial Pumps Ltd', productCode: 'MTR-ASM-004', quantity: 25, dueDate: '2025-11-10' },
-  { ref: 'SO-2025-0904', customer: 'Modern Kitchens Bangalore', productCode: 'MKC-DRW-002', quantity: 60, dueDate: '2025-11-15' },
-  { ref: 'SO-2025-0907', customer: 'Corporate Solutions Mumbai', productCode: 'SFC-CHR-003', quantity: 150, dueDate: '2025-11-20' },
-];
+interface SalesOrderOption {
+  id: string;
+  ref: string;
+  customer: string;
+  productCode: string;
+  quantity: number;
+  dueDate: string;
+}
 
-const workCenters = [
-  { name: 'Assembly Line 1', capacity: '80%', status: 'available' },
-  { name: 'Assembly Line 2', capacity: '65%', status: 'available' },
-  { name: 'Machining Center', capacity: '90%', status: 'limited' },
-  { name: 'CNC Cutting Center', capacity: '75%', status: 'available' },
-  { name: 'Welding Shop', capacity: '85%', status: 'available' },
-  { name: 'Paint Shop', capacity: '95%', status: 'limited' },
-  { name: 'QC Station', capacity: '60%', status: 'available' },
-  { name: 'Packing Station', capacity: '70%', status: 'available' },
-  { name: 'Edge Banding Machine', capacity: '80%', status: 'available' },
-];
+interface WorkCenterOption {
+  id: string;
+  code: string;
+  name: string;
+  capacity: string;
+  status: 'available' | 'limited';
+}
 
-const shiftOptions = [
-  'Morning (6AM-2PM)',
-  'Afternoon (2PM-10PM)',
-  'Night (10PM-6AM)',
-];
-
-const supervisors = ['Rajesh Kumar', 'Priya Desai', 'Amit Sharma', 'Suresh Patel', 'Neha Gupta'];
+const toDateInput = (v: any) => (v ? String(v).slice(0, 10) : '');
 
 const uomOptions = ['Pcs', 'Sets', 'KG', 'MT', 'Ltrs', 'Meters', 'SqM'];
 
@@ -223,14 +151,99 @@ const resourceAvailabilityColors = {
 export default function AddWorkOrderPage() {
   const router = useRouter();
 
-  // Generate WO number
-  const generateWONumber = () => {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 10000).toString().padStart(5, '0');
-    return `WO-${year}-${random}`;
-  };
+  // The work order number is assigned by the backend when the order is saved.
+  const woNumber = 'Assigned on save';
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [salesOrders, setSalesOrders] = useState<SalesOrderOption[]>([]);
+  const [workCenters, setWorkCenters] = useState<WorkCenterOption[]>([]);
+  const [shiftOptions, setShiftOptions] = useState<string[]>([]);
+  const [routingOptions, setRoutingOptions] = useState<{ id: string; code: string; itemId?: string }[]>([]);
+  const [mastersError, setMastersError] = useState<string | null>(null);
 
-  const [woNumber] = useState(generateWONumber());
+  useEffect(() => {
+    let cancelled = false;
+    const settle = <T,>(p: Promise<T>) => p.then((v) => ({ ok: true as const, v })).catch((e) => ({ ok: false as const, e }));
+    (async () => {
+      const [boms, sos, wcs, shifts, routings] = await Promise.all([
+        settle(ProductionPlanningWiring.boms.list()),
+        settle(ProductionPlanningWiring.salesOrders()),
+        settle(ProductionPlanningWiring.workCenters.list()),
+        settle(ProductionPlanningWiring.shiftDefinitions.list()),
+        settle(ProductionPlanningWiring.routings.list()),
+      ]);
+      if (cancelled) return;
+      const failed: string[] = [];
+      if (boms.ok) {
+        // One product per item: prefer the default / active / latest BOM.
+        const byItem = new Map<string, any>();
+        for (const b of asList(boms.v)) {
+          if (!b?.itemCode) continue;
+          const prev = byItem.get(b.itemCode);
+          const score = (x: any) => (x.isDefault ? 4 : 0) + (x.status === 'Active' ? 2 : 0) + (x.version ?? 0) / 1000;
+          if (!prev || score(b) > score(prev)) byItem.set(b.itemCode, b);
+        }
+        setProducts(
+          Array.from(byItem.values()).map((b: any) => ({
+            code: b.itemCode,
+            name: b.itemName ?? b.bomName ?? b.itemCode,
+            description: b.description ?? b.bomName ?? '',
+            drawingNumber: b.drawingNumber ?? '',
+            revision: b.revision ?? (b.version != null ? `v${b.version}` : ''),
+            bomRef: b.id,
+            bomCode: b.bomCode ?? '',
+            itemId: b.itemId ?? '',
+            uom: b.uom ?? 'Pcs',
+            routingRef: b.defaultRoutingCode ?? '',
+          })),
+        );
+      } else failed.push('BOMs');
+      if (sos.ok) {
+        setSalesOrders(
+          asList(sos.v)
+            .filter((o: any) => !['Cancelled', 'Closed', 'Delivered', 'cancelled', 'closed', 'delivered'].includes(o?.status))
+            .map((o: any) => {
+              const line = Array.isArray(o.items) ? o.items[0] : undefined;
+              return {
+                id: o.id,
+                ref: o.orderNumber ?? o.id,
+                customer: o.customerName ?? '',
+                productCode: line?.itemCode ?? '',
+                quantity: Number(line?.quantity ?? 0),
+                dueDate: toDateInput(o.promisedDeliveryDate ?? o.requestedDeliveryDate ?? line?.deliveryDate),
+              };
+            }),
+        );
+      } else failed.push('sales orders');
+      if (wcs.ok) {
+        const list = asList(wcs.v).map((w: any) => {
+          const util = Number(w.capacityUtilizationPercentage ?? 0);
+          return {
+            id: w.id,
+            code: w.workCenterCode ?? '',
+            name: w.workCenterName ?? w.workCenterCode ?? w.id,
+            capacity: `${Math.round(util)}% used`,
+            status: (util >= 85 || (w.status && !['Active', 'active', 'Available', 'available'].includes(w.status)) ? 'limited' : 'available') as 'available' | 'limited',
+          };
+        });
+        setWorkCenters(list);
+        if (list.length > 0) setFormData((prev) => (prev.workCenter ? prev : { ...prev, workCenter: list[0].name }));
+      } else failed.push('work centers');
+      if (shifts.ok) {
+        setShiftOptions(
+          asList(shifts.v)
+            .filter((s: any) => s?.isActive !== false)
+            .map((s: any) => (s.startTime && s.endTime ? `${s.name} (${s.startTime}-${s.endTime})` : s.name)),
+        );
+      } else failed.push('shifts');
+      if (routings.ok) {
+        setRoutingOptions(asList(routings.v).map((r: any) => ({ id: r.id, code: r.routingCode, itemId: r.itemId })));
+      } else failed.push('routings');
+      if (failed.length) setMastersError(`Could not load ${failed.join(', ')}.`);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [selectedSecondaryWC, setSelectedSecondaryWC] = useState('');
   const [showBOMExplosion, setShowBOMExplosion] = useState(false);
   const [loadingBomExplosion, setLoadingBomExplosion] = useState(false);
@@ -242,7 +255,7 @@ export default function AddWorkOrderPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<WorkOrderFormData>({
-    woNumber: woNumber,
+    woNumber: '',
     createFrom: 'manual',
     productCode: '',
     productName: '',
@@ -258,7 +271,7 @@ export default function AddWorkOrderPage() {
     priority: 'Medium',
     plannedStartDate: '',
     plannedEndDate: '',
-    workCenter: 'Assembly Line 1',
+    workCenter: '',
     secondaryWorkCenters: [],
     shifts: [],
     supervisor: '',
@@ -294,9 +307,13 @@ export default function AddWorkOrderPage() {
     }
   }, [formData.dueDate]);
 
-  const handleProductChange = async (productCode: string) => {
+  const handleProductChange = async (productCode: string, qtyOverride?: number) => {
     const product = products.find(p => p.code === productCode);
-    if (!product) return;
+    if (!product) {
+      // Sales order line with no BOM on file: keep the code so it can be saved.
+      updateFormData('productCode', productCode);
+      return;
+    }
 
     updateFormData('productCode', product.code);
     updateFormData('productName', product.name);
@@ -312,7 +329,7 @@ export default function AddWorkOrderPage() {
     if (product.bomRef) {
       setLoadingBomExplosion(true);
       try {
-        const qty = parseFloat(formData.quantity) || 1;
+        const qty = qtyOverride ?? (parseFloat(formData.quantity) || 1);
         const exploded: any = await ProductionOrphanService.getBomExplosion(product.bomRef, qty);
         const rows = Array.isArray(exploded?.explodedItems) ? exploded.explodedItems : [];
         if (rows.length > 0) {
@@ -354,7 +371,7 @@ export default function AddWorkOrderPage() {
     if (formData.operations.length === 0) {
       updateFormData('operations', [{
         id: Math.random().toString(36).substr(2, 9),
-        sequence: 10, operationName: '', workCenter: 'Assembly Line 1',
+        sequence: 10, operationName: '', workCenter: workCenters[0]?.name ?? '',
         setupTime: '0', runTime: '0', timePerPiece: '0',
         estimatedDuration: '0 hrs', resourceAvailability: 'available' as const,
       }]);
@@ -376,7 +393,7 @@ export default function AddWorkOrderPage() {
       updateFormData('customerName', so.customer);
       updateFormData('quantity', so.quantity.toString());
       updateFormData('dueDate', so.dueDate);
-      handleProductChange(so.productCode);
+      if (so.productCode) handleProductChange(so.productCode, so.quantity || undefined);
     }
   };
 
@@ -438,7 +455,7 @@ export default function AddWorkOrderPage() {
       id: Math.random().toString(36).substr(2, 9),
       sequence: (formData.operations.length + 1) * 10,
       operationName: '',
-      workCenter: 'Assembly Line 1',
+      workCenter: workCenters[0]?.name ?? '',
       setupTime: '0',
       runTime: '0',
       timePerPiece: '0',
@@ -496,12 +513,57 @@ export default function AddWorkOrderPage() {
     updateFormData('attachments', formData.attachments.filter((_, i) => i !== index));
   };
 
+  const buildCreatePayload = () => {
+    const product = products.find(p => p.code === formData.productCode);
+    const wc = workCenters.find(w => w.name === formData.workCenter);
+    const so = salesOrders.find(o => o.ref === formData.salesOrderRef);
+    const routing =
+      routingOptions.find(r => r.code && r.code === (formData.routingRef || product?.routingRef)) ??
+      (product?.itemId ? routingOptions.find(r => r.itemId === product.itemId) : undefined);
+    const qty = parseFloat(formData.quantity);
+    if (!formData.productCode) throw new Error('Select a product.');
+    if (!(qty > 0)) throw new Error('Enter a quantity greater than zero.');
+    if (!formData.plannedStartDate || !formData.plannedEndDate) throw new Error('Enter the planned start and end dates.');
+    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Urgent' };
+    const extraNotes = [
+      formData.specialInstructions,
+      formData.supervisor ? `Supervisor: ${formData.supervisor}` : '',
+      formData.shifts.length ? `Shifts: ${formData.shifts.join(', ')}` : '',
+      formData.secondaryWorkCenters.length ? `Secondary work centers: ${formData.secondaryWorkCenters.join(', ')}` : '',
+    ].filter(Boolean).join('\n');
+    const payload: Record<string, any> = {
+      workOrderName: `${formData.productName || formData.productCode} x ${qty}`,
+      description: formData.productDescription || undefined,
+      itemId: product?.itemId || formData.productCode,
+      itemCode: formData.productCode,
+      itemName: formData.productName || formData.productCode,
+      uom: formData.uom,
+      plannedQuantity: qty,
+      bomId: product?.bomRef || undefined,
+      bomCode: product?.bomCode || undefined,
+      routingId: routing?.id,
+      routingCode: routing?.code ?? (formData.routingRef || undefined),
+      plannedStartDate: formData.plannedStartDate,
+      plannedEndDate: formData.plannedEndDate,
+      requiredByDate: formData.dueDate || undefined,
+      workCenterId: wc?.id,
+      workCenterCode: wc?.code,
+      salesOrderId: formData.createFrom === 'sales_order' ? so?.id : undefined,
+      salesOrderNumber: formData.createFrom === 'sales_order' ? so?.ref : undefined,
+      customerName: formData.customerName || undefined,
+      priority: priorityMap[formData.priority] ?? 'Normal',
+      notes: extraNotes || undefined,
+    };
+    Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k]);
+    return payload;
+  };
+
   const handleSaveDraft = async () => {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await workOrderService.createWorkOrder({ ...formData, status: 'draft' } as any);
-      router.push('/production/work-orders');
+      const created = await ProductionPlanningWiring.workOrders.create(buildCreatePayload());
+      router.push(created?.id ? `/production/work-orders/view/${created.id}` : '/production/work-orders');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to save work order draft');
     } finally {
@@ -512,11 +574,17 @@ export default function AddWorkOrderPage() {
   const handleRelease = async () => {
     setSubmitting(true);
     setSubmitError(null);
+    let createdId: string | undefined;
     try {
-      await workOrderService.createWorkOrder(formData as any);
-      router.push('/production/work-orders');
+      const created = await ProductionPlanningWiring.workOrders.create(buildCreatePayload());
+      createdId = created?.id;
+      if (!createdId) throw new Error('The work order was created but no id was returned.');
+      await ProductionPlanningWiring.workOrders.submit(createdId);
+      await ProductionPlanningWiring.workOrders.release(createdId);
+      router.push(`/production/work-orders/view/${createdId}`);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Failed to create work order');
+      const msg = error instanceof Error ? error.message : 'Failed to create work order';
+      setSubmitError(createdId ? `Work order saved, but it could not be released: ${msg}` : msg);
     } finally {
       setSubmitting(false);
     }
@@ -550,13 +618,13 @@ export default function AddWorkOrderPage() {
         }
       }
       await purchaseRequisitionService.createRequisition({
-        title: `Materials for Work Order ${woNumber}`,
-        description: `Auto-generated from work order ${woNumber} material shortages`,
+        title: `Materials for new work order (${formData.productCode || 'unsaved'})`,
+        description: `Material shortages for a new work order for ${formData.productCode || 'an unsaved product'}`,
         department: 'Production',
         priority: 'High',
         requiredDate: formData.dueDate || new Date().toISOString().split('T')[0],
         currency: 'INR',
-        justification: `Material shortage for work order ${woNumber}`,
+        justification: `Material shortage for new work order (${formData.productCode || 'unsaved'})`,
         items: (prData.items || []).map((item: any) => ({
           itemId: item.itemId || resolvedByCode[item.itemCode] || item.itemCode,
           quantity: parseFloat(item.requiredQty) || 0,
@@ -600,7 +668,7 @@ export default function AddWorkOrderPage() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Create New Work Order</h1>
-                <p className="text-sm text-gray-600">Auto-generated: {woNumber}</p>
+                <p className="text-sm text-gray-600">Work order number: {woNumber}</p>
               </div>
             </div>
           </div>
@@ -653,7 +721,7 @@ export default function AddWorkOrderPage() {
                     >
                       <option value="">Select Sales Order</option>
                       {salesOrders.map(so => (
-                        <option key={so.ref} value={so.ref}>
+                        <option key={so.id} value={so.ref}>
                           {so.ref} - {so.customer} ({so.quantity} {so.productCode})
                         </option>
                       ))}
@@ -857,8 +925,9 @@ export default function AddWorkOrderPage() {
                     onChange={(e) => updateFormData('workCenter', e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
                   >
+                    {workCenters.length === 0 && <option value="">No work centers set up</option>}
                     {workCenters.map(wc => (
-                      <option key={wc.name} value={wc.name}>
+                      <option key={wc.id} value={wc.name}>
                         {wc.name} - Capacity: {wc.capacity}
                       </option>
                     ))}
@@ -931,16 +1000,13 @@ export default function AddWorkOrderPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Supervisor Assignment</label>
-                  <select
+                  <input
+                    type="text"
                     value={formData.supervisor}
                     onChange={(e) => updateFormData('supervisor', e.target.value)}
+                    placeholder="Supervisor name"
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  >
-                    <option value="">Select Supervisor</option>
-                    {supervisors.map(sup => (
-                      <option key={sup} value={sup}>{sup}</option>
-                    ))}
-                  </select>
+                  />
                 </div>
               </div>
             </div>
@@ -1458,6 +1524,11 @@ export default function AddWorkOrderPage() {
 
       {/* Fixed Footer */}
       <div className="border-t border-gray-200 bg-white px-3 py-4 flex-shrink-0">
+        {mastersError && (
+          <div className="mx-3 mb-2 rounded-lg border border-orange-200 bg-orange-50 px-4 py-2 text-sm text-orange-700">
+            {mastersError}
+          </div>
+        )}
         {submitError && (
           <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{submitError}</div>
         )}

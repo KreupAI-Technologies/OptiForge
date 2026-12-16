@@ -69,81 +69,6 @@ interface WorkCenterCapacity {
   costPerHour: number;
 }
 
-interface LoadPeriod {
-  period: string;
-  startDate: string;
-  endDate: string;
-  availableCapacity: number;
-  requiredCapacity: number;
-  utilization: number;
-  variance: number;
-  status: 'ok' | 'tight' | 'moderate-overload' | 'severe-overload';
-  overtimeHours: number;
-  workOrders: string[];
-}
-
-interface BottleneckInfo {
-  workCenterCode: string;
-  workCenterName: string;
-  avgUtilization: number;
-  maxUtilization: number;
-  overloadedPeriods: number;
-  totalOverloadHours: number;
-  impactedWOs: string[];
-  suggestedActions: string[];
-  severity: 'critical' | 'high' | 'medium';
-}
-
-interface ResourceLeveling {
-  originalLoad: number[];
-  leveledLoad: number[];
-  movedWOs: Array<{ woId: string; from: string; to: string; hours: number }>;
-  optimizationScore: number;
-  improvements: string[];
-}
-
-interface OvertimePlan {
-  workCenter: string;
-  period: string;
-  regularHours: number;
-  overtimeHours: number;
-  overtimeCost: number;
-  reason: string;
-  status: 'planned' | 'approved' | 'rejected';
-  approver: string;
-}
-
-interface CapacityScenario {
-  id: string;
-  name: string;
-  description: string;
-  changes: Array<{
-    workCenter: string;
-    changeType: 'add-shift' | 'add-machine' | 'efficiency' | 'outsource';
-    value: number;
-  }>;
-  impact: {
-    capacityIncrease: number;
-    costIncrease: number;
-    utilizationChange: number;
-    bottlenecksResolved: number;
-  };
-  feasibility: 'high' | 'medium' | 'low';
-}
-
-interface MachineLabor {
-  workCenter: string;
-  machineCapacityHours: number;
-  laborCapacityHours: number;
-  machineUtilization: number;
-  laborUtilization: number;
-  machineEfficiency: number;
-  laborEfficiency: number;
-  operatorsRequired: number;
-  operatorsAvailable: number;
-  multiMachineRatio: number;
-}
-
 const CapacityPlanningPage = () => {
   // State Management
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
@@ -162,7 +87,6 @@ const CapacityPlanningPage = () => {
   const [planningStrategy, setPlanningStrategy] = useState<'chase' | 'level' | 'mixed'>('mixed');
   const [scenarioName, setScenarioName] = useState('');
 
-  // Mock Data - Work Center Capacity
   // Work center capacity — loaded live from the backend (no mock fallback).
   const [workCenters, setWorkCenters] = useState<WorkCenterCapacity[]>([]);
   const [capacityLoadError, setCapacityLoadError] = useState<string | null>(null);
@@ -170,321 +94,8 @@ const CapacityPlanningPage = () => {
   const [capacityActionBusy, setCapacityActionBusy] = useState(false);
 
 
-  // Mock Data - Capacity vs Load by Period
-  const [capacityLoad, setCapacityLoad] = useState<{ [key: string]: LoadPeriod[] }>({
-    'WC-FAB-01': [
-      {
-        period: 'Week 42',
-        startDate: '2025-10-13',
-        endDate: '2025-10-19',
-        availableCapacity: 326.4,
-        requiredCapacity: 298.5,
-        utilization: 91.4,
-        variance: 27.9,
-        status: 'ok',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0145', 'WO-2025-0146'],
-      },
-      {
-        period: 'Week 43',
-        startDate: '2025-10-20',
-        endDate: '2025-10-26',
-        availableCapacity: 326.4,
-        requiredCapacity: 312.8,
-        utilization: 95.8,
-        variance: 13.6,
-        status: 'tight',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0147', 'WO-2025-0148', 'WO-2025-0149'],
-      },
-      {
-        period: 'Week 44',
-        startDate: '2025-10-27',
-        endDate: '2025-11-02',
-        availableCapacity: 326.4,
-        requiredCapacity: 285.2,
-        utilization: 87.4,
-        variance: 41.2,
-        status: 'ok',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0150'],
-      },
-      {
-        period: 'Week 45',
-        startDate: '2025-11-03',
-        endDate: '2025-11-09',
-        availableCapacity: 326.4,
-        requiredCapacity: 295.8,
-        utilization: 90.6,
-        variance: 30.6,
-        status: 'ok',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0151', 'WO-2025-0152'],
-      },
-    ],
-    'WC-WEL-01': [
-      {
-        period: 'Week 42',
-        startDate: '2025-10-13',
-        endDate: '2025-10-19',
-        availableCapacity: 708.5,
-        requiredCapacity: 782.4,
-        utilization: 110.4,
-        variance: -73.9,
-        status: 'moderate-overload',
-        overtimeHours: 16,
-        workOrders: ['WO-2025-0145', 'WO-2025-0147', 'WO-2025-0150'],
-      },
-      {
-        period: 'Week 43',
-        startDate: '2025-10-20',
-        endDate: '2025-10-26',
-        availableCapacity: 708.5,
-        requiredCapacity: 845.6,
-        utilization: 119.3,
-        variance: -137.1,
-        status: 'severe-overload',
-        overtimeHours: 28,
-        workOrders: ['WO-2025-0148', 'WO-2025-0149', 'WO-2025-0151', 'WO-2025-0153'],
-      },
-      {
-        period: 'Week 44',
-        startDate: '2025-10-27',
-        endDate: '2025-11-02',
-        availableCapacity: 708.5,
-        requiredCapacity: 698.2,
-        utilization: 98.5,
-        variance: 10.3,
-        status: 'tight',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0152', 'WO-2025-0154'],
-      },
-      {
-        period: 'Week 45',
-        startDate: '2025-11-03',
-        endDate: '2025-11-09',
-        availableCapacity: 708.5,
-        requiredCapacity: 756.3,
-        utilization: 106.7,
-        variance: -47.8,
-        status: 'moderate-overload',
-        overtimeHours: 10,
-        workOrders: ['WO-2025-0155', 'WO-2025-0156'],
-      },
-    ],
-    'WC-ASM-01': [
-      {
-        period: 'Week 42',
-        startDate: '2025-10-13',
-        endDate: '2025-10-19',
-        availableCapacity: 172.8,
-        requiredCapacity: 156.4,
-        utilization: 90.5,
-        variance: 16.4,
-        status: 'ok',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0146', 'WO-2025-0148'],
-      },
-      {
-        period: 'Week 43',
-        startDate: '2025-10-20',
-        endDate: '2025-10-26',
-        availableCapacity: 172.8,
-        requiredCapacity: 168.5,
-        utilization: 97.5,
-        variance: 4.3,
-        status: 'tight',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0149', 'WO-2025-0151'],
-      },
-      {
-        period: 'Week 44',
-        startDate: '2025-10-27',
-        endDate: '2025-11-02',
-        availableCapacity: 172.8,
-        requiredCapacity: 142.8,
-        utilization: 82.6,
-        variance: 30.0,
-        status: 'ok',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0150'],
-      },
-      {
-        period: 'Week 45',
-        startDate: '2025-11-03',
-        endDate: '2025-11-09',
-        availableCapacity: 172.8,
-        requiredCapacity: 165.2,
-        utilization: 95.6,
-        variance: 7.6,
-        status: 'tight',
-        overtimeHours: 0,
-        workOrders: ['WO-2025-0152', 'WO-2025-0154'],
-      },
-    ],
-  });
-
-  // Mock Data - Bottleneck Analysis
-  const [bottlenecks, setBottlenecks] = useState<BottleneckInfo[]>([
-    {
-      workCenterCode: 'WC-WEL-01',
-      workCenterName: 'Welding Station A',
-      avgUtilization: 108.7,
-      maxUtilization: 119.3,
-      overloadedPeriods: 3,
-      totalOverloadHours: 191.8,
-      impactedWOs: ['WO-2025-0148', 'WO-2025-0149', 'WO-2025-0151', 'WO-2025-0153', 'WO-2025-0155'],
-      suggestedActions: [
-        'Add 54 overtime hours across 3 weeks (Cost: Rs. 51,300)',
-        'Add temporary shift (6 machines x 8 hrs x 6 days = 288 hrs)',
-        'Outsource non-critical welding operations to vendor',
-        'Reschedule WO-2025-0155 to Week 46',
-        'Consider acquiring 2 additional welding machines',
-      ],
-      severity: 'critical',
-    },
-  ]);
-
-  // Mock Data - Resource Leveling
-  const [leveling, setLeveling] = useState<ResourceLeveling>({
-    originalLoad: [782, 845, 698, 756],
-    leveledLoad: [725, 758, 712, 743],
-    movedWOs: [
-      { woId: 'WO-2025-0148', from: 'Week 43', to: 'Week 42', hours: 48 },
-      { woId: 'WO-2025-0155', from: 'Week 45', to: 'Week 46', hours: 38 },
-      { woId: 'WO-2025-0153', from: 'Week 43', to: 'Week 44', hours: 54 },
-    ],
-    optimizationScore: 87,
-    improvements: [
-      'Reduced peak utilization from 119% to 107%',
-      'Eliminated severe overload periods',
-      'Balanced load variance reduced by 42%',
-      'No impact on customer delivery dates',
-    ],
-  });
-
-  // Mock Data - Overtime Planning
-  const [overtimePlans, setOvertimePlans] = useState<OvertimePlan[]>([
-    {
-      workCenter: 'WC-WEL-01',
-      period: 'Week 42',
-      regularHours: 708.5,
-      overtimeHours: 16,
-      overtimeCost: 22800,
-      reason: 'Bottleneck resolution - 10.4% overload',
-      status: 'approved',
-      approver: 'Production Manager',
-    },
-    {
-      workCenter: 'WC-WEL-01',
-      period: 'Week 43',
-      regularHours: 708.5,
-      overtimeHours: 28,
-      overtimeCost: 39900,
-      reason: 'Critical bottleneck - 19.3% overload',
-      status: 'planned',
-      approver: '',
-    },
-    {
-      workCenter: 'WC-WEL-01',
-      period: 'Week 45',
-      regularHours: 708.5,
-      overtimeHours: 10,
-      overtimeCost: 14250,
-      reason: 'Bottleneck resolution - 6.7% overload',
-      status: 'planned',
-      approver: '',
-    },
-  ]);
-
-  // Mock Data - Capacity Scenarios
-  const [scenarios, setScenarios] = useState<CapacityScenario[]>([
-    {
-      id: 'SC001',
-      name: 'Add Third Shift - Welding',
-      description: 'Add permanent 3rd shift to welding station (6 operators)',
-      changes: [
-        { workCenter: 'WC-WEL-01', changeType: 'add-shift', value: 1 },
-      ],
-      impact: {
-        capacityIncrease: 236.2,
-        costIncrease: 450000,
-        utilizationChange: -25,
-        bottlenecksResolved: 1,
-      },
-      feasibility: 'high',
-    },
-    {
-      id: 'SC002',
-      name: 'Acquire 2 Welding Machines',
-      description: 'Capital investment in 2 additional welding machines',
-      changes: [
-        { workCenter: 'WC-WEL-01', changeType: 'add-machine', value: 2 },
-      ],
-      impact: {
-        capacityIncrease: 236.2,
-        costIncrease: 2500000,
-        utilizationChange: -22,
-        bottlenecksResolved: 1,
-      },
-      feasibility: 'medium',
-    },
-    {
-      id: 'SC003',
-      name: 'Improve Welding Efficiency',
-      description: 'Training program + process improvements (82% to 90%)',
-      changes: [
-        { workCenter: 'WC-WEL-01', changeType: 'efficiency', value: 8 },
-      ],
-      impact: {
-        capacityIncrease: 69.2,
-        costIncrease: 150000,
-        utilizationChange: -8,
-        bottlenecksResolved: 0,
-      },
-      feasibility: 'high',
-    },
-  ]);
-
-  // Mock Data - Machine/Labor Capacity
-  const [machineLabor, setMachineLabor] = useState<MachineLabor[]>([
-    {
-      workCenter: 'WC-WEL-01',
-      machineCapacityHours: 864,
-      laborCapacityHours: 864,
-      machineUtilization: 98.2,
-      laborUtilization: 102.5,
-      machineEfficiency: 0.82,
-      laborEfficiency: 0.88,
-      operatorsRequired: 18,
-      operatorsAvailable: 18,
-      multiMachineRatio: 1.0,
-    },
-    {
-      workCenter: 'WC-MACH-01',
-      machineCapacityHours: 480,
-      laborCapacityHours: 768,
-      machineUtilization: 92.5,
-      laborUtilization: 57.8,
-      machineEfficiency: 0.87,
-      laborEfficiency: 0.92,
-      operatorsRequired: 10,
-      operatorsAvailable: 16,
-      multiMachineRatio: 1.6,
-    },
-    {
-      workCenter: 'WC-FAB-01',
-      machineCapacityHours: 384,
-      laborCapacityHours: 384,
-      machineUtilization: 89.3,
-      laborUtilization: 91.2,
-      machineEfficiency: 0.85,
-      laborEfficiency: 0.87,
-      operatorsRequired: 8,
-      operatorsAvailable: 8,
-      multiMachineRatio: 1.0,
-    },
-  ]);
+  // Raw capacity plans, used for the summary tiles (utilization, bottlenecks, overtime).
+  const [rawPlans, setRawPlans] = useState<any[]>([]);
 
   // Defensive mapper: raw ORM capacity-plan record -> local WorkCenterCapacity shape.
   const mapWorkCenter = (r: any, idx: number): WorkCenterCapacity => ({
@@ -509,10 +120,12 @@ const CapacityPlanningPage = () => {
       const res = await ProductionOrphanService.getCapacityPlans();
       const data = Array.isArray(res) ? res : ((res as any)?.data ?? res);
       setWorkCenters(Array.isArray(data) ? data.map(mapWorkCenter) : []);
+      setRawPlans(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error('Failed to load capacity plans:', err);
       setCapacityLoadError(err instanceof Error ? err.message : 'Failed to load capacity plans.');
       setWorkCenters([]);
+      setRawPlans([]);
     }
   }, []);
 
@@ -525,19 +138,18 @@ const CapacityPlanningPage = () => {
     const totalWorkCenters = workCenters.length;
     const totalCapacity = workCenters.reduce((sum, wc) => sum + wc.availableCapacityHours, 0);
 
-    // Calculate average utilization across all work centers and periods
-    let totalUtil = 0;
-    let count = 0;
-    Object.values(capacityLoad).forEach((periods) => {
-      periods.forEach((period) => {
-        totalUtil += period.utilization;
-        count++;
-      });
-    });
-    const avgUtilization = count > 0 ? totalUtil / count : 0;
+    // Average utilization, bottlenecks and overtime come from the live capacity plans.
+    const utils = rawPlans
+      .map((p) => Number(p?.utilizationPercentage ?? (Number(p?.availableCapacity) > 0 ? (Number(p?.requiredCapacity) / Number(p?.availableCapacity)) * 100 : NaN)))
+      .filter((n) => Number.isFinite(n));
+    const avgUtilization = utils.length > 0 ? utils.reduce((t, n) => t + n, 0) / utils.length : 0;
 
-    const bottleneckCenters = bottlenecks.length;
-    const totalOvertimeHours = overtimePlans.reduce((sum, plan) => sum + plan.overtimeHours, 0);
+    const bottleneckCenters = new Set(
+      rawPlans
+        .filter((p) => p?.isBottleneck || Number(p?.utilizationPercentage ?? 0) >= 100)
+        .map((p) => p?.workCenterId ?? p?.id),
+    ).size;
+    const totalOvertimeHours = rawPlans.reduce((sum, p) => sum + (Number(p?.totalOvertimeHours) || 0), 0);
 
     return { totalWorkCenters, totalCapacity, avgUtilization, bottleneckCenters, totalOvertimeHours };
   };
@@ -780,7 +392,13 @@ const CapacityPlanningPage = () => {
             </select>
           </div>
 
-          <button className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
+          <button
+            onClick={async () => {
+              await loadCapacity();
+              setCapacityActionMessage('Capacity recalculated from the latest plans.');
+            }}
+            disabled={capacityActionBusy}
+            className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
             <RefreshCw className="h-4 w-4" />
             Recalculate
           </button>

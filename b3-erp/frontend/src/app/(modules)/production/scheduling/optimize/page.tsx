@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import {
   ArrowLeft,
   Zap,
@@ -60,6 +61,9 @@ export default function ScheduleOptimizationPage() {
   const [scenarios, setScenarios] = useState<OptimizationScenario[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,16 +83,26 @@ export default function ScheduleOptimizationPage() {
             onTimeDelivery: Number(m?.onTimeDelivery ?? 0),
           };
         };
+        // Each production schedule is a scenario; metrics come from its items.
+        const fromItems = (r: any): Metrics => {
+          const items: any[] = Array.isArray(r?.scheduleItems) ? r.scheduleItems : [];
+          const total = items.reduce((sum, i) => sum + Number(i?.duration ?? 0), 0);
+          return toMetrics({
+            totalDuration: total,
+            resourceUtilization: Number(r?.utilizationPercentage ?? 0),
+            ...(r?.currentMetrics ?? {}),
+          });
+        };
         const mapped: OptimizationScenario[] = (raw || []).map((r: any, idx: number) => ({
           id: String(r?.id ?? idx + 1),
-          scenarioName: String(r?.scenarioName ?? ''),
-          objective: String(r?.objective ?? ''),
-          algorithm: String(r?.algorithm ?? ''),
-          status: (r?.status ?? 'ready') as OptimizationScenario['status'],
-          currentMetrics: toMetrics(r?.currentMetrics),
-          optimizedMetrics: toMetrics(r?.optimizedMetrics),
+          scenarioName: String(r?.scenarioName ?? r?.name ?? r?.scheduleNumber ?? ''),
+          objective: String(r?.objective ?? 'Minimise average completion time'),
+          algorithm: String(r?.algorithm ?? 'Shortest processing time per resource'),
+          status: (r?.isOptimized ? 'completed' : r?.status === 'published' ? 'completed' : 'ready') as OptimizationScenario['status'],
+          currentMetrics: fromItems(r),
+          optimizedMetrics: r?.optimizedMetrics ? toMetrics(r.optimizedMetrics) : fromItems(r),
           improvements: {
-            durationReduction: Number(r?.improvements?.durationReduction ?? 0),
+            durationReduction: Number(r?.improvements?.durationReduction ?? r?.optimizationScore ?? 0),
             setupTimeReduction: Number(r?.improvements?.setupTimeReduction ?? 0),
             costSavings: Number(r?.improvements?.costSavings ?? 0),
             utilizationIncrease: Number(r?.improvements?.utilizationIncrease ?? 0),
@@ -113,9 +127,41 @@ export default function ScheduleOptimizationPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const selected = scenarios.find(s => s.id === selectedScenario) || scenarios[0];
+
+  // Run: re-sequence the selected schedule on the backend.
+  const runOptimization = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const res = await ProductionPlanningWiring.optimizeProductionSchedule(selected.id);
+      setNotice(`${selected.scenarioName} re-sequenced; average completion time improved by ${Number(res?.optimizationScore ?? 0)}%.`);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Optimization failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Apply: publish the optimized schedule to the shop floor.
+  const applyOptimization = async () => {
+    if (!selected) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      await ProductionOrphanService.publishProductionSchedule(selected.id);
+      setNotice(`${selected.scenarioName} published.`);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Publishing failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const getImprovementColor = (value: number) => {
     return value > 0 ? 'text-green-600' : value < 0 ? 'text-red-600' : 'text-gray-600';
@@ -141,11 +187,18 @@ export default function ScheduleOptimizationPage() {
             <p className="text-sm text-gray-600">AI-powered production schedule optimization</p>
           </div>
         </div>
-        <button className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700">
+        <button onClick={runOptimization} disabled={busy || !selected} className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50">
           <Play className="h-4 w-4" />
           Run Optimization
         </button>
       </div>
+
+      {notice && (
+        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
+        </div>
+      )}
 
       {/* Scenario Selection */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
@@ -301,11 +354,15 @@ export default function ScheduleOptimizationPage() {
 
       {/* Action Buttons */}
       <div className="flex items-center justify-end gap-3">
-        <button className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200">
+        <button
+          onClick={() => selected && router.push(`/production/scheduling/view/${selected.id}`)}
+          disabled={!selected}
+          className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 disabled:opacity-50"
+        >
           <BarChart3 className="h-4 w-4" />
           View Details
         </button>
-        <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+        <button onClick={applyOptimization} disabled={busy || !selected} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
           <CheckCircle2 className="h-4 w-4" />
           Apply Optimization
         </button>

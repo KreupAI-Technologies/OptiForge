@@ -61,8 +61,8 @@ export class ProductionScheduleController {
   @Post(':id/optimize')
   @ApiOperation({ summary: 'Optimize production schedule' })
   @ApiParam({ name: 'id' })
-  async optimize(@Param('id') id: string): Promise<ProductionSchedule> {
-    return this.productionScheduleService.optimize(id);
+  async optimize(@Param('id') id: string, @Body('rule') rule?: string): Promise<ProductionSchedule> {
+    return this.productionScheduleService.optimize(id, rule === 'edd' ? 'edd' : 'spt');
   }
 
   @Get(':id/gantt')

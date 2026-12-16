@@ -4,6 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { RunMRPModal, ExportMPSModal, AdjustPlanModal } from '@/components/production/MPSModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import RecordFormModal from '../settings/_components/RecordFormModal';
+import { describeRun, runMrp } from '../mrp/_lib/run-mrp';
 import {
   Calendar,
   TrendingUp,
@@ -67,6 +70,9 @@ interface MPSPeriod {
 
 interface MPSProduct {
   id: string;
+  /** Master schedule the row belongs to, and its item id. */
+  scheduleId?: string;
+  itemId?: string;
   productCode: string;
   productName: string;
   family: string;
@@ -84,6 +90,7 @@ interface MPSProduct {
 }
 
 interface WorkCenterCapacity {
+  id?: string;
   workCenter: string;
   availableHours: number;
   requiredHours: number;
@@ -147,148 +154,140 @@ const ProductionPlanningPage = () => {
   const [isAdjustPlanModalOpen, setIsAdjustPlanModalOpen] = useState(false);
   const [selectedProductForAdjust, setSelectedProductForAdjust] = useState<any | null>(null);
 
-  // Mock Data - Master Production Schedule
   // Master Production Schedule (live data)
   const [mpsData, setMpsData] = useState<MPSProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  // Each master schedule holds items with a weekly schedule; one row per item.
   const mapSchedules = (raw: any[]): MPSProduct[] =>
-    (raw || []).map((r: any, idx: number) => ({
-          id: String(r.id ?? `MPS-${idx + 1}`),
-          productCode: String(r.productCode ?? ''),
-          productName: String(r.productName ?? ''),
-          family: String(r.family ?? ''),
-          planningStrategy: (r.planningStrategy ?? 'MTS') as MPSProduct['planningStrategy'],
-          abcClass: (r.abcClass ?? 'C') as MPSProduct['abcClass'],
-          uom: String(r.uom ?? ''),
-          leadTime: Number(r.leadTime ?? 0),
-          lotSize: Number(r.lotSize ?? 0),
-          safetyStock: Number(r.safetyStock ?? 0),
-          currentInventory: Number(r.currentInventory ?? 0),
-          periods: (Array.isArray(r.periods) ? r.periods : []).map((p: any, pIdx: number) => ({
-            periodNumber: Number(p.periodNumber ?? pIdx + 1),
-            startDate: String(p.startDate ?? ''),
-            endDate: String(p.endDate ?? ''),
-            beginningInventory: Number(p.beginningInventory ?? 0),
-            grossRequirements: Number(p.grossRequirements ?? 0),
-            scheduledReceipts: Number(p.scheduledReceipts ?? 0),
-            projectedAvailable: Number(p.projectedAvailable ?? 0),
-            netRequirements: Number(p.netRequirements ?? 0),
-            plannedOrderReleases: Number(p.plannedOrderReleases ?? 0),
-            availableToPromise: Number(p.availableToPromise ?? 0),
-            demandBreakdown: {
-              forecast: Number(p.demandBreakdown?.forecast ?? 0),
-              firmOrders: Number(p.demandBreakdown?.firmOrders ?? 0),
-              safetyStock: Number(p.demandBreakdown?.safetyStock ?? 0),
-            },
-          })),
-          totalDemand: Number(r.totalDemand ?? 0),
-          totalPlanned: Number(r.totalPlanned ?? 0),
-          status: (r.status ?? 'ok') as MPSProduct['status'],
-        }));
+    (raw || []).flatMap((sch: any) =>
+      (Array.isArray(sch?.scheduleItems) ? sch.scheduleItems : []).map((it: any) => {
+        const weeks: any[] = Array.isArray(it?.weeklySchedule) ? it.weeklySchedule : [];
+        const periods: MPSPeriod[] = weeks.map((w: any, pIdx: number) => {
+          const start = w?.weekStart ? String(w.weekStart).slice(0, 10) : '';
+          const end = start ? new Date(new Date(start).getTime() + 6 * 86400000).toISOString().slice(0, 10) : '';
+          const gross = Number(w?.grossRequirements ?? 0);
+          const receipts = Number(w?.scheduledReceipts ?? 0);
+          const projected = Number(w?.projectedAvailable ?? 0);
+          return {
+            periodNumber: Number(w?.week ?? pIdx + 1),
+            startDate: start,
+            endDate: end,
+            beginningInventory: projected + gross - receipts - Number(w?.plannedOrderReceipt ?? 0),
+            grossRequirements: gross,
+            scheduledReceipts: receipts,
+            projectedAvailable: projected,
+            netRequirements: Number(w?.netRequirements ?? 0),
+            plannedOrderReleases: Number(w?.plannedOrderRelease ?? w?.mpsQuantity ?? 0),
+            availableToPromise: Number(w?.availableToPromise ?? 0),
+            demandBreakdown: { forecast: 0, firmOrders: gross, safetyStock: 0 },
+          };
+        });
+        const anyNegative = periods.some((p) => p.projectedAvailable < 0);
+        const anyNegativeAtp = periods.some((p) => p.availableToPromise < 0);
+        return {
+          id: `${sch.id}:${it?.itemId ?? it?.itemCode}`,
+          scheduleId: String(sch.id),
+          itemId: it?.itemId ? String(it.itemId) : undefined,
+          productCode: String(it?.itemCode ?? ''),
+          productName: String(it?.itemName ?? ''),
+          family: String(sch?.name ?? sch?.scheduleNumber ?? ''),
+          planningStrategy: 'MTS' as MPSProduct['planningStrategy'],
+          abcClass: 'C' as MPSProduct['abcClass'],
+          uom: String(it?.uom ?? ''),
+          leadTime: 0,
+          lotSize: 0,
+          safetyStock: 0,
+          currentInventory: periods[0]?.beginningInventory ?? 0,
+          periods,
+          totalDemand: periods.reduce((sum, p) => sum + p.grossRequirements, 0),
+          totalPlanned: Number(it?.totalMpsQuantity ?? periods.reduce((sum, p) => sum + p.plannedOrderReleases, 0)),
+          status: (anyNegative ? 'critical' : anyNegativeAtp ? 'warning' : 'ok') as MPSProduct['status'],
+        };
+      }),
+    );
+  const [rawSchedules, setRawSchedules] = useState<any[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getMasterSchedules()) as any[];
-        const mapped = mapSchedules(raw);
-        if (!cancelled) setMpsData(mapped);
+        const [raw, plans, workOrders] = await Promise.all([
+          ProductionOrphanService.getMasterSchedules() as Promise<any[]>,
+          ProductionOrphanService.getCapacityPlans().catch(() => []) as Promise<any[]>,
+          ProductionOrphanService.getWorkOrders().catch(() => []) as Promise<any[]>,
+        ]);
+        if (cancelled) return;
+        const schedules = Array.isArray(raw) ? raw : [];
+        setRawSchedules(schedules);
+        setMpsData(mapSchedules(schedules));
+        setPlanFrozen(schedules.length > 0 && schedules.every((sch) => sch?.status === 'frozen'));
+        setCapacityData(mapCapacity(Array.isArray(plans) ? plans : []));
+        setVarianceData(mapVariance(Array.isArray(workOrders) ? workOrders : []));
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setMpsData([]); }
       } finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
-  // Mock Data - Rough-Cut Capacity
-  const [capacityData, setCapacityData] = useState<WorkCenterCapacity[]>([
-    {
-      workCenter: 'Assembly Line 1',
-      availableHours: 160,
-      requiredHours: 145,
-      utilization: 90.6,
-      status: 'ok',
-    },
-    {
-      workCenter: 'Fabrication Shop',
-      availableHours: 320,
-      requiredHours: 315,
-      utilization: 98.4,
-      status: 'tight',
-    },
-    {
-      workCenter: 'Welding Station',
-      availableHours: 240,
-      requiredHours: 268,
-      utilization: 111.7,
-      status: 'overload',
-    },
-    {
-      workCenter: 'Testing Bay',
-      availableHours: 200,
-      requiredHours: 178,
-      utilization: 89.0,
-      status: 'ok',
-    },
-    {
-      workCenter: 'Paint Shop',
-      availableHours: 160,
-      requiredHours: 142,
-      utilization: 88.8,
-      status: 'ok',
-    },
-  ]);
+  // Rough-cut capacity from production/capacity-plans.
+  const mapCapacity = (plans: any[]): WorkCenterCapacity[] =>
+    plans.map((p: any) => {
+      const available = Number(p?.availableCapacity ?? 0);
+      const required = Number(p?.requiredCapacity ?? 0);
+      const util = Number(p?.utilizationPercentage ?? (available > 0 ? (required / available) * 100 : 0));
+      return {
+        id: String(p?.id ?? ''),
+        workCenter: String(p?.workCenter?.workCenterName ?? p?.name ?? p?.planNumber ?? ''),
+        availableHours: available,
+        requiredHours: required,
+        utilization: Math.round(util * 10) / 10,
+        status: (util > 100 ? 'overload' : util >= 95 ? 'tight' : 'ok') as WorkCenterCapacity['status'],
+      };
+    });
 
-  // Mock Data - Plan vs Actual Variance
-  const [varianceData, setVarianceData] = useState<PlanVariance[]>([
-    { period: 'May 2025', planned: 120, actual: 118, variance: -2, variancePercent: -1.7 },
-    { period: 'Jun 2025', planned: 135, actual: 142, variance: 7, variancePercent: 5.2 },
-    { period: 'Jul 2025', planned: 140, actual: 135, variance: -5, variancePercent: -3.6 },
-    { period: 'Aug 2025', planned: 150, actual: 155, variance: 5, variancePercent: 3.3 },
-    { period: 'Sep 2025', planned: 145, actual: 140, variance: -5, variancePercent: -3.4 },
-    { period: 'Oct 2025', planned: 160, actual: 0, variance: 0, variancePercent: 0 },
-  ]);
+  // Plan vs actual by month of planned finish, from production work orders.
+  const mapVariance = (orders: any[]): PlanVariance[] => {
+    const byMonth = new Map<string, { planned: number; actual: number }>();
+    for (const wo of orders) {
+      if (!wo?.plannedEndDate || wo?.status === 'Cancelled') continue;
+      const key = String(wo.plannedEndDate).slice(0, 7);
+      const m = byMonth.get(key) ?? { planned: 0, actual: 0 };
+      m.planned += Number(wo.plannedQuantity ?? 0);
+      m.actual += Number(wo.producedQuantity ?? 0);
+      byMonth.set(key, m);
+    }
+    return Array.from(byMonth.entries())
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-6)
+      .map(([key, m]) => {
+        const variance = m.actual - m.planned;
+        return {
+          period: new Date(`${key}-01T00:00:00Z`).toLocaleDateString('en', { month: 'short', year: 'numeric', timeZone: 'UTC' }),
+          planned: m.planned,
+          actual: m.actual,
+          variance,
+          variancePercent: m.planned > 0 ? Math.round((variance / m.planned) * 1000) / 10 : 0,
+        };
+      });
+  };
 
-  // Mock Data - Scenarios
-  const [scenarios, setScenarios] = useState<Scenario[]>([
-    {
-      id: 'SCN001',
-      name: 'Festive Season Boost',
-      description: '20% demand increase during Diwali period',
-      demandAdjustment: 20,
-      capacityAdjustment: 10,
-      impact: {
-        inventoryChange: -15,
-        atpChange: -12,
-        utilizationChange: 8,
-      },
-      createdDate: '2025-10-15',
-    },
-    {
-      id: 'SCN002',
-      name: 'New Product Launch',
-      description: 'Introduction of new 800A panel series',
-      demandAdjustment: 15,
-      capacityAdjustment: 5,
-      impact: {
-        inventoryChange: -10,
-        atpChange: -8,
-        utilizationChange: 6,
-      },
-      createdDate: '2025-10-10',
-    },
-  ]);
+  const [capacityData, setCapacityData] = useState<WorkCenterCapacity[]>([]);
+  const [varianceData, setVarianceData] = useState<PlanVariance[]>([]);
+  const [scenarios, setScenarios] = useState<Scenario[]>([]);
 
-  // Mock Data - Demand Sources
-  const demandSources: DemandSource[] = [
-    { type: 'order', source: 'SO-2025-1234', quantity: 10, date: '2025-10-25', status: 'Confirmed' },
-    { type: 'order', source: 'SO-2025-1245', quantity: 8, date: '2025-10-28', status: 'Confirmed' },
-    { type: 'forecast', source: 'October Forecast', quantity: 25, date: '2025-10-31', status: 'Projected' },
-    { type: 'order', source: 'SO-2025-1256', quantity: 12, date: '2025-11-05', status: 'Confirmed' },
-    { type: 'forecast', source: 'November Forecast', quantity: 30, date: '2025-11-30', status: 'Projected' },
-    { type: 'safety-stock', source: 'Safety Stock', quantity: 5, date: 'Ongoing', status: 'Required' },
-  ];
+  // Demand sources recorded on the master schedules.
+  const demandSources: DemandSource[] = rawSchedules.flatMap((sch: any) =>
+    (Array.isArray(sch?.demandSources) ? sch.demandSources : []).map((d: any) => ({
+      type: (d?.type === 'forecast' ? 'forecast' : d?.type === 'safety_stock' ? 'safety-stock' : 'order') as DemandSource['type'],
+      source: String(d?.sourceId ?? ''),
+      quantity: Number(d?.quantity ?? 0),
+      date: d?.dueDate ? String(d.dueDate).slice(0, 10) : '',
+      status: d?.type === 'forecast' ? 'Projected' : 'Confirmed',
+    })),
+  );
 
   // Calculate Summary Statistics
   const calculateStats = () => {
@@ -389,10 +388,171 @@ const ProductionPlanningPage = () => {
     setIsRunMRPModalOpen(true);
   };
 
-  // Freeze Plan
-  const toggleFreezePlan = () => {
-    setPlanFrozen(!planFrozen);
+  // Freeze Plan — freezes every master schedule, or releases them again.
+  const toggleFreezePlan = async () => {
+    if (rawSchedules.length === 0) {
+      setActionMessage('No master schedules to freeze.');
+      return;
+    }
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      if (planFrozen) {
+        await Promise.all(
+          rawSchedules.map((sch) => ProductionPlanningWiring.masterSchedules.update(String(sch.id), { status: 'released' })),
+        );
+        setActionMessage('Plan released for changes.');
+      } else {
+        await Promise.all(rawSchedules.map((sch) => ProductionOrphanService.freezeMasterSchedule(String(sch.id))));
+        setActionMessage('Plan frozen.');
+      }
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'Could not change the freeze state.');
+    } finally {
+      setActionBusy(false);
+    }
   };
+
+  // Planning settings (horizon, frozen window, time fence) for all schedules.
+  const savePlanningSettings = async (values: Record<string, any>) => {
+    await Promise.all(rawSchedules.map((sch) => ProductionPlanningWiring.masterSchedules.update(String(sch.id), values)));
+    setActionMessage('Planning settings saved.');
+    setReloadKey((k) => k + 1);
+  };
+
+  // Work orders for a single MPS row.
+  const createWorkOrdersFor = async (product: MPSProduct) => {
+    if (!(product.totalPlanned > 0)) {
+      setActionMessage(`${product.productCode} has no planned quantity.`);
+      return;
+    }
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      const res = await ProductionOrphanService.generateWorkOrdersFromPlan({
+        lines: [{ itemId: product.itemId, itemCode: product.productCode, itemName: product.productName, uom: product.uom, quantity: product.totalPlanned }],
+      });
+      const numbers = (res?.workOrders ?? []).map((w: any) => w?.workOrderNumber).filter(Boolean);
+      setActionMessage(`Created work order ${numbers.join(', ')} for ${product.productCode}.`);
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'Failed to create work orders.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const runMrpNow = async () => {
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      setActionMessage(describeRun(await runMrp()));
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'MRP run failed.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  // Overtime plan for an overloaded work center.
+  const resolveCapacity = async (capacity: WorkCenterCapacity) => {
+    if (!capacity.id) return;
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      await ProductionOrphanService.planCapacityOvertime(capacity.id);
+      setActionMessage(`Overtime planned for ${capacity.workCenter}.`);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'Failed to plan overtime.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const copyScenario = async (scenario: Scenario) => {
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      await ProductionOrphanService.createSimulationScenario({
+        name: `${scenario.name} (copy)`,
+        description: scenario.description,
+        demandAdjustment: scenario.demandAdjustment,
+        capacityAdjustment: scenario.capacityAdjustment,
+        impact: scenario.impact,
+      });
+      const raw = (await ProductionOrphanService.getSimulationScenarios()) as any[];
+      if (Array.isArray(raw)) setScenarios(raw.map(mapScenario));
+      setActionMessage(`Scenario "${scenario.name}" copied.`);
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'Failed to copy the scenario.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const deleteScenario = async (scenario: Scenario) => {
+    if (!window.confirm(`Delete scenario "${scenario.name}"?`)) return;
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      await ProductionPlanningWiring.simulationScenarios.remove(scenario.id);
+      setScenarios((prev) => prev.filter((x) => x.id !== scenario.id));
+    } catch (err) {
+      setActionMessage(err instanceof Error ? err.message : 'Failed to delete the scenario.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  // View loads a saved scenario back into the what-if inputs.
+  const viewScenario = (scenario: Scenario) => {
+    setScenarioName(scenario.name);
+    setDemandAdjustment(scenario.demandAdjustment);
+    setCapacityAdjustment(scenario.capacityAdjustment);
+    setActionMessage(`Loaded scenario "${scenario.name}" into the what-if inputs.`);
+  };
+
+  // Planning alerts computed from the loaded plan.
+  const planningAlerts = [
+    ...mpsData
+      .filter((p) => p.status === 'critical')
+      .map((p) => ({
+        key: `stock-${p.id}`,
+        tone: 'red' as const,
+        title: `Stock-out Risk: ${p.productName || p.productCode}`,
+        detail: `Projected negative inventory in period(s) ${p.periods
+          .filter((x) => x.projectedAvailable < 0)
+          .map((x) => x.periodNumber)
+          .join(', ')}. Consider expediting production.`,
+        action: 'Resolve',
+        onClick: () => {
+          setSelectedProductForAdjust(p);
+          setIsAdjustPlanModalOpen(true);
+        },
+      })),
+    ...capacityData
+      .filter((c) => c.status === 'overload')
+      .map((c) => ({
+        key: `cap-${c.id ?? c.workCenter}`,
+        tone: 'yellow' as const,
+        title: `Capacity Constraint: ${c.workCenter}`,
+        detail: `${c.utilization}% utilization detected. Consider overtime or rescheduling.`,
+        action: 'Review',
+        onClick: () => setActiveTab('capacity'),
+      })),
+    ...rawSchedules
+      .filter((sch) => Number(sch?.planningHorizonWeeks ?? 0) > 0 && Number(sch.planningHorizonWeeks) < 8)
+      .slice(0, 1)
+      .map((sch) => ({
+        key: `horizon-${sch.id}`,
+        tone: 'blue' as const,
+        title: `Planning Horizon: ${sch.planningHorizonWeeks} weeks configured`,
+        detail: 'Consider extending to 8-12 weeks for better visibility.',
+        action: 'Adjust',
+        onClick: () => setShowSettings(true),
+      })),
+  ];
 
   // Export MPS
   const exportMPS = () => {
@@ -402,19 +562,11 @@ const ProductionPlanningPage = () => {
   // Run MRP Cascade — create + execute a real MRP run against the backend.
   const handleRunMRP = async (options: any) => {
     setIsRunMRPModalOpen(false);
+    const weeks = Number(options?.horizonWeeks) || 12;
     setActionBusy(true);
     setActionMessage(null);
     try {
-      const created = await ProductionOrphanService.createMrpRun({
-        regenerative: options?.regenerative,
-        nettingMode: options?.nettingMode,
-        horizonWeeks: options?.horizonWeeks,
-      });
-      const runId = created?.id ?? created?.runId;
-      if (runId) {
-        await ProductionOrphanService.executeMrpRun(String(runId));
-      }
-      setActionMessage('MRP cascade run created and executed.');
+      setActionMessage(describeRun(await runMrp(weeks * 7)));
     } catch (err) {
       setActionMessage(err instanceof Error ? err.message : 'Failed to run MRP cascade.');
     } finally {
@@ -427,22 +579,40 @@ const ProductionPlanningPage = () => {
     setIsExportModalOpen(false);
   };
 
-  // Adjust Plan — persist adjustments against the selected master schedule.
+  // Adjust Plan — applies the change to the item's weekly MPS quantity on its
+  // master schedule and saves the schedule.
   const handleAdjustPlan = async (adjustments: any) => {
     setIsAdjustPlanModalOpen(false);
     setActionBusy(true);
     setActionMessage(null);
     try {
-      const scheduleId = selectedProductForAdjust?.id;
-      if (scheduleId) {
-        await ProductionOrphanService.updateMasterSchedule(String(scheduleId), adjustments);
-        setActionMessage('Plan adjustment saved.');
-        // Refresh master schedules after a successful adjustment.
-        const raw = (await ProductionOrphanService.getMasterSchedules()) as any[];
-        setMpsData((prev) => (Array.isArray(raw) ? mapSchedules(raw) : prev));
-      } else {
+      const product: MPSProduct | null = selectedProductForAdjust;
+      const sch = rawSchedules.find((x) => String(x.id) === product?.scheduleId);
+      if (!product || !sch) {
         setActionMessage('No master schedule selected to adjust.');
+        return;
       }
+      const period = Number(adjustments?.selectedPeriod ?? 1);
+      const items = (sch.scheduleItems ?? []).map((it: any) => {
+        if (`${sch.id}:${it?.itemId ?? it?.itemCode}` !== product.id) return it;
+        const weeklySchedule = (it.weeklySchedule ?? []).map((w: any, idx: number) => {
+          if (Number(w?.week ?? idx + 1) !== period) return w;
+          const current = Number(w?.mpsQuantity ?? w?.plannedOrderRelease ?? 0);
+          const next =
+            adjustments?.adjustmentType === 'override'
+              ? Number(adjustments?.adjustmentValue ?? current)
+              : Math.max(0, Math.round(current * (1 + Number(adjustments?.adjustmentPercent ?? 0) / 100) + Number(adjustments?.adjustmentValue ?? 0)));
+          return { ...w, mpsQuantity: next, plannedOrderRelease: next };
+        });
+        const total = weeklySchedule.reduce((sum: number, w: any) => sum + Number(w?.mpsQuantity ?? 0), 0);
+        return { ...it, weeklySchedule, totalMpsQuantity: total };
+      });
+      await ProductionOrphanService.updateMasterSchedule(String(sch.id), {
+        scheduleItems: items,
+        description: adjustments?.reason ? `${sch.description ? `${sch.description}\n` : ''}Adjusted: ${adjustments.reason}` : sch.description,
+      });
+      setActionMessage('Plan adjustment saved.');
+      setReloadKey((k) => k + 1);
     } catch (err) {
       setActionMessage(err instanceof Error ? err.message : 'Failed to apply plan adjustment.');
     } finally {
@@ -477,11 +647,11 @@ const ProductionPlanningPage = () => {
     (async () => {
       try {
         const raw = (await ProductionOrphanService.getSimulationScenarios()) as any[];
-        if (!cancelled && Array.isArray(raw) && raw.length > 0) {
+        if (!cancelled && Array.isArray(raw)) {
           setScenarios(raw.map(mapScenario));
         }
       } catch {
-        // Non-fatal: fall back to the seeded reference scenarios already in state.
+        // Non-fatal: the scenarios list stays empty.
       }
     })();
     return () => {
@@ -564,7 +734,11 @@ const ProductionPlanningPage = () => {
               {planFrozen ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
               {planFrozen ? 'Plan Frozen' : 'Plan Active'}
             </button>
-            <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2">
+            <button
+              onClick={() => setShowSettings(true)}
+              disabled={rawSchedules.length === 0}
+              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2 disabled:opacity-50"
+            >
               <Settings className="h-4 w-4" />
               Settings
             </button>
@@ -616,7 +790,7 @@ const ProductionPlanningPage = () => {
             />
           </div>
 
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
+          <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
             <RefreshCw className="h-4 w-4" />
             Refresh Plan
           </button>
@@ -677,48 +851,28 @@ const ProductionPlanningPage = () => {
           Planning Alerts
         </h2>
         <div className="space-y-2">
-          <div className="flex items-center gap-3 p-3 bg-red-50 border border-red-200 rounded-lg">
-            <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-red-900">Stock-out Risk: VCB - 11kV 630A</p>
-              <p className="text-xs text-red-700 mt-0.5">
-                Projected negative inventory in periods 2-4. Consider expediting production.
-              </p>
-            </div>
-            <button className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">
-              Resolve
-            </button>
-          </div>
-
-          <div className="flex items-center gap-3 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-            <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-yellow-900">
-                Capacity Constraint: Welding Station
-              </p>
-              <p className="text-xs text-yellow-700 mt-0.5">
-                111.7% utilization detected. Consider overtime or rescheduling.
-              </p>
-            </div>
-            <button className="px-3 py-1 bg-yellow-600 text-white text-xs rounded hover:bg-yellow-700">
-              Review
-            </button>
-          </div>
-
-          <div className="flex items-center gap-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-            <Info className="h-5 w-5 text-blue-600 flex-shrink-0" />
-            <div className="flex-1">
-              <p className="text-sm font-medium text-blue-900">
-                Planning Horizon: 4 weeks configured
-              </p>
-              <p className="text-xs text-blue-700 mt-0.5">
-                Consider extending to 8-12 weeks for better visibility.
-              </p>
-            </div>
-            <button className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">
-              Adjust
-            </button>
-          </div>
+          {planningAlerts.length === 0 && (
+            <p className="text-sm text-gray-500">No planning alerts.</p>
+          )}
+          {planningAlerts.map((alert) => {
+            const tone = {
+              red: { box: 'bg-red-50 border-red-200', title: 'text-red-900', text: 'text-red-700', btn: 'bg-red-600 hover:bg-red-700', Icon: AlertCircle, icon: 'text-red-600' },
+              yellow: { box: 'bg-yellow-50 border-yellow-200', title: 'text-yellow-900', text: 'text-yellow-700', btn: 'bg-yellow-600 hover:bg-yellow-700', Icon: AlertTriangle, icon: 'text-yellow-600' },
+              blue: { box: 'bg-blue-50 border-blue-200', title: 'text-blue-900', text: 'text-blue-700', btn: 'bg-blue-600 hover:bg-blue-700', Icon: Info, icon: 'text-blue-600' },
+            }[alert.tone];
+            return (
+              <div key={alert.key} className={`flex items-center gap-3 p-3 border rounded-lg ${tone.box}`}>
+                <tone.Icon className={`h-5 w-5 flex-shrink-0 ${tone.icon}`} />
+                <div className="flex-1">
+                  <p className={`text-sm font-medium ${tone.title}`}>{alert.title}</p>
+                  <p className={`text-xs mt-0.5 ${tone.text}`}>{alert.detail}</p>
+                </div>
+                <button onClick={alert.onClick} className={`px-3 py-1 text-white text-xs rounded ${tone.btn}`}>
+                  {alert.action}
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -831,7 +985,14 @@ const ProductionPlanningPage = () => {
                   </select>
                 </div>
 
-                <button className="ml-auto px-4 py-1.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm font-medium">
+                <button
+                  onClick={() => {
+                    setFilterFamily('all');
+                    setFilterStrategy('all');
+                    setFilterClass('all');
+                  }}
+                  className="ml-auto px-4 py-1.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm font-medium"
+                >
                   Reset Filters
                 </button>
               </div>
@@ -1031,14 +1192,20 @@ const ProductionPlanningPage = () => {
                           <td className="px-4 py-3 text-center">
                             <div className="flex items-center justify-center gap-2">
                               <button
+                                onClick={() => toggleRowExpansion(product.id)}
+                                title="Show demand breakdown"
                                 className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                               
                               >
                                 <Eye className="h-4 w-4" />
                               </button>
                               <button
-                                className="p-1 text-green-600 hover:bg-green-50 rounded"
-                               
+                                onClick={() => {
+                                  setSelectedProductForAdjust(product);
+                                  setIsAdjustPlanModalOpen(true);
+                                }}
+                                disabled={planFrozen}
+                                title="Adjust plan"
+                                className="p-1 text-green-600 hover:bg-green-50 rounded disabled:opacity-40"
                               >
                                 <Edit className="h-4 w-4" />
                               </button>
@@ -1157,11 +1324,19 @@ const ProductionPlanningPage = () => {
                                       Quick Actions
                                     </p>
                                     <div className="space-y-2">
-                                      <button className="w-full px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 flex items-center justify-center gap-1">
+                                      <button
+                                        onClick={() => createWorkOrdersFor(product)}
+                                        disabled={planFrozen || actionBusy}
+                                        className="w-full px-3 py-1.5 bg-purple-600 text-white text-xs rounded hover:bg-purple-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                      >
                                         <Play className="h-3 w-3" />
                                         Create Work Orders
                                       </button>
-                                      <button className="w-full px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 flex items-center justify-center gap-1">
+                                      <button
+                                        onClick={runMrpNow}
+                                        disabled={actionBusy}
+                                        className="w-full px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 flex items-center justify-center gap-1 disabled:opacity-50"
+                                      >
                                         <RefreshCw className="h-3 w-3" />
                                         Run MRP
                                       </button>
@@ -1372,8 +1547,12 @@ const ProductionPlanningPage = () => {
                           </td>
                           <td className="px-4 py-3 text-center">
                             {capacity.status === 'overload' && (
-                              <button className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">
-                                Resolve
+                              <button
+                                onClick={() => resolveCapacity(capacity)}
+                                disabled={actionBusy}
+                                className="px-3 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700 disabled:opacity-50"
+                              >
+                                Plan Overtime
                               </button>
                             )}
                           </td>
@@ -1882,15 +2061,15 @@ const ProductionPlanningPage = () => {
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <button onClick={() => viewScenario(scenario)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                             <Eye className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">View</span>
                           </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <button onClick={() => copyScenario(scenario)} disabled={actionBusy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
                             <Copy className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">Copy</span>
                           </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                          <button onClick={() => deleteScenario(scenario)} disabled={actionBusy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm disabled:opacity-50">
                             <Trash2 className="h-4 w-4 text-red-600" />
                             <span className="text-red-600">Delete</span>
                           </button>
@@ -1966,6 +2145,19 @@ const ProductionPlanningPage = () => {
         }}
         product={selectedProductForAdjust}
         onSave={handleAdjustPlan}
+      />
+      <RecordFormModal
+        open={showSettings}
+        title="Planning Settings"
+        fields={[
+          { name: 'planningHorizonWeeks', label: 'Planning horizon (weeks)', type: 'number', required: true },
+          { name: 'frozenHorizonWeeks', label: 'Frozen window (weeks)', type: 'number' },
+          { name: 'timeFenceDays', label: 'Demand time fence (days)', type: 'number' },
+          { name: 'planningTimeFenceDays', label: 'Planning time fence (days)', type: 'number' },
+        ]}
+        initial={rawSchedules[0] ?? null}
+        onClose={() => setShowSettings(false)}
+        onSubmit={savePlanningSettings}
       />
     </div>
   );

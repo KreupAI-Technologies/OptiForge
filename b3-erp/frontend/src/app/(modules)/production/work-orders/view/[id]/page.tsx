@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import { mapWorkOrder, runWorkOrderAction, WorkOrderRow } from '../../_lib/work-order-api';
+import WorkOrderActions from '../../_lib/WorkOrderActions';
 import {
   ArrowLeft,
   Edit,
@@ -253,7 +256,10 @@ export default function ViewWorkOrderPage() {
   const params = useParams();
   const workOrderId = params.id as string;
   const [workOrder, setWorkOrder] = useState<WorkOrder>(emptyWorkOrder);
-  const materials: MaterialRequirement[] = [];
+  const [materials, setMaterials] = useState<MaterialRequirement[]>([]);
+  const [row, setRow] = useState<WorkOrderRow | null>(null);
+  const [raw, setRaw] = useState<any>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const operations: Operation[] = [];
   const progressTracking: ProgressTracking[] = [];
   const downtimeRecords: DowntimeRecord[] = [];
@@ -274,47 +280,80 @@ export default function ViewWorkOrderPage() {
     setLoading(true);
     setError(null);
     ProductionOrphanService.getWorkOrder(workOrderId)
-      .then((data) => {
+      .then(async (data) => {
         if (cancelled) return;
         const r = data || {};
+        const wo = mapWorkOrder(r);
+        setRaw(r);
+        setRow(wo);
+        const DAY = 86400000;
+        const span = (a: string, b: string) =>
+          a && b ? Math.max(0, Math.ceil((new Date(b).getTime() - new Date(a).getTime()) / DAY)) : 0;
         setWorkOrder((prev) => ({
           ...prev,
-          id: String(r.id ?? prev.id),
-          woNumber: r.woNumber ?? r.wo_number ?? r.orderNumber ?? r.order_number ?? prev.woNumber,
-          productCode: r.productCode ?? r.product_code ?? prev.productCode,
-          productName: r.productName ?? r.product_name ?? prev.productName,
-          productDescription: r.productDescription ?? r.product_description ?? prev.productDescription,
-          drawingNumber: r.drawingNumber ?? r.drawing_number ?? prev.drawingNumber,
-          revision: r.revision ?? prev.revision,
-          status: (r.status ?? prev.status) as WorkOrder['status'],
-          plannedQty: r.plannedQty ?? r.planned_qty ?? prev.plannedQty,
-          completedQty: r.completedQty ?? r.completed_qty ?? prev.completedQty,
-          rejectedQty: r.rejectedQty ?? r.rejected_qty ?? prev.rejectedQty,
-          reworkQty: r.reworkQty ?? r.rework_qty ?? prev.reworkQty,
-          uom: r.uom ?? prev.uom,
-          completionPercentage: r.completionPercentage ?? r.completion_percentage ?? prev.completionPercentage,
-          plannedStartDate: r.plannedStartDate ?? r.planned_start_date ?? prev.plannedStartDate,
-          plannedEndDate: r.plannedEndDate ?? r.planned_end_date ?? prev.plannedEndDate,
-          actualStartDate: r.actualStartDate ?? r.actual_start_date ?? prev.actualStartDate,
-          actualEndDate: r.actualEndDate ?? r.actual_end_date ?? prev.actualEndDate,
-          plannedDuration: r.plannedDuration ?? r.planned_duration ?? prev.plannedDuration,
-          actualDuration: r.actualDuration ?? r.actual_duration ?? prev.actualDuration,
-          salesOrderRef: r.salesOrderRef ?? r.sales_order_ref ?? prev.salesOrderRef,
-          customerName: r.customerName ?? r.customer_name ?? prev.customerName,
-          dueDate: r.dueDate ?? r.due_date ?? prev.dueDate,
-          priority: (r.priority ?? prev.priority) as WorkOrder['priority'],
-          workCenter: r.workCenter ?? r.work_center ?? prev.workCenter,
-          shift: r.shift ?? prev.shift,
-          supervisor: r.supervisor ?? prev.supervisor,
-          foreman: r.foreman ?? prev.foreman,
-          bomRef: r.bomRef ?? r.bom_ref ?? prev.bomRef,
-          routingRef: r.routingRef ?? r.routing_ref ?? prev.routingRef,
-          specialInstructions: r.specialInstructions ?? r.special_instructions ?? prev.specialInstructions,
-          materialCost: r.materialCost ?? r.material_cost ?? prev.materialCost,
-          laborCost: r.laborCost ?? r.labor_cost ?? prev.laborCost,
-          overheadCost: r.overheadCost ?? r.overhead_cost ?? prev.overheadCost,
-          totalCost: r.totalCost ?? r.total_cost ?? prev.totalCost,
+          id: wo.id,
+          woNumber: wo.woNumber,
+          productCode: wo.productCode,
+          productName: wo.productName,
+          productDescription: r.description ?? '',
+          status: (wo.rawStatus === 'Closed'
+            ? 'closed'
+            : wo.rawStatus === 'Submitted'
+              ? 'draft'
+              : wo.status === 'planned'
+                ? 'draft'
+                : wo.status) as WorkOrder['status'],
+          plannedQty: wo.quantity,
+          completedQty: wo.producedQuantity,
+          rejectedQty: wo.rejectedQuantity,
+          reworkQty: 0,
+          uom: wo.unit,
+          completionPercentage: wo.completionPercentage,
+          plannedStartDate: wo.startDate,
+          plannedEndDate: wo.dueDate,
+          actualStartDate: wo.actualStartDate,
+          actualEndDate: wo.completionDate,
+          plannedDuration: span(wo.startDate, wo.dueDate),
+          actualDuration: span(wo.actualStartDate, wo.completionDate || (wo.actualStartDate ? new Date().toISOString() : '')),
+          salesOrderRef: wo.salesOrder,
+          customerName: wo.customer,
+          dueDate: r.requiredByDate ? String(r.requiredByDate).slice(0, 10) : wo.dueDate,
+          priority: (wo.priority === 'urgent' ? 'Critical' : wo.priority === 'high' ? 'High' : wo.priority === 'low' ? 'Low' : 'Medium') as WorkOrder['priority'],
+          workCenter: wo.workCenter,
+          bomRef: wo.bomReference,
+          routingRef: wo.routingReference,
+          specialInstructions: wo.notes,
+          totalCost: wo.actualCost || wo.estimatedCost,
         }));
+        // Materials: the BOM exploded for the planned quantity.
+        if (wo.bomId || wo.bomReference) {
+          try {
+            const exploded = await ProductionOrphanService.getBomExplosion(wo.bomId || wo.bomReference, wo.quantity);
+            const items: any[] = Array.isArray(exploded?.explodedItems) ? exploded.explodedItems : [];
+            if (!cancelled) {
+              setMaterials(
+                items.map((it: any, idx: number) => {
+                  const required = Number(it?.extendedNetQuantity ?? it?.extendedQuantity ?? it?.quantity ?? 0);
+                  const issued = r.materialsIssued ? required : 0;
+                  return {
+                    id: `${it?.itemId ?? idx}`,
+                    itemCode: it?.itemCode ?? '',
+                    description: it?.itemName ?? '',
+                    requiredQty: required,
+                    issuedQty: issued,
+                    consumedQty: wo.quantity > 0 ? Math.round((required * wo.producedQuantity) / wo.quantity * 100) / 100 : 0,
+                    variance: issued - required,
+                    uom: it?.uom ?? '',
+                    stockAvailable: 0,
+                    stockStatus: 'available',
+                  };
+                }),
+              );
+            }
+          } catch {
+            if (!cancelled) setMaterials([]);
+          }
+        }
       })
       .catch((e) => {
         if (!cancelled) setError(e?.message || 'Failed to load work order');
@@ -325,7 +364,7 @@ export default function ViewWorkOrderPage() {
     return () => {
       cancelled = true;
     };
-  }, [workOrderId]);
+  }, [workOrderId, reloadKey]);
 
   const tabs = [
     { id: 'overview', name: 'Overview', icon: ClipboardList },
@@ -342,24 +381,40 @@ export default function ViewWorkOrderPage() {
     }).format(amount);
   };
 
-  // Calculate OEE metrics
+  // Performance and quality from this order's own numbers; availability needs
+  // downtime records, which are not linked to work orders, so it is not shown.
   const calculateOEE = () => {
-    const availability = 0.92; // 92%
-    const performance = 0.88; // 88%
-    const quality = 0.96; // 96%
-    const oee = availability * performance * quality;
+    const DAY = 86400000;
+    const start = workOrder.actualStartDate ? new Date(workOrder.actualStartDate).getTime() : 0;
+    const end = workOrder.plannedEndDate ? new Date(workOrder.plannedEndDate).getTime() : 0;
+    const plannedStart = workOrder.plannedStartDate ? new Date(workOrder.plannedStartDate).getTime() : start;
+    const elapsedShare =
+      start && end > plannedStart ? Math.min(1, Math.max(0.0001, (Date.now() - start) / Math.max(DAY, end - plannedStart))) : 0;
+    const performance = elapsedShare > 0 ? Math.min(1, workOrder.completionPercentage / 100 / elapsedShare) : 0;
+    const quality =
+      workOrder.completedQty > 0 ? Math.max(0, (workOrder.completedQty - workOrder.rejectedQty) / workOrder.completedQty) : 0;
     return {
-      availability: (availability * 100).toFixed(1),
-      performance: (performance * 100).toFixed(1),
-      quality: (quality * 100).toFixed(1),
-      oee: (oee * 100).toFixed(1),
+      availability: '—',
+      performance: elapsedShare > 0 ? (performance * 100).toFixed(1) : '—',
+      quality: workOrder.completedQty > 0 ? (quality * 100).toFixed(1) : '—',
+      oee: elapsedShare > 0 && workOrder.completedQty > 0 ? (performance * quality * 100).toFixed(1) : '—',
     };
   };
 
   const oeeMetrics = calculateOEE();
 
-  const handleRecordProgress = () => {
-    router.push(`/production/work-orders/progress`);
+  // Running orders: record output here; otherwise go to the in-progress list.
+  const handleRecordProgress = async () => {
+    if (row?.rawStatus !== 'In Progress') {
+      router.push(`/production/work-orders/progress`);
+      return;
+    }
+    setActionError(null);
+    try {
+      if (await runWorkOrderAction(row, 'progress')) setReloadKey((k) => k + 1);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Failed to record progress');
+    }
   };
 
   const handleMoreAction = async (action: string) => {
@@ -388,10 +443,28 @@ export default function ViewWorkOrderPage() {
       case 'duplicate':
         setActionBusy('duplicate');
         try {
-          const { id, woNumber, ...rest } = workOrder;
-          const created = await ProductionOrphanService.createWorkOrder({
-            ...rest,
-            status: 'draft',
+          // New draft with the same item, quantity, BOM, routing and dates.
+          const created = await ProductionPlanningWiring.workOrders.create({
+            workOrderName: raw?.workOrderName ?? workOrder.productName,
+            description: raw?.description ?? undefined,
+            workOrderType: raw?.workOrderType ?? undefined,
+            priority: raw?.priority ?? undefined,
+            itemId: raw?.itemId,
+            itemCode: raw?.itemCode,
+            itemName: raw?.itemName,
+            uom: raw?.uom ?? undefined,
+            plannedQuantity: Number(raw?.plannedQuantity ?? workOrder.plannedQty),
+            bomId: raw?.bomId ?? undefined,
+            bomCode: raw?.bomCode ?? undefined,
+            routingId: raw?.routingId ?? undefined,
+            routingCode: raw?.routingCode ?? undefined,
+            plannedStartDate: workOrder.plannedStartDate,
+            plannedEndDate: workOrder.plannedEndDate,
+            workCenterId: raw?.workCenterId ?? undefined,
+            workCenterCode: raw?.workCenterCode ?? undefined,
+            customerId: raw?.customerId ?? undefined,
+            customerName: raw?.customerName ?? undefined,
+            notes: raw?.notes ?? undefined,
           });
           const newId = created?.id ?? created?.data?.id;
           if (newId) {
@@ -508,6 +581,16 @@ export default function ViewWorkOrderPage() {
                 <PlayCircle className="h-4 w-4" />
                 <span>Record Progress</span>
               </button>
+              {row && (
+                <WorkOrderActions
+                  workOrder={row}
+                  size="md"
+                  onChanged={(action) => {
+                    if (action === 'delete') router.push('/production/work-orders');
+                    else setReloadKey((k) => k + 1);
+                  }}
+                />
+              )}
               <div className="relative">
                 <button
                   onClick={() => setShowMoreMenu(!showMoreMenu)}

@@ -4,6 +4,27 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Search, Edit2, Trash2, Factory, MapPin, Users, Activity, TrendingUp, AlertTriangle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+
+const LINE_FIELDS: RecordField[] = [
+  { name: 'code', label: 'Line Code', required: true },
+  { name: 'name', label: 'Line Name', required: true },
+  { name: 'department', label: 'Department' },
+  { name: 'location', label: 'Location' },
+  { name: 'lineType', label: 'Line Type' },
+  { name: 'workCenters', label: 'Work Centers', type: 'number' },
+  { name: 'operators', label: 'Operators', type: 'number' },
+  { name: 'capacity', label: 'Capacity (units/day)', type: 'number' },
+  { name: 'shiftSchedule', label: 'Shift Schedule' },
+  { name: 'supervisor', label: 'Supervisor' },
+  {
+    name: 'status',
+    label: 'Status',
+    type: 'select',
+    options: ['operational', 'idle', 'maintenance', 'offline'].map((v) => ({ value: v, label: v })),
+  },
+];
 
 interface ProductionLine {
   id: string;
@@ -31,6 +52,24 @@ export default function LinesSettingsPage() {
   const [productionLines, setProductionLines] = useState<ProductionLine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [editing, setEditing] = useState<ProductionLine | 'new' | null>(null);
+
+  const saveLine = async (values: Record<string, any>) => {
+    if (editing && editing !== 'new') await ProductionPlanningWiring.lineConfigs.update(editing.id, values);
+    else await ProductionPlanningWiring.lineConfigs.create(values);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteLine = async (line: ProductionLine) => {
+    if (!window.confirm(`Delete production line ${line.code}?`)) return;
+    try {
+      await ProductionPlanningWiring.lineConfigs.remove(line.id);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +110,7 @@ export default function LinesSettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredLines = productionLines.filter(line => {
     const matchesSearch = line.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -138,7 +177,7 @@ export default function LinesSettingsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
             <Plus className="w-4 h-4" />
             <span>Add Production Line</span>
           </button>
@@ -295,11 +334,11 @@ export default function LinesSettingsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setEditing(line)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                      <button onClick={() => deleteLine(line)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
                         <Trash2 className="w-4 h-4 text-red-600" />
                         <span className="text-red-600">Delete</span>
                       </button>
@@ -317,6 +356,14 @@ export default function LinesSettingsPage() {
           </div>
         )}
       </div>
+      <RecordFormModal
+        open={editing !== null}
+        title={editing && editing !== 'new' ? `Edit ${editing.code}` : 'Add Production Line'}
+        fields={LINE_FIELDS}
+        initial={editing && editing !== 'new' ? editing : null}
+        onClose={() => setEditing(null)}
+        onSubmit={saveLine}
+      />
     </div>
   );
 }

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { loadWorkOrders, WorkOrderRow } from '../_lib/work-order-api';
+import WorkOrderActions from '../_lib/WorkOrderActions';
 import {
   ArrowLeft,
   Search,
@@ -38,6 +39,8 @@ interface WorkOrderTracking {
   timeline: TrackingEvent[];
   lastUpdate: string;
   priority: 'urgent' | 'high' | 'medium' | 'low';
+  rawStatus: WorkOrderRow['rawStatus'];
+  producedQuantity: number;
 }
 
 interface TrackingEvent {
@@ -62,42 +65,69 @@ export default function WorkOrderTrackingPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const mapTracking = (r: any): WorkOrderTracking => ({
-    id: String(r.id ?? ''),
-    workOrderNumber: r.workOrderNumber ?? '',
-    productCode: r.productCode ?? '',
-    productName: r.productName ?? '',
-    quantity: Number(r.quantity ?? 0),
-    unit: r.unit ?? '',
-    salesOrderNumber: r.salesOrderNumber ?? '',
-    customerName: r.customerName ?? '',
-    currentStatus: (r.currentStatus ?? 'pending') as WorkOrderTracking['currentStatus'],
-    currentStation: r.currentStation ?? '',
-    completionPercentage: Number(r.completionPercentage ?? 0),
-    startDate: r.startDate ?? '',
-    dueDate: r.dueDate ?? '',
-    estimatedCompletion: r.estimatedCompletion ?? '',
-    assignedTeam: r.assignedTeam ?? '',
-    timeline: Array.isArray(r.timeline) ? r.timeline.map((t: any): TrackingEvent => ({
-      id: String(t.id ?? ''),
-      station: t.station ?? '',
-      status: (t.status ?? 'pending') as TrackingEvent['status'],
-      startTime: t.startTime ?? '',
-      endTime: t.endTime ?? '',
-      duration: Number(t.duration ?? 0),
-      operator: t.operator ?? '',
-      notes: t.notes ?? '',
-      issues: Array.isArray(t.issues) ? t.issues.map((i: any) => String(i)) : [],
-    })) : [],
-    lastUpdate: r.lastUpdate ?? '',
-    priority: (r.priority ?? 'medium') as WorkOrderTracking['priority'],
-  });
+  // Timeline from the work order's lifecycle: created, released, production
+  // (actual start to actual end), completed/closed.
+  const ORDER: WorkOrderRow['rawStatus'][] = ['Draft', 'Submitted', 'Released', 'In Progress', 'On Hold', 'Completed', 'Closed'];
+  const reached = (wo: WorkOrderRow, s: WorkOrderRow['rawStatus']) =>
+    wo.rawStatus !== 'Cancelled' && ORDER.indexOf(wo.rawStatus) >= ORDER.indexOf(s);
+
+  const mapTracking = (wo: WorkOrderRow): WorkOrderTracking => {
+    const running = wo.rawStatus === 'In Progress' || wo.rawStatus === 'On Hold';
+    const done = reached(wo, 'Completed');
+    const step = (id: string, station: string, isDone: boolean, isCurrent: boolean, start: string, end: string, notes: string, issues: string[] = []): TrackingEvent => ({
+      id,
+      station,
+      status: isDone ? 'completed' : isCurrent ? 'in-progress' : 'pending',
+      startTime: start,
+      endTime: end,
+      duration: start && end ? Math.max(0, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 3600000)) : 0,
+      operator: '',
+      notes,
+      issues,
+    });
+    return {
+      id: wo.id,
+      workOrderNumber: wo.woNumber,
+      productCode: wo.productCode,
+      productName: wo.productName,
+      quantity: wo.quantity,
+      unit: wo.unit,
+      salesOrderNumber: wo.salesOrder,
+      customerName: wo.customer,
+      currentStatus: done ? 'completed' : running ? 'in-progress' : 'pending',
+      currentStation: wo.workCenter || wo.rawStatus,
+      completionPercentage: wo.completionPercentage,
+      startDate: wo.actualStartDate || wo.startDate,
+      dueDate: wo.dueDate,
+      estimatedCompletion: wo.completionDate || wo.dueDate,
+      assignedTeam: wo.workCenter,
+      timeline: [
+        step('created', 'Created', true, false, wo.createdAt.slice(0, 10), wo.createdAt.slice(0, 10), `By ${wo.createdBy || 'unknown'}`),
+        step('released', 'Released to production', reached(wo, 'Released'), wo.rawStatus === 'Submitted', '', '', wo.rawStatus === 'Draft' ? 'Not yet submitted' : ''),
+        step(
+          'production',
+          wo.workCenter ? `Production at ${wo.workCenter}` : 'Production',
+          done,
+          running,
+          wo.actualStartDate,
+          wo.completionDate,
+          `${wo.producedQuantity} of ${wo.quantity} ${wo.unit} produced`,
+          wo.rawStatus === 'On Hold' ? ['On hold'] : [],
+        ),
+        step('completed', wo.rawStatus === 'Closed' ? 'Closed' : 'Completed', done, false, wo.completionDate, wo.completionDate, ''),
+      ],
+      lastUpdate: wo.updatedAt ? new Date(wo.updatedAt).toLocaleString() : '',
+      priority: wo.priority,
+      rawStatus: wo.rawStatus,
+      producedQuantity: wo.producedQuantity,
+    };
+  };
 
   const loadOrders = async () => {
     setLoadError(null);
     try {
-      const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-      setTrackingOrders((raw || []).map(mapTracking));
+      const all = await loadWorkOrders();
+      setTrackingOrders(all.filter((wo) => wo.rawStatus !== 'Cancelled').map(mapTracking));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load'); setTrackingOrders([]);
       throw err;
@@ -105,17 +135,17 @@ export default function WorkOrderTrackingPage() {
   };
 
   useEffect(() => {
-    let cancelled = false;
     (async () => {
-      setIsLoading(true); setLoadError(null);
+      setIsLoading(true);
       try {
-        const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-        if (!cancelled) setTrackingOrders((raw || []).map(mapTracking));
-      } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setTrackingOrders([]); }
-      } finally { if (!cancelled) setIsLoading(false); }
+        await loadOrders();
+      } catch {
+        // shown in the loadError banner
+      } finally {
+        setIsLoading(false);
+      }
     })();
-    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filteredOrders = trackingOrders.filter(order =>
@@ -317,6 +347,14 @@ export default function WorkOrderTrackingPage() {
                 <h2 className="text-2xl font-bold text-gray-900">{selectedOrder.workOrderNumber}</h2>
                 <p className="text-sm text-gray-600">{selectedOrder.productName}</p>
               </div>
+              <WorkOrderActions
+                workOrder={{ id: selectedOrder.id, woNumber: selectedOrder.workOrderNumber, rawStatus: selectedOrder.rawStatus, producedQuantity: selectedOrder.producedQuantity, quantity: selectedOrder.quantity }}
+                size="md"
+                onChanged={async () => {
+                  setSelectedOrder(null);
+                  await handleRefresh();
+                }}
+              />
               <button
                 onClick={() => setSelectedOrder(null)}
                 className="text-gray-400 hover:text-gray-600"

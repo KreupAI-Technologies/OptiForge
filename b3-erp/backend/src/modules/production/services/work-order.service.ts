@@ -9,6 +9,7 @@ import { WorkOrder, WorkOrderStatus } from '../entities/work-order.entity';
 import { WorkOrderItem } from '../entities/work-order-item.entity';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class WorkOrderService {
@@ -21,6 +22,9 @@ export class WorkOrderService {
   ) {}
 
   async create(createDto: CreateWorkOrderDto): Promise<WorkOrderResponseDto> {
+    if (!createDto.workOrderNumber) {
+      createDto.workOrderNumber = await this.nextWorkOrderNumber();
+    }
     const existing = await this.workOrderRepository.findOne({
       where: { workOrderNumber: createDto.workOrderNumber },
     });
@@ -407,6 +411,13 @@ export class WorkOrderService {
 
     const updatedWorkOrder = await this.workOrderRepository.save(workOrder);
     return this.mapToResponseDto(updatedWorkOrder);
+  }
+
+  /** Next number in the WO-YYYY-NNNNN series, for orders created without one. */
+  async nextWorkOrderNumber(): Promise<string> {
+    return nextDocumentNumber(this.workOrderRepository, 'workOrderNumber', {
+      format: (n) => `WO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+    });
   }
 
   private mapToResponseDto(workOrder: WorkOrder): WorkOrderResponseDto {

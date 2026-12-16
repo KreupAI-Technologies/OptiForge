@@ -30,7 +30,7 @@ import {
   FormProgressIndicator,
 } from '@/components/ui/FormUX';
 import { StepIndicator, Step } from '@/components/ui/StepIndicator';
-import { workOrderService } from '@/services/work-order.service';
+import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 import { commonMastersService } from '@/services/common-masters.service';
 
 const COMPANY_ID = 'default-company-id';
@@ -90,7 +90,7 @@ interface WorkOrderFormData {
 }
 
 const getInitialForm = (): WorkOrderFormData => ({
-  woNumber: `WO-${new Date().getFullYear()}-${Math.floor(Math.random() * 10000).toString().padStart(4, '0')}`,
+  woNumber: 'Assigned on save',
   createFrom: 'manual',
   productCode: '',
   productName: '',
@@ -116,15 +116,13 @@ const getInitialForm = (): WorkOrderFormData => ({
   estimatedOverheadCost: 0,
 });
 
-const workCenters = ['Assembly Line A', 'Assembly Line B', 'CNC Machining', 'Welding Station', 'Painting Booth', 'Quality Lab'];
-const supervisors = ['Ramesh Kumar', 'Suresh Patel', 'Vikram Singh', 'Anjali Sharma'];
 const uoms = ['Pcs', 'Kg', 'Mt', 'Lt', 'Set', 'Unit'];
 
 // Field help content
 const FIELD_HELP = {
   woNumber: {
     title: 'Work Order Number',
-    content: 'Unique identifier for this work order. Auto-generated but can be modified if needed.',
+    content: 'Unique identifier for this work order. Assigned automatically when the work order is saved.',
   },
   createFrom: {
     title: 'Creation Source',
@@ -157,6 +155,31 @@ export default function AddWorkOrderEnhancedPage() {
   const [productsError, setProductsError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [workCenterRows, setWorkCenterRows] = useState<{ id: string; code: string; name: string }[]>([]);
+  const [bomRows, setBomRows] = useState<any[]>([]);
+  const workCenters = workCenterRows.map((w) => w.name);
+
+  useEffect(() => {
+    let cancelled = false;
+    ProductionPlanningWiring.workCenters
+      .list()
+      .then((raw) => {
+        if (cancelled) return;
+        setWorkCenterRows(
+          asList(raw).map((w: any) => ({ id: w.id, code: w.workCenterCode ?? '', name: w.workCenterName ?? w.workCenterCode ?? w.id })),
+        );
+      })
+      .catch(() => {});
+    ProductionPlanningWiring.boms
+      .list()
+      .then((raw) => {
+        if (!cancelled) setBomRows(asList(raw));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -283,6 +306,40 @@ export default function AddWorkOrderEnhancedPage() {
 
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
 
+  const buildPayload = () => {
+    const wc = workCenterRows.find((w) => w.name === formData.workCenter);
+    const bom =
+      bomRows.find((b) => b.id === formData.bomRef || b.bomCode === formData.bomRef) ??
+      bomRows.filter((b) => b.itemCode === formData.productCode).sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))[0];
+    const priorityMap: Record<string, string> = { Low: 'Low', Medium: 'Normal', High: 'High', Critical: 'Urgent' };
+    const notes = [formData.specialInstructions, formData.supervisor ? `Supervisor: ${formData.supervisor}` : '']
+      .filter(Boolean)
+      .join('\n');
+    const payload: Record<string, any> = {
+      workOrderName: `${formData.productName || formData.productCode} x ${formData.quantity}`,
+      description: formData.productDescription || undefined,
+      itemId: bom?.itemId || formData.productCode,
+      itemCode: formData.productCode,
+      itemName: formData.productName || formData.productCode,
+      uom: formData.uom,
+      plannedQuantity: Number(formData.quantity),
+      bomId: bom?.id,
+      bomCode: bom?.bomCode,
+      routingCode: formData.routingRef || bom?.defaultRoutingCode || undefined,
+      plannedStartDate: formData.plannedStartDate,
+      plannedEndDate: formData.plannedEndDate,
+      requiredByDate: formData.dueDate || undefined,
+      workCenterId: wc?.id,
+      workCenterCode: wc?.code,
+      salesOrderNumber: formData.createFrom === 'sales_order' ? formData.salesOrderRef || undefined : undefined,
+      customerName: formData.customerName || undefined,
+      priority: priorityMap[formData.priority] ?? 'Normal',
+      notes: notes || undefined,
+    };
+    Object.keys(payload).forEach((k) => payload[k] === undefined && delete payload[k]);
+    return payload;
+  };
+
   const handleSubmit = async () => {
     if (!validateStep(currentStep)) {
       return;
@@ -290,9 +347,10 @@ export default function AddWorkOrderEnhancedPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await workOrderService.createWorkOrder(formData as any);
+      const created = await ProductionPlanningWiring.workOrders.create(buildPayload());
+      if (created?.id) await ProductionPlanningWiring.workOrders.submit(created.id);
       clearDraft();
-      router.push('/production/work-orders');
+      router.push(created?.id ? `/production/work-orders/view/${created.id}` : '/production/work-orders');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to create work order');
     } finally {
@@ -304,9 +362,12 @@ export default function AddWorkOrderEnhancedPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
-      await workOrderService.createWorkOrder({ ...formData, status: 'draft' } as any);
+      if (!formData.productCode || !formData.plannedStartDate || !formData.plannedEndDate) {
+        throw new Error('A draft needs a product and planned start and end dates.');
+      }
+      const created = await ProductionPlanningWiring.workOrders.create(buildPayload());
       clearDraft();
-      router.push('/production/work-orders');
+      router.push(created?.id ? `/production/work-orders/view/${created.id}` : '/production/work-orders');
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Failed to save draft');
     } finally {
@@ -615,14 +676,13 @@ export default function AddWorkOrderEnhancedPage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Supervisor *</label>
-                <select
+                <input
+                  type="text"
                   value={formData.supervisor}
                   onChange={(e) => handleInputChange('supervisor', e.target.value)}
+                  placeholder="Supervisor name"
                   className={`w-full px-3 py-2 border rounded-lg ${errors.supervisor ? 'border-red-500' : 'border-gray-300'}`}
-                >
-                  <option value="">Select Supervisor</option>
-                  {supervisors.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
+                />
                 {errors.supervisor && <p className="text-xs text-red-500 mt-1">{errors.supervisor}</p>}
               </div>
 

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToJson, printCurrentView } from '@/lib/export';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -179,7 +180,7 @@ function normaliseInspection(rec: any, id: string): QualityInspection {
   return {
     id: String(rec.id ?? id),
     qcNumber: rec.qcNumber ?? rec.qc_number ?? rec.ncrNumber ?? rec.ncr_number ?? '',
-    workOrderNumber: rec.workOrderNumber ?? rec.work_order_number ?? '',
+    workOrderNumber: rec.workOrderNumber ?? rec.work_order_number ?? rec.workOrder ?? '',
     workOrderId: rec.workOrderId ?? rec.work_order_id ?? '',
     batchNumber: rec.batchNumber ?? rec.batch_number ?? '',
     inspectionType: (rec.inspectionType ?? rec.inspection_type ?? 'final') as QualityInspection['inspectionType'],
@@ -215,7 +216,7 @@ function normaliseInspection(rec: any, id: string): QualityInspection {
     qualityCost: rec.qualityCost ?? rec.quality_cost ?? { scrapCost: 0, reworkCost: 0, sortingCost: 0 },
     attachments: Array.isArray(rec.attachments) ? rec.attachments : [],
     activityLog: Array.isArray(rec.activityLog) ? rec.activityLog : (Array.isArray(rec.activity_log) ? rec.activity_log : []),
-    notes: rec.notes ?? '',
+    notes: rec.notes ?? rec.description ?? '',
     createdBy: rec.createdBy ?? rec.created_by ?? '',
     createdAt: rec.createdAt ?? rec.created_at ?? '',
     updatedAt: rec.updatedAt ?? rec.updated_at ?? '',
@@ -257,6 +258,59 @@ export default function QualityControlViewPage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params?.id]);
+
+  const [acting, setActing] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  const updateRecord = async (body: Record<string, any>) => {
+    if (!inspection) return;
+    setActing(true);
+    setActionError(null);
+    try {
+      await ProductionOrphanService.updateNcr(inspection.id, body);
+      await load();
+    } catch (e: any) {
+      setActionError(e?.message || 'Update failed');
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const approve = () => updateRecord({ status: 'passed', actualCloseDate: today() });
+
+  const reject = () => {
+    const reason = window.prompt('Reason for rejecting this inspection?');
+    if (!reason) return;
+    updateRecord({ status: 'failed', correctiveAction: reason });
+  };
+
+  const requestDeviation = () => {
+    const justification = window.prompt('Deviation requested: describe the deviation and justification');
+    if (!justification || !inspection) return;
+    const line = `[${today()}] Deviation requested: ${justification}`;
+    updateRecord({
+      status: 'on_hold',
+      description: inspection.notes ? `${inspection.notes}\n${line}` : line,
+    });
+  };
+
+  // Opens the work order this inspection belongs to.
+  const openWorkOrder = async () => {
+    if (!inspection) return;
+    if (inspection.workOrderId) {
+      router.push(`/production/work-orders/view/${inspection.workOrderId}`);
+      return;
+    }
+    try {
+      const all = await ProductionOrphanService.getWorkOrders();
+      const wo = (Array.isArray(all) ? all : []).find((w: any) => w?.workOrderNumber === inspection.workOrderNumber);
+      if (wo?.id) router.push(`/production/work-orders/view/${wo.id}`);
+      else setActionError(`Work order ${inspection.workOrderNumber} not found`);
+    } catch (e: any) {
+      setActionError(e?.message || 'Could not open the work order');
+    }
+  };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -373,6 +427,12 @@ export default function QualityControlViewPage() {
       {/* Header */}
       <div className="bg-white border-b sticky top-0 z-10">
         <div className="px-3 py-2">
+          {actionError && (
+            <div className="mb-2 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+              <span>{actionError}</span>
+              <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-800">Dismiss</button>
+            </div>
+          )}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-4">
               <button
@@ -397,7 +457,11 @@ export default function QualityControlViewPage() {
                   <div className="flex items-center space-x-1">
                     <FileText className="h-4 w-4" />
                     <span>WO: {inspection.workOrderNumber}</span>
-                    <button className="inline-flex items-center gap-1 px-2 py-1 text-blue-600 hover:text-blue-700">
+                    <button
+                      onClick={openWorkOrder}
+                      disabled={!inspection.workOrderNumber && !inspection.workOrderId}
+                      className="inline-flex items-center gap-1 px-2 py-1 text-blue-600 hover:text-blue-700 disabled:opacity-40"
+                    >
                       <ExternalLink className="h-3 w-3" />
                       <span className="text-xs">Open</span>
                     </button>
@@ -427,23 +491,26 @@ export default function QualityControlViewPage() {
                   <span>Edit</span>
                 </button>
               )}
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+              <button onClick={approve} disabled={acting} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50">
                 <ThumbsUp className="h-4 w-4" />
                 <span>Approve</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+              <button onClick={reject} disabled={acting} className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50">
                 <ThumbsDown className="h-4 w-4" />
                 <span>Reject</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+              <button onClick={requestDeviation} disabled={acting} className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50">
                 <FileWarning className="h-4 w-4" />
                 <span>Request Deviation</span>
               </button>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 transition-colors">
+              <button onClick={printCurrentView} className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 transition-colors">
                 <Printer className="h-5 w-5 text-gray-600" />
                 <span className="text-gray-700">Print</span>
               </button>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 transition-colors">
+              <button
+                onClick={() => exportToJson(`inspection-${inspection.qcNumber || inspection.id}`, inspection)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 border rounded-lg hover:bg-gray-50 transition-colors"
+              >
                 <Download className="h-5 w-5 text-gray-600" />
                 <span className="text-gray-700">Download</span>
               </button>

@@ -4,6 +4,13 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WorkOrderService } from '../services/work-order.service';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** The signed-in user, used when the client does not name who acted. */
+function signedInUser(given?: string): string {
+  const ctx = TenantContext.current();
+  return given || ctx?.username || ctx?.userId || 'system';
+}
 
 @ApiTags('Production - Work Order')
 @Controller('production/work-order')
@@ -14,6 +21,7 @@ export class WorkOrderController {
   @ApiOperation({ summary: 'Create a new work order' })
   @ApiResponse({ status: HttpStatus.CREATED, type: WorkOrderResponseDto })
   async create(@Body() createDto: CreateWorkOrderDto): Promise<WorkOrderResponseDto> {
+    createDto.createdBy = signedInUser(createDto.createdBy);
     return this.workOrderService.create(createDto);
   }
 
@@ -59,28 +67,28 @@ export class WorkOrderController {
   @ApiOperation({ summary: 'Submit work order' })
   @ApiParam({ name: 'id' })
   async submit(@Param('id') id: string, @Body('submittedBy') submittedBy: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.submit(id, submittedBy);
+    return this.workOrderService.submit(id, signedInUser(submittedBy));
   }
 
   @Post(':id/release')
   @ApiOperation({ summary: 'Release work order to production' })
   @ApiParam({ name: 'id' })
   async release(@Param('id') id: string, @Body('releasedBy') releasedBy: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.release(id, releasedBy);
+    return this.workOrderService.release(id, signedInUser(releasedBy));
   }
 
   @Post(':id/start')
   @ApiOperation({ summary: 'Start work order production' })
   @ApiParam({ name: 'id' })
   async start(@Param('id') id: string, @Body('startedBy') startedBy: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.start(id, startedBy);
+    return this.workOrderService.start(id, signedInUser(startedBy));
   }
 
   @Post(':id/complete')
   @ApiOperation({ summary: 'Complete work order' })
   @ApiParam({ name: 'id' })
   async complete(@Param('id') id: string, @Body('completedBy') completedBy: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.complete(id, completedBy);
+    return this.workOrderService.complete(id, signedInUser(completedBy));
   }
 
   @Post(':id/hold')
@@ -101,7 +109,7 @@ export class WorkOrderController {
   @ApiOperation({ summary: 'Close work order' })
   @ApiParam({ name: 'id' })
   async close(@Param('id') id: string, @Body('closedBy') closedBy: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.close(id, closedBy);
+    return this.workOrderService.close(id, signedInUser(closedBy));
   }
 
   @Post(':id/cancel')
@@ -112,7 +120,7 @@ export class WorkOrderController {
     @Body('cancelledBy') cancelledBy: string,
     @Body('reason') reason: string,
   ): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.cancel(id, cancelledBy, reason);
+    return this.workOrderService.cancel(id, signedInUser(cancelledBy), reason);
   }
 
   @Put(':id/progress')

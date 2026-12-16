@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, AlertTriangle, Calendar, Package, DollarSign, TrendingUp, Clock } from 'lucide-react';
 import { ResolveShortageModal, CreateEmergencyPOModal, ViewImpactAnalysisModal } from '@/components/production/ShortageModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToCsv } from '@/lib/export';
 
 interface MaterialShortage {
   id: string;
@@ -235,7 +236,17 @@ export default function MRPShortagePage() {
             <AlertTriangle className="w-4 h-4" />
             <span>Resolve Critical</span>
           </button>
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                'material-shortages',
+                filteredShortages.map((r: any) =>
+                  Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? v.join(' ') : v])),
+                ),
+              )
+            }
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

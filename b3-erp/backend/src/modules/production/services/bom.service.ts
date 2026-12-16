@@ -134,6 +134,64 @@ export class BOMService {
     await this.bomRepository.remove(bom);
   }
 
+  /**
+   * Copies a BOM with its lines into a new draft. `newVersion` keeps the
+   * product and bumps the version (code BASE-V<n>); otherwise the copy gets
+   * the code BASE-COPY-<n>. Codes are unique per company, so the suffix
+   * counts up until a free one is found.
+   */
+  async copy(id: string, options: { newVersion?: boolean; createdBy?: string } = {}): Promise<BOMResponseDto> {
+    const source = await this.bomRepository.findOne({ where: { id }, relations: ['items'] });
+    if (!source) {
+      throw new NotFoundException(`BOM with ID ${id} not found`);
+    }
+    const base = source.bomCode.replace(/-(V\d+|COPY-\d+)$/, '');
+    let version = Number(source.version) || 1;
+    if (options.newVersion) {
+      const siblings = await this.bomRepository.find({ where: { itemId: source.itemId } });
+      version = Math.max(version, ...siblings.map((b) => Number(b.version) || 1)) + 1;
+    }
+    let n = options.newVersion ? version : 1;
+    let code = options.newVersion ? `${base}-V${n}` : `${base}-COPY-${n}`;
+    while (await this.bomRepository.findOne({ where: { bomCode: code } })) {
+      n++;
+      code = options.newVersion ? `${base}-V${n}` : `${base}-COPY-${n}`;
+    }
+
+    const {
+      id: _id,
+      items,
+      createdAt: _c,
+      updatedAt: _u,
+      ...header
+    } = source as BOM & { createdAt?: Date; updatedAt?: Date };
+    const copy = this.bomRepository.create({
+      ...header,
+      bomCode: code,
+      bomName: options.newVersion ? source.bomName : `${source.bomName} (copy)`,
+      version: options.newVersion ? version : 1,
+      status: BOMStatus.DRAFT,
+      isActive: false,
+      isDefault: false,
+      submittedBy: null as any,
+      submittedAt: null as any,
+      approvedBy: null as any,
+      approvedAt: null as any,
+      approvalComments: null as any,
+      createdBy: options.createdBy ?? source.createdBy,
+    });
+    const saved = await this.bomRepository.save(copy);
+    if (items?.length) {
+      await this.bomItemRepository.save(
+        items.map((it) => {
+          const { id: _iid, bom: _b, createdAt: _ic, updatedAt: _iu, ...line } = it;
+          return this.bomItemRepository.create({ ...line, bomId: saved.id });
+        }),
+      );
+    }
+    return this.findOne(saved.id);
+  }
+
   // Special operations
   async submit(id: string, submittedBy: string): Promise<BOMResponseDto> {
     const bom = await this.bomRepository.findOne({ where: { id } });
@@ -619,6 +677,7 @@ export class BOMService {
       updatedBy: bom.updatedBy,
       createdAt: bom.createdAt,
       updatedAt: bom.updatedAt,
+      ...(Array.isArray(bom.items) ? { items: bom.items } : {}),
     };
   }
 }
