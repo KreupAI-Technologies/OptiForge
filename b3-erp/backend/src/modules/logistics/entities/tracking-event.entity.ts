@@ -162,6 +162,28 @@ export class TrackingEvent {
   @Column({ type: 'timestamp', nullable: true })
   resolvedAt: Date;
 
+  /** Exception workflow: Open -> Acknowledged -> Escalated -> Resolved. */
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  exceptionStatus: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  acknowledgedAt: Date | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  acknowledgedBy: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  escalatedAt: Date | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  escalatedBy: string | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  escalatedTo: string | null;
+
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  resolvedBy: string | null;
+
   // Delivery Proof
   @Column({ nullable: true, length: 200 })
   receivedByName: string;

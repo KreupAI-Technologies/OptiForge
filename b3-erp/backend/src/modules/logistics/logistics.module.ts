@@ -17,6 +17,7 @@ import {
   DeliveryCoordination,
   FuelRecord,
   NotificationLog,
+  VehiclePosition,
 } from './entities';
 
 // Controllers
@@ -43,6 +44,8 @@ import { PortMasterController } from './controllers/port-master.controller';
 import { PackagingTypeController } from './controllers/packaging-type.controller';
 import { ConsolidationController } from './controllers/consolidation.controller';
 import { NotificationLogController } from './controllers/notification-log.controller';
+import { GpsTrackingController } from './controllers/gps-tracking.controller';
+import { GpsTrackingService } from './services/gps-tracking.service';
 
 // Services
 import {
@@ -87,6 +90,7 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
       DockDoor,
       YardVehicle,
       CrossDockOperation,
+      VehiclePosition,
     ]),
   ],
   controllers: [
@@ -112,6 +116,7 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
     ConsolidationController,
     LogisticsManagementController,
     NotificationLogController,
+    GpsTrackingController,
   ],
   providers: [
     ShipmentService,
@@ -131,6 +136,7 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
     DeliveryCoordinationService,
     FuelRecordService,
     NotificationLogService,
+    GpsTrackingService,
   ],
   exports: [
     ShipmentService,

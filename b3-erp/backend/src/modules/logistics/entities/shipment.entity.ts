@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Unique } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Unique, Index } from 'typeorm';
 import { ShipmentItem } from './shipment-item.entity';
 import { DeliveryNote } from './delivery-note.entity';
 import { Trip } from './trip.entity';
@@ -189,6 +189,21 @@ export class Shipment {
   @Column({ type: 'varchar', nullable: true })
   routeId: string;
 
+  /** Project the shipment delivers to (project-management dispatch). */
+  @Index('IDX_logistics_shipments_projectId')
+  @Column({ type: 'varchar', nullable: true })
+  projectId: string | null;
+
+  @Column({ type: 'decimal', precision: 10, scale: 8, nullable: true })
+  destinationLatitude: number | null;
+
+  @Column({ type: 'decimal', precision: 11, scale: 8, nullable: true })
+  destinationLongitude: number | null;
+
+  /** When a GPS fix first came within the destination radius. */
+  @Column({ type: 'timestamp', nullable: true })
+  arrivedAt: Date | null;
+
   // Package Details
   @Column({ type: 'int', default: 0 })
   totalPackages: number;
@@ -315,6 +330,13 @@ export class Shipment {
 
   @Column({ type: 'text', nullable: true })
   deliveryRemarks: string;
+
+  /** Where the proof of delivery was captured. */
+  @Column({ type: 'decimal', precision: 10, scale: 8, nullable: true })
+  deliveryLatitude: number | null;
+
+  @Column({ type: 'decimal', precision: 11, scale: 8, nullable: true })
+  deliveryLongitude: number | null;
 
   // Additional Information
   @Column({ type: 'text', nullable: true })

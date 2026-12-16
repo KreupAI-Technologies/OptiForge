@@ -56,8 +56,9 @@ export class ShipmentController {
     @Query('shipmentType') shipmentType?: string,
     @Query('originCity') originCity?: string,
     @Query('destinationCity') destinationCity?: string,
+    @Query('projectId') projectId?: string,
   ): Promise<ShipmentResponseDto[]> {
-    return this.shipmentService.findAll({ status, shipmentType, originCity, destinationCity });
+    return this.shipmentService.findAll({ status, shipmentType, originCity, destinationCity, projectId });
   }
 
   @Get('loading-jobs')
