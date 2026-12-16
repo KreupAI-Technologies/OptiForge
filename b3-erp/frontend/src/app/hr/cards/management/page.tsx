@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { CreditCard, Users, CheckCircle, AlertTriangle, XCircle, Calendar, IndianRupee, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { CardControls } from '@/services/hr-card-controls.service';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface Card {
@@ -29,6 +31,24 @@ export default function Page() {
   const [rows, setRows] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const act = async (card: Card, fn: () => Promise<unknown>) => {
+    setBusyId(card.id);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'The action failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const blockCard = (card: Card) => {
+    const reason = window.prompt(`Why is card ${card.cardNumber} being blocked (lost, misuse, exit...)?`);
+    if (reason?.trim()) act(card, () => CardControls.block(card.id, reason));
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +87,7 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredCards = rows.filter(c => {
     const matchesType = selectedType === 'all' || c.cardType === selectedType;
@@ -281,12 +301,20 @@ export default function Page() {
             </div>
 
             <div className="flex gap-2 mt-4">
-              <button className="flex-1 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700">
+              <Link
+                href={`/hr/cards/transactions?card=${encodeURIComponent(card.cardNumber)}`}
+                className="flex-1 px-3 py-2 text-center border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-medium text-gray-700"
+              >
                 View Transactions
-              </button>
+              </Link>
               {card.status === 'active' && (
-                <button className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium">
+                <button onClick={() => blockCard(card)} disabled={busyId === card.id} className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium disabled:opacity-50">
                   Block Card
+                </button>
+              )}
+              {card.status === 'blocked' && (
+                <button onClick={() => act(card, () => CardControls.unblock(card.id))} disabled={busyId === card.id} className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium disabled:opacity-50">
+                  Unblock
                 </button>
               )}
             </div>

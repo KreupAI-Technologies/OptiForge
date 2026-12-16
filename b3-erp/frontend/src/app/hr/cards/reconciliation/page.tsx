@@ -2,7 +2,9 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { CheckCircle, XCircle, AlertCircle, Calendar, CreditCard, TrendingUp, FileText, Check, X } from 'lucide-react';
-import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import Link from 'next/link';
+import { CardControls, CardReconciliation } from '@/services/hr-card-controls.service';
+import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface ReconciliationItem {
@@ -20,6 +22,9 @@ interface ReconciliationItem {
   reconciled: number;
   pending: number;
   discrepancies: number;
+  period: string;
+  notes?: string;
+  recoverableAmount: number;
   status: 'completed' | 'in_progress' | 'pending' | 'issues';
   lastReconciledDate?: string;
   reconciledBy?: string;
@@ -32,39 +37,21 @@ export default function Page() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [showStart, setShowStart] = useState(false);
+  const [form, setForm] = useState({ cardNumber: '', period: new Date().toISOString().slice(0, 7), statementAmount: '', notes: '' });
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = await HrSelfServiceService.getCardTransactions();
-        const mapped: ReconciliationItem[] = raw.map((r) => {
-          const txnDate = r.transactionDate ? new Date(r.transactionDate) : null;
-          const statementAmount = Number(r.amount ?? 0);
-          return {
-            id: r.id,
-            month: txnDate
-              ? txnDate.toLocaleDateString('en-US', { month: 'long' })
-              : '',
-            year: txnDate ? txnDate.getFullYear() : new Date().getFullYear(),
-            cardNumber: r.cardNumber ?? '',
-            cardHolder: r.cardHolder ?? '',
-            employeeCode: r.employeeCode ?? '',
-            department: r.department ?? '',
-            statementAmount,
-            recordedAmount: statementAmount,
-            difference: 0,
-            transactions: 1,
-            reconciled: 1,
-            pending: 0,
-            discrepancies: 0,
-            status: 'completed',
-            lastReconciledDate: r.transactionDate ?? undefined,
-            reconciledBy: undefined,
-          };
-        });
-        if (!cancelled) setRows(mapped);
+        const raw = await CardControls.reconciliations();
+        if (!cancelled) setRows(raw.map(toItem));
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load reconciliation data');
@@ -77,7 +64,32 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
+
+  const run = async (id: string, fn: () => Promise<unknown>) => {
+    setBusyId(id);
+    setActionError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Action failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const startReconciliation = async () => {
+    const amount = Number(form.statementAmount);
+    if (!form.cardNumber.trim() || !/^\d{4}-\d{2}$/.test(form.period) || !Number.isFinite(amount) || amount < 0) {
+      setActionError('Enter the card number, the statement month and the statement amount');
+      return;
+    }
+    await run('new', () => CardControls.reconcile({ cardNumber: form.cardNumber.trim(), period: form.period, statementAmount: amount, notes: form.notes.trim() || undefined }));
+    setShowStart(false);
+  };
+
+  const monthOptions = useMemo(() => Array.from(new Set(rows.map((r) => r.month))).filter(Boolean), [rows]);
 
   const filteredReconciliation = rows.filter(r => {
     const statusMatch = selectedStatus === 'all' || r.status === selectedStatus;
@@ -102,7 +114,7 @@ export default function Page() {
   };
 
   const getReconciliationProgress = (reconciled: number, total: number) => {
-    return Math.round((reconciled / total) * 100);
+    return total > 0 ? Math.round((reconciled / total) * 100) : 100;
   };
 
   return (
@@ -193,25 +205,74 @@ export default function Page() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">All Months</option>
-              <option value="October">October 2025</option>
-              <option value="September">September 2025</option>
-              <option value="August">August 2025</option>
+              {monthOptions.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
             </select>
           </div>
-          <div className="flex items-end">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+          <div className="flex items-end gap-2">
+            <button
+              onClick={() => setShowStart(true)}
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm"
+            >
+              New Reconciliation
+            </button>
+            <button
+              onClick={() => exportToCsv(`card-reconciliation-${new Date().toISOString().slice(0, 10)}`, filteredReconciliation)}
+              disabled={filteredReconciliation.length === 0}
+              className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50"
+            >
               Generate Report
             </button>
           </div>
         </div>
       </div>
 
+      {actionError && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {actionError}
+        </div>
+      )}
+
+      {showStart && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-xl">
+            <h2 className="mb-3 text-lg font-bold text-gray-900">Reconcile a card statement</h2>
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Card number
+                <input value={form.cardNumber} onChange={(e) => setForm({ ...form, cardNumber: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Statement month
+                <input type="month" value={form.period} onChange={(e) => setForm({ ...form, period: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Statement amount
+                <input type="number" min={0} step="0.01" value={form.statementAmount} onChange={(e) => setForm({ ...form, statementAmount: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Notes
+                <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" rows={2} />
+              </label>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setShowStart(false)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm">Cancel</button>
+              <button onClick={startReconciliation} disabled={busyId === 'new'} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+                {busyId === 'new' ? 'Reconciling…' : 'Reconcile'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Reconciliation Items */}
       {filteredReconciliation.length === 0 && !isLoading && (
         <EmptyState
           icon={CreditCard}
           title={rows.length === 0 ? 'No reconciliation records yet' : 'No matching records'}
-          description={rows.length === 0 ? 'Card reconciliation items will appear here once statements are imported.' : 'Try adjusting the status or month filters.'}
+          description={rows.length === 0 ? 'Use New Reconciliation to match a card statement against the recorded transactions.' : 'Try adjusting the status or month filters.'}
         />
       )}
 
@@ -232,7 +293,7 @@ export default function Page() {
                 <div className="flex items-center gap-3">
                   <span className="flex items-center gap-1 text-sm text-gray-600">
                     <Calendar className="h-4 w-4" />
-                    {item.month} {item.year}
+                    {item.month}
                   </span>
                   <span className={`px-3 py-1 text-xs font-semibold rounded-full ${statusColors[item.status]}`}>
                     {item.status === 'in_progress' ? 'In Progress' : item.status.charAt(0).toUpperCase() + item.status.slice(1)}
@@ -328,24 +389,37 @@ export default function Page() {
               </div>
             )}
 
+            {expanded === item.id && (
+              <div className="mb-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                <p>Statement {item.period}: ₹{item.statementAmount.toLocaleString('en-IN')} against ₹{item.recordedAmount.toLocaleString('en-IN')} recorded ({item.transactions} transactions).</p>
+                {item.discrepancies > 0 && <p className="text-red-700">{item.discrepancies} issue(s): receipts missing for spends of ₹2,000 or more, or a statement difference.</p>}
+                {item.recoverableAmount > 0 && <p className="text-amber-700">₹{item.recoverableAmount.toLocaleString('en-IN')} of rejected spends to recover from the cardholder.</p>}
+                {item.notes && <p className="mt-1 whitespace-pre-wrap">{item.notes}</p>}
+              </div>
+            )}
+
             <div className="flex gap-2">
-              {item.status === 'completed' ? (
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                  View Report
-                </button>
-              ) : (
+              <button
+                onClick={() => setExpanded(expanded === item.id ? null : item.id)}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+              >
+                {expanded === item.id ? 'Hide Report' : 'View Report'}
+              </button>
+              {item.status !== 'completed' && (
                 <>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                    Start Reconciliation
+                  <button
+                    onClick={() => run(item.id, () => CardControls.refresh(item.id))}
+                    disabled={busyId === item.id}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50"
+                  >
+                    {busyId === item.id ? 'Re-checking…' : 'Re-run Reconciliation'}
                   </button>
-                  <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                    View Transactions
-                  </button>
-                  {item.discrepancies > 0 && (
-                    <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
-                      Resolve Issues
-                    </button>
-                  )}
+                  <Link
+                    href={`/hr/cards/transactions?card=${encodeURIComponent(item.cardNumber)}`}
+                    className={`px-4 py-2 rounded-lg font-medium text-sm ${item.discrepancies > 0 ? 'bg-red-600 text-white hover:bg-red-700' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+                  >
+                    {item.discrepancies > 0 ? 'Resolve Issues' : 'View Transactions'}
+                  </Link>
                 </>
               )}
             </div>
@@ -354,4 +428,32 @@ export default function Page() {
       </div>
     </div>
   );
+}
+
+function toItem(r: CardReconciliation): ReconciliationItem {
+  const [y, m] = String(r.period || '').split('-').map(Number);
+  const date = y && m ? new Date(y, m - 1, 1) : null;
+  const status = ['completed', 'in_progress', 'pending', 'issues'].includes(String(r.status)) ? (r.status as ReconciliationItem['status']) : 'pending';
+  return {
+    id: r.id,
+    period: r.period,
+    month: date ? date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : r.period,
+    year: y || new Date().getFullYear(),
+    cardNumber: r.cardNumber,
+    cardHolder: r.cardholderName || r.cardNumber,
+    employeeCode: r.employeeCode || '',
+    department: r.department || '',
+    statementAmount: Number(r.statementAmount ?? 0),
+    recordedAmount: Number(r.recordedAmount ?? 0),
+    difference: Number(r.difference ?? 0),
+    transactions: r.transactions ?? 0,
+    reconciled: r.reconciled ?? 0,
+    pending: r.pending ?? 0,
+    discrepancies: r.discrepancies ?? 0,
+    recoverableAmount: Number(r.recoverableAmount ?? 0),
+    status,
+    notes: r.notes ?? undefined,
+    lastReconciledDate: r.reconciledAt ?? undefined,
+    reconciledBy: r.reconciledBy ?? undefined,
+  };
 }

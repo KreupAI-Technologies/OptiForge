@@ -14,6 +14,9 @@ import { CardTransaction } from '../entities/card-transaction.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Approval stamps are set only by the /hr/cards control actions (status is shared with travel bookings). */
+const WORKFLOW_OWNED = ['decidedBy', 'decidedAt'];
+
 @ApiTags('HR - Card Transactions')
 @Controller('hr/card-transactions')
 export class CardTransactionController {
@@ -45,7 +48,7 @@ export class CardTransactionController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(CardTransaction)) body: Partial<CardTransaction>,
+    @Body(new EntityBodyPipe(CardTransaction, { deny: WORKFLOW_OWNED })) body: Partial<CardTransaction>,
   ): Promise<CardTransaction> {
     return this.service.update(id, body);
   }

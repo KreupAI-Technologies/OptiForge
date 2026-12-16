@@ -68,6 +68,15 @@ export class CorporateCard {
   @Column({ type: 'varchar', default: 'active' })
   status: string;
 
+  @Column({ type: 'text', nullable: true })
+  blockedReason: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  blockedAt: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  blockedBy: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

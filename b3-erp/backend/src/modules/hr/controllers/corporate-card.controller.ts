@@ -14,6 +14,9 @@ import { CorporateCard } from '../entities/corporate-card.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Set only by the /hr/cards control actions. */
+const WORKFLOW_OWNED = ['status', 'blockedReason', 'blockedAt', 'blockedBy'];
+
 @ApiTags('HR - Corporate Cards')
 @Controller('hr/corporate-cards')
 export class CorporateCardController {
@@ -45,7 +48,7 @@ export class CorporateCardController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(CorporateCard)) body: Partial<CorporateCard>,
+    @Body(new EntityBodyPipe(CorporateCard, { deny: WORKFLOW_OWNED })) body: Partial<CorporateCard>,
   ): Promise<CorporateCard> {
     return this.service.update(id, body);
   }

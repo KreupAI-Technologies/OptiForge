@@ -6,6 +6,7 @@ import DataTable from '@/components/DataTable';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { toast } from '@/hooks/use-toast';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { CardControls } from '@/services/hr-card-controls.service';
 import { HrExpensesService } from '@/services/hr-expenses.service';
 
 interface CorporateCard {
@@ -130,9 +131,11 @@ export default function Page() {
   };
 
   const handleBlockCard = async (card: CorporateCard) => {
+    const reason = window.prompt(`Why is card ${card.cardNumber} being blocked?`);
+    if (!reason?.trim()) return;
     setActionId(card.id);
     try {
-      await HrExpensesService.updateCorporateCard(card.id, { status: 'blocked' });
+      await CardControls.block(card.id, reason);
       toast({ title: 'Card Blocked', description: `Card ${card.cardNumber} has been blocked successfully` });
       await load();
     } catch (err) {
@@ -145,7 +148,7 @@ export default function Page() {
   const handleUnblockCard = async (card: CorporateCard) => {
     setActionId(card.id);
     try {
-      await HrExpensesService.updateCorporateCard(card.id, { status: 'active' });
+      await CardControls.unblock(card.id);
       toast({ title: 'Card Unblocked', description: `Card ${card.cardNumber} has been activated successfully` });
       await load();
     } catch (err) {
