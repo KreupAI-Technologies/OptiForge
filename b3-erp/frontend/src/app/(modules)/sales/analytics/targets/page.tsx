@@ -3,7 +3,33 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Target, Trophy, TrendingUp, TrendingDown, Users, Package, DollarSign, Calendar, Award, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { salesConfigService } from '@/services/sales-config.service'
+import { salesConfigService, TargetContributionDto } from '@/services/sales-config.service'
+import { exportToCsv } from '@/lib/export'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import ViewDialog from '@/components/sales/ViewDialog'
+
+const TARGET_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true },
+  {
+    key: 'type',
+    label: 'Measured on',
+    type: 'select',
+    required: true,
+    options: [
+      { value: 'team', label: 'All booked orders (team)' },
+      { value: 'individual', label: "A sales person's orders" },
+      { value: 'category', label: 'A product category' },
+      { value: 'regional', label: 'A region (ship-to state)' },
+    ],
+  },
+  { key: 'target', label: 'Target (net sales ₹)', type: 'number', required: true, min: 1 },
+  { key: 'period', label: 'Period label', placeholder: 'Q1 FY 2026-27' },
+  { key: 'startDate', label: 'From', type: 'date', required: true },
+  { key: 'endDate', label: 'To', type: 'date', required: true },
+  { key: 'assignedTo', label: 'Sales person', help: 'For individual targets: the sales person named on orders' },
+  { key: 'category', label: 'Category', help: 'For category targets: a price-list category' },
+  { key: 'region', label: 'Region', help: 'For regional targets: the ship-to state' },
+]
 
 interface SalesTarget {
   id: string
@@ -30,6 +56,18 @@ export default function TargetsPage() {
   const [targets, setTargets] = useState<SalesTarget[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: SalesTarget } | null>(null)
+  const [details, setDetails] = useState<{ target: SalesTarget; rows?: TargetContributionDto[]; error?: string } | null>(null)
+
+  const openDetails = async (target: SalesTarget) => {
+    setDetails({ target })
+    try {
+      setDetails({ target, rows: await salesConfigService.getSalesTargetOrders(target.id) })
+    } catch (err) {
+      setDetails({ target, error: err instanceof Error ? err.message : 'Could not load the orders' })
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -63,10 +101,10 @@ export default function TargetsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const targetTypes = ['all', 'individual', 'team', 'category', 'regional']
-  const periods = ['all', 'October 2025', 'Q4 2025', 'FY 2025-26']
+  const periods = ['all', ...Array.from(new Set(targets.map((t) => t.period).filter(Boolean)))]
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -144,7 +182,7 @@ export default function TargetsPage() {
             <p className="text-sm text-gray-600 mt-1">Track and manage sales performance goals</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Target className="h-5 w-5" />
           Set New Target
         </button>
@@ -352,11 +390,11 @@ export default function TargetsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <button onClick={() => openDetails(target)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                   View Details
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Update Progress
+                <button onClick={() => setDialog({ row: target })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                  Edit Target
                 </button>
               </div>
             </div>
@@ -369,6 +407,84 @@ export default function TargetsPage() {
           <Target className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No targets found matching your criteria</p>
         </div>
+      )}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New sales target'}
+          subtitle="Achievement is measured from booked sales orders (confirmed onward), net of tax"
+          fields={TARGET_FIELDS}
+          initial={dialog.row ?? { type: 'team' }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            const body = { ...values }
+            for (const k of ['assignedTo', 'category', 'region', 'period']) if (body[k] === '') delete body[k]
+            if (dialog.row) await salesConfigService.updateSalesTarget(dialog.row.id, body)
+            else await salesConfigService.createSalesTarget(body)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {details && (
+        <ViewDialog
+          title={details.target.name}
+          subtitle={`₹${details.target.achieved.toLocaleString('en-IN')} of ₹${details.target.target.toLocaleString('en-IN')} (${details.target.progress.toFixed(1)}%)`}
+          onClose={() => setDetails(null)}
+          wide
+          actions={
+            details.rows && details.rows.length > 0 ? (
+              <button
+                type="button"
+                onClick={() =>
+                  exportToCsv(`target-${details.target.name}`, details.rows!, [
+                    { key: 'orderNumber', label: 'Order' },
+                    { key: 'orderDate', label: 'Date' },
+                    { key: 'customerName', label: 'Customer' },
+                    { key: 'salesPerson', label: 'Sales person' },
+                    { key: 'region', label: 'Region' },
+                    { key: 'value', label: 'Counted value' },
+                  ])
+                }
+                className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white"
+              >
+                Export CSV
+              </button>
+            ) : undefined
+          }
+        >
+          {details.error ? (
+            <p className="text-red-600">{details.error}</p>
+          ) : !details.rows ? (
+            <p className="text-gray-500">Loading…</p>
+          ) : details.rows.length === 0 ? (
+            <p className="text-gray-500">No booked orders count towards this target yet.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-gray-500">
+                  <th className="py-1">Order</th>
+                  <th className="py-1">Date</th>
+                  <th className="py-1">Customer</th>
+                  <th className="py-1">Sales person</th>
+                  <th className="py-1 text-right">Counted</th>
+                </tr>
+              </thead>
+              <tbody>
+                {details.rows.map((r) => (
+                  <tr key={r.orderId} className="border-t">
+                    <td className="py-1">
+                      <a className="text-blue-600 hover:underline" href={`/sales/orders/${r.orderId}`}>{r.orderNumber}</a>
+                    </td>
+                    <td className="py-1">{r.orderDate}</td>
+                    <td className="py-1">{r.customerName}</td>
+                    <td className="py-1">{r.salesPerson}</td>
+                    <td className="py-1 text-right">₹{r.value.toLocaleString('en-IN')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </ViewDialog>
       )}
     </div>
   )

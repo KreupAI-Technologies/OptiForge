@@ -7,6 +7,7 @@ import { salesConfigService } from '@/services/sales-config.service'
 
 interface CustomerAnalytics {
   id: string
+  customerId?: string
   name: string
   type: 'contractor' | 'dealer' | 'builder' | 'vip' | 'institutional' | 'retail'
   location: string
@@ -47,6 +48,7 @@ export default function CustomersAnalyticsPage() {
         if (cancelled) return
         const mapped: CustomerAnalytics[] = (Array.isArray(rows) ? rows : []).map((r) => ({
           id: r.code ?? '',
+          customerId: r.customerId,
           name: r.name ?? '',
           type: (r.type as CustomerAnalytics['type']) ?? 'retail',
           location: '',
@@ -381,20 +383,24 @@ export default function CustomersAnalyticsPage() {
               <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <div className="flex items-center gap-2 mb-2">
                   <Calendar className="h-4 w-4 text-blue-600" />
-                  <p className="text-xs text-blue-700 font-medium">Customer Since</p>
+                  <p className="text-xs text-blue-700 font-medium">Order Timeline</p>
                 </div>
                 <div className="text-sm space-y-1">
-                  <p className="text-gray-700">First Order: <span className="font-medium text-gray-900">{new Date(customer.firstOrderDate).toLocaleDateString('en-IN')}</span></p>
                   <p className="text-gray-700">Last Order: <span className="font-medium text-gray-900">{new Date(customer.lastOrderDate).toLocaleDateString('en-IN')}</span></p>
                 </div>
               </div>
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <button
+                  onClick={() => customer.customerId && router.push(`/crm/customers/view/${customer.customerId}`)}
+                  disabled={!customer.customerId}
+                  title={customer.customerId ? undefined : 'These orders are not linked to a customer record'}
+                  className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                >
                   View Profile
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button onClick={() => router.push(`/sales/orders?q=${encodeURIComponent(customer.name)}`)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   View Orders
                 </button>
               </div>

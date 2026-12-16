@@ -3,12 +3,23 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, FileText, Download, Calendar, Filter, TrendingUp, DollarSign, Package, Users, Eye } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { salesConfigService } from '@/services/sales-config.service'
+import { salesConfigService, SalesReportDto } from '@/services/sales-config.service'
+import { exportToCsv } from '@/lib/export'
+import RecordDialog from '@/components/sales/RecordDialog'
+import ViewDialog from '@/components/sales/ViewDialog'
+
+const REPORT_TYPES = [
+  { value: 'sales', label: 'Sales orders (one row per order)' },
+  { value: 'product', label: 'Sales by product' },
+  { value: 'customer', label: 'Sales by customer' },
+  { value: 'salesperson', label: 'Sales by sales person' },
+  { value: 'region', label: 'Sales by region' },
+]
 
 interface Report {
   id: string
   name: string
-  type: 'sales' | 'product' | 'customer' | 'inventory' | 'financial'
+  type: string
   description: string
   period: string
   generatedDate: string
@@ -30,6 +41,34 @@ export default function ReportsPage() {
   const [reports, setReports] = useState<Report[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [generating, setGenerating] = useState(false)
+  const [preview, setPreview] = useState<{ report: Report; full?: SalesReportDto; error?: string } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const table = (full: SalesReportDto) => {
+    if (!full.data) throw new Error('This report was saved without its table; generate it again')
+    return full.data
+  }
+
+  const openPreview = async (report: Report) => {
+    setPreview({ report })
+    try {
+      setPreview({ report, full: await salesConfigService.getSalesReport(report.id) })
+    } catch (err) {
+      setPreview({ report, error: err instanceof Error ? err.message : 'Could not load the report' })
+    }
+  }
+
+  const download = async (report: Report) => {
+    setActionError(null)
+    try {
+      const data = table(await salesConfigService.getSalesReport(report.id))
+      exportToCsv(report.name.replace(/[^A-Za-z0-9-]+/g, '-'), data.rows, data.columns)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not download the report')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -60,9 +99,9 @@ export default function ReportsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
-  const reportTypes = ['all', 'sales', 'product', 'customer', 'inventory', 'financial']
+  const reportTypes = ['all', ...REPORT_TYPES.map((t) => t.value)]
   const periods = ['all', 'weekly', 'monthly', 'quarterly', 'annual']
 
   const getTypeColor = (type: string) => {
@@ -109,7 +148,7 @@ export default function ReportsPage() {
     totalReports: reports.filter(r => r.status === 'ready').length,
     generatingReports: reports.filter(r => r.status === 'generating').length,
     scheduledReports: reports.filter(r => r.status === 'scheduled').length,
-    thisMonth: reports.filter(r => (r.period || '').includes('October 2025')).length
+    thisMonth: reports.filter(r => (r.generatedDate || '').slice(0, 7) === new Date().toISOString().slice(0, 7)).length
   }
 
   return (
@@ -128,7 +167,7 @@ export default function ReportsPage() {
             <p className="text-sm text-gray-600 mt-1">Generate and download sales analytics reports</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setGenerating(true)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <FileText className="h-5 w-5" />
           Generate Report
         </button>
@@ -281,11 +320,11 @@ export default function ReportsPage() {
               <div className="flex gap-2">
                 {report.status === 'ready' && (
                   <>
-                    <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                    <button onClick={() => openPreview(report)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
                       <Eye className="h-4 w-4" />
                       Preview
                     </button>
-                    <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
+                    <button onClick={() => download(report)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
                       <Download className="h-4 w-4" />
                       Download
                     </button>
@@ -294,11 +333,6 @@ export default function ReportsPage() {
                 {report.status === 'generating' && (
                   <button className="w-full px-4 py-2 bg-yellow-100 text-yellow-700 rounded-lg cursor-not-allowed" disabled>
                     Generating... {report.keyMetrics[1]?.value}
-                  </button>
-                )}
-                {report.status === 'scheduled' && (
-                  <button className="w-full px-4 py-2 bg-blue-100 text-blue-700 rounded-lg">
-                    View Schedule
                   </button>
                 )}
               </div>
@@ -312,6 +346,82 @@ export default function ReportsPage() {
           <FileText className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No reports found matching your criteria</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {generating && (
+        <RecordDialog
+          title="Generate sales report"
+          subtitle="From booked sales orders (confirmed onward), net of tax"
+          fields={[
+            { key: 'type', label: 'Report', type: 'select', required: true, options: REPORT_TYPES, wide: true },
+            { key: 'fromDate', label: 'From', type: 'date', required: true },
+            { key: 'toDate', label: 'To', type: 'date', required: true },
+            { key: 'name', label: 'Name (optional)', wide: true },
+          ]}
+          initial={{
+            type: 'sales',
+            fromDate: `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`,
+            toDate: new Date().toISOString().slice(0, 10),
+          }}
+          submitLabel="Generate"
+          onClose={() => setGenerating(false)}
+          onSave={async (values) => {
+            await salesConfigService.generateSalesReport(values as { type: string; fromDate: string; toDate: string; name?: string })
+            setGenerating(false)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {preview && (
+        <ViewDialog
+          title={preview.report.name}
+          subtitle={preview.report.period}
+          onClose={() => setPreview(null)}
+          wide
+          actions={
+            preview.full?.data ? (
+              <button type="button" onClick={() => download(preview.report)} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white">
+                Download CSV
+              </button>
+            ) : undefined
+          }
+        >
+          {preview.error ? (
+            <p className="text-red-600">{preview.error}</p>
+          ) : !preview.full ? (
+            <p className="text-gray-500">Loading…</p>
+          ) : !preview.full.data ? (
+            <p className="text-gray-500">This report was saved without its table; generate it again.</p>
+          ) : preview.full.data.rows.length === 0 ? (
+            <p className="text-gray-500">No booked orders in this period.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-500">
+                    {preview.full.data.columns.map((c) => (
+                      <th key={c.key} className="py-1 pr-3">{c.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.full.data.rows.slice(0, 200).map((r, i) => (
+                    <tr key={i} className="border-t">
+                      {preview.full!.data!.columns.map((c) => (
+                        <td key={c.key} className="py-1 pr-3">
+                          {typeof r[c.key] === 'number' ? Number(r[c.key]).toLocaleString('en-IN') : r[c.key]}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {preview.full.data.rows.length > 200 && (
+                <p className="text-xs text-gray-500 mt-2">Showing 200 of {preview.full.data.rows.length} rows; download for all.</p>
+              )}
+            </div>
+          )}
+        </ViewDialog>
       )}
     </div>
   )

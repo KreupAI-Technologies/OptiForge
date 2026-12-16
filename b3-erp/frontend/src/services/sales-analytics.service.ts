@@ -26,6 +26,8 @@ export interface ForecastRow {
   predicted: number;
   actual: number;
   orders: number;
+  /** True for months still ahead: predicted only. */
+  isForecast: boolean;
 }
 
 /**
