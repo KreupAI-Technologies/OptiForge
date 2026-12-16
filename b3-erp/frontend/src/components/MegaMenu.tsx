@@ -236,6 +236,7 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
       color: 'text-pink-600 bg-pink-50',
       items: [
         { id: 'employees', name: 'Employee Management', href: '/hr/employees', description: 'Employee records and profiles' },
+        { id: 'recruitment', name: 'Recruitment', href: '/hr/recruitment', description: 'Requisitions, candidates, interviews and offers' },
         { id: 'attendance', name: 'Attendance System', href: '/hr/attendance', description: 'Time and attendance' },
         { id: 'payroll', name: 'Payroll Processing', href: '/hr/payroll', description: 'Salary processing' },
         { id: 'leave', name: 'Leave Management', href: '/hr/leave', description: 'Leave requests and approvals' },
