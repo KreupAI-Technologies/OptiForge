@@ -1,6 +1,7 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PrismaModule } from '../prisma/prisma.module';
+import { FinanceModule } from '../finance/finance.module';
 
 // Entities
 import { ServiceType } from './entities/service-type.entity';
@@ -21,6 +22,7 @@ import { Technician } from './entities/technician.entity';
 import { WarrantyRecord } from './entities/warranty-record.entity';
 import { WarrantyClaimRecord } from './entities/warranty-claim-record.entity';
 import { ServiceContractRecord } from './entities/service-contract-record.entity';
+import { ServiceInvoiceRecord } from './entities/service-invoice-record.entity';
 import { CrmCustomer } from '../crm/entities/crm-customer.entity';
 
 // Additive page-backing controllers + services
@@ -77,6 +79,8 @@ import { AfterSalesController } from './after-sales.controller';
 @Module({
   imports: [
     PrismaModule,
+    // Service billing raises draft sales invoices through Finance's InvoiceService.
+    forwardRef(() => FinanceModule),
     TypeOrmModule.forFeature([
       ServiceType,
       WarrantyTypeEntity,
@@ -96,6 +100,7 @@ import { AfterSalesController } from './after-sales.controller';
       WarrantyRecord,
       WarrantyClaimRecord,
       ServiceContractRecord,
+      ServiceInvoiceRecord,
       // Read-only: customer details for new service requests.
       CrmCustomer,
     ]),

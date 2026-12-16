@@ -1,94 +1,159 @@
 /**
- * Service Billing Service
- * Handles after-sales service billing (invoices, payments, revenue) API operations.
- * Backend: NestJS @Controller('after-sales/billing')
+ * After-sales service billing over /after-sales/billing: invoices drafted from
+ * completed field visits, contract instalments or by hand, then posted to
+ * Finance as draft sales invoices. Payment status is read back from Finance.
  */
+import { apiClient, call } from './crm-api';
+import type { TimelineEvent } from './warranty.service';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+export type ServiceInvoiceStatus = 'draft' | 'posted' | 'partially_paid' | 'paid' | 'cancelled';
+export type LineKind = 'labor' | 'parts' | 'travel' | 'contract' | 'other';
 
-export interface ServiceInvoiceFilters {
-  status?: string;
-  invoiceType?: string;
-  search?: string;
-  page?: number;
-  limit?: number;
+export const INVOICE_STATUS_LABEL: Record<ServiceInvoiceStatus, string> = {
+  draft: 'Draft',
+  posted: 'In Finance',
+  partially_paid: 'Part paid',
+  paid: 'Paid',
+  cancelled: 'Cancelled',
+};
+export const INVOICE_STATUS_TONE: Record<ServiceInvoiceStatus, string> = {
+  draft: 'bg-gray-100 text-gray-700',
+  posted: 'bg-blue-100 text-blue-700',
+  partially_paid: 'bg-amber-100 text-amber-700',
+  paid: 'bg-green-100 text-green-700',
+  cancelled: 'bg-red-100 text-red-700',
+};
+export const LINE_KINDS: LineKind[] = ['labor', 'parts', 'travel', 'other'];
+
+export interface InvoiceLine {
+  description: string;
+  kind: LineKind;
+  partNumber?: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
 }
 
-export class ServiceBillingService {
-  private static async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
-    }
-
-    return response.json();
-  }
-
-  /**
-   * Get all service invoices. Returns the raw ORM shape; callers should map
-   * defensively into their own view models.
-   */
-  static async getAllInvoices(filters?: ServiceInvoiceFilters): Promise<any[]> {
-    const params = new URLSearchParams();
-    if (filters?.status) params.append('status', filters.status);
-    if (filters?.invoiceType) params.append('invoiceType', filters.invoiceType);
-    if (filters?.search) params.append('search', filters.search);
-    if (filters?.page) params.append('page', String(filters.page));
-    if (filters?.limit) params.append('limit', String(filters.limit));
-    const qs = params.toString();
-    const data = await this.request<any>(`/after-sales/billing/invoices${qs ? `?${qs}` : ''}`);
-    if (Array.isArray(data)) return data;
-    if (Array.isArray(data?.data)) return data.data;
-    if (Array.isArray(data?.items)) return data.items;
-    return [];
-  }
-
-  /** Get overdue service invoices. */
-  static async getOverdueInvoices(): Promise<any[]> {
-    const data = await this.request<any>('/after-sales/billing/invoices/overdue');
-    return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-  }
-
-  /** Get recorded payments. */
-  static async getPayments(): Promise<any[]> {
-    const data = await this.request<any>('/after-sales/billing/payments');
-    return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
-  }
-
-  /** Send an invoice to the customer (POST invoices/:id/send). */
-  static async sendInvoice(id: string, sentBy = 'system'): Promise<any> {
-    return this.request<any>(`/after-sales/billing/invoices/${id}/send`, {
-      method: 'POST',
-      body: JSON.stringify({ sentBy }),
-    });
-  }
-
-  /** Record a payment against an invoice (POST invoices/:id/record-payment). */
-  static async recordPayment(
-    id: string,
-    payment: {
-      amount: number;
-      paymentMethod: string;
-      paymentReference?: string;
-      paymentDate?: string;
-      notes?: string;
-      recordedBy?: string;
-    },
-  ): Promise<any> {
-    return this.request<any>(`/after-sales/billing/invoices/${id}/record-payment`, {
-      method: 'POST',
-      body: JSON.stringify({
-        recordedBy: 'system',
-        paymentDate: new Date().toISOString(),
-        ...payment,
-      }),
-    });
-  }
+export interface ServiceInvoice {
+  id: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  dueDate: string | null;
+  invoiceType: string;
+  customerId: string | null;
+  customerName: string;
+  customerGst: string | null;
+  billingAddress: string | null;
+  serviceRequestId: string | null;
+  fieldJobId: string | null;
+  contractId: string | null;
+  items: InvoiceLine[];
+  laborCharges: string | null;
+  partsCharges: string | null;
+  travelCharges: string | null;
+  otherCharges: string | null;
+  subtotal: string;
+  discountPercent: string | null;
+  discountAmount: string | null;
+  taxableAmount: string;
+  taxRate: string;
+  cgst: string | null;
+  sgst: string | null;
+  igst: string | null;
+  totalTax: string | null;
+  totalAmount: string;
+  roundOff: string | null;
+  grandTotal: string;
+  amountPaid: string | null;
+  balanceDue: string | null;
+  paymentStatus: string;
+  paymentTerms: string | null;
+  status: ServiceInvoiceStatus;
+  financeInvoiceId: string | null;
+  financeInvoiceNumber: string | null;
+  financeStatus: string | null;
+  sentAt: string | null;
+  paidAt: string | null;
+  cancellationReason: string | null;
+  remarks: string | null;
+  isOverdue: boolean;
+  timeline: TimelineEvent[];
+  createdBy: string | null;
+  createdAt: string;
 }
+
+export interface Pricing {
+  taxRate?: number;
+  supply?: 'intra' | 'inter';
+  discountPercent?: number;
+  dueDate?: string;
+  paymentTerms?: string;
+  remarks?: string;
+}
+
+export interface LineInput {
+  description: string;
+  kind: LineKind;
+  partNumber?: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface PendingBilling {
+  fieldJobs: Array<{ id: string; jobNumber: string; customerId: string | null; customerName: string; completedAt: string | null; technicianName: string | null; workPerformed: string | null; totalCost: number }>;
+  contracts: Array<{ id: string; contractNumber: string; customerId: string | null; customerName: string; billingFrequency: string | null; totalAmount: number; amountBilled: number; unbilled: number; nextInstalment: number }>;
+  totals: { jobs: number; jobValue: string; contracts: number; contractValue: string };
+}
+
+export interface BillingStats {
+  total: number;
+  drafts: number;
+  posted: number;
+  paid: number;
+  billed: string;
+  collected: string;
+  outstanding: string;
+  overdue: number;
+  byType: Record<string, string>;
+}
+
+const base = '/after-sales/billing';
+
+export const serviceBilling = {
+  list(params: { status?: string; invoiceType?: string; customerId?: string; search?: string } = {}) {
+    return call<ServiceInvoice[]>(() => apiClient.get(`${base}/invoices`, { params }), 'Failed to load invoices');
+  },
+  get(id: string) {
+    return call<ServiceInvoice>(() => apiClient.get(`${base}/invoices/${id}`), 'Invoice not found');
+  },
+  create(body: Pricing & { customerId?: string; customerName?: string; customerGst?: string; billingAddress?: string; invoiceType?: string; items: LineInput[] }) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices`, body), 'Failed to create the invoice');
+  },
+  fromFieldJob(jobId: string, body: Pricing = {}) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/from-field-job/${jobId}`, body), 'Failed to bill the visit');
+  },
+  fromContract(contractId: string, body: Pricing & { amount?: number } = {}) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/from-contract/${contractId}`, body), 'Failed to bill the contract');
+  },
+  update(id: string, body: Pricing & { items?: LineInput[]; customerGst?: string; billingAddress?: string }) {
+    return call<ServiceInvoice>(() => apiClient.patch(`${base}/invoices/${id}`, body), 'Failed to save the invoice');
+  },
+  post(id: string) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/post`), 'Failed to post to Finance');
+  },
+  sync(id: string) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/sync`), 'Failed to refresh from Finance');
+  },
+  syncAll() {
+    return call<{ updated: number }>(() => apiClient.post(`${base}/invoices/sync`), 'Failed to refresh from Finance');
+  },
+  cancel(id: string, reason: string) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/cancel`, { reason }), 'Failed to cancel');
+  },
+  pending() {
+    return call<PendingBilling>(() => apiClient.get(`${base}/pending`), 'Failed to load work to bill');
+  },
+  statistics() {
+    return call<BillingStats>(() => apiClient.get(`${base}/statistics`), 'Failed to load statistics');
+  },
+};

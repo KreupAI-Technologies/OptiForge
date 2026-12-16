@@ -2,7 +2,6 @@ import 'reflect-metadata';
 import { ConflictException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
-import { ServiceBillingService } from '../../src/modules/after-sales-service/service-billing/service-billing.service';
 
 /**
  * Formerly in-memory after-sales services, now stored in app_documents, on a
@@ -31,54 +30,23 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
     await ds?.destroy();
   });
 
-  const invoice = (billing: ServiceBillingService, customerId = 'C1') =>
-    billing.createInvoice({
-      customerId,
-      customerName: 'Acme',
-      invoiceType: 'service',
-      totalAmount: 500,
-      lineItems: [{ description: 'Visit', itemType: 'labor', quantity: 1, unitPrice: 500 }],
-      invoiceDate: new Date(),
-      dueDate: new Date(Date.now() + 86_400_000),
-    } as any);
-
-  it('keeps records across service instances (i.e. across restarts)', async () => {
-    const created = await invoice(new ServiceBillingService(store));
-    const afterRestart = new ServiceBillingService(store);
-    const found: any = await afterRestart.findOneInvoice(created.id);
+  it('keeps records across collection instances (i.e. across restarts)', async () => {
+    await store.collection<any>('probe-invoices').insert({ id: 'INV-1', customerName: 'Acme', invoiceDate: new Date() });
+    const afterRestart = store.collection<any>('probe-invoices');
+    const found: any = await afterRestart.get('INV-1');
     expect(found?.customerName).toBe('Acme');
     expect(found?.invoiceDate).toBeInstanceOf(Date);
   });
 
   it('hands out unique numbers under concurrency', async () => {
-    const svc = new ServiceBillingService(store);
-    const made = await Promise.all(Array.from({ length: 10 }, () => invoice(svc, 'C2')));
-    expect(new Set(made.map((r) => r.id)).size).toBe(10);
+    const col = store.collection<any>('probe-numbers');
+    const made = await Promise.all(Array.from({ length: 10 }, () => col.nextNumber()));
+    expect(new Set(made).size).toBe(10);
   });
 
-  it('records payments and refuses a write from a stale read', async () => {
-    const billing = new ServiceBillingService(store);
-    const invoice = await billing.createInvoice({
-      customerId: 'C1',
-      customerName: 'Acme',
-      invoiceType: 'service',
-      totalAmount: 1000,
-      lineItems: [{ description: 'Repair', itemType: 'labor', quantity: 1, unitPrice: 1000 }],
-      invoiceDate: new Date(),
-      dueDate: new Date(Date.now() + 86_400_000),
-    } as any);
-
-    await billing.recordPayment(invoice.id, {
-      amount: 400,
-      paymentMethod: 'bank',
-      paymentDate: new Date(),
-      recordedBy: 'u1',
-    });
-    const after = await billing.findOneInvoice(invoice.id);
-    expect(after?.paidAmount).toBe(400);
-    expect((await billing.getPaymentHistory('C1')).length).toBe(1);
-
-    const collection = store.collection<any>('after-sales.service-invoices');
+  it('refuses a write from a stale read', async () => {
+    const invoice = await store.collection<any>('probe-stale').insert({ id: 'INV-2', paidAmount: 0 });
+    const collection = store.collection<any>('probe-stale');
     const a = await collection.get(invoice.id);
     const b = await collection.get(invoice.id);
     a.paidAmount = 1000;

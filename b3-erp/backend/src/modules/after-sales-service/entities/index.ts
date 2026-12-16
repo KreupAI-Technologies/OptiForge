@@ -16,7 +16,7 @@ export * from './field-service-job.entity';
 export * from './technician.entity';
 
 // Service Billing
-export * from './service-billing.entity';
+export * from './service-invoice-record.entity';
 
 // Equipment & Performance
 export * from './equipment-registry.entity';
