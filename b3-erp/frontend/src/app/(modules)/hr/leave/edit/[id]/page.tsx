@@ -164,16 +164,7 @@ export default function EditLeavePage({ params: paramsPromise }: { params: Promi
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
     }
-
-    // Auto-calculate total days when dates change
-    if (field === 'startDate' || field === 'endDate') {
-      const start = field === 'startDate' ? new Date(value) : new Date(formData.startDate);
-      const end = field === 'endDate' ? new Date(value) : new Date(formData.endDate);
-      if (start && end && end >= start) {
-        const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-        console.log('Total days:', days);
-      }
-    }
+    // The day count is shown from calculateTotalDays(); the server recounts it on save.
   };
 
   const calculateTotalDays = () => {

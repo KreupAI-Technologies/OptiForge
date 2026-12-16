@@ -41,9 +41,9 @@ export default function LeaveAnalyticsPage() {
             <option value="ytd">Year to Date</option>
             <option value="last_quarter">Last Quarter</option>
           </select>
-          <button className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" />
-            Export
+            Print / PDF
           </button>
         </div>
       </div>

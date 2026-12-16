@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import React, { useState, useEffect } from 'react';
 import {
     BarChart3,
@@ -136,7 +137,12 @@ export default function LeaveSummaryPage() {
                                 <option key={dept} value={dept}>{dept}</option>
                             ))}
                         </select>
-                        <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        <button
+                            type="button"
+                            onClick={() => exportToCsv('leave-summary.csv', leaveSummary)}
+                            disabled={!leaveSummary.length}
+                            className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white rounded-lg transition-colors"
+                        >
                             <Download className="w-4 h-4" />
                             Export
                         </button>

@@ -12,8 +12,12 @@ import {
     RefreshCw
 } from 'lucide-react';
 import { LeaveService } from '@/services/leave.service';
+import apiClient from '@/lib/api-client';
+import { exportToCsv } from '@/lib/export';
 
 interface LeaveBalance {
+    employeeId: string;
+    year: number;
     type: string;
     code: string;
     openingBalance: number;
@@ -38,7 +42,13 @@ interface LeaveTransaction {
 }
 
 export default function MyBalancePage() {
-    const [selectedYear, setSelectedYear] = useState('2025');
+    const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
+    const [employeeId, setEmployeeId] = useState('');
+    const [employees, setEmployees] = useState<{ id: string; name: string }[]>([]);
+    const [allBalances, setAllBalances] = useState<LeaveBalance[]>([]);
+    const [allTransactions, setAllTransactions] = useState<(LeaveTransaction & { employeeId: string; year: number })[]>([]);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [loadedAt, setLoadedAt] = useState<Date | null>(null);
     const [activeTab, setActiveTab] = useState<'balances' | 'transactions'>('balances');
 
     const [leaveBalances, setLeaveBalances] = useState<LeaveBalance[]>([]);
@@ -51,30 +61,69 @@ export default function MyBalancePage() {
         (async () => {
             setIsLoading(true); setLoadError(null);
             try {
-                const raw = await LeaveService.getAllLeaveBalances();
+                const [raw, types, emps] = await Promise.all([
+                    LeaveService.getAllLeaveBalances(),
+                    LeaveService.getAllLeaveTypesRaw(),
+                    apiClient.get('/hr/employees').then((r) => (Array.isArray(r.data) ? r.data : r.data?.data ?? [])),
+                ]);
+                const typeOf = new Map((types as any[]).map((t) => [t.id, t]));
+                const n = (v: any) => Number(v ?? 0) || 0;
                 const mapped: LeaveBalance[] = (raw as any[]).map((r) => {
-                    const entitled = r?.entitledDays ?? 0;
-                    const carryForward = r?.carryForwardDays ?? 0;
+                    const t = typeOf.get(r?.leaveTypeId);
+                    const accrued = n(r?.allocated) + n(r?.earned);
                     return {
-                        type: r?.leaveTypeName ?? '',
-                        code: r?.leaveTypeCode ?? r?.leaveTypeName ?? '',
-                        openingBalance: carryForward,
-                        accrued: entitled,
-                        used: r?.usedDays ?? 0,
-                        pending: r?.pendingDays ?? 0,
-                        lapsed: r?.lapsedDays ?? 0,
-                        available: r?.balanceDays ?? 0,
-                        carryForward,
-                        maxAccumulation: r?.maxAccumulation ?? (entitled + carryForward),
+                        employeeId: r?.employeeId,
+                        year: n(r?.year),
+                        type: t?.name ?? 'Leave',
+                        code: t?.code ?? '',
+                        openingBalance: n(r?.openingBalance),
+                        accrued,
+                        used: n(r?.used),
+                        pending: n(r?.pending),
+                        lapsed: n(r?.lapsed),
+                        available: n(r?.available) - n(r?.pending),
+                        carryForward: n(r?.carriedForward),
+                        maxAccumulation: n(t?.maxDaysPerYear) || accrued + n(r?.carriedForward) || 1,
                     };
                 });
-                if (!cancelled) { setLeaveBalances(mapped); setTransactions([]); }
+                const txs = (raw as any[]).flatMap((r) =>
+                    (Array.isArray(r?.history) ? r.history : []).map((h: any, i: number) => {
+                        const debit = h?.type === 'approved' ? n(h?.days) : 0;
+                        const credit = h?.type === 'cancelled' ? n(h?.days) : 0;
+                        return {
+                            id: `${r?.id}-${i}`,
+                            employeeId: r?.employeeId,
+                            year: n(r?.year),
+                            date: String(h?.date ?? '').slice(0, 10),
+                            type: String(h?.type ?? ''),
+                            leaveType: typeOf.get(r?.leaveTypeId)?.name ?? 'Leave',
+                            description: String(h?.reason ?? ''),
+                            credit,
+                            debit,
+                            balance: n(r?.available),
+                        };
+                    }),
+                );
+                const names = new Map((emps as any[]).map((e) => [e.id, e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode]));
+                const ids = Array.from(new Set(mapped.map((b) => b.employeeId)));
+                if (!cancelled) {
+                    setAllBalances(mapped);
+                    setAllTransactions(txs);
+                    setEmployees(ids.map((id) => ({ id, name: names.get(id) ?? id })));
+                    setEmployeeId((cur) => cur || ids[0] || '');
+                    setLoadedAt(new Date());
+                }
             } catch (e) {
                 if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setLeaveBalances([]); setTransactions([]); }
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
+
+    useEffect(() => {
+        setLeaveBalances(allBalances.filter((b) => b.employeeId === employeeId && String(b.year) === selectedYear));
+        setTransactions(allTransactions.filter((t) => t.employeeId === employeeId && String(t.year) === selectedYear));
+    }, [allBalances, allTransactions, employeeId, selectedYear]);
 
     const totalAvailable = leaveBalances.reduce((sum, b) => sum + b.available, 0);
     const totalUsed = leaveBalances.reduce((sum, b) => sum + b.used, 0);
@@ -102,14 +151,30 @@ export default function MyBalancePage() {
                     </div>
                     <div className="flex gap-2">
                         <select
+                            value={employeeId}
+                            onChange={(e) => setEmployeeId(e.target.value)}
+                            className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                        >
+                            {employees.length === 0 && <option value="">No balances</option>}
+                            {employees.map((e) => (
+                                <option key={e.id} value={e.id}>{e.name}</option>
+                            ))}
+                        </select>
+                        <select
                             value={selectedYear}
                             onChange={(e) => setSelectedYear(e.target.value)}
                             className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500"
                         >
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
+                            {[0, 1, 2].map((d) => new Date().getFullYear() + 1 - d).map((y) => (
+                                <option key={y} value={String(y)}>{y}</option>
+                            ))}
                         </select>
-                        <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        <button
+                            type="button"
+                            disabled={!leaveBalances.length}
+                            onClick={() => exportToCsv(`leave-balance-${selectedYear}.csv`, leaveBalances.map(({ employeeId: _e, ...b }) => b))}
+                            className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white rounded-lg transition-colors"
+                        >
                             <Download className="w-4 h-4" />
                             Export
                         </button>
@@ -131,8 +196,8 @@ export default function MyBalancePage() {
                     </div>
                     <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
                         <p className="text-purple-400 text-sm">Last Updated</p>
-                        <p className="text-xl font-bold text-white">Feb 1, 2025</p>
-                        <button className="flex items-center gap-1 text-xs text-purple-400 mt-1 hover:text-purple-300">
+                        <p className="text-xl font-bold text-white">{loadedAt ? loadedAt.toLocaleString() : '—'}</p>
+                        <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="flex items-center gap-1 text-xs text-purple-400 mt-1 hover:text-purple-300">
                             <RefreshCw className="w-3 h-3" /> Refresh
                         </button>
                     </div>

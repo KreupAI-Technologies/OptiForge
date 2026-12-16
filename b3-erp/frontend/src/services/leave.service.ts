@@ -3,8 +3,36 @@
  * Handles all leave-related API operations for the HR module
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import apiClient from '@/lib/api-client';
+
 const USE_MOCK_DATA = false;
+
+/**
+ * The backend validates bodies strictly (unknown fields are refused), works
+ * the days out itself and takes the approver from the session, so pages'
+ * form shapes are mapped onto the fields it accepts.
+ */
+function toLeaveBody(data: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = {
+    employeeId: data.employeeId,
+    leaveTypeId: data.leaveTypeId,
+    fromDate: data.fromDate ?? data.startDate,
+    toDate: data.toDate ?? data.endDate,
+    fromDatePeriod: data.fromDatePeriod,
+    toDatePeriod: data.toDatePeriod,
+    reason: data.reason,
+    contactAddress: data.contactAddress ?? data.contactDuringLeave,
+    contactPhone: data.contactPhone ?? data.emergencyPhone,
+    handoverTo: data.handoverTo,
+    submit: data.submit,
+    attachments:
+      data.attachments ??
+      (data.attachmentUrl ? [{ id: data.attachmentUrl, name: 'Attachment', url: data.attachmentUrl, uploadedAt: new Date() }] : undefined),
+  };
+  for (const k of Object.keys(out)) if (out[k] === undefined || out[k] === '') delete out[k];
+  for (const k of ['fromDate', 'toDate']) if (out[k] instanceof Date) out[k] = out[k].toISOString().slice(0, 10);
+  return out;
+}
 
 // ============================================================================
 // Interfaces
@@ -546,19 +574,20 @@ export class LeaveService {
     endpoint: string,
     options?: RequestInit
   ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+    // Through apiClient so the session cookie goes with every call.
+    try {
+      const res = await apiClient.request<T>({
+        url: endpoint,
+        method: (options?.method as any) ?? 'GET',
+        data: typeof options?.body === 'string' ? JSON.parse(options.body) : undefined,
+        headers: options?.headers as Record<string, string> | undefined,
+      });
+      return res.data;
+    } catch (err: any) {
+      const d = err?.response?.data;
+      const msg = Array.isArray(d?.message) ? d.message.join('; ') : d?.message;
+      throw new Error(msg || err?.message || 'Request failed');
     }
-
-    return response.json();
   }
 
   /**
@@ -697,7 +726,7 @@ export class LeaveService {
   ): Promise<LeaveApplication> {
     return this.request<LeaveApplication>(`/hr/leave-applications/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toLeaveBody(data)),
     });
   }
 
@@ -747,8 +776,21 @@ export class LeaveService {
     }
     return this.request<LeaveApplication>('/hr/leave-applications', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toLeaveBody({ submit: true, ...data })),
     });
+  }
+
+  /** Save an application as a draft without submitting it. */
+  static async saveLeaveDraft(data: ApplyLeaveDto & Record<string, any>): Promise<LeaveApplication> {
+    return this.request<LeaveApplication>('/hr/leave-applications', {
+      method: 'POST',
+      body: JSON.stringify(toLeaveBody({ ...data, submit: false })),
+    });
+  }
+
+  /** Submit a draft or rejected application; the days are held against the balance. */
+  static async submitLeave(id: string): Promise<LeaveApplication> {
+    return this.request<LeaveApplication>(`/hr/leave-applications/${id}/submit`, { method: 'POST', body: '{}' });
   }
 
   /**
@@ -789,9 +831,10 @@ export class LeaveService {
 
       return MOCK_LEAVE_APPLICATIONS[index];
     }
+    void approverId; // the approver is the signed-in user
     return this.request<LeaveApplication>(`/hr/leave-applications/${id}/approve`, {
       method: 'POST',
-      body: JSON.stringify({ approverId }),
+      body: JSON.stringify({}),
     });
   }
 
@@ -836,14 +879,14 @@ export class LeaveService {
     }
     return this.request<LeaveApplication>(`/hr/leave-applications/${id}/reject`, {
       method: 'POST',
-      body: JSON.stringify({ rejectedBy: approverId || 'emp-001', reason: rejectionReason }),
+      body: JSON.stringify({ reason: rejectionReason }),
     });
   }
 
   /**
    * Cancel/withdraw leave application
    */
-  static async withdrawLeave(id: string): Promise<LeaveApplication> {
+  static async withdrawLeave(id: string, reason?: string): Promise<LeaveApplication> {
     if (USE_MOCK_DATA) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       const index = MOCK_LEAVE_APPLICATIONS.findIndex((la) => la.id === id);
@@ -870,8 +913,9 @@ export class LeaveService {
 
       return MOCK_LEAVE_APPLICATIONS[index];
     }
-    return this.request<LeaveApplication>(`/hr/leave-applications/${id}/withdraw`, {
+    return this.request<LeaveApplication>(`/hr/leave-applications/${id}/cancel`, {
       method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
     });
   }
 
