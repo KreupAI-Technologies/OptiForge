@@ -38,6 +38,13 @@ export const TONE: Record<string, string> = {
   Accepted: 'bg-green-100 text-green-800',
   Declined: 'bg-red-100 text-red-700',
   Expired: 'bg-orange-100 text-orange-800',
+  'In progress': 'bg-blue-100 text-blue-800',
+  'On hold': 'bg-orange-100 text-orange-800',
+  Pending: 'bg-gray-100 text-gray-700',
+  pending: 'bg-gray-100 text-gray-700',
+  submitted: 'bg-blue-100 text-blue-800',
+  verified: 'bg-green-100 text-green-800',
+  rejected: 'bg-red-100 text-red-700',
 };
 
 export function Badge({ value }: { value: string }) {

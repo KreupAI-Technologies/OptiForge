@@ -270,7 +270,6 @@ import { BiometricDeviceService } from './services/biometric-device.service';
 import { OnboardingTask } from './entities/onboarding-task.entity';
 import { OffboardingTask } from './entities/offboarding-task.entity';
 import { OnboardingTaskController } from './controllers/onboarding-task.controller';
-import { OnboardingController } from './controllers/onboarding.controller';
 import { OvertimeSettingsController } from './controllers/overtime-settings.controller';
 import { OvertimeSettingsService } from './services/overtime-settings.service';
 import { OffboardingTaskController } from './controllers/offboarding-task.controller';
@@ -385,7 +384,6 @@ import { DesignationSeederService } from './services/designation-seeder.service'
 import { EmployeeSeederService } from './services/employee-seeder.service';
 import { HolidaySeederService } from './services/holiday-seeder.service';
 import { LeaveTypeSeederService } from './services/leave-type-seeder.service';
-import { OnboardingService } from './services/onboarding.service';
 import { PayrollSeederService } from './services/payroll-seeder.service';
 import { ProbationService } from './services/probation.service';
 import { ShiftSeederService } from './services/shift-seeder.service';
@@ -430,12 +428,14 @@ import { PrismaModule } from '../prisma/prisma.module';
 
 import { RecruitmentModule } from './recruitment/recruitment.module';
 import { ExitModule } from './exits/exit.module';
+import { JoinerModule } from './onboarding/joiner.module';
 
 @Module({
   imports: [
     PrismaModule,
     RecruitmentModule,
     ExitModule,
+    JoinerModule,
     TypeOrmModule.forFeature([
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,
@@ -673,7 +673,6 @@ import { ExitModule } from './exits/exit.module';
     PerformanceImprovementPlanController,
     BiometricDeviceController,
     OnboardingTaskController,
-    OnboardingController,
     OvertimeSettingsController,
     OffboardingTaskController,
     // Payroll orphan-endpoint build
@@ -831,7 +830,6 @@ import { ExitModule } from './exits/exit.module';
     PayrollService,
     SalarySlipService,
     PerformanceReviewService,
-    OnboardingService,
     OvertimeSettingsService,
     ProbationService,
     SkillCategoryService,
@@ -878,7 +876,6 @@ import { ExitModule } from './exits/exit.module';
     PayrollService,
     SalarySlipService,
     PerformanceReviewService,
-    OnboardingService,
     OvertimeSettingsService,
     ProbationService,
     SkillCategoryService,

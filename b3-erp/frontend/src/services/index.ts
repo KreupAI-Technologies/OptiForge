@@ -8,8 +8,6 @@
 // =============================================================================
 export * from './employee.service';
 export * from './skill.service';
-export * from './onboarding.service';
-export * from './offboarding.service';
 export * from './asset-management.service';
 export * from './document-management.service';
 // Both onboarding.service and document-management.service export a `DocumentStatus`
