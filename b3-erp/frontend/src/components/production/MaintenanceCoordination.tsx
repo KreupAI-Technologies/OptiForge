@@ -1,268 +1,144 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Wrench, Calendar, AlertTriangle, CheckCircle, Download, RefreshCw, Settings, Eye, Play, CheckSquare, Plus } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { Wrench, Download, RefreshCw, Plus, Play, CheckSquare } from 'lucide-react';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { exportToCsv } from '@/lib/export';
+import { LoadState, NoticeBar, StatCard, StatusBadge, fmtDate, useActionRunner, useApiList } from './advanced/shared';
 
-export type MaintenanceType = 'preventive' | 'corrective' | 'predictive';
-export type MaintenanceStatus = 'scheduled' | 'in-progress' | 'completed' | 'overdue';
+const today = () => new Date().toISOString().slice(0, 10);
 
-export interface MaintenanceTask {
-  id: string;
-  machineId: string;
-  machineName: string;
-  type: MaintenanceType;
-  status: MaintenanceStatus;
-  title: string;
-  scheduledDate: string;
-  completedDate?: string;
-  technician: string;
-  estimatedDuration: number;
-  priority: 'low' | 'medium' | 'high' | 'critical';
-}
+/**
+ * Maintenance coordination from /production/maintenance-requests and
+ * /production/preventive-maintenance. Start / complete update the records.
+ * GAP-23.
+ */
+export default function MaintenanceCoordination() {
+  const router = useRouter();
+  const requests = useApiList(() => api.getMaintenanceRequests());
+  const preventive = useApiList(() => api.getPreventiveMaintenance());
+  const { notice, setNotice, busy, run } = useActionRunner(async () => {
+    await Promise.all([requests.reload(), preventive.reload()]);
+  });
 
-const MaintenanceCoordination: React.FC = () => {
-  const tasks: MaintenanceTask[] = [
-    {
-      id: 'MT001',
-      machineId: 'M001',
-      machineName: 'CNC Mill #1',
-      type: 'preventive',
-      status: 'scheduled',
-      title: 'Monthly Lubrication & Inspection',
-      scheduledDate: '2025-10-25',
-      technician: 'Tom Wilson',
-      estimatedDuration: 120,
-      priority: 'medium',
-    },
-    {
-      id: 'MT002',
-      machineId: 'M004',
-      machineName: 'Grinder #1',
-      type: 'corrective',
-      status: 'in-progress',
-      title: 'Grinding Wheel Replacement',
-      scheduledDate: '2025-10-24',
-      technician: 'Sarah Martinez',
-      estimatedDuration: 180,
-      priority: 'high',
-    },
-    {
-      id: 'MT003',
-      machineId: 'M002',
-      machineName: 'CNC Lathe #2',
-      type: 'predictive',
-      status: 'scheduled',
-      title: 'Bearing Replacement (Vibration Alert)',
-      scheduledDate: '2025-10-26',
-      technician: 'Mike Chen',
-      estimatedDuration: 240,
-      priority: 'high',
-    },
-    {
-      id: 'MT004',
-      machineId: 'M003',
-      machineName: 'Press #1',
-      type: 'preventive',
-      status: 'overdue',
-      title: 'Hydraulic System Check',
-      scheduledDate: '2025-10-22',
-      technician: 'Tom Wilson',
-      estimatedDuration: 90,
-      priority: 'critical',
-    },
-  ];
+  const openRequests = useMemo(
+    () => (requests.items as any[]).filter((r) => !['completed', 'rejected'].includes(String(r.status))),
+    [requests.items],
+  );
+  const overduePm = useMemo(
+    () => (preventive.items as any[]).filter((p) => p.nextDue && p.nextDue < today() && p.status !== 'completed'),
+    [preventive.items],
+  );
 
-  const getStatusColor = (status: MaintenanceStatus): string => {
-    switch (status) {
-      case 'scheduled': return 'bg-blue-100 text-blue-800';
-      case 'in-progress': return 'bg-yellow-100 text-yellow-800';
-      case 'completed': return 'bg-green-100 text-green-800';
-      case 'overdue': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getTypeColor = (type: MaintenanceType): string => {
-    switch (type) {
-      case 'preventive': return 'bg-green-100 text-green-800';
-      case 'corrective': return 'bg-orange-100 text-orange-800';
-      case 'predictive': return 'bg-purple-100 text-purple-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getPriorityColor = (priority: string): string => {
-    switch (priority) {
-      case 'critical': return 'text-red-600';
-      case 'high': return 'text-orange-600';
-      case 'medium': return 'text-yellow-600';
-      case 'low': return 'text-green-600';
-      default: return 'text-gray-600';
-    }
-  };
-
-  // Handler functions
   const handleRefresh = () => {
-    alert('Refreshing maintenance schedule...\n\nAll tasks and status will be updated.');
+    requests.reload();
+    preventive.reload();
   };
 
-  const handleSettings = () => {
-    alert('Maintenance Settings\n\nConfigure:\n- Maintenance schedules\n- Technician assignments\n- Alert rules\n- Task templates');
-  };
-
-  const handleExport = () => {
-    alert('Exporting Maintenance Report...\n\nIncludes:\n- All maintenance tasks\n- Schedules and assignments\n- Status and priorities\n- Overdue items');
-  };
-
-  const handleNewTask = () => {
-    alert('Create New Maintenance Task\n\nSelect:\n- Machine/Equipment\n- Task type (Preventive/Corrective/Predictive)\n- Priority and schedule\n- Assign technician');
-  };
-
-  const handleViewTask = (task: MaintenanceTask) => {
-    alert(`Maintenance Task Details\n\nTask: ${task.title}\nMachine: ${task.machineName}\nType: ${task.type}\nStatus: ${task.status}\nPriority: ${task.priority}\n\nScheduled: ${task.scheduledDate}\nTechnician: ${task.technician}\nDuration: ${task.estimatedDuration} min`);
-  };
-
-  const handleStartTask = (task: MaintenanceTask) => {
-    if (task.status === 'in-progress') {
-      alert(`Task ${task.id} is already in progress.`);
-      return;
-    }
-    if (confirm(`Start maintenance task?\n\n${task.title}\nMachine: ${task.machineName}\nTechnician: ${task.technician}`)) {
-      alert(`Task ${task.id} started!\n\nTechnician ${task.technician} has been notified.\nMachine ${task.machineName} marked as under maintenance.`);
-    }
-  };
-
-  const handleCompleteTask = (task: MaintenanceTask) => {
-    if (task.status !== 'in-progress') {
-      alert(`Task ${task.id} must be in progress to complete.`);
-      return;
-    }
-    if (confirm(`Mark task as completed?\n\n${task.title}\nMachine: ${task.machineName}\n\nThis will return the machine to service.`)) {
-      alert(`Task ${task.id} completed!\n\nMachine ${task.machineName} returned to production.\nMaintenance log updated.`);
-    }
-  };
+  const handleExport = () =>
+    exportToCsv('maintenance', [
+      ...(requests.items as any[]).map((r) => ({ kind: 'Request', ref: r.requestNumber, equipment: r.equipmentName, type: r.requestType, priority: r.priority, status: r.status, date: r.requestDate, assignedTo: r.assignedTo })),
+      ...(preventive.items as any[]).map((p) => ({ kind: 'Preventive', ref: p.taskType, equipment: p.equipmentName, type: p.frequency, priority: p.priority, status: p.status, date: p.nextDue, assignedTo: p.assignedTo })),
+    ]);
 
   return (
     <div className="space-y-3">
-      <div className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white p-3 rounded-lg shadow-lg">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <Wrench className="h-8 w-8" />
-            <div>
-              <h2 className="text-2xl font-bold">Maintenance Coordination</h2>
-              <p className="text-yellow-100">Preventive, corrective, and predictive maintenance scheduling</p>
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-orange-600 to-red-600 p-3 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <Wrench className="h-8 w-8" />
+          <div>
+            <h2 className="text-2xl font-bold">Maintenance Coordination</h2>
+            <p className="text-orange-100">Requests and preventive schedule</p>
           </div>
-          <div className="flex space-x-2">
-            <button onClick={handleNewTask} className="flex items-center space-x-2 px-4 py-2 bg-white text-yellow-600 rounded-lg hover:bg-yellow-50 transition-colors">
-              <Plus className="h-4 w-4" />
-              <span>New Task</span>
-            </button>
-            <button onClick={handleRefresh} className="flex items-center space-x-2 px-4 py-2 bg-white text-yellow-600 rounded-lg hover:bg-yellow-50 transition-colors">
-              <RefreshCw className="h-4 w-4" />
-              <span>Refresh</span>
-            </button>
-            <button onClick={handleSettings} className="flex items-center space-x-2 px-4 py-2 bg-white text-yellow-600 rounded-lg hover:bg-yellow-50 transition-colors">
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
-            </button>
-            <button onClick={handleExport} className="flex items-center space-x-2 px-4 py-2 bg-white text-yellow-600 rounded-lg hover:bg-yellow-50 transition-colors">
-              <Download className="h-4 w-4" />
-              <span>Export</span>
-            </button>
-          </div>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => router.push('/production/maintenance/requests')} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
+            <Plus className="h-4 w-4" /> New request
+          </button>
+          <button onClick={handleRefresh} className="rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30" aria-label="Refresh">
+            <RefreshCw className="h-4 w-4" />
+          </button>
+          <button onClick={handleExport} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
+            <Download className="h-4 w-4" /> Export
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        {(['scheduled', 'in-progress', 'overdue', 'completed'] as MaintenanceStatus[]).map((status) => (
-          <div key={status} className={`bg-white p-3 rounded-lg shadow border-l-4 ${status === 'overdue' ? 'border-red-500' : status === 'in-progress' ? 'border-yellow-500' : status === 'completed' ? 'border-green-500' : 'border-blue-500'}`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600 capitalize">{status}</p>
-                <p className={`text-2xl font-bold ${status === 'overdue' ? 'text-red-600' : status === 'in-progress' ? 'text-yellow-600' : status === 'completed' ? 'text-green-600' : 'text-blue-600'}`}>
-                  {tasks.filter(t => t.status === status).length}
-                </p>
-              </div>
-              {status === 'overdue' ? <AlertTriangle className="h-8 w-8 text-red-500" /> : status === 'completed' ? <CheckCircle className="h-8 w-8 text-green-500" /> : <Wrench className={`h-8 w-8 ${status === 'in-progress' ? 'text-yellow-500' : 'text-blue-500'}`} />}
-            </div>
-          </div>
-        ))}
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="Open requests" value={openRequests.length} />
+        <StatCard label="In progress" value={openRequests.filter((r) => r.status === 'in-progress').length} />
+        <StatCard label="Preventive tasks" value={preventive.items.length} />
+        <StatCard label="Preventive overdue" value={overduePm.length} />
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="px-3 py-2 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Maintenance Schedule</h3>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gradient-to-r from-yellow-600 to-orange-600 text-white">
-              <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Machine</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Task</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Type</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Priority</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Scheduled Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Technician</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Duration</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase">Actions</th>
+      <div className="rounded-lg border border-gray-200 bg-white p-3">
+        <h3 className="mb-2 font-semibold">Maintenance requests</h3>
+        <LoadState loading={requests.loading} error={requests.error} empty={!openRequests.length} emptyText="No open maintenance requests." />
+        {openRequests.length > 0 && (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left text-xs uppercase text-gray-500">
+                <th className="py-2 pr-2">Request</th>
+                <th className="py-2 pr-2">Equipment</th>
+                <th className="py-2 pr-2">Type</th>
+                <th className="py-2 pr-2">Priority</th>
+                <th className="py-2 pr-2">Requested</th>
+                <th className="py-2 pr-2">Status</th>
+                <th className="py-2" />
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {tasks.map((task) => (
-                <tr key={task.id} className="hover:bg-gray-50">
-                  <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{task.machineName}</td>
-                  <td className="px-3 py-2 text-sm text-gray-900">{task.title}</td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getTypeColor(task.type)}`}>
-                      {task.type}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(task.status)}`}>
-                      {task.status}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap">
-                    <span className={`text-sm font-medium ${getPriorityColor(task.priority)}`}>
-                      {task.priority}
-                    </span>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">
-                    <div className="flex items-center">
-                      <Calendar className="h-4 w-4 mr-1 text-gray-400" />
-                      {task.scheduledDate}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-600">{task.technician}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{task.estimatedDuration} min</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <div className="flex space-x-2">
-                      <button onClick={() => handleViewTask(task)} className="px-2 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors" title="View Details">
-                        <Eye className="h-4 w-4" />
+            <tbody>
+              {openRequests.map((r: any) => (
+                <tr key={r.id} className="border-b border-gray-100">
+                  <td className="py-2 pr-2 font-medium">{r.requestNumber ?? '—'}</td>
+                  <td className="py-2 pr-2">{r.equipmentName ?? r.equipmentCode}</td>
+                  <td className="py-2 pr-2">{r.requestType}</td>
+                  <td className="py-2 pr-2"><StatusBadge status={r.priority} /></td>
+                  <td className="py-2 pr-2">{fmtDate(r.requestDate)}</td>
+                  <td className="py-2 pr-2"><StatusBadge status={r.status} /></td>
+                  <td className="py-2 text-right">
+                    {r.status !== 'in-progress' ? (
+                      <button onClick={() => run(r.id, () => api.updateMaintenanceRequest(r.id, { status: 'in-progress' }), 'Maintenance started.')} disabled={busy === r.id} className="inline-flex items-center gap-1 rounded bg-blue-600 px-2 py-1 text-xs text-white disabled:opacity-50">
+                        <Play className="h-3 w-3" /> Start
                       </button>
-                      {task.status === 'scheduled' || task.status === 'overdue' ? (
-                        <button onClick={() => handleStartTask(task)} className="flex items-center space-x-1 px-3 py-1 bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors" title="Start Task">
-                          <Play className="h-4 w-4" />
-                          <span>Start</span>
-                        </button>
-                      ) : task.status === 'in-progress' ? (
-                        <button onClick={() => handleCompleteTask(task)} className="flex items-center space-x-1 px-3 py-1 bg-purple-100 text-purple-700 rounded hover:bg-purple-200 transition-colors" title="Complete Task">
-                          <CheckSquare className="h-4 w-4" />
-                          <span>Complete</span>
-                        </button>
-                      ) : null}
-                    </div>
+                    ) : (
+                      <button onClick={() => run(r.id, () => api.updateMaintenanceRequest(r.id, { status: 'completed', completionDate: today() }), 'Maintenance completed.')} disabled={busy === r.id} className="inline-flex items-center gap-1 rounded bg-green-600 px-2 py-1 text-xs text-white disabled:opacity-50">
+                        <CheckSquare className="h-3 w-3" /> Complete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
+      </div>
+
+      <div className="rounded-lg border border-gray-200 bg-white p-3">
+        <h3 className="mb-2 font-semibold">Preventive schedule</h3>
+        <LoadState loading={preventive.loading} error={preventive.error} empty={!preventive.items.length} emptyText="No preventive maintenance plans." />
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+          {(preventive.items as any[]).map((p) => (
+            <div key={p.id} className={`rounded border p-2 text-sm ${overduePm.includes(p) ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+              <div className="flex items-center justify-between">
+                <span className="font-medium">{p.equipmentName ?? p.equipmentCode} · {p.taskType}</span>
+                <StatusBadge status={overduePm.includes(p) ? 'overdue' : p.status} />
+              </div>
+              <p className="text-xs text-gray-500">Every {p.frequency} · next due {fmtDate(p.nextDue)} · last done {fmtDate(p.lastCompleted)}</p>
+              <button
+                onClick={() => run(p.id, () => api.updatePreventiveMaintenance(p.id, { lastCompleted: today(), completedItems: p.checklistItems ?? 0 }), 'Preventive task marked done today.')}
+                disabled={busy === p.id}
+                className="mt-1 rounded border px-2 py-0.5 text-xs hover:bg-gray-50 disabled:opacity-50"
+              >
+                Mark done today
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
-};
-
-export default MaintenanceCoordination;
+}

@@ -126,4 +126,47 @@ describe('WorkOrderService', () => {
             expect(eventBus.emitWorkOrderCompleted).toHaveBeenCalled();
         });
     });
+
+    describe('hold / resume (GAP-23)', () => {
+        it('puts an in-progress work order on hold and records the reason', async () => {
+            const wo = ProductionFactory.createWorkOrder({ status: WorkOrderStatus.IN_PROGRESS, notes: undefined } as any);
+            workOrderRepository.findOne.mockResolvedValue(wo as any);
+            workOrderRepository.save.mockImplementation(async (x: any) => x);
+
+            const result = await service.hold('wo-1', 'material shortage');
+
+            expect(result.status).toBe(WorkOrderStatus.ON_HOLD);
+            const saved = workOrderRepository.save.mock.calls[0][0] as any;
+            expect(saved.notes).toContain('On hold: material shortage');
+        });
+
+        it('refuses to hold a work order that is not in progress', async () => {
+            const wo = ProductionFactory.createWorkOrder({ status: WorkOrderStatus.RELEASED });
+            workOrderRepository.findOne.mockResolvedValue(wo as any);
+            await expect(service.hold('wo-1')).rejects.toThrow(BadRequestException);
+        });
+
+        it('resumes a work order on hold', async () => {
+            const wo = ProductionFactory.createWorkOrder({ status: WorkOrderStatus.ON_HOLD, notes: 'x' } as any);
+            workOrderRepository.findOne.mockResolvedValue(wo as any);
+            workOrderRepository.save.mockImplementation(async (x: any) => x);
+
+            const result = await service.resume('wo-1');
+
+            expect(result.status).toBe(WorkOrderStatus.IN_PROGRESS);
+            expect((workOrderRepository.save.mock.calls[0][0] as any).notes).toContain('Resumed');
+        });
+
+        it('refuses to resume a work order that is not on hold', async () => {
+            const wo = ProductionFactory.createWorkOrder({ status: WorkOrderStatus.IN_PROGRESS });
+            workOrderRepository.findOne.mockResolvedValue(wo as any);
+            await expect(service.resume('wo-1')).rejects.toThrow(BadRequestException);
+        });
+
+        it('throws when the work order does not exist', async () => {
+            workOrderRepository.findOne.mockResolvedValue(null);
+            await expect(service.hold('missing')).rejects.toThrow(NotFoundException);
+            await expect(service.resume('missing')).rejects.toThrow(NotFoundException);
+        });
+    });
 });
