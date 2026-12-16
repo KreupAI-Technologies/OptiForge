@@ -128,16 +128,32 @@ export interface CPQNotificationSetting {
   pushEnabled: boolean;
 }
 
+export interface CPQIntegrationConfiguration {
+  apiUrl?: string;
+  /** Write-only: never returned; leave blank on update to keep the stored value. */
+  apiKey?: string;
+  clientId?: string;
+  /** Write-only, like apiKey. */
+  clientSecret?: string;
+  webhookUrl?: string;
+  syncSettings?: Record<string, boolean>;
+}
+
 export interface CPQIntegration {
   id: string;
   companyId: string;
   name: string;
-  integrationType: 'crm' | 'erp' | 'cad' | 'ecommerce' | 'esignature';
-  provider: string;
+  integrationType: 'crm' | 'erp' | 'cad' | 'ecommerce' | 'esignature' | 'custom';
+  provider?: string;
   isActive: boolean;
-  connectionStatus: 'connected' | 'disconnected' | 'error';
+  configuration?: CPQIntegrationConfiguration;
+  fieldMappings?: { sourceField: string; targetField: string; transformationType?: string }[];
+  /** Which write-only secrets are stored. */
+  secretsSet?: string[];
   lastSyncAt?: string;
   lastSyncStatus?: 'success' | 'failed' | 'in_progress' | 'never';
+  lastSyncError?: string | null;
+  createdBy?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -221,14 +237,24 @@ class CPQSettingsService {
     return response.data;
   }
 
-  async testIntegration(id: string): Promise<{ success: boolean; message: string }> {
-    const response = await apiClient.post<{ success: boolean; message: string }>(`${this.baseUrl}/integrations/${id}/test`, {});
+  async createIntegration(data: Partial<CPQIntegration>): Promise<CPQIntegration> {
+    const response = await apiClient.post<CPQIntegration>(`${this.baseUrl}/integrations`, data);
+    return response.data;
+  }
+
+  /** Calls the configured API URL once; the outcome is also written to the sync log. */
+  async testIntegration(id: string): Promise<{ success: boolean; message: string; httpStatus?: number }> {
+    const response = await apiClient.post<{ success: boolean; message: string; httpStatus?: number }>(`${this.baseUrl}/integrations/${id}/test`, {});
     return response.data;
   }
 
   async updateIntegration(id: string, data: Partial<CPQIntegration>): Promise<CPQIntegration> {
     const response = await apiClient.patch<CPQIntegration>(`${this.baseUrl}/integrations/${id}`, data);
     return response.data;
+  }
+
+  async deleteIntegration(id: string): Promise<void> {
+    await apiClient.delete(`${this.baseUrl}/integrations/${id}`);
   }
 }
 

@@ -25,6 +25,15 @@ import { CPQPricingVersion } from '../../src/modules/cpq/entities/cpq-advanced.e
 import { CPQPricingVersionService } from '../../src/modules/cpq/services/cpq-advanced.service';
 import { CPQDocumentTemplate, CPQGeneratedDocument } from '../../src/modules/cpq/entities/cpq-document.entity';
 import { CPQDocumentService } from '../../src/modules/cpq/services/cpq-document.service';
+import {
+  CPQApprovalRequest,
+  CPQApprovalWorkflow,
+  CPQIntegration,
+  CPQNotificationSetting,
+  CPQUserPermission,
+} from '../../src/modules/cpq/entities/cpq-settings.entity';
+import { CPQIntegrationSyncLog } from '../../src/modules/cpq/entities/cpq-orphans.entity';
+import { CPQSettingsService, redactIntegration } from '../../src/modules/cpq/services/cpq-settings.service';
 import { CPQAnalyticsDashboardsService } from '../../src/modules/cpq/services/cpq-analytics-dashboards.service';
 import {
   ContentLibraryItem,
@@ -371,5 +380,36 @@ describePg('CPQ quote lifecycle', () => {
     const spare = await rep(() => documents.createTemplate(A, { name: 'Spare', documentType: 'quote' }));
     await rep(() => documents.deleteTemplate(A, spare.id));
     expect(await rep(() => documents.findAllTemplates(A))).toHaveLength(1);
+  });
+
+  it('integrations keep secrets write-only and log connection tests', async () => {
+    const settings = new CPQSettingsService(
+      ds.getRepository(CPQSettings),
+      ds.getRepository(CPQUserPermission),
+      ds.getRepository(CPQApprovalWorkflow),
+      ds.getRepository(CPQApprovalRequest),
+      ds.getRepository(CPQNotificationSetting),
+      ds.getRepository(CPQIntegration),
+      ds.getRepository(CPQIntegrationSyncLog),
+    );
+    const created = await rep(() =>
+      settings.createIntegration(A, {
+        name: 'Plant ERP',
+        integrationType: 'erp',
+        provider: 'sap',
+        configuration: { apiUrl: 'http://10.0.0.5/api', apiKey: 'k-1', syncSettings: { orders: true } },
+      }),
+    );
+    expect(redactIntegration(created)).toMatchObject({ createdBy: 'rep', secretsSet: ['apiKey'] });
+    expect(redactIntegration(created).configuration).not.toHaveProperty('apiKey');
+    const updated = await rep(() =>
+      settings.updateIntegration(A, created.id, { configuration: { apiUrl: 'http://10.0.0.6/api', apiKey: '' } }),
+    );
+    expect(updated.configuration).toMatchObject({ apiUrl: 'http://10.0.0.6/api', apiKey: 'k-1' });
+    const result = await rep(() => settings.testIntegration(A, created.id));
+    expect(result).toMatchObject({ success: false, message: expect.stringMatching(/private address/) });
+    const logs = await ds.getRepository(CPQIntegrationSyncLog).find({ where: { companyId: A, system: 'erp' } });
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ status: 'error', operation: 'Connection test: Plant ERP' });
   });
 });
