@@ -2207,6 +2207,18 @@ const menuItems: MenuItem[] = [
         ],
       },
       {
+        id: 'recruitment',
+        name: 'Recruitment',
+        href: '#',
+        description: 'Openings to hire',
+        subItems: [
+          { id: 'recruitment-requisitions', name: 'Job Requisitions', href: '/hr/recruitment', description: 'Openings and approvals' },
+          { id: 'recruitment-candidates', name: 'Candidates', href: '/hr/recruitment/candidates', description: 'Candidate pipeline' },
+          { id: 'recruitment-interviews', name: 'Interviews', href: '/hr/recruitment/interviews', description: 'Schedule and feedback' },
+          { id: 'recruitment-offers', name: 'Offers', href: '/hr/recruitment/offers', description: 'Release and responses' },
+        ],
+      },
+      {
         id: 'onboarding-offboarding',
         name: 'Onboarding & Offboarding',
         href: '#',

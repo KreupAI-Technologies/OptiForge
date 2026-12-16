@@ -429,9 +429,12 @@ import { TrainingReportService } from './services/training-report.service';
 
 import { PrismaModule } from '../prisma/prisma.module';
 
+import { RecruitmentModule } from './recruitment/recruitment.module';
+
 @Module({
   imports: [
     PrismaModule,
+    RecruitmentModule,
     TypeOrmModule.forFeature([
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,
