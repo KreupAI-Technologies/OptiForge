@@ -34,7 +34,7 @@ export class SupplierPortalService {
   ) {}
 
   private vendorName(v: Vendor): string {
-    return v.tradeName || v.legalName || v.vendorCode || 'Unknown Vendor';
+    return v.tradeName || v.vendorName || v.vendorCode || 'Unknown Vendor';
   }
 
   private vendorCategory(v: Vendor): string {
@@ -65,7 +65,7 @@ export class SupplierPortalService {
 
   // ---- suppliers derived from real vendor rows + live PO aggregates ----
   async getSuppliers() {
-    const vendors = await this.vendorRepo.find({ order: { legalName: 'ASC' } });
+    const vendors = await this.vendorRepo.find({ order: { vendorName: 'ASC' } });
 
     // Live active-order + spend aggregates per vendor from real PO rows.
     const openStatuses = [
@@ -103,6 +103,10 @@ export class SupplierPortalService {
       inactive: 'inactive',
       blacklisted: 'suspended',
       on_hold: 'pending',
+      suspended: 'suspended',
+      prospective: 'pending',
+      documentation_pending: 'pending',
+      onboarded: 'active',
     };
 
     return vendors.map((v) => {
@@ -111,7 +115,7 @@ export class SupplierPortalService {
         id: v.id,
         name: this.vendorName(v),
         code: v.vendorCode || '',
-        status: statusMap[String(v.status).toLowerCase()] || 'inactive',
+        status: statusMap[String(v.status).toLowerCase().replace(/\s+/g, '_')] || 'inactive',
         category: this.vendorCategory(v),
         rating: Number(v.rating) || 0,
         totalSpend: agg?.spend ?? Number(v.totalSpendYTD) ?? 0,
@@ -130,11 +134,10 @@ export class SupplierPortalService {
   }
 
   private paymentTerms(v: Vendor): string {
-    const pt = v.paymentTerms;
-    if (pt && typeof pt === 'object') {
-      return pt.terms || pt.description || pt.name || '';
-    }
-    return typeof pt === 'string' ? pt : '';
+    const d = v.paymentTermsDetail as Record<string, any> | null;
+    if (v.paymentTerms) return v.paymentTerms;
+    if (d) return String(d.terms || d.description || d.name || (d.netDays ? `Net ${d.netDays}` : ''));
+    return '';
   }
 
   // ---- messages (real additive table) ----

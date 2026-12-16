@@ -37,10 +37,13 @@ describe('VendorService', () => {
     it('injects companyId into the entity before saving', async () => {
       repo.create.mockImplementation((d: any) => d);
       repo.save.mockImplementation(async (d: any) => d);
-      const result = await service.create('co-1', { legalName: 'ACME' } as any);
+      qb.getOne = jest.fn().mockResolvedValue(null);
+      const result = await service.create('co-1', { legalName: 'ACME', vendorCode: 'V-1' } as any);
+      // legalName is the master's vendorName (one vendor master, GAP-23).
       expect(repo.create).toHaveBeenCalledWith(
-        expect.objectContaining({ companyId: 'co-1', legalName: 'ACME' }),
+        expect.objectContaining({ companyId: 'co-1', vendorName: 'ACME', vendorCode: 'V-1' }),
       );
+      expect(result).toMatchObject({ legalName: 'ACME', status: 'active' });
       expect((result as any).companyId).toBe('co-1');
     });
   });
@@ -50,13 +53,14 @@ describe('VendorService', () => {
       qb.getManyAndCount.mockResolvedValue([[{ id: 'v1' }, { id: 'v2' }], 2]);
       const result = await service.findAll('co-1');
       expect(qb.where).toHaveBeenCalledWith('vendor.companyId = :companyId', { companyId: 'co-1' });
-      expect(result).toEqual({ data: [{ id: 'v1' }, { id: 'v2' }], total: 2 });
+      expect(result).toMatchObject({ data: [{ id: 'v1' }, { id: 'v2' }], total: 2 });
     });
 
     it('applies status and search filters when provided', async () => {
       qb.getManyAndCount.mockResolvedValue([[], 0]);
       await service.findAll('co-1', { status: 'active', search: 'acme' });
-      expect(qb.andWhere).toHaveBeenCalledWith('vendor.status = :status', { status: 'active' });
+      // procurement's snake_case status maps to the master's value
+      expect(qb.andWhere).toHaveBeenCalledWith('vendor.status = :status', { status: 'Active' });
       expect(qb.andWhere).toHaveBeenCalledWith(
         expect.stringContaining('ILIKE :search'),
         { search: '%acme%' },

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vendor } from '../entities/vendor.entity';
+import { procurementStatus } from './vendor.service';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
@@ -61,15 +62,17 @@ export class ProcurementInsightsService {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  private async loadVendors(): Promise<Vendor[]> {
-    return this.vendorRepo.find({ order: { legalName: 'ASC' } });
+  /** Vendors with procurement's snake_case status (active, on_hold, ...). */
+  private async loadVendors(): Promise<Array<Omit<Vendor, 'status'> & { status: string }>> {
+    const vendors = await this.vendorRepo.find({ order: { vendorName: 'ASC' } });
+    return vendors.map((v) => ({ ...v, status: procurementStatus(v.status) }));
   }
 
-  private vendorName(v: Vendor): string {
-    return v.tradeName || v.legalName || v.vendorCode || 'Unknown Vendor';
+  private vendorName(v: Pick<Vendor, 'tradeName' | 'vendorName' | 'vendorCode'>): string {
+    return v.tradeName || v.vendorName || v.vendorCode || 'Unknown Vendor';
   }
 
-  private vendorCategory(v: Vendor): string {
+  private vendorCategory(v: Pick<Vendor, 'categories' | 'category'>): string {
     const cats = v.categories;
     if (Array.isArray(cats) && cats.length) {
       const first = cats[0];

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
+import { AfterLoad, Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum VendorType {
   MANUFACTURER = 'Manufacturer',
@@ -14,6 +14,11 @@ export enum VendorStatus {
   SUSPENDED = 'Suspended',
   BLACKLISTED = 'Blacklisted',
   PROSPECTIVE = 'Prospective',
+  // Procurement onboarding states (the procurement API shows them in
+  // snake_case: on_hold, documentation_pending, onboarded).
+  ON_HOLD = 'On Hold',
+  DOCUMENTATION_PENDING = 'Documentation Pending',
+  ONBOARDED = 'Onboarded',
 }
 
 export enum VendorRating {
@@ -24,12 +29,21 @@ export enum VendorRating {
   NO_RATING = 'No Rating',
 }
 
+/**
+ * The one vendor (supplier) master of a company. Procurement (POs, RFQs,
+ * receipts, supplier invoices, scorecards) and finance (payments, AP) both
+ * read and write this table, so a vendor's id is the same everywhere. The
+ * procurement API (`/procurement/vendors`) shows it in its own shape:
+ * `legalName` for `vendorName`, snake_case status, payment terms as an object.
+ * (`procurement_vendors` was merged into it: migration VendorMaster.)
+ */
 @Unique('UQ_vendors_company_vendorCode', ['companyId', 'vendorCode'])
+@Index('IDX_vendors_company_status', ['companyId', 'status'])
 @Entity('vendors')
 export class Vendor {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
   @Index()
-  @Column({ type: 'varchar', length: 36, nullable: true })
+  @Column({ type: 'varchar', length: 100, nullable: true })
   companyId: string | null;
 
   @PrimaryGeneratedColumn('uuid')
@@ -48,12 +62,12 @@ export class Vendor {
   })
   vendorType: VendorType;
 
-  @Column({
-    type: 'enum',
-    enum: VendorStatus,
-    default: VendorStatus.PROSPECTIVE,
-  })
+  @Column({ type: 'varchar', length: 30, default: VendorStatus.PROSPECTIVE })
   status: VendorStatus;
+
+  /** Name the vendor trades under, when it differs from vendorName (the legal name). */
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  tradeName: string | null;
 
   // Contact Information
   @Column({ length: 255, nullable: true })
@@ -100,6 +114,12 @@ export class Vendor {
   @Column({ length: 50, nullable: true })
   panNumber: string;
 
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  cinNumber: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  msmeRegistration: string | null;
+
   @Column({ default: false })
   isTaxDeducted: boolean;
 
@@ -112,6 +132,10 @@ export class Vendor {
 
   @Column({ length: 100, nullable: true })
   paymentTerms: string;
+
+  /** Structured terms from procurement, e.g. { netDays, paymentMethod, discountTerms }. */
+  @Column({ type: 'jsonb', nullable: true })
+  paymentTermsDetail: Record<string, any> | null;
 
   @Column({ default: 'INR', length: 3 })
   currency: string;
@@ -131,6 +155,18 @@ export class Vendor {
 
   @Column({ length: 255, nullable: true })
   beneficiaryName: string;
+
+  /** Procurement's bank block ({ bankName, branch, accountNumber, ifscCode, accountType }). */
+  @Column({ type: 'jsonb', nullable: true })
+  bankDetails: Record<string, any> | null;
+
+  // Contacts and addresses as procurement keeps them (the single
+  // contactPerson / address fields above hold the primary one).
+  @Column({ type: 'jsonb', nullable: true })
+  contactPersons: Array<Record<string, any>> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  addresses: Array<Record<string, any>> | null;
 
   // Performance Metrics
   @Column({
@@ -170,6 +206,10 @@ export class Vendor {
   @Column({ type: 'int', default: 0 })
   leadTimeDays: number;
 
+  /** Procurement rating, 0 to 5. */
+  @Column({ type: 'decimal', precision: 3, scale: 1, default: 0 })
+  rating: number;
+
   // Business Classification
   @Column({ type: 'text', nullable: true })
   productsSupplied: string;
@@ -186,6 +226,12 @@ export class Vendor {
   @Column({ length: 255, nullable: true })
   buyerName: string;
 
+  @Column({ type: 'jsonb', nullable: true })
+  categories: Array<string | { name?: string }> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  specificMaterials: string[] | null;
+
   // Certifications
   @Column({ default: false })
   isISO9001Certified: boolean;
@@ -193,14 +239,14 @@ export class Vendor {
   @Column({ default: false })
   isISO14001Certified: boolean;
 
+  /** A list of certificates, or procurement's { iso9001, iso14001, ... } flags. */
   @Column({ type: 'json', nullable: true })
-  certifications: {
-    name: string;
-    certificationNumber: string;
-    issuedBy: string;
-    issueDate: Date;
-    expiryDate: Date;
-  }[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  certifications: any;
+
+  /** Onboarding documents and document requests. */
+  @Column({ type: 'jsonb', nullable: true })
+  documents: Array<Record<string, any>> | null;
 
   // Balances (calculated fields)
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
@@ -214,6 +260,18 @@ export class Vendor {
 
   @Column({ type: 'timestamp', nullable: true })
   lastPurchaseDate: Date;
+
+  @Column({ type: 'int', default: 0 })
+  totalPOs: number;
+
+  @Column({ type: 'decimal', precision: 18, scale: 2, default: 0 })
+  totalSpendYTD: number;
+
+  @Column({ type: 'date', nullable: true })
+  registeredDate: Date | null;
+
+  @Column({ type: 'date', nullable: true })
+  lastOrderDate: Date | null;
 
   // Approval Workflow
   @Column({ default: false })
@@ -256,4 +314,11 @@ export class Vendor {
   // Virtual fields
   averageRating?: number;
   paymentStatus?: string;
+  /** vendorName, under the name procurement screens use. */
+  legalName?: string;
+
+  @AfterLoad()
+  protected fillLegalName(): void {
+    this.legalName = this.vendorName;
+  }
 }
