@@ -1,17 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { ProcurementInspectionTemplate } from '../entities/procurement-inspection-template.entity';
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context';
+import { CreateNcrDto, TransitionNcrDto, UpdateNcrDto } from '../dto/procurement-ncr.dto';
 
 const DEFAULT_COMPANY = 'company-001';
 
 // Quality Assurance domain service backing the procurement QualityAssurance UI:
 //  - inspections (queue) : list / create / record-results / reject
 //  - templates           : list / create / update / mark-used
-//  - NCRs                : list / create
+//  - NCRs                : list / get / create / edit / lifecycle transitions
 @Injectable()
 export class ProcurementQualityService {
   constructor(
@@ -28,7 +30,7 @@ export class ProcurementQualityService {
     companyId: string,
     filters?: { status?: string },
   ): Promise<ProcurementInspection[]> {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (filters?.status) where.status = filters.status;
     return this.inspectionRepo.find({ where, order: { createdAt: 'DESC' } });
   }
@@ -39,7 +41,7 @@ export class ProcurementQualityService {
   ): Promise<ProcurementInspection> {
     const entity = this.inspectionRepo.create({
       ...data,
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
       status: data.status ?? 'pending',
     });
     return this.inspectionRepo.save(entity);
@@ -50,7 +52,7 @@ export class ProcurementQualityService {
     id: string,
   ): Promise<ProcurementInspection> {
     const entity = await this.inspectionRepo.findOne({
-      where: { id, companyId: companyId || DEFAULT_COMPANY },
+      where: { id, companyId: companyOr(companyId, DEFAULT_COMPANY) },
     });
     if (!entity) {
       throw new NotFoundException(`Inspection with ID ${id} not found`);
@@ -93,7 +95,7 @@ export class ProcurementQualityService {
     companyId: string,
     filters?: { category?: string },
   ): Promise<ProcurementInspectionTemplate[]> {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (filters?.category) where.category = filters.category;
     return this.templateRepo.find({ where, order: { createdAt: 'DESC' } });
   }
@@ -104,7 +106,7 @@ export class ProcurementQualityService {
   ): Promise<ProcurementInspectionTemplate> {
     const entity = this.templateRepo.create({
       ...data,
-      companyId: companyId || DEFAULT_COMPANY,
+      companyId: companyOr(companyId, DEFAULT_COMPANY),
     });
     return this.templateRepo.save(entity);
   }
@@ -114,7 +116,7 @@ export class ProcurementQualityService {
     id: string,
   ): Promise<ProcurementInspectionTemplate> {
     const entity = await this.templateRepo.findOne({
-      where: { id, companyId: companyId || DEFAULT_COMPANY },
+      where: { id, companyId: companyOr(companyId, DEFAULT_COMPANY) },
     });
     if (!entity) {
       throw new NotFoundException(`Inspection template with ID ${id} not found`);
@@ -146,29 +148,129 @@ export class ProcurementQualityService {
   // ---- NCRs ----
   async findNcrs(
     companyId: string,
-    filters?: { status?: string },
+    filters?: { status?: string; supplierId?: string },
   ): Promise<ProcurementNcr[]> {
-    const where: Record<string, any> = { companyId: companyId || DEFAULT_COMPANY };
+    const where: Record<string, any> = { companyId: companyOr(companyId, DEFAULT_COMPANY) };
     if (filters?.status) where.status = filters.status;
+    if (filters?.supplierId) where.supplierId = filters.supplierId;
     return this.ncrRepo.find({ where, order: { createdAt: 'DESC' } });
   }
 
-  async createNcr(
-    companyId: string,
-    data: Partial<ProcurementNcr>,
-  ): Promise<ProcurementNcr> {
-    const ncrNumber =
-      data.ncrNumber ??
-      (await nextDocumentNumber(this.ncrRepo, 'ncrNumber', {
-        companyId,
-        format: (next) => `NCR-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
-      }));
+  async findNcr(companyId: string, id: string): Promise<ProcurementNcr> {
+    const entity = await this.ncrRepo.findOne({
+      where: { id, companyId: companyOr(companyId, DEFAULT_COMPANY) },
+    });
+    if (!entity) {
+      throw new NotFoundException(`NCR with ID ${id} not found`);
+    }
+    return entity;
+  }
+
+  /**
+   * Raises an NCR against a supplier. When it comes from an inspection, the
+   * supplier is taken from that inspection.
+   */
+  async createNcr(companyId: string, data: CreateNcrDto): Promise<ProcurementNcr> {
+    const company = companyOr(companyId, DEFAULT_COMPANY);
+    let supplier = data.supplier;
+    let supplierId = data.supplierId;
+    if (data.inspectionId) {
+      const inspection = await this.getInspection(company, data.inspectionId);
+      supplier = supplier || inspection.supplier;
+      supplierId = supplierId || inspection.supplierId;
+    }
+    const ncrNumber = await nextDocumentNumber(this.ncrRepo, 'ncrNumber', {
+      companyId: company,
+      format: (next) => `NCR-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
+    });
+    const by = actor();
     const entity = this.ncrRepo.create({
       ...data,
+      supplier,
+      supplierId,
       ncrNumber,
-      companyId: companyId || DEFAULT_COMPANY,
-      status: data.status ?? 'open',
+      companyId: company,
+      status: 'open',
+      raisedBy: by,
+      history: [{ from: null, to: 'open', at: new Date().toISOString(), by }],
     });
     return this.ncrRepo.save(entity);
   }
+
+  async updateNcr(
+    companyId: string,
+    id: string,
+    data: UpdateNcrDto,
+  ): Promise<ProcurementNcr> {
+    const entity = await this.findNcr(companyId, id);
+    if (NCR_TERMINAL.includes(entity.status)) {
+      throw new BadRequestException(`NCR ${entity.ncrNumber} is ${entity.status} and can no longer be edited`);
+    }
+    Object.assign(entity, data);
+    return this.ncrRepo.save(entity);
+  }
+
+  /**
+   * Moves an NCR along its lifecycle:
+   *   open -> investigating -> capa -> verification -> closed
+   * A root cause is needed to start the corrective action (capa), a corrective
+   * action to submit it for verification, and verification notes to close.
+   * Verification can send it back to capa when the fix did not hold. Anything
+   * not yet closed can be cancelled.
+   */
+  async transitionNcr(
+    companyId: string,
+    id: string,
+    dto: TransitionNcrDto,
+  ): Promise<ProcurementNcr> {
+    const entity = await this.findNcr(companyId, id);
+    const from = entity.status;
+    const to = dto.status;
+    if (!(NCR_TRANSITIONS[from] ?? []).includes(to)) {
+      throw new BadRequestException(`NCR cannot move from ${from} to ${to}`);
+    }
+    if (dto.rootCause) entity.rootCause = dto.rootCause;
+    if (dto.correctiveAction) entity.correctiveAction = dto.correctiveAction;
+    if (dto.verificationNotes) entity.verificationNotes = dto.verificationNotes;
+    if (dto.disposition) entity.disposition = dto.disposition;
+    if (to === 'capa' && !entity.rootCause?.trim()) {
+      throw new BadRequestException('Record the root cause before starting corrective action');
+    }
+    if (to === 'verification' && !entity.correctiveAction?.trim()) {
+      throw new BadRequestException('Record the corrective action before submitting for verification');
+    }
+    if (to === 'closed' && !entity.verificationNotes?.trim()) {
+      throw new BadRequestException('Record how the corrective action was verified before closing');
+    }
+    if (to === 'cancelled' && !dto.notes?.trim()) {
+      throw new BadRequestException('Give a reason for cancelling the NCR');
+    }
+    const by = actor();
+    if (to === 'closed' || to === 'cancelled') {
+      entity.closedAt = new Date();
+      entity.closedBy = by;
+    }
+    entity.status = to;
+    entity.history = [
+      ...(Array.isArray(entity.history) ? entity.history : []),
+      { from, to, at: new Date().toISOString(), by, notes: dto.notes ?? null },
+    ];
+    return this.ncrRepo.save(entity);
+  }
+}
+
+/** Allowed NCR status changes. */
+export const NCR_TRANSITIONS: Record<string, string[]> = {
+  open: ['investigating', 'cancelled'],
+  investigating: ['capa', 'cancelled'],
+  capa: ['verification', 'cancelled'],
+  verification: ['closed', 'capa'],
+  closed: [],
+  cancelled: [],
+};
+const NCR_TERMINAL = ['closed', 'cancelled'];
+
+function actor(): string | null {
+  const ctx = TenantContext.current();
+  return ctx?.username ?? ctx?.userId ?? null;
 }

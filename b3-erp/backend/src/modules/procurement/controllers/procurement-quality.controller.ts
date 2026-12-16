@@ -14,6 +14,7 @@ import { ProcurementInspectionTemplate } from '../entities/procurement-inspectio
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { CreateNcrDto, TransitionNcrDto, UpdateNcrDto } from '../dto/procurement-ncr.dto';
 // Quality Assurance endpoints for the procurement QualityAssurance UI.
 @Controller('procurement/quality')
 export class ProcurementQualityController {
@@ -93,15 +94,42 @@ export class ProcurementQualityController {
   findNcrs(
     @Headers('x-company-id') companyId: string,
     @Query('status') status?: string,
+    @Query('supplierId') supplierId?: string,
   ): Promise<ProcurementNcr[]> {
-    return this.service.findNcrs(companyId, { status });
+    return this.service.findNcrs(companyId, { status, supplierId });
+  }
+
+  @Get('ncrs/:id')
+  findNcr(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<ProcurementNcr> {
+    return this.service.findNcr(companyId, id);
   }
 
   @Post('ncrs')
   createNcr(
     @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(ProcurementNcr)) data: Partial<ProcurementNcr>,
+    @Body() data: CreateNcrDto,
   ): Promise<ProcurementNcr> {
     return this.service.createNcr(companyId, data);
+  }
+
+  @Patch('ncrs/:id')
+  updateNcr(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() data: UpdateNcrDto,
+  ): Promise<ProcurementNcr> {
+    return this.service.updateNcr(companyId, id, data);
+  }
+
+  @Post('ncrs/:id/transition')
+  transitionNcr(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() data: TransitionNcrDto,
+  ): Promise<ProcurementNcr> {
+    return this.service.transitionNcr(companyId, id, data);
   }
 }

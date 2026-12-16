@@ -799,7 +799,6 @@
   "components/procurement/ProcurementSavings.tsx": 1,
   "components/procurement/PurchaseRequisitionModals.tsx": 1,
   "components/procurement/PurchaseRequisitionWorkflow.tsx": 6,
-  "components/procurement/QualityAssurance.tsx": 20,
   "components/procurement/RFQRFPManagement.tsx": 1,
   "components/procurement/SpendAnalysis.tsx": 2,
   "components/procurement/StrategicSourcing.tsx": 8,
