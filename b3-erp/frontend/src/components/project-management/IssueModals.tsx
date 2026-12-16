@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { projectIssuesService, IssueAttachment, IssueActivity, IssueLink } from '@/services/project-issues.service';
 import {
   X,
   Plus,
@@ -32,6 +33,8 @@ interface BaseModalProps {
 }
 
 interface IssueRisk {
+  activity?: IssueActivity[];
+  links?: IssueLink[];
   id?: string;
   number?: string;
   title: string;
@@ -709,10 +712,9 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
     onClose();
   };
 
-  const mockComments = [
-    { id: 1, user: 'Rajesh Kumar', time: '2 hours ago', text: 'Contacted supplier, they confirmed delay', isPrivate: false },
-    { id: 2, user: 'Priya Sharma', time: '1 hour ago', text: 'Updated procurement team', isPrivate: false },
-  ];
+  const comments = (issue.activity ?? [])
+    .filter((a) => a.kind === 'comment')
+    .map((a, i) => ({ id: i, user: a.by, time: new Date(a.at).toLocaleString(), text: a.text, isPrivate: !!a.isPrivate }));
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -737,7 +739,8 @@ export function AddCommentModal({ isOpen, onClose, issue, onSubmit }: AddComment
           <div>
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Previous Comments</h3>
             <div className="space-y-3">
-              {mockComments.map(comment => (
+              {comments.length === 0 && <p className="text-sm text-gray-500">No comments yet.</p>}
+              {comments.map(comment => (
                 <div key={comment.id} className="border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
@@ -811,6 +814,12 @@ interface AttachFilesModalProps extends BaseModalProps {
 
 export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFilesModalProps) {
   const [files, setFiles] = useState<File[]>([]);
+  const [existing, setExisting] = useState<IssueAttachment[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || !issue.id) return;
+    projectIssuesService.attachments(issue.id).then(setExisting).catch(() => setExisting([]));
+  }, [isOpen, issue.id]);
 
   if (!isOpen) return null;
 
@@ -826,10 +835,6 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
     onClose();
   };
 
-  const mockAttachments = [
-    { id: 1, name: 'supplier_email.pdf', size: '245 KB', uploadedBy: 'Rajesh Kumar', date: '2024-03-10' },
-    { id: 2, name: 'equipment_photo.jpg', size: '1.2 MB', uploadedBy: 'Amit Patel', date: '2024-03-12' },
-  ];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -854,18 +859,19 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
           <div>
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Existing Attachments</h3>
             <div className="space-y-2">
-              {mockAttachments.map(attachment => (
+              {existing.length === 0 && <p className="text-sm text-gray-500">No attachments yet.</p>}
+              {existing.map(attachment => (
                 <div key={attachment.id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-gray-400" />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{attachment.name}</p>
+                      <p className="text-sm font-medium text-gray-900">{attachment.fileName}</p>
                       <p className="text-xs text-gray-500">
-                        {attachment.size} • Uploaded by {attachment.uploadedBy} on {attachment.date}
+                        {attachment.size ? `${(attachment.size / 1024).toFixed(0)} KB` : ''} • Uploaded by {attachment.uploadedBy || '—'} on {String(attachment.createdAt ?? '').slice(0, 10)}
                       </p>
                     </div>
                   </div>
-                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">Download</button>
+                  <a href={projectIssuesService.fileUrl(attachment.id)} className="text-blue-600 hover:text-blue-700 text-sm font-medium">Download</a>
                 </div>
               ))}
             </div>
@@ -929,9 +935,10 @@ export function AttachFilesModal({ isOpen, onClose, issue, onSubmit }: AttachFil
 interface LinkItemsModalProps extends BaseModalProps {
   issue: IssueRisk;
   onSubmit: (data: { itemType: string; itemId: string; relationshipType: string }) => void;
+  onUnlink?: (link: { itemType: string; itemId: string }) => void;
 }
 
-export function LinkItemsModal({ isOpen, onClose, issue, onSubmit }: LinkItemsModalProps) {
+export function LinkItemsModal({ isOpen, onClose, issue, onSubmit, onUnlink }: LinkItemsModalProps) {
   const [formData, setFormData] = useState({
     itemType: 'Task',
     itemId: '',
@@ -946,10 +953,7 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit }: LinkItemsMo
     onClose();
   };
 
-  const mockLinkedItems = [
-    { type: 'Task', id: 'TASK-245', title: 'Equipment Installation', relationship: 'Blocks' },
-    { type: 'Change Order', id: 'CHG-012', title: 'Design Modification', relationship: 'Related to' },
-  ];
+  const linkedItems = (issue.links ?? []).map((l) => ({ type: l.itemType, id: l.itemId, title: `linked by ${l.by}`, relationship: l.relationshipType }));
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -974,7 +978,8 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit }: LinkItemsMo
           <div>
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Current Links</h3>
             <div className="space-y-2">
-              {mockLinkedItems.map((item, index) => (
+              {linkedItems.length === 0 && <p className="text-sm text-gray-500">Nothing linked yet.</p>}
+              {linkedItems.map((item, index) => (
                 <div key={index} className="flex items-center justify-between border border-gray-200 rounded-lg p-3">
                   <div className="flex items-center gap-3">
                     <GitBranch className="w-5 h-5 text-gray-400" />
@@ -987,7 +992,12 @@ export function LinkItemsModal({ isOpen, onClose, issue, onSubmit }: LinkItemsMo
                       </p>
                     </div>
                   </div>
-                  <button className="text-red-600 hover:text-red-700 text-sm font-medium">Remove</button>
+                  <button
+                    onClick={() => { onUnlink?.({ itemType: item.type, itemId: item.id }); onClose(); }}
+                    className="text-red-600 hover:text-red-700 text-sm font-medium"
+                  >
+                    Remove
+                  </button>
                 </div>
               ))}
             </div>

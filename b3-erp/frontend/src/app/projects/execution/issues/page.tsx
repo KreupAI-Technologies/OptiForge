@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { AlertCircle, Search, Filter, PlusCircle, Download, Clock, User, AlertTriangle, CheckCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
@@ -33,6 +34,7 @@ const ISSUE_PRIORITIES: Issue['priority'][] = ['urgent', 'high', 'medium', 'low'
 const ISSUE_STATUSES: Issue['status'][] = ['open', 'in-progress', 'on-hold', 'resolved', 'closed', 'escalated'];
 
 export default function IssueTrackingPage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [projectFilter, setProjectFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -62,7 +64,7 @@ export default function IssueTrackingPage() {
           const priority = ISSUE_PRIORITIES.includes(priorityRaw as Issue['priority'])
             ? (priorityRaw as Issue['priority'])
             : 'medium';
-          const statusRaw = String(r.status ?? '').toLowerCase().replace(/_/g, '-');
+          const statusRaw = String(r.status ?? '').toLowerCase().replace(/[_\s]+/g, '-');
           const status = ISSUE_STATUSES.includes(statusRaw as Issue['status'])
             ? (statusRaw as Issue['status'])
             : 'open';
@@ -225,7 +227,10 @@ export default function IssueTrackingPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button
+              onClick={() => router.push('/project-management/issues?new=1')}
+              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+            >
               <PlusCircle className="h-4 w-4" />
               Log Issue
             </button>

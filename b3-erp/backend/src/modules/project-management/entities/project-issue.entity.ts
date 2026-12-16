@@ -71,6 +71,47 @@ export class ProjectIssueEntity {
   @Column({ name: 'schedule_impact', type: 'int', default: 0 })
   scheduleImpact: number;
 
+  @Column({ name: 'created_by', type: 'varchar', nullable: true })
+  createdBy: string;
+
+  @Column({ name: 'root_cause', type: 'text', nullable: true })
+  rootCause: string;
+
+  @Column({ name: 'preventive_measures', type: 'text', nullable: true })
+  preventiveMeasures: string;
+
+  @Column({ type: 'text', nullable: true })
+  resolution: string;
+
+  @Column({ name: 'lessons_learned', type: 'text', nullable: true })
+  lessonsLearned: string;
+
+  @Column({ name: 'actual_cost', type: 'decimal', precision: 15, scale: 2, nullable: true })
+  actualCost: number;
+
+  @Column({ name: 'actual_days', type: 'int', nullable: true })
+  actualDays: number;
+
+  @Column({ name: 'escalated_to', type: 'varchar', nullable: true })
+  escalatedTo: string;
+
+  @Column({ name: 'escalation_level', type: 'int', default: 0 })
+  escalationLevel: number;
+
+  @Column({ name: 'closure_notes', type: 'text', nullable: true })
+  closureNotes: string;
+
+  @Column({ name: 'closed_by', type: 'varchar', nullable: true })
+  closedBy: string;
+
+  /** Linked tasks, change orders, other issues. */
+  @Column({ type: 'jsonb', nullable: true })
+  links: Array<{ itemType: string; itemId: string; relationshipType: string; at: string; by: string }>;
+
+  /** Comments and every change, newest last. */
+  @Column({ type: 'jsonb', nullable: true })
+  activity: Array<{ at: string; by: string; kind: 'comment' | 'change'; text: string; isPrivate?: boolean }>;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

@@ -15,6 +15,7 @@ import {
     Loader2
 } from 'lucide-react';
 import { designVerificationService } from '@/services/DesignVerificationService';
+import { changeOrdersService } from '@/services/project-change-orders.service';
 
 export default function ClientApprovalPortal() {
     const { projectId, token } = useParams() as { projectId: string, token: string };
@@ -39,6 +40,11 @@ export default function ClientApprovalPortal() {
             .finally(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
     }, [token]);
+
+    /** Opens the drawing under review (the shared attachment store). */
+    const openDrawing = () => {
+        if (approval?.attachmentId) window.open(changeOrdersService.fileUrl(String(approval.attachmentId)), '_blank', 'noopener');
+    };
 
     const handleApprove = async () => {
         setSubmitting(true);
@@ -103,7 +109,12 @@ export default function ClientApprovalPortal() {
                                         <div className="text-[10px] text-blue-300 font-bold uppercase">Final Submittal for Production</div>
                                     </div>
                                 </div>
-                                <button className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-all">
+                                <button
+                                    onClick={openDrawing}
+                                    disabled={!approval?.attachmentId}
+                                    title={approval?.attachmentId ? 'Download the drawing' : 'No drawing is attached to this request'}
+                                    className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-all disabled:opacity-40"
+                                >
                                     <Download className="w-5 h-5" />
                                 </button>
                             </div>
@@ -117,7 +128,7 @@ export default function ClientApprovalPortal() {
                                     <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-2xl animate-pulse">
                                         <Eye className="w-8 h-8 text-blue-600" />
                                     </div>
-                                    <button className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 transition-transform">
+                                    <button onClick={openDrawing} disabled={!approval?.attachmentId} className="disabled:opacity-50 bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-200 hover:scale-105 transition-transform">
                                         Click to Preview Full Drawing
                                     </button>
                                 </div>

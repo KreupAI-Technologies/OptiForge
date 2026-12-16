@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { exportToCsv } from '@/lib/export';
+import { projectPortfolioService, type ProjectRow } from '@/services/project-portfolio.service';
 import {
   FileText,
   Download,
@@ -748,7 +750,41 @@ interface ReportPreviewModalProps {
 }
 
 export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewModalProps) {
+  const [rows, setRows] = useState<ProjectRow[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    setLoadError(null);
+    projectPortfolioService.list('active').then(setRows).catch((e) => setLoadError(e instanceof Error ? e.message : 'Failed to load projects'));
+  }, [isOpen]);
   if (!isOpen || !report) return null;
+
+  /** On track / at risk / behind: progress against the share of planned time used. */
+  const health = (p: ProjectRow) => {
+    const start = p.startDate ? new Date(p.startDate).getTime() : NaN;
+    const end = p.endDate ? new Date(p.endDate).getTime() : NaN;
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 'On Track';
+    const elapsed = Math.min(100, Math.max(0, ((Date.now() - start) / (end - start)) * 100));
+    const gap = elapsed - p.progress;
+    return gap > 20 ? 'Behind' : gap > 5 ? 'At Risk' : 'On Track';
+  };
+  const count = (h: string) => rows.filter((p) => health(p) === h).length;
+  const downloadFull = () =>
+    exportToCsv(
+      String(report.reportName || 'project-report').replace(/[^\w-]+/g, '-'),
+      rows.map((p) => ({
+        code: p.projectCode,
+        name: p.name,
+        client: p.clientName,
+        status: p.status,
+        health: health(p),
+        progress: p.progress,
+        budget: p.budgetAllocated,
+        spent: p.budgetSpent,
+        start: p.startDate,
+        end: p.endDate,
+      })),
+    );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -776,25 +812,26 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
             </div>
           </div>
 
-          {/* Mock Report Content - Executive Summary */}
+          {loadError && <p className="text-sm text-red-600">{loadError}</p>}
+          {/* Executive Summary from the live project list */}
           <div className="bg-white border border-gray-200 rounded-lg p-3">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Executive Summary</h3>
             <div className="grid grid-cols-4 gap-2 mb-3">
               <div className="bg-blue-50 p-3 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">Total Projects</p>
-                <p className="text-2xl font-bold text-blue-700">{report.projectCount}</p>
+                <p className="text-2xl font-bold text-blue-700">{rows.length}</p>
               </div>
               <div className="bg-green-50 p-3 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">On Track</p>
-                <p className="text-2xl font-bold text-green-700">{Math.floor(report.projectCount * 0.7)}</p>
+                <p className="text-2xl font-bold text-green-700">{count('On Track')}</p>
               </div>
               <div className="bg-yellow-50 p-3 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">At Risk</p>
-                <p className="text-2xl font-bold text-yellow-700">{Math.floor(report.projectCount * 0.2)}</p>
+                <p className="text-2xl font-bold text-yellow-700">{count('At Risk')}</p>
               </div>
               <div className="bg-red-50 p-3 rounded-lg">
                 <p className="text-sm text-gray-600 mb-1">Behind</p>
-                <p className="text-2xl font-bold text-red-700">{Math.floor(report.projectCount * 0.1)}</p>
+                <p className="text-2xl font-bold text-red-700">{count('Behind')}</p>
               </div>
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">
@@ -866,7 +903,7 @@ export function ReportPreviewModal({ isOpen, onClose, report }: ReportPreviewMod
           >
             Close
           </button>
-          <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center space-x-2">
+          <button onClick={downloadFull} disabled={rows.length === 0} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center space-x-2 disabled:opacity-50">
             <Download className="h-4 w-4" />
             <span>Download Full Report</span>
           </button>
@@ -895,6 +932,10 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
   const [expiryDays, setExpiryDays] = useState('7');
   const [requirePassword, setRequirePassword] = useState(false);
   const [password, setPassword] = useState('');
+  const [copied, setCopied] = useState(false);
+  // Link to the report inside the app; whoever opens it signs in and needs access.
+  const shareUrl =
+    typeof window !== 'undefined' && report ? `${window.location.origin}/project-management/reports?report=${encodeURIComponent(String(report.id))}` : '';
 
   const addRecipient = () => {
     if (emailRecipient && !recipients.includes(emailRecipient)) {
@@ -1051,13 +1092,16 @@ export function ShareReportModal({ isOpen, onClose, report, onShare }: ShareRepo
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    value={`https://erp.company.com/reports/share/${report.id}`}
+                    value={shareUrl}
                     readOnly
                     className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm"
                   />
-                  <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2">
+                  <button
+                    onClick={() => navigator.clipboard?.writeText(shareUrl).then(() => setCopied(true)).catch(() => setCopied(false))}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2"
+                  >
                     <Copy className="h-4 w-4" />
-                    <span>Copy</span>
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
               </div>

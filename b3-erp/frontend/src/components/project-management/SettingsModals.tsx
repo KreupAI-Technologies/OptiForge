@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
 
 import { X, Shield, Users, Lock, Key, Eye, EyeOff, Edit2, Trash2, Plus, Smartphone, Globe, AlertTriangle, Code, Copy, Upload, Download } from 'lucide-react';
 
@@ -48,7 +51,7 @@ export function AccessControlModal({ isOpen, onClose, onSave }: any) {
           <div className="w-64 border-r border-gray-200 bg-gray-50 p-3 flex flex-col gap-2">
             <div className="flex justify-between items-center mb-2 px-2">
               <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Roles</h3>
-              <button className="text-purple-600 hover:bg-purple-100 p-1 rounded"><Plus className="w-4 h-4" /></button>
+              <Link href="/it-admin/roles/create" title="New role (IT Admin)" className="text-purple-600 hover:bg-purple-100 p-1 rounded"><Plus className="w-4 h-4" /></Link>
             </div>
             {roles.map(role => (
               <button
@@ -72,8 +75,7 @@ export function AccessControlModal({ isOpen, onClose, onSave }: any) {
                 <p className="text-sm text-gray-600">Manage permissions for project managers across the organization.</p>
               </div>
               <div className="flex gap-2">
-                <button className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50">Duplicate Role</button>
-                <button className="px-3 py-1 text-sm text-red-600 border border-red-200 rounded hover:bg-red-50">Delete Role</button>
+                <Link href="/it-admin/roles" className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50">Duplicate or delete roles in IT Admin</Link>
               </div>
             </div>
 
@@ -84,7 +86,7 @@ export function AccessControlModal({ isOpen, onClose, onSave }: any) {
                   <div className="grid grid-cols-2 gap-2">
                     {group.items.map((perm, pIdx) => (
                       <label key={pIdx} className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" defaultChecked={Math.random() > 0.3} className="rounded text-purple-600 focus:ring-purple-500" />
+                        <input type="checkbox" defaultChecked={activeRole === 'admin' || (activeRole === 'project_manager' && group.category !== 'Financials')} className="rounded text-purple-600 focus:ring-purple-500" />
                         <span className="text-sm text-gray-700">{perm}</span>
                       </label>
                     ))}
@@ -145,7 +147,7 @@ export function IntegrationSettingsModal({ isOpen, onClose, onSave }: any) {
                     <input type="checkbox" checked={app.connected} readOnly className="sr-only peer" />
                     <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-orange-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-600"></div>
                   </label>
-                  <button className="text-xs text-orange-600 hover:text-orange-700 font-medium">Configure</button>
+                  <Link href="/it-admin/system/integrations" className="text-xs text-orange-600 hover:text-orange-700 font-medium">Configure</Link>
                 </div>
               </div>
             ))}
@@ -286,7 +288,7 @@ export function SecuritySettingsModal({ isOpen, onClose, onSave }: any) {
             <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
               <div className="flex gap-2">
                 <input type="text" placeholder="Scanning allowed IP ranges..." className="flex-1 bg-white border border-gray-300 rounded px-3 py-1 text-sm" disabled />
-                <button className="text-pink-600 text-sm font-medium">Add IP</button>
+                <Link href="/it-admin/security/ip-whitelist" className="text-pink-600 text-sm font-medium">Manage IP allow-list</Link>
               </div>
               <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3" />
@@ -311,11 +313,6 @@ export function BackupSettingsModal({ isOpen, onClose, onSave }: any) {
 
   if (!isOpen) return null;
 
-  const recentBackups = [
-    { id: 1, date: 'Oct 24, 2023 02:00 AM', size: '1.2 GB', status: 'Success' },
-    { id: 2, date: 'Oct 23, 2023 02:00 AM', size: '1.2 GB', status: 'Success' },
-    { id: 3, date: 'Oct 22, 2023 02:00 AM', size: '1.1 GB', status: 'Success' },
-  ];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -365,42 +362,12 @@ export function BackupSettingsModal({ isOpen, onClose, onSave }: any) {
             )}
           </div>
 
-          {/* Recent Backups List */}
-          <div>
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="font-semibold text-gray-900">Recent Backups</h3>
-              <button className="text-sm bg-amber-100 text-amber-800 px-3 py-1 rounded hover:bg-amber-200 transition-colors">
-                Backup Now
-              </button>
-            </div>
-            <div className="border border-gray-200 rounded-lg overflow-hidden">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Size</th>
-                    <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th className="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {recentBackups.map((backup) => (
-                    <tr key={backup.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-2 text-sm text-gray-900">{backup.date}</td>
-                      <td className="px-4 py-2 text-sm text-gray-600">{backup.size}</td>
-                      <td className="px-4 py-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                          {backup.status}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2 text-right">
-                        <button className="text-amber-600 hover:text-amber-900 text-xs font-medium">Download</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {/* Backups run and are kept by IT Admin; no sample history here. */}
+          <div className="flex justify-between items-center p-3 bg-amber-50 border border-amber-100 rounded-lg">
+            <p className="text-sm text-amber-800">Backup history, on-demand backups and downloads are in IT Admin.</p>
+            <Link href="/it-admin/backup" className="text-sm bg-amber-100 text-amber-800 px-3 py-1 rounded hover:bg-amber-200 transition-colors">
+              Open backups
+            </Link>
           </div>
         </div>
 
@@ -414,8 +381,6 @@ export function BackupSettingsModal({ isOpen, onClose, onSave }: any) {
 }
 
 export function APISettingsModal({ isOpen, onClose, onSave }: any) {
-  const [showKey, setShowKey] = useState(false);
-  const apiKey = 'pk_live_51Nx...x8s9'; // Mock masked key
 
   if (!isOpen) return null;
 
@@ -434,29 +399,12 @@ export function APISettingsModal({ isOpen, onClose, onSave }: any) {
           {/* API Keys */}
           <div className="space-y-3">
             <h3 className="font-semibold text-gray-900">API Keys</h3>
-            <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg">
-              <div className="flex justify-between items-start mb-2">
-                <div>
-                  <p className="font-medium text-gray-900">Production Key</p>
-                  <p className="text-xs text-gray-500">Created on Oct 12, 2023</p>
-                </div>
-                <button className="text-red-600 text-sm hover:text-red-700 font-medium">Revoke</button>
-              </div>
-              <div className="flex gap-2">
-                <div className="flex-1 bg-white border border-gray-300 rounded px-3 py-2 font-mono text-sm text-gray-600 flex justify-between items-center">
-                  <span>{showKey ? 'pk_live_51NxM2aL9z0kPqR7vX8s9' : apiKey}</span>
-                  <button onClick={() => setShowKey(!showKey)} className="text-gray-400 hover:text-gray-600">
-                    {showKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-2 rounded">
-                  <Copy className="w-4 h-4" />
-                </button>
-              </div>
+            <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg flex items-center justify-between">
+              <p className="text-sm text-gray-600">API keys are issued, shown once and revoked in IT Admin.</p>
+              <Link href="/it-admin/system/api" className="text-sm text-red-600 font-medium flex items-center gap-1">
+                <Key className="w-3 h-3" /> Manage API keys
+              </Link>
             </div>
-            <button className="text-sm text-red-600 font-medium flex items-center gap-1">
-              <Plus className="w-3 h-3" /> Generate New Key
-            </button>
           </div>
 
           {/* Webhooks */}
@@ -466,8 +414,8 @@ export function APISettingsModal({ isOpen, onClose, onSave }: any) {
 
             <div className="grid gap-3">
               <div className="flex items-center gap-3">
-                <input type="text" placeholder="https://api.yourdomain.com/webhook" className="flex-1 border border-gray-300 rounded-lg px-3 py-2" />
-                <button className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Add Endpoint</button>
+                <p className="flex-1 text-sm text-gray-600">Webhook endpoints are registered with the API settings in IT Admin.</p>
+                <Link href="/it-admin/system/api" className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Add Endpoint</Link>
               </div>
 
               <div className="space-y-2">
@@ -504,6 +452,35 @@ export function AdvancedSettingsModal({ isOpen, onClose, onSave }: any) {
 
 export function ImportExportModal({ isOpen, onClose }: any) {
   const [activeTab, setActiveTab] = useState<'import' | 'export'>('export');
+  const [format, setFormat] = useState<'json' | 'csv'>('csv');
+  const [range, setRange] = useState({ from: '', to: '' });
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  /** Exports the company's projects (started within the range, if given). */
+  const handleExport = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const rows = (await projectPortfolioService.list('all')).filter((p) => {
+        const d = p.startDate ? p.startDate.slice(0, 10) : '';
+        return (!range.from || d >= range.from) && (!range.to || d <= range.to);
+      });
+      if (format === 'csv') {
+        exportToCsv('projects', rows.map(({ metadata, ...r }) => r));
+      } else {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'projects.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -537,44 +514,30 @@ export function ImportExportModal({ isOpen, onClose }: any) {
 
           {activeTab === 'export' ? (
             <div className="space-y-2 animate-in fade-in slide-in-from-left-2 duration-200">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Data Scope</label>
-                <div className="space-y-2">
-                  <label className="flex items-center gap-2">
-                    <input type="radio" name="scope" defaultChecked className="text-rose-600 focus:ring-rose-500" />
-                    <span className="text-sm text-gray-700">Current Project Only</span>
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <input type="radio" name="scope" className="text-rose-600 focus:ring-rose-500" />
-                    <span className="text-sm text-gray-700">All Projects (Administrator Only)</span>
-                  </label>
-                </div>
-              </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Format</label>
-                <select className="w-full border border-gray-300 rounded-lg px-3 py-2">
-                  <option>JSON (Complete Backup)</option>
-                  <option>CSV (Excel Compatible)</option>
-                  <option>PDF (Report Format)</option>
+                <select value={format} onChange={(e) => setFormat(e.target.value as 'json' | 'csv')} className="w-full border border-gray-300 rounded-lg px-3 py-2">
+                  <option value="csv">CSV (Excel Compatible)</option>
+                  <option value="json">JSON (Complete Records)</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Date Range</label>
                 <div className="grid grid-cols-2 gap-2">
-                  <input type="date" className="border border-gray-300 rounded-lg px-3 py-2" />
-                  <input type="date" className="border border-gray-300 rounded-lg px-3 py-2" />
+                  <input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2" />
+                  <input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2" />
                 </div>
               </div>
 
               <div className="bg-gray-50 p-3 rounded-lg flex items-center justify-between border border-gray-200 mt-2">
                 <div>
                   <p className="font-semibold text-gray-900">Ready to Export</p>
-                  <p className="text-xs text-gray-500">Estimated file size: 24 MB</p>
+                  <p className="text-xs text-gray-500">{exportError ?? 'Projects started in the date range (all projects if left blank)'}</p>
                 </div>
-                <button className="bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 flex items-center gap-2">
-                  <Download className="w-4 h-4" /> Export
+                <button onClick={handleExport} disabled={exporting} className="bg-rose-600 text-white px-4 py-2 rounded-lg hover:bg-rose-700 flex items-center gap-2 disabled:opacity-50">
+                  <Download className="w-4 h-4" /> {exporting ? 'Exporting…' : 'Export'}
                 </button>
               </div>
             </div>

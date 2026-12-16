@@ -56,6 +56,8 @@ import { PmDispatchCatalogEntity } from './entities/pm-dispatch-catalog.entity';
 import { PmBoqLineTemplateEntity } from './entities/pm-boq-line-template.entity';
 import { ProjectAttachment } from '../project/entities/project-attachment.entity';
 import { Attachment } from '../attachments/entities/attachment.entity';
+import { PmAnalyticsConfigEntity } from './entities/pm-analytics-config.entity';
+import { PmAnalyticsConfigService } from './services/pm-analytics-config.service';
 import { BOQ } from '../project/entities/boq.entity';
 import { BOQItem } from '../project/entities/boq-item.entity';
 import { Item } from '../core/entities/item.entity';
@@ -290,6 +292,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
         ProgressEntryEntity,
         ProjectAttachment,
         Attachment,
+        PmAnalyticsConfigEntity,
         BOQ,
         BOQItem,
         Item,
@@ -465,6 +468,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
         MilestoneTemplatesService,
         PmAnalyticsService,
         ChangeOrdersService,
+        PmAnalyticsConfigService,
         DeliverablesService,
         ProjectIssuesService,
         SiteIssuesService,

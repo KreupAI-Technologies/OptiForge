@@ -202,8 +202,8 @@ export default function Phase2Dashboard() {
           <p className="text-gray-600 mt-2">Execute and track all steps in the design verification and site assessment phase.</p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline">View Phase 1</Button>
-          <Button>Start Phase 3</Button>
+          <Button variant="outline" onClick={() => router.push('/project-management/phase-progress')}>View Phase 1</Button>
+          <Button onClick={() => router.push('/project-management/phase-progress')}>Go to Phase 3</Button>
         </div>
       </div>
 

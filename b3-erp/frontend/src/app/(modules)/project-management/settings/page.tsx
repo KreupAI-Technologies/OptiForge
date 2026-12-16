@@ -1012,7 +1012,7 @@ export default function ProjectSettingsPage() {
           <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
           <span className="font-medium text-gray-900">{item.stage}</span>
          </div>
-         <button className="text-sm text-cyan-600 hover:text-cyan-700">Edit</button>
+         <span className="text-xs text-gray-500" title="Project stages are fixed by the system; use Workflow Configuration for transitions">System stage</span>
         </div>
        ))}
       </div>

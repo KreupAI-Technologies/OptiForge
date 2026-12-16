@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { projectAnalyticsService, AnalyticsConfig } from '@/services/project-analytics.service';
 import {
   BarChart3,
   TrendingUp,
@@ -1431,19 +1432,53 @@ interface SavedViewsModalProps {
 }
 
 export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProps) {
-  const [views, setViews] = useState([
-    { id: '1', name: 'Executive Summary', description: 'High-level KPIs for management', lastUsed: '2025-01-15' },
-    { id: '2', name: 'Project Deep Dive', description: 'Detailed project analytics', lastUsed: '2025-01-14' },
-    { id: '3', name: 'Resource Analysis', description: 'Team utilization and efficiency', lastUsed: '2025-01-12' },
-  ]);
+  const [rows, setRows] = useState<AnalyticsConfig[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  const load = () =>
+    projectAnalyticsService
+      .list()
+      .then((r) => setRows(r.filter((x) => x.kind === 'dashboard' || x.kind === 'schedule')))
+      .catch((e) => setError(e.message));
+
+  useEffect(() => {
+    if (isOpen) load();
+  }, [isOpen]);
+
+  const views = rows
+    .filter((r) => r.kind === 'dashboard')
+    .map((r) => ({
+      ...r,
+      description: Array.isArray((r.config as any)?.widgets) ? `${(r.config as any).widgets.length} widgets · ${(r.config as any).layout ?? 'grid'}` : '',
+      lastUsed: String(r.updatedAt ?? '').slice(0, 10),
+    }));
+  const schedules = rows.filter((r) => r.kind === 'schedule');
 
   const handleLoad = (view: any) => {
     onLoad(view);
     onClose();
   };
 
-  const handleDelete = (viewId: string) => {
-    setViews(views.filter(v => v.id !== viewId));
+  const handleDelete = async (viewId: string) => {
+    setError(null);
+    try {
+      await projectAnalyticsService.remove(viewId);
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const runNow = async (id: string) => {
+    setError(null);
+    try {
+      const res = await projectAnalyticsService.runNow(id);
+      setInfo(res.failed.length ? `Could not email ${res.failed.join(', ')}` : `Sent to ${res.sent.join(', ')}`);
+      await load();
+    } catch (e) {
+      setError((e as Error).message);
+    }
   };
 
   if (!isOpen) return null;
@@ -1493,6 +1528,28 @@ export function SavedViewsModal({ isOpen, onClose, onLoad }: SavedViewsModalProp
               </div>
             ))
           )}
+        </div>
+
+        <div className="px-6 pb-4 space-y-2">
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          {info && <p className="text-sm text-green-700">{info}</p>}
+          <h3 className="text-sm font-semibold text-gray-900">Scheduled reports ({schedules.length})</h3>
+          {schedules.length === 0 && <p className="text-xs text-gray-500">No scheduled reports. Use Schedule to email the analytics regularly.</p>}
+          {schedules.map((r) => (
+            <div key={r.id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3 text-sm">
+              <div>
+                <p className="font-medium text-gray-900">{r.name} · {r.frequency}</p>
+                <p className="text-xs text-gray-500">
+                  To {(r.recipients ?? []).join(', ')} · next {r.nextRunAt ? new Date(r.nextRunAt).toLocaleString() : '—'}
+                  {r.lastRunAt ? ` · last ${new Date(r.lastRunAt).toLocaleString()}` : ''}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => runNow(r.id)} className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Send now</button>
+                <button onClick={() => handleDelete(r.id)} className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-50">Delete</button>
+              </div>
+            </div>
+          ))}
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">

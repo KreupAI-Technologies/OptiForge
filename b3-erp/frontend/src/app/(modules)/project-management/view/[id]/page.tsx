@@ -252,10 +252,21 @@ export default function ViewProjectPage({ params: paramsPromise }: { params: Pro
       <Edit className="w-4 h-4" />
       Edit Project
      </Link>
-     <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-      <MoreVertical className="w-4 h-4 text-gray-600" />
-      <span className="text-gray-700">More</span>
-     </button>
+     <div className="relative group">
+      <button
+       onClick={(e) => (e.currentTarget as HTMLButtonElement).focus()}
+       className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm"
+      >
+       <MoreVertical className="w-4 h-4 text-gray-600" />
+       <span className="text-gray-700">More</span>
+      </button>
+      <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-lg shadow-lg border border-gray-200 py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible z-50">
+       <Link href={`/project-management/change-orders`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Change orders</Link>
+       <Link href={`/project-management/issues`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Issues &amp; risks</Link>
+       <Link href={`/project-management/gantt/${project.id}`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Gantt chart</Link>
+       <Link href={`/project-management/project-costing`} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Project costing</Link>
+      </div>
+     </div>
     </div>
    </div>
 

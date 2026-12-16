@@ -65,6 +65,29 @@ export class ProjectCostEntity {
   @Column({ name: 'actual_profit', type: 'numeric', precision: 15, scale: 2, default: 0 })
   actualProfit: number;
 
+  /** Cost entries posted against the project, newest last. */
+  @Column({ type: 'jsonb', nullable: true })
+  entries: Array<{ id: string; category: string; description?: string; amount: number; date: string; vendor?: string; invoiceNumber?: string; notes?: string; by: string; at: string }>;
+
+  /** none | pending | approved | rejected */
+  @Column({ name: 'approval_status', type: 'varchar', default: 'none' })
+  approvalStatus: string;
+
+  @Column({ name: 'submitted_by', type: 'varchar', nullable: true })
+  submittedBy: string;
+
+  @Column({ name: 'approver', type: 'varchar', nullable: true })
+  approver: string;
+
+  @Column({ name: 'approval_comments', type: 'text', nullable: true })
+  approvalComments: string;
+
+  @Column({ name: 'approved_by', type: 'varchar', nullable: true })
+  approvedBy: string;
+
+  @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
+  approvedAt: Date;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

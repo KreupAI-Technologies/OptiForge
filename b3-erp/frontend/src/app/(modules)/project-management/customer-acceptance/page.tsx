@@ -58,6 +58,35 @@ interface CustomerAcceptance {
  attachments: number;
 }
 
+const esc = (v: unknown) =>
+ String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+/** Acceptance certificate as a printable HTML file, from the record's own data. */
+function downloadCertificate(a: CustomerAcceptance) {
+ const rows = (a.acceptanceCriteria ?? [])
+  .map((c) => `<tr><td>${esc(c.criterion)}</td><td>${esc(c.status)}</td><td>${esc(c.remarks)}</td></tr>`)
+  .join('');
+ const signed = a.overallStatus === 'Accepted' && a.signedBy;
+ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(a.acceptanceNumber)}</title>
+<style>body{font-family:Arial,sans-serif;margin:40px;color:#111}h1{font-size:22px}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{border:1px solid #ccc;padding:6px;font-size:13px;text-align:left}.muted{color:#666}</style></head><body>
+<h1>${esc(a.acceptanceType)} Acceptance Certificate</h1>
+<p class="muted">${esc(a.acceptanceNumber)}${signed ? '' : ' — DRAFT: not yet signed'}</p>
+<p><b>Project:</b> ${esc(a.projectName)} (${esc(a.projectId)})<br><b>Customer:</b> ${esc(a.customer)} — ${esc(a.customerContact)}<br>
+<b>Phase:</b> ${esc(a.phase)}<br><b>Acceptance date:</b> ${esc(a.acceptanceDate)}<br><b>Status:</b> ${esc(a.overallStatus)}</p>
+<h2 style="font-size:16px">Acceptance criteria (${a.criteriaMet ?? 0} of ${a.totalCriteria ?? 0} met)</h2>
+<table><tr><th>Criterion</th><th>Status</th><th>Remarks</th></tr>${rows}</table>
+<p><b>Warranty:</b> ${esc(a.warrantyPeriod)} from ${esc(a.warrantyStartDate)}${a.amcOffered ? `<br><b>AMC:</b> ${esc(a.amcDuration)}` : ''}</p>
+<p><b>Remarks:</b> ${esc(a.remarks)}</p>
+<p><b>Signed by:</b> ${esc(a.signedBy)} ${a.signedByDesignation ? `(${esc(a.signedByDesignation)})` : ''} ${esc(a.signedDate)}<br><b>Witnessed by:</b> ${esc(a.witnessedBy)}</p>
+</body></html>`;
+ const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = `${a.acceptanceNumber || 'acceptance'}-certificate.html`;
+ link.click();
+ URL.revokeObjectURL(url);
+}
+
 export default function CustomerAcceptancePage() {
  const [searchQuery, setSearchQuery] = useState('');
  const [filterStatus, setFilterStatus] = useState<string>('all');
@@ -665,7 +694,7 @@ export default function CustomerAcceptancePage() {
 
        {/* Actions */}
        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
+        <button onClick={() => downloadCertificate(selectedAcceptance)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
          <Download className="h-4 w-4" />
          <span>Download Certificate</span>
         </button>

@@ -1,8 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { CostApprovalDecisionDto, CostApprovalRequestDto, CostEntryDto } from '../dto/project-cost.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectCostEntity } from '../entities/project-cost.entity';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+
+const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 @Injectable()
 export class ProjectCostingService {
@@ -33,6 +38,76 @@ export class ProjectCostingService {
     const row = await this.findOne(id);
     const { id: _id, createdAt, updatedAt, ...rest } = data as any;
     Object.assign(row, rest);
+    return this.repo.save(row);
+  }
+
+  /**
+   * Posts a cost against the project: actual cost and the category's actual
+   * grow by the amount, and variance / profit are recomputed.
+   */
+  async addEntry(id: string, input: CostEntryDto): Promise<ProjectCostEntity> {
+    const row = await this.findOne(id);
+    const amount = Number(input.amount);
+    if (!(amount > 0)) throw new BadRequestException('The amount must be more than zero');
+    const category = input.category?.trim();
+    if (!category) throw new BadRequestException('Choose a cost category');
+    row.entries = [
+      ...(row.entries ?? []),
+      {
+        id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        category,
+        description: input.description,
+        amount,
+        date: input.date || new Date().toISOString().slice(0, 10),
+        vendor: input.vendor,
+        invoiceNumber: input.invoiceNumber,
+        notes: input.notes,
+        by: actor(),
+        at: new Date().toISOString(),
+      },
+    ];
+    const breakdown: any[] = Array.isArray(row.costBreakdown) ? row.costBreakdown : [];
+    let line = breakdown.find((b) => String(b.category).toLowerCase() === category.toLowerCase());
+    if (!line) {
+      line = { category, budgeted: 0, actual: 0, variance: 0, variancePercent: 0, status: 'On Budget' };
+      breakdown.push(line);
+    }
+    line.actual = Number(line.actual ?? 0) + amount;
+    line.variance = Number(line.budgeted ?? 0) - line.actual;
+    line.variancePercent = Number(line.budgeted) > 0 ? Math.round((line.variance / Number(line.budgeted)) * 1000) / 10 : 0;
+    line.status = line.variance < 0 ? 'Over Budget' : line.variance === 0 ? 'On Budget' : 'Under Budget';
+    row.costBreakdown = breakdown;
+    row.actualCost = Number(row.actualCost ?? 0) + amount;
+    const budget = Number(row.totalBudget ?? 0);
+    row.variance = budget - Number(row.forecastedCost || row.actualCost);
+    row.variancePercent = budget > 0 ? Math.round((row.variance / budget) * 1000) / 10 : 0;
+    row.actualProfit = budget - row.actualCost;
+    row.profitMargin = budget > 0 ? Math.round((row.actualProfit / budget) * 1000) / 10 : 0;
+    if (Number(row.forecastedCost ?? 0) < row.actualCost) row.forecastedCost = row.actualCost;
+    return this.repo.save(row);
+  }
+
+  async requestApproval(id: string, input: CostApprovalRequestDto): Promise<ProjectCostEntity> {
+    const row = await this.findOne(id);
+    if (row.approvalStatus === 'pending') throw new ConflictException('This cost sheet is already waiting for approval');
+    row.approvalStatus = 'pending';
+    row.submittedBy = actor();
+    row.approver = input.approver.trim();
+    row.approvalComments = input.comments?.trim() || (null as any);
+    row.approvedBy = null as any;
+    row.approvedAt = null as any;
+    return this.repo.save(row);
+  }
+
+  async decide(id: string, input: CostApprovalDecisionDto): Promise<ProjectCostEntity> {
+    const row = await this.findOne(id);
+    if (row.approvalStatus !== 'pending') throw new ConflictException('Nothing is waiting for approval');
+    assertNotOwnRecord({ submittedBy: row.submittedBy } as Record<string, unknown>);
+    if (input.decision === 'rejected' && !input.comments?.trim()) throw new BadRequestException('Say why it is rejected');
+    row.approvalStatus = input.decision;
+    row.approvedBy = actor();
+    row.approvedAt = new Date();
+    if (input.comments?.trim()) row.approvalComments = input.comments.trim();
     return this.repo.save(row);
   }
 
