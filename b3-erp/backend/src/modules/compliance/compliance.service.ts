@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { TenantContext, companyOr } from '../../common/tenancy/tenant-context';
 import { PrismaService } from '../prisma/prisma.service';
 import { nextDocumentNumberPrisma } from '../../common/numbering';
 
@@ -180,5 +181,72 @@ export class ComplianceService {
   async deleteReport(id: string) {
     await this.findReportById(id);
     return this.prisma.complianceRegReport.delete({ where: { id } });
+  }
+
+  /**
+   * Generate a regulatory report from the company's own records and keep the
+   * snapshot with the report (notes, as JSON) so it can be downloaded later.
+   * GDPR: data-subject requests by status and type, overdue ones listed.
+   * Internal: the same register plus the reports filed so far.
+   */
+  async generateReport(reportType: string, name?: string) {
+    const type = (reportType || '').trim();
+    if (!['GDPR', 'Internal'].includes(type)) {
+      throw new BadRequestException('Reports can be generated for GDPR or Internal');
+    }
+    const companyId = companyOr(undefined, DEFAULT_COMPANY);
+    const requests = await this.prisma.complianceDataRequest.findMany({
+      where: { company_id: companyId },
+      orderBy: { created_at: 'desc' },
+    });
+    const count = (key: (r: (typeof requests)[number]) => string) =>
+      requests.reduce<Record<string, number>>((acc, r) => {
+        const k = key(r) || 'unknown';
+        acc[k] = (acc[k] || 0) + 1;
+        return acc;
+      }, {});
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const overdue = requests
+      .filter((r) => r.status !== 'completed' && r.deadline_at && new Date(r.deadline_at) < today)
+      .map((r) => ({
+        reference: r.reference,
+        subject: r.subject_name,
+        type: r.request_type,
+        status: r.status,
+        deadline: r.deadline_at ? new Date(r.deadline_at).toISOString().slice(0, 10) : null,
+      }));
+    const snapshot: Record<string, unknown> = {
+      generatedAt: new Date().toISOString(),
+      reportType: type,
+      dataSubjectRequests: {
+        total: requests.length,
+        byStatus: count((r) => r.status),
+        byType: count((r) => r.request_type),
+        overdueCount: overdue.length,
+      },
+      overdueRequests: overdue,
+    };
+    if (type === 'Internal') {
+      const reports = await this.prisma.complianceRegReport.findMany({ where: { company_id: companyId } });
+      snapshot.reportsOnFile = reports.reduce<Record<string, number>>((acc, r) => {
+        acc[r.report_type] = (acc[r.report_type] || 0) + 1;
+        return acc;
+      }, {});
+    }
+    const json = JSON.stringify(snapshot);
+    const actor = TenantContext.current();
+    return this.prisma.complianceRegReport.create({
+      data: {
+        company_id: companyId,
+        name: name?.trim() || `${type} compliance report ${today.toISOString().slice(0, 10)}`,
+        report_type: type,
+        status: 'Generated',
+        report_date: new Date(),
+        file_size: `${(Buffer.byteLength(json) / 1024).toFixed(1)} KB`,
+        generated_by: actor?.username ?? actor?.userId ?? 'system',
+        notes: json,
+      },
+    });
   }
 }

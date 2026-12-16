@@ -93,7 +93,7 @@ export default function DocumentationPage() {
 
                     <div className="bg-white rounded-lg shadow border border-gray-200 p-3">
                         <h3 className="font-semibold text-gray-900 mb-2">Download PDF</h3>
-                        <button className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
+                        <button onClick={() => window.print()} title="Use your browser's Save as PDF" className="flex items-center gap-2 text-blue-600 hover:text-blue-700">
                             <Download className="w-4 h-4" />
                             Full Documentation
                         </button>

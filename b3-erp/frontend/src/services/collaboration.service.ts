@@ -160,12 +160,12 @@ class CollaborationService {
     if (filters?.startDate) params.append('startDate', filters.startDate);
     if (filters?.endDate) params.append('endDate', filters.endDate);
     if (filters?.limit) params.append('limit', filters.limit.toString());
-    const response = await apiClient.get<TeamActivity[]>(`/production/collaboration/team-activity?${params.toString()}`);
+    const response = await apiClient.get<TeamActivity[]>(`/production/collaboration/team-activities?${params.toString()}`);
     return response.data;
   }
 
   async getTeamActivityById(id: string): Promise<TeamActivity> {
-    const response = await apiClient.get<TeamActivity>(`/production/collaboration/team-activity/${id}`);
+    const response = await apiClient.get<TeamActivity>(`/production/collaboration/team-activities/${id}`);
     return response.data;
   }
 
@@ -180,12 +180,12 @@ class CollaborationService {
     resourceName?: string;
     metadata?: any;
   }): Promise<TeamActivity> {
-    const response = await apiClient.post<TeamActivity>('/production/collaboration/team-activity', data);
+    const response = await apiClient.post<TeamActivity>('/production/collaboration/team-activities', data);
     return response.data;
   }
 
   async getRecentActivity(companyId: string, limit?: number): Promise<TeamActivity[]> {
-    let url = `/production/collaboration/team-activity/recent?companyId=${companyId}`;
+    let url = `/production/collaboration/team-activities/recent?companyId=${companyId}`;
     if (limit) url += `&limit=${limit}`;
     const response = await apiClient.get<TeamActivity[]>(url);
     return response.data;
@@ -205,17 +205,17 @@ class CollaborationService {
     if (options?.resourceType) params.append('resourceType', options.resourceType);
     if (options?.limit) params.append('limit', options.limit.toString());
     if (options?.offset) params.append('offset', options.offset.toString());
-    const response = await apiClient.get<{ activities: TeamActivity[]; total: number }>(`/production/collaboration/team-activity/feed?${params.toString()}`);
+    const response = await apiClient.get<{ activities: TeamActivity[]; total: number }>(`/production/collaboration/team-activities/feed?${params.toString()}`);
     return response.data;
   }
 
   async getActiveUsers(companyId: string): Promise<any[]> {
-    const response = await apiClient.get<any[]>(`/production/collaboration/team-activity/active-users?companyId=${companyId}`);
+    const response = await apiClient.get<any[]>(`/production/collaboration/team-activities/active-users?companyId=${companyId}`);
     return response.data;
   }
 
   async getActivitySummary(companyId: string, startDate: string, endDate: string): Promise<any> {
-    const response = await apiClient.get<any>(`/production/collaboration/team-activity/summary?companyId=${companyId}&startDate=${startDate}&endDate=${endDate}`);
+    const response = await apiClient.get<any>(`/production/collaboration/team-activities/summary?companyId=${companyId}&startDate=${startDate}&endDate=${endDate}`);
     return response.data;
   }
 
@@ -468,9 +468,25 @@ async function collabGetJson<T>(path: string): Promise<T> {
   const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
     headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
     cache: 'no-store',
+    credentials: 'include',
   });
   if (!res.ok) throw new Error(`Request failed (${res.status})`);
   return res.json() as Promise<T>;
+}
+
+async function collabPostJson<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    credentials: 'include',
+    body: JSON.stringify(body),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = json && typeof json === 'object' ? (json as any).message : null;
+    throw new Error(Array.isArray(msg) ? msg.join(', ') : msg || `Request failed (${res.status})`);
+  }
+  return json as T;
 }
 
 function collabToArray<T = any>(raw: unknown): T[] {
@@ -541,5 +557,11 @@ export const collaborationOrphanService = {
   async getMessages(channelId?: string): Promise<CollabMessageItem[]> {
     const q = channelId ? `?channelId=${encodeURIComponent(channelId)}` : '';
     return collabToArray<CollabMessageItem>(await collabGetJson(`/collaboration/messages${q}`));
+  },
+  async createChannel(name: string, channelType: 'channel' | 'group' | 'direct' = 'channel'): Promise<CollabChannelItem> {
+    return collabPostJson<CollabChannelItem>('/collaboration/channels', { name, channelType });
+  },
+  async sendMessage(channelId: string, content: string): Promise<CollabMessageItem> {
+    return collabPostJson<CollabMessageItem>('/collaboration/messages', { channelId, content });
   },
 };

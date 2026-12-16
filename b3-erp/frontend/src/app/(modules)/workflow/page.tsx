@@ -4,6 +4,15 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Workflow, GitBranch, CheckCircle, Clock, Users, Settings, Plus, Play, Pause, Search, Filter } from 'lucide-react';
 import { workflowConfigTemplateService } from '@/services/workflow-config-template.service';
+import { RecordDetailsDialog, RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
+
+const TEMPLATE_FIELDS: FieldDef[] = [
+  { name: 'name', label: 'Name', required: true, wide: true },
+  { name: 'description', label: 'Description', type: 'textarea' },
+  { name: 'category', label: 'Category' },
+  { name: 'triggerType', label: 'Trigger', type: 'select', options: ['manual', 'event', 'schedule', 'webhook'] },
+  { name: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'draft', 'archived'] },
+];
 
 interface WorkflowTemplate {
   id: string;
@@ -25,6 +34,8 @@ export default function WorkflowPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [viewing, setViewing] = useState<WorkflowTemplate | null>(null);
+  const [editing, setEditing] = useState<WorkflowTemplate | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -243,10 +254,10 @@ export default function WorkflowPage() {
                   </div>
 
                   <div className="flex gap-2 pt-4 border-t border-gray-100">
-                    <button className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                    <button onClick={() => setViewing(workflow)} className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
                       View
                     </button>
-                    <button className="flex-1 px-3 py-2 text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
+                    <button onClick={() => setEditing(workflow)} className="flex-1 px-3 py-2 text-sm bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
                       Edit
                     </button>
                   </div>
@@ -292,6 +303,40 @@ export default function WorkflowPage() {
           </Link>
         </div>
       </div>
+    {viewing && (
+        <RecordDetailsDialog title={viewing.name} record={viewing as unknown as Record<string, unknown>} hide={['id']} onClose={() => setViewing(null)} />
+      )}
+      {editing && (
+        <RecordFormDialog
+          title={`Edit ${editing.name}`}
+          fields={TEMPLATE_FIELDS}
+          initial={editing as unknown as Record<string, unknown>}
+          onClose={() => setEditing(null)}
+          onSubmit={async (v) => {
+            const r = await workflowConfigTemplateService.update(COMPANY_ID, editing.id, {
+              name: String(v.name ?? '').trim(),
+              description: String(v.description ?? ''),
+              category: String(v.category ?? ''),
+              triggerType: String(v.triggerType ?? ''),
+              status: String(v.status ?? 'draft'),
+            });
+            setWorkflowTemplates((list) =>
+              list.map((w) =>
+                w.id === editing.id
+                  ? {
+                      ...w,
+                      name: r?.name ?? w.name,
+                      description: r?.description ?? '',
+                      category: r?.category ?? '',
+                      triggerType: r?.triggerType ?? '',
+                      status: (r?.status ?? w.status) as WorkflowTemplate['status'],
+                    }
+                  : w,
+              ),
+            );
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -29,6 +29,7 @@ import {
   Filter,
   ShoppingBag,
 } from 'lucide-react';
+import { exportReport } from '@/lib/report-export';
 
 // TypeScript Interfaces
 interface RFQItem {
@@ -240,6 +241,22 @@ export default function ViewRFQPage() {
   const rfqId = params.id as string;
 
   const [rfq, setRfq] = useState<RFQ | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [acting, setActing] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const act = async (fn: () => Promise<unknown>) => {
+    setActing(true);
+    setActionError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'The action failed');
+    } finally {
+      setActing(false);
+    }
+  };
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -264,7 +281,7 @@ export default function ViewRFQPage() {
     return () => {
       cancelled = true;
     };
-  }, [rfqId]);
+  }, [rfqId, reloadKey]);
 
   const [activeTab, setActiveTab] = useState<'overview' | 'quotes' | 'comparison'>('overview');
 
@@ -349,6 +366,11 @@ export default function ViewRFQPage() {
 
   return (
     <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
+      {actionError && (
+        <div className="fixed bottom-4 right-4 z-50 max-w-md rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow" onClick={() => setActionError(null)}>
+          {actionError}
+        </div>
+      )}
       {/* Header */}
       <div className="mb-3">
         <button
@@ -404,33 +426,33 @@ export default function ViewRFQPage() {
                 </button>
               )}
               {rfq.status === 'draft' && (
-                <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                <button
+                  disabled={acting}
+                  onClick={() => act(() => procurementRFQService.sendRFQ(rfqId))}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                >
                   <Send className="h-4 w-4" />
                   <span>Issue RFQ</span>
                 </button>
               )}
               {rfq.status === 'quotes_received' && (
-                <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                <button onClick={() => setActiveTab('comparison')} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
                   <CheckCircle className="h-4 w-4" />
                   <span>Evaluate</span>
                 </button>
               )}
               {rfq.status === 'evaluated' && (
-                <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                <button onClick={() => setActiveTab('comparison')} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
                   <Award className="h-4 w-4" />
                   <span>Award to Vendor</span>
                 </button>
               )}
               {(rfq.status === 'evaluated' || rfq.status === 'awarded') && (
-                <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <button onClick={() => router.push('/procurement/purchase-orders/create')} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                   <ShoppingBag className="h-4 w-4" />
                   <span>Create PO</span>
                 </button>
               )}
-              <button className="flex items-center space-x-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
-                <Ban className="h-4 w-4" />
-                <span>Cancel</span>
-              </button>
             </div>
           </div>
 
@@ -908,7 +930,10 @@ export default function ViewRFQPage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Quote Comparison</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button
+                onClick={() => exportReport(`RFQ ${rfq.rfqNumber} comparison`, rfq.vendors.filter((v) => v.status === 'submitted'))}
+                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
                 <Filter className="h-4 w-4" />
                 <span>Export Comparison</span>
               </button>
@@ -998,9 +1023,16 @@ export default function ViewRFQPage() {
                     Score: <span className="font-bold">{calculateScore(getLowestQuoteVendor())}/100</span>
                   </p>
                 </div>
-                <button className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold">
+                <button
+                  disabled={acting || rfq.status === 'awarded'}
+                  onClick={() => {
+                    const v = getLowestQuoteVendor();
+                    if (window.confirm(`Award this RFQ to ${v.vendorName}?`)) act(() => procurementRFQService.awardRFQ(rfqId, String(v.vendorId)));
+                  }}
+                  className="flex items-center space-x-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-semibold disabled:opacity-50"
+                >
                   <Award className="h-5 w-5" />
-                  <span>Award Contract</span>
+                  <span>{rfq.status === 'awarded' ? 'Awarded' : 'Award Contract'}</span>
                 </button>
               </div>
             </div>

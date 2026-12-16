@@ -247,7 +247,7 @@ function ClientHandoverPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}

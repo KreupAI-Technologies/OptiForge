@@ -196,9 +196,9 @@ export default function IoTPage() {
                                 <Wifi className="w-3 h-3" />
                                 Ping: {device.lastPing}
                             </span>
-                            <button className="text-xs font-medium text-blue-600 hover:text-blue-700">
+                            <Link href="/production/analytics/oee" className="text-xs font-medium text-blue-600 hover:text-blue-700">
                                 View Analytics
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 ))}

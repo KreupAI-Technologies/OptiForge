@@ -21,6 +21,8 @@ import {
     ChevronRight,
 } from 'lucide-react'
 import { WorkflowService, WorkflowStatistics } from '@/services/workflow.service'
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs'
+import { exportReport } from '@/lib/report-export'
 
 interface DelayAnalysis {
     workflowName: string
@@ -32,6 +34,7 @@ interface DelayAnalysis {
 }
 
 export default function DelayAnalysisPage() {
+    const [viewingDelay, setViewingDelay] = useState<Record<string, unknown> | null>(null)
     const [timeRange, setTimeRange] = useState<'7d' | '30d' | '90d'>('30d')
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -141,6 +144,9 @@ export default function DelayAnalysisPage() {
 
     return (
         <div className="p-6 space-y-3">
+            {viewingDelay && (
+                <RecordDetailsDialog title="Delay details" record={viewingDelay} onClose={() => setViewingDelay(null)} />
+            )}
             {/* Header */}
             <div className="flex justify-between items-start">
                 <div>
@@ -157,7 +163,7 @@ export default function DelayAnalysisPage() {
                         <option value="30d">Last 30 days</option>
                         <option value="90d">Last 90 days</option>
                     </select>
-                    <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+                    <button onClick={() => exportReport('Delay Analysis', filteredData)} className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
                         <Download className="h-4 w-4" />
                         Export
                     </button>
@@ -324,7 +330,7 @@ export default function DelayAnalysisPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 whitespace-nowrap">
-                                        <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                                        <button onClick={() => setViewingDelay(delay as unknown as Record<string, unknown>)} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                                             View Details
                                             <ChevronRight className="h-4 w-4" />
                                         </button>

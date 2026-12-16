@@ -104,6 +104,24 @@ export const workflowRepositoryService = {
     return Array.isArray(res.data) ? res.data : [];
   },
 
+  /** Create a draft definition. */
+  async createDefinition(data: Partial<WorkflowDefinitionDTO>): Promise<WorkflowDefinitionDTO> {
+    const res = await apiClient.post<WorkflowDefinitionDTO>(`${BASE}/definitions`, data);
+    return res.data;
+  },
+
+  /** Save a definition's steps/triggers (kept as a draft until activated). */
+  async updateDefinition(id: string, data: Partial<WorkflowDefinitionDTO>): Promise<WorkflowDefinitionDTO> {
+    const res = await apiClient.put<WorkflowDefinitionDTO>(`${BASE}/definitions/${id}`, data);
+    return res.data;
+  },
+
+  /** Make a definition live. */
+  async activateDefinition(id: string): Promise<WorkflowDefinitionDTO> {
+    const res = await apiClient.put<WorkflowDefinitionDTO>(`${BASE}/definitions/${id}/activate`, {});
+    return res.data;
+  },
+
   /** List workflow instances (execution logs), most recent first. */
   async getInstances(filters?: {
     status?: string;

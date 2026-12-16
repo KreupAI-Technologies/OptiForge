@@ -40,7 +40,9 @@ export default function WorkflowDesignerPage() {
       .then((data) => {
         if (!active) return;
         setDefinitions(data);
-        if (data.length > 0) setSelectedId(data[0].id);
+        const wanted = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('id') : null;
+        if (wanted && data.some((d) => d.id === wanted)) setSelectedId(wanted);
+        else if (data.length > 0) setSelectedId(data[0].id);
       })
       .catch((e) => {
         if (active) setError(e?.message ?? 'Failed to load workflow definitions');
@@ -53,7 +55,45 @@ export default function WorkflowDesignerPage() {
     };
   }, []);
 
-  const selected = definitions.find((d) => d.id === selectedId) ?? null;
+  const saved = definitions.find((d) => d.id === selectedId) ?? null;
+  // Unsaved step edits per definition.
+  const [drafts, setDrafts] = useState<Record<string, NonNullable<WorkflowDefinitionDTO['steps']>>>({});
+  const [saving, setSaving] = useState(false);
+  const selected = saved ? { ...saved, steps: drafts[saved.id] ?? saved.steps ?? [] } : null;
+  const dirty = Boolean(saved && drafts[saved.id]);
+
+  const editSteps = (fn: (steps: NonNullable<WorkflowDefinitionDTO['steps']>) => NonNullable<WorkflowDefinitionDTO['steps']>) => {
+    if (!saved) return;
+    setDrafts((d) => ({ ...d, [saved.id]: fn(d[saved.id] ?? saved.steps ?? []) }));
+  };
+
+  const addStep = (type: string, label: string) =>
+    editSteps((steps) => {
+      const id = `step-${Date.now().toString(36)}`;
+      const next = [...steps, { id, name: `${label} ${steps.length + 1}`, actions: [{ type, order: 1 }], nextSteps: [] as string[] }];
+      // Chain the previous step to the new one.
+      if (steps.length) {
+        const prev = next[steps.length - 1];
+        next[steps.length - 1] = { ...prev, nextSteps: Array.from(new Set([...(prev.nextSteps ?? []), id])) };
+      }
+      return next;
+    });
+
+  const removeStep = (idx: number) =>
+    editSteps((steps) => {
+      const gone = steps[idx]?.id;
+      return steps
+        .filter((_, i) => i !== idx)
+        .map((st) => ({ ...st, nextSteps: (st.nextSteps ?? []).filter((n) => n !== gone) }));
+    });
+
+  const renameStep = (idx: number) => {
+    const current = selected?.steps?.[idx];
+    if (!current) return;
+    const name = window.prompt('Step name', current.name);
+    if (!name || !name.trim()) return;
+    editSteps((steps) => steps.map((st, i) => (i === idx ? { ...st, name: name.trim() } : st)));
+  };
 
   const nodeTypes = [
     { id: 'start', name: 'Start', icon: Circle, color: 'bg-green-500' },
@@ -65,11 +105,26 @@ export default function WorkflowDesignerPage() {
     { id: 'end', name: 'End', icon: CheckCircle, color: 'bg-red-500' },
   ];
 
-  // No drag-drop persistence yet; the visual editor is read-only over real
-  // definitions. Save is a labeled no-op until an authoring endpoint is wired.
-  const handleSave = () => {
-    setSaveMsg('Visual editing is read-only for now — changes are not saved.');
-    setTimeout(() => setSaveMsg(null), 4000);
+  const handleSave = async (publish: boolean) => {
+    if (!saved) return;
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      let next = saved;
+      if (drafts[saved.id]) next = await workflowRepositoryService.updateDefinition(saved.id, { steps: drafts[saved.id] });
+      if (publish) next = await workflowRepositoryService.activateDefinition(saved.id);
+      setDefinitions((list) => list.map((d) => (d.id === saved.id ? { ...d, ...next } : d)));
+      setDrafts((d) => {
+        const { [saved.id]: _drop, ...rest } = d;
+        return rest;
+      });
+      setSaveMsg(publish ? 'Workflow saved and activated.' : 'Draft saved.');
+    } catch (e) {
+      setSaveMsg(e instanceof Error ? e.message : 'Could not save the workflow');
+    } finally {
+      setSaving(false);
+      setTimeout(() => setSaveMsg(null), 5000);
+    }
   };
 
   return (
@@ -94,15 +149,17 @@ export default function WorkflowDesignerPage() {
             </div>
             <div className="flex gap-3">
               <button
-                onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                onClick={() => handleSave(false)}
+                disabled={!saved || saving || !dirty}
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
                 Save as Draft
               </button>
               <button
-                onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700"
+                onClick={() => handleSave(true)}
+                disabled={!saved || saving}
+                className="flex items-center gap-2 px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50"
               >
                 <Play className="w-4 h-4" />
                 Publish
@@ -197,7 +254,10 @@ export default function WorkflowDesignerPage() {
                   return (
                     <button
                       key={node.id}
-                      className="w-full flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-cyan-500 hover:bg-cyan-50 transition-colors"
+                      onClick={() => addStep(node.id, node.name)}
+                      disabled={!saved}
+                      title={saved ? `Add a ${node.name} step` : 'Select a workflow first'}
+                      className="disabled:opacity-50 w-full flex items-center gap-3 p-3 border border-gray-200 rounded-lg hover:border-cyan-500 hover:bg-cyan-50 transition-colors"
                     >
                       <div className={`${node.color} w-8 h-8 rounded flex items-center justify-center`}>
                         <Icon className="w-4 h-4 text-white" />
@@ -217,11 +277,7 @@ export default function WorkflowDesignerPage() {
                 <h3 className="font-semibold text-gray-900">
                   {selected ? `${selected.name} — Steps` : 'Workflow Canvas'}
                 </h3>
-                <div className="flex gap-2">
-                  <button className="p-2 text-gray-600 hover:bg-gray-100 rounded">
-                    <Settings className="w-4 h-4" />
-                  </button>
-                </div>
+                {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
               </div>
 
               <div className="p-6 h-full overflow-auto">
@@ -254,7 +310,14 @@ export default function WorkflowDesignerPage() {
                             {idx + 1}
                           </div>
                           <div className="flex-1">
-                            <p className="font-medium text-gray-900">{step.name}</p>
+                            <div className="flex items-center justify-between gap-2">
+                              <button onClick={() => renameStep(idx)} title="Rename step" className="font-medium text-gray-900 hover:text-cyan-700 text-left">
+                                {step.name}
+                              </button>
+                              <button onClick={() => removeStep(idx)} title="Remove step" className="text-xs text-gray-400 hover:text-red-600">
+                                Remove
+                              </button>
+                            </div>
                             {step.description && (
                               <p className="text-sm text-gray-600 mt-0.5">
                                 {step.description}

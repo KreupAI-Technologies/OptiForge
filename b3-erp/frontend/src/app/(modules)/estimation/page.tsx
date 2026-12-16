@@ -14,6 +14,7 @@ import {
   ArrowUpRight,
   BarChart3
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 
 interface EstimationStats {
   totalEstimates: number
@@ -59,6 +60,7 @@ const STATUS_MAP: Record<string, Estimate['status']> = {
 }
 
 export default function EstimationDashboard() {
+  const router = useRouter()
   const [stats, setStats] = useState<EstimationStats>({
     totalEstimates: 0,
     pendingEstimates: 0,
@@ -196,7 +198,7 @@ export default function EstimationDashboard() {
             <h1 className="text-3xl font-bold text-gray-900">Estimation & Costing</h1>
             <p className="text-gray-600 mt-1">Project estimation, cost calculation, and quotation management</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md">
+          <button onClick={() => router.push('/estimation/costing/add')} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-cyan-600 text-white rounded-lg hover:from-teal-700 hover:to-cyan-700 transition-all shadow-md">
             <Calculator className="h-5 w-5" />
             New Estimate
           </button>
@@ -256,7 +258,7 @@ export default function EstimationDashboard() {
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Recent Estimates</h2>
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                <button onClick={() => router.push('/estimation/costing')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
@@ -302,7 +304,7 @@ export default function EstimationDashboard() {
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Recent Activities</h2>
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                <button onClick={() => router.push('/estimation/costing')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>

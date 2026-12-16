@@ -253,7 +253,7 @@ export default function PackagingOperationsPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                             Select Project
                                         </Button>
                                     </CardFooter>

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, FileText, Calendar, DollarSign, User, TrendingUp, Download, Filter, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 import { costEstimateService } from '@/services/estimation-cost-estimate.service';
+import { exportReport } from '@/lib/report-export';
 
 interface CostEstimation {
   id: string;
@@ -227,7 +228,7 @@ export default function CostingPage() {
           <option value="rejected">Rejected</option>
           <option value="expired">Expired</option>
         </select>
-        <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button onClick={() => exportReport('Cost Estimates', filteredEstimations)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
           <Download className="h-4 w-4" />
           <span>Export</span>
         </button>

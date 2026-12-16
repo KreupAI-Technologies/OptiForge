@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState } from 'react'
 import { Grid, Search, Star, Zap, Database, Mail, MessageSquare, Cloud, Code, Lock, Globe, Check } from 'lucide-react'
 
@@ -379,16 +380,15 @@ export default function IntegrationCatalog() {
               </div>
 
               <div className="p-4 bg-gray-50 border-t border-gray-200 flex gap-2">
-                <button
-                  disabled={integration.status === 'coming-soon'}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-                >
-                  {integration.status === 'active' ? 'Configure' : integration.status === 'coming-soon' ? 'Coming Soon' : 'Install'}
-                </button>
-                {integration.documentation && integration.status !== 'coming-soon' && (
-                  <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-100">
-                    Docs
-                  </button>
+                {integration.status === 'coming-soon' ? (
+                  <span className="flex-1 px-4 py-2 bg-gray-300 text-white rounded text-center cursor-not-allowed">Coming Soon</span>
+                ) : (
+                  <Link
+                    href="/it-admin/system/integrations"
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-center"
+                  >
+                    {integration.status === 'active' ? 'Configure' : 'Install'}
+                  </Link>
                 )}
               </div>
             </div>

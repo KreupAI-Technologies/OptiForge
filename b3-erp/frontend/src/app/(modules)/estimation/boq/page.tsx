@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, ClipboardList, Calendar, User, Package, DollarSign, CheckCircle, Clock, Download, ChevronLeft, ChevronRight, FileText, Hash, AlertCircle } from 'lucide-react';
 import { estimationBOQService } from '@/services/estimation-boq.service';
+import { exportReport } from '@/lib/report-export';
 
 interface BOQ {
   id: string;
@@ -227,7 +228,7 @@ export default function BOQPage() {
           <option value="in_costing">In Costing</option>
           <option value="completed">Completed</option>
         </select>
-        <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button onClick={() => exportReport('Bills of Quantities', filteredBOQs)} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
           <Download className="h-4 w-4" />
           <span>Export</span>
         </button>

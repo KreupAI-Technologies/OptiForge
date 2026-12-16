@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, Heart, Share2, MoreHorizontal, Image, FileText, Send, ThumbsUp, MessageCircle, AlertCircle } from 'lucide-react';
-import { collaborationService } from '@/services/collaboration.service';
+import { collaborationService, type ActivityType } from '@/services/collaboration.service';
+import apiClient from '@/lib/api-client';
 
 interface FeedPost {
     id: number | string;
@@ -80,20 +81,40 @@ export default function ActivityFeedPage() {
 
     const [newPost, setNewPost] = useState('');
 
-    const handlePost = () => {
-        if (!newPost.trim()) return;
-        const post: FeedPost = {
-            id: Date.now(),
-            author: 'You',
-            role: 'Current User',
-            time: 'Just now',
-            content: newPost,
-            likes: 0,
-            comments: 0,
-            hasImage: false,
-        };
-        setPosts([post, ...posts]);
-        setNewPost('');
+    const [posting, setPosting] = useState(false);
+    const [postError, setPostError] = useState<string | null>(null);
+
+    const handlePost = async () => {
+        const text = newPost.trim();
+        if (!text || posting) return;
+        setPosting(true);
+        setPostError(null);
+        try {
+            const { data: profile } = await apiClient.get('/auth/profile');
+            const userName = [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || profile?.username || profile?.email || 'User';
+            const saved = await collaborationService.logActivity({
+                companyId: COMPANY_ID,
+                userId: String(profile?.id ?? ''),
+                userName,
+                activityType: 'comment_added' as unknown as ActivityType,
+                description: text,
+            });
+            setPosts((prev) => [{
+                id: saved?.id ?? Date.now(),
+                author: userName,
+                role: 'Post',
+                time: 'Just now',
+                content: text,
+                likes: 0,
+                comments: 0,
+                hasImage: false,
+            }, ...prev]);
+            setNewPost('');
+        } catch (e) {
+            setPostError(e instanceof Error ? e.message : 'Could not publish post');
+        } finally {
+            setPosting(false);
+        }
     };
 
     return (
@@ -116,16 +137,7 @@ export default function ActivityFeedPage() {
                                 rows={2}
                             />
                             <div className="flex justify-between items-center mt-4 pt-4 border-t border-gray-100">
-                                <div className="flex gap-2">
-                                    <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg flex items-center gap-2 text-sm font-medium">
-                                        <Image className="w-5 h-5 text-green-500" />
-                                        Photo
-                                    </button>
-                                    <button className="p-2 text-gray-500 hover:bg-gray-100 rounded-lg flex items-center gap-2 text-sm font-medium">
-                                        <FileText className="w-5 h-5 text-blue-500" />
-                                        File
-                                    </button>
-                                </div>
+                                <div className="text-sm text-red-600">{postError}</div>
                                 <button
                                     onClick={handlePost}
                                     disabled={!newPost.trim()}
@@ -174,9 +186,6 @@ export default function ActivityFeedPage() {
                                         <p className="text-xs text-gray-500">{post.role} • {post.time}</p>
                                     </div>
                                 </div>
-                                <button className="text-gray-400 hover:text-gray-600">
-                                    <MoreHorizontal className="w-5 h-5" />
-                                </button>
                             </div>
 
                             <p className="text-gray-800 mb-2 whitespace-pre-wrap">{post.content}</p>
@@ -188,18 +197,14 @@ export default function ActivityFeedPage() {
                             )}
 
                             <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-                                <button className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors">
+                                <span className="flex items-center gap-2 text-gray-500">
                                     <ThumbsUp className="w-5 h-5" />
                                     <span className="text-sm font-medium">{post.likes} Likes</span>
-                                </button>
-                                <button className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors">
+                                </span>
+                                <span className="flex items-center gap-2 text-gray-500">
                                     <MessageCircle className="w-5 h-5" />
                                     <span className="text-sm font-medium">{post.comments} Comments</span>
-                                </button>
-                                <button className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors ml-auto">
-                                    <Share2 className="w-5 h-5" />
-                                    <span className="text-sm font-medium">Share</span>
-                                </button>
+                                </span>
                             </div>
                         </div>
                     ))}

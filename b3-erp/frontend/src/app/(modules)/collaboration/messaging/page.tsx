@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, MoreVertical, Phone, Video, Info, Paperclip, Smile, Send, Check, CheckCheck } from 'lucide-react';
+import { Search, Plus, Send, Check, CheckCheck } from 'lucide-react';
+import apiClient from '@/lib/api-client';
 import { collaborationOrphanService, type CollabChannelItem, type CollabMessageItem } from '@/services/collaboration.service';
 
 interface ChatView { id: string; name: string; type: string; lastMessage: string; time: string; unread: number; status?: string; }
@@ -20,6 +21,46 @@ export default function MessagingPage() {
     const [messages, setMessages] = useState<MessageView[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [search, setSearch] = useState('');
+    const [me, setMe] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [msgReload, setMsgReload] = useState(0);
+    const [sending, setSending] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    useEffect(() => {
+        apiClient.get('/auth/profile').then(({ data }) => setMe(data?.id ? String(data.id) : null)).catch(() => setMe(null));
+    }, []);
+
+    const createChannel = async () => {
+        const name = window.prompt('New channel name');
+        if (!name || !name.trim()) return;
+        setActionError(null);
+        try {
+            const created = await collaborationOrphanService.createChannel(name.trim());
+            setReloadKey((k) => k + 1);
+            if (created?.id) setSelectedChat(String(created.id));
+        } catch (e) {
+            setActionError(e instanceof Error ? e.message : 'Could not create channel');
+        }
+    };
+
+    const send = async () => {
+        const text = messageInput.trim();
+        if (!text || !selectedChat || sending) return;
+        setSending(true);
+        setActionError(null);
+        try {
+            await collaborationOrphanService.sendMessage(selectedChat, text);
+            setMessageInput('');
+            setMsgReload((k) => k + 1);
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setActionError(e instanceof Error ? e.message : 'Could not send message');
+        } finally {
+            setSending(false);
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -39,7 +80,7 @@ export default function MessagingPage() {
                     status: c.status,
                 }));
                 setChats(mapped);
-                if (mapped.length > 0) setSelectedChat(mapped[0].id);
+                if (mapped.length > 0) setSelectedChat((cur) => cur || mapped[0].id);
             } catch (err) {
                 if (!cancelled) {
                     setLoadError(err instanceof Error ? err.message : 'Failed to load channels');
@@ -51,7 +92,7 @@ export default function MessagingPage() {
         };
         load();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
     useEffect(() => {
         if (!selectedChat) { setMessages([]); return; }
@@ -65,7 +106,7 @@ export default function MessagingPage() {
                     sender: m.senderName ?? 'Unknown',
                     text: m.content ?? '',
                     time: formatTime(m.sentAt ?? m.createdAt),
-                    isMe: (m.status === 'read' || m.status === 'delivered' || m.status === 'sent') && !!m.senderId && m.senderName === 'You',
+                    isMe: !!me && !!m.senderId && String(m.senderId) === me,
                     status: m.status,
                 })));
             } catch {
@@ -74,9 +115,11 @@ export default function MessagingPage() {
         };
         load();
         return () => { cancelled = true; };
-    }, [selectedChat]);
+    }, [selectedChat, me, msgReload]);
 
     const activeChat = chats.find((c) => c.id === selectedChat);
+    const q = search.trim().toLowerCase();
+    const visibleChats = chats.filter((c) => !q || c.name.toLowerCase().includes(q) || c.lastMessage.toLowerCase().includes(q));
 
     return (
         <div className="flex h-screen bg-white overflow-hidden">
@@ -85,7 +128,7 @@ export default function MessagingPage() {
                 <div className="p-4 border-b border-gray-200">
                     <div className="flex justify-between items-center mb-2">
                         <h1 className="text-xl font-bold text-gray-900">Messages</h1>
-                        <button className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100">
+                        <button onClick={createChannel} title="New channel" className="p-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100">
                             <Plus className="w-5 h-5" />
                         </button>
                     </div>
@@ -93,7 +136,9 @@ export default function MessagingPage() {
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input
                             type="text"
-                            placeholder="Search messages..."
+                            placeholder="Search conversations..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
@@ -104,9 +149,9 @@ export default function MessagingPage() {
                         <div className="p-4 text-sm text-gray-500">Loading channels…</div>
                     ) : loadError ? (
                         <div className="p-4 text-sm text-red-600">{loadError}</div>
-                    ) : chats.length === 0 ? (
+                    ) : visibleChats.length === 0 ? (
                         <div className="p-4 text-sm text-gray-500">No conversations found.</div>
-                    ) : chats.map((chat) => (
+                    ) : visibleChats.map((chat) => (
                         <button
                             key={chat.id}
                             onClick={() => setSelectedChat(chat.id)}
@@ -152,17 +197,6 @@ export default function MessagingPage() {
                             <p className="text-xs text-gray-500">{activeChat?.type === 'channel' ? `${activeChat?.unread ?? 0} unread` : (activeChat?.status ?? '')}</p>
                         </div>
                     </div>
-                    <div className="flex gap-2">
-                        <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                            <Phone className="w-5 h-5" />
-                        </button>
-                        <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                            <Video className="w-5 h-5" />
-                        </button>
-                        <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                            <Info className="w-5 h-5" />
-                        </button>
-                    </div>
                 </div>
 
                 {/* Messages List */}
@@ -201,21 +235,20 @@ export default function MessagingPage() {
 
                 {/* Message Input */}
                 <div className="p-4 bg-white border-t border-gray-200">
+                    {actionError && <div className="mb-2 text-sm text-red-600">{actionError}</div>}
                     <div className="flex items-center gap-2 bg-gray-50 p-2 rounded-xl border border-gray-200">
-                        <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors">
-                            <Plus className="w-5 h-5" />
-                        </button>
                         <input
                             type="text"
                             value={messageInput}
                             onChange={(e) => setMessageInput(e.target.value)}
-                            placeholder="Type a message..."
+                            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
+                            disabled={!selectedChat}
+                            placeholder={selectedChat ? 'Type a message...' : 'Select or create a channel first'}
                             className="flex-1 bg-transparent border-none focus:ring-0 text-gray-900 placeholder-gray-500"
                         />
-                        <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors">
-                            <Smile className="w-5 h-5" />
-                        </button>
                         <button
+                            onClick={send}
+                            disabled={!messageInput.trim() || !selectedChat || sending}
                             className={`p-2 rounded-lg transition-colors ${messageInput.trim()
                                     ? 'bg-blue-600 text-white hover:bg-blue-700'
                                     : 'bg-gray-200 text-gray-400 cursor-not-allowed'

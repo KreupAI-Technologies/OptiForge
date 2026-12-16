@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Clock, Search, Filter, Download, User, Shield, AlertCircle, FileText } from 'lucide-react';
 import { AuditLogService } from '@/services/audit-log.service';
+import { exportReport } from '@/lib/report-export';
 
 interface AuditLogRow {
     id: string;
@@ -16,6 +17,8 @@ interface AuditLogRow {
 
 export default function AuditLogsPage() {
     const [logs, setLogs] = useState<AuditLogRow[]>([]);
+    const [query, setQuery] = useState('');
+    const [day, setDay] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -64,6 +67,18 @@ export default function AuditLogsPage() {
         };
     }, []);
 
+    const q = query.trim().toLowerCase();
+    const shown = logs.filter((l) => {
+        if (q && ![l.user, l.action, l.ip, l.details].some((v) => String(v ?? '').toLowerCase().includes(q))) return false;
+        if (day) {
+            const d = new Date(l.time);
+            if (Number.isNaN(d.getTime())) return String(l.time).startsWith(day);
+            const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            if (local !== day) return false;
+        }
+        return true;
+    });
+
     return (
         <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
             <div className="w-full space-y-3">
@@ -72,7 +87,10 @@ export default function AuditLogsPage() {
                         <h1 className="text-2xl font-bold text-gray-900">Audit Logs</h1>
                         <p className="text-sm text-gray-500 mt-1">Detailed record of system events and user activities</p>
                     </div>
-                    <button className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
+                    <button
+                        onClick={() => exportReport('Audit Logs', shown)}
+                        className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2"
+                    >
                         <Download className="w-4 h-4" />
                         Export CSV
                     </button>
@@ -103,18 +121,30 @@ export default function AuditLogsPage() {
                         <input
                             type="text"
                             placeholder="Search logs by user, action, or IP..."
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
                             className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
                     </div>
                     <div className="flex gap-2">
                         <input
                             type="date"
+                            value={day}
+                            onChange={(e) => setDay(e.target.value)}
                             className="px-4 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
-                        <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2">
-                            <Filter className="w-4 h-4" />
-                            Filters
-                        </button>
+                        {(query || day) && (
+                            <button
+                                onClick={() => {
+                                    setQuery('');
+                                    setDay('');
+                                }}
+                                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium flex items-center gap-2"
+                            >
+                                <Filter className="w-4 h-4" />
+                                Clear
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -132,7 +162,7 @@ export default function AuditLogsPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200">
-                            {logs.map((log) => (
+                            {shown.map((log) => (
                                 <tr key={log.id} className="hover:bg-gray-50">
                                     <td className="px-3 py-2 text-sm text-gray-600 whitespace-nowrap">{log.time}</td>
                                     <td className="px-3 py-2 font-medium text-gray-900">{log.action}</td>

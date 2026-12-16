@@ -430,9 +430,9 @@ export default function WorkflowDashboardPage() {
                         </div>
                       </div>
 
-                      <button className="p-2 hover:bg-gray-100 rounded-lg">
+                      <span className="p-2 rounded-lg" aria-hidden>
                         <Eye className="h-4 w-4 text-gray-400" />
-                      </button>
+                      </span>
                     </div>
                   </div>
 

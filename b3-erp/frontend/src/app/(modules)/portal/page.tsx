@@ -69,10 +69,10 @@ export default function CustomerPortalPage() {
                     <p className="text-gray-600 mt-1">Here's what's happening with your projects</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button className="p-2 bg-white rounded-full border border-gray-200 text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-colors relative">
+                    <Link href="/notifications" title="Notifications" className="p-2 bg-white rounded-full border border-gray-200 text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-colors relative">
                         <Bell className="w-5 h-5" />
                         {orders.length > 0 && <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"></span>}
-                    </button>
+                    </Link>
                     <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-full border border-gray-200">
                         <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold">
                             AC
@@ -181,9 +181,9 @@ export default function CustomerPortalPage() {
                             ))}
                         </div>
                     )}
-                    <button className="w-full mt-6 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-blue-500 hover:text-blue-600 transition-colors">
-                        Upload Document
-                    </button>
+                    <Link href="/portal/documents" className="block text-center w-full mt-6 py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:border-blue-500 hover:text-blue-600 transition-colors">
+                        View All Documents
+                    </Link>
                 </div>
             </div>
         </div>

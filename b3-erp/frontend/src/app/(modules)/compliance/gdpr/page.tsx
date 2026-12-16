@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Lock, User, Download, Trash2, CheckCircle, Clock, XCircle, Search, Filter } from 'lucide-react';
 import { ComplianceService, ComplianceDataRequest, DataRequestSummary } from '@/services/compliance.service';
+import { exportReport } from '@/lib/report-export';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 
 interface DsrRow {
     id: string;
@@ -26,6 +28,8 @@ function mapRequest(r: ComplianceDataRequest): DsrRow {
 
 export default function GDPRPage() {
     const [requests, setRequests] = useState<DsrRow[]>([]);
+    const [query, setQuery] = useState('');
+    const [viewing, setViewing] = useState<DsrRow | null>(null);
     const [summary, setSummary] = useState<DataRequestSummary | null>(null);
 
     useEffect(() => {
@@ -37,6 +41,9 @@ export default function GDPRPage() {
             .catch(() => setSummary(null));
     }, []);
 
+    const q = query.trim().toLowerCase();
+    const shown = requests.filter((r) => !q || [r.id, r.user, r.type, r.status].some((v) => String(v ?? '').toLowerCase().includes(q)));
+
     return (
         <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
             <div className="w-full space-y-3">
@@ -46,13 +53,12 @@ export default function GDPRPage() {
                         <p className="text-sm text-gray-500 mt-1">Manage Data Subject Requests (DSRs) and privacy settings</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2">
+                        <button
+                            onClick={() => exportReport('Data Subject Requests', shown)}
+                            className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium flex items-center gap-2"
+                        >
                             <Download className="w-4 h-4" />
                             Export Log
-                        </button>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center gap-2">
-                            <Lock className="w-4 h-4" />
-                            Privacy Settings
                         </button>
                     </div>
                 </div>
@@ -87,12 +93,11 @@ export default function GDPRPage() {
                                 <input
                                     type="text"
                                     placeholder="Search requests..."
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
                                     className="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
-                            <button className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50">
-                                <Filter className="w-4 h-4 text-gray-500" />
-                            </button>
                         </div>
                     </div>
                     <table className="w-full text-left">
@@ -108,7 +113,7 @@ export default function GDPRPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-200">
-                            {requests.map((req) => (
+                            {shown.map((req) => (
                                 <tr key={req.id} className="hover:bg-gray-50">
                                     <td className="px-3 py-2 font-medium text-gray-900">{req.id}</td>
                                     <td className="px-3 py-2 text-sm text-gray-600 flex items-center gap-2">
@@ -129,13 +134,16 @@ export default function GDPRPage() {
                                     <td className="px-3 py-2 text-sm text-gray-600">{req.date}</td>
                                     <td className="px-3 py-2 text-sm text-gray-600">{req.deadline}</td>
                                     <td className="px-3 py-2">
-                                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">View Details</button>
+                                        <button onClick={() => setViewing(req)} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View Details</button>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
+            {viewing && (
+                <RecordDetailsDialog title={`Request ${viewing.id}`} record={viewing as unknown as Record<string, unknown>} onClose={() => setViewing(null)} />
+            )}
             </div>
         </div>
     );

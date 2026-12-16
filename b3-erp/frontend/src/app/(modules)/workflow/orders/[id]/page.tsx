@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import {
     ArrowLeft,
@@ -172,14 +173,28 @@ export default function WorkflowOrderDetailPage() {
                             </p>
                         </div>
                         <div className="flex items-center gap-3">
-                            <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center gap-2">
+                            <Link
+                                href={order.invoices?.[0]?.id ? `/sales/invoices/${order.invoices[0].id}` : `/sales/orders/${order.orderId}`}
+                                title={order.invoices?.[0]?.id ? 'Open the invoice' : 'Not invoiced yet: open the sales order'}
+                                className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center gap-2"
+                            >
                                 <FileText className="h-4 w-4" />
-                                Invoice
-                            </button>
-                            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
-                                <Truck className="h-4 w-4" />
-                                Track Shipment
-                            </button>
+                                {order.invoices?.[0]?.id ? 'Invoice' : 'Sales Order'}
+                            </Link>
+                            {order.shipments?.[0]?.id ? (
+                                <Link
+                                    href={`/logistics/shipping/view/${order.shipments[0].id}`}
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                                >
+                                    <Truck className="h-4 w-4" />
+                                    Track Shipment
+                                </Link>
+                            ) : (
+                                <span className="px-4 py-2 bg-gray-100 text-gray-500 rounded-lg flex items-center gap-2" title="No shipment has been created for this order yet">
+                                    <Truck className="h-4 w-4" />
+                                    Not shipped yet
+                                </span>
+                            )}
                         </div>
                     </div>
                 </div>

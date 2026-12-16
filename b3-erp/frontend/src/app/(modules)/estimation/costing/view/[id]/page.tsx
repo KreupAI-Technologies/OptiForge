@@ -22,6 +22,7 @@ import {
   Percent,
   Calculator,
 } from 'lucide-react';
+import { exportReport } from '@/lib/report-export';
 
 interface CostItem {
   id: string;
@@ -228,13 +229,9 @@ export default function ViewCostingPage() {
                 <Edit className="h-4 w-4" />
                 <span>Edit</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+              <button onClick={() => costing && exportReport(`Cost estimate ${costing.id}`, { ...costing, items: costItems })} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
                 <Download className="h-4 w-4" />
                 <span>Export</span>
-              </button>
-              <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                <MoreVertical className="h-5 w-5 text-gray-600" />
-                <span className="text-gray-700">More</span>
               </button>
             </div>
           </div>
