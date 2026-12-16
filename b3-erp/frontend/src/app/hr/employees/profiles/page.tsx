@@ -1,6 +1,9 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
+import { AttachmentsService } from '@/services/attachments.service';
 import { User, Search, Plus, Edit, Eye, Mail, Phone, MapPin, Calendar, Briefcase, Filter, Download, Upload, Building2, Users, Award, Clock, X } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
@@ -157,6 +160,54 @@ export default function EmployeeProfilesPage() {
       cancelled = true;
     };
   }, [reloadKey]);
+
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState<string | null>(null);
+
+  /** Bulk import: one employee per spreadsheet row; failures are listed by row. */
+  const handleImport = async (file: File) => {
+    setImporting(true);
+    setActionError(null);
+    setImportNote(null);
+    try {
+      const { rows } = await AttachmentsService.parseSpreadsheet(file);
+      const v = (r: Record<string, unknown>, ...keys: string[]) => {
+        for (const k of keys) {
+          const hit = Object.keys(r).find((h) => h.replace(/[\s_]/g, '').toLowerCase() === k.toLowerCase());
+          if (hit && r[hit] !== undefined && r[hit] !== null && String(r[hit]).trim() !== '') return String(r[hit]).trim();
+        }
+        return undefined;
+      };
+      const failed: string[] = [];
+      let created = 0;
+      for (const [i, r] of rows.entries()) {
+        try {
+          await HrPagesService.createEmployee({
+            employeeCode: v(r, 'employeeCode', 'code'),
+            firstName: v(r, 'firstName'),
+            lastName: v(r, 'lastName'),
+            dateOfBirth: v(r, 'dateOfBirth', 'dob'),
+            gender: v(r, 'gender'),
+            personalEmail: v(r, 'email', 'personalEmail'),
+            mobileNumber: v(r, 'phone', 'mobileNumber', 'mobile'),
+            departmentId: v(r, 'departmentId'),
+            designationId: v(r, 'designationId'),
+            joiningDate: v(r, 'joiningDate'),
+            currentAddress: v(r, 'address', 'currentAddress'),
+          });
+          created++;
+        } catch (err) {
+          failed.push(`row ${i + 2}: ${err instanceof Error ? err.message : 'failed'}`);
+        }
+      }
+      setImportNote(`Imported ${created} of ${rows.length} rows.${failed.length ? ` Not imported: ${failed.slice(0, 5).join('; ')}${failed.length > 5 ? ` and ${failed.length - 5} more` : ''}` : ''}`);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Import failed');
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const handleCreateProfile = async (data: any) => {
     setActionError(null);
@@ -324,6 +375,7 @@ export default function EmployeeProfilesPage() {
           {loadError}
         </div>
       )}
+      {importNote && <div className="mb-3 p-3 rounded-lg bg-blue-50 text-sm text-blue-800">{importNote}</div>}
       {actionError && (
         <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {actionError}
@@ -378,14 +430,15 @@ export default function EmployeeProfilesPage() {
             <span className="text-sm text-gray-500">({filteredData.length} profiles)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportToCsv('employee-profiles', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <label title="CSV or Excel with columns employeeCode, firstName, lastName, dateOfBirth, gender, email, phone, departmentId, designationId, joiningDate, address" className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 cursor-pointer">
               <Upload className="h-4 w-4" />
-              Import
-            </button>
+              {importing ? 'Importing…' : 'Import'}
+              <input type="file" accept=".csv,.xlsx,.xls" className="hidden" disabled={importing} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleImport(f); }} />
+            </label>
             <button
               onClick={() => setIsAddModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
@@ -742,11 +795,11 @@ export default function EmployeeProfilesPage() {
 
               {/* Action Buttons */}
               <div className="flex justify-end gap-3 mt-6 pt-6 border-t">
-                <button className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <Link href={`/hr/employees/edit/${selectedProfile.id}`} className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                   <Edit className="w-4 h-4 inline mr-2" />
                   Edit Profile
-                </button>
-                <button className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                </Link>
+                <button onClick={() => window.print()} className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
                   <Download className="w-4 h-4 inline mr-2" />
                   Download PDF
                 </button>

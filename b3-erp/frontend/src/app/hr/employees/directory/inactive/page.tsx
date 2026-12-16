@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
 import { UserX, Search, Filter, X, Download, Calendar, Mail, Phone, Building, Briefcase } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
@@ -227,8 +229,8 @@ export default function InactiveEmployeesPage() {
       accessor: 'id',
       sortable: false,
       align: 'right',
-      render: () => (
-        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">View Details</button>
+      render: (value: any) => (
+        <Link href={`/hr/employees/view/${value}`} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View Details</Link>
       )
     }
   ];
@@ -262,7 +264,7 @@ export default function InactiveEmployeesPage() {
           </h1>
           <p className="text-gray-600 mt-1">Separated and inactive employee records</p>
         </div>
-        <button className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button onClick={() => exportToCsv('inactive-employees', filteredData as unknown as Record<string, unknown>[])} className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
           <Download className="w-4 h-4" />
           Export
         </button>

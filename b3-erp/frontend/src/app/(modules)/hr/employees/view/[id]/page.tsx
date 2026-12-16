@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { AttendanceService } from '@/services/attendance.service';
 import { LeaveService } from '@/services/leave.service';
 import { EmployeeService } from '@/services/employee.service';
+import EmployeeDocuments from '@/components/hr/EmployeeDocuments';
 import {
   ArrowLeft,
   Edit2,
@@ -107,41 +108,6 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
   const params = use(paramsPromise);
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'overview' | 'attendance' | 'leave' | 'documents' | 'activity'>('overview');
-  const [selectedDocCategory, setSelectedDocCategory] = useState<string>('all');
-  const [uploadFiles, setUploadFiles] = useState<File[]>([]);
-
-  const handleDocumentCategoryClick = (category: string) => {
-    setSelectedDocCategory(category);
-    // In a real app, this would filter the documents displayed
-    console.log(`Filtering documents by category: ${category}`);
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const files = Array.from(e.target.files);
-      setUploadFiles([...uploadFiles, ...files]);
-      // In a real app, you would upload these files to the server
-      console.log('Files to upload:', files);
-      alert(`Selected ${files.length} file(s) for upload`);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const files = Array.from(e.dataTransfer.files);
-      setUploadFiles([...uploadFiles, ...files]);
-      console.log('Files dropped:', files);
-      alert(`Dropped ${files.length} file(s) for upload`);
-    }
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([]);
   const [leaveRecords, setLeaveRecords] = useState<LeaveRecord[]>([]);
@@ -889,169 +855,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                   Employee Documents Vault
                 </h3>
 
-                {/* Document Categories */}
-                <div className="grid grid-cols-4 gap-2">
-                  <div
-                    onClick={() => handleDocumentCategoryClick('identity')}
-                    className={`p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border cursor-pointer hover:shadow-lg transition-all ${
-                      selectedDocCategory === 'identity' ? 'border-blue-500 shadow-lg ring-2 ring-blue-200' : 'border-blue-200'
-                    }`}
-                  >
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-3">
-                      <FileText className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div className="text-2xl font-bold text-blue-600 mb-1">12</div>
-                    <div className="text-sm text-gray-600">Identity Docs</div>
-                  </div>
-                  <div
-                    onClick={() => handleDocumentCategoryClick('certifications')}
-                    className={`p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border cursor-pointer hover:shadow-lg transition-all ${
-                      selectedDocCategory === 'certifications' ? 'border-green-500 shadow-lg ring-2 ring-green-200' : 'border-green-200'
-                    }`}
-                  >
-                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-3">
-                      <Award className="w-6 h-6 text-green-600" />
-                    </div>
-                    <div className="text-2xl font-bold text-green-600 mb-1">8</div>
-                    <div className="text-sm text-gray-600">Certifications</div>
-                  </div>
-                  <div
-                    onClick={() => handleDocumentCategoryClick('hr-forms')}
-                    className={`p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border cursor-pointer hover:shadow-lg transition-all ${
-                      selectedDocCategory === 'hr-forms' ? 'border-purple-500 shadow-lg ring-2 ring-purple-200' : 'border-purple-200'
-                    }`}
-                  >
-                    <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-3">
-                      <FileText className="w-6 h-6 text-purple-600" />
-                    </div>
-                    <div className="text-2xl font-bold text-purple-600 mb-1">5</div>
-                    <div className="text-sm text-gray-600">HR Forms</div>
-                  </div>
-                  <div
-                    onClick={() => handleDocumentCategoryClick('all')}
-                    className={`p-6 bg-gradient-to-br from-orange-50 to-red-50 rounded-xl border cursor-pointer hover:shadow-lg transition-all ${
-                      selectedDocCategory === 'all' ? 'border-orange-500 shadow-lg ring-2 ring-orange-200' : 'border-orange-200'
-                    }`}
-                  >
-                    <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-3">
-                      <FileText className="w-6 h-6 text-orange-600" />
-                    </div>
-                    <div className="text-2xl font-bold text-orange-600 mb-1">15</div>
-                    <div className="text-sm text-gray-600">All Documents</div>
-                  </div>
-                </div>
-
-                {/* Document List */}
-                <div className="space-y-3">
-                  {/* Identity Documents */}
-                  <div className="border border-gray-200 rounded-lg p-3">
-                    <div className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <User className="w-5 h-5 text-blue-600" />
-                      Identity Documents
-                    </div>
-                    <div className="space-y-2">
-                      {['Aadhaar Card.pdf', 'PAN Card.pdf', 'Passport Copy.pdf', 'Driving License.pdf'].map((doc) => (
-                        <div key={doc} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
-                              <FileText className="w-5 h-5 text-red-600" />
-                            </div>
-                            <div>
-                              <div className="font-semibold text-gray-900">{doc}</div>
-                              <div className="text-xs text-gray-600">Uploaded on 15 Mar 2020 • 234 KB</div>
-                            </div>
-                          </div>
-                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                            View
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Certifications */}
-                  <div className="border border-gray-200 rounded-lg p-3">
-                    <div className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <Award className="w-5 h-5 text-green-600" />
-                      Professional Certifications
-                    </div>
-                    <div className="space-y-2">
-                      {[
-                        'B.Tech Degree Certificate.pdf',
-                        'Six Sigma Green Belt.pdf',
-                        'Lean Manufacturing Certificate.pdf',
-                        'Safety Training Completion.pdf',
-                      ].map((doc) => (
-                        <div key={doc} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                              <Award className="w-5 h-5 text-green-600" />
-                            </div>
-                            <div>
-                              <div className="font-semibold text-gray-900">{doc}</div>
-                              <div className="text-xs text-gray-600">Valid until Dec 2026 • 156 KB</div>
-                            </div>
-                          </div>
-                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                            View
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* HR Forms */}
-                  <div className="border border-gray-200 rounded-lg p-3">
-                    <div className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-purple-600" />
-                      HR Forms & Agreements
-                    </div>
-                    <div className="space-y-2">
-                      {[
-                        'Employment Agreement.pdf',
-                        'Offer Letter.pdf',
-                        'NDA Agreement.pdf',
-                        'Background Verification Report.pdf',
-                      ].map((doc) => (
-                        <div key={doc} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                              <FileText className="w-5 h-5 text-purple-600" />
-                            </div>
-                            <div>
-                              <div className="font-semibold text-gray-900">{doc}</div>
-                              <div className="text-xs text-gray-600">Signed on 10 Mar 2020 • 512 KB</div>
-                            </div>
-                          </div>
-                          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium">
-                            View
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Upload New Document */}
-                <div
-                  onClick={() => document.getElementById('document-upload-input')?.click()}
-                  onDrop={handleDrop}
-                  onDragOver={handleDragOver}
-                  className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors cursor-pointer"
-                >
-                  <input
-                    id="document-upload-input"
-                    type="file"
-                    multiple
-                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                  <FileText className="w-12 h-12 text-gray-400 mb-3" />
-                  <div className="font-semibold text-gray-900 mb-1">Upload New Document</div>
-                  <div className="text-sm text-gray-600">Drag and drop files here or click to browse</div>
-                  <div className="text-xs text-gray-500 mt-2">Supports PDF, JPG, PNG, DOC, DOCX</div>
-                </div>
+                <EmployeeDocuments employeeId={params.id} />
 
                 {/* Skill Matrix */}
                 <div className="p-6 bg-gradient-to-br from-indigo-50 to-blue-50 rounded-xl border border-indigo-200">
