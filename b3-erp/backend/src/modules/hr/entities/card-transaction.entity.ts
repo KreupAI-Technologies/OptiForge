@@ -68,6 +68,15 @@ export class CardTransaction {
   @Column({ type: 'text', nullable: true })
   notes: string;
 
+  @Column({ type: 'varchar', nullable: true })
+  receiptUrl: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  decidedBy: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  decidedAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

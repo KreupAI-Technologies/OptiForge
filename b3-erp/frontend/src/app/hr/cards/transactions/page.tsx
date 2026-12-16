@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { CreditCard, Calendar, MapPin, TrendingUp, TrendingDown, Filter, Download, Receipt, AlertCircle } from 'lucide-react';
 import { HrSelfServiceService } from '@/services/hr-self-service.service';
+import { CardControls, RECEIPT_REQUIRED_FROM } from '@/services/hr-card-controls.service';
+import { exportToCsv } from '@/lib/export';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface Transaction {
@@ -20,7 +22,7 @@ interface Transaction {
   transactionDate: string;
   transactionTime: string;
   location: string;
-  status: 'approved' | 'pending' | 'rejected' | 'flagged';
+  status: 'approved' | 'pending' | 'rejected' | 'flagged' | 'under_review';
   receiptUploaded: boolean;
   notes?: string;
 }
@@ -32,6 +34,31 @@ export default function Page() {
   const [rows, setRows] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  // ?card=<number> narrows the list to one card (from card management / reconciliation).
+  const [cardFilter, setCardFilter] = useState('');
+  useEffect(() => {
+    setCardFilter(new URLSearchParams(window.location.search).get('card') ?? '');
+  }, []);
+
+  const act = async (id: string, fn: () => Promise<unknown>) => {
+    setBusyId(id);
+    setLoadError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'The action failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+  const ask = (question: string) => {
+    const v = window.prompt(question);
+    return v?.trim() ? v.trim() : null;
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -72,13 +99,13 @@ export default function Page() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredTransactions = rows.filter(t => {
     const statusMatch = selectedStatus === 'all' || t.status === selectedStatus;
     const cardTypeMatch = selectedCardType === 'all' || t.cardType === selectedCardType;
     const categoryMatch = selectedCategory === 'all' || t.category === selectedCategory;
-    return statusMatch && cardTypeMatch && categoryMatch;
+    return statusMatch && cardTypeMatch && categoryMatch && (!cardFilter || t.cardNumber === cardFilter);
   });
 
   const stats = {
@@ -92,7 +119,8 @@ export default function Page() {
     approved: 'bg-green-100 text-green-700',
     pending: 'bg-yellow-100 text-yellow-700',
     rejected: 'bg-red-100 text-red-700',
-    flagged: 'bg-orange-100 text-orange-700'
+    flagged: 'bg-orange-100 text-orange-700',
+    under_review: 'bg-blue-100 text-blue-700'
   };
 
   const categoryColors = {
@@ -220,7 +248,10 @@ export default function Page() {
             </select>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2">
+            <button
+              onClick={() => exportToCsv(`card-transactions${cardFilter ? `-${cardFilter}` : ''}-${new Date().toISOString().slice(0, 10)}`, filteredTransactions)}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm flex items-center justify-center gap-2"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>
@@ -312,29 +343,72 @@ export default function Page() {
               </div>
             )}
 
+            {openId === transaction.id && (
+              <div className="mb-2 grid grid-cols-2 gap-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700 md:grid-cols-4">
+                <span>Card: {transaction.cardNumber}</span>
+                <span>Transaction: {transaction.transactionId || '-'}</span>
+                <span>When: {transaction.transactionDate} {transaction.transactionTime}</span>
+                <span>Where: {transaction.location || '-'}</span>
+                {transaction.amount >= RECEIPT_REQUIRED_FROM && !transaction.receiptUploaded && (
+                  <span className="col-span-full text-red-600">A receipt is needed before this spend can be approved.</span>
+                )}
+              </div>
+            )}
+
             <div className="flex gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
+              <button
+                onClick={() => setOpenId(openId === transaction.id ? null : transaction.id)}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+              >
+                {openId === transaction.id ? 'Hide Details' : 'View Details'}
               </button>
-              {transaction.status === 'pending' && (
+              {(transaction.status === 'pending' || transaction.status === 'under_review') && (
                 <>
-                  <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm">
+                  <button
+                    onClick={() => act(transaction.id, () => CardControls.approve(transaction.id))}
+                    disabled={busyId === transaction.id}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm disabled:opacity-50"
+                  >
                     Approve
                   </button>
-                  <button className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
+                  <button
+                    onClick={() => {
+                      const reason = ask('Why is this spend rejected? (it will be recovered from the cardholder)');
+                      if (reason) act(transaction.id, () => CardControls.reject(transaction.id, reason));
+                    }}
+                    disabled={busyId === transaction.id}
+                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm disabled:opacity-50"
+                  >
                     Reject
                   </button>
                 </>
               )}
               {transaction.status === 'flagged' && (
-                <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm">
+                <button
+                  onClick={() => {
+                    const note = ask('What needs checking on this spend?');
+                    if (note) act(transaction.id, () => CardControls.review(transaction.id, note));
+                  }}
+                  disabled={busyId === transaction.id}
+                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm disabled:opacity-50"
+                >
                   Review
                 </button>
               )}
-              {!transaction.receiptUploaded && (
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                  Upload Receipt
-                </button>
+              {!transaction.receiptUploaded && transaction.status !== 'rejected' && (
+                <label className="cursor-pointer px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+                  {busyId === transaction.id ? 'Uploading…' : 'Upload Receipt'}
+                  <input
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (file) act(transaction.id, () => CardControls.uploadReceipt(transaction.id, file));
+                    }}
+                  />
+                </label>
               )}
             </div>
           </div>
