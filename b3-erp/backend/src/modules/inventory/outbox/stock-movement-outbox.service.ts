@@ -16,7 +16,9 @@ import { StockEntryService } from '../services/stock-entry.service';
 import {
   QueuedStockMovement,
   STOCK_MOVEMENT_OUTBOX_EVENT,
+  STOCK_MOVEMENT_POSTED_EVENT,
   StockMovementOutboxStatus,
+  StockMovementPostedEvent,
 } from './stock-movement-outbox.entity';
 
 /** Attempts before a movement is parked as FAILED for someone to look at. */
@@ -97,6 +99,7 @@ export class StockMovementOutboxService implements OnApplicationBootstrap, OnMod
   async processOne(): Promise<boolean> {
     let claimed: ClaimedRow | null = null;
     let ledgerQueued = false;
+    let posted: StockMovementPostedEvent | null = null;
     try {
       const done = await this.prisma.$transaction(
         async (tx) => {
@@ -138,12 +141,20 @@ export class StockMovementOutboxService implements OnApplicationBootstrap, OnMod
                 lastError: null,
               },
             });
+            posted = {
+              companyId: row.companyId,
+              sourceType: row.sourceType,
+              sourceId: row.sourceId,
+              stockEntryId: entry.id,
+            };
           });
           return true;
         },
         { timeout: 60_000 },
       );
       if (ledgerQueued) this.events?.emit(LEDGER_OUTBOX_EVENT);
+      // After commit: e.g. putaway tasks for the goods a receipt brought in.
+      if (posted) this.events?.emit(STOCK_MOVEMENT_POSTED_EVENT, posted);
       return done;
     } catch (err: any) {
       const row = claimed as ClaimedRow | null;
