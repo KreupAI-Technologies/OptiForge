@@ -1,95 +1,109 @@
-import { apiClient } from './http';
+import { apiClient, apiError } from './http';
+
+const wrap = <T>(p: Promise<T>, msg: string): Promise<T> =>
+  p.catch((e) => {
+    throw apiError(e, msg);
+  });
 
 // ==================== TypeScript Interfaces ====================
 
-export type ProductStatus = 'active' | 'inactive' | 'discontinued';
-
+/** Mirrors backend entities/product-configuration.entity.ts CPQProduct. */
 export interface CPQProduct {
   id: string;
   companyId: string;
   sku: string;
   name: string;
-  description?: string;
+  description?: string | null;
   category: string;
-  subcategory?: string;
+  subCategory?: string | null;
   basePrice: number;
   currency: string;
-  status: ProductStatus;
+  unit?: string | null;
   isConfigurable: boolean;
-  hasOptions: boolean;
-  minQuantity: number;
-  maxQuantity?: number;
-  leadTimeDays: number;
-  imageUrl?: string;
-  specifications?: Record<string, unknown>;
-  tags?: string[];
+  isActive: boolean;
+  images?: { url: string; isPrimary: boolean; altText: string }[] | null;
+  specifications?: { name: string; value: string; unit?: string }[] | null;
+  attributes?: Record<string, unknown> | null;
+  weight?: number | null;
+  manufacturerId?: string | null;
+  manufacturerPartNumber?: string | null;
+  leadTimeDays?: number | null;
+  createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
+/** Mirrors backend ProductOption (cpq_product_options). */
 export interface ProductOption {
   id: string;
   companyId: string;
   productId: string;
   optionGroupName: string;
   optionName: string;
-  optionType: 'single_select' | 'multi_select' | 'text' | 'number' | 'boolean';
+  description?: string | null;
+  selectionType: 'single' | 'multiple' | 'dropdown' | 'text' | 'number';
   isRequired: boolean;
-  priceImpact: number;
-  priceImpactType: 'fixed' | 'percentage';
-  displayOrder: number;
-  values?: { value: string; label: string; priceAdjustment?: number }[];
+  priceAdjustment: number;
+  priceAdjustmentType: 'fixed' | 'percentage';
+  sortOrder: number;
   isActive: boolean;
+  validationRules?: Record<string, unknown> | null;
 }
 
+/** Mirrors backend ProductBundle (cpq_product_bundles). */
 export interface ProductBundle {
   id: string;
   companyId: string;
-  bundleSku: string;
-  bundleName: string;
-  description?: string;
-  bundleType: 'fixed' | 'configurable';
+  bundleCode: string;
+  name: string;
+  description?: string | null;
+  bundleType: 'fixed' | 'configurable' | 'dynamic';
   basePrice: number;
   discountPercentage: number;
-  finalPrice: number;
+  currency: string;
   isActive: boolean;
-  validFrom?: string;
-  validTo?: string;
-  items: BundleItem[];
+  validFrom?: string | null;
+  validUntil?: string | null;
 }
 
 export interface BundleItem {
   id: string;
   bundleId: string;
   productId: string;
-  productName?: string;
+  product?: CPQProduct;
   quantity: number;
+  minQuantity?: number | null;
+  maxQuantity?: number | null;
   isOptional: boolean;
-  priceOverride?: number;
-  displayOrder: number;
+  allowQuantityChange?: boolean;
+  itemDiscountPercentage?: number | null;
+  sortOrder: number;
 }
 
-export interface ConfigurationRule {
-  id: string;
-  companyId: string;
-  ruleName: string;
-  ruleType: 'requires' | 'excludes' | 'recommends' | 'price_adjustment';
-  priority: number;
-  conditions: Record<string, unknown>;
-  actions: Record<string, unknown>;
-  isActive: boolean;
+export interface SelectedOption {
+  optionId: string;
+  optionName: string;
+  value: unknown;
+  priceAdjustment: number;
 }
 
+/** Mirrors backend ProductConfiguration (cpq_product_configurations). */
 export interface ProductConfiguration {
   id: string;
   companyId: string;
+  configurationNumber: string;
+  name?: string | null;
   productId: string;
-  configurationName: string;
-  selectedOptions: Record<string, unknown>;
-  calculatedPrice: number;
-  isValid: boolean;
-  validationErrors?: string[];
-  createdBy: string;
+  customerId?: string | null;
+  quoteId?: string | null;
+  selectedOptions: SelectedOption[];
+  basePrice: number;
+  optionsTotal: number;
+  totalPrice: number;
+  currency: string;
+  status: 'draft' | 'valid' | 'invalid' | 'expired';
+  validationErrors?: { field: string; message: string }[] | null;
+  createdBy?: string | null;
   createdAt: string;
 }
 
@@ -106,12 +120,14 @@ class CPQProductService {
 
   async findAllProducts(filters?: {
     category?: string;
-    status?: ProductStatus;
+    isActive?: boolean;
     isConfigurable?: boolean;
+    search?: string;
   }): Promise<CPQProduct[]> {
     const params = new URLSearchParams();
     if (filters?.category) params.append('category', filters.category);
-    if (filters?.status) params.append('status', filters.status);
+    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
+    if (filters?.search) params.append('search', filters.search);
     if (filters?.isConfigurable !== undefined) params.append('isConfigurable', String(filters.isConfigurable));
     const response = await apiClient.get<CPQProduct[]>(`${this.baseUrl}?${params.toString()}`);
     return response.data;
@@ -131,58 +147,123 @@ class CPQProductService {
     await apiClient.delete(`${this.baseUrl}/${id}`);
   }
 
+  /** CRUD adapter for the generic maintenance screen. */
+  readonly products = {
+    list: () => wrap(this.findAllProducts(), 'Could not load products'),
+    create: (data: Partial<CPQProduct>) => wrap(this.createProduct(data), 'Could not create the product'),
+    update: (id: string, data: Partial<CPQProduct>) => wrap(this.updateProduct(id, data), 'Could not update the product'),
+    remove: (id: string) => wrap(this.deleteProduct(id), 'Could not delete the product'),
+  };
+
   // Options
-  async findProductOptions(productId: string): Promise<ProductOption[]> {
-    const response = await apiClient.get<ProductOption[]>(`${this.baseUrl}/${productId}/options`);
-    return response.data;
+  findProductOptions(productId: string): Promise<ProductOption[]> {
+    return wrap(apiClient.get<ProductOption[]>(`${this.baseUrl}/${productId}/options`).then((r) => r.data), 'Could not load options');
   }
 
-  async createOption(productId: string, data: Partial<ProductOption>): Promise<ProductOption> {
-    const response = await apiClient.post<ProductOption>(`${this.baseUrl}/${productId}/options`, data);
-    return response.data;
+  createOption(productId: string, data: Partial<ProductOption>): Promise<ProductOption> {
+    return wrap(apiClient.post<ProductOption>(`${this.baseUrl}/${productId}/options`, data).then((r) => r.data), 'Could not create the option');
+  }
+
+  updateOption(id: string, data: Partial<ProductOption>): Promise<ProductOption> {
+    return wrap(apiClient.patch<ProductOption>(`${this.baseUrl}/options/${id}`, data).then((r) => r.data), 'Could not update the option');
+  }
+
+  deleteOption(id: string): Promise<void> {
+    return wrap(apiClient.delete(`${this.baseUrl}/options/${id}`).then(() => undefined), 'Could not delete the option');
   }
 
   // Bundles
-  async findAllBundles(filters?: { isActive?: boolean }): Promise<ProductBundle[]> {
-    const params = new URLSearchParams();
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<ProductBundle[]>(`/cpq/bundles?${params.toString()}`);
-    return response.data;
-  }
-
-  async findBundleById(id: string): Promise<ProductBundle> {
-    const response = await apiClient.get<ProductBundle>(`/cpq/bundles/${id}`);
-    return response.data;
-  }
-
-  async calculateBundlePrice(bundleId: string): Promise<{ basePrice: number; discount: number; finalPrice: number }> {
-    const response = await apiClient.get<{ basePrice: number; discount: number; finalPrice: number }>(
-      `/cpq/bundles/${bundleId}/calculate-price`
+  findAllBundles(filters?: { isActive?: boolean }): Promise<ProductBundle[]> {
+    return wrap(
+      apiClient.get<ProductBundle[]>(`${this.baseUrl}/bundles`, { params: filters }).then((r) => r.data),
+      'Could not load bundles',
     );
-    return response.data;
   }
 
-  // Configurations
-  async validateConfiguration(
-    productId: string,
-    selectedOptions: Record<string, unknown>
-  ): Promise<{ isValid: boolean; errors: string[]; warnings: string[] }> {
-    const response = await apiClient.post<{ isValid: boolean; errors: string[]; warnings: string[] }>(
-      `${this.baseUrl}/${productId}/validate-configuration`,
-      { selectedOptions }
-    );
-    return response.data;
+  findBundleItems(id: string): Promise<BundleItem[]> {
+    return wrap(apiClient.get<BundleItem[]>(`${this.baseUrl}/bundles/${id}/items`).then((r) => r.data), 'Could not load bundle items');
   }
 
-  async calculateConfigurationPrice(
-    productId: string,
-    selectedOptions: Record<string, unknown>
-  ): Promise<{ basePrice: number; optionsPrice: number; totalPrice: number }> {
-    const response = await apiClient.post<{ basePrice: number; optionsPrice: number; totalPrice: number }>(
-      `${this.baseUrl}/${productId}/calculate-price`,
-      { selectedOptions }
+  /** CRUD adapter for the bundle screen: items travel with the bundle. */
+  readonly bundles = {
+    list: () => this.findAllBundles(),
+    create: (data: Partial<ProductBundle> & { items?: Partial<BundleItem>[] }) => {
+      const { items, ...bundle } = data;
+      return wrap(
+        apiClient.post<ProductBundle>(`${this.baseUrl}/bundles`, { bundle, items: items ?? [] }).then((r) => r.data),
+        'Could not create the bundle',
+      );
+    },
+    update: async (id: string, data: Partial<ProductBundle> & { items?: Partial<BundleItem>[] }) => {
+      const { items, ...bundle } = data;
+      const saved = await wrap(
+        apiClient.patch<ProductBundle>(`${this.baseUrl}/bundles/${id}`, bundle).then((r) => r.data),
+        'Could not update the bundle',
+      );
+      if (items) {
+        await wrap(apiClient.patch(`${this.baseUrl}/bundles/${id}/items`, items), 'Could not update the bundle items');
+      }
+      return saved;
+    },
+    remove: (id: string) =>
+      wrap(apiClient.delete(`${this.baseUrl}/bundles/${id}`).then(() => undefined), 'Could not delete the bundle'),
+  };
+
+  bundlePrice(id: string): Promise<{ baseTotal: number; discountAmount: number; finalPrice: number }> {
+    return wrap(
+      apiClient.get<{ baseTotal: number; discountAmount: number; finalPrice: number }>(`${this.baseUrl}/bundles/${id}/price`).then((r) => r.data),
+      'Could not price the bundle',
     );
-    return response.data;
+  }
+
+  /** CRUD adapter for one product's options. */
+  optionsOf(productId: string) {
+    return {
+      list: () => this.findProductOptions(productId),
+      create: (data: Partial<ProductOption>) => this.createOption(productId, data),
+      update: (id: string, data: Partial<ProductOption>) => this.updateOption(id, data),
+      remove: (id: string) => this.deleteOption(id),
+    };
+  }
+
+  findBundleById(id: string): Promise<ProductBundle> {
+    return wrap(apiClient.get<ProductBundle>(`${this.baseUrl}/bundles/${id}`).then((r) => r.data), 'Could not load the bundle');
+  }
+
+  // Configurations: create, then validate and price on the server.
+  createConfiguration(data: {
+    productId: string;
+    name?: string;
+    customerId?: string;
+    selectedOptions: SelectedOption[];
+  }): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.post<ProductConfiguration>(`${this.baseUrl}/configurations`, data).then((r) => r.data),
+      'Could not save the configuration',
+    );
+  }
+
+  updateConfiguration(id: string, data: Partial<ProductConfiguration>): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.patch<ProductConfiguration>(`${this.baseUrl}/configurations/${id}`, data).then((r) => r.data),
+      'Could not update the configuration',
+    );
+  }
+
+  validateConfiguration(id: string): Promise<{ isValid: boolean; errors: { field: string; message: string }[] }> {
+    return wrap(
+      apiClient
+        .post<{ isValid: boolean; errors: { field: string; message: string }[] }>(`${this.baseUrl}/configurations/${id}/validate`)
+        .then((r) => r.data),
+      'Could not validate the configuration',
+    );
+  }
+
+  calculateConfigurationPrice(id: string): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.post<ProductConfiguration>(`${this.baseUrl}/configurations/${id}/calculate-price`).then((r) => r.data),
+      'Could not price the configuration',
+    );
   }
 }
 

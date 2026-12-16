@@ -64,6 +64,14 @@ export interface CPQCompatibilityEntry {
 export const cpqCompatibilityService = {
   findAll: () =>
     getJson<CPQCompatibilityEntry>('/cpq/compatibility-entries'),
+  /** CRUD adapter for the maintenance screen. */
+  list: () => getJson<CPQCompatibilityEntry>('/cpq/compatibility-entries'),
+  create: (data: Partial<CPQCompatibilityEntry>) => postJson<CPQCompatibilityEntry>('/cpq/compatibility-entries', data),
+  update: (id: string, data: Partial<CPQCompatibilityEntry>) =>
+    patchJson<CPQCompatibilityEntry>(`/cpq/compatibility-entries/${id}`, data),
+  remove: async (id: string) => {
+    await deleteJson(`/cpq/compatibility-entries/${id}`);
+  },
 };
 
 // ==================== Cross-sell (guided-selling/cross-sell) ============

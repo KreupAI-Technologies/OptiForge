@@ -121,14 +121,6 @@ export class CPQSettingsController {
     });
   }
 
-  @Get('workflows/:id')
-  findWorkflowById(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<CPQApprovalWorkflow> {
-    return this.cpqSettingsService.findWorkflowById(companyId, id);
-  }
-
   @Get('workflows/applicable')
   getApplicableWorkflow(
     @Headers('x-company-id') companyId: string,
@@ -143,6 +135,14 @@ export class CPQSettingsController {
       amount ? parseFloat(amount) : undefined,
       discountPercentage ? parseFloat(discountPercentage) : undefined,
     );
+  }
+
+  @Get('workflows/:id')
+  findWorkflowById(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQApprovalWorkflow> {
+    return this.cpqSettingsService.findWorkflowById(companyId, id);
   }
 
   @Patch('workflows/:id')

@@ -76,6 +76,10 @@ export interface PricingCrudProps<T extends Row> {
   stats?: { label: string; value: (rows: T[]) => React.ReactNode }[];
   /** Extra toolbar content (e.g. a calculator) rendered after the buttons. */
   toolbar?: React.ReactNode;
+  /** The resource has no isActive flag: hide the status column and toggle. */
+  noActive?: boolean;
+  /** Extra per-row actions; a returned promise is awaited and the list reloads. */
+  rowActions?: (row: T) => { label: string; icon: React.ReactNode; run: () => unknown; done?: string }[];
   /** Cleans the draft before it is sent (drop UI-only keys, derive fields). */
   beforeSave?: (draft: Record<string, any>) => Record<string, any>;
 }
@@ -629,7 +633,7 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
                   {c.label}
                 </th>
               ))}
-              <th className="px-3 py-2 font-medium">Status</th>
+              {!props.noActive && <th className="px-3 py-2 font-medium">Status</th>}
               <th className="px-3 py-2 text-right font-medium">Actions</th>
             </tr>
           </thead>
@@ -656,6 +660,7 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
                       {c.render(r)}
                     </td>
                   ))}
+{!props.noActive && (
                   <td className="px-3 py-2 align-top">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}
@@ -663,7 +668,24 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
                       {r.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
+                  )}
                   <td className="whitespace-nowrap px-3 py-2 text-right align-top">
+                    {props.rowActions?.(r).map((a) => (
+                      <button
+                        key={a.label}
+                        type="button"
+                        title={a.label}
+                        disabled={busy === `${r.id}:${a.label}`}
+                        onClick={() => {
+                          if (a.done) run(`${r.id}:${a.label}`, async () => a.run(), a.done);
+                          else a.run();
+                        }}
+                        className="mr-2 text-gray-600 hover:text-gray-900 disabled:opacity-50"
+                      >
+                        {a.icon}
+                      </button>
+                    ))}
+                    {!props.noActive && (
                     <button
                       type="button"
                       title={r.isActive ? 'Deactivate' : 'Activate'}
@@ -679,6 +701,7 @@ export function PricingCrud<T extends Row>(props: PricingCrudProps<T>) {
                     >
                       <Power className="inline h-4 w-4" />
                     </button>
+                    )}
                     <button
                       type="button"
                       title="Edit"

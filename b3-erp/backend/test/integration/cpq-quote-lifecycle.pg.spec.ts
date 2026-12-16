@@ -11,6 +11,16 @@ import { QuoteService } from '../../src/modules/cpq/services/quote.service';
 import { CPQApprovalItem } from '../../src/modules/cpq/entities/cpq-approval-item.entity';
 import { CPQApprovalItemService } from '../../src/modules/cpq/services/cpq-approval-item.service';
 import { ProposalContractService } from '../../src/modules/cpq/services/proposal-contract.service';
+import { ProductConfigurationService } from '../../src/modules/cpq/services/product-configuration.service';
+import {
+  BundleItem,
+  CompatibilityRule,
+  ConfigurationRule,
+  CPQProduct,
+  ProductBundle,
+  ProductConfiguration,
+  ProductOption,
+} from '../../src/modules/cpq/entities/product-configuration.entity';
 import { CPQAnalyticsDashboardsService } from '../../src/modules/cpq/services/cpq-analytics-dashboards.service';
 import {
   ContentLibraryItem,
@@ -216,6 +226,44 @@ describePg('CPQ quote lifecycle', () => {
     expect(all.metrics.totalQuotes).toBe(recent.metrics.totalQuotes + 1);
     expect(all.topPerformers.find((r) => r.name === 'rep')?.quotes).toBeGreaterThan(0);
     expect(all.turnaroundTime.reduce((n, b) => n + b.count, 0)).toBeGreaterThan(0);
+  });
+
+  it('configurations are priced from the option catalogue and bundles stay in their company', async () => {
+    const catalog = new ProductConfigurationService(
+      ds.getRepository(CPQProduct),
+      ds.getRepository(ProductOption),
+      ds.getRepository(ProductBundle),
+      ds.getRepository(BundleItem),
+      ds.getRepository(ConfigurationRule),
+      ds.getRepository(CompatibilityRule),
+      ds.getRepository(ProductConfiguration),
+    );
+    const product = await rep(() =>
+      catalog.createProduct(A, { sku: 'KIT-1', name: 'Kitchen line', category: 'Kitchens', basePrice: 1000, currency: 'INR', isConfigurable: true } as Partial<CPQProduct>),
+    );
+    const opt = (o: Partial<ProductOption>) => rep(() => catalog.createOption(A, product.id, { isActive: true, sortOrder: 0, ...o }));
+    const steel = await opt({ optionGroupName: 'Finish', optionName: 'Steel', selectionType: 'single', isRequired: true, priceAdjustment: 200, priceAdjustmentType: 'fixed' });
+    const warranty = await opt({ optionGroupName: 'Extras', optionName: 'Warranty', selectionType: 'multiple', priceAdjustment: 10, priceAdjustmentType: 'percentage' });
+    const shelves = await opt({ optionGroupName: 'Shelves', optionName: 'Shelf', selectionType: 'number', priceAdjustment: 50, priceAdjustmentType: 'fixed' });
+
+    const sel = (id: string, value: unknown = true) => ({ optionId: id, optionName: 'x', value, priceAdjustment: 999_999 });
+    const config = await rep(() =>
+      catalog.createConfiguration(A, { productId: product.id, selectedOptions: [sel(warranty.id), sel(shelves.id, 3)], totalPrice: 1 } as never),
+    );
+    expect(config).toMatchObject({ status: 'draft', createdBy: 'rep' });
+    const missing = await rep(() => catalog.validateConfiguration(A, config.id));
+    expect(missing.isValid).toBe(false);
+    expect(missing.errors.map((e) => e.field)).toContain('Finish');
+
+    await rep(() => catalog.updateConfiguration(A, config.id, { selectedOptions: [sel(steel.id), sel(warranty.id), sel(shelves.id, 3)] }));
+    expect((await rep(() => catalog.validateConfiguration(A, config.id))).isValid).toBe(true);
+    const priced = await rep(() => catalog.calculateConfigurationPrice(A, config.id));
+    expect(Number(priced.totalPrice)).toBe(1000 + 200 + 100 + 150);
+
+    const bundle = await rep(() => catalog.createBundle(A, { bundleCode: 'B-1', name: 'Starter' } as Partial<ProductBundle>, [{ productId: product.id, quantity: 2 }]));
+    const OTHER = '00000000-0000-4000-8000-0000000000c2';
+    await expect(catalog.updateBundleItems(OTHER, bundle.id, [])).rejects.toThrow(/not found/);
+    expect(await rep(() => catalog.findBundleItems(A, bundle.id))).toHaveLength(1);
   });
 
   it('a legal review is a recorded sign-off that does not move its contract', async () => {

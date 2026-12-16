@@ -85,6 +85,15 @@ export class CPQCompatibilityEntryController {
     return this.service.create(companyId, data);
   }
 
+  @Patch(':id')
+  update(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CPQCompatibilityEntry)) data: Partial<CPQCompatibilityEntry>,
+  ): Promise<CPQCompatibilityEntry> {
+    return this.service.update(companyId, id, data);
+  }
+
   @Delete(':id')
   remove(
     @Headers('x-company-id') companyId: string,

@@ -124,7 +124,11 @@ export interface QuoteItem {
 }
 
 export type QuoteLineInput = Pick<QuoteItem, 'sku' | 'name' | 'quantity'> &
-  Partial<Pick<QuoteItem, 'productId' | 'description' | 'unit' | 'listPrice' | 'costPrice' | 'discountPercentage' | 'notes'>>;
+  Partial<Pick<QuoteItem, 'productId' | 'description' | 'unit' | 'listPrice' | 'costPrice' | 'discountPercentage' | 'notes'>> & {
+    /** The product configuration this line was priced from. */
+    configurationId?: string;
+    selectedOptions?: { optionId: string; optionName: string; value: unknown; priceAdjustment: number }[];
+  };
 
 export interface QuoteTemplate {
   id: string;

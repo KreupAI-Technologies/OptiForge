@@ -1,349 +1,451 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { cpqConfigStepService } from '@/services/cpq/cpq-orphans.service'
+import { AlertCircle, CheckCircle, ChevronLeft, ChevronRight, FileText, Settings } from 'lucide-react'
+import { crmService } from '@/services/crm.service'
 import {
-  Settings,
-  ChevronRight,
-  Check,
-  Plus,
-  Minus,
-  DollarSign,
-  Info,
-  ShoppingCart,
-  FileText,
-  Save
-} from 'lucide-react'
-import {
-  GenerateQuoteModal,
-  QuoteSuccessModal,
-  SaveConfigModal
-} from '@/components/cpq/ConfiguratorModals'
+  cpqProductService,
+  CPQProduct,
+  ProductConfiguration,
+  ProductOption,
+  SelectedOption,
+} from '@/services/cpq/cpq-product.service'
+import { cpqQuoteService } from '@/services/cpq/cpq-quote.service'
+import { errorText } from '@/services/cpq/http'
+import { money, Notice, NoticeState } from '@/components/cpq/CpqUi'
 
-interface ConfigStep {
-  id: string
-  title: string
-  completed: boolean
-  active: boolean
-}
+type Choice = Record<string, unknown> // optionId -> value (true for picked options, text or quantity)
 
-interface ConfigOption {
-  id: string
-  name: string
-  price: number
-  selected: boolean
-  image: string
-}
-
+/**
+ * Product configurator: pick a configurable product, choose its options
+ * group by group, then save the configuration so the server validates it
+ * (required groups, configuration rules) and prices it from the option
+ * catalogue. A valid configuration becomes a draft quote line.
+ */
 export default function CPQProductsConfiguratorPage() {
   const router = useRouter()
-
-  const [steps, setSteps] = useState<ConfigStep[]>([
-    { id: '1', title: 'Kitchen Type', completed: true, active: false },
-    { id: '2', title: 'Size & Layout', completed: true, active: false },
-    { id: '3', title: 'Cabinet Materials', completed: false, active: true },
-    { id: '4', title: 'Countertop', completed: false, active: false },
-    { id: '5', title: 'Appliances', completed: false, active: false },
-    { id: '6', title: 'Accessories', completed: false, active: false },
-    { id: '7', title: 'Review & Quote', completed: false, active: false }
-  ])
+  const [products, setProducts] = useState<CPQProduct[]>([])
+  const [productId, setProductId] = useState('')
+  const [options, setOptions] = useState<ProductOption[]>([])
+  const [choice, setChoice] = useState<Choice>({})
+  const [step, setStep] = useState(0)
+  const [config, setConfig] = useState<ProductConfiguration | null>(null)
+  const [errors, setErrors] = useState<{ field: string; message: string }[]>([])
+  const [customers, setCustomers] = useState<{ id: string; name: string }[]>([])
+  const [customerId, setCustomerId] = useState('')
+  const [quantity, setQuantity] = useState(1)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<NoticeState>(null)
 
   useEffect(() => {
-    let active = true
-    cpqConfigStepService
-      .findAll()
-      .then((rows) => {
-        if (!active) return
-        if (!Array.isArray(rows) || rows.length === 0) return
-        const mapped: ConfigStep[] = rows.map((r, idx) => ({
-          id: r.id ?? String(idx + 1),
-          title: r.title ?? '',
-          completed: !!r.completed,
-          active: !!r.active
-        }))
-        setSteps(mapped)
+    const wanted = new URLSearchParams(window.location.search).get('productId')
+    cpqProductService
+      .findAllProducts({ isConfigurable: true, isActive: true })
+      .then((list) => {
+        setProducts(list)
+        setProductId(wanted && list.some((p) => p.id === wanted) ? wanted : list[0]?.id ?? '')
       })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
+      .catch((err) => setNotice({ kind: 'error', text: errorText(err, 'Could not load products') }))
+    crmService.customers
+      .getAll()
+      .then((res: any[]) =>
+        setCustomers((Array.isArray(res) ? res : []).map((c) => ({ id: String(c?.id ?? ''), name: c?.name ?? c?.companyName ?? 'Customer' }))),
+      )
+      .catch((err) => setNotice({ kind: 'error', text: errorText(err, 'Could not load customers') }))
   }, [])
 
-  const [cabinetOptions] = useState<ConfigOption[]>([
-    { id: 'CAB-001', name: 'Premium Plywood - Marine Grade', price: 150000, selected: false, image: '🪵' },
-    { id: 'CAB-002', name: 'MDF with Laminate Finish', price: 85000, selected: true, image: '📦' },
-    { id: 'CAB-003', name: 'Solid Wood - Oak', price: 280000, selected: false, image: '🌳' },
-    { id: 'CAB-004', name: 'Acrylic Finish Cabinets', price: 195000, selected: false, image: '✨' }
-  ])
+  useEffect(() => {
+    setChoice({})
+    setStep(0)
+    setConfig(null)
+    setErrors([])
+    if (!productId) return setOptions([])
+    cpqProductService
+      .findProductOptions(productId)
+      .then((list) => setOptions(list.filter((o) => o.isActive !== false)))
+      .catch((err) => setNotice({ kind: 'error', text: errorText(err, 'Could not load options') }))
+  }, [productId])
 
-  const [countertopOptions] = useState<ConfigOption[]>([
-    { id: 'CNT-001', name: 'Granite - Black Galaxy', price: 45000, selected: false, image: '⬛' },
-    { id: 'CNT-002', name: 'Quartz - White Carrara', price: 65000, selected: false, image: '⬜' },
-    { id: 'CNT-003', name: 'Marble - Italian Statuario', price: 95000, selected: false, image: '💎' },
-    { id: 'CNT-004', name: 'Solid Surface - Corian', price: 55000, selected: false, image: '🔲' }
-  ])
+  const product = products.find((p) => p.id === productId)
+  const groups = useMemo(() => {
+    const map = new Map<string, ProductOption[]>()
+    ;[...options]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .forEach((o) => map.set(o.optionGroupName, [...(map.get(o.optionGroupName) ?? []), o]))
+    return Array.from(map.entries()).map(([name, list]) => ({ name, list, required: list.some((o) => o.isRequired) }))
+  }, [options])
+  const reviewStep = groups.length
+  const base = Number(product?.basePrice) || 0
 
-  // Modal states
-  const [isGenerateQuoteModalOpen, setIsGenerateQuoteModalOpen] = useState(false)
-  const [isQuoteSuccessModalOpen, setIsQuoteSuccessModalOpen] = useState(false)
-  const [isSaveConfigModalOpen, setIsSaveConfigModalOpen] = useState(false)
-  const [generatedQuote, setGeneratedQuote] = useState<any>(null)
+  // Client-side estimate only; the saved configuration carries the server price.
+  const adjustment = (o: ProductOption) => {
+    const raw = Number(o.priceAdjustment) || 0
+    const per = o.priceAdjustmentType === 'percentage' ? (base * raw) / 100 : raw
+    const v = choice[o.id]
+    return o.selectionType === 'number' ? per * (Number(v) || 0) : per
+  }
+  const picked = options.filter((o) => {
+    const v = choice[o.id]
+    return v !== undefined && v !== '' && v !== false && !(o.selectionType === 'number' && !Number(v))
+  })
+  const estimate = base + picked.reduce((s, o) => s + adjustment(o), 0)
+  const groupDone = (g: (typeof groups)[number]) => g.list.some((o) => picked.includes(o))
 
-  const basePrice = 2800000
-  const selectedOptionsPrice = cabinetOptions.find(o => o.selected)?.price || 0
-  const totalPrice = basePrice + selectedOptionsPrice
+  const pickSingle = (g: (typeof groups)[number], id: string) =>
+    setChoice((c) => {
+      const next = { ...c }
+      g.list.forEach((o) => delete next[o.id])
+      if (id) next[id] = true
+      return next
+    })
 
-  // Handlers
-  const handleGenerateQuote = () => {
-    setIsGenerateQuoteModalOpen(true)
+  const selectedOptions = (): SelectedOption[] =>
+    picked.map((o) => ({
+      optionId: o.id,
+      optionName: `${o.optionGroupName}: ${o.optionName}`,
+      value: o.selectionType === 'text' || o.selectionType === 'number' ? choice[o.id] : true,
+      priceAdjustment: 0,
+    }))
+
+  const saveAndPrice = async () => {
+    if (!product) return
+    setBusy(true)
+    setNotice(null)
+    try {
+      const saved = config
+        ? await cpqProductService.updateConfiguration(config.id, { selectedOptions: selectedOptions(), customerId: customerId || null })
+        : await cpqProductService.createConfiguration({
+            productId: product.id,
+            name: `${product.name} configuration`,
+            customerId: customerId || undefined,
+            selectedOptions: selectedOptions(),
+          })
+      const result = await cpqProductService.validateConfiguration(saved.id)
+      const priced = await cpqProductService.calculateConfigurationPrice(saved.id)
+      setConfig({ ...priced, status: result.isValid ? 'valid' : 'invalid' })
+      setErrors(result.errors)
+      setNotice(
+        result.isValid
+          ? { kind: 'ok', text: `Configuration ${priced.configurationNumber} is valid at ${money(priced.totalPrice, priced.currency)}` }
+          : { kind: 'error', text: `Configuration ${priced.configurationNumber} has ${result.errors.length} problem(s)` },
+      )
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err) })
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const handleSaveQuote = (quoteData: any) => {
-    setGeneratedQuote(quoteData)
-    setIsGenerateQuoteModalOpen(false)
-    setIsQuoteSuccessModalOpen(true)
+  const createQuote = async () => {
+    if (!product || !config || config.status !== 'valid') return
+    const customer = customers.find((c) => c.id === customerId)
+    if (!customer) return setNotice({ kind: 'error', text: 'Pick the customer for the quote' })
+    setBusy(true)
+    try {
+      const quote = await cpqQuoteService.create({
+        quote: { customerId: customer.id, customerName: customer.name, name: `${product.name} (configured)`, currency: config.currency },
+        items: [
+          {
+            productId: product.id,
+            sku: product.sku,
+            name: product.name,
+            description: config.selectedOptions.map((o) => o.optionName).join('; '),
+            quantity: Math.max(1, quantity),
+            unit: product.unit ?? undefined,
+            listPrice: Number(config.totalPrice),
+            configurationId: config.id,
+            selectedOptions: config.selectedOptions,
+          },
+        ],
+      })
+      await cpqProductService.updateConfiguration(config.id, { quoteId: quote.id })
+      router.push(`/cpq/quotes/view/${quote.id}`)
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err) })
+    } finally {
+      setBusy(false)
+    }
   }
 
-  const handleSaveConfiguration = () => {
-    setIsSaveConfigModalOpen(true)
-  }
-
-  const handleSaveConfig = (configData: any) => {
-    console.log('Configuration saved:', configData)
-    setIsSaveConfigModalOpen(false)
-  }
-
-  const handleDownloadQuote = () => {
-    console.log('Downloading quote:', generatedQuote)
-    // In production, this would generate and download a PDF
-    const element = document.createElement('a')
-    const file = new Blob(
-      [`Quote ${generatedQuote?.quoteNumber}\n\nCustomer: ${generatedQuote?.customerName}\nTotal: ₹${(totalPrice / 100000).toFixed(2)}L`],
-      { type: 'text/plain' }
-    )
-    element.href = URL.createObjectURL(file)
-    element.download = `${generatedQuote?.quoteNumber}.txt`
-    document.body.appendChild(element)
-    element.click()
-    document.body.removeChild(element)
-  }
-
-  const handleViewQuote = () => {
-    router.push(`/cpq/quotes/${generatedQuote?.quoteNumber}`)
-  }
-
-  const handleEmailQuote = () => {
-    console.log('Emailing quote to:', generatedQuote?.customerEmail)
-    setIsQuoteSuccessModalOpen(false)
-  }
+  const changed = () => config && setConfig({ ...config, status: 'draft' })
 
   return (
-    <div className="w-full h-full px-4 py-2">
-      {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleSaveConfiguration}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
-          >
-            <Save className="h-4 w-4" />
-            Save Configuration
-          </button>
-          <button
-            onClick={handleGenerateQuote}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <FileText className="h-4 w-4" />
-            Generate Quote
-          </button>
+    <div className="w-full p-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+            <Settings className="h-6 w-6 text-blue-600" /> Product Configurator
+          </h1>
+          <p className="text-sm text-gray-600">Choose options, let the server validate and price them, then quote</p>
         </div>
+        <select aria-label="Product" value={productId} onChange={(e) => setProductId(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+          {products.length === 0 && <option value="">No configurable products</option>}
+          {products.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.sku} — {p.name}
+            </option>
+          ))}
+        </select>
       </div>
+      <Notice notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-3">
-        {/* Steps Sidebar */}
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Configuration Steps</h2>
-            <div className="space-y-2">
-              {steps.map((step, index) => (
-                <div
-                  key={step.id}
-                  className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${
-                    step.active
-                      ? 'bg-blue-50 border border-blue-200'
-                      : step.completed
-                      ? 'bg-green-50 border border-green-200'
-                      : 'bg-gray-50 border border-gray-200 hover:bg-gray-100'
+      {products.length === 0 && (
+        <p className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-600">
+          No active configurable products. Mark a product configurable in the{' '}
+          <Link href="/cpq/products/catalog" className="text-blue-600 underline">
+            catalog
+          </Link>{' '}
+          and give it{' '}
+          <Link href="/cpq/products/options" className="text-blue-600 underline">
+            options
+          </Link>
+          .
+        </p>
+      )}
+
+      {product && (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            {/* Steps: one per option group, then review */}
+            <div className="mb-3 flex flex-wrap gap-2">
+              {groups.map((g, i) => (
+                <button
+                  key={g.name}
+                  type="button"
+                  onClick={() => setStep(i)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium ${
+                    i === step ? 'bg-blue-600 text-white' : groupDone(g) ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'
                   }`}
                 >
-                  <div
-                    className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-                      step.completed
-                        ? 'bg-green-600 text-white'
-                        : step.active
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-300 text-gray-600'
-                    }`}
-                  >
-                    {step.completed ? <Check className="h-4 w-4" /> : <span className="text-sm font-semibold">{index + 1}</span>}
-                  </div>
-                  <div className="flex-1">
-                    <p className={`text-sm font-medium ${step.active || step.completed ? 'text-gray-900' : 'text-gray-600'}`}>
-                      {step.title}
-                    </p>
-                  </div>
-                  {step.active && <ChevronRight className="h-4 w-4 text-blue-600" />}
-                </div>
+                  {i + 1}. {g.name}
+                  {g.required ? ' *' : ''}
+                </button>
               ))}
-            </div>
-          </div>
-
-          {/* Price Summary */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mt-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Price Summary</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">Base Price</span>
-                <span className="font-semibold text-gray-900">₹{(basePrice / 100000).toFixed(2)}L</span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">Cabinet Material</span>
-                <span className="font-semibold text-gray-900">₹{(selectedOptionsPrice / 100000).toFixed(2)}L</span>
-              </div>
-              <div className="border-t border-gray-200 pt-3 flex items-center justify-between">
-                <span className="text-base font-semibold text-gray-900">Total Price</span>
-                <span className="text-xl font-bold text-blue-600">₹{(totalPrice / 100000).toFixed(2)}L</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Configuration Area */}
-        <div className="lg:col-span-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Cabinet Materials</h1>
-                <p className="text-sm text-gray-600 mt-1">Choose the material for your kitchen cabinets</p>
-              </div>
-              <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
-                <Info className="h-4 w-4 text-blue-600" />
-                <span className="text-sm text-blue-900">Step 3 of 7</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setStep(reviewStep)}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${step === reviewStep ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700'}`}
+              >
+                {groups.length + 1}. Review
+              </button>
             </div>
 
-            {/* Cabinet Options */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
-              {cabinetOptions.map((option) => (
-                <div
-                  key={option.id}
-                  className={`border-2 rounded-lg p-5 cursor-pointer transition-all ${
-                    option.selected
-                      ? 'border-blue-600 bg-blue-50'
-                      : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
-                  }`}
-                >
-                  <div className="flex items-start gap-2">
-                    <div className="flex-shrink-0 w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-3xl">
-                      {option.image}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="text-base font-semibold text-gray-900">{option.name}</h3>
-                          <p className="text-sm text-blue-600 font-semibold mt-1">
-                            +₹{(option.price / 100000).toFixed(2)}L
-                          </p>
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
+              {groups.length === 0 && step !== reviewStep && (
+                <p className="text-sm text-gray-600">
+                  This product has no options yet.{' '}
+                  <Link href={`/cpq/products/options?productId=${product.id}`} className="text-blue-600 underline">
+                    Add options
+                  </Link>
+                </p>
+              )}
+              {step < reviewStep &&
+                groups[step] &&
+                (() => {
+                  const g = groups[step]
+                  const kind = g.list[0].selectionType
+                  return (
+                    <div>
+                      <h2 className="mb-2 text-lg font-semibold text-gray-900">
+                        {g.name} {g.required && <span className="text-sm text-red-600">(required)</span>}
+                      </h2>
+                      {kind === 'dropdown' ? (
+                        <select
+                          aria-label={g.name}
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                          value={g.list.find((o) => choice[o.id])?.id ?? ''}
+                          onChange={(e) => {
+                            pickSingle(g, e.target.value)
+                            changed()
+                          }}
+                        >
+                          <option value="">None</option>
+                          {g.list.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.optionName} ({adjustment(o) >= 0 ? '+' : ''}
+                              {money(adjustment({ ...o, selectionType: 'single' }), product.currency)})
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <div className="space-y-2">
+                          {g.list.map((o) => (
+                            <label key={o.id} className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 p-3 text-sm hover:bg-gray-50">
+                              <span className="flex items-center gap-2">
+                                {o.selectionType === 'single' && (
+                                  <input type="radio" name={g.name} checked={!!choice[o.id]} onChange={() => (pickSingle(g, o.id), changed())} />
+                                )}
+                                {o.selectionType === 'multiple' && (
+                                  <input
+                                    type="checkbox"
+                                    checked={!!choice[o.id]}
+                                    onChange={(e) => {
+                                      setChoice((c) => ({ ...c, [o.id]: e.target.checked }))
+                                      changed()
+                                    }}
+                                  />
+                                )}
+                                <span>
+                                  <span className="font-medium text-gray-900">{o.optionName}</span>
+                                  {o.description && <span className="block text-xs text-gray-500">{o.description}</span>}
+                                </span>
+                              </span>
+                              {o.selectionType === 'text' && (
+                                <input
+                                  aria-label={o.optionName}
+                                  className="w-48 rounded border border-gray-300 px-2 py-1"
+                                  value={String(choice[o.id] ?? '')}
+                                  onChange={(e) => {
+                                    setChoice((c) => ({ ...c, [o.id]: e.target.value }))
+                                    changed()
+                                  }}
+                                />
+                              )}
+                              {o.selectionType === 'number' && (
+                                <input
+                                  aria-label={o.optionName}
+                                  type="number"
+                                  min={0}
+                                  className="w-24 rounded border border-gray-300 px-2 py-1"
+                                  value={String(choice[o.id] ?? '')}
+                                  onChange={(e) => {
+                                    setChoice((c) => ({ ...c, [o.id]: e.target.value }))
+                                    changed()
+                                  }}
+                                />
+                              )}
+                              <span className="whitespace-nowrap text-gray-700">
+                                {o.priceAdjustmentType === 'percentage'
+                                  ? `${Number(o.priceAdjustment)}%`
+                                  : money(o.priceAdjustment, product.currency)}
+                                {o.selectionType === 'number' ? ' each' : ''}
+                              </span>
+                            </label>
+                          ))}
                         </div>
-                        {option.selected && (
-                          <div className="flex-shrink-0 w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center">
-                            <Check className="h-4 w-4 text-white" />
-                          </div>
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-600 mt-2">
-                        {option.id === 'CAB-001' && 'Waterproof, termite-resistant, long-lasting durability'}
-                        {option.id === 'CAB-002' && 'Cost-effective, smooth finish, wide color options'}
-                        {option.id === 'CAB-003' && 'Premium quality, natural grain, elegant appearance'}
-                        {option.id === 'CAB-004' && 'Modern look, easy to clean, scratch-resistant'}
-                      </p>
+                      )}
                     </div>
-                  </div>
+                  )
+                })()}
+
+              {step === reviewStep && (
+                <div>
+                  <h2 className="mb-2 text-lg font-semibold text-gray-900">Review</h2>
+                  <ul className="mb-3 space-y-1 text-sm">
+                    <li className="flex justify-between">
+                      <span>{product.name} (base)</span>
+                      <span>{money(base, product.currency)}</span>
+                    </li>
+                    {picked.map((o) => (
+                      <li key={o.id} className="flex justify-between text-gray-700">
+                        <span>
+                          {o.optionGroupName}: {o.optionName}
+                          {o.selectionType === 'number' || o.selectionType === 'text' ? ` (${String(choice[o.id])})` : ''}
+                        </span>
+                        <span>{money(adjustment(o), product.currency)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {errors.length > 0 && (
+                    <ul className="mb-3 space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                      {errors.map((e, i) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <AlertCircle className="h-4 w-4" /> {e.field}: {e.message}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <button
+                    type="button"
+                    onClick={saveAndPrice}
+                    disabled={busy}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {busy ? 'Working…' : config ? 'Re-validate & price' : 'Save, validate & price'}
+                  </button>
                 </div>
-              ))}
-            </div>
+              )}
 
-            {/* Additional Information */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-              <h3 className="text-sm font-semibold text-blue-900 mb-2">💡 Expert Recommendation</h3>
-              <p className="text-sm text-blue-800">
-                For humid climates like coastal areas, we recommend Premium Plywood with marine-grade protection.
-                For modern aesthetics and easy maintenance, Acrylic Finish Cabinets are an excellent choice.
-              </p>
-            </div>
-          </div>
-
-          {/* Next Configuration Section Preview */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Next: Countertop Selection</h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {countertopOptions.map((option) => (
-                <div
-                  key={option.id}
-                  className="border border-gray-200 rounded-lg p-3 text-center hover:border-blue-300 hover:bg-blue-50 cursor-pointer transition-colors"
+              <div className="mt-4 flex justify-between border-t pt-3">
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => Math.max(0, s - 1))}
+                  disabled={step === 0}
+                  className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40"
                 >
-                  <div className="text-3xl mb-2">{option.image}</div>
-                  <p className="text-xs font-medium text-gray-900">{option.name.split(' - ')[1]}</p>
-                  <p className="text-xs text-blue-600 font-semibold mt-1">₹{(option.price / 1000).toFixed(0)}K</p>
-                </div>
-              ))}
+                  <ChevronLeft className="h-4 w-4" /> Previous Step
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => Math.min(reviewStep, s + 1))}
+                  disabled={step === reviewStep}
+                  className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40"
+                >
+                  Next Step <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Navigation Buttons */}
-          <div className="flex items-center justify-between mt-6">
-            <button className="px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-              <ChevronRight className="h-4 w-4 rotate-180" />
-              Previous Step
-            </button>
-            <button className="px-3 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
-              Next Step
-              <ChevronRight className="h-4 w-4" />
-            </button>
+          <div className="space-y-3">
+            <div className="rounded-lg border border-gray-200 bg-white p-4">
+              <p className="text-sm text-gray-600">Estimated price</p>
+              <p className="text-2xl font-bold text-gray-900">{money(estimate, product.currency)}</p>
+              {config && (
+                <div className="mt-2 border-t pt-2 text-sm">
+                  <p className="flex items-center gap-1 font-medium">
+                    {config.status === 'valid' ? (
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                    ) : (
+                      <AlertCircle className="h-4 w-4 text-amber-600" />
+                    )}
+                    {config.configurationNumber}: {config.status === 'draft' ? 'changed, re-validate' : config.status}
+                  </p>
+                  <p className="text-gray-700">Server price: {money(config.totalPrice, config.currency)}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm">
+              <h3 className="mb-2 font-semibold text-gray-900">Quote it</h3>
+              <label className="mb-2 block">
+                Customer
+                <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="mt-1 w-full rounded border border-gray-300 px-2 py-1.5">
+                  <option value="">Select a customer</option>
+                  {customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="mb-3 block">
+                Quantity
+                <input
+                  type="number"
+                  min={1}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value) || 1)}
+                  className="mt-1 w-full rounded border border-gray-300 px-2 py-1.5"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={createQuote}
+                disabled={busy || !config || config.status !== 'valid' || !customerId}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
+              >
+                <FileText className="h-4 w-4" /> Create draft quote
+              </button>
+              {(!config || config.status !== 'valid') && (
+                <p className="mt-2 text-xs text-gray-500">Save and validate the configuration on the Review step first.</p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Modals */}
-      <GenerateQuoteModal
-        isOpen={isGenerateQuoteModalOpen}
-        onClose={() => setIsGenerateQuoteModalOpen(false)}
-        onGenerate={handleSaveQuote}
-        configuration={{
-          basePrice,
-          selectedOptions: cabinetOptions.filter(o => o.selected),
-          totalPrice,
-          steps
-        }}
-      />
-
-      <QuoteSuccessModal
-        isOpen={isQuoteSuccessModalOpen}
-        onClose={() => {
-          setIsQuoteSuccessModalOpen(false)
-          setGeneratedQuote(null)
-        }}
-        quote={generatedQuote}
-        onDownload={handleDownloadQuote}
-        onViewQuote={handleViewQuote}
-      />
-
-      <SaveConfigModal
-        isOpen={isSaveConfigModalOpen}
-        onClose={() => setIsSaveConfigModalOpen(false)}
-        onSave={handleSaveConfig}
-      />
+      )}
     </div>
   )
 }

@@ -52,32 +52,6 @@ export class ProductConfigurationController {
     });
   }
 
-  @Get(':id')
-  findProductById(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<CPQProduct> {
-    return this.productConfigurationService.findProductById(companyId, id);
-  }
-
-  @Patch(':id')
-  updateProduct(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-    @Body(new EntityBodyPipe(CPQProduct)) data: Partial<CPQProduct>,
-  ): Promise<CPQProduct> {
-    return this.productConfigurationService.updateProduct(companyId, id, data);
-  }
-
-  @Delete(':id')
-  deleteProduct(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
-    return this.productConfigurationService.deleteProduct(companyId, id);
-  }
-
-  // Product Options
   @Post(':productId/options')
   createOption(
     @Headers('x-company-id') companyId: string,
@@ -89,9 +63,10 @@ export class ProductConfigurationController {
 
   @Get(':productId/options')
   findProductOptions(
+    @Headers('x-company-id') companyId: string,
     @Param('productId') productId: string,
   ): Promise<ProductOption[]> {
-    return this.productConfigurationService.findProductOptions(productId);
+    return this.productConfigurationService.findProductOptions(companyId, productId);
   }
 
   @Patch('options/:id')
@@ -143,8 +118,11 @@ export class ProductConfigurationController {
   }
 
   @Get('bundles/:id/items')
-  findBundleItems(@Param('id') bundleId: string): Promise<BundleItem[]> {
-    return this.productConfigurationService.findBundleItems(bundleId);
+  findBundleItems(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') bundleId: string,
+  ): Promise<BundleItem[]> {
+    return this.productConfigurationService.findBundleItems(companyId, bundleId);
   }
 
   @Get('bundles/:id/price')
@@ -171,10 +149,11 @@ export class ProductConfigurationController {
 
   @Patch('bundles/:id/items')
   updateBundleItems(
+    @Headers('x-company-id') companyId: string,
     @Param('id') bundleId: string,
     @Body() items: Partial<BundleItem>[],
   ): Promise<BundleItem[]> {
-    return this.productConfigurationService.updateBundleItems(bundleId, items);
+    return this.productConfigurationService.updateBundleItems(companyId, bundleId, items);
   }
 
   @Delete('bundles/:id')
@@ -309,4 +288,33 @@ export class ProductConfigurationController {
   ): Promise<void> {
     return this.productConfigurationService.deleteConfiguration(companyId, id);
   }
+
+  // Single-product routes last: ':id' would otherwise swallow GET
+  // bundles / rules / compatibility.
+  @Get(':id')
+  findProductById(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQProduct> {
+    return this.productConfigurationService.findProductById(companyId, id);
+  }
+
+  @Patch(':id')
+  updateProduct(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CPQProduct)) data: Partial<CPQProduct>,
+  ): Promise<CPQProduct> {
+    return this.productConfigurationService.updateProduct(companyId, id, data);
+  }
+
+  @Delete(':id')
+  deleteProduct(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.productConfigurationService.deleteProduct(companyId, id);
+  }
+
+  // Product Options
 }
