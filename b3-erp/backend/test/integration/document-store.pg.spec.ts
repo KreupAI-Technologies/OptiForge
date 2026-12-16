@@ -3,7 +3,6 @@ import { ConflictException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
 import { ServiceBillingService } from '../../src/modules/after-sales-service/service-billing/service-billing.service';
-import { WarrantiesService } from '../../src/modules/after-sales-service/warranties/warranties.service';
 
 /**
  * Formerly in-memory after-sales services, now stored in app_documents, on a
@@ -111,20 +110,5 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
     ).rejects.toThrow('boom');
     expect((await col.get('a')).n).toBe(1);
     expect(await col.get('b')).toBeNull();
-  });
-
-  it('no longer seeds demo warranty claims', async () => {
-    const warranties = new WarrantiesService(store);
-    expect(await warranties.findAllClaims()).toEqual([]);
-  });
-
-  it('records a warranty claim and its count together', async () => {
-    const svc = new WarrantiesService(store);
-    const w = await svc.create({ customerId: 'C9', productId: 'P1', durationMonths: 12 } as any);
-    const claim = await svc.createClaim(w.id, { issueDescription: 'x' } as any);
-    expect(claim?.id).toMatch(/^CLAIM-/);
-    expect((await svc.findOne(w.id))?.totalClaims).toBe(1);
-    await svc.closeClaim(claim!.id, 'fixed', 'tech', 500);
-    expect((await svc.findOne(w.id))?.totalClaimCost).toBe(500);
   });
 });

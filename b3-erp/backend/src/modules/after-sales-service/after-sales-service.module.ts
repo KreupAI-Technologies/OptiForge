@@ -18,6 +18,9 @@ import { ServiceRequestEvent } from './entities/service-request-event.entity';
 import { SlaPolicy } from './entities/sla-policy.entity';
 import { FieldServiceJobRecord } from './entities/field-service-job.entity';
 import { Technician } from './entities/technician.entity';
+import { WarrantyRecord } from './entities/warranty-record.entity';
+import { WarrantyClaimRecord } from './entities/warranty-claim-record.entity';
+import { ServiceContractRecord } from './entities/service-contract-record.entity';
 import { CrmCustomer } from '../crm/entities/crm-customer.entity';
 
 // Additive page-backing controllers + services
@@ -90,6 +93,9 @@ import { AfterSalesController } from './after-sales.controller';
       SlaPolicy,
       FieldServiceJobRecord,
       Technician,
+      WarrantyRecord,
+      WarrantyClaimRecord,
+      ServiceContractRecord,
       // Read-only: customer details for new service requests.
       CrmCustomer,
     ]),

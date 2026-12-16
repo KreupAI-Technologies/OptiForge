@@ -1,177 +1,110 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+  ApproveClaimDto,
+  CloseClaimDto,
+  CreateClaimDto,
+  CreateWarrantyDto,
+  ExtendWarrantyDto,
+  ReasonDto,
+  ReviewClaimDto,
+  TransferWarrantyDto,
+  UpdateWarrantyDto,
+} from '../dto/warranty.dto';
 import { WarrantiesService } from './warranties.service';
-import { CreateWarrantyDto } from '../dto/create-warranty.dto';
-import { UpdateWarrantyDto } from '../dto/update-warranty.dto';
-import { CreateWarrantyClaimDto } from '../dto/create-warranty-claim.dto';
 
+/** Warranties and warranty claims. The acting user always comes from the session. */
 @Controller('after-sales/warranties')
 export class WarrantiesController {
-  constructor(private readonly warrantiesService: WarrantiesService) {}
+  constructor(private readonly service: WarrantiesService) {}
 
   @Post()
-  create(@Body() createWarrantyDto: CreateWarrantyDto) {
-    return this.warrantiesService.create(createWarrantyDto);
+  create(@Body() body: CreateWarrantyDto) {
+    return this.service.create(body);
   }
 
+  /** state: active, expiring, expired, void (comma separated). */
   @Get()
-  findAll(
-    @Query('status') status?: string,
-    @Query('customerId') customerId?: string,
-    @Query('warrantyType') warrantyType?: string,
-  ) {
-    return this.warrantiesService.findAll({ status, customerId, warrantyType });
-  }
-
-  @Get('expiring')
-  getExpiringWarranties(@Query('days') days: string = '30') {
-    return this.warrantiesService.getExpiringWarranties(parseInt(days));
+  findAll(@Query('state') state?: string, @Query('customerId') customerId?: string, @Query('search') search?: string) {
+    return this.service.findAll({ state, customerId, search });
   }
 
   @Get('statistics')
-  getStatistics() {
-    return this.warrantiesService.getStatistics();
+  statistics() {
+    return this.service.statistics();
+  }
+
+  @Get('coverage')
+  coverage(@Query('serialNumber') serialNumber: string, @Query('date') date?: string) {
+    return this.service.coverage(serialNumber ?? '', date);
   }
 
   @Get('claims')
   findAllClaims(
     @Query('status') status?: string,
-    @Query('customerId') customerId?: string,
     @Query('warrantyId') warrantyId?: string,
+    @Query('customerId') customerId?: string,
+    @Query('search') search?: string,
   ) {
-    return this.warrantiesService.findAllClaims({
-      status,
-      customerId,
-      warrantyId,
-    });
+    return this.service.findAllClaims({ status, warrantyId, customerId, search });
+  }
+
+  @Get('claims/:claimId')
+  findClaim(@Param('claimId') id: string) {
+    return this.service.findClaim(id);
+  }
+
+  @Post('claims/:claimId/review')
+  review(@Param('claimId') id: string, @Body() body: ReviewClaimDto) {
+    return this.service.reviewClaim(id, body);
+  }
+
+  @Post('claims/:claimId/approve')
+  approve(@Param('claimId') id: string, @Body() body: ApproveClaimDto) {
+    return this.service.approveClaim(id, body);
+  }
+
+  @Post('claims/:claimId/reject')
+  reject(@Param('claimId') id: string, @Body() body: ReasonDto) {
+    return this.service.rejectClaim(id, body.reason);
+  }
+
+  @Post('claims/:claimId/close')
+  close(@Param('claimId') id: string, @Body() body: CloseClaimDto) {
+    return this.service.closeClaim(id, body);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.warrantiesService.findOne(id);
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateWarrantyDto: UpdateWarrantyDto,
-  ) {
-    return this.warrantiesService.update(id, updateWarrantyDto);
+  update(@Param('id') id: string, @Body() body: UpdateWarrantyDto) {
+    return this.service.update(id, body);
   }
 
-  @Post(':id/claim')
-  createClaim(
-    @Param('id') id: string,
-    @Body() createWarrantyClaimDto: CreateWarrantyClaimDto,
-  ) {
-    return this.warrantiesService.createClaim(id, createWarrantyClaimDto);
+  @Post(':id/claims')
+  createClaim(@Param('id') id: string, @Body() body: CreateClaimDto) {
+    return this.service.createClaim(id, body);
   }
 
   @Post(':id/extend')
-  extendWarranty(
-    @Param('id') id: string,
-    @Body()
-    extensionData: {
-      durationMonths: number;
-      extensionValue: number;
-      updatedBy: string;
-    },
-  ) {
-    return this.warrantiesService.extendWarranty(
-      id,
-      extensionData.durationMonths,
-      extensionData.extensionValue,
-      extensionData.updatedBy,
-    );
+  extend(@Param('id') id: string, @Body() body: ExtendWarrantyDto) {
+    return this.service.extend(id, body);
   }
 
   @Post(':id/transfer')
-  transferWarranty(
-    @Param('id') id: string,
-    @Body()
-    transferData: {
-      newCustomerId: string;
-      newCustomerName: string;
-      transferReason: string;
-      transferredBy: string;
-    },
-  ) {
-    return this.warrantiesService.transferWarranty(
-      id,
-      transferData.newCustomerId,
-      transferData.newCustomerName,
-      transferData.transferReason,
-      transferData.transferredBy,
-    );
+  transfer(@Param('id') id: string, @Body() body: TransferWarrantyDto) {
+    return this.service.transfer(id, body);
   }
 
   @Post(':id/void')
-  voidWarranty(
-    @Param('id') id: string,
-    @Body() body: { reason: string; updatedBy: string },
-  ) {
-    return this.warrantiesService.voidWarranty(id, body.reason, body.updatedBy);
-  }
-
-  @Get('claims/:claimId')
-  findClaim(@Param('claimId') claimId: string) {
-    return this.warrantiesService.findClaim(claimId);
-  }
-
-  @Patch('claims/:claimId/approve')
-  approveClaim(
-    @Param('claimId') claimId: string,
-    @Body() body: { approvedBy: string; approvalNotes?: string },
-  ) {
-    return this.warrantiesService.approveClaim(
-      claimId,
-      body.approvedBy,
-      body.approvalNotes,
-    );
-  }
-
-  @Patch('claims/:claimId/reject')
-  rejectClaim(
-    @Param('claimId') claimId: string,
-    @Body() body: { rejectedBy: string; rejectionReason: string },
-  ) {
-    return this.warrantiesService.rejectClaim(
-      claimId,
-      body.rejectedBy,
-      body.rejectionReason,
-    );
-  }
-
-  @Patch('claims/:claimId/close')
-  closeClaim(
-    @Param('claimId') claimId: string,
-    @Body()
-    body: {
-      resolution: string;
-      closedBy: string;
-      actualCost?: number;
-      partsReplaced?: string[];
-    },
-  ) {
-    return this.warrantiesService.closeClaim(
-      claimId,
-      body.resolution,
-      body.closedBy,
-      body.actualCost,
-      body.partsReplaced,
-    );
+  void(@Param('id') id: string, @Body() body: ReasonDto) {
+    return this.service.void(id, body.reason);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.warrantiesService.remove(id);
+    return this.service.remove(id);
   }
 }
