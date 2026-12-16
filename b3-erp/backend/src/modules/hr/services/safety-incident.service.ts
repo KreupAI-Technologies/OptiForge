@@ -1,7 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SafetyIncident } from '../entities/safety-incident.entity';
+import { SafetyCorrectiveAction, SafetyIncident } from '../entities/safety-incident.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+const actor = () => TenantContext.current()?.username ?? 'system';
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** Incident lifecycle: reported -> investigating -> action-pending -> closed. */
+export const INCIDENT_STATUSES = ['reported', 'investigating', 'action-pending', 'closed'] as const;
 
 @Injectable()
 export class SafetyIncidentService {
@@ -10,10 +18,119 @@ export class SafetyIncidentService {
     private readonly repo: Repository<SafetyIncident>,
   ) {}
 
-  async findAll(companyId: string, status?: string): Promise<SafetyIncident[]> {
-    const where: Record<string, any> = { companyId };
-    if (status) where.status = status;
-    return this.repo.find({ where, order: { createdAt: 'DESC' } });
+  async findAll(companyId: string, status?: string, type?: string): Promise<SafetyIncident[]> {
+    const qb = this.repo
+      .createQueryBuilder('i')
+      .where('i.companyId = :companyId', { companyId })
+      .orderBy('i.createdAt', 'DESC');
+    if (status) qb.andWhere('i.status IN (:...status)', { status: status.split(',') });
+    if (type) qb.andWhere('i.type = :type', { type });
+    return qb.getMany();
+  }
+
+  /** Report an incident or near miss; it gets a number and waits for an investigator. */
+  async report(data: {
+    companyId: string;
+    incidentDate: string;
+    incidentTime?: string;
+    location: string;
+    department?: string;
+    severity: string;
+    type: string;
+    description: string;
+    employeeInvolved?: string;
+    witnessCount?: number;
+    medicalAttention?: boolean;
+    daysLost?: number;
+    immediateAction?: string;
+  }): Promise<SafetyIncident> {
+    if (data.incidentDate > today()) throw new BadRequestException('The incident date cannot be in the future');
+    const year = new Date().getFullYear();
+    const incidentNumber = await nextDocumentNumber(this.repo, 'incidentNumber', {
+      format: (n) => `INC-${year}-${String(n).padStart(4, '0')}`,
+    });
+    return this.repo.save(
+      this.repo.create({
+        ...data,
+        incidentNumber,
+        reportedDate: today(),
+        reportedBy: actor(),
+        status: 'reported',
+        correctiveActions: [],
+      }),
+    );
+  }
+
+  async startInvestigation(id: string, investigator: string): Promise<SafetyIncident> {
+    const i = await this.findOne(id);
+    if (i.status !== 'reported') throw new BadRequestException(`Incident is ${i.status}, not awaiting investigation`);
+    if (!investigator?.trim()) throw new BadRequestException('Name the investigator');
+    i.investigator = investigator.trim();
+    i.status = 'investigating';
+    i.investigationStartedAt = new Date();
+    return this.repo.save(i);
+  }
+
+  /** Root cause and the corrective / preventive actions (CAPA) that follow from it. */
+  async recordFindings(
+    id: string,
+    body: {
+      rootCause: string;
+      daysLost?: number;
+      actions: Array<{ action: string; owner: string; dueDate: string; kind?: 'corrective' | 'preventive' }>;
+    },
+  ): Promise<SafetyIncident> {
+    const i = await this.findOne(id);
+    if (!['investigating', 'action-pending'].includes(i.status)) {
+      throw new BadRequestException('Findings are recorded during the investigation');
+    }
+    if (!body.rootCause?.trim()) throw new BadRequestException('Record the root cause');
+    const actions = (body.actions ?? []).filter((a) => a.action?.trim());
+    if (!actions.length) throw new BadRequestException('Add at least one corrective action');
+    const kept = (i.correctiveActions ?? []).filter((a) => a.done);
+    i.rootCause = body.rootCause.trim();
+    if (body.daysLost !== undefined) i.daysLost = body.daysLost;
+    i.correctiveActions = [
+      ...kept,
+      ...actions.map(
+        (a): SafetyCorrectiveAction => ({
+          action: a.action.trim(),
+          owner: a.owner?.trim() || i.investigator || actor(),
+          dueDate: a.dueDate,
+          kind: a.kind ?? 'corrective',
+          done: false,
+        }),
+      ),
+    ];
+    i.status = 'action-pending';
+    return this.repo.save(i);
+  }
+
+  async completeAction(id: string, index: number, note?: string): Promise<SafetyIncident> {
+    const i = await this.findOne(id);
+    if (i.status !== 'action-pending') throw new BadRequestException('No actions are open on this incident');
+    const actions = [...(i.correctiveActions ?? [])];
+    const a = actions[index];
+    if (!a) throw new NotFoundException('No such action');
+    if (a.done) throw new BadRequestException('That action is already done');
+    actions[index] = { ...a, done: true, doneAt: new Date().toISOString(), doneBy: actor(), note: note?.trim() || null };
+    i.correctiveActions = actions;
+    return this.repo.save(i);
+  }
+
+  /** Close once every corrective action is done; not by whoever reported it. */
+  async close(id: string): Promise<SafetyIncident> {
+    const i = await this.findOne(id);
+    if (i.status !== 'action-pending') throw new BadRequestException('Only an incident with its actions recorded can be closed');
+    const open = (i.correctiveActions ?? []).filter((a) => !a.done);
+    if (open.length) throw new BadRequestException(`${open.length} corrective action(s) are still open`);
+    if (i.reportedBy && i.reportedBy === actor() && process.env.ALLOW_SELF_APPROVAL !== 'true') {
+      throw new BadRequestException('The person who reported an incident cannot close it');
+    }
+    i.status = 'closed';
+    i.closedAt = new Date();
+    i.closedBy = actor();
+    return this.repo.save(i);
   }
 
   async findOne(id: string): Promise<SafetyIncident> {
@@ -235,12 +352,28 @@ export class SafetyIncidentService {
     data: Partial<SafetyIncident>,
   ): Promise<SafetyIncident> {
     const entity = await this.findOne(id);
-    Object.assign(entity, data);
+    // The lifecycle moves only through its own steps.
+    const {
+      status,
+      incidentNumber,
+      reportedBy,
+      reportedDate,
+      investigator,
+      correctiveActions,
+      closedAt,
+      closedBy,
+      companyId,
+      ...rest
+    } = data as any;
+    Object.assign(entity, rest);
     return this.repo.save(entity);
   }
 
   async remove(id: string): Promise<void> {
     const entity = await this.findOne(id);
+    if (entity.status !== 'reported') {
+      throw new BadRequestException('Only an incident not yet under investigation can be deleted');
+    }
     await this.repo.remove(entity);
   }
 }

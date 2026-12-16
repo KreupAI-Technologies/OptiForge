@@ -7,6 +7,17 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+export interface SafetyCorrectiveAction {
+  action: string;
+  owner: string;
+  dueDate: string;
+  kind: 'corrective' | 'preventive';
+  done: boolean;
+  doneAt?: string | null;
+  doneBy?: string | null;
+  note?: string | null;
+}
+
 /**
  * HR Safety Incident (orphan-endpoint build)
  * Backs /hr/safety/incidents/tracking. ADDITIVE ONLY.
@@ -70,6 +81,23 @@ export class SafetyIncident {
 
   @Column({ type: 'boolean', default: false })
   medicalAttention: boolean;
+
+  /** What was done on the spot (first aid, area isolated, ...). */
+  @Column({ type: 'text', nullable: true })
+  immediateAction: string | null;
+
+  /** Corrective / preventive actions agreed in the investigation (CAPA). */
+  @Column({ type: 'jsonb', nullable: true })
+  correctiveActions: SafetyCorrectiveAction[] | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  investigationStartedAt: Date | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  closedAt: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  closedBy: string | null;
 
   @CreateDateColumn()
   createdAt: Date;
