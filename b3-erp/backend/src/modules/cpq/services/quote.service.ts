@@ -19,6 +19,8 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { OrderService } from '../../sales/services/order.service';
 import { CPQSettings } from '../entities/cpq-settings.entity';
+import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
+import { closeApprovalItems, openApprovalItem } from './approval-inbox';
 
 @Injectable()
 export class QuoteService {
@@ -35,6 +37,9 @@ export class QuoteService {
     @InjectRepository(CPQSettings)
     private settingsRepository?: Repository<CPQSettings>,
     @Optional() private readonly orders?: OrderService,
+    @Optional()
+    @InjectRepository(CPQApprovalItem)
+    private approvalItems?: Repository<CPQApprovalItem>,
   ) {}
 
   // Quotes
@@ -212,26 +217,42 @@ export class QuoteService {
   async submitForApproval(companyId: string, id: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     await this.requireLines(quote);
-    return this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit');
+    const moved = await this.move(companyId, quote, [QuoteStatus.DRAFT], QuoteStatus.PENDING_APPROVAL, 'submit');
+    const discount = Number(moved.discountPercentage) || 0;
+    await openApprovalItem(this.approvalItems, companyId, {
+      category: discount > 0 ? 'discount' : 'quote',
+      reference: moved.quoteNumber,
+      recordId: moved.id,
+      title: moved.name || `Quote ${moved.quoteNumber}`,
+      customerName: moved.customerName,
+      value: Number(moved.totalAmount) || 0,
+      reason: discount > 0 ? `Discount ${discount.toFixed(2)}%` : null,
+      priority: discount >= 20 ? 'high' : 'medium',
+    });
+    return moved;
   }
 
   async approve(companyId: string, id: string, notes?: string): Promise<Quote> {
     const quote = await this.findOne(companyId, id);
     assertNotOwnRecord(quote as unknown as Record<string, unknown>);
-    return this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.APPROVED, 'approve', {
+    const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.APPROVED, 'approve', {
       approvedBy: this.actor(),
       approvedAt: new Date(),
       ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
     });
+    await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'approved');
+    return moved;
   }
 
   async reject(companyId: string, id: string, notes: string): Promise<Quote> {
     if (!notes?.trim()) throw new BadRequestException('Give the reason for rejecting');
     const quote = await this.findOne(companyId, id);
     assertNotOwnRecord(quote as unknown as Record<string, unknown>);
-    return this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.REJECTED, 'reject', {
+    const moved = await this.move(companyId, quote, [QuoteStatus.PENDING_APPROVAL], QuoteStatus.REJECTED, 'reject', {
       approvalNotes: notes.trim(),
     });
+    await closeApprovalItems(this.approvalItems, companyId, ['quote', 'discount'], quote.quoteNumber, 'rejected');
+    return moved;
   }
 
   async sendToCustomer(companyId: string, id: string): Promise<Quote> {

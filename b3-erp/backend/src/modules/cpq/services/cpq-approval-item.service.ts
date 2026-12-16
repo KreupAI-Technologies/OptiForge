@@ -1,7 +1,17 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { QuoteService } from './quote.service';
+import { ProposalContractService } from './proposal-contract.service';
 import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
 
 export interface CPQApprovalComment {
@@ -16,6 +26,8 @@ export class CPQApprovalItemService {
   constructor(
     @InjectRepository(CPQApprovalItem)
     private readonly approvalItemRepository: Repository<CPQApprovalItem>,
+    @Optional() private readonly quotes?: QuoteService,
+    @Optional() private readonly proposalsContracts?: ProposalContractService,
   ) {}
 
   async findAll(
@@ -60,7 +72,13 @@ export class CPQApprovalItemService {
     if (!companyId) {
       throw new BadRequestException('x-company-id header is required');
     }
-    const item = this.approvalItemRepository.create({ ...data, companyId });
+    const { status: _s, ...rest } = data;
+    const item = this.approvalItemRepository.create({
+      ...rest,
+      companyId,
+      status: 'pending',
+      requestedBy: TenantContext.current()?.username ?? data.requestedBy ?? null,
+    });
     return this.approvalItemRepository.save(item);
   }
 
@@ -70,18 +88,94 @@ export class CPQApprovalItemService {
     data: Partial<CPQApprovalItem>,
   ): Promise<CPQApprovalItem> {
     const item = await this.findOne(companyId, id);
-    Object.assign(item, data);
+    // Status moves only through decide().
+    const { status: _s, requestedBy: _r, payload: _p, ...rest } = data;
+    Object.assign(item, rest);
     return this.approvalItemRepository.save(item);
   }
 
+  /**
+   * Decides an inbox item. Items tied to a quote, proposal or contract
+   * (payload.recordId) approve or reject that record through its own
+   * service, so the record's status, approver and separation-of-duties rules
+   * apply. The item is claimed first (guarded on pending/escalated) so two
+   * approvers can't both decide it; if the record refuses, the claim is undone.
+   */
   async decide(
     companyId: string,
     id: string,
     status: CPQApprovalItem['status'],
+    comment?: string,
   ): Promise<CPQApprovalItem> {
+    if (!['approved', 'rejected', 'escalated'].includes(status)) {
+      throw new BadRequestException('Decide approved, rejected or escalated');
+    }
     const item = await this.findOne(companyId, id);
-    item.status = status;
-    return this.approvalItemRepository.save(item);
+    if (status === 'rejected' && !comment?.trim()) {
+      throw new BadRequestException('Give the reason for rejecting');
+    }
+    assertNotOwnRecord(item as unknown as Record<string, unknown>);
+    const from = status === 'escalated' ? ['pending'] : ['pending', 'escalated'];
+    if (!from.includes(item.status)) {
+      throw new BadRequestException(`This request is already ${item.status}`);
+    }
+    const payload = (item.payload ?? {}) as Record<string, unknown>;
+    const comments = Array.isArray(payload.comments) ? (payload.comments as CPQApprovalComment[]) : [];
+    const who = TenantContext.current()?.username ?? 'system';
+    const nextPayload = {
+      ...payload,
+      decidedBy: who,
+      decidedAt: new Date().toISOString(),
+      comments: comment?.trim()
+        ? [...comments, { id: randomUUID(), author: who, text: `${status}: ${comment.trim()}`, createdAt: new Date().toISOString() }]
+        : comments,
+    };
+    const claimed = await this.approvalItemRepository.update(
+      { id, companyId, status: In(from) },
+      { status, payload: nextPayload } as never,
+    );
+    if (!claimed.affected) throw new ConflictException('This request changed meanwhile; reload');
+    if (status !== 'escalated') {
+      try {
+        await this.applyToRecord(companyId, item, status === 'approved', comment);
+      } catch (err) {
+        await this.approvalItemRepository.update({ id, companyId }, { status: item.status, payload: item.payload } as never);
+        throw err;
+      }
+    }
+    return this.findOne(companyId, id);
+  }
+
+  private async applyToRecord(
+    companyId: string,
+    item: CPQApprovalItem,
+    approve: boolean,
+    comment?: string,
+  ): Promise<void> {
+    const recordId = (item.payload as Record<string, unknown> | null)?.recordId as string | undefined;
+    if (!recordId) return;
+    const note = comment?.trim() ?? '';
+    switch (item.category) {
+      case 'quote':
+      case 'discount':
+        if (!this.quotes) return;
+        await (approve ? this.quotes.approve(companyId, recordId, note || undefined) : this.quotes.reject(companyId, recordId, note));
+        return;
+      case 'proposal':
+        if (!this.proposalsContracts) return;
+        await (approve
+          ? this.proposalsContracts.approveProposal(companyId, recordId)
+          : this.proposalsContracts.returnProposal(companyId, recordId, note));
+        return;
+      case 'contract':
+      case 'legal':
+      case 'executive':
+        if (!this.proposalsContracts) return;
+        await (approve
+          ? this.proposalsContracts.approveContract(companyId, recordId, note || undefined)
+          : this.proposalsContracts.rejectContract(companyId, recordId, note));
+        return;
+    }
   }
 
   async remove(companyId: string, id: string): Promise<void> {
@@ -108,7 +202,7 @@ export class CPQApprovalItemService {
       : [];
     comments.push({
       id: randomUUID(),
-      author: input.author?.trim() || 'You',
+      author: TenantContext.current()?.username ?? (input.author?.trim() || 'unknown'),
       text: input.text.trim(),
       createdAt: new Date().toISOString(),
     });

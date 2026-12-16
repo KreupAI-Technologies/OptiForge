@@ -8,6 +8,19 @@ import { OrderService } from '../../src/modules/sales/services/order.service';
 import { Quote, QuoteItem, QuoteStatus, QuoteTemplate, QuoteVersion } from '../../src/modules/cpq/entities/quote.entity';
 import { CPQSettings } from '../../src/modules/cpq/entities/cpq-settings.entity';
 import { QuoteService } from '../../src/modules/cpq/services/quote.service';
+import { CPQApprovalItem } from '../../src/modules/cpq/entities/cpq-approval-item.entity';
+import { CPQApprovalItemService } from '../../src/modules/cpq/services/cpq-approval-item.service';
+import { ProposalContractService } from '../../src/modules/cpq/services/proposal-contract.service';
+import {
+  ContentLibraryItem,
+  Contract,
+  ContractClause,
+  ContractStatus,
+  ContractTemplate,
+  Proposal,
+  ProposalStatus,
+  ProposalTemplate,
+} from '../../src/modules/cpq/entities/proposal-contract.entity';
 
 /**
  * GAP-23 CPQ: a quote goes draft -> approval (when the company's thresholds
@@ -30,6 +43,8 @@ describePg('CPQ quote lifecycle', () => {
   let ds: DataSource;
   let prisma: PrismaService;
   let quotes: QuoteService;
+  let docs: ProposalContractService;
+  let inbox: CPQApprovalItemService;
   const url = () => {
     const u = new URL(baseUrl!);
     u.pathname = `/${DB}`;
@@ -77,7 +92,19 @@ describePg('CPQ quote lifecycle', () => {
       ds.getRepository(QuoteVersion),
       ds.getRepository(CPQSettings),
       orders,
+      ds.getRepository(CPQApprovalItem),
     );
+    docs = new ProposalContractService(
+      ds.getRepository(Proposal),
+      ds.getRepository(ProposalTemplate),
+      ds.getRepository(ContentLibraryItem),
+      ds.getRepository(Contract),
+      ds.getRepository(ContractTemplate),
+      ds.getRepository(ContractClause),
+      ds.getRepository(CPQSettings),
+      ds.getRepository(CPQApprovalItem),
+    );
+    inbox = new CPQApprovalItemService(ds.getRepository(CPQApprovalItem), quotes, docs);
     await ds.getRepository(CPQSettings).save({
       companyId: A,
       requireDiscountApproval: true,
@@ -156,5 +183,74 @@ describePg('CPQ quote lifecycle', () => {
     expect(await rep(() => quotes.cancel(A, copy.id, 'customer went elsewhere'))).toMatchObject({ status: QuoteStatus.CANCELLED });
     await rep(() => quotes.delete(A, v2.id));
     await expect(rep(() => quotes.findOne(A, v2.id))).rejects.toThrow(/not found/);
+  });
+
+  it('the approval inbox decides the quote it was opened for', async () => {
+    const q = await draft(25);
+    await rep(() => quotes.submitForApproval(A, q.id));
+    const [item] = await manager(() => inbox.findAll(A, { status: 'pending' }));
+    expect(item).toMatchObject({ category: 'discount', reference: q.quoteNumber, requestedBy: 'rep', priority: 'high' });
+    await expect(rep(() => inbox.decide(A, item.id, 'approved'))).rejects.toThrow();
+    await expect(manager(() => inbox.decide(A, item.id, 'rejected'))).rejects.toThrow(/reason/);
+    const decided = await manager(() => inbox.decide(A, item.id, 'rejected', 'margin too thin'));
+    expect(decided.status).toBe('rejected');
+    expect(await rep(() => quotes.findOne(A, q.id))).toMatchObject({ status: QuoteStatus.REJECTED, approvalNotes: 'margin too thin' });
+    await expect(manager(() => inbox.decide(A, item.id, 'approved'))).rejects.toThrow(/already rejected/);
+
+    // Approving on the quote itself closes its inbox item.
+    const q2 = await draft(12);
+    await rep(() => quotes.submitForApproval(A, q2.id));
+    await manager(() => quotes.approve(A, q2.id));
+    const items = await manager(() => inbox.findAll(A, {}));
+    expect(items.find((i) => i.reference === q2.quoteNumber)?.status).toBe('approved');
+  });
+
+  it('contract: approval, signatures by each signatory, activation, renewal', async () => {
+    const c = await rep(() =>
+      docs.createContract(A, {
+        name: 'Annual maintenance',
+        customerId: CUSTOMER,
+        customerName: 'Harbour Grill',
+        totalValue: 120000,
+        startDate: new Date('2026-01-01'),
+        endDate: new Date('2026-12-31'),
+        signatories: [
+          { name: 'Asha', email: 'asha@harbour.test', title: 'CEO', organization: 'Harbour Grill', signatureStatus: 'pending' },
+          { name: 'Ravi', email: 'ravi@b3.test', title: 'Director', organization: 'B3', signatureStatus: 'pending' },
+        ],
+      } as Partial<Contract>),
+    );
+    expect(c).toMatchObject({ status: ContractStatus.DRAFT, createdBy: 'rep' });
+    await expect(rep(() => docs.sendContractForSignature(A, c.id))).rejects.toThrow(/approval/);
+    await rep(() => docs.submitContractForApproval(A, c.id));
+    const [item] = (await manager(() => inbox.findAll(A, { category: 'contract' }))).filter((i) => i.reference === c.contractNumber);
+    await manager(() => inbox.decide(A, item.id, 'approved', 'standard terms'));
+    expect(await rep(() => docs.findContractById(A, c.id))).toMatchObject({ status: ContractStatus.APPROVED, approvedBy: 'manager' });
+    await rep(() => docs.sendContractForSignature(A, c.id));
+    await expect(rep(() => docs.recordSignature(A, c.id, 'nobody@x.test', 'sig'))).rejects.toThrow(/not a signatory/);
+    expect((await rep(() => docs.recordSignature(A, c.id, 'asha@harbour.test', 'Asha'))).status).toBe(ContractStatus.PARTIALLY_SIGNED);
+    await expect(rep(() => docs.recordSignature(A, c.id, 'asha@harbour.test', 'Asha'))).rejects.toThrow(/already signed/);
+    expect((await rep(() => docs.recordSignature(A, c.id, 'ravi@b3.test', 'Ravi'))).status).toBe(ContractStatus.FULLY_SIGNED);
+    expect((await rep(() => docs.activateContract(A, c.id))).status).toBe(ContractStatus.ACTIVE);
+    await expect(rep(() => docs.renewContract(A, c.id, new Date('2026-06-01')))).rejects.toThrow(/after/);
+    const renewal = await rep(() => docs.renewContract(A, c.id, new Date('2027-12-31')));
+    expect(renewal).toMatchObject({ status: ContractStatus.DRAFT, contractType: 'renewal', parentContractId: c.id, version: 2 });
+    expect(renewal.signatories.every((s) => s.signatureStatus === 'pending')).toBe(true);
+    expect((await rep(() => docs.findContractById(A, c.id))).status).toBe(ContractStatus.RENEWED);
+  });
+
+  it('proposal: review, send, view and accept', async () => {
+    const p = await rep(() =>
+      docs.createProposal(A, { name: 'Kitchen fit-out', customerId: CUSTOMER, customerName: 'Harbour Grill', totalValue: 50000 } as Partial<Proposal>),
+    );
+    await rep(() => docs.submitProposalForApproval(A, p.id));
+    await expect(rep(() => docs.approveProposal(A, p.id))).rejects.toThrow();
+    await manager(() => docs.returnProposal(A, p.id, 'add warranty section'));
+    await rep(() => docs.submitProposalForApproval(A, p.id));
+    await manager(() => docs.approveProposal(A, p.id));
+    expect((await rep(() => docs.sendProposal(A, p.id))).status).toBe(ProposalStatus.SENT);
+    await rep(() => docs.recordProposalView(A, p.id));
+    const accepted = await rep(() => docs.recordProposalResponse(A, p.id, true));
+    expect(accepted).toMatchObject({ status: ProposalStatus.ACCEPTED, viewCount: 1, approvedBy: 'manager' });
   });
 });

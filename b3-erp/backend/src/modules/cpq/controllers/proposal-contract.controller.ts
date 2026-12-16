@@ -21,6 +21,14 @@ import {
 } from '../entities/proposal-contract.entity';
 import { ProposalContractService } from '../services/proposal-contract.service';
 
+import {
+  QuoteApproveDto,
+  QuoteCustomerResponseDto,
+  QuoteReasonDto,
+  RenewContractDto,
+  SignContractDto,
+  SignProposalDto,
+} from '../dto/quote-workflow.dto';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq')
 export class ProposalContractController {
@@ -78,7 +86,7 @@ export class ProposalContractController {
     return this.proposalContractService.deleteProposal(companyId, id);
   }
 
-  // Proposal Workflow
+  // Proposal Workflow (the actor is the session user)
   @Post('proposals/:id/submit')
   submitProposalForApproval(
     @Headers('x-company-id') companyId: string,
@@ -91,22 +99,25 @@ export class ProposalContractController {
   approveProposal(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { approvedBy: string },
   ): Promise<Proposal> {
-    return this.proposalContractService.approveProposal(
-      companyId,
-      id,
-      body.approvedBy,
-    );
+    return this.proposalContractService.approveProposal(companyId, id);
+  }
+
+  @Post('proposals/:id/return')
+  returnProposal(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: QuoteReasonDto,
+  ): Promise<Proposal> {
+    return this.proposalContractService.returnProposal(companyId, id, body.notes);
   }
 
   @Post('proposals/:id/send')
   sendProposal(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { sentBy: string },
   ): Promise<Proposal> {
-    return this.proposalContractService.sendProposal(companyId, id, body.sentBy);
+    return this.proposalContractService.sendProposal(companyId, id);
   }
 
   @Post('proposals/:id/view')
@@ -121,7 +132,7 @@ export class ProposalContractController {
   recordProposalResponse(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { accepted: boolean; feedback?: string },
+    @Body() body: QuoteCustomerResponseDto,
   ): Promise<Proposal> {
     return this.proposalContractService.recordProposalResponse(
       companyId,
@@ -129,6 +140,15 @@ export class ProposalContractController {
       body.accepted,
       body.feedback,
     );
+  }
+
+  @Post('proposals/:id/sign')
+  signProposal(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: SignProposalDto,
+  ): Promise<Proposal> {
+    return this.proposalContractService.signProposal(companyId, id, body.signedBy);
   }
 
   // Proposal Templates
@@ -272,7 +292,7 @@ export class ProposalContractController {
     return this.proposalContractService.deleteContract(companyId, id);
   }
 
-  // Contract Workflow
+  // Contract Workflow (the actor is the session user)
   @Post('contracts/:id/submit')
   submitContractForApproval(
     @Headers('x-company-id') companyId: string,
@@ -285,14 +305,18 @@ export class ProposalContractController {
   approveContract(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { approvedBy: string; notes?: string },
+    @Body() body: QuoteApproveDto,
   ): Promise<Contract> {
-    return this.proposalContractService.approveContract(
-      companyId,
-      id,
-      body.approvedBy,
-      body.notes,
-    );
+    return this.proposalContractService.approveContract(companyId, id, body?.notes);
+  }
+
+  @Post('contracts/:id/reject')
+  rejectContract(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: QuoteReasonDto,
+  ): Promise<Contract> {
+    return this.proposalContractService.rejectContract(companyId, id, body.notes);
   }
 
   @Post('contracts/:id/send-for-signature')
@@ -307,13 +331,14 @@ export class ProposalContractController {
   recordSignature(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { signatoryEmail: string; signatureData: string },
+    @Body() body: SignContractDto,
   ): Promise<Contract> {
     return this.proposalContractService.recordSignature(
       companyId,
       id,
       body.signatoryEmail,
       body.signatureData,
+      body.declined ?? false,
     );
   }
 
@@ -325,18 +350,22 @@ export class ProposalContractController {
     return this.proposalContractService.activateContract(companyId, id);
   }
 
+  @Post('contracts/:id/terminate')
+  terminateContract(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: QuoteReasonDto,
+  ): Promise<Contract> {
+    return this.proposalContractService.terminateContract(companyId, id, body.notes);
+  }
+
   @Post('contracts/:id/renew')
   renewContract(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body() body: { newEndDate: string; createdBy: string },
+    @Body() body: RenewContractDto,
   ): Promise<Contract> {
-    return this.proposalContractService.renewContract(
-      companyId,
-      id,
-      new Date(body.newEndDate),
-      body.createdBy,
-    );
+    return this.proposalContractService.renewContract(companyId, id, new Date(body.newEndDate));
   }
 
   // Contract Templates
