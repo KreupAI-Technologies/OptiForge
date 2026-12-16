@@ -57,6 +57,10 @@ export interface Recommendation {
 export interface SmartRecommendationsProps {
   onRecommendationAction?: (recommendationId: string, action: string) => void;
   onFeedback?: (recommendationId: string, helpful: boolean) => void;
+  /** Real recommendations (e.g. ai-insights of type recommendation). When given, no samples are shown. */
+  data?: Recommendation[];
+  /** Reloads recommendations from the source. */
+  onRefresh?: () => void;
 }
 
 // ============================================================================
@@ -341,6 +345,8 @@ function SummaryStats({ recommendations }: { recommendations: Recommendation[] }
 export function SmartRecommendations({
   onRecommendationAction,
   onFeedback,
+  data,
+  onRefresh,
 }: SmartRecommendationsProps) {
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
   const [filter, setFilter] = useState<RecommendationType | 'all'>('all');
@@ -463,9 +469,9 @@ export function SmartRecommendations({
       },
     ];
 
-    setRecommendations(sampleRecommendations);
+    setRecommendations(data ?? sampleRecommendations);
     setIsLoading(false);
-  }, []);
+  }, [data]);
 
   // Filter recommendations
   const filteredRecommendations = recommendations.filter(r =>
@@ -509,7 +515,7 @@ export function SmartRecommendations({
             </div>
           </div>
 
-          <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+          <button onClick={onRefresh} disabled={!onRefresh} className="p-2 hover:bg-white/10 rounded-lg transition-colors disabled:opacity-50" aria-label="Refresh recommendations">
             <RefreshCw className="w-5 h-5" />
           </button>
         </div>

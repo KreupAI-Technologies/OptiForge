@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { exportToCsv } from '@/lib/export';
 
 // ============================================================================
 // Types
@@ -86,6 +87,9 @@ export interface InventoryOptimizationProps {
   onReorderClick?: (suggestion: ReorderSuggestion) => void;
   onApproveReorder?: (suggestionId: string) => void;
   onDismissSuggestion?: (suggestionId: string) => void;
+  /** Real reorder suggestions and metrics. When given, no mock data is shown. */
+  data?: ReorderSuggestion[];
+  metrics?: InventoryMetrics;
 }
 
 // ============================================================================
@@ -451,7 +455,7 @@ function DemandForecastChart({ forecast }: { forecast: DemandForecast[] }) {
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx || forecast.length === 0) return;
 
     const width = canvas.width;
     const height = canvas.height;
@@ -779,6 +783,8 @@ export function InventoryOptimization({
   onReorderClick,
   onApproveReorder,
   onDismissSuggestion,
+  data,
+  metrics: metricsProp,
 }: InventoryOptimizationProps) {
   const [suggestions, setSuggestions] = useState<ReorderSuggestion[]>([]);
   const [metrics, setMetrics] = useState<InventoryMetrics | null>(null);
@@ -787,10 +793,10 @@ export function InventoryOptimization({
   const [filterCategory, setFilterCategory] = useState<string>('all');
 
   useEffect(() => {
-    setSuggestions(generateMockSuggestions());
-    setMetrics(generateMockMetrics());
+    setSuggestions(data ?? generateMockSuggestions());
+    setMetrics(data ? metricsProp ?? null : generateMockMetrics());
     setIsLoading(false);
-  }, []);
+  }, [data, metricsProp]);
 
   const categories = useMemo(() => {
     const cats = new Set(suggestions.map(s => s.category));
@@ -860,7 +866,22 @@ export function InventoryOptimization({
                 ))}
               </select>
 
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  exportToCsv('reorder-suggestions', filteredSuggestions.map(s => ({
+                    item: s.itemName,
+                    category: s.category,
+                    currentStock: s.currentStock,
+                    reorderPoint: s.reorderPoint,
+                    suggestedQuantity: s.suggestedQuantity,
+                    urgency: s.urgency,
+                    daysToStockout: s.daysToStockout,
+                    preferredVendor: s.preferredVendor,
+                  })))
+                }
+              >
                 <Download className="w-4 h-4 mr-2" />
                 Export
               </Button>

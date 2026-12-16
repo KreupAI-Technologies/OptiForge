@@ -55,6 +55,8 @@ export interface AnomalyDetectionProps {
   onAnomalyClick?: (anomaly: Anomaly) => void;
   onAcknowledge?: (anomalyId: string) => void;
   refreshInterval?: number;
+  /** Real anomalies (e.g. from /production/anomaly-records). When given, nothing is simulated. */
+  data?: Anomaly[];
 }
 
 // ============================================================================
@@ -411,6 +413,7 @@ export function AnomalyDetection({
   onAnomalyClick,
   onAcknowledge,
   refreshInterval = 5000,
+  data,
 }: AnomalyDetectionProps) {
   const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
   const [filter, setFilter] = useState<AnomalySeverity | 'all'>('all');
@@ -483,12 +486,13 @@ export function AnomalyDetection({
 
   // Initialize
   useEffect(() => {
-    setAnomalies(generateAnomalies());
+    setAnomalies(data ?? generateAnomalies());
     setIsLoading(false);
-  }, [generateAnomalies]);
+  }, [generateAnomalies, data]);
 
   // Simulate new anomalies
   useEffect(() => {
+    if (data) return undefined;
     const interval = setInterval(() => {
       if (Math.random() > 0.7) {
         setAnomalies(prev => {
@@ -499,7 +503,7 @@ export function AnomalyDetection({
     }, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [refreshInterval, generateAnomalies]);
+  }, [refreshInterval, generateAnomalies, data]);
 
   // Handle acknowledge
   const handleAcknowledge = (anomalyId: string) => {

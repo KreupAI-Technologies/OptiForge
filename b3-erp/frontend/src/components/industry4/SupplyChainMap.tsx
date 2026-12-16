@@ -11,10 +11,7 @@ import {
   AlertTriangle,
   Clock,
   TrendingUp,
-  Eye,
-  Filter,
   RefreshCw,
-  ChevronRight,
   Navigation,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -557,16 +554,6 @@ function ShipmentDetailsPanel({
           </div>
         </div>
 
-        <div className="flex gap-2 pt-2">
-          <Button size="sm" className="flex-1">
-            <Eye className="w-4 h-4 mr-1" />
-            Track
-          </Button>
-          <Button size="sm" variant="outline" className="flex-1">
-            Details
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
-        </div>
       </CardContent>
     </Card>
   );
@@ -634,10 +621,6 @@ function NodeDetailsPanel({
           </div>
         </div>
 
-        <Button size="sm" className="w-full">
-          View Details
-          <ChevronRight className="w-4 h-4 ml-1" />
-        </Button>
       </CardContent>
     </Card>
   );
@@ -749,10 +732,6 @@ export function SupplyChainMap({
             Global Supply Chain Visibility
           </CardTitle>
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm">
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </Button>
             <div className="flex items-center gap-2 text-sm text-gray-500">
               <RefreshCw className="w-4 h-4" />
               <span>Updated {lastUpdated.toLocaleTimeString()}</span>

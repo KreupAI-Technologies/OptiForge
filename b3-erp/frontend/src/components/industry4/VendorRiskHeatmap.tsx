@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { exportToCsv } from '@/lib/export';
 
 // ============================================================================
 // Types
@@ -61,6 +62,8 @@ export interface Vendor {
 export interface VendorRiskHeatmapProps {
   onVendorClick?: (vendor: Vendor) => void;
   onAlertClick?: (vendor: Vendor, alert: string) => void;
+  /** Real vendors (e.g. built from supply-chain risks). When given, no mock vendors are shown. */
+  data?: Vendor[];
 }
 
 // ============================================================================
@@ -607,6 +610,7 @@ function RiskSummary({ vendors }: { vendors: Vendor[] }) {
 export function VendorRiskHeatmap({
   onVendorClick,
   onAlertClick,
+  data,
 }: VendorRiskHeatmapProps) {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -615,9 +619,9 @@ export function VendorRiskHeatmap({
   const [sortBy, setSortBy] = useState<'risk' | 'name' | 'spend'>('risk');
 
   useEffect(() => {
-    setVendors(generateMockVendors());
+    setVendors(data ?? generateMockVendors());
     setIsLoading(false);
-  }, []);
+  }, [data]);
 
   const filteredVendors = useMemo(() => {
     let result = [...vendors];
@@ -700,7 +704,19 @@ export function VendorRiskHeatmap({
                 <option value="spend">Sort by Spend</option>
               </select>
 
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  exportToCsv('vendor-risk', filteredVendors.map(v => ({
+                    vendor: v.name,
+                    tier: v.tier,
+                    overallRisk: v.overallRisk,
+                    riskScore: v.riskScore,
+                    openAlerts: v.alerts.join('; '),
+                  })))
+                }
+              >
                 <Download className="w-4 h-4 mr-2" />
                 Export
               </Button>

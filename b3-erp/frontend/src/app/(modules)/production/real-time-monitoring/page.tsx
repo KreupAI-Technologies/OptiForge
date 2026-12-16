@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Activity,
   Gauge,
@@ -12,8 +13,6 @@ import {
   Maximize2,
   RefreshCw,
   Download,
-  Calendar,
-  Filter,
 } from 'lucide-react';
 import { LiveOEEDashboard } from '@/components/industry4/LiveOEEDashboard';
 import { MachineStatusGrid, Machine } from '@/components/industry4/MachineStatusGrid';
@@ -23,6 +22,11 @@ import { RealTimeAlertsBanner, ProductionAlert } from '@/components/industry4/Re
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { productionSettingsService } from '@/services/production/production-settings.service';
+import { exportToCsv } from '@/lib/export';
+import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import { toMachines } from '@/components/production/advanced/industry4-mappers';
 
 // ============================================================================
 // Types
@@ -34,12 +38,14 @@ type ViewMode = 'dashboard' | 'oee' | 'machines' | 'sensors' | 'flow' | 'alerts'
 // Quick Stats Component
 // ============================================================================
 
-function QuickStats() {
+function QuickStats({ oee, machines, alerts }: { oee: number | null; machines: Machine[]; alerts: number }) {
+  const running = machines.filter((m) => m.status === 'running').length;
+  const produced = machines.reduce((sum, m) => sum + m.partsProduced, 0);
   const stats = [
-    { label: 'Overall OEE', value: '82.4%', trend: '+2.1%', color: 'text-green-600', icon: Gauge },
-    { label: 'Active Machines', value: '18/24', trend: '75%', color: 'text-blue-600', icon: Cpu },
-    { label: 'Production Rate', value: '847/hr', trend: '+5%', color: 'text-purple-600', icon: Activity },
-    { label: 'Active Alerts', value: '3', trend: '2 critical', color: 'text-red-600', icon: AlertTriangle },
+    { label: 'Overall OEE', value: oee == null ? '—' : `${oee.toFixed(1)}%`, trend: 'average of OEE records', color: 'text-green-600', icon: Gauge },
+    { label: 'Active Machines', value: `${running}/${machines.length}`, trend: 'work centres running a job', color: 'text-blue-600', icon: Cpu },
+    { label: 'Produced (open jobs)', value: produced.toLocaleString(), trend: 'units on in-progress work orders', color: 'text-purple-600', icon: Activity },
+    { label: 'Equipment Alerts', value: String(alerts), trend: 'from equipment health', color: 'text-red-600', icon: AlertTriangle },
   ];
 
   return (
@@ -150,26 +156,75 @@ export default function RealTimeMonitoringPage() {
     };
   }, []);
 
+  const router = useRouter();
+  const workCenters = useApiList(() => api.getWorkCenters());
+  const workOrders = useApiList(() => api.getWorkOrders());
+  const oeeRecords = useApiList(() => api.getOeeRecords());
+  const lines = useApiList(() => productionSettingsService.findAllProductionLines() as Promise<any[]>);
+  const machines = useMemo(
+    () => toMachines(workCenters.items, workOrders.items, equipmentHealth),
+    [workCenters.items, workOrders.items, equipmentHealth],
+  );
+  const machineAlerts = machines.reduce((n, m) => n + m.alerts.length, 0);
+  const [events, setEvents] = useState<{ at: Date; text: string }[]>([]);
+  const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
+  const { notice, setNotice, busy, run } = useActionRunner();
+
+  const logEvent = (text: string) => setEvents((prev) => [{ at: new Date(), text }, ...prev].slice(0, 20));
+
+  const raiseMaintenance = (machineId: string, description: string) => {
+    const wc = workCenters.items.find((w: any) => w.id === machineId);
+    const name = wc?.workCenterName ?? machineId;
+    run(
+      `mr-${machineId}`,
+      () =>
+        api.createMaintenanceRequest({
+          equipmentCode: wc?.workCenterCode ?? machineId,
+          equipmentName: name,
+          location: [wc?.building, wc?.area].filter(Boolean).join(' / ') || null,
+          requestType: 'corrective',
+          priority: 'high',
+          status: 'pending',
+          requestDate: new Date().toISOString().slice(0, 10),
+          description,
+        }),
+      `Maintenance request raised for ${name}.`,
+    );
+  };
+
   const handleMachineClick = (machine: Machine) => {
     setSelectedMachine(machine);
-    console.log('Machine clicked:', machine);
   };
 
   const handleStationClick = (station: Station) => {
-    console.log('Station clicked:', station);
+    setDetail({
+      title: station.name,
+      text: `${station.type} station, ${station.status}. ${station.itemsProcessed} items processed at ${Math.round(station.efficiency)}% efficiency${station.currentItem ? `; now on ${station.currentItem}` : ''}.`,
+    });
   };
 
   const handleAlertClick = (alert: ProductionAlert) => {
-    console.log('Alert clicked:', alert);
+    setDetail({ title: alert.title, text: `${alert.message} (${alert.source}, ${alert.timestamp.toLocaleTimeString()})` });
   };
 
   const handleSensorThresholdAlert = (sensor: SensorData) => {
-    console.log('Sensor threshold exceeded:', sensor);
+    logEvent(`${sensor.name} outside its threshold`);
   };
 
   const handleOEEAlert = (type: string, value: number) => {
-    console.log('OEE Alert:', type, value);
+    logEvent(`OEE ${type} at ${value.toFixed(1)}%`);
   };
+
+  const handleExport = () =>
+    exportToCsv('equipment-health', equipmentHealth, [
+      { key: 'equipmentCode', label: 'Code' },
+      { key: 'equipmentName', label: 'Equipment' },
+      { key: 'healthScore', label: 'Health score' },
+      { key: 'healthStatus', label: 'Status' },
+      { key: 'assessmentDate', label: 'Assessed' },
+    ]);
+
+  const oeeAvg = avg(oeeRecords.items.map((r: any) => r.oee));
 
   const renderContent = () => {
     switch (currentView) {
@@ -191,7 +246,9 @@ export default function RealTimeMonitoringPage() {
             productionLineId={selectedProductionLine}
             refreshInterval={3000}
             onMachineClick={handleMachineClick}
-            onAlertClick={(machineId, alert) => console.log('Machine alert:', machineId, alert)}
+            data={machines}
+            onRefresh={() => { workCenters.reload(); workOrders.reload(); }}
+            onAlertClick={(machineId, alert) => raiseMaintenance(machineId, alert)}
           />
         );
 
@@ -219,7 +276,6 @@ export default function RealTimeMonitoringPage() {
             soundEnabled
             maxVisibleAlerts={10}
             onAlertClick={handleAlertClick}
-            onAcknowledge={(id) => console.log('Acknowledged:', id)}
           />
         );
 
@@ -286,7 +342,6 @@ export default function RealTimeMonitoringPage() {
               soundEnabled
               maxVisibleAlerts={3}
               onAlertClick={handleAlertClick}
-              onAcknowledge={(id) => console.log('Acknowledged:', id)}
             />
 
             {/* OEE and Machine Grid */}
@@ -300,7 +355,10 @@ export default function RealTimeMonitoringPage() {
               <MachineStatusGrid
                 productionLineId={selectedProductionLine}
                 refreshInterval={5000}
+                data={machines}
+                onRefresh={() => { workCenters.reload(); workOrders.reload(); }}
                 onMachineClick={handleMachineClick}
+                onAlertClick={(machineId, alert) => raiseMaintenance(machineId, alert)}
               />
             </div>
 
@@ -345,39 +403,71 @@ export default function RealTimeMonitoringPage() {
             onChange={(e) => setSelectedProductionLine(e.target.value)}
             className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
           >
-            <option value="line-1">Production Line 1</option>
-            <option value="line-2">Production Line 2</option>
-            <option value="line-3">Production Line 3</option>
             <option value="all">All Lines</option>
+            {lines.items.map((l: any) => (
+              <option key={l.id} value={l.id}>{l.name ?? l.lineName ?? l.code ?? l.id}</option>
+            ))}
           </select>
 
-          <Button variant="outline" size="sm">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </Button>
-
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="w-4 h-4 mr-2" />
             Export
           </Button>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => router.push('/production/settings/lines')} aria-label="Production line settings">
             <Settings className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <QuickStats />
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+
+      <QuickStats oee={oeeAvg} machines={machines} alerts={machineAlerts} />
+
+      {detail && (
+        <Card>
+          <CardContent className="pt-4 flex items-start justify-between gap-2">
+            <div>
+              <p className="font-semibold text-gray-900 dark:text-white">{detail.title}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{detail.text}</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setDetail(null)}>Close</Button>
+          </CardContent>
+        </Card>
+      )}
+
+      {events.length > 0 && (
+        <Card>
+          <CardContent className="pt-4">
+            <div className="flex items-center justify-between mb-1">
+              <p className="text-sm font-semibold text-gray-900 dark:text-white">Threshold events this session</p>
+              <Button variant="outline" size="sm" onClick={() => setEvents([])}>Clear</Button>
+            </div>
+            <ul className="text-xs text-gray-600 dark:text-gray-300 space-y-0.5 max-h-32 overflow-y-auto">
+              {events.map((e, i) => (
+                <li key={i}>{e.at.toLocaleTimeString()} — {e.text}</li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       {/* View Selector */}
       <div className="flex items-center justify-between">
         <ViewSelector currentView={currentView} onViewChange={setCurrentView} />
 
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <RefreshCw className="w-4 h-4 animate-spin" />
-          <span>Live data updating</span>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            workCenters.reload();
+            workOrders.reload();
+            oeeRecords.reload();
+          }}
+        >
+          <RefreshCw className="w-4 h-4 mr-2" /> Refresh
+        </Button>
       </div>
 
       {/* Main Content */}
@@ -401,6 +491,18 @@ export default function RealTimeMonitoringPage() {
                   <Maximize2 className="w-5 h-5 text-gray-500" />
                 </button>
               </div>
+            </div>
+            <div className="px-6 pt-4 flex flex-wrap gap-2 items-center">
+              {selectedMachine.alerts.map((a) => (
+                <span key={a} className="text-xs rounded bg-red-50 text-red-700 px-2 py-0.5">{a}</span>
+              ))}
+              <Button
+                size="sm"
+                disabled={busy === `mr-${selectedMachine.id}`}
+                onClick={() => raiseMaintenance(selectedMachine.id, `Raised from real-time monitoring for ${selectedMachine.name}.`)}
+              >
+                Raise maintenance request
+              </Button>
             </div>
             <div className="p-6">
               <IoTSensorCharts

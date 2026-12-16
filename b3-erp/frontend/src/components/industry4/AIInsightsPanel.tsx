@@ -57,6 +57,10 @@ export interface AIInsightsPanelProps {
   onInsightClick?: (insight: MLPrediction) => void;
   onActionClick?: (insightId: string, action: string) => void;
   refreshInterval?: number;
+  /** Real insights (e.g. from /production/ai-insights). When given, nothing is simulated. */
+  data?: MLPrediction[];
+  /** Reload handler used by the refresh button when real data is shown. */
+  onRefresh?: () => void;
 }
 
 // ============================================================================
@@ -318,6 +322,8 @@ export function AIInsightsPanel({
   onInsightClick,
   onActionClick,
   refreshInterval = 30000,
+  data,
+  onRefresh,
 }: AIInsightsPanelProps) {
   const [insights, setInsights] = useState<MLPrediction[]>([]);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -448,12 +454,14 @@ export function AIInsightsPanel({
 
   // Load insights
   useEffect(() => {
-    setInsights(generateInsights());
+    setInsights(data ?? generateInsights());
     setIsLoading(false);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
 
   // Refresh insights periodically
   useEffect(() => {
+    if (data) return undefined;
     const interval = setInterval(() => {
       setIsRefreshing(true);
       setTimeout(() => {
@@ -463,7 +471,8 @@ export function AIInsightsPanel({
     }, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [refreshInterval]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshInterval, data]);
 
   // Filter insights
   const filteredInsights = insights.filter(i =>
@@ -514,6 +523,10 @@ export function AIInsightsPanel({
             )}
             <button
               onClick={() => {
+                if (data) {
+                  onRefresh?.();
+                  return;
+                }
                 setIsRefreshing(true);
                 setTimeout(() => {
                   setInsights(generateInsights());

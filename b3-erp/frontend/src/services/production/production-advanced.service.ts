@@ -123,6 +123,7 @@ export const ProductionAdvancedService = {
   getBufferStockAlerts: () => list('/production/resilience/supply-chain-risks/buffer-stock-alerts'),
   addRiskMitigation: (id: string, body: any) => post(`/production/resilience/supply-chain-risks/${id}/mitigation`, body),
   updateSupplyChainRisk: (id: string, body: any) => put(`/production/resilience/supply-chain-risks/${id}`, body),
+  createPurchaseRequisitions: (body: any) => post<any[]>('/production/mrp/bulk-requisitions', body),
   getGreenSuppliers: () => list('/production/sustainability/green-suppliers'),
 
   // --- Automation ---------------------------------------------------------

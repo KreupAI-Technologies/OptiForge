@@ -17,7 +17,6 @@ import {
   Calendar,
   Timer,
   Zap,
-  Settings,
   ChevronDown,
   ChevronUp,
   MoreVertical,
@@ -676,10 +675,6 @@ export function AutomatedWorkflowStatus({
                 ))}
               </select>
 
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                Manage
-              </Button>
             </div>
           </div>
         </CardHeader>

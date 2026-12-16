@@ -66,6 +66,8 @@ export interface Equipment {
 export interface EquipmentHealthCardsProps {
   onEquipmentClick?: (equipment: Equipment) => void;
   onMaintenanceSchedule?: (equipmentId: string, prediction: MaintenancePrediction) => void;
+  /** Real equipment (e.g. from /production/equipment-health). When given, no simulated data is shown. */
+  data?: Equipment[];
 }
 
 // ============================================================================
@@ -396,6 +398,7 @@ function EquipmentHealthCard({
 export function EquipmentHealthCards({
   onEquipmentClick,
   onMaintenanceSchedule,
+  data,
 }: EquipmentHealthCardsProps) {
   const [equipment, setEquipment] = useState<Equipment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -458,9 +461,9 @@ export function EquipmentHealthCards({
       });
     };
 
-    setEquipment(generateEquipment());
+    setEquipment(data ?? generateEquipment());
     setIsLoading(false);
-  }, []);
+  }, [data]);
 
   // Filter equipment
   const filteredEquipment = equipment.filter(e =>

@@ -55,6 +55,8 @@ export interface SuggestedQuery {
 export interface NaturalLanguageQueryProps {
   onQuerySubmit?: (query: string) => void;
   placeholder?: string;
+  /** Answers a question from real data. When given, the built-in canned answers are not used. */
+  answer?: (query: string) => Promise<QueryResult>;
 }
 
 // ============================================================================
@@ -309,6 +311,7 @@ function ResultCard({
 export function NaturalLanguageQuery({
   onQuerySubmit,
   placeholder = 'Ask anything about your production data...',
+  answer,
 }: NaturalLanguageQueryProps) {
   const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -461,10 +464,24 @@ export function NaturalLanguageQuery({
     setIsLoading(true);
     onQuerySubmit?.(finalQuery);
 
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    const result = processQuery(finalQuery);
+    let result: QueryResult;
+    if (answer) {
+      try {
+        result = await answer(finalQuery);
+      } catch (e) {
+        result = {
+          id: Date.now().toString(),
+          query: finalQuery,
+          answer: `Could not read production data: ${e instanceof Error ? e.message : 'request failed'}`,
+          confidence: 0,
+          timestamp: new Date(),
+        };
+      }
+    } else {
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      result = processQuery(finalQuery);
+    }
     setResults(prev => [result, ...prev]);
     setHistory(prev => [result, ...prev.slice(0, 9)]);
     setQuery('');
