@@ -4,7 +4,6 @@ export { default as AccountContactManagement } from './AccountContactManagement'
 export { default as ActivityManagementTracking } from './ActivityManagementTracking';
 export { default as SalesAutomation } from './SalesAutomation';
 export { default as CollaborationIntelligence } from './CollaborationIntelligence';
-export { default as Customer360View } from './Customer360View';
 export { default as CrmDataState } from './CrmDataState';
 
 // Advanced features exports

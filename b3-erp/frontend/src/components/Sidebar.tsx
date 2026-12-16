@@ -288,6 +288,7 @@ const menuItems: MenuItem[] = [
           { id: 'customer-hierarchy', name: 'Customer Hierarchy', href: '/crm/customers/hierarchy', description: 'Parent-child accounts' },
           { id: 'customer-portal', name: 'Customer Portal', href: '/crm/customers/portal', description: 'Self-service portal' },
           { id: 'customer-360-unified', name: 'Customer 360°', href: '/crm/customers/360', description: 'Unified customer view' },
+          { id: 'information-requests', name: 'Information Requests', href: '/crm/information-requests', description: 'Customer and lead information requests' },
         ],
       },
       {

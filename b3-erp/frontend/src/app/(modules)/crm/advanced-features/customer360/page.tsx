@@ -1,33 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import { useRouter } from 'next/navigation';
-
-import { Customer360View } from '@/components/crm';
-import { ArrowLeft } from 'lucide-react';
-
+/** The Customer 360 view lives under CRM > Customers. */
 export default function Customer360ViewPage() {
-  const router = useRouter();
-
-  return (
-    <div className="w-full h-full flex flex-col bg-gray-50">
-
-      <div className="flex-1 px-3 py-2 overflow-auto">
-        <button
-          onClick={() => router.push('/crm/advanced-features')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-3"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Advanced Features
-        </button>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-3">
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Customer 360° View</h2>
-          <p className="text-gray-600 mb-2">
-            Complete 360-degree view of customer relationships with unified data, interaction history, and business insights.
-          </p>
-          <Customer360View />
-        </div>
-      </div>
-    </div>
-  );
+  redirect('/crm/customers/360');
 }
