@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmScheduleTaskEntity } from '../entities/pm-schedule-task.entity';
-import { companyOr } from '../../../common/tenancy/tenant-context';
+import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmScheduleService {
@@ -38,6 +38,43 @@ export class PmScheduleService {
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
     if (result.affected === 0) throw new NotFoundException(`Schedule task ${id} not found`);
+  }
+
+  /** Record the current dates of every schedule task as the new baseline. */
+  async saveBaseline(): Promise<{ tasks: number; baselinedAt: Date }> {
+    const rows = await this.findAll();
+    const baselinedAt = new Date();
+    const by = TenantContext.current()?.username ?? 'system';
+    for (const r of rows) {
+      Object.assign(r, { baselineStart: r.startDate, baselineEnd: r.endDate, baselinedAt, baselinedBy: by });
+    }
+    await this.repo.save(rows);
+    return { tasks: rows.length, baselinedAt };
+  }
+
+  /** Planned (baseline) vs current duration and end-date slip for each baselined task. */
+  async baselineVariance() {
+    const days = (a?: string, b?: string) =>
+      a && b ? Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000) + 1 : 0;
+    return (await this.findAll())
+      .filter((r) => r.baselineStart && r.baselineEnd)
+      .map((r) => {
+        const slip = days(r.baselineEnd, r.endDate) - 1;
+        return {
+          id: r.id,
+          task: r.name,
+          baselineStart: r.baselineStart,
+          baselineEnd: r.baselineEnd,
+          startDate: r.startDate,
+          endDate: r.endDate,
+          plannedDays: days(r.baselineStart, r.baselineEnd),
+          actualDays: days(r.startDate, r.endDate),
+          variance: slip,
+          status: slip > 0 ? 'Delayed' : slip < 0 ? 'Ahead' : 'On Track',
+          baselinedAt: r.baselinedAt,
+          baselinedBy: r.baselinedBy,
+        };
+      });
   }
 
   /**

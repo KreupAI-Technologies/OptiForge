@@ -38,6 +38,19 @@ export class PmScheduleTaskEntity {
   @Column({ type: 'varchar', default: 'Not Started' })
   status: string;
 
+  /** Planned dates when the schedule was last baselined. */
+  @Column({ name: 'baseline_start', type: 'varchar', nullable: true })
+  baselineStart: string;
+
+  @Column({ name: 'baseline_end', type: 'varchar', nullable: true })
+  baselineEnd: string;
+
+  @Column({ name: 'baselined_at', type: 'timestamp', nullable: true })
+  baselinedAt: Date;
+
+  @Column({ name: 'baselined_by', type: 'varchar', nullable: true })
+  baselinedBy: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

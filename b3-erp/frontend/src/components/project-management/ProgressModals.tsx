@@ -1,5 +1,6 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AttachmentsService, Attachment } from '@/services/attachments.service';
 import {
   X,
   FileText,
@@ -36,7 +37,7 @@ export function LogActivityModal({ isOpen, onClose, onLog }: any) {
   return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-2xl"><div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Log Activity</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><label className="block text-sm font-medium mb-2">Activity Description</label><textarea value={activity} onChange={(e) => setActivity(e.target.value)} rows={5} className="w-full px-3 py-2 border rounded-lg" placeholder="Describe the work completed..." /></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onLog({ activity })} className="px-4 py-2 bg-purple-600 text-white rounded-lg">Log</button></div></div></div>);
 }
 
-export function ViewProgressReportModal({ isOpen, onClose }: any) {
+export function ViewProgressReportModal({ isOpen, onClose, pending = [], onReview }: any) {
   if (!isOpen) return null;
 
   return (
@@ -232,14 +233,13 @@ export function ViewProgressReportModal({ isOpen, onClose }: any) {
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3">
                 <h3 className="font-bold text-gray-900 mb-2">Pending Approvals</h3>
                 <ul className="space-y-3">
-                  {[
-                    'Change Order #12',
-                    'Safety Plan Rev 3',
-                    'Material Sample B'
-                  ].map((item, i) => (
-                    <li key={i} className="flex items-center justify-between text-sm p-2 hover:bg-gray-50 rounded">
-                      <span className="text-gray-700">{item}</span>
-                      <button className="text-blue-600 hover:text-blue-800 text-xs font-medium">Review</button>
+                  {(pending as Array<{ id: string; label: string }>).length === 0 && (
+                    <li className="text-sm text-gray-500">Nothing waiting for approval.</li>
+                  )}
+                  {(pending as Array<{ id: string; label: string }>).map((item) => (
+                    <li key={item.id} className="flex items-center justify-between text-sm p-2 hover:bg-gray-50 rounded">
+                      <span className="text-gray-700">{item.label}</span>
+                      <button onClick={() => onReview?.(item.id)} className="text-blue-600 hover:text-blue-800 text-xs font-medium">Approve</button>
                     </li>
                   ))}
                 </ul>
@@ -255,7 +255,7 @@ export function ViewProgressReportModal({ isOpen, onClose }: any) {
           </div>
           <div className="flex gap-3">
             <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">Close</button>
-            <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-sm">
+            <button onClick={() => window.print()} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-sm">
               <Download className="w-4 h-4" /> Download PDF
             </button>
           </div>
@@ -376,8 +376,13 @@ export function CompareProgressModal({ isOpen, onClose }: any) {
   );
 }
 
-export function SetKPIsModal({ isOpen, onClose, onSet }: any) {
+export function SetKPIsModal({ isOpen, onClose, onSet, initial }: any) {
   const [kpis, setKpis] = useState({ targetProgress: 80, taskCompletion: 90, budgetVariance: 5 });
+  useEffect(() => {
+    if (isOpen && initial) {
+      setKpis({ targetProgress: initial.targetProgress, taskCompletion: initial.taskCompletion, budgetVariance: initial.budgetVariance });
+    }
+  }, [isOpen, initial]);
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -442,10 +447,9 @@ export function FilterProgressModal({ isOpen, onClose, onApply }: any) {
               <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
               <select value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })} className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-yellow-500">
                 <option value="all">All Statuses</option>
-                <option value="on-track">On Track</option>
-                <option value="at-risk">At Risk</option>
-                <option value="delayed">Delayed</option>
-                <option value="completed">Completed</option>
+                <option value="Draft">Draft</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Approved">Approved</option>
               </select>
             </div>
           </div>
@@ -493,23 +497,57 @@ export function ExportProgressModal({ isOpen, onClose, onExport }: any) {
   );
 }
 
-export function AddPhotoModal({ isOpen, onClose, onAdd }: any) {
+export function AddPhotoModal({ isOpen, onClose, onAdd, entryId }: any) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [existing, setExisting] = useState<Attachment[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    setFiles([]);
+    if (isOpen && entryId) AttachmentsService.list('pm_progress_entry', entryId).then(setExisting).catch(() => setExisting([]));
+  }, [isOpen, entryId]);
   if (!isOpen) return null;
-  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-2xl"><div className="bg-gradient-to-r from-cyan-600 to-cyan-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Add Progress Photos</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><div className="border-2 border-dashed rounded-lg p-8 text-center"><button className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Choose Photos</button></div></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onAdd()} className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Upload</button></div></div></div>);
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+        <div className="bg-gradient-to-r from-cyan-600 to-cyan-700 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-xl font-bold text-white">Progress Photos</h2>
+          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+        </div>
+        <div className="p-6 space-y-3">
+          {existing.length > 0 && (
+            <ul className="text-sm space-y-1">
+              {existing.map((a) => (
+                <li key={a.id}>
+                  <a href={AttachmentsService.downloadUrl(a.id)} target="_blank" rel="noreferrer" className="text-cyan-700 hover:underline">{a.fileName}</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label className="block border-2 border-dashed rounded-lg p-8 text-center cursor-pointer">
+            <span className="px-4 py-2 bg-cyan-600 text-white rounded-lg inline-block">Choose Photos</span>
+            <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
+            {files.length > 0 && <p className="text-sm text-gray-600 mt-3">{files.map((f) => f.name).join(', ')}</p>}
+          </label>
+        </div>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
+          <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
+          <button
+            disabled={!files.length || busy}
+            onClick={async () => { setBusy(true); try { await onAdd(files); } finally { setBusy(false); } }}
+            className="px-4 py-2 bg-cyan-600 text-white rounded-lg disabled:opacity-50"
+          >
+            {busy ? 'Uploading…' : 'Upload'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export function ViewTimelineModal({ isOpen, onClose }: any) {
+export function ViewTimelineModal({ isOpen, onClose, events = [], onDetails }: any) {
   if (!isOpen) return null;
 
-  const timelineEvents = [
-    { date: 'Jan 10', title: 'Project Kickoff', type: 'Milestone', desc: 'Initial team meeting and site handover.', status: 'Done' },
-    { date: 'Jan 15', title: 'Site Preparation', type: 'Phase', desc: 'Clearing and leveling of the construction site.', status: 'Done' },
-    { date: 'Feb 01', title: 'Foundation Work', type: 'Phase', desc: 'Excavation and concrete pouring for foundation.', status: 'Done' },
-    { date: 'Mar 15', title: 'Structural Framework', type: 'Milestone', desc: 'Steel structure erection complete.', status: 'Active' },
-    { date: 'Apr 01', title: 'MEP Installation', type: 'Phase', desc: 'Mechanical, Electrical, and Plumbing rough-ins.', status: 'Pending' },
-    { date: 'May 15', title: 'Interior Finishes', type: 'Phase', desc: 'Drywall, painting, and flooring.', status: 'Pending' },
-    { date: 'Jun 30', title: 'Project Handover', type: 'Milestone', desc: 'Final inspection and client handover.', status: 'Pending' },
-  ];
+  const timelineEvents: Array<{ id: string; date: string; title: string; type: string; desc: string; status: string }> = events;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -536,6 +574,7 @@ export function ViewTimelineModal({ isOpen, onClose }: any) {
             <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gray-200"></div>
 
             <div className="space-y-8">
+              {timelineEvents.length === 0 && <p className="text-sm text-gray-500">No progress recorded yet.</p>}
               {timelineEvents.map((event, index) => (
                 <div key={index} className="relative flex items-start gap-3 group">
                   {/* Date Bubble */}
@@ -576,7 +615,7 @@ export function ViewTimelineModal({ isOpen, onClose }: any) {
                     )}
 
                     <div className="mt-3 flex items-center justify-end">
-                      <button className="text-xs font-medium text-gray-500 hover:text-gray-900 flex items-center gap-1">
+                      <button onClick={() => onDetails?.(event.id)} className="text-xs font-medium text-gray-500 hover:text-gray-900 flex items-center gap-1">
                         Details <ArrowRight className="w-3 h-3" />
                       </button>
                     </div>
@@ -603,5 +642,33 @@ export function ShareProgressModal({ isOpen, onClose, onShare }: any) {
 
 export function ViewDetailsModal({ isOpen, onClose, progress }: any) {
   if (!isOpen || !progress) return null;
-  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full "><div className="bg-gradient-to-r from-slate-600 to-slate-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Progress Details</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><p className="text-gray-600">Detailed progress information</p></div><div className="bg-gray-50 px-3 py-2 flex justify-end border-t"><button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Close</button></div></div></div>);
+  const rows: Array<[string, unknown]> = [
+    ['Date', progress.date], ['Work package', progress.workPackage], ['Activity', progress.activity],
+    ['Planned work', progress.plannedWork], ['Actual work', progress.actualWork], ['Completion', `${progress.completionPercent ?? 0}%`],
+    ['Labour deployed', progress.laborDeployed], ['Hours worked', progress.hoursWorked], ['Materials', progress.materialUsed],
+    ['Equipment', progress.equipmentUsed], ['Issues', progress.issues], ['Weather', progress.weather],
+    ['Safety incidents', progress.safetyIncidents], ['Photos', progress.photos], ['Reported by', progress.reportedBy],
+    ['Status', progress.status], ['Submitted by', progress.submittedBy], ['Approved by', progress.approvedBy], ['Review notes', progress.reviewNotes],
+  ];
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+        <div className="bg-gradient-to-r from-slate-600 to-slate-700 px-3 py-2 flex justify-between items-center">
+          <h2 className="text-xl font-bold text-white">Progress Details</h2>
+          <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
+        </div>
+        <dl className="p-6 grid grid-cols-3 gap-x-3 gap-y-2 text-sm overflow-y-auto">
+          {rows.filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-gray-500">{k}</dt>
+              <dd className="col-span-2 text-gray-900 whitespace-pre-wrap">{String(v)}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
+          <button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Close</button>
+        </div>
+      </div>
+    </div>
+  );
 }

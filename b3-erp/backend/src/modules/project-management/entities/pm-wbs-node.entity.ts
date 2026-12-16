@@ -56,6 +56,20 @@ export class PmWbsNodeEntity {
   @Column({ name: 'actual_cost', type: 'decimal', precision: 15, scale: 2, default: 0 })
   actualCost: number;
 
+  @Column({ name: 'project_id', type: 'varchar', nullable: true })
+  projectId: string;
+
+  @Column({ type: 'text', nullable: true })
+  description: string;
+
+  /** Ids of WBS nodes that must finish before this one starts. */
+  @Column({ type: 'simple-array', nullable: true })
+  dependencies: string[];
+
+  /** Latest progress note. */
+  @Column({ name: 'progress_notes', type: 'text', nullable: true })
+  progressNotes: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

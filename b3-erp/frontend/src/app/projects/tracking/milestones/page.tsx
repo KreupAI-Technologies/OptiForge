@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Flag, Search, Filter, PlusCircle, Download, CalendarDays, Link2, TrendingUp, AlertTriangle, CheckCircle2, Clock, Target, Users, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { pmPlanningService, apiError, type ProjectOption } from '@/services/pm-planning.service';
+import { Shell } from '@/components/sales/DialogShell';
 
 // Maps the backend milestone status vocabulary onto this page's status set.
 const STATUS_MAP: Record<string, Milestone['status']> = {
@@ -411,6 +413,43 @@ export default function MilestonesPage() {
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [showAdd, setShowAdd] = useState(false);
+  const [projectOptions, setProjectOptions] = useState<ProjectOption[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [form, setForm] = useState({ projectId: '', name: '', description: '', dueDate: '' });
+
+  const openAdd = async () => {
+    setAddError(null);
+    setShowAdd(true);
+    try {
+      setProjectOptions(await pmPlanningService.listProjects());
+    } catch (e) {
+      setAddError(apiError(e));
+    }
+  };
+
+  const saveMilestone = async () => {
+    if (!form.projectId || !form.name.trim()) { setAddError('Project and milestone name are required'); return; }
+    setSaving(true); setAddError(null);
+    try {
+      await projectManagementService.createMilestone({
+        projectId: form.projectId,
+        name: form.name.trim(),
+        description: form.description || undefined,
+        dueDate: form.dueDate || undefined,
+        status: 'pending',
+      });
+      setShowAdd(false);
+      setForm({ projectId: '', name: '', description: '', dueDate: '' });
+      setReload((n) => n + 1);
+    } catch (e) {
+      setAddError(apiError(e));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -461,7 +500,7 @@ export default function MilestonesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   // Get unique values for filters
   const projects = useMemo(() => Array.from(new Set(milestones.map(m => m.project))), [milestones]);
@@ -576,7 +615,7 @@ export default function MilestonesPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={openAdd} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <PlusCircle className="h-4 w-4" />
               Add Milestone
             </button>
@@ -946,6 +985,19 @@ export default function MilestonesPage() {
           </div>
         </div>
       </div>
+      {showAdd && (
+        <Shell title="Add Milestone" onClose={() => setShowAdd(false)} onSubmit={saveMilestone} submitLabel="Save" busy={saving} error={addError}>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <label className="col-span-2">Project<select value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+              <option value="">Select a project</option>
+              {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.projectCode ? `${p.projectCode} - ` : ''}{p.name}</option>)}
+            </select></label>
+            <label className="col-span-2">Milestone name<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label className="col-span-2">Description<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={2} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Due date<input type="date" value={form.dueDate} onChange={(e) => setForm({ ...form, dueDate: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+          </div>
+        </Shell>
+      )}
     </div>
   );
 }

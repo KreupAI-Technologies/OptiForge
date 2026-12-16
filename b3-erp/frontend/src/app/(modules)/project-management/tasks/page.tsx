@@ -49,8 +49,11 @@ import {
   ViewDetailsModal,
 } from '@/components/project-management/TasksModals';
 import { projectManagementService, Project, ProjectTask } from '@/services/ProjectManagementService';
+import { apiError, taskService } from '@/services/pm-planning.service';
+import { Shell } from '@/components/sales/DialogShell';
 
 interface Task {
+  projectId?: string;
   id: string;
   taskNumber: string;
   taskName: string;
@@ -89,6 +92,57 @@ export default function TasksListPage() {
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [editForm, setEditForm] = useState({ status: '', priority: '', progress: '0', startDate: '', dueDate: '', actualHours: '0' });
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const openEdit = (task: Task) => {
+    setEditError(null);
+    setEditForm({
+      status: task.status,
+      priority: task.priority,
+      progress: String(task.progress ?? 0),
+      startDate: (task.startDate || '').slice(0, 10),
+      dueDate: (task.dueDate || '').slice(0, 10),
+      actualHours: String(task.actualHours ?? 0),
+    });
+    setEditing(task);
+  };
+
+  const saveEdit = async () => {
+    if (!editing) return;
+    setSubmitting(true);
+    setEditError(null);
+    try {
+      await taskService.update(editing.id, {
+        status: editForm.status,
+        priority: editForm.priority,
+        progress: Number(editForm.progress),
+        startDate: editForm.startDate || undefined,
+        endDate: editForm.dueDate || undefined,
+        actualHours: Number(editForm.actualHours) || 0,
+      });
+      setEditing(null);
+      setActionSuccess('Task updated');
+      await loadTasks();
+    } catch (e) {
+      setEditError(apiError(e, 'Failed to update task'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const deleteTask = async () => {
+    if (!editing || !window.confirm(`Delete task ${editing.taskName}?`)) return;
+    try {
+      await taskService.remove(editing.id);
+      setEditing(null);
+      setActionSuccess('Task deleted');
+      await loadTasks();
+    } catch (e) {
+      setEditError(apiError(e, 'Failed to delete task'));
+    }
+  };
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -148,6 +202,7 @@ export default function TasksListPage() {
             id: t.id,
             taskNumber: t.taskNumber ?? t.id,
             taskName: t.name ?? t.taskName ?? '',
+            projectId: pid,
             projectNumber: projCode.get(pid) ?? pid ?? '',
             projectName: projName.get(pid) ?? '',
             deliverable: t.deliverable ?? '',
@@ -190,7 +245,7 @@ export default function TasksListPage() {
 
   const filteredTasks = useMemo(() => {
     return tasks.filter(task => {
-      const matchesProject = selectedProjectId === 'all' || task.projectNumber === selectedProjectId;
+      const matchesProject = selectedProjectId === 'all' || task.projectId === selectedProjectId;
       const matchesSearch = task.taskName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         task.taskNumber.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = statusFilter === 'All' || task.status === statusFilter;
@@ -275,7 +330,7 @@ export default function TasksListPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <button className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-lg">
+                    <button onClick={() => openEdit(task)} title="Edit task" className="text-gray-400 hover:text-gray-600 p-2 hover:bg-gray-100 rounded-lg">
                       <MoreHorizontal className="w-5 h-5" />
                     </button>
                   </td>
@@ -309,7 +364,7 @@ export default function TasksListPage() {
               {columnTasks.length}
             </span>
           </h3>
-          <button className="text-gray-400 hover:text-gray-600">
+          <button onClick={() => setShowCreateModal(true)} title="New task" className="text-gray-400 hover:text-gray-600">
             <Plus className="w-4 h-4" />
           </button>
         </div>
@@ -321,7 +376,7 @@ export default function TasksListPage() {
                 <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase border ${getPriorityColor(task.priority)}`}>
                   {task.priority}
                 </span>
-                <button className="text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button onClick={() => openEdit(task)} title="Edit task" className="text-gray-400 hover:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity">
                   <MoreHorizontal className="w-4 h-4" />
                 </button>
               </div>
@@ -503,7 +558,12 @@ export default function TasksListPage() {
               projectId: data.projectId,
               name: data.taskName,
               description: data.description,
-              assignedTo: data.assignedTo,
+              // assigned_to holds user ids; a typed name is kept in the description instead.
+              ...(/^[0-9a-f-]{36}$/i.test(data.assignedTo ?? '')
+                ? { assignedTo: [data.assignedTo] }
+                : data.assignedTo
+                  ? { description: [data.description, `Assignee: ${data.assignedTo}`].filter(Boolean).join('\n') }
+                  : {}),
               startDate: data.startDate || undefined,
               endDate: data.dueDate || undefined,
               priority: data.priority,
@@ -520,6 +580,35 @@ export default function TasksListPage() {
         }}
       />
 
+      {editing && (
+        <Shell title="Edit Task" subtitle={editing.taskName} onClose={() => setEditing(null)} onSubmit={saveEdit} submitLabel="Save" busy={submitting} error={editError}>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-sm">Status
+              <select className="w-full px-3 py-2 border rounded-lg" value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}>
+                {Array.from(new Set(['To Do', 'In Progress', 'Review', 'Blocked', 'Completed', editForm.status])).map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Priority
+              <select className="w-full px-3 py-2 border rounded-lg" value={editForm.priority} onChange={(e) => setEditForm({ ...editForm, priority: e.target.value })}>
+                {Array.from(new Set(['Critical', 'High', 'Medium', 'Low', editForm.priority])).map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="text-sm">Progress %
+              <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg" value={editForm.progress} onChange={(e) => setEditForm({ ...editForm, progress: e.target.value })} />
+            </label>
+            <label className="text-sm">Actual hours
+              <input type="number" min={0} className="w-full px-3 py-2 border rounded-lg" value={editForm.actualHours} onChange={(e) => setEditForm({ ...editForm, actualHours: e.target.value })} />
+            </label>
+            <label className="text-sm">Start
+              <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editForm.startDate} onChange={(e) => setEditForm({ ...editForm, startDate: e.target.value })} />
+            </label>
+            <label className="text-sm">Due
+              <input type="date" className="w-full px-3 py-2 border rounded-lg" value={editForm.dueDate} onChange={(e) => setEditForm({ ...editForm, dueDate: e.target.value })} />
+            </label>
+          </div>
+          <button type="button" onClick={deleteTask} className="text-sm text-red-600 hover:underline">Delete this task</button>
+        </Shell>
+      )}
     </div>
   );
 }

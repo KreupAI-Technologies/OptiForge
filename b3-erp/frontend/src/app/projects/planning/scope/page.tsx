@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Target, Search, Filter, PlusCircle, CheckCircle, XCircle, AlertCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { Shell } from '@/components/sales/DialogShell';
 
 interface ScopeItem {
   id: string;
@@ -35,6 +36,32 @@ export default function ScopeManagementPage() {
   const [scopeData, setScopeData] = useState<ScopeItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [showAdd, setShowAdd] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
+  const [form, setForm] = useState({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: 'medium', wbsReference: '', estimatedCost: '', estimatedDuration: '' });
+
+  const saveScopeItem = async () => {
+    if (!form.itemName.trim()) { setAddError('Item name is required'); return; }
+    setSaving(true); setAddError(null);
+    try {
+      await projectManagementService.createScope({
+        ...form,
+        itemCode: `SC-${String(scopeData.length + 1).padStart(3, '0')}`,
+        status: 'defined',
+        estimatedCost: Number(form.estimatedCost || 0),
+        estimatedDuration: Number(form.estimatedDuration || 0),
+      });
+      setShowAdd(false);
+      setForm({ itemName: '', description: '', projectName: '', projectCode: '', category: 'deliverable', type: 'in-scope', priority: 'medium', wbsReference: '', estimatedCost: '', estimatedDuration: '' });
+      setReload((n) => n + 1);
+    } catch (err) {
+      setAddError(err instanceof Error ? err.message : 'Failed to save scope item');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +101,7 @@ export default function ScopeManagementPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [reload]);
 
   // Get unique values for filters
   const projects = useMemo(() =>
@@ -190,7 +217,7 @@ export default function ScopeManagementPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => { setAddError(null); setShowAdd(true); }} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <PlusCircle className="h-4 w-4" />
               Add Scope Item
             </button>
@@ -474,6 +501,28 @@ export default function ScopeManagementPage() {
           </p>
         </div>
       </div>
+      {showAdd && (
+        <Shell title="Add Scope Item" onClose={() => setShowAdd(false)} onSubmit={saveScopeItem} submitLabel="Save" busy={saving} error={addError}>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <label className="col-span-2">Item name<input value={form.itemName} onChange={(e) => setForm({ ...form, itemName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label className="col-span-2">Description<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" rows={2} /></label>
+            <label>Project name<input value={form.projectName} onChange={(e) => setForm({ ...form, projectName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Project code<input value={form.projectCode} onChange={(e) => setForm({ ...form, projectCode: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Category<select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+              {['deliverable', 'feature', 'function', 'constraint', 'assumption'].map((c) => <option key={c} value={c}>{c}</option>)}
+            </select></label>
+            <label>Type<select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+              <option value="in-scope">In scope</option><option value="out-of-scope">Out of scope</option>
+            </select></label>
+            <label>Priority<select value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+              {['critical', 'high', 'medium', 'low'].map((c) => <option key={c} value={c}>{c}</option>)}
+            </select></label>
+            <label>WBS reference<input value={form.wbsReference} onChange={(e) => setForm({ ...form, wbsReference: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Estimated cost<input type="number" min={0} value={form.estimatedCost} onChange={(e) => setForm({ ...form, estimatedCost: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Duration (days)<input type="number" min={0} value={form.estimatedDuration} onChange={(e) => setForm({ ...form, estimatedDuration: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+          </div>
+        </Shell>
+      )}
     </div>
   );
 }

@@ -88,4 +88,14 @@ export class UpdateProjectTaskDto {
     @IsNumber()
     @IsOptional()
     actualHours?: number;
+
+    @IsNumber()
+    @IsOptional()
+    estimatedHours?: number;
+
+    /** Ids of tasks that must finish before this one starts (finish-to-start). */
+    @IsArray()
+    @IsString({ each: true })
+    @IsOptional()
+    dependencies?: string[];
 }

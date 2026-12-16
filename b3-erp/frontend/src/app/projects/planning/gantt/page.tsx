@@ -104,6 +104,8 @@ export default function GanttChartPage() {
   const [projectFilter, setProjectFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'not-started' | 'in-progress' | 'completed' | 'delayed' | 'on-hold'>('all');
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
+  const [zoom, setZoom] = useState(1);
+  const [showFilters, setShowFilters] = useState(true);
 
   const projects = useMemo(() => ['all', ...Array.from(new Set(ganttTasks.map(t => t.projectCode).filter(Boolean)))], [ganttTasks]);
   const phases = useMemo(() => ['all', ...Array.from(new Set(ganttTasks.map(t => t.phase).filter(Boolean)))], [ganttTasks]);
@@ -223,11 +225,11 @@ export default function GanttChartPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setZoom((z) => (z >= 3 ? 1 : z + 1))} title="Cycle timeline zoom (1x, 2x, 3x)" className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <ZoomIn className="h-4 w-4" />
-              Zoom
+              Zoom {zoom}x
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
@@ -280,7 +282,7 @@ export default function GanttChartPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row items-center gap-3">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -333,7 +335,7 @@ export default function GanttChartPage() {
       {/* Gantt Chart */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
         <div className="overflow-x-auto">
-          <div className="min-w-[1200px]">
+          <div className="min-w-[1200px]" style={{ width: `${zoom * 100}%` }}>
             {/* Task List Column + Timeline */}
             <div className="flex">
               {/* Task List (fixed width) */}

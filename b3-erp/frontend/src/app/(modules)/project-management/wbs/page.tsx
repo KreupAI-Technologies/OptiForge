@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { apiError, pmPlanningService, ProjectOption, WbsNode, wbsService } from '@/services/pm-planning.service';
 import { exportToCsv } from '@/lib/export';
 import {
  Search,
@@ -55,493 +55,60 @@ interface WBSNode {
  actualCost: number;
 }
 
-const seedWBS: WBSNode[] = [
- {
-  id: '1',
-  code: '1.0',
-  name: 'Taj Hotel Commercial Kitchen Project',
-  type: 'Phase',
-  level: 0,
-  parent: null,
-  progress: 65,
-  status: 'In Progress',
-  startDate: '2024-01-15',
-  endDate: '2024-04-30',
-  assignedTo: 'Rajesh Kumar',
-  estimatedHours: 2080,
-  actualHours: 1352,
-  budget: 8500000,
-  actualCost: 5200000,
-  children: [
-   {
-    id: '1.1',
-    code: '1.1',
-    name: 'Project Initiation',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 100,
-    status: 'Completed',
-    startDate: '2024-01-15',
-    endDate: '2024-01-25',
-    assignedTo: 'Rajesh Kumar',
-    estimatedHours: 80,
-    actualHours: 76,
-    budget: 250000,
-    actualCost: 240000,
-    children: [
-     {
-      id: '1.1.1',
-      code: '1.1.1',
-      name: 'Site Survey',
-      type: 'Activity',
-      level: 2,
-      parent: '1.1',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-01-15',
-      endDate: '2024-01-17',
-      assignedTo: 'Ramesh Nair',
-      estimatedHours: 24,
-      actualHours: 22,
-      budget: 80000,
-      actualCost: 75000,
-      children: [],
-     },
-     {
-      id: '1.1.2',
-      code: '1.1.2',
-      name: 'Requirements Analysis',
-      type: 'Activity',
-      level: 2,
-      parent: '1.1',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-01-18',
-      endDate: '2024-01-20',
-      assignedTo: 'Rajesh Kumar',
-      estimatedHours: 32,
-      actualHours: 30,
-      budget: 100000,
-      actualCost: 95000,
-      children: [],
-     },
-     {
-      id: '1.1.3',
-      code: '1.1.3',
-      name: 'Project Planning',
-      type: 'Activity',
-      level: 2,
-      parent: '1.1',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-01-21',
-      endDate: '2024-01-25',
-      assignedTo: 'Rajesh Kumar',
-      estimatedHours: 24,
-      actualHours: 24,
-      budget: 70000,
-      actualCost: 70000,
-      children: [],
-     },
-    ],
-   },
-   {
-    id: '1.2',
-    code: '1.2',
-    name: 'Procurement & Preparation',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 100,
-    status: 'Completed',
-    startDate: '2024-01-26',
-    endDate: '2024-02-28',
-    assignedTo: 'Procurement Team',
-    estimatedHours: 320,
-    actualHours: 305,
-    budget: 4800000,
-    actualCost: 4650000,
-    children: [
-     {
-      id: '1.2.1',
-      code: '1.2.1',
-      name: 'Equipment Procurement',
-      type: 'Activity',
-      level: 2,
-      parent: '1.2',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-01-26',
-      endDate: '2024-02-15',
-      assignedTo: 'Procurement Team',
-      estimatedHours: 160,
-      actualHours: 152,
-      budget: 4200000,
-      actualCost: 4100000,
-      children: [],
-     },
-     {
-      id: '1.2.2',
-      code: '1.2.2',
-      name: 'Material Procurement',
-      type: 'Activity',
-      level: 2,
-      parent: '1.2',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-02-01',
-      endDate: '2024-02-20',
-      assignedTo: 'Procurement Team',
-      estimatedHours: 120,
-      actualHours: 115,
-      budget: 450000,
-      actualCost: 420000,
-      children: [],
-     },
-     {
-      id: '1.2.3',
-      code: '1.2.3',
-      name: 'Quality Inspection',
-      type: 'Activity',
-      level: 2,
-      parent: '1.2',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-02-21',
-      endDate: '2024-02-28',
-      assignedTo: 'Anjali Verma',
-      estimatedHours: 40,
-      actualHours: 38,
-      budget: 150000,
-      actualCost: 130000,
-      children: [],
-     },
-    ],
-   },
-   {
-    id: '1.3',
-    code: '1.3',
-    name: 'Civil Work & Site Preparation',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 100,
-    status: 'Completed',
-    startDate: '2024-02-15',
-    endDate: '2024-03-05',
-    assignedTo: 'Civil Team',
-    estimatedHours: 400,
-    actualHours: 420,
-    budget: 800000,
-    actualCost: 850000,
-    children: [
-     {
-      id: '1.3.1',
-      code: '1.3.1',
-      name: 'Floor Preparation',
-      type: 'Activity',
-      level: 2,
-      parent: '1.3',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-02-15',
-      endDate: '2024-02-22',
-      assignedTo: 'Civil Team',
-      estimatedHours: 160,
-      actualHours: 172,
-      budget: 300000,
-      actualCost: 320000,
-      children: [],
-     },
-     {
-      id: '1.3.2',
-      code: '1.3.2',
-      name: 'Drainage & Plumbing',
-      type: 'Activity',
-      level: 2,
-      parent: '1.3',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-02-23',
-      endDate: '2024-03-01',
-      assignedTo: 'Plumbing Team',
-      estimatedHours: 120,
-      actualHours: 128,
-      budget: 250000,
-      actualCost: 270000,
-      children: [],
-     },
-     {
-      id: '1.3.3',
-      code: '1.3.3',
-      name: 'Electrical Infrastructure',
-      type: 'Activity',
-      level: 2,
-      parent: '1.3',
-      progress: 100,
-      status: 'Completed',
-      startDate: '2024-02-25',
-      endDate: '2024-03-05',
-      assignedTo: 'Electrical Team',
-      estimatedHours: 120,
-      actualHours: 120,
-      budget: 250000,
-      actualCost: 260000,
-      children: [],
-     },
-    ],
-   },
-   {
-    id: '1.4',
-    code: '1.4',
-    name: 'Equipment Installation',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 70,
-    status: 'In Progress',
-    startDate: '2024-03-06',
-    endDate: '2024-03-25',
-    assignedTo: 'Suresh Patel',
-    estimatedHours: 600,
-    actualHours: 420,
-    budget: 1500000,
-    actualCost: 1050000,
-    children: [
-     {
-      id: '1.4.1',
-      code: '1.4.1',
-      name: 'Cooking Equipment Installation',
-      type: 'Activity',
-      level: 2,
-      parent: '1.4',
-      progress: 85,
-      status: 'In Progress',
-      startDate: '2024-03-06',
-      endDate: '2024-03-15',
-      assignedTo: 'Installation Team A',
-      estimatedHours: 240,
-      actualHours: 204,
-      budget: 600000,
-      actualCost: 510000,
-      children: [],
-     },
-     {
-      id: '1.4.2',
-      code: '1.4.2',
-      name: 'Refrigeration Units Setup',
-      type: 'Activity',
-      level: 2,
-      parent: '1.4',
-      progress: 60,
-      status: 'In Progress',
-      startDate: '2024-03-10',
-      endDate: '2024-03-20',
-      assignedTo: 'Installation Team B',
-      estimatedHours: 200,
-      actualHours: 120,
-      budget: 500000,
-      actualCost: 300000,
-      children: [],
-     },
-     {
-      id: '1.4.3',
-      code: '1.4.3',
-      name: 'Exhaust System Installation',
-      type: 'Activity',
-      level: 2,
-      parent: '1.4',
-      progress: 50,
-      status: 'In Progress',
-      startDate: '2024-03-15',
-      endDate: '2024-03-25',
-      assignedTo: 'HVAC Team',
-      estimatedHours: 160,
-      actualHours: 96,
-      budget: 400000,
-      actualCost: 240000,
-      children: [],
-     },
-    ],
-   },
-   {
-    id: '1.5',
-    code: '1.5',
-    name: 'Testing & Commissioning',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 0,
-    status: 'Not Started',
-    startDate: '2024-03-26',
-    endDate: '2024-04-20',
-    assignedTo: 'QC Team',
-    estimatedHours: 480,
-    actualHours: 0,
-    budget: 850000,
-    actualCost: 0,
-    children: [
-     {
-      id: '1.5.1',
-      code: '1.5.1',
-      name: 'Equipment Testing',
-      type: 'Activity',
-      level: 2,
-      parent: '1.5',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-03-26',
-      endDate: '2024-04-05',
-      assignedTo: 'Test Team',
-      estimatedHours: 200,
-      actualHours: 0,
-      budget: 350000,
-      actualCost: 0,
-      children: [],
-     },
-     {
-      id: '1.5.2',
-      code: '1.5.2',
-      name: 'Safety Testing',
-      type: 'Activity',
-      level: 2,
-      parent: '1.5',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-04-06',
-      endDate: '2024-04-12',
-      assignedTo: 'Safety Team',
-      estimatedHours: 120,
-      actualHours: 0,
-      budget: 200000,
-      actualCost: 0,
-      children: [],
-     },
-     {
-      id: '1.5.3',
-      code: '1.5.3',
-      name: 'Final Commissioning',
-      type: 'Activity',
-      level: 2,
-      parent: '1.5',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-04-13',
-      endDate: '2024-04-20',
-      assignedTo: 'Commissioning Team',
-      estimatedHours: 160,
-      actualHours: 0,
-      budget: 300000,
-      actualCost: 0,
-      children: [],
-     },
-    ],
-   },
-   {
-    id: '1.6',
-    code: '1.6',
-    name: 'Training & Handover',
-    type: 'Phase',
-    level: 1,
-    parent: '1',
-    progress: 0,
-    status: 'Not Started',
-    startDate: '2024-04-21',
-    endDate: '2024-04-30',
-    assignedTo: 'Training Team',
-    estimatedHours: 200,
-    actualHours: 0,
-    budget: 300000,
-    actualCost: 0,
-    children: [
-     {
-      id: '1.6.1',
-      code: '1.6.1',
-      name: 'Staff Training',
-      type: 'Activity',
-      level: 2,
-      parent: '1.6',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-04-21',
-      endDate: '2024-04-26',
-      assignedTo: 'Training Team',
-      estimatedHours: 120,
-      actualHours: 0,
-      budget: 180000,
-      actualCost: 0,
-      children: [],
-     },
-     {
-      id: '1.6.2',
-      code: '1.6.2',
-      name: 'Documentation Handover',
-      type: 'Activity',
-      level: 2,
-      parent: '1.6',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-04-27',
-      endDate: '2024-04-28',
-      assignedTo: 'Documentation Team',
-      estimatedHours: 40,
-      actualHours: 0,
-      budget: 60000,
-      actualCost: 0,
-      children: [],
-     },
-     {
-      id: '1.6.3',
-      code: '1.6.3',
-      name: 'Project Closure',
-      type: 'Activity',
-      level: 2,
-      parent: '1.6',
-      progress: 0,
-      status: 'Not Started',
-      startDate: '2024-04-29',
-      endDate: '2024-04-30',
-      assignedTo: 'Rajesh Kumar',
-      estimatedHours: 40,
-      actualHours: 0,
-      budget: 60000,
-      actualCost: 0,
-      children: [],
-     },
-    ],
-   },
-  ],
- },
-];
-
 export default function WBSPage() {
- const [wbsTree, setWbsTree] = useState<WBSNode[]>(seedWBS);
+ const [wbsTree, setWbsTree] = useState<WBSNode[]>([]);
+ const [flat, setFlat] = useState<WbsNode[]>([]);
+ const [projects, setProjects] = useState<ProjectOption[]>([]);
+ const [projectId, setProjectId] = useState('');
+ const [people, setPeople] = useState<string[]>([]);
+ const [templates, setTemplates] = useState<Array<{ id: string; name: string; packages: number }>>([]);
+ const [error, setError] = useState<string | null>(null);
+ const [loading, setLoading] = useState(true);
 
+ const load = useCallback(async () => {
+  setLoading(true);
+  try {
+   const rows = await wbsService.list(projectId || undefined);
+   setFlat(rows);
+   // Rebuild the nested tree from flat parentId-linked rows.
+   const map = new Map<string, WBSNode>();
+   rows.forEach((r) => {
+    map.set(r.id, {
+     ...(r as any),
+     type: r.type as WBSNode['type'],
+     status: r.status as WBSNode['status'],
+     assignedTo: r.assignedTo ?? '',
+     startDate: r.startDate ?? '',
+     endDate: r.endDate ?? '',
+     parent: r.parentId ?? null,
+     children: [],
+    });
+   });
+   const roots: WBSNode[] = [];
+   map.forEach((node) => {
+    if (node.parent && map.has(node.parent)) map.get(node.parent)!.children.push(node);
+    else roots.push(node);
+   });
+   const byCode = (a: WBSNode, b: WBSNode) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true });
+   const sortTree = (ns: WBSNode[]) => { ns.sort(byCode); ns.forEach((n) => sortTree(n.children)); };
+   sortTree(roots);
+   setWbsTree(roots);
+   setError(null);
+  } catch (e) {
+   setError(apiError(e, 'Failed to load the WBS'));
+  } finally {
+   setLoading(false);
+  }
+ }, [projectId]);
+
+ useEffect(() => { load(); }, [load]);
  useEffect(() => {
-  projectManagementService.listWbsNodes()
-   .then((rows) => {
-    if (!Array.isArray(rows) || rows.length === 0) return;
-    // Rebuild nested tree from flat parentId-linked rows returned by the API
-    const map = new Map<string, WBSNode>();
-    rows.forEach((r: any) => {
-     map.set(r.id, { ...r, parent: r.parentId ?? null, children: [] } as WBSNode);
-    });
-    const roots: WBSNode[] = [];
-    map.forEach((node) => {
-     const parentId = (node as any).parent as string | null;
-     if (parentId && map.has(parentId)) {
-      map.get(parentId)!.children.push(node);
-     } else {
-      roots.push(node);
-     }
-    });
-    setWbsTree(roots);
-   })
-   .catch(() => { /* keep seed data on error */ });
+  pmPlanningService.listProjects().then(setProjects).catch(() => setProjects([]));
+  pmPlanningService.listPeople().then((ps) => setPeople(ps.map((p) => p.name)));
+  wbsService.templates().then(setTemplates).catch(() => setTemplates([]));
  }, []);
 
- const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set(['1']));
+ const [expandedNodes, setExpandedNodes] = useState<Set<string>>(new Set());
  const [searchTerm, setSearchTerm] = useState('');
 
  // Modal states
@@ -558,51 +125,107 @@ export default function WBSPage() {
  const [selectedNode, setSelectedNode] = useState<WBSNode | null>(null);
  const [parentNode, setParentNode] = useState<WBSNode | null>(null);
 
+ /** Run a save, reload the tree and close the modal; keep it open with the error on failure. */
+ const save = async (fn: () => Promise<unknown>, close: () => void) => {
+  try {
+   await fn();
+   setError(null);
+   close();
+   await load();
+  } catch (e) {
+   setError(apiError(e, 'Save failed'));
+   close();
+  }
+ };
+
  // Modal handlers
- const handleAddPackage = (workPackage: any) => {
-  console.log('Adding work package:', workPackage);
-  setShowAddPackage(false);
- };
+ const handleAddPackage = (wp: any) =>
+  save(
+   () =>
+    wbsService.create({
+     name: wp.name,
+     code: wp.code || undefined,
+     type: wp.type,
+     assignedTo: wp.assignedTo || undefined,
+     startDate: wp.startDate || undefined,
+     endDate: wp.endDate || undefined,
+     estimatedHours: Number.isFinite(wp.estimatedHours) ? wp.estimatedHours : undefined,
+     budget: Number.isFinite(wp.budget) ? wp.budget : undefined,
+     description: [wp.description, wp.deliverables && `Deliverables: ${wp.deliverables}`].filter(Boolean).join('\n') || undefined,
+     parentId: parentNode?.id ?? undefined,
+     projectId: parentNode ? undefined : projectId || undefined,
+    }),
+   () => { setShowAddPackage(false); setParentNode(null); },
+  );
 
- const handleEditItem = (updates: any) => {
-  console.log('Updating item:', updates);
-  setShowEditItem(false);
- };
+ const handleEditItem = (updates: any) =>
+  save(
+   () => wbsService.update(selectedNode!.id, { name: updates.name, status: updates.status, progress: Number(updates.progress) }),
+   () => setShowEditItem(false),
+  );
 
- const handleMoveItem = (targetParent: string) => {
-  console.log('Moving to:', targetParent);
-  setShowMoveItem(false);
- };
+ const handleMoveItem = (targetParent: string) =>
+  save(() => wbsService.move(selectedNode!.id, targetParent === 'root' ? null : targetParent), () => setShowMoveItem(false));
 
- const handleDecompose = (subtasks: any[]) => {
-  console.log('Creating subtasks:', subtasks);
-  setShowDecompose(false);
- };
+ const handleDecompose = (subtasks: Array<{ name: string; hours: string }>) =>
+  save(
+   () =>
+    wbsService.decompose(
+     selectedNode!.id,
+     subtasks.filter((s) => s.name.trim()).map((s) => ({ name: s.name.trim(), hours: s.hours ? Number(s.hours) : undefined })),
+    ),
+   () => setShowDecompose(false),
+  );
 
- const handleAssignResources = (resources: string[]) => {
-  console.log('Assigning resources:', resources);
-  setShowAssignResources(false);
- };
+ const handleAssignResources = (resources: string[]) =>
+  save(() => wbsService.assign(selectedNode!.id, resources), () => setShowAssignResources(false));
 
- const handleTrackProgress = (progress: any) => {
-  console.log('Updating progress:', progress);
-  setShowTrackProgress(false);
- };
+ const handleTrackProgress = (p: any) =>
+  save(
+   () => wbsService.progress(selectedNode!.id, { progress: Number(p.progress), actualHours: Number(p.actualHours) || 0, notes: p.notes || undefined }),
+   () => setShowTrackProgress(false),
+  );
 
- const handleUpdateDependencies = (dependencies: any) => {
-  console.log('Updating dependencies:', dependencies);
-  setShowDependencies(false);
- };
+ const handleUpdateDependencies = (dependencies: string[]) =>
+  save(() => wbsService.dependencies(selectedNode!.id, dependencies), () => setShowDependencies(false));
 
  const handleExport = (options: any) => {
-  exportToCsv('wbs', wbsTree as unknown as Record<string, unknown>[]);
+  exportToCsv(
+   'wbs',
+   flat.map((n) => ({
+    code: n.code, name: n.name, type: n.type, status: n.status, progress: n.progress,
+    assignedTo: n.assignedTo, startDate: n.startDate, endDate: n.endDate,
+    estimatedHours: n.estimatedHours, actualHours: n.actualHours, budget: n.budget, actualCost: n.actualCost,
+   })) as unknown as Record<string, unknown>[],
+  );
   setShowExport(false);
  };
 
- const handleImportTemplate = (templateId: string) => {
-  console.log('Importing template:', templateId);
-  setShowImportTemplate(false);
+ const handleImportTemplate = (templateId: string) =>
+  save(() => wbsService.importTemplate(templateId, projectId || undefined), () => setShowImportTemplate(false));
+
+ const handleDelete = (node: WBSNode) => {
+  if (!window.confirm(`Delete ${node.code} ${node.name}?`)) return;
+  save(() => wbsService.remove(node.id), () => undefined);
  };
+
+ const openFor = (node: WBSNode, open: (v: boolean) => void) => {
+  setSelectedNode(node);
+  open(true);
+ };
+
+ const stats = {
+  total: flat.length,
+  phases: flat.filter((n) => n.type === 'Phase').length,
+  completed: flat.filter((n) => n.status === 'Completed').length,
+  inProgress: flat.filter((n) => n.status === 'In Progress').length,
+  notStarted: flat.filter((n) => n.status === 'Not Started').length,
+ };
+ const pct = (n: number) => (stats.total ? Math.round((n / stats.total) * 100) : 0);
+ const matches = (n: WBSNode): boolean =>
+  !searchTerm ||
+  [n.name, n.code, n.assignedTo].some((v) => String(v ?? '').toLowerCase().includes(searchTerm.toLowerCase())) ||
+  n.children.some(matches);
 
  const openEditModal = (node: WBSNode) => {
   setSelectedNode(node);
@@ -624,8 +247,9 @@ export default function WBSPage() {
   setExpandedNodes(newExpanded);
  };
 
- const renderNode = (node: WBSNode) => {
-  const isExpanded = expandedNodes.has(node.id);
+ const renderNode = (node: WBSNode): React.ReactNode => {
+  if (!matches(node)) return null;
+  const isExpanded = !expandedNodes.has(node.id) || !!searchTerm;
   const hasChildren = node.children && node.children.length > 0;
   const indent = node.level * 32;
 
@@ -735,7 +359,7 @@ export default function WBSPage() {
      </div>
 
      {/* Actions */}
-     <div className="w-32 flex-shrink-0 flex items-center justify-end gap-2">
+     <div className="w-64 flex-shrink-0 flex items-center justify-end gap-1">
       <button
        onClick={() => openDetailsModal(node)}
        className="p-1 text-indigo-600 hover:bg-indigo-50 rounded transition-colors"
@@ -760,6 +384,24 @@ export default function WBSPage() {
       >
        <TrendingUp className="w-4 h-4" />
       </button>
+      <button onClick={() => { setParentNode(node); setShowAddPackage(true); }} className="p-1 text-blue-600 hover:bg-blue-50 rounded" title="Add child work package">
+       <Plus className="w-4 h-4" />
+      </button>
+      <button onClick={() => openFor(node, setShowDecompose)} className="p-1 text-orange-600 hover:bg-orange-50 rounded" title="Decompose into subtasks">
+       <GitBranch className="w-4 h-4" />
+      </button>
+      <button onClick={() => openFor(node, setShowMoveItem)} className="p-1 text-purple-600 hover:bg-purple-50 rounded" title="Move">
+       <Move className="w-4 h-4" />
+      </button>
+      <button onClick={() => openFor(node, setShowAssignResources)} className="p-1 text-teal-600 hover:bg-teal-50 rounded" title="Assign resources">
+       <Users className="w-4 h-4" />
+      </button>
+      <button onClick={() => openFor(node, setShowDependencies)} className="p-1 text-pink-600 hover:bg-pink-50 rounded" title="Dependencies">
+       <Clock className="w-4 h-4" />
+      </button>
+      <button onClick={() => handleDelete(node)} className="p-1 text-red-600 hover:bg-red-50 rounded" title="Delete">
+       <Trash2 className="w-4 h-4" />
+      </button>
      </div>
     </div>
 
@@ -776,9 +418,14 @@ export default function WBSPage() {
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
    <div className="px-3 py-2 space-y-3">
+   {error && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>}
    {/* Header Actions */}
    <div className="flex justify-between items-center mb-2">
     <div className="flex items-center gap-3">
+     <select value={projectId} onChange={(e) => setProjectId(e.target.value)} className="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+      <option value="">All projects</option>
+      {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+     </select>
      <button
       onClick={() => setShowImportTemplate(true)}
       className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
@@ -796,7 +443,7 @@ export default function WBSPage() {
       Export WBS
      </button>
      <button
-      onClick={() => setShowAddPackage(true)}
+      onClick={() => { setParentNode(null); setShowAddPackage(true); }}
       className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
      >
       <Plus className="w-5 h-5" />
@@ -812,8 +459,8 @@ export default function WBSPage() {
       <FileText className="w-5 h-5 text-blue-600" />
       <p className="text-sm text-gray-600">Total Work Packages</p>
      </div>
-     <p className="text-2xl font-bold text-gray-900">21</p>
-     <p className="text-xs text-gray-500 mt-1">6 phases · 15 activities</p>
+     <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+     <p className="text-xs text-gray-500 mt-1">{stats.phases} phases · {stats.total - stats.phases} other</p>
     </div>
 
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -821,8 +468,8 @@ export default function WBSPage() {
       <CheckCircle className="w-5 h-5 text-green-600" />
       <p className="text-sm text-gray-600">Completed</p>
      </div>
-     <p className="text-2xl font-bold text-green-900">12</p>
-     <p className="text-xs text-gray-500 mt-1">57% of total work</p>
+     <p className="text-2xl font-bold text-green-900">{stats.completed}</p>
+     <p className="text-xs text-gray-500 mt-1">{pct(stats.completed)}% of work packages</p>
     </div>
 
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -830,8 +477,8 @@ export default function WBSPage() {
       <Clock className="w-5 h-5 text-blue-600" />
       <p className="text-sm text-gray-600">In Progress</p>
      </div>
-     <p className="text-2xl font-bold text-blue-900">4</p>
-     <p className="text-xs text-gray-500 mt-1">19% of total work</p>
+     <p className="text-2xl font-bold text-blue-900">{stats.inProgress}</p>
+     <p className="text-xs text-gray-500 mt-1">{pct(stats.inProgress)}% of work packages</p>
     </div>
 
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
@@ -839,8 +486,8 @@ export default function WBSPage() {
       <AlertCircle className="w-5 h-5 text-gray-600" />
       <p className="text-sm text-gray-600">Not Started</p>
      </div>
-     <p className="text-2xl font-bold text-gray-900">5</p>
-     <p className="text-xs text-gray-500 mt-1">24% of total work</p>
+     <p className="text-2xl font-bold text-gray-900">{stats.notStarted}</p>
+     <p className="text-xs text-gray-500 mt-1">{pct(stats.notStarted)}% of work packages</p>
     </div>
    </div>
 
@@ -874,6 +521,10 @@ export default function WBSPage() {
 
     {/* Tree Content */}
     <div>
+     {loading && <div className="p-4 text-sm text-gray-500">Loading…</div>}
+     {!loading && wbsTree.length === 0 && (
+      <div className="p-6 text-sm text-gray-500 text-center">No work packages yet. Add one or import a template.</div>
+     )}
      {wbsTree.map(node => renderNode(node))}
     </div>
    </div>
@@ -887,7 +538,7 @@ export default function WBSPage() {
    />
 
    {selectedNode && (
-    <>
+    <React.Fragment key={selectedNode.id}>
      <EditWBSItemModal
       isOpen={showEditItem}
       onClose={() => setShowEditItem(false)}
@@ -899,6 +550,7 @@ export default function WBSPage() {
       isOpen={showMoveItem}
       onClose={() => setShowMoveItem(false)}
       item={selectedNode}
+      nodes={flat}
       onMove={handleMoveItem}
      />
 
@@ -919,6 +571,7 @@ export default function WBSPage() {
       isOpen={showAssignResources}
       onClose={() => setShowAssignResources(false)}
       item={selectedNode}
+      people={people}
       onAssign={handleAssignResources}
      />
 
@@ -933,9 +586,10 @@ export default function WBSPage() {
       isOpen={showDependencies}
       onClose={() => setShowDependencies(false)}
       item={selectedNode}
+      nodes={flat}
       onUpdate={handleUpdateDependencies}
      />
-    </>
+    </React.Fragment>
    )}
 
    <ExportWBSModal
@@ -947,6 +601,7 @@ export default function WBSPage() {
    <ImportWBSTemplateModal
     isOpen={showImportTemplate}
     onClose={() => setShowImportTemplate(false)}
+    templates={templates}
     onImport={handleImportTemplate}
    />
    </div>
