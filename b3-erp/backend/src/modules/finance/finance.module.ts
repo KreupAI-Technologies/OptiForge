@@ -90,6 +90,8 @@ import { CollectionActivityController } from './controllers/collection-activity.
 import { PaymentReminderController } from './controllers/payment-reminder.controller';
 import { PartyStatementController } from './controllers/party-statement.controller';
 import { PartyStatementService } from './services/party-statement.service';
+import { FinanceDashboardController } from './controllers/finance-dashboard.controller';
+import { FinanceDashboardService } from './services/finance-dashboard.service';
 import { ForecastScenarioController } from './controllers/forecast-scenario.controller';
 
 // Services
@@ -274,6 +276,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CollectionActivityController,
     PaymentReminderController,
     PartyStatementController,
+    FinanceDashboardController,
     ForecastScenarioController,
     FinanceExtrasController,
     FinanceOperationsController,
@@ -314,6 +317,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CollectionActivityService,
     PaymentReminderService,
     PartyStatementService,
+    FinanceDashboardService,
     PaymentReminderProcessor,
     ForecastScenarioService,
     FinanceExtrasService,

@@ -1,5 +1,5 @@
-import EnhancedFinanceDashboard from '@/components/finance/EnhancedFinanceDashboard';
+import FinanceDashboard from '@/components/finance/FinanceDashboard';
 
 export default function FinanceDashboardPage() {
-  return <EnhancedFinanceDashboard />;
+  return <FinanceDashboard />;
 }

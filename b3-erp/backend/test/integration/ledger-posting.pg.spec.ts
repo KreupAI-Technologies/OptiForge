@@ -33,6 +33,7 @@ import { PostingKey } from '../../src/modules/finance/posting/posting-keys';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
+import { FinanceDashboardService } from '../../src/modules/finance/services/finance-dashboard.service';
 import { PartyStatementService } from '../../src/modules/finance/services/party-statement.service';
 import { GoodsReceipt } from '../../src/modules/procurement/entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../../src/modules/procurement/entities/goods-receipt-item.entity';
@@ -885,6 +886,79 @@ describePg('Ledger posting on a real PostgreSQL', () => {
         expect.objectContaining({ partyId: 'age-2', over90: 70, total: 70, invoices: 1 }),
       ]);
       expect(r.totalOverdue).toBe(round(r.totalOutstanding - r.buckets[0].amount));
+    });
+  });
+
+  describe('finance dashboard (GAP-23)', () => {
+    it('reads revenue, cash, receivables, trends and cash flow from the ledger, per company', async () => {
+      const dash = new FinanceDashboardService(ds, invoices);
+      const june = { from: `${year}-06-01`, to: `${year}-06-30` };
+      const beforeB = await as(B, () => dash.stats(june));
+      const beforeA = await as(A, () => dash.stats(june));
+
+      const inv = await invoice(
+        B,
+        {
+          invoiceType: InvoiceType.SALES_INVOICE,
+          partyId: 'dash-1',
+          partyName: 'Dash Co',
+          invoiceDate: `${year}-06-10` as any,
+          dueDate: `${year}-06-10` as any,
+          subtotal: 1000,
+          totalAmount: 1000,
+          paidAmount: 0,
+          balanceAmount: 1000,
+        },
+        [{ quantity: 1, unitPrice: 1000, discountAmount: 0 }],
+      );
+      await as(B, () => invoices.postToGL(inv.id));
+      const r = await as(B, () =>
+        ds.getRepository(Payment).save({
+          paymentNumber: 'RCT-DASH-1',
+          paymentType: PaymentType.RECEIPT,
+          paymentDate: `${year}-06-20` as any,
+          partyId: 'dash-1',
+          partyName: 'Dash Co',
+          amount: 600,
+          exchangeRate: 1,
+          status: PaymentStatus.APPROVED,
+          invoiceAllocations: [
+            { invoiceId: inv.id, invoiceNumber: inv.invoiceNumber, invoiceAmount: 1000, allocatedAmount: 600 },
+          ],
+        } as Partial<Payment>),
+      );
+      await as(B, () => payments.postToGL(r.id));
+
+      const after = await as(B, () => dash.stats(june));
+      const d = (a: number | null, b: number | null) => round(Number(a ?? 0) - Number(b ?? 0));
+      expect(d(after.overview.totalRevenue, beforeB.overview.totalRevenue)).toBe(1000);
+      expect(d(after.overview.netProfit, beforeB.overview.netProfit)).toBe(1000);
+      expect(d(after.cashPosition.totalCash, beforeB.cashPosition.totalCash)).toBe(600);
+      expect(d(after.accountsReceivable.total, beforeB.accountsReceivable.total)).toBe(400);
+      expect(d(after.accountsReceivable.overdue, beforeB.accountsReceivable.overdue)).toBe(400);
+      const lastTrend = (s: typeof after) => s.kpiTrends[s.kpiTrends.length - 1];
+      expect(lastTrend(after).month).toMatch(/^Jun /);
+      expect(d(lastTrend(after).revenue, lastTrend(beforeB).revenue)).toBe(1000);
+      expect(d(lastTrend(after).cashFlow, lastTrend(beforeB).cashFlow)).toBe(600);
+      const junFlow = (s: typeof after) => s.cashFlowData.find((m) => m.month.startsWith('Jun'));
+      expect(d(junFlow(after)?.operating ?? 0, junFlow(beforeB)?.operating ?? 0)).toBe(600);
+      expect(after.revenueByCategory.length).toBeGreaterThan(0);
+      expect(after.alerts.map((a) => a.id)).toContain('ar-overdue');
+      expect(after.recentJournals.map((j) => j.reference)).toEqual(
+        expect.arrayContaining(['RCT-DASH-1', inv.invoiceNumber]),
+      );
+
+      // Company A's dashboard does not move.
+      const afterA = await as(A, () => dash.stats(june));
+      expect(afterA.overview.totalRevenue).toBe(beforeA.overview.totalRevenue);
+      expect(afterA.cashPosition.totalCash).toBe(beforeA.cashPosition.totalCash);
+
+      // June is still open after it ended.
+      const july = await as(B, () => dash.stats({ from: `${year}-07-01`, to: `${year}-07-15` }));
+      expect(july.alerts.find((a) => a.id === 'periods-open')?.message).toContain(`June ${year}`);
+      await expect(as(B, () => dash.stats({ from: `${year}-07-15`, to: `${year}-07-01` }))).rejects.toThrow(
+        'from <= to',
+      );
     });
   });
 });

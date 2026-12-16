@@ -41,22 +41,81 @@ export interface Account {
   children?: Account[];
 }
 
+export interface DashboardAgingSlice {
+  period: string;
+  amount: number;
+  percentage: number;
+}
+
+export interface DashboardAgingSummary {
+  total: number;
+  overdue: number;
+  overduePercentage: number;
+  averageDays: number | null;
+  parties: number;
+  aging: DashboardAgingSlice[];
+}
+
+export interface DashboardAlert {
+  id: string;
+  type: 'warning' | 'info' | 'error';
+  priority: 'high' | 'medium' | 'low';
+  title: string;
+  message: string;
+  href?: string;
+}
+
+/** GET /finance/dashboard-stats: figures from the posted ledger for a period. */
 export interface FinanceDashboardStats {
-  totalRevenue: number;
-  totalExpenses: number;
-  netIncome: number;
-  cashBalance: number;
-  accountsReceivable: number;
-  accountsPayable: number;
-  revenueGrowth: number;
-  expenseGrowth: number;
-  pendingInvoices: number;
-  overdueInvoices: number;
-  pendingPayments: number;
-  recentTransactions: RecentTransaction[];
-  monthlyRevenue: MonthlyData[];
-  monthlyExpenses: MonthlyData[];
-  topExpenseCategories: CategoryData[];
+  from: string;
+  to: string;
+  lastUpdated: string;
+  overview: {
+    totalRevenue: number;
+    totalExpenses: number;
+    netProfit: number;
+    profitMargin: number;
+    totalAssets: number;
+    totalLiabilities: number;
+    equity: number;
+    workingCapital: number;
+    currentRatio: number | null;
+    quickRatio: number | null;
+    debtToEquity: number | null;
+    returnOnAssets: number | null;
+    returnOnEquity: number | null;
+  };
+  cashPosition: {
+    totalCash: number;
+    openingCash: number;
+    change: number | null;
+    accounts: Array<{ id: string; code: string; name: string; balance: number }>;
+  };
+  accountsReceivable: DashboardAgingSummary;
+  accountsPayable: DashboardAgingSummary;
+  profitability: {
+    grossProfit: number;
+    grossMargin: number;
+    operatingProfit: number;
+    operatingMargin: number;
+    netProfit: number;
+    netMargin: number;
+    financialExpenses: number;
+  };
+  cashFlowData: Array<{ month: string; operating: number; investing: number; financing: number; net: number }>;
+  revenueByCategory: Array<{ name: string; value: number; percentage: number }>;
+  expenseByCategory: Array<{ name: string; value: number; percentage: number }>;
+  kpiTrends: Array<{ month: string; revenue: number; profit: number; margin: number; cashFlow: number }>;
+  alerts: DashboardAlert[];
+  recentJournals: Array<{
+    id: string;
+    journalNumber: string;
+    date: string;
+    description: string;
+    source: string;
+    reference: string | null;
+    amount: number;
+  }>;
 }
 
 export interface RecentTransaction {
@@ -432,96 +491,6 @@ export const MOCK_ACCOUNTS: Account[] = [
   },
 ];
 
-const MOCK_DASHBOARD_STATS: FinanceDashboardStats = {
-  totalRevenue: 10125000,
-  totalExpenses: 8055000,
-  netIncome: 2070000,
-  cashBalance: 1855000,
-  accountsReceivable: 875000,
-  accountsPayable: 425000,
-  revenueGrowth: 12.5,
-  expenseGrowth: 8.2,
-  pendingInvoices: 24,
-  overdueInvoices: 7,
-  pendingPayments: 15,
-  recentTransactions: [
-    {
-      id: 'txn-1',
-      date: new Date('2024-01-15'),
-      description: 'Payment from ABC Manufacturing',
-      amount: 45000,
-      type: 'credit',
-      accountName: 'Accounts Receivable',
-    },
-    {
-      id: 'txn-2',
-      date: new Date('2024-01-14'),
-      description: 'Supplier Payment - Steel Corp',
-      amount: 28500,
-      type: 'debit',
-      accountName: 'Accounts Payable',
-    },
-    {
-      id: 'txn-3',
-      date: new Date('2024-01-14'),
-      description: 'Payroll Processing',
-      amount: 125000,
-      type: 'debit',
-      accountName: 'Salaries and Wages',
-    },
-    {
-      id: 'txn-4',
-      date: new Date('2024-01-13'),
-      description: 'Invoice #INV-2024-0125',
-      amount: 67500,
-      type: 'credit',
-      accountName: 'Sales Revenue',
-    },
-    {
-      id: 'txn-5',
-      date: new Date('2024-01-12'),
-      description: 'Utility Bill Payment',
-      amount: 8500,
-      type: 'debit',
-      accountName: 'Rent and Utilities',
-    },
-  ],
-  monthlyRevenue: [
-    { month: 'Jan', amount: 825000 },
-    { month: 'Feb', amount: 780000 },
-    { month: 'Mar', amount: 892000 },
-    { month: 'Apr', amount: 845000 },
-    { month: 'May', amount: 923000 },
-    { month: 'Jun', amount: 878000 },
-    { month: 'Jul', amount: 912000 },
-    { month: 'Aug', amount: 867000 },
-    { month: 'Sep', amount: 945000 },
-    { month: 'Oct', amount: 889000 },
-    { month: 'Nov', amount: 934000 },
-    { month: 'Dec', amount: 1035000 },
-  ],
-  monthlyExpenses: [
-    { month: 'Jan', amount: 652000 },
-    { month: 'Feb', amount: 618000 },
-    { month: 'Mar', amount: 705000 },
-    { month: 'Apr', amount: 668000 },
-    { month: 'May', amount: 729000 },
-    { month: 'Jun', amount: 694000 },
-    { month: 'Jul', amount: 721000 },
-    { month: 'Aug', amount: 686000 },
-    { month: 'Sep', amount: 747000 },
-    { month: 'Oct', amount: 702000 },
-    { month: 'Nov', amount: 738000 },
-    { month: 'Dec', amount: 895000 },
-  ],
-  topExpenseCategories: [
-    { category: 'Cost of Goods Sold', amount: 5250000, percentage: 65.2 },
-    { category: 'Salaries and Wages', amount: 1850000, percentage: 23.0 },
-    { category: 'Rent and Utilities', amount: 420000, percentage: 5.2 },
-    { category: 'Depreciation', amount: 350000, percentage: 4.3 },
-    { category: 'Marketing', amount: 185000, percentage: 2.3 },
-  ],
-};
 
 // ============================================================================
 // Integration & expense-claim types
@@ -610,13 +579,14 @@ export class FinanceService {
   }
 
   // Dashboard Statistics
-  static async getDashboardStats(): Promise<FinanceDashboardStats> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return { ...MOCK_DASHBOARD_STATS };
-    }
-    return this.request<FinanceDashboardStats>('/finance/dashboard-stats');
+  static async getDashboardStats(range: { from?: string; to?: string } = {}): Promise<FinanceDashboardStats> {
+    const q = new URLSearchParams();
+    if (range.from) q.set('from', range.from);
+    if (range.to) q.set('to', range.to);
+    const qs = q.toString();
+    return this.request<FinanceDashboardStats>(`/finance/dashboard-stats${qs ? `?${qs}` : ''}`);
   }
+
 
   // Chart of Accounts Methods
   static async getChartOfAccounts(filters?: {
