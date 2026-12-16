@@ -1,8 +1,19 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { StockLocation, LocationStatus } from '../entities/stock-location.entity';
-import { CreateStockLocationDto, UpdateStockLocationDto, StockLocationResponseDto } from '../dto';
+import {
+  StockLocation,
+  LocationStatus,
+} from '../entities/stock-location.entity';
+import {
+  CreateStockLocationDto,
+  UpdateStockLocationDto,
+  StockLocationResponseDto,
+} from '../dto';
 
 @Injectable()
 export class StockLocationService {
@@ -11,13 +22,17 @@ export class StockLocationService {
     private readonly stockLocationRepository: Repository<StockLocation>,
   ) {}
 
-  async create(createDto: CreateStockLocationDto): Promise<StockLocationResponseDto> {
+  async create(
+    createDto: CreateStockLocationDto,
+  ): Promise<StockLocationResponseDto> {
     const existing = await this.stockLocationRepository.findOne({
       where: { locationCode: createDto.locationCode },
     });
 
     if (existing) {
-      throw new BadRequestException(`Location with code ${createDto.locationCode} already exists`);
+      throw new BadRequestException(
+        `Location with code ${createDto.locationCode} already exists`,
+      );
     }
 
     const location = this.stockLocationRepository.create({
@@ -32,7 +47,8 @@ export class StockLocationService {
   }
 
   async findAll(filters?: any): Promise<StockLocationResponseDto[]> {
-    const query = this.stockLocationRepository.createQueryBuilder('stockLocation');
+    const query =
+      this.stockLocationRepository.createQueryBuilder('stockLocation');
 
     if (filters?.warehouseId) {
       query.andWhere('stockLocation.warehouseId = :warehouseId', {
@@ -51,7 +67,9 @@ export class StockLocationService {
     return locations.map((l) => this.mapToResponseDto(l));
   }
 
-  async findByWarehouse(warehouseId: string): Promise<StockLocationResponseDto[]> {
+  async findByWarehouse(
+    warehouseId: string,
+  ): Promise<StockLocationResponseDto[]> {
     const locations = await this.stockLocationRepository.find({
       where: { warehouseId },
       order: { pickingSequence: 'ASC', locationCode: 'ASC' },
@@ -63,7 +81,8 @@ export class StockLocationService {
     warehouseId: string,
     itemId?: string,
   ): Promise<StockLocationResponseDto[]> {
-    const query = this.stockLocationRepository.createQueryBuilder('stockLocation');
+    const query =
+      this.stockLocationRepository.createQueryBuilder('stockLocation');
 
     query
       .where('stockLocation.warehouseId = :warehouseId', { warehouseId })
@@ -112,7 +131,10 @@ export class StockLocationService {
     };
   }
 
-  async update(id: string, updateDto: UpdateStockLocationDto): Promise<StockLocationResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdateStockLocationDto,
+  ): Promise<StockLocationResponseDto> {
     const location = await this.stockLocationRepository.findOne({
       where: { id },
     });
@@ -137,7 +159,9 @@ export class StockLocationService {
 
     // Check if location has stock
     if (location.currentCapacity > 0) {
-      throw new BadRequestException('Cannot delete location with active stock');
+      throw new BadRequestException(
+        'Cannot delete location with active stock',
+      );
     }
 
     await this.stockLocationRepository.remove(location);
@@ -171,7 +195,9 @@ export class StockLocationService {
     return this.mapToResponseDto(updated);
   }
 
-  private mapToResponseDto(location: StockLocation): StockLocationResponseDto {
+  private mapToResponseDto(
+    location: StockLocation,
+  ): StockLocationResponseDto {
     return {
       ...location,
     } as StockLocationResponseDto;
