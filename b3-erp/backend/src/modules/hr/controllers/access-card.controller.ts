@@ -13,6 +13,7 @@ import { AccessCardService } from '../services/access-card.service';
 import { AccessCard } from '../entities/access-card.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Access Cards')
 @Controller('hr/access-cards')
 export class AccessCardController {
@@ -23,7 +24,7 @@ export class AccessCardController {
     @Query('companyId') companyId: string,
     @Query('cardType') cardType?: string,
   ): Promise<AccessCard[]> {
-    return this.service.findAll(companyId || 'company-1', cardType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), cardType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class AccessCardController {
   ): Promise<AccessCard> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

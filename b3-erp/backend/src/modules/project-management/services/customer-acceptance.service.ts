@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CustomerAcceptanceEntity } from '../entities/customer-acceptance.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class CustomerAcceptanceService {
@@ -10,7 +11,7 @@ export class CustomerAcceptanceService {
     private readonly repo: Repository<CustomerAcceptanceEntity>,
   ) {}
 
-  async findAll(companyId = 'default', overallStatus?: string): Promise<CustomerAcceptanceEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), overallStatus?: string): Promise<CustomerAcceptanceEntity[]> {
     const where: any = { companyId };
     if (overallStatus) where.overallStatus = overallStatus;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -28,7 +29,7 @@ export class CustomerAcceptanceService {
     const documentation = Array.isArray(data.documentation) ? data.documentation : [];
     const defectsList = Array.isArray(data.defectsList) ? data.defectsList : [];
     const row = this.repo.create({
-      companyId: 'default',
+      companyId: companyOr(undefined, 'default'),
       ...data,
       deliverables,
       acceptanceCriteria,

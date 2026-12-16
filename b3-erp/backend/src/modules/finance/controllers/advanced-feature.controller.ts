@@ -3,13 +3,14 @@ import { AdvancedFeatureService } from '../services/advanced-feature.service';
 import { AdvancedFeature } from '../entities/advanced-feature.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('finance/advanced-features')
 export class AdvancedFeatureController {
   constructor(private readonly service: AdvancedFeatureService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string) {
-    return this.service.findAll(companyId || 'default');
+    return this.service.findAll(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

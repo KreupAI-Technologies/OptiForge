@@ -12,6 +12,7 @@ import { AlumniCommentService } from '../services/alumni-comment.service';
 import { AlumniComment } from '../entities/alumni-comment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Alumni Comments')
 @Controller('hr/alumni-comments')
 export class AlumniCommentController {
@@ -23,7 +24,7 @@ export class AlumniCommentController {
     @Query('postId') postId?: string,
     @Query('status') status?: string,
   ): Promise<AlumniComment[]> {
-    return this.service.findAll(companyId || 'company-1', { postId, status });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { postId, status });
   }
 
   @Get(':id')
@@ -38,7 +39,7 @@ export class AlumniCommentController {
   ): Promise<AlumniComment> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

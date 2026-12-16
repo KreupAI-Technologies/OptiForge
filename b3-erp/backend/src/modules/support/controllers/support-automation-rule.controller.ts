@@ -13,6 +13,7 @@ import { SupportAutomationRuleService } from '../services/support-automation-rul
 import { SupportAutomationRule } from '../entities/support-automation-rule.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Automation Rules')
 @Controller('support/automation/rules')
 export class SupportAutomationRuleController {
@@ -24,7 +25,7 @@ export class SupportAutomationRuleController {
     @Query('category') category?: string,
     @Query('active') active?: string,
   ): Promise<SupportAutomationRule[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       category,
       active: active === undefined ? undefined : active === 'true',
     });
@@ -41,7 +42,7 @@ export class SupportAutomationRuleController {
   ): Promise<SupportAutomationRule> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MilestoneTemplateEntity } from '../entities/milestone-template.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class MilestoneTemplatesService {
@@ -10,7 +11,7 @@ export class MilestoneTemplatesService {
     private readonly templateRepository: Repository<MilestoneTemplateEntity>,
   ) {}
 
-  async findAll(companyId = 'default'): Promise<MilestoneTemplateEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default')): Promise<MilestoneTemplateEntity[]> {
     return this.templateRepository.find({
       where: { companyId },
       order: { createdAt: 'DESC' },
@@ -28,7 +29,7 @@ export class MilestoneTemplatesService {
   async create(data: Partial<MilestoneTemplateEntity>): Promise<MilestoneTemplateEntity> {
     const milestones = Array.isArray(data.milestones) ? data.milestones : [];
     const template = this.templateRepository.create({
-      companyId: 'default',
+      companyId: companyOr(undefined, 'default'),
       ...data,
       totalMilestones: data.totalMilestones ?? milestones.length,
     });

@@ -13,6 +13,7 @@ import { IotDeviceService } from '../services/iot-device.service';
 import { IotDevice } from '../entities/iot-device.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('IoT Devices')
 @Controller('iot/devices')
 export class IotDeviceController {
@@ -24,7 +25,7 @@ export class IotDeviceController {
     @Query('status') status?: string,
     @Query('type') type?: string,
   ): Promise<IotDevice[]> {
-    return this.service.findAll(companyId || 'company-1', { status, type });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { status, type });
   }
 
   @Get(':id')
@@ -38,7 +39,7 @@ export class IotDeviceController {
   ): Promise<IotDevice> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

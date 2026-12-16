@@ -3,19 +3,20 @@ import { PmMrpService } from '../services/pm-mrp.service';
 import { PmMrpMaterialEntity } from '../entities/pm-mrp-material.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/mrp')
 export class PmMrpController {
   constructor(private readonly service: PmMrpService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   // Aggregated MRP report across all materials for a company.
   @Get('report')
   report(@Query('companyId') companyId?: string) {
-    return this.service.report(companyId || 'default');
+    return this.service.report(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

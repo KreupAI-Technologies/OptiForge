@@ -13,6 +13,7 @@ import { TrainingBudgetService } from '../services/training-budget.service';
 import { TrainingBudget } from '../entities/training-budget.entity';
 import { CreateTrainingBudgetDto } from '../dto/create-training-budget.dto';
 import { UpdateTrainingBudgetDto } from '../dto/update-training-budget.dto';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - Training Budgets')
 @Controller('hr/training-budgets')
@@ -26,7 +27,7 @@ export class TrainingBudgetController {
     @Query('departmentId') departmentId?: string,
     @Query('status') status?: string,
   ): Promise<TrainingBudget[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       fiscalYear,
       departmentId,
       status,
@@ -45,7 +46,7 @@ export class TrainingBudgetController {
       ...rest,
       ...(periodStart ? { periodStart: new Date(periodStart) } : {}),
       ...(periodEnd ? { periodEnd: new Date(periodEnd) } : {}),
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

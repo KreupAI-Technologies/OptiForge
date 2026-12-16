@@ -13,6 +13,7 @@ import { AssetAllocationService } from '../services/asset-allocation.service';
 import { AssetAllocation } from '../entities/asset-allocation.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Asset Allocations')
 @Controller('hr/asset-allocations')
 export class AssetAllocationController {
@@ -20,7 +21,7 @@ export class AssetAllocationController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<AssetAllocation[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class AssetAllocationController {
   ): Promise<AssetAllocation> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

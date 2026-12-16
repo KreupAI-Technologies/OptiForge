@@ -13,6 +13,7 @@ import { SupportOnboardingTask } from '../entities/support-onboarding-task.entit
 import { SupportOnboardingTaskService } from '../services/support-onboarding-task.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Onboarding')
 @Controller('support/onboarding/tasks')
 export class SupportOnboardingTaskController {
@@ -24,7 +25,7 @@ export class SupportOnboardingTaskController {
     @Query('status') status?: string,
     @Query('category') category?: string,
   ): Promise<SupportOnboardingTask[]> {
-    return this.service.findAll(companyId || 'company-1', { status, category });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { status, category });
   }
 
   @Get(':id')
@@ -32,7 +33,7 @@ export class SupportOnboardingTaskController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<SupportOnboardingTask> {
-    return this.service.findOne(companyId || 'company-1', id);
+    return this.service.findOne(companyOr(companyId, 'company-1'), id);
   }
 
   @Post()
@@ -40,7 +41,7 @@ export class SupportOnboardingTaskController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(SupportOnboardingTask)) data: Partial<SupportOnboardingTask>,
   ): Promise<SupportOnboardingTask> {
-    return this.service.create(companyId || 'company-1', data);
+    return this.service.create(companyOr(companyId, 'company-1'), data);
   }
 
   @Patch(':id')
@@ -49,6 +50,6 @@ export class SupportOnboardingTaskController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(SupportOnboardingTask)) data: Partial<SupportOnboardingTask>,
   ): Promise<SupportOnboardingTask> {
-    return this.service.update(companyId || 'company-1', id, data);
+    return this.service.update(companyOr(companyId, 'company-1'), id, data);
   }
 }

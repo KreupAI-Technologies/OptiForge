@@ -3,13 +3,14 @@ import { PmMachineStatusService } from '../services/pm-machine-status.service';
 import { PmMachineStatusEntity } from '../entities/pm-machine-status.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/machine-status')
 export class PmMachineStatusController {
   constructor(private readonly service: PmMachineStatusService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

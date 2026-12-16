@@ -13,6 +13,7 @@ import { CardTransactionService } from '../services/card-transaction.service';
 import { CardTransaction } from '../entities/card-transaction.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Card Transactions')
 @Controller('hr/card-transactions')
 export class CardTransactionController {
@@ -23,7 +24,7 @@ export class CardTransactionController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<CardTransaction[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class CardTransactionController {
   ): Promise<CardTransaction> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

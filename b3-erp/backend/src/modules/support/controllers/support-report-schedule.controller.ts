@@ -14,6 +14,7 @@ import { SupportReportSchedule } from '../entities/support-report-schedule.entit
 import { SupportReportScheduleService } from '../services/support-report-schedule.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Report Schedules')
 @Controller('support/report-schedules')
 export class SupportReportScheduleController {
@@ -24,7 +25,7 @@ export class SupportReportScheduleController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(SupportReportSchedule)) data: Partial<SupportReportSchedule>,
   ): Promise<SupportReportSchedule> {
-    return this.service.create(companyId || 'company-1', data);
+    return this.service.create(companyOr(companyId, 'company-1'), data);
   }
 
   @Get()
@@ -33,7 +34,7 @@ export class SupportReportScheduleController {
     @Query('isActive') isActive?: string,
     @Query('reportType') reportType?: string,
   ): Promise<SupportReportSchedule[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       isActive: isActive === undefined ? undefined : isActive === 'true',
       reportType,
     });
@@ -44,7 +45,7 @@ export class SupportReportScheduleController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<SupportReportSchedule> {
-    return this.service.findOne(companyId || 'company-1', id);
+    return this.service.findOne(companyOr(companyId, 'company-1'), id);
   }
 
   @Patch(':id')
@@ -53,7 +54,7 @@ export class SupportReportScheduleController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(SupportReportSchedule)) data: Partial<SupportReportSchedule>,
   ): Promise<SupportReportSchedule> {
-    return this.service.update(companyId || 'company-1', id, data);
+    return this.service.update(companyOr(companyId, 'company-1'), id, data);
   }
 
   @Delete(':id')
@@ -61,6 +62,6 @@ export class SupportReportScheduleController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<void> {
-    return this.service.delete(companyId || 'company-1', id);
+    return this.service.delete(companyOr(companyId, 'company-1'), id);
   }
 }

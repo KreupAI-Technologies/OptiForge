@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository } from 'typeorm';
 import { HrDocument } from '../entities/hr-document.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 /**
  * Document Repository — a VIEW/index over the existing `hr_documents` table.
@@ -78,7 +79,7 @@ export class DocumentRepositoryService {
     data: Partial<HrDocument> & { companyId: string },
   ): Promise<HrDocument> {
     return this.repo.save(
-      this.repo.create({ ...data, companyId: data.companyId || 'company-1' }),
+      this.repo.create({ ...data, companyId: companyOr(data.companyId, 'company-1') }),
     );
   }
 

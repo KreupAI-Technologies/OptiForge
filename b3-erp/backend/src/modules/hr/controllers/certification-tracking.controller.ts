@@ -13,6 +13,7 @@ import { CertificationTrackingService } from '../services/certification-tracking
 import { CertificationTracking } from '../entities/certification-tracking.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Certifications')
 @Controller('hr/certifications')
 export class CertificationTrackingController {
@@ -24,7 +25,7 @@ export class CertificationTrackingController {
     @Query('employeeId') employeeId?: string,
     @Query('status') status?: string,
   ): Promise<CertificationTracking[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       employeeId,
       status,
     });
@@ -41,7 +42,7 @@ export class CertificationTrackingController {
   ): Promise<CertificationTracking> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

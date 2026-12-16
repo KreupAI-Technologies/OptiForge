@@ -3,13 +3,14 @@ import { MilestoneTemplatesService } from '../services/milestone-templates.servi
 import { MilestoneTemplateEntity } from '../entities/milestone-template.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/milestone-templates')
 export class MilestoneTemplatesController {
   constructor(private readonly templatesService: MilestoneTemplatesService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string) {
-    return this.templatesService.findAll(companyId || 'default');
+    return this.templatesService.findAll(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

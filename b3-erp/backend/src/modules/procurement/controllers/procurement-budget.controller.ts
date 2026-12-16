@@ -16,6 +16,7 @@ import {
 } from '../services/procurement-budget.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('procurement/budgets')
 export class ProcurementBudgetController {
@@ -24,7 +25,7 @@ export class ProcurementBudgetController {
   @Get()
   @HttpCode(HttpStatus.OK)
   async findAll(
-    @Query('companyId') companyId = 'default',
+    @Query('companyId') companyId = companyOr(undefined, 'default'),
     @Query('budgetType') budgetType?: string,
     @Query('fiscalYear') fiscalYear?: string,
   ) {
@@ -34,7 +35,7 @@ export class ProcurementBudgetController {
   @Get('summary')
   @HttpCode(HttpStatus.OK)
   async getSummary(
-    @Query('companyId') companyId = 'default',
+    @Query('companyId') companyId = companyOr(undefined, 'default'),
     @Query('fiscalYear') fiscalYear?: string,
   ) {
     return this.service.getSummary(companyId, fiscalYear);
@@ -43,7 +44,7 @@ export class ProcurementBudgetController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: UpsertBudgetDto) {
-    return this.service.create({ ...dto, companyId: dto.companyId || 'default' });
+    return this.service.create({ ...dto, companyId: companyOr(dto.companyId, 'default') });
   }
 
   @Put(':id')

@@ -4,6 +4,7 @@ import { PolicyAcknowledgmentService } from '../services/policy-acknowledgment.s
 import { PolicyAcknowledgment } from '../entities/policy-acknowledgment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - PolicyAcknowledgment')
 @Controller('hr/policy-acknowledgments')
 export class PolicyAcknowledgmentController {
@@ -14,7 +15,7 @@ export class PolicyAcknowledgmentController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<PolicyAcknowledgment[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -28,7 +29,7 @@ export class PolicyAcknowledgmentController {
   ): Promise<PolicyAcknowledgment> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

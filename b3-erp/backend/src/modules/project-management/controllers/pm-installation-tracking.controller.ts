@@ -3,13 +3,14 @@ import { PmInstallationTrackingService } from '../services/pm-installation-track
 import { PmInstallationActivityEntity } from '../entities/pm-installation-activity.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/installation-tracking')
 export class PmInstallationTrackingController {
   constructor(private readonly service: PmInstallationTrackingService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

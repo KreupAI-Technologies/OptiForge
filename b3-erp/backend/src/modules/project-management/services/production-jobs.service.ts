@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmProductionJobEntity } from '../entities/pm-production-job.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ProductionJobsService {
@@ -40,7 +41,7 @@ export class ProductionJobsService {
     data: Partial<PmProductionJobEntity>,
   ): Promise<PmProductionJobEntity> {
     const entity = this.repo.create({
-      companyId: data.companyId || 'default',
+      companyId: companyOr(data.companyId, 'default'),
       ...data,
     });
     return this.repo.save(entity);

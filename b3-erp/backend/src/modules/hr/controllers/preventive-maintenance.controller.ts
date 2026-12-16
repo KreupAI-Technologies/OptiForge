@@ -13,6 +13,7 @@ import { PreventiveMaintenanceService } from '../services/preventive-maintenance
 import { PreventiveMaintenance } from '../entities/preventive-maintenance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Preventive Maintenance')
 @Controller('hr/preventive-maintenance')
 export class PreventiveMaintenanceController {
@@ -23,7 +24,7 @@ export class PreventiveMaintenanceController {
     @Query('companyId') companyId: string,
     @Query('assetCategory') assetCategory?: string,
   ): Promise<PreventiveMaintenance[]> {
-    return this.service.findAll(companyId || 'company-1', assetCategory);
+    return this.service.findAll(companyOr(companyId, 'company-1'), assetCategory);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class PreventiveMaintenanceController {
   ): Promise<PreventiveMaintenance> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -13,6 +13,7 @@ import { SafetyIncidentService } from '../services/safety-incident.service';
 import { SafetyIncident } from '../entities/safety-incident.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Safety Incidents')
 @Controller('hr/safety-incidents')
 export class SafetyIncidentController {
@@ -23,7 +24,7 @@ export class SafetyIncidentController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<SafetyIncident[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   // Static route MUST be declared before the greedy ':id' param route.
@@ -36,7 +37,7 @@ export class SafetyIncidentController {
     const months = monthsBack ? parseInt(monthsBack, 10) : 6;
     const hours = hoursPerMonth ? parseInt(hoursPerMonth, 10) : undefined;
     return this.service.getTrends(
-      companyId || 'company-1',
+      companyOr(companyId, 'company-1'),
       Number.isFinite(months) && months > 0 ? months : 6,
       hours && Number.isFinite(hours) ? hours : undefined,
     );
@@ -45,7 +46,7 @@ export class SafetyIncidentController {
   // Static route MUST be declared before the greedy ':id' param route.
   @Get('analytics/breakdowns')
   getBreakdowns(@Query('companyId') companyId: string) {
-    return this.service.getBreakdowns(companyId || 'company-1');
+    return this.service.getBreakdowns(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -59,7 +60,7 @@ export class SafetyIncidentController {
   ): Promise<SafetyIncident> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

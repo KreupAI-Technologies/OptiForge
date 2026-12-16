@@ -22,6 +22,7 @@ import {
   EstimationReportService,
   EstimationReportType,
 } from '../services/estimation-report.service';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 /**
  * Report file generation / download for estimation analytics.
@@ -45,7 +46,7 @@ export class EstimationReportController {
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format);
     const def = await this.reportService.buildReport(
-      companyId || 'default',
+      companyOr(companyId, 'default'),
       type as EstimationReportType,
       fromDate,
       toDate,
@@ -68,7 +69,7 @@ export class EstimationReportController {
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format || body.format);
     const def = await this.reportService.buildCustomReport(
-      companyId || 'default',
+      companyOr(companyId, 'default'),
       body,
     );
     const buffer = await renderReport(def, fmt);
@@ -94,7 +95,7 @@ export class EstimationReportController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format || 'excel');
-    const cid = companyId || 'default';
+    const cid = companyOr(companyId, 'default');
     const types = this.reportService.bulkTypes();
 
     if (fmt === 'excel') {

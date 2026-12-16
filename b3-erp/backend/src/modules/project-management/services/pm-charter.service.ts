@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmCharterEntity } from '../entities/pm-charter.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmCharterService {
@@ -10,7 +11,7 @@ export class PmCharterService {
     private readonly repo: Repository<PmCharterEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<PmCharterEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmCharterEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class PmCharterService {
   }
 
   async create(data: Partial<PmCharterEntity>): Promise<PmCharterEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 

@@ -3,13 +3,14 @@ import { PmEarnedValueService } from '../services/pm-earned-value.service';
 import { PmEarnedValueEntity } from '../entities/pm-earned-value.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/earned-value')
 export class PmEarnedValueController {
   constructor(private readonly service: PmEarnedValueService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

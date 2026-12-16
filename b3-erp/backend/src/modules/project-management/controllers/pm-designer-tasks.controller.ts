@@ -3,13 +3,14 @@ import { PmDesignerTasksService } from '../services/pm-designer-tasks.service';
 import { PmDesignerTaskEntity } from '../entities/pm-designer-task.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/designer-tasks')
 export class PmDesignerTasksController {
   constructor(private readonly service: PmDesignerTasksService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

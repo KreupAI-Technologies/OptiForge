@@ -3,13 +3,14 @@ import { PmResourceAllocationsService } from '../services/pm-resource-allocation
 import { PmResourceAllocationEntity } from '../entities/pm-resource-allocation.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/resource-allocations')
 export class PmResourceAllocationsController {
   constructor(private readonly service: PmResourceAllocationsService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

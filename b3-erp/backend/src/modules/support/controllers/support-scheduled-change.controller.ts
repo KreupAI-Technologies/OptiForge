@@ -13,6 +13,7 @@ import { SupportScheduledChangeService } from '../services/support-scheduled-cha
 import { SupportScheduledChange } from '../entities/support-scheduled-change.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Scheduled Changes')
 @Controller('support/changes/scheduled')
 export class SupportScheduledChangeController {
@@ -22,7 +23,7 @@ export class SupportScheduledChangeController {
   findAll(
     @Query('companyId') companyId: string,
   ): Promise<SupportScheduledChange[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class SupportScheduledChangeController {
   create(
     @Body(new EntityBodyPipe(SupportScheduledChange)) body: Partial<SupportScheduledChange> & { companyId: string },
   ): Promise<SupportScheduledChange> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

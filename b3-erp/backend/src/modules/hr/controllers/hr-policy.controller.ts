@@ -13,6 +13,7 @@ import { HrPolicyService } from '../services/hr-policy.service';
 import { HrPolicy } from '../entities/hr-policy.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Policies')
 @Controller('hr/policies')
 export class HrPolicyController {
@@ -24,7 +25,7 @@ export class HrPolicyController {
     @Query('category') category?: string,
     @Query('status') status?: string,
   ): Promise<HrPolicy[]> {
-    return this.service.findAll(companyId || 'company-1', { category, status });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { category, status });
   }
 
   @Get(':id')
@@ -38,7 +39,7 @@ export class HrPolicyController {
   ): Promise<HrPolicy> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

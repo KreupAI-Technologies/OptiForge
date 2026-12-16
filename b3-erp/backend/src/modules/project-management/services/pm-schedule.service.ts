@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmScheduleTaskEntity } from '../entities/pm-schedule-task.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmScheduleService {
@@ -10,7 +11,7 @@ export class PmScheduleService {
     private readonly repo: Repository<PmScheduleTaskEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<PmScheduleTaskEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmScheduleTaskEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class PmScheduleService {
   }
 
   async create(data: Partial<PmScheduleTaskEntity>): Promise<PmScheduleTaskEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 
@@ -44,7 +45,7 @@ export class PmScheduleService {
    * Backs the phase-progress / workflow / phase-2 pages. Read-only derivation
    * over pm_schedule_tasks — no separate phases table required.
    */
-  async getPhases(companyId = 'default'): Promise<
+  async getPhases(companyId = companyOr(undefined, 'default')): Promise<
     Array<{
       phase: string;
       taskCount: number;

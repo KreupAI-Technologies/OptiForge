@@ -13,6 +13,7 @@ import { SafetyReportService } from '../services/safety-report.service';
 import { SafetyReport } from '../entities/safety-report.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Safety Reports')
 @Controller('hr/safety-reports')
 export class SafetyReportController {
@@ -23,7 +24,7 @@ export class SafetyReportController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<SafetyReport[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   // Static route MUST be declared before the greedy ':id' param route.
@@ -32,7 +33,7 @@ export class SafetyReportController {
     @Query('companyId') companyId: string,
     @Query('kind') kind: string,
   ) {
-    return this.service.getBreakdowns(companyId || 'company-1', kind || 'kpi');
+    return this.service.getBreakdowns(companyOr(companyId, 'company-1'), kind || 'kpi');
   }
 
   @Get(':id')
@@ -46,7 +47,7 @@ export class SafetyReportController {
   ): Promise<SafetyReport> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

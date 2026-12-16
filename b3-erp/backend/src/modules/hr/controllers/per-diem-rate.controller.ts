@@ -4,6 +4,7 @@ import { PerDiemRateService } from '../services/per-diem-rate.service';
 import { PerDiemRate } from '../entities/per-diem-rate.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - PerDiemRate')
 @Controller('hr/per-diem-rates')
 export class PerDiemRateController {
@@ -14,7 +15,7 @@ export class PerDiemRateController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<PerDiemRate[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -26,7 +27,7 @@ export class PerDiemRateController {
   create(@Body(new EntityBodyPipe(PerDiemRate)) body: Partial<PerDiemRate> & { companyId: string }): Promise<PerDiemRate> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

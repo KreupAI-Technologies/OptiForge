@@ -14,6 +14,7 @@ import {
   ProcurementNotificationService,
   CreateNotificationDto,
 } from '../services/procurement-notification.service';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('procurement/notifications')
 export class ProcurementNotificationController {
@@ -22,7 +23,7 @@ export class ProcurementNotificationController {
   @Get()
   @HttpCode(HttpStatus.OK)
   async findAll(
-    @Query('companyId') companyId = 'default',
+    @Query('companyId') companyId = companyOr(undefined, 'default'),
     @Query('read') read?: string,
   ) {
     return this.service.findAll(companyId, read);
@@ -31,7 +32,7 @@ export class ProcurementNotificationController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: CreateNotificationDto) {
-    return this.service.create({ ...dto, companyId: dto.companyId || 'default' });
+    return this.service.create({ ...dto, companyId: companyOr(dto.companyId, 'default') });
   }
 
   @Patch(':id/read')

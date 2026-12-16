@@ -13,6 +13,7 @@ import { SupportResponseTemplateService } from '../services/support-response-tem
 import { SupportResponseTemplate } from '../entities/support-response-template.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Response Templates')
 @Controller('support/automation/responses')
 export class SupportResponseTemplateController {
@@ -24,7 +25,7 @@ export class SupportResponseTemplateController {
     @Query('category') category?: string,
     @Query('active') active?: string,
   ): Promise<SupportResponseTemplate[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       category,
       active: active === undefined ? undefined : active === 'true',
     });
@@ -41,7 +42,7 @@ export class SupportResponseTemplateController {
   ): Promise<SupportResponseTemplate> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

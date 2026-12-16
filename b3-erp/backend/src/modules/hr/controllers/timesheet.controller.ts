@@ -4,6 +4,7 @@ import { TimesheetService } from '../services/timesheet.service';
 import { Timesheet } from '../entities/timesheet.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Timesheet')
 @Controller('hr/timesheets')
 export class TimesheetController {
@@ -14,7 +15,7 @@ export class TimesheetController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<Timesheet[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -26,7 +27,7 @@ export class TimesheetController {
   create(@Body(new EntityBodyPipe(Timesheet)) body: Partial<Timesheet> & { companyId: string }): Promise<Timesheet> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

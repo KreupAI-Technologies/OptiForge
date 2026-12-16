@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MaterialConsumptionEntity } from '../entities/material-consumption.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class MaterialConsumptionService {
@@ -10,7 +11,7 @@ export class MaterialConsumptionService {
     private readonly repo: Repository<MaterialConsumptionEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<MaterialConsumptionEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<MaterialConsumptionEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,12 +24,12 @@ export class MaterialConsumptionService {
   }
 
   async create(data: Partial<MaterialConsumptionEntity>): Promise<MaterialConsumptionEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 
   async bulkCreate(items: Partial<MaterialConsumptionEntity>[]): Promise<MaterialConsumptionEntity[]> {
-    const rows = (items || []).map((item) => this.repo.create({ companyId: 'default', ...item }));
+    const rows = (items || []).map((item) => this.repo.create({ companyId: companyOr(undefined, 'default'), ...item }));
     if (rows.length === 0) return [];
     return this.repo.save(rows);
   }

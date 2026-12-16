@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PayrollStatutoryFiling } from '../entities/payroll-statutory-filing.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PayrollStatutoryFilingService {
@@ -19,7 +20,7 @@ export class PayrollStatutoryFilingService {
     const qb = this.repo
       .createQueryBuilder('row')
       .where('row.companyId = :companyId', {
-        companyId: filters?.companyId || 'company-1',
+        companyId: companyOr(filters?.companyId, 'company-1'),
       })
       .orderBy('row.createdAt', 'DESC');
 
@@ -57,7 +58,7 @@ export class PayrollStatutoryFilingService {
     }>;
     generatedAt: string;
   }> {
-    const cid = companyId || 'company-1';
+    const cid = companyOr(companyId, 'company-1');
     const rows = await this.repo.find({ where: { companyId: cid } });
 
     const groups = new Map<
@@ -103,7 +104,7 @@ export class PayrollStatutoryFilingService {
   ): Promise<PayrollStatutoryFiling> {
     const entity = this.repo.create({
       ...data,
-      companyId: data.companyId || 'company-1',
+      companyId: companyOr(data.companyId, 'company-1'),
     });
     return this.repo.save(entity);
   }

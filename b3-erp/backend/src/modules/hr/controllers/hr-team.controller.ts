@@ -4,6 +4,7 @@ import { HrTeamService } from '../services/hr-team.service';
 import { HrTeam } from '../entities/hr-team.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - HrTeam')
 @Controller('hr/teams')
 export class HrTeamController {
@@ -14,7 +15,7 @@ export class HrTeamController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<HrTeam[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -26,7 +27,7 @@ export class HrTeamController {
   create(@Body(new EntityBodyPipe(HrTeam)) body: Partial<HrTeam> & { companyId: string }): Promise<HrTeam> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

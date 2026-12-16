@@ -3,13 +3,14 @@ import { PmProjectTypesService } from '../services/pm-project-types.service';
 import { PmProjectTypeEntity } from '../entities/pm-project-type.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/project-types')
 export class PmProjectTypesController {
   constructor(private readonly service: PmProjectTypesService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

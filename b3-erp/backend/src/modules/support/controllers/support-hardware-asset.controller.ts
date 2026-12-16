@@ -13,6 +13,7 @@ import { SupportHardwareAssetService } from '../services/support-hardware-asset.
 import { SupportHardwareAsset } from '../entities/support-hardware-asset.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Hardware Assets')
 @Controller('support/assets/hardware')
 export class SupportHardwareAssetController {
@@ -22,7 +23,7 @@ export class SupportHardwareAssetController {
   findAll(
     @Query('companyId') companyId: string,
   ): Promise<SupportHardwareAsset[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class SupportHardwareAssetController {
   create(
     @Body(new EntityBodyPipe(SupportHardwareAsset)) body: Partial<SupportHardwareAsset> & { companyId: string },
   ): Promise<SupportHardwareAsset> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

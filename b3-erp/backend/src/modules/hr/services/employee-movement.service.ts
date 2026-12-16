@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { EmployeeMovement } from '../entities/employee-movement.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class EmployeeMovementService {
@@ -22,7 +23,7 @@ export class EmployeeMovementService {
       .addOrderBy('movement.createdAt', 'DESC');
 
     qb.where('movement.companyId = :companyId', {
-      companyId: filters?.companyId || 'company-1',
+      companyId: companyOr(filters?.companyId, 'company-1'),
     });
 
     if (filters?.type) {
@@ -52,7 +53,7 @@ export class EmployeeMovementService {
   ): Promise<EmployeeMovement> {
     const entity = this.repo.create({
       ...data,
-      companyId: data.companyId || 'company-1',
+      companyId: companyOr(data.companyId, 'company-1'),
     });
     return this.repo.save(entity);
   }

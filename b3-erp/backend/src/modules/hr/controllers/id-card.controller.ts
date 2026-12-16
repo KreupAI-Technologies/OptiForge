@@ -13,6 +13,7 @@ import { IdCardService } from '../services/id-card.service';
 import { IdCard } from '../entities/id-card.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - ID Cards')
 @Controller('hr/id-cards')
 export class IdCardController {
@@ -23,7 +24,7 @@ export class IdCardController {
     @Query('companyId') companyId: string,
     @Query('cardType') cardType?: string,
   ): Promise<IdCard[]> {
-    return this.service.findAll(companyId || 'company-1', cardType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), cardType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class IdCardController {
   ): Promise<IdCard> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

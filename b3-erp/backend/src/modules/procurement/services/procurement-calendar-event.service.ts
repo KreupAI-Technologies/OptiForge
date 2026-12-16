@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProcurementCalendarEvent } from '../entities/procurement-calendar-event.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 export interface UpsertCalendarEventDto {
   companyId?: string;
@@ -37,7 +38,7 @@ export class ProcurementCalendarEventService {
   async create(dto: UpsertCalendarEventDto): Promise<ProcurementCalendarEvent> {
     const entity = this.repo.create({
       ...dto,
-      companyId: dto.companyId || 'default',
+      companyId: companyOr(dto.companyId, 'default'),
       eventDate: dto.eventDate ? new Date(dto.eventDate) : undefined,
     });
     return this.repo.save(entity);

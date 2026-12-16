@@ -13,6 +13,7 @@ import { TravelAdvanceService } from '../services/travel-advance.service';
 import { TravelAdvance } from '../entities/travel-advance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Travel Advances')
 @Controller('hr/travel-advances')
 export class TravelAdvanceController {
@@ -23,7 +24,7 @@ export class TravelAdvanceController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<TravelAdvance[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class TravelAdvanceController {
   ): Promise<TravelAdvance> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

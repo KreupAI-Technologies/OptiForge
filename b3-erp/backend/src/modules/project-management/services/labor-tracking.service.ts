@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LaborEntryEntity } from '../entities/labor-entry.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class LaborTrackingService {
@@ -10,7 +11,7 @@ export class LaborTrackingService {
     private readonly repo: Repository<LaborEntryEntity>,
   ) {}
 
-  async findAll(companyId = 'default', laborCategory?: string): Promise<LaborEntryEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), laborCategory?: string): Promise<LaborEntryEntity[]> {
     const where: any = { companyId };
     if (laborCategory) where.laborCategory = laborCategory;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class LaborTrackingService {
   }
 
   async create(data: Partial<LaborEntryEntity>): Promise<LaborEntryEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 

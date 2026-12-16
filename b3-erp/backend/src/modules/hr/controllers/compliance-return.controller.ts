@@ -13,6 +13,7 @@ import { ComplianceReturnService } from '../services/compliance-return.service';
 import { ComplianceReturn } from '../entities/compliance-return.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Compliance Returns')
 @Controller('hr/compliance-returns')
 export class ComplianceReturnController {
@@ -23,7 +24,7 @@ export class ComplianceReturnController {
     @Query('companyId') companyId: string,
     @Query('returnType') returnType?: string,
   ): Promise<ComplianceReturn[]> {
-    return this.service.findAll(companyId || 'company-1', returnType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), returnType);
   }
 
   @Get('summary')
@@ -31,7 +32,7 @@ export class ComplianceReturnController {
     @Query('companyId') companyId: string,
     @Query('returnType') returnType?: string,
   ) {
-    return this.service.summary(companyId || 'company-1', returnType);
+    return this.service.summary(companyOr(companyId, 'company-1'), returnType);
   }
 
   @Get(':id')
@@ -45,7 +46,7 @@ export class ComplianceReturnController {
   ): Promise<ComplianceReturn> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

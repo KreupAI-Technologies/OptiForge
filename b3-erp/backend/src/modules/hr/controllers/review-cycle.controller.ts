@@ -13,6 +13,7 @@ import { ReviewCycleService } from '../services/review-cycle.service';
 import { ReviewCycle } from '../entities/review-cycle.entity';
 import { CreateReviewCycleDto } from '../dto/create-review-cycle.dto';
 import { UpdateReviewCycleDto } from '../dto/update-review-cycle.dto';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - Review Cycles')
 @Controller('hr/review-cycles')
@@ -25,7 +26,7 @@ export class ReviewCycleController {
     @Query('status') status?: string,
     @Query('cycleType') cycleType?: string,
   ): Promise<ReviewCycle[]> {
-    return this.service.findAll(companyId || 'company-1', { status, cycleType });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { status, cycleType });
   }
 
   @Get(':id')
@@ -40,7 +41,7 @@ export class ReviewCycleController {
       ...rest,
       ...(startDate ? { startDate: new Date(startDate) } : {}),
       ...(endDate ? { endDate: new Date(endDate) } : {}),
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

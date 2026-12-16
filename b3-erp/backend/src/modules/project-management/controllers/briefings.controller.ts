@@ -3,13 +3,14 @@ import { BriefingsService } from '../services/briefings.service';
 import { LayoutBriefingEntity } from '../entities/layout-briefing.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/briefings')
 export class BriefingsController {
   constructor(private readonly service: BriefingsService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

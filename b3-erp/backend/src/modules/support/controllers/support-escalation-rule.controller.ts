@@ -13,6 +13,7 @@ import { SupportEscalationRuleService } from '../services/support-escalation-rul
 import { SupportEscalationRule } from '../entities/support-escalation-rule.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Escalation Rules')
 @Controller('support/automation/escalation')
 export class SupportEscalationRuleController {
@@ -22,7 +23,7 @@ export class SupportEscalationRuleController {
   findAll(
     @Query('companyId') companyId: string,
   ): Promise<SupportEscalationRule[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class SupportEscalationRuleController {
   create(
     @Body(new EntityBodyPipe(SupportEscalationRule)) body: Partial<SupportEscalationRule> & { companyId: string },
   ): Promise<SupportEscalationRule> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

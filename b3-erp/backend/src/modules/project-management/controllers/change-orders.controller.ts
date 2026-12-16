@@ -3,13 +3,14 @@ import { ChangeOrdersService } from '../services/change-orders.service';
 import { ChangeOrderEntity } from '../entities/change-order.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/change-orders')
 export class ChangeOrdersController {
   constructor(private readonly service: ChangeOrdersService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

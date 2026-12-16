@@ -14,6 +14,7 @@ import { SupportAgentSkillService } from '../services/support-agent-skill.servic
 import { SupportAgentSkill } from '../entities/support-agent-skill.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Agent Skills')
 @Controller('support/team/skills')
 export class SupportAgentSkillController {
@@ -24,7 +25,7 @@ export class SupportAgentSkillController {
     @Query('companyId') companyId: string,
     @Headers('x-company-id') headerCompanyId: string,
   ): Promise<SupportAgentSkill[]> {
-    return this.service.findAll(companyId || headerCompanyId || 'company-1');
+    return this.service.findAll(companyId || companyOr(headerCompanyId, 'company-1'));
   }
 
   @Get(':id')
@@ -36,7 +37,7 @@ export class SupportAgentSkillController {
   create(
     @Body(new EntityBodyPipe(SupportAgentSkill)) body: Partial<SupportAgentSkill> & { companyId: string },
   ): Promise<SupportAgentSkill> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

@@ -13,6 +13,7 @@ import { HrDocumentService } from '../services/hr-document.service';
 import { HrDocument } from '../entities/hr-document.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Documents')
 @Controller('hr/documents')
 export class HrDocumentController {
@@ -23,7 +24,7 @@ export class HrDocumentController {
     @Query('companyId') companyId: string,
     @Query('docCategory') docCategory?: string,
   ): Promise<HrDocument[]> {
-    return this.service.findAll(companyId || 'company-1', docCategory);
+    return this.service.findAll(companyOr(companyId, 'company-1'), docCategory);
   }
 
   @Get('summary')
@@ -31,7 +32,7 @@ export class HrDocumentController {
     @Query('companyId') companyId: string,
     @Query('docCategory') docCategory?: string,
   ) {
-    return this.service.summary(companyId || 'company-1', docCategory);
+    return this.service.summary(companyOr(companyId, 'company-1'), docCategory);
   }
 
   @Get(':id')
@@ -45,7 +46,7 @@ export class HrDocumentController {
   ): Promise<HrDocument> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -13,6 +13,7 @@ import { SupportReportTemplateService } from '../services/support-report-templat
 import { SupportReportTemplate } from '../entities/support-report-template.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Report Templates')
 @Controller('support/report-templates')
 export class SupportReportTemplateController {
@@ -24,7 +25,7 @@ export class SupportReportTemplateController {
     @Query('category') category?: string,
     @Query('scheduled') scheduled?: string,
   ): Promise<SupportReportTemplate[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       category,
       scheduled: scheduled === undefined ? undefined : scheduled === 'true',
     });
@@ -41,7 +42,7 @@ export class SupportReportTemplateController {
   ): Promise<SupportReportTemplate> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

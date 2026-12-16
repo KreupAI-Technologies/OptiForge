@@ -13,6 +13,7 @@ import { SafetyDrillService } from '../services/safety-drill.service';
 import { SafetyDrill } from '../entities/safety-drill.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Safety Emergency')
 @Controller('hr/safety-drills')
 export class SafetyDrillController {
@@ -23,7 +24,7 @@ export class SafetyDrillController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<SafetyDrill[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class SafetyDrillController {
   ): Promise<SafetyDrill> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

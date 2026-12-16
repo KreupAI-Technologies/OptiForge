@@ -13,6 +13,7 @@ import { KpiMasterService } from '../services/kpi-master.service';
 import { KpiMaster } from '../entities/kpi-master.entity';
 import { CreateKpiMasterDto } from '../dto/create-kpi-master.dto';
 import { UpdateKpiMasterDto } from '../dto/update-kpi-master.dto';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - KPI Masters')
 @Controller('hr/kpi-masters')
@@ -25,7 +26,7 @@ export class KpiMasterController {
     @Query('category') category?: string,
     @Query('kpiType') kpiType?: string,
   ): Promise<KpiMaster[]> {
-    return this.service.findAll(companyId || 'company-1', { category, kpiType });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { category, kpiType });
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class KpiMasterController {
   create(@Body() body: CreateKpiMasterDto): Promise<KpiMaster> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

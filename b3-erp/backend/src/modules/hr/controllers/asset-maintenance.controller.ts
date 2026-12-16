@@ -13,6 +13,7 @@ import { AssetMaintenanceService } from '../services/asset-maintenance.service';
 import { AssetMaintenance } from '../entities/asset-maintenance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Asset Maintenance')
 @Controller('hr/asset-maintenance')
 export class AssetMaintenanceController {
@@ -23,7 +24,7 @@ export class AssetMaintenanceController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<AssetMaintenance[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class AssetMaintenanceController {
   ): Promise<AssetMaintenance> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

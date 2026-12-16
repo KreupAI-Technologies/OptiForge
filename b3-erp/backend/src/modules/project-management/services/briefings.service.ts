@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LayoutBriefingEntity } from '../entities/layout-briefing.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class BriefingsService {
@@ -10,7 +11,7 @@ export class BriefingsService {
     private readonly repo: Repository<LayoutBriefingEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<LayoutBriefingEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<LayoutBriefingEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -25,7 +26,7 @@ export class BriefingsService {
   async create(data: Partial<LayoutBriefingEntity>): Promise<LayoutBriefingEntity> {
     const attendees = Array.isArray(data.attendees) ? data.attendees : [];
     const attachments = Array.isArray(data.attachments) ? data.attachments : [];
-    const row = this.repo.create({ companyId: 'default', ...data, attendees, attachments });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, attendees, attachments });
     return this.repo.save(row);
   }
 

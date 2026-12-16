@@ -11,6 +11,7 @@ import {
   ComplianceRow,
   DocumentComplianceService,
 } from '../services/document-compliance.service';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - Document Compliance')
 @Controller('hr/document-compliance')
@@ -24,7 +25,7 @@ export class DocumentComplianceController {
     @Query('documentCategory') documentCategory?: string,
     @Query('complianceStatus') complianceStatus?: string,
   ): Promise<ComplianceRow[]> {
-    return this.service.tracking(companyId || 'company-1', {
+    return this.service.tracking(companyOr(companyId, 'company-1'), {
       employeeId,
       documentCategory,
       complianceStatus,
@@ -33,12 +34,12 @@ export class DocumentComplianceController {
 
   @Get('missing')
   missing(@Query('companyId') companyId: string): Promise<ComplianceRow[]> {
-    return this.service.missing(companyId || 'company-1');
+    return this.service.missing(companyOr(companyId, 'company-1'));
   }
 
   @Get('expired')
   expired(@Query('companyId') companyId: string): Promise<ComplianceRow[]> {
-    return this.service.expired(companyId || 'company-1');
+    return this.service.expired(companyOr(companyId, 'company-1'));
   }
 
   @Get('expiring')
@@ -47,7 +48,7 @@ export class DocumentComplianceController {
     @Query('withinDays') withinDays?: string,
   ): Promise<ComplianceRow[]> {
     return this.service.expiring(
-      companyId || 'company-1',
+      companyOr(companyId, 'company-1'),
       withinDays ? parseInt(withinDays, 10) : 30,
     );
   }

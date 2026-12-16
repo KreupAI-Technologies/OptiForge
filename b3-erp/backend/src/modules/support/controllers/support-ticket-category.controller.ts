@@ -13,6 +13,7 @@ import { SupportTicketCategoryService } from '../services/support-ticket-categor
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Ticket Categories')
 @Controller('support/tickets/categories')
 export class SupportTicketCategoryController {
@@ -22,7 +23,7 @@ export class SupportTicketCategoryController {
   findAll(
     @Query('companyId') companyId: string,
   ): Promise<SupportTicketCategory[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -36,7 +37,7 @@ export class SupportTicketCategoryController {
   ): Promise<SupportTicketCategory> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

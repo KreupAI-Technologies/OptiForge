@@ -13,6 +13,7 @@ import { CorporateCardService } from '../services/corporate-card.service';
 import { CorporateCard } from '../entities/corporate-card.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Corporate Cards')
 @Controller('hr/corporate-cards')
 export class CorporateCardController {
@@ -23,7 +24,7 @@ export class CorporateCardController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<CorporateCard[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class CorporateCardController {
   ): Promise<CorporateCard> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

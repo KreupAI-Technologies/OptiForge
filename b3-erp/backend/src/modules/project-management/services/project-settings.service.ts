@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectSettingsEntity } from '../entities/project-settings.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ProjectSettingsService {
@@ -10,7 +11,7 @@ export class ProjectSettingsService {
     private readonly settingsRepository: Repository<ProjectSettingsEntity>,
   ) {}
 
-  async findOne(companyId = 'default'): Promise<ProjectSettingsEntity> {
+  async findOne(companyId = companyOr(undefined, 'default')): Promise<ProjectSettingsEntity> {
     let settings = await this.settingsRepository.findOne({ where: { companyId } });
     if (!settings) {
       settings = this.settingsRepository.create({ companyId });
@@ -20,7 +21,7 @@ export class ProjectSettingsService {
   }
 
   async upsert(
-    companyId = 'default',
+    companyId = companyOr(undefined, 'default'),
     data: Partial<ProjectSettingsEntity>,
   ): Promise<ProjectSettingsEntity> {
     let settings = await this.settingsRepository.findOne({ where: { companyId } });
@@ -39,7 +40,7 @@ export class ProjectSettingsService {
    * We delete the persisted row (if any) and recreate a bare row so TypeORM's
    * column defaults are re-applied, keeping the same company scope.
    */
-  async reset(companyId = 'default'): Promise<ProjectSettingsEntity> {
+  async reset(companyId = companyOr(undefined, 'default')): Promise<ProjectSettingsEntity> {
     const existing = await this.settingsRepository.findOne({ where: { companyId } });
     if (existing) {
       await this.settingsRepository.remove(existing);

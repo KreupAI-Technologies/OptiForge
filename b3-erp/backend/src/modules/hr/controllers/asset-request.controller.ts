@@ -13,6 +13,7 @@ import { AssetRequestService } from '../services/asset-request.service';
 import { AssetRequest } from '../entities/asset-request.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Asset Requests')
 @Controller('hr/asset-requests')
 export class AssetRequestController {
@@ -20,7 +21,7 @@ export class AssetRequestController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<AssetRequest[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class AssetRequestController {
   ): Promise<AssetRequest> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

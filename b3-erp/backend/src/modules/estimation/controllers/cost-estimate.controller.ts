@@ -26,6 +26,7 @@ import {
 } from '../../../common/utils/report-render.util';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('estimation/cost-estimates')
 export class CostEstimateController {
   constructor(private readonly costEstimateService: CostEstimateService) {}
@@ -88,7 +89,7 @@ export class CostEstimateController {
   ): Promise<StreamableFile> {
     const fmt = normalizeFormat(format || 'pdf');
     const { buffer, title } = await this.costEstimateService.exportEstimate(
-      companyId || 'default',
+      companyOr(companyId, 'default'),
       id,
       fmt,
     );
