@@ -116,6 +116,9 @@ import { ProcurementQualityService } from './services/procurement-quality.servic
 import { ProcurementInspection } from './entities/procurement-inspection.entity';
 import { ProcurementInspectionTemplate } from './entities/procurement-inspection-template.entity';
 import { ProcurementNcr } from './entities/procurement-ncr.entity';
+import { SupplierOnboardingApplication } from './entities/supplier-onboarding-application.entity';
+import { SupplierOnboardingController } from './controllers/supplier-onboarding.controller';
+import { SupplierOnboardingService } from './services/supplier-onboarding.service';
 
 @Module({
   imports: [
@@ -153,6 +156,7 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
       ProcurementInspection,
       ProcurementInspectionTemplate,
       ProcurementNcr,
+      SupplierOnboardingApplication,
       ProcurementReportTemplate,
       ProcurementAutomationRule,
       ProcurementRiskAssessment,
@@ -189,6 +193,7 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     VendorPerformanceAnalyticsController,
     VendorQuotationController,
     VendorController,
+    SupplierOnboardingController,
     SpendAnalysisController,
     ProcurementInsightsController,
     SourcingStrategyController,
@@ -227,6 +232,7 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
     VendorPerformanceAnalyticsService,
     VendorQuotationService,
     VendorService,
+    SupplierOnboardingService,
     SourcingStrategyService,
     SupplierPortalService,
     ProcurementQualityService,

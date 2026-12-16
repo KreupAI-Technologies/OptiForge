@@ -718,7 +718,6 @@
   "components/procurement/StrategicSourcing.tsx": 8,
   "components/procurement/SupplierCollaboration.tsx": 18,
   "components/procurement/SupplierDiversity.tsx": 2,
-  "components/procurement/SupplierOnboarding.tsx": 4,
   "components/procurement/SupplierRelationshipManagement.tsx": 5,
   "components/procurement/SupplierScorecard.tsx": 2,
   "components/procurement/VendorComparisonMatrix.tsx": 2,

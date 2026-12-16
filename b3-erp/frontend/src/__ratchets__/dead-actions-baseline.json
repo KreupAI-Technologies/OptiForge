@@ -39,7 +39,6 @@
   "components/procurement/CategoryManagement.tsx": 7,
   "components/procurement/ContractManagement.tsx": 5,
   "components/procurement/ProcurementSavings.tsx": 4,
-  "components/procurement/SupplierOnboarding.tsx": 4,
   "components/procurement/SupplierRelationshipManagement.tsx": 5,
   "components/sales/CPQHandoff.tsx": 5,
   "components/sales/PipelineAnalytics.tsx": 3,
