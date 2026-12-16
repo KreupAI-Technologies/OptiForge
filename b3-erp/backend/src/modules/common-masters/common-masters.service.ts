@@ -171,6 +171,73 @@ export class CommonMastersService {
             },
             duplicateWhere: (d) => ({ name: d.name, companyId: d.companyId }),
         },
+        customers: {
+            model: (p) => p.customer,
+            companyScoped: true,
+            map: (r, companyId) => {
+                const customerCode = (r.customerCode || r.code || '').trim();
+                const customerName = (r.customerName || r.name || '').trim();
+                if (!customerCode || !customerName) return null;
+                const opt = (v?: string) => (v || '').trim() || undefined;
+                return {
+                    customerCode,
+                    customerName,
+                    contactPerson: opt(r.contactPerson),
+                    email: opt(r.email),
+                    phone: opt(r.phone),
+                    mobile: opt(r.mobile),
+                    website: opt(r.website),
+                    companyId,
+                };
+            },
+            duplicateWhere: (d) => ({ customerCode: d.customerCode, companyId: d.companyId }),
+        },
+        vendors: {
+            model: (p) => p.vendor,
+            companyScoped: true,
+            map: (r, companyId) => {
+                const vendorCode = (r.vendorCode || r.code || '').trim();
+                const vendorName = (r.vendorName || r.name || '').trim();
+                if (!vendorCode || !vendorName) return null;
+                const opt = (v?: string) => (v || '').trim() || undefined;
+                return {
+                    vendorCode,
+                    vendorName,
+                    contactPerson: opt(r.contactPerson),
+                    email: opt(r.email),
+                    phone: opt(r.phone),
+                    mobile: opt(r.mobile),
+                    website: opt(r.website),
+                    companyId,
+                };
+            },
+            duplicateWhere: (d) => ({ vendorCode: d.vendorCode, companyId: d.companyId }),
+        },
+        warehouses: {
+            model: (p) => p.warehouse,
+            companyScoped: true,
+            map: (r, companyId) => {
+                const warehouseCode = (r.warehouseCode || r.code || '').trim();
+                const warehouseName = (r.warehouseName || r.name || '').trim();
+                if (!warehouseCode || !warehouseName) return null;
+                const opt = (v?: string) => (v || '').trim() || undefined;
+                return {
+                    warehouseCode,
+                    warehouseName,
+                    addressLine1: opt(r.addressLine1 || r.address),
+                    city: opt(r.city),
+                    state: opt(r.state),
+                    postalCode: opt(r.postalCode),
+                    country: opt(r.country),
+                    contactPerson: opt(r.contactPerson),
+                    phone: opt(r.phone),
+                    email: opt(r.email),
+                    companyId,
+                };
+            },
+            // warehouseCode is globally unique in the schema.
+            duplicateWhere: (d) => ({ warehouseCode: d.warehouseCode }),
+        },
         'item-categories': {
             model: (p) => p.itemCategory,
             companyScoped: true,

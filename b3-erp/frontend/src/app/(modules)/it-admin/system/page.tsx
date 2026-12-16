@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Search, Download, Eye, Edit, RotateCcw, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { SystemConfigService } from '@/services/system-config.service';
+import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
 
 interface SystemConfig {
   id: string;
@@ -23,10 +24,28 @@ interface SystemConfig {
   tags: string[];
 }
 
+const CONFIG_FIELDS: FieldDef[] = [
+  { name: 'key', label: 'Key', required: true, placeholder: 'e.g. integration.erp.timeout' },
+  { name: 'name', label: 'Name', required: true },
+  {
+    name: 'category',
+    label: 'Category',
+    type: 'select',
+    required: true,
+    options: ['System', 'Security', 'Email', 'Notification', 'Authentication', 'API', 'Integration', 'Feature Flag', 'Business Rule', 'Custom'],
+  },
+  { name: 'dataType', label: 'Data type', type: 'select', required: true, options: ['String', 'Number', 'Boolean', 'JSON', 'Array', 'Date'] },
+  { name: 'value', label: 'Value', required: true, wide: true },
+  { name: 'defaultValue', label: 'Default value', wide: true },
+  { name: 'description', label: 'Description', type: 'textarea' },
+];
+
 const CATEGORY_VALUES = ['security', 'performance', 'integration', 'backup', 'email', 'notification'] as const;
 
 export default function SystemPage() {
   const [configs, setConfigs] = useState<SystemConfig[]>([]);
+  const [adding, setAdding] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -90,7 +109,7 @@ export default function SystemPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info') => {
     setToast({ message, type });
@@ -214,7 +233,10 @@ export default function SystemPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 transition-colors">
+            <button
+              onClick={() => setAdding(true)}
+              className="flex items-center gap-2 px-4 py-2 bg-fuchsia-600 text-white rounded-lg hover:bg-fuchsia-700 transition-colors"
+            >
               <span>Add Configuration</span>
             </button>
           </div>
@@ -477,6 +499,27 @@ export default function SystemPage() {
           </div>
         </div>
       </div>
+    {adding && (
+        <RecordFormDialog
+          title="Add Configuration"
+          fields={CONFIG_FIELDS}
+          submitLabel="Create"
+          onClose={() => setAdding(false)}
+          onSubmit={async (v) => {
+            await SystemConfigService.createConfig({
+              key: String(v.key ?? '').trim(),
+              name: String(v.name ?? '').trim(),
+              category: v.category,
+              dataType: v.dataType,
+              value: String(v.value ?? ''),
+              defaultValue: v.defaultValue ? String(v.defaultValue) : undefined,
+              description: v.description ? String(v.description) : undefined,
+            } as any);
+            showToast('Configuration created', 'success');
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

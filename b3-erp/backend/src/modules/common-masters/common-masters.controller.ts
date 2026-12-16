@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query } from '@nestjs/common';
 import { CommonMastersService } from './common-masters.service';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
+import { companyOr } from '../../common/tenancy/tenant-context';
 
 @Controller('common-masters')
 export class CommonMastersController {
@@ -19,7 +20,10 @@ export class CommonMastersController {
         @Query('companyId') companyIdQuery?: string,
     ) {
         const rows = Array.isArray(body) ? body : (body?.rows ?? []);
-        const companyId = Array.isArray(body) ? companyIdQuery : (body?.companyId ?? companyIdQuery);
+        // The caller's company always wins; a body/query value only applies to
+        // an unscoped system admin.
+        const requested = Array.isArray(body) ? companyIdQuery : (body?.companyId ?? companyIdQuery);
+        const companyId = companyOr(requested, '') || undefined;
         return this.commonMastersService.bulkCreate(entity, rows, companyId);
     }
 

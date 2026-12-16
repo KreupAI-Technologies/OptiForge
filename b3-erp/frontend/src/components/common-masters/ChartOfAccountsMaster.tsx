@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, Download, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Account } from '@/services/common-masters.service';
 import { FinanceService, AccountType, AccountStatus } from '@/services/finance.service';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 const accountTypes = ['asset', 'liability', 'equity', 'revenue', 'expense'];
 const accountSubTypes = {
@@ -17,6 +19,7 @@ const currencies = ['USD', 'EUR', 'GBP', 'CAD'];
 const taxCategories = ['Standard Rate', 'Reduced Rate', 'Zero Rate', 'Exempt', 'Non-taxable'];
 
 export default function ChartOfAccountsMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -208,6 +211,9 @@ export default function ChartOfAccountsMaster() {
 
     return (
       <div key={account.id}>
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.accountName ?? 'Account')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
         <div
           className="flex items-center py-2 px-4 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
@@ -299,11 +305,7 @@ export default function ChartOfAccountsMaster() {
             <p className="text-gray-600">Manage financial accounts and hierarchical structure</p>
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
-              Import
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Chart of Accounts', filteredAccounts)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -487,7 +489,7 @@ export default function ChartOfAccountsMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(account as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

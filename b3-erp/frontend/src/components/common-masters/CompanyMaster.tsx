@@ -9,6 +9,7 @@ import {
   Calendar, Users, Package, DollarSign, FileText, CheckCircle,
   XCircle, AlertCircle, Settings, Save, X, Check
 } from 'lucide-react';
+import { exportReport } from '@/lib/report-export';
 
 // Interface matching the structure used in the UI
 // Mapped from Backend Entity: Company
@@ -586,7 +587,7 @@ const CompanyMaster: React.FC = () => {
           <p className="text-gray-500 text-sm">Manage your organization structure and legal entities</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-3 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 text-gray-600">
+          <button onClick={() => exportReport('Companies', filteredCompanies)} className="px-3 py-2 border rounded-lg hover:bg-gray-50 flex items-center gap-2 text-gray-600">
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -634,9 +635,6 @@ const CompanyMaster: React.FC = () => {
             <option value="branch">Branch Office</option>
             <option value="division">Division</option>
           </select>
-          <button className="px-3 py-2 border rounded-lg hover:bg-gray-50">
-            <Filter className="h-4 w-4" />
-          </button>
         </div>
       </div>
 
@@ -722,9 +720,6 @@ const CompanyMaster: React.FC = () => {
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <button className="p-2 text-gray-600 hover:text-gray-800 rounded">
-                    <MoreVertical className="h-4 w-4" />
-                  </button>
                 </div>
               </div>
             </div>

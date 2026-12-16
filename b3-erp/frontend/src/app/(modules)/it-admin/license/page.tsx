@@ -5,6 +5,7 @@ import {
   Award, Key, Users, Calendar, AlertCircle, CheckCircle,
   TrendingUp, Clock, RefreshCw, Download, Shield, Zap
 } from 'lucide-react'
+import Link from 'next/link'
 import { ItAdminService } from '@/services/it-admin.service'
 import { exportToCsv } from '@/lib/export'
 
@@ -129,10 +130,10 @@ export default function LicenseManagement() {
             <Download className="h-4 w-4 inline mr-2" />
             Download Report
           </button>
-          <button className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg hover:from-purple-700 hover:to-blue-700">
+          <Link href="/it-admin/license/users" className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg hover:from-purple-700 hover:to-blue-700">
             <RefreshCw className="h-4 w-4 inline mr-2" />
-            Renew License
-          </button>
+            Renew Licenses
+          </Link>
         </div>
       </div>
 

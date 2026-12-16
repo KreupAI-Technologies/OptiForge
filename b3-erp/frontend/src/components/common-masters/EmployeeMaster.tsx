@@ -241,6 +241,8 @@ const mockEmployees: Employee[] = [
 ];
 
 import { hrMastersService } from '@/services/hr-masters.service';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 const departments = ['Operations', 'Sales', 'Manufacturing', 'Finance', 'HR', 'IT', 'Quality', 'Purchasing'];
 const designations = ['Manager', 'Assistant Manager', 'Team Lead', 'Senior Executive', 'Executive', 'Associate', 'Intern'];
@@ -249,6 +251,7 @@ const workLocations = ['Head Office', 'Branch Office', 'Manufacturing Plant', 'R
 const shiftPatterns = ['Regular (9 AM - 6 PM)', 'Morning (6 AM - 3 PM)', 'Evening (3 PM - 12 AM)', 'Night (12 AM - 9 AM)', 'Flexible Hours'];
 
 export default function EmployeeMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -429,6 +432,9 @@ export default function EmployeeMaster() {
 
   return (
     <div className="p-6">
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.name ?? 'Employee')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
@@ -439,11 +445,7 @@ export default function EmployeeMaster() {
             <p className="text-gray-600">Manage employee information and records</p>
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Upload className="w-4 h-4" />
-              Import
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Employees', filteredEmployees)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -602,7 +604,7 @@ export default function EmployeeMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(employee as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

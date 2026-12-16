@@ -5,7 +5,40 @@ import {
   Users, CheckCircle, XCircle, Clock, Search, Filter,
   Download, UserPlus, UserMinus, Calendar, Shield, Mail
 } from 'lucide-react'
-import { ItAdminService } from '@/services/it-admin.service'
+import { ItAdminService, type LicenseUserDto } from '@/services/it-admin.service'
+import { UserManagementService } from '@/services/user-management.service'
+import { exportReport } from '@/lib/report-export'
+import { RecordFormDialog, RecordDetailsDialog, errorMessage, type FieldDef } from '@/components/logistics/RecordDialogs'
+
+const ASSIGN_FIELDS: FieldDef[] = [
+  {
+    name: 'userId',
+    label: 'User',
+    type: 'select',
+    required: true,
+    wide: true,
+    optionsFrom: async () =>
+      ((await UserManagementService.getAllUsers()) as any[]).map((u) => ({
+        value: String(u.id),
+        label: `${u.displayName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username} (${u.email ?? ''})`,
+      })),
+  },
+  { name: 'licenseType', label: 'License type', type: 'select', required: true, options: ['Full Access', 'Standard', 'Named', 'Read Only'] },
+  { name: 'role', label: 'Role' },
+]
+
+const toRow = (dto: LicenseUserDto): LicensedUser => ({
+  id: dto.id,
+  name: dto.name,
+  email: dto.email ?? '',
+  department: dto.department ?? '',
+  role: dto.role ?? '',
+  licenseType: dto.licenseType,
+  status: dto.status as LicensedUser['status'],
+  assignedDate: dto.assignedDate ?? '',
+  lastLogin: dto.lastActive ?? '',
+  modulesAccess: [],
+})
 
 interface LicensedUser {
   id: string
@@ -36,19 +69,7 @@ export default function LicenseUsers() {
     ItAdminService.getLicenseUsers()
       .then((data) => {
         if (cancelled) return
-        const mapped: LicensedUser[] = data.map((dto) => ({
-          id: dto.id,
-          name: dto.name,
-          email: dto.email ?? '',
-          department: dto.department ?? '',
-          role: dto.role ?? '',
-          licenseType: dto.licenseType,
-          status: dto.status as LicensedUser['status'],
-          assignedDate: dto.assignedDate ?? '',
-          lastLogin: dto.lastActive ?? '',
-          modulesAccess: [],
-        }))
-        setUsers(mapped)
+        setUsers(data.map(toRow))
       })
       .catch((err) => {
         if (cancelled) return
@@ -62,38 +83,38 @@ export default function LicenseUsers() {
     }
   }, [])
 
-  const [stats] = useState({
-    totalLicenses: 500,
-    assignedLicenses: 387,
-    availableLicenses: 113,
-    activeUsers: 365,
-    inactiveUsers: 18,
-    suspendedUsers: 4
-  })
+  const activeCount = users.filter((u) => u.status === 'active').length
+  const stats = {
+    totalLicenses: users.length,
+    assignedLicenses: activeCount,
+    availableLicenses: users.length - activeCount,
+    activeUsers: activeCount,
+    inactiveUsers: users.filter((u) => u.status === 'inactive').length,
+    suspendedUsers: users.filter((u) => u.status === 'suspended').length,
+  }
+
+  const [assignOpen, setAssignOpen] = useState(false)
+  const [viewing, setViewing] = useState<LicensedUser | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const replaceRow = (dto: LicenseUserDto) =>
+    setUsers((prev) => (prev.some((u) => u.id === dto.id) ? prev.map((u) => (u.id === dto.id ? toRow(dto) : u)) : [toRow(dto), ...prev]))
 
   const handleRemoveUser = async (userId: string) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId ? { ...u, status: 'inactive' as const } : u,
-      ),
-    )
+    setActionError(null)
     try {
-      await ItAdminService.updateLicenseUser(userId, { status: 'inactive' })
-    } catch {
-      // best-effort persistence; local state already updated
+      replaceRow(await ItAdminService.updateLicenseUser(userId, { status: 'inactive' }))
+    } catch (e) {
+      setActionError(errorMessage(e))
     }
   }
 
   const handleRenewUser = async (userId: string) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId ? { ...u, status: 'active' as const } : u,
-      ),
-    )
+    setActionError(null)
     try {
-      await ItAdminService.renewLicenseUser(userId, 12)
-    } catch {
-      // best-effort persistence; local state already updated
+      replaceRow(await ItAdminService.renewLicenseUser(userId, 12))
+    } catch (e) {
+      setActionError(errorMessage(e))
     }
   }
 
@@ -160,6 +181,9 @@ export default function LicenseUsers() {
         </div>
       )}
 
+      {actionError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -167,11 +191,17 @@ export default function LicenseUsers() {
           <p className="text-gray-600 mt-1">Manage user license assignments and access</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button
+            onClick={() => exportReport('Licensed Users', users.map(({ modulesAccess: _m, ...u }) => u))}
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
             <Download className="h-4 w-4 inline mr-2" />
             Export Users
           </button>
-          <button className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg hover:from-purple-700 hover:to-blue-700">
+          <button
+            onClick={() => setAssignOpen(true)}
+            className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg hover:from-purple-700 hover:to-blue-700"
+          >
             <UserPlus className="h-4 w-4 inline mr-2" />
             Assign License
           </button>
@@ -379,7 +409,7 @@ export default function LicenseUsers() {
                     {user.lastLogin}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
-                    <button className="text-purple-600 hover:text-purple-900 mr-3">
+                    <button onClick={() => setViewing(user)} className="text-purple-600 hover:text-purple-900 mr-3">
                       View
                     </button>
                     <button onClick={() => handleRenewUser(user.id)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm mr-2">
@@ -397,6 +427,39 @@ export default function LicenseUsers() {
           </table>
         </div>
       </div>
+    {assignOpen && (
+        <RecordFormDialog
+          title="Assign License"
+          fields={ASSIGN_FIELDS}
+          submitLabel="Assign"
+          onClose={() => setAssignOpen(false)}
+          onSubmit={async (v) => {
+            const u: any = await UserManagementService.getUserById(String(v.userId))
+            if (users.some((x) => x.email && x.email === u.email && x.status === 'active')) {
+              throw new Error('This user already holds an active license')
+            }
+            replaceRow(
+              await ItAdminService.createLicenseUser({
+                name: u.displayName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username,
+                email: u.email,
+                department: u.department ?? undefined,
+                role: String(v.role || u.designation || ''),
+                licenseType: String(v.licenseType),
+                status: 'active',
+                assignedDate: new Date().toISOString().slice(0, 10),
+              }),
+            )
+          }}
+        />
+      )}
+      {viewing && (
+        <RecordDetailsDialog
+          title={viewing.name}
+          record={viewing as unknown as Record<string, unknown>}
+          hide={['id', 'modulesAccess']}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </div>
   )
 }

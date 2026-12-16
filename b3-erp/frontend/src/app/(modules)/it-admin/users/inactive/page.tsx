@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Search, Plus, Download, Filter, MoreVertical, UserX, Mail, RotateCcw, Eye } from 'lucide-react';
 import { UserManagementService, UserStatus } from '@/services/user-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface InactiveUser {
   id: string;
@@ -24,6 +25,8 @@ export default function InactiveUsersPage() {
   const [inactiveUsers, setInactiveUsers] = useState<InactiveUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,6 +93,11 @@ export default function InactiveUsersPage() {
             {loadError}
           </div>
         )}
+        {actionError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {actionError}
+          </div>
+        )}
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -99,7 +107,10 @@ export default function InactiveUsersPage() {
             </h1>
             <p className="text-slate-600 mt-2">{filteredUsers.length} inactive users in system</p>
           </div>
-          <button className="px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 flex items-center gap-2 font-medium">
+          <button
+            onClick={() => exportReport('Inactive Users', filteredUsers.map(({ avatar: _a, ...u }) => u))}
+            className="px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 flex items-center gap-2 font-medium"
+          >
             <Download className="w-5 h-5" />
             Export Report
           </button>
@@ -166,12 +177,24 @@ export default function InactiveUsersPage() {
                     <Eye className="w-4 h-4" />
                     View
                   </button>
-                  <button className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 text-sm font-medium flex items-center gap-2">
+                  <button
+                    disabled={busyId === user.id}
+                    onClick={async () => {
+                      setBusyId(user.id);
+                      setActionError(null);
+                      try {
+                        await UserManagementService.activateUser(user.id);
+                        setInactiveUsers((list) => list.filter((u) => u.id !== user.id));
+                      } catch (e) {
+                        setActionError(e instanceof Error ? e.message : 'Could not reactivate the user');
+                      } finally {
+                        setBusyId(null);
+                      }
+                    }}
+                    className="px-4 py-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+                  >
                     <RotateCcw className="w-4 h-4" />
                     Reactivate
-                  </button>
-                  <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600">
-                    <MoreVertical className="w-5 h-5" />
                   </button>
                 </div>
               </div>

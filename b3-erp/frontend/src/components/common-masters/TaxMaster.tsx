@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, Percent, FileText, Globe, TrendingUp, Download, Upload, Grid, List } from 'lucide-react';
 import { commonMastersService, Tax } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 const taxTypes = ['sales', 'purchase', 'service', 'vat', 'gst', 'excise', 'custom', 'withholding'];
 const rateTypes = ['percentage', 'fixed'];
@@ -14,6 +16,7 @@ const territories = ['All States', 'Inter-State', 'Local', 'International'];
 const customerTypes = ['B2B', 'B2C', 'Government', 'Export'];
 
 export default function TaxMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [taxes, setTaxes] = useState<Tax[]>([]);
   const [loading, setLoading] = useState(true);
   const companyId = 'MAIN_COMPANY_ID';
@@ -135,6 +138,9 @@ export default function TaxMaster() {
 
   return (
     <div className="p-6">
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.taxName ?? 'Tax')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
@@ -149,7 +155,7 @@ export default function TaxMaster() {
               <Upload className="w-4 h-4" />
               Import
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Taxes', filteredTaxes)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -300,7 +306,7 @@ export default function TaxMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(tax as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

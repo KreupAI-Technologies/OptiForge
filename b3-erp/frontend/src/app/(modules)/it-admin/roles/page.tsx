@@ -197,7 +197,10 @@ export default function RolesPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">
+            <button
+              onClick={() => router.push('/it-admin/roles/create')}
+              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
+            >
               <span>Add Role</span>
             </button>
           </div>

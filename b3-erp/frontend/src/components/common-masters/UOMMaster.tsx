@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Scale, ArrowLeftRight, Calculator, TrendingUp, Download, Upload, Grid, List, Package } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 interface UOM {
   id: string;
@@ -57,6 +59,7 @@ const uomTypes = ['length', 'weight', 'volume', 'area', 'count', 'time', 'other'
 const roundingOptions = ['round', 'round_up', 'round_down'];
 
 export default function UOMMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [uoms, setUOMs] = useState<UOM[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -300,6 +303,9 @@ export default function UOMMaster() {
 
   return (
     <div className="p-6">
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.uomName ?? 'Unit')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
@@ -314,7 +320,7 @@ export default function UOMMaster() {
               <Upload className="w-4 h-4" />
               Import
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Units of Measure', filteredUOMs)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -492,7 +498,7 @@ export default function UOMMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(uom as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

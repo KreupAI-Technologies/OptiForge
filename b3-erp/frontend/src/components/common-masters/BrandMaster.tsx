@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Tag, Star, DollarSign, Package, Download, Upload, Grid, List, Building2 } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
 import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 interface Brand {
   id: string;
@@ -50,6 +52,7 @@ const marketSegments = ['luxury', 'mid-range', 'budget', 'commercial'];
 const origins = ['USA', 'Germany', 'Italy', 'Austria', 'Sweden', 'China', 'Canada', 'Other'];
 
 export default function BrandMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [brands, setBrands] = useState<Brand[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -180,6 +183,9 @@ export default function BrandMaster() {
 
   return (
     <div className="p-6">
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.brandName ?? 'Brand')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       <div className="mb-3">
         <div className="flex items-center justify-between mb-2">
           <div>
@@ -194,7 +200,7 @@ export default function BrandMaster() {
               <Upload className="w-4 h-4" />
               Import
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Brands', filteredBrands)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -332,7 +338,7 @@ export default function BrandMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(brand as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

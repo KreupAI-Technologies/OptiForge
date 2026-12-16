@@ -4,6 +4,29 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Edit2, Trash2, Users, Settings, Search, Eye, Filter } from 'lucide-react';
 import { ItAdminService } from '@/services/it-admin.service';
+import { UserManagementService } from '@/services/user-management.service';
+import { RecordFormDialog, errorMessage, type FieldDef } from '@/components/logistics/RecordDialogs';
+
+const GROUP_FIELDS: FieldDef[] = [
+  { name: 'name', label: 'Group name', required: true, wide: true },
+  { name: 'description', label: 'Description', type: 'textarea' },
+  { name: 'permissions', label: 'Permissions (comma separated: view, edit, delete, export, manage_users, system_config)', wide: true },
+];
+
+const MEMBER_FIELDS: FieldDef[] = [
+  {
+    name: 'userId',
+    label: 'User',
+    type: 'select',
+    required: true,
+    wide: true,
+    optionsFrom: async () =>
+      ((await UserManagementService.getAllUsers()) as any[]).map((u) => ({
+        value: String(u.id),
+        label: `${u.displayName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username} (${u.email ?? ''})`,
+      })),
+  },
+];
 
 interface GroupMember {
   id: string;
@@ -72,12 +95,47 @@ export default function UserGroupsPage() {
     (filterPermission === '' || group.permissions.includes(filterPermission))
   );
 
+  const [groupDialog, setGroupDialog] = useState<{ group?: UserGroup } | null>(null);
+  const [addMembersTo, setAddMembersTo] = useState<UserGroup | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const applyGroup = (saved: { id: string; members?: GroupMember[]; memberCount?: number } & Partial<UserGroup>) => {
+    const row: UserGroup = {
+      id: String(saved.id),
+      name: saved.name ?? '',
+      description: saved.description ?? '',
+      memberCount: Number(saved.memberCount ?? saved.members?.length ?? 0),
+      permissions: Array.isArray(saved.permissions) ? saved.permissions : [],
+      createdDate: saved.createdDate ?? '',
+      members: Array.isArray(saved.members) ? saved.members : [],
+    };
+    setGroups((list) => (list.some((g) => g.id === row.id) ? list.map((g) => (g.id === row.id ? row : g)) : [row, ...list]));
+    setSelectedGroup((sel) => (sel && sel.id === row.id ? row : sel));
+  };
+
+  const saveMembers = async (group: UserGroup, members: GroupMember[]) => {
+    setActionError(null);
+    try {
+      applyGroup((await ItAdminService.updateUserGroup(group.id, { members, memberCount: members.length })) as any);
+    } catch (e) {
+      setActionError(errorMessage(e));
+    }
+  };
+
   const handleDeleteMember = (groupId: string, memberId: string) => {
-    setGroups(groups.map(g =>
-      g.id === groupId
-        ? { ...g, members: g.members.filter(m => m.id !== memberId), memberCount: g.memberCount - 1 }
-        : g
-    ));
+    const group = groups.find((g) => g.id === groupId);
+    if (group) saveMembers(group, group.members.filter((m) => m.id !== memberId));
+  };
+
+  const handleDeleteGroup = async (group: UserGroup) => {
+    if (!window.confirm(`Delete the group "${group.name}"?`)) return;
+    setActionError(null);
+    try {
+      await ItAdminService.deleteUserGroup(group.id);
+      setGroups((list) => list.filter((g) => g.id !== group.id));
+    } catch (e) {
+      setActionError(errorMessage(e));
+    }
   };
 
   const getPermissionColor = (permission: string) => {
@@ -105,6 +163,9 @@ export default function UserGroupsPage() {
             Loading user groups...
           </div>
         )}
+        {actionError && (
+          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{actionError}</div>
+        )}
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-2">
@@ -120,7 +181,7 @@ export default function UserGroupsPage() {
             </div>
           </div>
           <button
-            onClick={() => router.push('/it-admin/users/groups')}
+            onClick={() => setGroupDialog({})}
             className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
           >
             <Plus className="w-5 h-5" />
@@ -166,10 +227,10 @@ export default function UserGroupsPage() {
                     <p className="text-sm text-slate-600 mt-1">{group.description}</p>
                   </div>
                   <div className="flex gap-2">
-                    <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-600">
+                    <button onClick={() => setGroupDialog({ group })} title="Edit group" className="p-2 hover:bg-slate-100 rounded-lg text-slate-600">
                       <Edit2 className="w-5 h-5" />
                     </button>
-                    <button className="p-2 hover:bg-red-100 rounded-lg text-red-600">
+                    <button onClick={() => handleDeleteGroup(group)} title="Delete group" className="p-2 hover:bg-red-100 rounded-lg text-red-600">
                       <Trash2 className="w-5 h-5" />
                     </button>
                   </div>
@@ -286,7 +347,10 @@ export default function UserGroupsPage() {
                 >
                   Close
                 </button>
-                <button className="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium flex items-center gap-2">
+                <button
+                  onClick={() => setAddMembersTo(selectedGroup)}
+                  className="px-6 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium flex items-center gap-2"
+                >
                   <Plus className="w-4 h-4" />
                   Add Members
                 </button>
@@ -295,6 +359,49 @@ export default function UserGroupsPage() {
           </div>
         )}
       </div>
+    {groupDialog && (
+        <RecordFormDialog
+          title={groupDialog.group ? `Edit ${groupDialog.group.name}` : 'New User Group'}
+          fields={GROUP_FIELDS}
+          initial={groupDialog.group ? { ...groupDialog.group, permissions: groupDialog.group.permissions.join(', ') } : undefined}
+          submitLabel={groupDialog.group ? 'Save' : 'Create Group'}
+          onClose={() => setGroupDialog(null)}
+          onSubmit={async (v) => {
+            const data = {
+              name: String(v.name ?? '').trim(),
+              description: String(v.description ?? ''),
+              permissions: String(v.permissions ?? '')
+                .split(',')
+                .map((p) => p.trim())
+                .filter(Boolean),
+            };
+            const saved = groupDialog.group
+              ? await ItAdminService.updateUserGroup(groupDialog.group.id, data)
+              : await ItAdminService.createUserGroup({ ...data, members: [], memberCount: 0 });
+            applyGroup(saved as any);
+          }}
+        />
+      )}
+      {addMembersTo && (
+        <RecordFormDialog
+          title={`Add member to ${addMembersTo.name}`}
+          fields={MEMBER_FIELDS}
+          submitLabel="Add Member"
+          onClose={() => setAddMembersTo(null)}
+          onSubmit={async (v) => {
+            const u: any = await UserManagementService.getUserById(String(v.userId));
+            if (addMembersTo.members.some((m) => m.id === String(u.id))) throw new Error('Already a member of this group');
+            const member: GroupMember = {
+              id: String(u.id),
+              name: u.displayName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username || '',
+              email: u.email ?? '',
+              role: u.designation ?? u.jobTitle ?? '',
+            };
+            const members = [...addMembersTo.members, member];
+            applyGroup((await ItAdminService.updateUserGroup(addMembersTo.id, { members, memberCount: members.length })) as any);
+          }}
+        />
+      )}
     </div>
   );
 }

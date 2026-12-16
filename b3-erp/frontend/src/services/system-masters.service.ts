@@ -1,5 +1,18 @@
 import { apiClient } from './api/client';
 
+/**
+ * The backend returns bare JSON (arrays / entities); older callers expected an
+ * `{ data }` envelope. Accept both.
+ */
+const unwrap = (r: unknown): any => {
+    if (r && typeof r === 'object' && !Array.isArray(r) && 'data' in r) {
+        const keys = Object.keys(r);
+        if (keys.length === 1 || 'success' in r || 'total' in r || 'meta' in r) return (r as { data: unknown }).data;
+    }
+    return r;
+};
+
+
 export interface Permission {
     id: string;
     module: string;
@@ -109,53 +122,53 @@ export interface NumberSeries {
 
 class SystemMastersService {
     async getAllUsers(companyId: string): Promise<User[]> {
-        const response = await apiClient.get<User[]>(`/api/v1/common-masters/users?companyId=${companyId}`);
-        return response.data || [];
+        const response = await apiClient.get<User[]>(`/common-masters/users?companyId=${companyId}`);
+        return unwrap(response) || [];
     }
 
     async getAllRoles(companyId: string): Promise<Role[]> {
-        const response = await apiClient.get<Role[]>(`/api/v1/common-masters/roles?companyId=${companyId}`);
-        return response.data || [];
+        const response = await apiClient.get<Role[]>(`/common-masters/roles?companyId=${companyId}`);
+        return unwrap(response) || [];
     }
 
     async getAllDocumentTypes(companyId: string): Promise<DocumentType[]> {
-        const response = await apiClient.get<DocumentType[]>(`/api/v1/common-masters/document-types?companyId=${companyId}`);
-        return response.data || [];
+        const response = await apiClient.get<DocumentType[]>(`/common-masters/document-types?companyId=${companyId}`);
+        return unwrap(response) || [];
     }
 
     async getAllNumberSeries(companyId: string): Promise<NumberSeries[]> {
-        const response = await apiClient.get<NumberSeries[]>(`/api/v1/common-masters/number-series?companyId=${companyId}`);
-        return response.data || [];
+        const response = await apiClient.get<NumberSeries[]>(`/common-masters/number-series?companyId=${companyId}`);
+        return unwrap(response) || [];
     }
 
     // --- Document Type CRUD ---
     async createDocumentType(data: Partial<DocumentType> & { companyId: string }): Promise<DocumentType> {
-        const response = await apiClient.post<DocumentType>('/api/v1/common-masters/document-types', data);
-        return response.data;
+        const response = await apiClient.post<DocumentType>('/common-masters/document-types', data);
+        return unwrap(response);
     }
 
     async updateDocumentType(id: string, data: Partial<DocumentType>): Promise<DocumentType> {
-        const response = await apiClient.put<DocumentType>(`/api/v1/common-masters/document-types/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<DocumentType>(`/common-masters/document-types/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteDocumentType(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/document-types/${id}`);
+        await apiClient.delete(`/common-masters/document-types/${id}`);
     }
 
     // --- Number Series CRUD ---
     async createNumberSeries(data: Partial<NumberSeries> & { companyId: string }): Promise<NumberSeries> {
-        const response = await apiClient.post<NumberSeries>('/api/v1/common-masters/number-series', data);
-        return response.data;
+        const response = await apiClient.post<NumberSeries>('/common-masters/number-series', data);
+        return unwrap(response);
     }
 
     async updateNumberSeries(id: string, data: Partial<NumberSeries>): Promise<NumberSeries> {
-        const response = await apiClient.put<NumberSeries>(`/api/v1/common-masters/number-series/${id}`, data);
-        return response.data;
+        const response = await apiClient.put<NumberSeries>(`/common-masters/number-series/${id}`, data);
+        return unwrap(response);
     }
 
     async deleteNumberSeries(id: string): Promise<void> {
-        await apiClient.delete(`/api/v1/common-masters/number-series/${id}`);
+        await apiClient.delete(`/common-masters/number-series/${id}`);
     }
 }
 

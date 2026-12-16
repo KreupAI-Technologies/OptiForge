@@ -3,8 +3,24 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Truck, Phone, Mail, MapPin, Building, Star, DollarSign, CreditCard, FileText, Download, Upload, MoreHorizontal, Grid, List, Package } from 'lucide-react';
 import { commonMastersService, Vendor } from '@/services/common-masters.service';
+import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 const VendorMaster: React.FC = () => {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
+  const handleBulkImport = async () => {
+    try {
+      const rows = await pickAndParseCsv();
+      if (!rows) return;
+      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
+      const result = await commonMastersService.bulkCreate('vendors', rows);
+      await loadVendors();
+      window.alert(`Vendor import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
+    }
+  };
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -108,6 +124,9 @@ const VendorMaster: React.FC = () => {
 
     return (
       <div className="p-6">
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.vendorName ?? 'Vendor')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
         <div className="mb-3">
           <div className="flex items-center justify-between mb-2">
             <div>
@@ -118,11 +137,11 @@ const VendorMaster: React.FC = () => {
               <p className="text-gray-600">Manage supplier and vendor information</p>
             </div>
             <div className="flex gap-2">
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <button onClick={handleBulkImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                 <Upload className="w-4 h-4" />
                 Import
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <button onClick={() => exportReport('Vendors', filteredVendors)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                 <Download className="w-4 h-4" />
                 Export
               </button>
@@ -261,7 +280,7 @@ const VendorMaster: React.FC = () => {
                             <Edit className="w-4 h-4 text-gray-600" />
                             <span className="text-gray-700">Edit</span>
                           </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <button onClick={() => setViewingRecord(vendor as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                             <Eye className="w-4 h-4 text-gray-600" />
                             <span className="text-gray-700">View</span>
                           </button>

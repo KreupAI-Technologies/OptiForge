@@ -361,10 +361,32 @@ export class UserManagementService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      const body = await response.json().catch(() => null);
+      const msg = body?.message;
+      throw new Error(Array.isArray(msg) ? msg.join(', ') : msg || `API Error: ${response.statusText}`);
     }
 
-    return response.json();
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
+  }
+
+  /** Admin reset: sets a temporary password the user must change at next login. */
+  static async resetPassword(id: string, newPassword: string, confirmPassword: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(`/it-admin/users/${id}/reset-password`, {
+      method: 'PATCH',
+      body: JSON.stringify({ newPassword, confirmPassword }),
+    });
+  }
+
+  static async activateUser(id: string): Promise<User> {
+    return this.request<User>(`/it-admin/users/${id}/activate`, { method: 'PATCH' });
+  }
+
+  static async deactivateUser(id: string, reason: string): Promise<User> {
+    return this.request<User>(`/it-admin/users/${id}/deactivate`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason }),
+    });
   }
 
   /**
@@ -542,7 +564,7 @@ export class UserManagementService {
     }
 
     return this.request<{ success: boolean; message: string }>(`/it-admin/users/${id}/change-password`, {
-      method: 'POST',
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   }

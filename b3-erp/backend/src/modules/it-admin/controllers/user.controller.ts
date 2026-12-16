@@ -148,8 +148,9 @@ export class UserController {
   async resetPassword(
     @Param('id') id: string,
     @Body() resetPasswordDto: ResetPasswordDto,
+    @Req() req: any,
   ): Promise<any> {
-    return this.userService.resetPassword(id, resetPasswordDto);
+    return this.userService.resetPassword(id, resetPasswordDto, req.user?.id);
   }
 
   @Patch(':id/activate')

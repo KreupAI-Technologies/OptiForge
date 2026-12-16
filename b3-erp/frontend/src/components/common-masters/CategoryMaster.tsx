@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Folder, FolderTree, Package, DollarSign, TrendingUp, Download, Upload, Grid, List, ChevronRight, ChevronDown } from 'lucide-react';
 import { commonMastersService } from '@/services/common-masters.service';
+import { pickAndParseCsv } from '@/lib/import';
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
+import { exportReport } from '@/lib/report-export';
 
 interface Category {
   id: string;
@@ -45,6 +48,19 @@ const taxCategories = ['Standard', 'Exempt', 'Reduced', 'Zero-rated'];
 const icons = ['cabinet', 'base-cabinet', 'wall-cabinet', 'hardware', 'hinge', 'handle', 'slide'];
 
 export default function CategoryMaster() {
+  const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
+  const handleBulkImport = async () => {
+    try {
+      const rows = await pickAndParseCsv();
+      if (!rows) return;
+      if (rows.length === 0) { window.alert('The selected CSV file has no data rows.'); return; }
+      const result = await commonMastersService.bulkCreate('item-categories', rows);
+      await loadCategories();
+      window.alert(`Category import: ${result.created} created, ${result.skipped} skipped (of ${result.total} rows).`);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : 'Import failed. Check the CSV format and try again.');
+    }
+  };
   const [categories, setCategories] = useState<Category[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<string>('all');
@@ -257,6 +273,9 @@ export default function CategoryMaster() {
 
     return (
       <div key={category.id}>
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.categoryName ?? 'Category')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
         <div
           className="flex items-center py-2 px-4 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
@@ -349,11 +368,11 @@ export default function CategoryMaster() {
             <p className="text-gray-600">Manage product and item categories in hierarchical structure</p>
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={handleBulkImport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Upload className="w-4 h-4" />
               Import
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportReport('Item Categories', filteredCategories)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export
             </button>
@@ -523,7 +542,7 @@ export default function CategoryMaster() {
                           <Edit className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => setViewingRecord(category as unknown as Record<string, unknown>)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>

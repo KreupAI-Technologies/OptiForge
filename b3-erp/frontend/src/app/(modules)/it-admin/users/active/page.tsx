@@ -2,8 +2,15 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, Search, Plus, Download, Filter, MoreVertical, CheckCircle, Mail, Trash2, Eye, Lock } from 'lucide-react';
+import { Users, Search, Plus, Download, Filter, UserX, CheckCircle, Mail, Trash2, Eye, Lock } from 'lucide-react';
 import { UserManagementService } from '@/services/user-management.service';
+import { RecordFormDialog } from '@/components/logistics/RecordDialogs';
+
+const RESET_FIELDS = [
+  { name: 'newPassword', label: 'Temporary password', type: 'password' as const, required: true, wide: true, placeholder: 'At least 8 characters, upper, lower, digit, symbol' },
+  { name: 'confirmPassword', label: 'Confirm password', type: 'password' as const, required: true, wide: true },
+];
+const DEACTIVATE_FIELDS = [{ name: 'reason', label: 'Reason', type: 'textarea' as const, required: true }];
 
 interface User {
   id: string;
@@ -24,6 +31,9 @@ export default function ActiveUsersPage() {
   const [activeUsers, setActiveUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [resetFor, setResetFor] = useState<User | null>(null);
+  const [deactivateFor, setDeactivateFor] = useState<User | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -168,8 +178,12 @@ export default function ActiveUsersPage() {
                     <p className="text-sm text-slate-600">{user.role}</p>
                   </div>
                 </div>
-                <button className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-600">
-                  <MoreVertical className="w-5 h-5" />
+                <button
+                  onClick={() => setDeactivateFor(user)}
+                  title="Deactivate user"
+                  className="p-2 hover:bg-red-50 rounded-lg text-slate-400 hover:text-red-600"
+                >
+                  <UserX className="w-5 h-5" />
                 </button>
               </div>
 
@@ -197,7 +211,10 @@ export default function ActiveUsersPage() {
                   <Eye className="w-4 h-4" />
                   View
                 </button>
-                <button className="flex-1 px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 text-sm font-medium flex items-center justify-center gap-2">
+                <button
+                  onClick={() => setResetFor(user)}
+                  className="flex-1 px-3 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 text-sm font-medium flex items-center justify-center gap-2"
+                >
                   <Lock className="w-4 h-4" />
                   Reset Password
                 </button>
@@ -213,6 +230,38 @@ export default function ActiveUsersPage() {
           </div>
         )}
       </div>
+    {notice && (
+        <div className="fixed bottom-4 right-4 z-50 rounded-lg bg-emerald-600 px-4 py-2 text-sm text-white shadow" onClick={() => setNotice(null)}>
+          {notice}
+        </div>
+      )}
+      {resetFor && (
+        <RecordFormDialog
+          title={`Reset password — ${resetFor.name || resetFor.email}`}
+          subtitle="The user must change this temporary password at next sign-in."
+          fields={RESET_FIELDS}
+          submitLabel="Reset Password"
+          onClose={() => setResetFor(null)}
+          onSubmit={async (v) => {
+            await UserManagementService.resetPassword(resetFor.id, String(v.newPassword ?? ''), String(v.confirmPassword ?? ''));
+            setNotice(`Password reset for ${resetFor.name || resetFor.email}`);
+          }}
+        />
+      )}
+      {deactivateFor && (
+        <RecordFormDialog
+          title={`Deactivate ${deactivateFor.name || deactivateFor.email}`}
+          subtitle="The user can no longer sign in until reactivated."
+          fields={DEACTIVATE_FIELDS}
+          submitLabel="Deactivate"
+          onClose={() => setDeactivateFor(null)}
+          onSubmit={async (v) => {
+            await UserManagementService.deactivateUser(deactivateFor.id, String(v.reason ?? ''));
+            setActiveUsers((list) => list.filter((u) => u.id !== deactivateFor.id));
+            setNotice(`${deactivateFor.name || deactivateFor.email} deactivated`);
+          }}
+        />
+      )}
     </div>
   );
 }
