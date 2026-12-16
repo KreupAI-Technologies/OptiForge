@@ -25,6 +25,7 @@ interface JournalLine {
 }
 
 interface Account {
+  id: string;
   code: string;
   name: string;
   type: 'Asset' | 'Liability' | 'Equity' | 'Income' | 'Expense';
@@ -39,124 +40,15 @@ interface JournalTemplate {
   icon: any;
 }
 
-// Journal Entry Templates
-const journalTemplates: JournalTemplate[] = [
-  {
-    id: 'TPL-001',
-    name: 'Monthly Depreciation',
-    description: 'Standard monthly depreciation entry',
-    icon: TrendingUp,
-    lines: [
-      {
-        accountCode: '5100',
-        accountName: 'Depreciation Expense',
-        description: 'Monthly depreciation expense',
-        debitAmount: 12500,
-        creditAmount: 0,
-      },
-      {
-        accountCode: '1510',
-        accountName: 'Accumulated Depreciation',
-        description: 'Accumulated depreciation contra account',
-        debitAmount: 0,
-        creditAmount: 12500,
-      },
-    ],
-  },
-  {
-    id: 'TPL-002',
-    name: 'Salary Payment',
-    description: 'Monthly salary disbursement',
-    icon: DollarSign,
-    lines: [
-      {
-        accountCode: '5200',
-        accountName: 'Salary Expense',
-        description: 'Monthly salary payment',
-        debitAmount: 180000,
-        creditAmount: 0,
-      },
-      {
-        accountCode: '1000',
-        accountName: 'Cash - Operating Account',
-        description: 'Cash paid for salaries',
-        debitAmount: 0,
-        creditAmount: 180000,
-      },
-    ],
-  },
-  {
-    id: 'TPL-003',
-    name: 'Rent Payment',
-    description: 'Monthly rent expense',
-    icon: FileCheck,
-    lines: [
-      {
-        accountCode: '5300',
-        accountName: 'Rent Expense',
-        description: 'Monthly rent payment',
-        debitAmount: 60000,
-        creditAmount: 0,
-      },
-      {
-        accountCode: '1000',
-        accountName: 'Cash - Operating Account',
-        description: 'Cash paid for rent',
-        debitAmount: 0,
-        creditAmount: 60000,
-      },
-    ],
-  },
-  {
-    id: 'TPL-004',
-    name: 'Cash Sales',
-    description: 'Record cash sales transaction',
-    icon: CheckCircle,
-    lines: [
-      {
-        accountCode: '1000',
-        accountName: 'Cash - Operating Account',
-        description: 'Cash received from sales',
-        debitAmount: 100000,
-        creditAmount: 0,
-      },
-      {
-        accountCode: '4000',
-        accountName: 'Revenue - Product Sales',
-        description: 'Sales revenue',
-        debitAmount: 0,
-        creditAmount: 100000,
-      },
-    ],
-  },
-  {
-    id: 'TPL-005',
-    name: 'Purchase on Credit',
-    description: 'Record credit purchase',
-    icon: BookOpen,
-    lines: [
-      {
-        accountCode: '5000',
-        accountName: 'COGS - Raw Materials',
-        description: 'Purchase of raw materials',
-        debitAmount: 50000,
-        creditAmount: 0,
-      },
-      {
-        accountCode: '2000',
-        accountName: 'Accounts Payable - Trade',
-        description: 'Credit purchase from supplier',
-        debitAmount: 0,
-        creditAmount: 50000,
-      },
-    ],
-  },
-];
+const JOURNAL_TYPES = ['Standard', 'Adjusting', 'Accrual', 'Closing', 'Reversing'] as const;
 
 export default function AddJournalEntryPage() {
   const router = useRouter();
   const [entryDate, setEntryDate] = useState(new Date().toISOString().split('T')[0]);
-  const [entryType, setEntryType] = useState<'Manual' | 'System' | 'Adjustment' | 'Closing' | 'Opening' | 'Reversal'>('Manual');
+  const [entryType, setEntryType] = useState<(typeof JOURNAL_TYPES)[number]>('Standard');
+  const [templates, setTemplates] = useState<JournalTemplate[]>([]);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [referenceNumber, setReferenceNumber] = useState('');
   const [sourceDocument, setSourceDocument] = useState('');
@@ -205,6 +97,7 @@ export default function AddJournalEntryPage() {
         };
         setAccounts(
           (Array.isArray(coa) ? coa : []).map((a: any) => ({
+            id: String(a.id ?? ''),
             code: String(a.code ?? ''),
             name: String(a.name ?? ''),
             type: typeMap[String(a.type)] ?? 'Asset',
@@ -221,6 +114,39 @@ export default function AddJournalEntryPage() {
       cancelled = true;
     };
   }, []);
+
+  // Saved journal templates (journals flagged as templates on the backend).
+  useEffect(() => {
+    if (!accounts.length) return;
+    let cancelled = false;
+    FinanceService.getJournalTemplates()
+      .then((rows) => {
+        if (cancelled) return;
+        setTemplates(
+          (rows || []).map((t: any) => ({
+            id: String(t.id),
+            name: String(t.templateName || t.description || t.journalNumber),
+            description: String(t.description ?? ''),
+            icon: FileText,
+            lines: (t.lines || []).map((l: any) => {
+              const acct = accounts.find((a) => a.id === l.accountId);
+              return {
+                accountCode: acct?.code ?? '',
+                accountName: acct?.name ?? '',
+                description: String(l.description ?? ''),
+                debitAmount: Number(l.debitAmount ?? 0),
+                creditAmount: Number(l.creditAmount ?? 0),
+                costCenter: l.costCenter ?? undefined,
+              };
+            }),
+          })),
+        );
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [accounts]);
 
   // Calculate totals
   const totalDebit = journalLines.reduce((sum, line) => sum + (line.debitAmount || 0), 0);
@@ -250,7 +176,7 @@ export default function AddJournalEntryPage() {
 
   const handleRemoveLine = (lineId: string) => {
     if (journalLines.length <= 2) {
-      alert('A journal entry must have at least 2 lines');
+      setFormError('A journal entry must have at least 2 lines');
       return;
     }
     const updatedLines = journalLines
@@ -318,60 +244,57 @@ export default function AddJournalEntryPage() {
     setJournalLines(newLines);
     setDescription(template.description);
     setShowTemplates(false);
-    alert(`Template "${template.name}" loaded successfully!`);
+    setNotice(`Template "${template.name}" loaded`);
   };
 
+  /** Draft saves the journal; submit also sends it for approval (posting follows approval by someone else). */
   const handleSave = async (isDraft: boolean = false) => {
-    // Validation
-    if (!entryDate) {
-      alert('Please select an entry date');
-      return;
+    setFormError(null);
+    setNotice(null);
+    if (!entryDate) return setFormError('Select an entry date');
+    if (!description.trim()) return setFormError('Enter a description');
+    if (journalLines.length < 2) return setFormError('A journal entry needs at least 2 lines');
+    const missing = journalLines.filter((line) => !accounts.some((a) => a.code === line.accountCode));
+    if (missing.length) return setFormError('Every line needs an account from the chart of accounts');
+    if (journalLines.some((l) => (l.debitAmount > 0) === (l.creditAmount > 0))) {
+      return setFormError('Each line needs either a debit or a credit amount');
     }
+    if (!isBalanced) return setFormError('Entry is not balanced: total debits must equal total credits');
 
-    if (!description.trim()) {
-      alert('Please enter a description');
-      return;
-    }
-
-    if (journalLines.length < 2) {
-      alert('A journal entry must have at least 2 lines');
-      return;
-    }
-
-    // Check if all lines have accounts
-    const invalidLines = journalLines.filter((line) => !line.accountCode);
-    if (invalidLines.length > 0) {
-      alert('All lines must have an account selected');
-      return;
-    }
-
-    // Check if entry is balanced (only if posting)
-    if (!isDraft && !isBalanced) {
-      alert('Entry is not balanced. Total debits must equal total credits.');
-      return;
-    }
-
-    if (isDraft) {
-      setSavingAsDraft(true);
-    } else {
-      setSaving(true);
-    }
-
+    if (isDraft) setSavingAsDraft(true);
+    else setSaving(true);
     try {
-      await FinanceService.createJournalEntry({
-        entryDate,
-        entryType,
-        description,
-        referenceNumber,
-        sourceDocument,
-        notes,
-        journalLines,
-        status: isDraft ? 'Draft' : 'Posted',
-        companyId: 'default-company-id',
+      const periods = (await FinanceService.getFinancialPeriods()) as any[];
+      const period = (periods || []).find(
+        (p: any) =>
+          String(p.status).toLowerCase() === 'open' &&
+          String(p.startDate).slice(0, 10) <= entryDate &&
+          entryDate <= String(p.endDate).slice(0, 10),
+      );
+      if (!period) {
+        throw new Error(`No open accounting period covers ${entryDate}`);
+      }
+      const created = await FinanceService.createJournalEntry({
+        journalType: entryType,
+        periodId: period.id,
+        journalDate: entryDate,
+        postingDate: entryDate,
+        description: description.trim(),
+        referenceNumber: referenceNumber || undefined,
+        notes: [notes, sourceDocument ? `Source document: ${sourceDocument}` : ''].filter(Boolean).join('\n') || undefined,
+        lines: journalLines.map((line, index) => ({
+          lineNumber: index + 1,
+          accountId: accounts.find((a) => a.code === line.accountCode)!.id,
+          description: line.description || description.trim(),
+          debitAmount: Number(line.debitAmount) || 0,
+          creditAmount: Number(line.creditAmount) || 0,
+          costCenter: line.costCenter || undefined,
+        })),
       });
-      router.push('/finance/accounting');
+      if (!isDraft) await FinanceService.submitJournalEntry(created.id);
+      router.push(`/finance/accounting/view/${created.id}`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save entry');
+      setFormError(err instanceof Error ? err.message : 'Failed to save entry');
     } finally {
       setSaving(false);
       setSavingAsDraft(false);
@@ -384,47 +307,27 @@ export default function AddJournalEntryPage() {
     }
   };
 
+  /** Put the difference on a new line in the opposite column; the user picks its account. */
   const handleAutoBalance = () => {
-    if (journalLines.length < 2) {
-      alert('Add at least 2 lines to use auto-balance');
+    setFormError(null);
+    if (isBalanced) {
+      setNotice('Entry is already balanced');
       return;
     }
-
-    const debitLines = journalLines.filter((line) => line.debitAmount > 0);
-    const creditLines = journalLines.filter((line) => line.creditAmount > 0);
-
-    if (debitLines.length === 0 && creditLines.length === 0) {
-      alert('Enter at least one debit or credit amount');
-      return;
-    }
-
-    // Auto-balance logic: if difference exists, adjust the last line
-    if (Math.abs(difference) > 0.01) {
-      const lastLine = journalLines[journalLines.length - 1];
-      const updatedLines = [...journalLines];
-      const lastIndex = updatedLines.length - 1;
-
-      if (difference > 0) {
-        // More debits than credits, add credit to last line
-        updatedLines[lastIndex] = {
-          ...lastLine,
-          creditAmount: lastLine.creditAmount + difference,
-          debitAmount: 0,
-        };
-      } else {
-        // More credits than debits, add debit to last line
-        updatedLines[lastIndex] = {
-          ...lastLine,
-          debitAmount: lastLine.debitAmount + Math.abs(difference),
-          creditAmount: 0,
-        };
-      }
-
-      setJournalLines(updatedLines);
-      alert('Entry auto-balanced successfully!');
-    } else {
-      alert('Entry is already balanced!');
-    }
+    const amount = Math.round(Math.abs(difference) * 100) / 100;
+    setJournalLines([
+      ...journalLines,
+      {
+        id: `JL-${Date.now()}`,
+        lineNumber: journalLines.length + 1,
+        accountCode: '',
+        accountName: '',
+        description: 'Balancing line',
+        debitAmount: difference < 0 ? amount : 0,
+        creditAmount: difference > 0 ? amount : 0,
+      },
+    ]);
+    setNotice(`Added a ${difference > 0 ? 'credit' : 'debit'} line of ${amount.toFixed(2)}; choose its account`);
   };
 
   return (
@@ -433,6 +336,15 @@ export default function AddJournalEntryPage() {
         <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-2 text-sm text-blue-700">
           Loading…
         </div>
+      )}
+      {formError && (
+        <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
+          <AlertCircle className="h-4 w-4 mr-1" />
+          {formError}
+        </div>
+      )}
+      {notice && !formError && (
+        <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-700">{notice}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 bg-red-50 border border-red-200 rounded-lg p-2 text-sm text-red-700 flex items-center">
@@ -476,7 +388,7 @@ export default function AddJournalEntryPage() {
             </button>
             <button
               onClick={() => handleSave(true)}
-              disabled={savingAsDraft}
+              disabled={savingAsDraft || !isBalanced}
               className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {savingAsDraft ? (
@@ -496,7 +408,7 @@ export default function AddJournalEntryPage() {
               ) : (
                 <CheckCircle className="h-4 w-4" />
               )}
-              <span>{saving ? 'Posting...' : 'Post Entry'}</span>
+              <span>{saving ? 'Submitting...' : 'Submit for Approval'}</span>
             </button>
           </div>
         </div>
@@ -555,7 +467,10 @@ export default function AddJournalEntryPage() {
 
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {journalTemplates.map((template) => {
+                {templates.length === 0 && (
+                  <p className="text-sm text-gray-500">No saved templates. Journals saved as templates appear here.</p>
+                )}
+                {templates.map((template) => {
                   const IconComponent = template.icon;
                   return (
                     <div
@@ -625,12 +540,9 @@ export default function AddJournalEntryPage() {
               onChange={(e) => setEntryType(e.target.value as any)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="Manual">Manual</option>
-              <option value="System">System</option>
-              <option value="Adjustment">Adjustment</option>
-              <option value="Closing">Closing</option>
-              <option value="Opening">Opening</option>
-              <option value="Reversal">Reversal</option>
+              {JOURNAL_TYPES.map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
             </select>
           </div>
 

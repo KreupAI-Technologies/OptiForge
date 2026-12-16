@@ -535,7 +535,10 @@ export default function ViewReceivablePage() {
                 <Edit className="h-4 w-4" />
                 <span>Edit</span>
               </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+              <button
+                onClick={() => router.push('/finance/payments/add?type=received')}
+                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+              >
                 <CreditCard className="h-4 w-4" />
                 <span>Record Payment</span>
               </button>
@@ -883,7 +886,7 @@ export default function ViewReceivablePage() {
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
+                          <button onClick={() => router.push(`/finance/invoices/view/${invoice.id}`)} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
                         </td>
                       </tr>
                     );

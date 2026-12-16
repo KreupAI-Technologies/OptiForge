@@ -82,6 +82,24 @@ export default function AssetsManagementPage() {
   const [recentActivities] = useState<RecentActivity[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [running, setRunning] = useState(false)
+  const [runMessage, setRunMessage] = useState<string | null>(null)
+
+  const handleRunDepreciation = async () => {
+    if (!window.confirm('Run depreciation for all active assets up to today?')) return
+    setRunning(true)
+    setRunMessage(null)
+    try {
+      const r = await FinanceService.runDepreciation()
+      setRunMessage(`Depreciation run ${r.runDate}: ${r.processed} assets processed, ${r.skipped} skipped, total ${Number(r.totalDepreciation).toFixed(2)}`)
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Depreciation run failed')
+    } finally {
+      setRunning(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -131,7 +149,7 @@ export default function AssetsManagementPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -202,6 +220,12 @@ export default function AssetsManagementPage() {
                 {loadError}
               </div>
             )}
+            {runMessage && (
+              <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+                <CheckCircle className="h-4 w-4" />
+                {runMessage}
+              </div>
+            )}
             {/* Header */}
             <div className="flex items-center justify-between">
               <div>
@@ -212,14 +236,14 @@ export default function AssetsManagementPage() {
                 <p className="text-gray-600 mt-1">Track and manage all company fixed assets, depreciation, and disposals</p>
               </div>
               <div className="flex gap-3">
-                <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
-                  <RefreshCw className="h-5 w-5" />
-                  Calculate Depreciation
+                <button onClick={handleRunDepreciation} disabled={running} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all disabled:opacity-50">
+                  <RefreshCw className={`h-5 w-5 ${running ? 'animate-spin' : ''}`} />
+                  {running ? 'Running…' : 'Calculate Depreciation'}
                 </button>
-                <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md">
+                <Link href="/finance/assets/fixed-assets?new=1" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md">
                   <Plus className="h-5 w-5" />
                   Add Asset
-                </button>
+                </Link>
               </div>
             </div>
 
@@ -383,10 +407,10 @@ export default function AssetsManagementPage() {
               <div className="p-6 border-b border-gray-200">
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-gray-900">Recent Activities</h2>
-                  <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                  <Link href="/finance/assets/fixed-assets" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                     View All
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </Link>
                 </div>
               </div>
               <div className="divide-y divide-gray-200">

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
     Calendar,
     CheckCircle,
@@ -15,6 +16,7 @@ import {
     Download
 } from 'lucide-react';
 import { FinanceService } from '@/services/finance.service';
+import { FinanceBankingService } from '@/services/finance-banking.service';
 import { exportToCsv } from '@/lib/export';
 
 interface CloseTask {
@@ -52,9 +54,11 @@ export default function PeriodClosePage() {
             const periods = await FinanceService.getFinancialPeriods();
             const list = Array.isArray(periods) ? periods : [];
             // Current/most-recent-open period → checklist tasks
+            const byStart = [...list].sort((a: any, b: any) => String(a?.startDate ?? '').localeCompare(String(b?.startDate ?? '')));
+            // Periods close in order, so the one to work on is the earliest open one.
             const current =
+                byStart.find((p: any) => String(p?.status).toLowerCase() === 'open') ||
                 list.find((p: any) => p?.isCurrent) ||
-                list.find((p: any) => String(p?.status).toLowerCase() === 'open') ||
                 list[0];
             setCurrentPeriod(
                 current
@@ -102,8 +106,6 @@ export default function PeriodClosePage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // No dedicated close endpoint exists; PATCH the period status to Closed
-    // via updateFinancialPeriod (status enum: Open | Closed | Locked).
     const handleClosePeriod = async () => {
         if (!currentPeriod) {
             setActionMessage({ type: 'error', text: 'No open period available to close.' });
@@ -113,13 +115,24 @@ export default function PeriodClosePage() {
         setClosing(true);
         setActionMessage(null);
         try {
-            await FinanceService.updateFinancialPeriod(currentPeriod.id, { status: 'Closed' });
+            await FinanceBankingService.closePeriod(currentPeriod.id);
             setActionMessage({ type: 'success', text: `Period "${currentPeriod.name}" closed.` });
             await load();
         } catch (e: any) {
             setActionMessage({ type: 'error', text: e?.message ?? 'Failed to close period.' });
         } finally {
             setClosing(false);
+        }
+    };
+
+    const toggleTask = async (task: CloseTask) => {
+        if (!currentPeriod) return;
+        setActionMessage(null);
+        try {
+            await FinanceBankingService.setChecklistTask(currentPeriod.id, Number(task.id) - 1, task.status !== 'completed');
+            await load();
+        } catch (e: any) {
+            setActionMessage({ type: 'error', text: e?.message ?? 'Failed to update the task.' });
         }
     };
 
@@ -266,8 +279,13 @@ export default function PeriodClosePage() {
                                                 <span className={`px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wide ${getStatusColor(task.status)}`}>
                                                     {task.status.replace('_', ' ')}
                                                 </span>
-                                                <button className="text-gray-400 hover:text-blue-600">
-                                                    <ArrowRight className="w-4 h-4" />
+                                                <button
+                                                    onClick={() => toggleTask(task)}
+                                                    className="text-gray-400 hover:text-blue-600"
+                                                    title={task.status === 'completed' ? 'Mark as not done' : 'Mark as done'}
+                                                    aria-label={task.status === 'completed' ? 'Mark as not done' : 'Mark as done'}
+                                                >
+                                                    {task.status === 'completed' ? <CheckCircle className="w-4 h-4 text-green-600" /> : <ArrowRight className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                         </div>
@@ -359,7 +377,7 @@ export default function PeriodClosePage() {
                                                 </td>
                                                 <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{record.notes || '-'}</td>
                                                 <td className="px-3 py-2 whitespace-nowrap text-right text-sm font-medium">
-                                                    <button className="text-blue-600 hover:text-blue-900">View Report</button>
+                                                    <Link href={`/finance/accounting/trial-balance?periodId=${record.id}`} className="text-blue-600 hover:text-blue-900">View Report</Link>
                                                 </td>
                                             </tr>
                                         ))}

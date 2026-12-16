@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
 import { exportToCsv } from '@/lib/export'
 import {
@@ -453,14 +454,15 @@ export default function IntercompanyTransactionsPage() {
                   <span>Elimination: {txn.eliminationStatus.replace('_', ' ')}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                  {/* These positions are open invoices: open the invoice itself. */}
+                  <Link href={`/finance/invoices/view/${txn.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                     <Eye className="h-4 w-4 text-gray-600" />
                     <span className="text-gray-700">View</span>
-                  </button>
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                  </Link>
+                  <Link href={`/finance/invoices/edit/${txn.id}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                     <Edit className="h-4 w-4 text-gray-600" />
                     <span className="text-gray-700">Edit</span>
-                  </button>
+                  </Link>
                 </div>
               </div>
             </div>

@@ -86,7 +86,7 @@ export default function DocumentManagementPage() {
             <p className="text-gray-600 mt-1">Centralized financial document repository</p>
           </div>
           <button
-            onClick={() => handleUpload({ companyId: 'default-company-id', name: 'New Document', category: 'Financial Statements' })}
+            onClick={() => handleUpload({ name: 'New Document', category: 'Financial Statements' })}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-lg hover:from-orange-700 hover:to-amber-700"
           >
             <Upload className="h-5 w-5" />

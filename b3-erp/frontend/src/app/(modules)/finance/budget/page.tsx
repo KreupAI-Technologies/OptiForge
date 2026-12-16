@@ -1,5 +1,6 @@
-import FinancialBudgetManagement from '@/components/finance/FinancialBudgetManagement';
+import { redirect } from 'next/navigation';
 
-export default function BudgetPage() {
-  return <FinancialBudgetManagement />;
+/** Old route: the page lives at /finance/budgeting/budgets. */
+export default function Page() {
+  redirect('/finance/budgeting/budgets');
 }

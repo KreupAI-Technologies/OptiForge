@@ -131,6 +131,12 @@ export default function FixedAssetsPage() {
     setFormAsset({ ...emptyForm });
   };
 
+  // The assets overview links here with ?new=1 to open the add form directly.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('new') === '1') handleAddAsset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleViewAsset = (asset: FixedAsset) => {
     setViewAsset(asset);
   };
@@ -539,20 +545,11 @@ export default function FixedAssetsPage() {
               )}
             </div>
 
-            {/* Pagination */}
+            {/* Count */}
             {filteredAssets.length > 0 && (
               <div className="flex items-center justify-between bg-white rounded-xl p-3 border border-gray-200 shadow-sm">
                 <div className="text-gray-600 text-sm">
                   Showing {filteredAssets.length} of {fixedAssets.length} assets
-                </div>
-                <div className="flex gap-2">
-                  <button className="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    Previous
-                  </button>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg">1</button>
-                  <button className="px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg transition-colors">
-                    Next
-                  </button>
                 </div>
               </div>
             )}

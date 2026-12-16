@@ -246,6 +246,11 @@ export class ReconciliationMatch {
   @Column({ type: 'varchar', nullable: true })
   generalLedgerId: string; // Link to General Ledger
 
+  /** Rows of one match share a group: one statement line to many ledger lines, or the reverse. */
+  @Index()
+  @Column({ type: 'uuid', nullable: true })
+  matchGroup: string | null;
+
   @Column({ length: 100 })
   matchType: string; // Automatic, Manual, Suggested
 

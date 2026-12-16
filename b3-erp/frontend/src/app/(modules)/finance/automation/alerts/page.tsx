@@ -153,7 +153,6 @@ export default function AlertsNotificationsPage() {
   const handleCreateRule = async () => {
     try {
       await ItAdminService.createNotificationRule({
-        companyId: 'default-company-id',
         name: 'New Notification Rule',
         eventType: 'invoice.overdue',
         channel: 'email',
@@ -241,7 +240,7 @@ export default function AlertsNotificationsPage() {
             <p className="text-gray-600 mt-1">Smart notification system for financial events</p>
           </div>
           <button
-            onClick={() => handleCreateAlert({ companyId: 'default-company-id', name: 'New Alert', isEnabled: true })}
+            onClick={() => handleCreateAlert({ name: 'New Alert', isEnabled: true })}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-600 to-pink-600 text-white rounded-lg hover:from-rose-700 hover:to-pink-700"
           >
             <Settings className="h-5 w-5" />

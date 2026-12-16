@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import { InvoiceService } from '@/services/invoice.service';
+import { PaymentService, PaymentType } from '@/services/payment.service';
 import {
   ArrowLeft,
   Save,
@@ -208,6 +209,33 @@ export default function PaymentAddPage() {
     });
     setOutstandingInvoices([]);
   };
+
+  // Payables links here with ?type=made to start a vendor payment; the
+  // payments list links here with ?retry=<id> to reissue a failed payment.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const retryId = params.get('retry');
+    if (retryId) {
+      PaymentService.getPaymentById(retryId)
+        .then((p) => {
+          const made = p.type === PaymentType.MADE;
+          setFormData((prev) => ({
+            ...prev,
+            paymentType: made ? 'made' : 'received',
+            partyType: made ? 'vendor' : 'customer',
+            partyId: String((made ? p.vendorId : p.customerId) ?? ''),
+            partyName: String((made ? p.vendorName : p.customerName) ?? ''),
+            paymentAmount: Number(p.amount) || 0,
+            bankAccountId: p.bankAccountId ?? prev.bankAccountId,
+            notes: `Reissue of failed payment ${p.paymentNumber}`,
+          }));
+        })
+        .catch(() => undefined);
+      return;
+    }
+    if (params.get('type') === 'made') handlePaymentTypeChange('made');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handlePartySelect = async (party: Party) => {
     setFormData({

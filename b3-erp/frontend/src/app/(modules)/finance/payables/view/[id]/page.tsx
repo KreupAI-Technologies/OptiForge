@@ -780,7 +780,7 @@ export default function ViewPayablePage() {
                           </span>
                         </td>
                         <td className="px-4 py-4">
-                          <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
+                          <button onClick={() => router.push(`/finance/invoices/view/${bill.id}`)} className="text-blue-600 hover:text-blue-800 text-sm font-medium">View</button>
                         </td>
                       </tr>
                     );

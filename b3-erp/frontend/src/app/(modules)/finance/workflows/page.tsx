@@ -1,5 +1,6 @@
-import FinancialWorkflows from '@/components/finance/FinancialWorkflows';
+import { redirect } from 'next/navigation';
 
-export default function WorkflowsPage() {
-  return <FinancialWorkflows />;
+/** Old route: the page lives at /finance/automation/workflows. */
+export default function Page() {
+  redirect('/finance/automation/workflows');
 }

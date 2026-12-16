@@ -1,5 +1,6 @@
-import FinancialMulticurrency from '@/components/finance/FinancialMulticurrency';
+import { redirect } from 'next/navigation';
 
-export default function MulticurrencyPage() {
-  return <FinancialMulticurrency />;
+/** Old route: the page lives at /finance/currency/management. */
+export default function Page() {
+  redirect('/finance/currency/management');
 }

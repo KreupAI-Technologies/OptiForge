@@ -1,5 +1,6 @@
-import FinancialCashFlow from '@/components/finance/FinancialCashFlow';
+import { redirect } from 'next/navigation';
 
-export default function CashFlowPage() {
-  return <FinancialCashFlow />;
+/** Old route: the page lives at /finance/cash/cash-flow-forecast. */
+export default function Page() {
+  redirect('/finance/cash/cash-flow-forecast');
 }

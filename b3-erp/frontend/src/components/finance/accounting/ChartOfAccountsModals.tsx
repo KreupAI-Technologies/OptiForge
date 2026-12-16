@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, Plus, Search, AlertTriangle, CheckCircle, Upload, Download, Copy, Archive, Eye, Edit, Trash2, Power, PowerOff, FileText, BarChart3, TrendingUp, DollarSign, Building } from 'lucide-react';
 
 // 1. Add Account Modal (Blue) - Create new account
@@ -273,19 +273,13 @@ export function AddAccountModal({ isOpen, onClose, onCreate }: any) {
 
 // 2. Edit Account Modal (Green)
 export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
-  const [formData, setFormData] = useState(account || {
-    code: '1012',
-    name: 'Cash at Bank - HDFC Current Account',
-    type: 'Assets',
-    subType: 'Current Assets',
-    parentAccount: '1010',
-    description: 'Primary operating account',
-    currency: 'INR',
-    balance: 350000,
-    isActive: true
-  });
+  const [formData, setFormData] = useState<any>(account || {});
+  // The modal stays mounted; load whichever account is being edited.
+  useEffect(() => {
+    if (isOpen && account) setFormData({ ...account });
+  }, [isOpen, account]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !account) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -381,29 +375,12 @@ export function EditAccountModal({ isOpen, onClose, onSave, account }: any) {
 }
 
 // 3. View Account Details Modal (Purple)
-export function ViewAccountDetailsModal({ isOpen, onClose, account }: any) {
-  const mockAccount = account || {
-    code: '1012',
-    name: 'Cash at Bank - HDFC Current Account',
-    type: 'Assets',
-    subType: 'Current Assets',
-    parentAccount: '1010 - Cash and Cash Equivalents',
-    description: 'Primary operating account for daily transactions',
-    currency: 'INR',
-    balance: 350000,
-    debitBalance: 2150000,
-    creditBalance: 1800000,
-    openingBalance: 500000,
-    isActive: true,
-    createdDate: '2024-01-01',
-    createdBy: 'Admin User',
-    lastModified: '2025-10-15',
-    transactionCount: 1247,
-    reconciliationEnabled: true,
-    lastReconciled: '2025-10-01'
-  };
+export function ViewAccountDetailsModal({ isOpen, onClose, account, onViewLedger, onEdit }: any) {
+  const acct: any = account;
+  const shown = (v: any) => (v === undefined || v === null || v === '' ? '—' : v);
+  const money = (v: any) => `₹${Number(v ?? 0).toLocaleString('en-IN')}`;
 
-  if (!isOpen) return null;
+  if (!isOpen || !acct) return null;
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-y-auto">
@@ -416,19 +393,19 @@ export function ViewAccountDetailsModal({ isOpen, onClose, account }: any) {
           <div className="grid grid-cols-4 gap-2 mb-3">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm font-medium text-blue-700">Current Balance</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">₹{mockAccount.balance.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-blue-900 mt-1">{money(acct.balance)}</p>
             </div>
             <div className="bg-green-50 border border-green-200 rounded-lg p-3">
               <p className="text-sm font-medium text-green-700">Total Debits</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">₹{mockAccount.debitBalance.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-green-900 mt-1">{money(acct.debitBalance)}</p>
             </div>
             <div className="bg-red-50 border border-red-200 rounded-lg p-3">
               <p className="text-sm font-medium text-red-700">Total Credits</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">₹{mockAccount.creditBalance.toLocaleString('en-IN')}</p>
+              <p className="text-2xl font-bold text-red-900 mt-1">{money(acct.creditBalance)}</p>
             </div>
             <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
               <p className="text-sm font-medium text-purple-700">Transactions</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{mockAccount.transactionCount}</p>
+              <p className="text-2xl font-bold text-purple-900 mt-1">{shown(acct.transactionCount)}</p>
             </div>
           </div>
 
@@ -439,35 +416,35 @@ export function ViewAccountDetailsModal({ isOpen, onClose, account }: any) {
               <dl className="space-y-2">
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Account Code</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.code}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.code)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Account Name</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.name}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.name)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Type</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.type}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.type)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Sub Type</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.subType}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.subType)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Parent Account</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.parentAccount}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.parentAccount ?? acct.parentCode)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Currency</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.currency}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.currency)}</dd>
                 </div>
                 <div className="flex justify-between py-2">
                   <dt className="text-sm font-medium text-gray-600">Status</dt>
                   <dd>
                     <span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold ${
-                      mockAccount.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                      acct.isActive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}>
-                      {mockAccount.isActive ? 'Active' : 'Inactive'}
+                      {acct.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </dd>
                 </div>
@@ -479,28 +456,28 @@ export function ViewAccountDetailsModal({ isOpen, onClose, account }: any) {
               <dl className="space-y-2">
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Opening Balance</dt>
-                  <dd className="text-sm font-semibold text-gray-900">₹{mockAccount.openingBalance.toLocaleString('en-IN')}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{money(acct.openingBalance)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Created Date</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.createdDate}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.createdDate)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Created By</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.createdBy}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.createdBy)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Last Modified</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.lastModified}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{shown(acct.lastModified)}</dd>
                 </div>
                 <div className="flex justify-between py-2 border-b">
                   <dt className="text-sm font-medium text-gray-600">Reconciliation</dt>
-                  <dd className="text-sm font-semibold text-gray-900">{mockAccount.reconciliationEnabled ? 'Enabled' : 'Disabled'}</dd>
+                  <dd className="text-sm font-semibold text-gray-900">{acct.reconciliationEnabled ? 'Enabled' : 'Disabled'}</dd>
                 </div>
-                {mockAccount.reconciliationEnabled && (
+                {acct.reconciliationEnabled && (
                   <div className="flex justify-between py-2">
                     <dt className="text-sm font-medium text-gray-600">Last Reconciled</dt>
-                    <dd className="text-sm font-semibold text-gray-900">{mockAccount.lastReconciled}</dd>
+                    <dd className="text-sm font-semibold text-gray-900">{shown(acct.lastReconciled)}</dd>
                   </div>
                 )}
               </dl>
@@ -508,17 +485,17 @@ export function ViewAccountDetailsModal({ isOpen, onClose, account }: any) {
 
             <div className="col-span-2">
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Description</h3>
-              <p className="text-sm text-gray-700 p-3 bg-gray-50 rounded-lg">{mockAccount.description}</p>
+              <p className="text-sm text-gray-700 p-3 bg-gray-50 rounded-lg">{shown(acct.description)}</p>
             </div>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">Close</button>
-          <button className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+          <button onClick={() => onViewLedger?.(acct)} className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
             <FileText className="h-4 w-4" />
             View Ledger
           </button>
-          <button className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button onClick={() => onEdit?.(acct)} className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             <Edit className="h-4 w-4" />
             Edit Account
           </button>

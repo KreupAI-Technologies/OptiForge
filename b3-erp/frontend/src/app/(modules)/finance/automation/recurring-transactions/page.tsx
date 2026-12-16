@@ -162,7 +162,7 @@ export default function RecurringTransactionsPage() {
             <p className="text-gray-600 mt-1">Automated recurring journal entries and payments</p>
           </div>
           <button
-            onClick={() => handleCreate({ companyId: 'default-company-id', name: 'New Recurring Transaction', frequency: 'monthly', amount: 0 })}
+            onClick={() => handleCreate({ name: 'New Recurring Transaction', frequency: 'monthly', amount: 0 })}
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-lg hover:from-emerald-700 hover:to-teal-700"
           >
             <RefreshCw className="h-5 w-5" />

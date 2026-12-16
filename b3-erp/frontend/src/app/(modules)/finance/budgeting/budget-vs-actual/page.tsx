@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { FinanceService } from '@/services/finance.service';
+import { exportToCsv } from '@/lib/export';
 import {
   BarChart3,
   TrendingUp,
@@ -42,6 +43,18 @@ export default function BudgetVsActualPage() {
   const [budgetData, setBudgetData] = useState<BudgetLine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [showCharts, setShowCharts] = useState(false);
+
+  const handleExport = () => {
+    exportToCsv(`budget-vs-actual-${new Date().toISOString().slice(0, 10)}`, budgetData, [
+      { key: 'category', label: 'Category' },
+      { key: 'subcategory', label: 'Budget' },
+      { key: 'budgeted', label: 'Budgeted' },
+      { key: 'actual', label: 'Actual' },
+      { key: 'variance', label: 'Variance' },
+      { key: 'variancePercent', label: 'Variance %' },
+    ]);
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -259,16 +272,41 @@ export default function BudgetVsActualPage() {
             <p className="text-gray-400">Compare budgeted vs actual performance</p>
           </div>
           <div className="flex gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+            <button onClick={() => setShowCharts((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
               <BarChart3 className="w-4 h-4" />
-              View Charts
+              {showCharts ? 'Hide Charts' : 'View Charts'}
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+            <button onClick={handleExport} disabled={budgetData.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors disabled:opacity-50">
               <Download className="w-4 h-4" />
               Export Report
             </button>
           </div>
         </div>
+
+        {showCharts && (
+          <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
+            <h2 className="text-lg font-semibold text-white">Budgeted vs actual by budget</h2>
+            {budgetData.length === 0 && <p className="text-sm text-gray-400">No budgets to chart.</p>}
+            {(() => {
+              const max = Math.max(1, ...budgetData.map((l) => Math.max(l.budgeted, l.actual)));
+              return budgetData.map((l, i) => (
+                <div key={`${l.subcategory}-${i}`} className="space-y-1">
+                  <div className="flex justify-between text-xs text-gray-300">
+                    <span>{l.subcategory || l.category}</span>
+                    <span>{formatCurrency(l.actual)} of {formatCurrency(l.budgeted)}</span>
+                  </div>
+                  <div className="h-2 rounded bg-gray-700">
+                    <div className="h-2 rounded bg-blue-500" style={{ width: `${(l.budgeted / max) * 100}%` }} />
+                  </div>
+                  <div className="h-2 rounded bg-gray-700">
+                    <div className={`h-2 rounded ${l.actual > l.budgeted ? 'bg-red-500' : 'bg-green-500'}`} style={{ width: `${(l.actual / max) * 100}%` }} />
+                  </div>
+                </div>
+              ));
+            })()}
+            <p className="text-xs text-gray-400">Blue: budgeted. Green/red: actual (red when over budget).</p>
+          </div>
+        )}
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">

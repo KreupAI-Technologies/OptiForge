@@ -1,5 +1,6 @@
-import FinancialGeneralLedger from '@/components/finance/FinancialGeneralLedger';
+import { redirect } from 'next/navigation';
 
-export default function GeneralLedgerPage() {
-  return <FinancialGeneralLedger />;
+/** Old route: the page lives at /finance/accounting/general-ledger. */
+export default function Page() {
+  redirect('/finance/accounting/general-ledger');
 }

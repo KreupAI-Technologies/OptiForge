@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { FinanceService } from '@/services/finance.service'
+import { MasterDataService, MDProduct } from '@/services/master-data.service'
+import { printCurrentView } from '@/lib/export'
 import {
   Calculator,
   Package,
@@ -138,12 +140,81 @@ export default function StandardCostingPage() {
     }).format(amount)
   }
 
-  const handleCreate = async () => {
+  const emptyForm = { productId: '', effectiveFromDate: new Date().toISOString().slice(0, 10), effectiveToDate: '', materialCost: '', laborCost: '', overheadCost: '', otherCost: '', notes: '' }
+  const [formMode, setFormMode] = useState<'create' | 'edit' | null>(null)
+  const [form, setForm] = useState(emptyForm)
+  const [products, setProducts] = useState<MDProduct[]>([])
+  const [saving, setSaving] = useState(false)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const loadProducts = async () => {
+    if (products.length) return
     try {
-      await FinanceService.createStandardCost({ companyId: 'default-company-id' })
+      setProducts(await MasterDataService.getProducts())
+    } catch (e: any) {
+      setFormError(e?.message ?? 'Failed to load products')
+    }
+  }
+
+  const handleCreate = () => {
+    setForm(emptyForm)
+    setFormError(null)
+    setFormMode('create')
+    loadProducts()
+  }
+
+  const handleEdit = async (cost: StandardCost) => {
+    setFormError(null)
+    setFormMode('edit')
+    loadProducts()
+    try {
+      const r = await FinanceService.getStandardCost(cost.id)
+      setForm({
+        productId: String(r.productId ?? ''),
+        effectiveFromDate: String(r.effectiveFromDate ?? '').slice(0, 10),
+        effectiveToDate: r.effectiveToDate ? String(r.effectiveToDate).slice(0, 10) : '',
+        materialCost: String(Number(r.materialCost ?? 0)),
+        laborCost: String(Number(r.laborCost ?? 0)),
+        overheadCost: String(Number(r.overheadCost ?? 0)),
+        otherCost: String(Number(r.otherCost ?? 0)),
+        notes: r.notes ?? '',
+      })
+    } catch (e: any) {
+      setFormError(e?.message ?? 'Failed to load standard cost')
+    }
+  }
+
+  const handleSave = async () => {
+    const product = products.find((p) => p.id === form.productId)
+    if (!form.productId || !form.effectiveFromDate) {
+      setFormError('Product and effective date are required')
+      return
+    }
+    const payload: any = {
+      productId: form.productId,
+      effectiveFromDate: form.effectiveFromDate,
+      effectiveToDate: form.effectiveToDate || null,
+      materialCost: Number(form.materialCost) || 0,
+      laborCost: Number(form.laborCost) || 0,
+      overheadCost: Number(form.overheadCost) || 0,
+      otherCost: Number(form.otherCost) || 0,
+      notes: form.notes || null,
+    }
+    if (product) {
+      payload.productName = product.name ?? product.productName ?? product.sku ?? product.id
+      payload.productCode = product.sku ?? product.id.slice(0, 50)
+    }
+    setSaving(true)
+    setFormError(null)
+    try {
+      if (formMode === 'edit' && selectedCost) await FinanceService.updateStandardCost(selectedCost.id, payload)
+      else await FinanceService.createStandardCost(payload)
+      setFormMode(null)
       await loadStandardCosts()
     } catch (e: any) {
-      setError(e?.message ?? 'Failed to create standard cost')
+      setFormError(e?.message ?? 'Failed to save standard cost')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -313,15 +384,15 @@ export default function StandardCostingPage() {
                       <p className="text-purple-100 mt-1">{selectedCost.productCode} • Version {selectedCost.version}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
+                      <button onClick={printCurrentView} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
                         <Eye className="h-5 w-5" />
-                        <span>View</span>
+                        <span>Print</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
+                      <button onClick={() => handleEdit(selectedCost)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
                         <Edit className="h-5 w-5" />
                         <span>Edit</span>
                       </button>
-                      <button onClick={() => handleDelete(selectedCost.id)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
+                      <button onClick={() => { if (window.confirm(`Delete the standard cost for ${selectedCost.productName}?`)) handleDelete(selectedCost.id) }} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm">
                         <span>Delete</span>
                       </button>
                     </div>
@@ -463,6 +534,49 @@ export default function StandardCostingPage() {
           </div>
         </div>
       </div>
+
+      {formMode && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setFormMode(null)}>
+          <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold text-gray-900 mb-3">{formMode === 'edit' ? 'Edit standard cost' : 'New standard cost'}</h2>
+            {formError && <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{formError}</div>}
+            <label className="block text-sm text-gray-700 mb-2">Product
+              <select value={form.productId} onChange={(e) => setForm({ ...form, productId: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg">
+                <option value="">Select a product</option>
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>{p.sku ? `${p.sku} – ` : ''}{p.name ?? p.productName ?? p.id}</option>
+                ))}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block text-sm text-gray-700 mb-2">Effective from
+                <input type="date" value={form.effectiveFromDate} onChange={(e) => setForm({ ...form, effectiveFromDate: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              </label>
+              <label className="block text-sm text-gray-700 mb-2">Effective to (optional)
+                <input type="date" value={form.effectiveToDate} onChange={(e) => setForm({ ...form, effectiveToDate: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              </label>
+              {([
+                ['materialCost', 'Material per unit'],
+                ['laborCost', 'Labour per unit'],
+                ['overheadCost', 'Overhead per unit'],
+                ['otherCost', 'Other per unit'],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="block text-sm text-gray-700 mb-2">{label}
+                  <input type="number" min="0" step="0.01" value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+                </label>
+              ))}
+            </div>
+            <p className="text-sm text-gray-600">Total standard cost: <span className="font-semibold">{formatCurrency(['materialCost', 'laborCost', 'overheadCost', 'otherCost'].reduce((sum, k) => sum + (Number((form as any)[k]) || 0), 0))}</span></p>
+            <label className="block text-sm text-gray-700 mt-2">Notes
+              <textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </label>
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setFormMode(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+              <button onClick={handleSave} disabled={saving} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Save'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

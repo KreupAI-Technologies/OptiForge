@@ -1,5 +1,6 @@
-import FinancialCostcenters from '@/components/finance/FinancialCostcenters';
+import { redirect } from 'next/navigation';
 
-export default function CostcentersPage() {
-  return <FinancialCostcenters />;
+/** Old route: the page lives at /finance/costing/cost-centers. */
+export default function Page() {
+  redirect('/finance/costing/cost-centers');
 }

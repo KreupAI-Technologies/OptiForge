@@ -1,5 +1,6 @@
-import FinancialCredit from '@/components/finance/FinancialCredit';
+import { redirect } from 'next/navigation';
 
-export default function CreditPage() {
-  return <FinancialCredit />;
+/** Old route: the page lives at /finance/receivables/credit-management. */
+export default function Page() {
+  redirect('/finance/receivables/credit-management');
 }

@@ -15,18 +15,22 @@ import {
   BarChart3,
   TrendingUp
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { FinanceService } from '@/services/finance.service'
+import { exportToCsv } from '@/lib/export'
 
 interface TaxReturn {
   id: string
-  returnType: 'GSTR-1' | 'GSTR-3B' | '24Q' | '26Q' | '27Q' | '27EQ' | 'Income Tax'
+  source: 'gst' | 'tds'
+  returnType: string
   period: string
   dueDate: string
   filingDate: string | null
   status: 'not_started' | 'in_progress' | 'filed' | 'acknowledged' | 'overdue'
   taxAmount: number
-  interestPaid: number
-  lateFee: number
+  outputTax?: number
+  inputTax?: number
+  deposited?: number
   arn: string | null
   filedBy: string | null
 }
@@ -37,14 +41,23 @@ interface TaxSummary {
   gstPaid: number
   tdsDeducted: number
   tdsDeposited: number
-  incomeTaxPaid: number
   totalTaxLiability: number
 }
 
 export default function TaxReportsPage() {
+  const router = useRouter()
   const [taxReturns, setTaxReturns] = useState<TaxReturn[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [downloadError, setDownloadError] = useState<string | null>(null)
+  const [taxSummary, setTaxSummary] = useState<TaxSummary>({
+    period: 'All recorded returns',
+    gstCollected: 0,
+    gstPaid: 0,
+    tdsDeducted: 0,
+    tdsDeposited: 0,
+    totalTaxLiability: 0,
+  })
 
   useEffect(() => {
     let cancelled = false
@@ -52,41 +65,65 @@ export default function TaxReportsPage() {
       setIsLoading(true)
       setLoadError(null)
       try {
-        const raw = (await FinanceService.getTaxMasters()) as any[]
+        const [gst, tds] = await Promise.all([FinanceService.getGstReturns(), FinanceService.getTdsReturns()])
         if (cancelled) return
-        const validTypes = ['GSTR-1', 'GSTR-3B', '24Q', '26Q', '27Q', '27EQ', 'Income Tax']
-        const validStatuses = ['not_started', 'in_progress', 'filed', 'acknowledged', 'overdue']
-        const deriveReturnType = (m: any): TaxReturn['returnType'] => {
-          const explicit = String(m.returnType ?? '').trim()
-          if (validTypes.includes(explicit)) return explicit as TaxReturn['returnType']
-          const t = String(m.taxType ?? m.taxCategory ?? '').toUpperCase()
-          if (t.includes('GST')) return 'GSTR-1'
-          if (t.includes('TDS')) return '24Q'
-          return 'Income Tax'
+        const statusOf = (raw: any, due: any): TaxReturn['status'] => {
+          const st = String(raw ?? '').toLowerCase()
+          if (st === 'filed') return 'filed'
+          if (st === 'imported') return 'acknowledged'
+          if (st === 'overdue') return 'overdue'
+          if (due && new Date(due) < new Date()) return 'overdue'
+          if (st === 'ready to file') return 'in_progress'
+          return 'not_started'
         }
-        const mapped: TaxReturn[] = (raw || []).map((m: any, i: number) => {
-          const rawStatus = String(m.filingStatus ?? m.status ?? (m.isActive === false ? 'not_started' : 'not_started'))
-            .toLowerCase()
-            .replace(/[\s-]+/g, '_')
-          const status = (validStatuses.includes(rawStatus) ? rawStatus : 'not_started') as TaxReturn['status']
-          return {
-            id: String(m.id ?? `RET-${i}`),
-            returnType: deriveReturnType(m),
-            period: String(m.period ?? m.taxName ?? m.name ?? m.taxCode ?? '-'),
-            dueDate: String(m.dueDate ?? m.effectiveDate ?? '-'),
-            filingDate: m.filingDate ?? null,
-            status,
-            taxAmount: Number(m.taxAmount ?? m.rate ?? m.taxRate ?? 0),
-            interestPaid: Number(m.interestPaid ?? 0),
-            lateFee: Number(m.lateFee ?? 0),
-            arn: m.arn ?? null,
-            filedBy: m.filedBy ?? null,
-          }
+        const day = (v: any) => (v ? String(v).slice(0, 10) : null)
+        const gstRows: TaxReturn[] = (gst || [])
+          .filter((r: any) => r.returnType !== 'GSTR-2A')
+          .map((r: any) => ({
+            id: String(r.id),
+            source: 'gst' as const,
+            returnType: String(r.returnType ?? 'GST'),
+            period: String(r.period ?? '-'),
+            dueDate: day(r.dueDate) ?? '-',
+            filingDate: day(r.filedDate),
+            status: statusOf(r.status, r.dueDate),
+            taxAmount: Number(r.netTax ?? 0),
+            outputTax: Number(r.outputTax ?? 0),
+            inputTax: Number(r.inputTax ?? 0),
+            arn: r.ackNo ?? null,
+            filedBy: r.createdBy ?? null,
+          }))
+        const tdsRows: TaxReturn[] = (tds || []).map((r: any) => ({
+          id: String(r.id),
+          source: 'tds' as const,
+          returnType: String(r.formType ?? 'TDS'),
+          period: String(r.quarter ?? '-'),
+          dueDate: day(r.dueDate) ?? '-',
+          filingDate: day(r.filedDate),
+          status: statusOf(r.status, r.dueDate),
+          taxAmount: Number(r.totalDeductions ?? 0),
+          deposited: Number(r.totalDeposited ?? 0),
+          arn: r.acknowledgementNumber ?? null,
+          filedBy: r.createdBy ?? null,
+        }))
+        const rows = [...gstRows, ...tdsRows].sort((a, b) => String(b.dueDate).localeCompare(String(a.dueDate)))
+        const sum = (list: TaxReturn[], f: (r: TaxReturn) => number) => list.reduce((acc, r) => acc + f(r), 0)
+        const gstCollected = sum(gstRows, (r) => r.outputTax ?? 0)
+        const gstPaid = sum(gstRows, (r) => r.inputTax ?? 0)
+        const tdsDeducted = sum(tdsRows, (r) => r.taxAmount)
+        const tdsDeposited = sum(tdsRows, (r) => r.deposited ?? 0)
+        setTaxReturns(rows)
+        setTaxSummary({
+          period: 'All recorded returns',
+          gstCollected,
+          gstPaid,
+          tdsDeducted,
+          tdsDeposited,
+          totalTaxLiability: gstCollected - gstPaid + (tdsDeducted - tdsDeposited),
         })
-        setTaxReturns(mapped)
       } catch (e) {
         if (!cancelled) {
-          setLoadError(e instanceof Error ? e.message : 'Failed to load')
+          setLoadError(e instanceof Error ? e.message : 'Failed to load tax returns')
           setTaxReturns([])
         }
       } finally {
@@ -98,15 +135,49 @@ export default function TaxReportsPage() {
     }
   }, [])
 
-  const [taxSummary] = useState<TaxSummary>({
-    period: 'FY 2025-26 (Apr-Sep)',
-    gstCollected: 11250000,
-    gstPaid: 6850000,
-    tdsDeducted: 2150000,
-    tdsDeposited: 2150000,
-    incomeTaxPaid: 4500000,
-    totalTaxLiability: 15750000
-  })
+  const handleDownloadAll = () => {
+    exportToCsv('tax-returns', taxReturns.map((r) => ({
+      kind: r.source.toUpperCase(),
+      returnType: r.returnType,
+      period: r.period,
+      dueDate: r.dueDate,
+      filingDate: r.filingDate ?? '',
+      status: r.status,
+      taxAmount: r.taxAmount,
+      acknowledgement: r.arn ?? '',
+    })), [
+      { key: 'kind', label: 'Kind' },
+      { key: 'returnType', label: 'Return' },
+      { key: 'period', label: 'Period' },
+      { key: 'dueDate', label: 'Due Date' },
+      { key: 'filingDate', label: 'Filed On' },
+      { key: 'status', label: 'Status' },
+      { key: 'taxAmount', label: 'Tax Amount' },
+      { key: 'acknowledgement', label: 'Acknowledgement No.' },
+    ])
+  }
+
+  const handleDownloadReceipt = async (r: TaxReturn) => {
+    setDownloadError(null)
+    try {
+      const blob = r.source === 'gst'
+        ? await FinanceService.downloadGstReturn(r.id, 'pdf')
+        : await FinanceService.downloadTdsReturn(r.id, 'pdf')
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${r.returnType}_${r.period}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch (e) {
+      setDownloadError(e instanceof Error ? e.message : 'Download failed')
+    }
+  }
+
+  // Filing and the return detail live on the GST and TDS pages.
+  const openReturnPage = (r: TaxReturn) => router.push(r.source === 'gst' ? '/finance/tax/gst' : '/finance/tax/tds')
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -174,7 +245,7 @@ export default function TaxReportsPage() {
             <h1 className="text-3xl font-bold text-gray-900">Tax Reports & Filing</h1>
             <p className="text-gray-600 mt-1">Manage tax returns, compliance, and filing status</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all shadow-md">
+          <button onClick={handleDownloadAll} disabled={taxReturns.length === 0} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all shadow-md disabled:opacity-50">
             <Download className="h-5 w-5" />
             Download Reports
           </button>
@@ -182,7 +253,7 @@ export default function TaxReportsPage() {
 
         {isLoading && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
-            Loading tax configurations…
+            Loading tax returns…
           </div>
         )}
         {loadError && !isLoading && (
@@ -192,6 +263,9 @@ export default function TaxReportsPage() {
           </div>
         )}
 
+        {downloadError && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{downloadError}</div>
+        )}
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
@@ -266,11 +340,11 @@ export default function TaxReportsPage() {
               <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.tdsDeducted)}</p>
             </div>
             <div>
-              <p className="text-green-200 text-sm">Income Tax</p>
-              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.incomeTaxPaid)}</p>
+              <p className="text-green-200 text-sm">TDS Deposited</p>
+              <p className="text-xl font-bold mt-1">{formatCurrency(taxSummary.tdsDeposited)}</p>
             </div>
             <div className="md:col-span-1">
-              <p className="text-green-200 text-sm">Total Tax Liability</p>
+              <p className="text-green-200 text-sm">Net GST + undeposited TDS</p>
               <p className="text-2xl font-bold mt-1">{formatCurrency(taxSummary.totalTaxLiability)}</p>
             </div>
           </div>
@@ -294,7 +368,7 @@ export default function TaxReportsPage() {
                         <div className="flex items-center gap-3 mb-2">
                           <h3 className="text-lg font-semibold text-gray-900">{taxReturn.returnType}</h3>
                           <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getReturnTypeColor(taxReturn.returnType)}`}>
-                            {taxReturn.returnType.startsWith('GSTR') ? 'GST' : taxReturn.returnType.includes('Q') ? 'TDS' : 'Income Tax'}
+                            {taxReturn.source === 'gst' ? 'GST' : 'TDS'}
                           </span>
                         </div>
                         <p className="text-sm text-gray-600">{taxReturn.period}</p>
@@ -333,10 +407,10 @@ export default function TaxReportsPage() {
 
                   {taxReturn.status !== 'filed' && taxReturn.status !== 'acknowledged' && (
                     <div className="mt-4 pt-4 border-t border-gray-200 flex items-center justify-end gap-2">
-                      <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
+                      <button onClick={() => openReturnPage(taxReturn)} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
                         View Details
                       </button>
-                      <button className="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all text-sm font-medium flex items-center gap-2">
+                      <button onClick={() => openReturnPage(taxReturn)} className="px-4 py-2 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-lg hover:from-green-700 hover:to-emerald-700 transition-all text-sm font-medium flex items-center gap-2">
                         <Send className="h-4 w-4" />
                         File Return
                       </button>
@@ -349,9 +423,9 @@ export default function TaxReportsPage() {
                         <CheckCircle className="h-4 w-4" />
                         <span>Successfully filed and acknowledged</span>
                       </div>
-                      <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium flex items-center gap-2">
+                      <button onClick={() => handleDownloadReceipt(taxReturn)} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium flex items-center gap-2">
                         <Download className="h-4 w-4" />
-                        Download Receipt
+                        Download Return
                       </button>
                     </div>
                   )}

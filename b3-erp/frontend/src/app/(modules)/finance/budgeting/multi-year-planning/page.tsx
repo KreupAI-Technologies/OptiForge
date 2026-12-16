@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { FinanceService } from '@/services/finance.service'
+import { exportToCsv } from '@/lib/export'
 import {
   Calendar,
   TrendingUp,
@@ -40,6 +42,12 @@ export default function MultiYearPlanningPage() {
   const [departments, setDepartments] = useState<Department[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [copyFrom, setCopyFrom] = useState<number | null>(null)
+  const [copyTo, setCopyTo] = useState('')
+  const [uplift, setUplift] = useState('0')
+  const [copying, setCopying] = useState(false)
 
   const num = (v: any) => Number(v) || 0
 
@@ -71,7 +79,7 @@ export default function MultiYearPlanningPage() {
           }
           const agg = byYear.get(year)!
           const bt = String(b?.budgetType ?? '').toLowerCase()
-          const amount = num(b?.totalAmount ?? b?.amount ?? b?.budgetedAmount ?? b?.allocatedAmount)
+          const amount = num(b?.totalBudget ?? b?.allocated)
           if (bt.includes('revenue') || bt.includes('income') || bt.includes('sales')) {
             agg.revenue += amount
           } else if (bt.includes('capital') || bt.includes('capex')) {
@@ -118,7 +126,7 @@ export default function MultiYearPlanningPage() {
           if (!Number.isFinite(year)) continue
           const dept = String(b?.department ?? b?.departmentName ?? '').trim()
           if (!dept) continue
-          const amount = num(b?.totalAmount ?? b?.amount ?? b?.budgetedAmount ?? b?.allocatedAmount)
+          const amount = num(b?.totalBudget ?? b?.allocated)
           if (!deptMap.has(dept)) deptMap.set(dept, {})
           const rec = deptMap.get(dept)!
           rec[year] = (rec[year] ?? 0) + amount
@@ -147,7 +155,43 @@ export default function MultiYearPlanningPage() {
       }
     })()
     return () => { active = false }
-  }, [])
+  }, [reloadKey])
+
+  const handleExport = () => {
+    exportToCsv('multi-year-budget-plan', yearlyBudgets, [
+      { key: 'year', label: 'Year' },
+      { key: 'revenue', label: 'Revenue' },
+      { key: 'operatingExpenses', label: 'Operating Expenses' },
+      { key: 'capitalExpenditure', label: 'Capital Expenditure' },
+      { key: 'netIncome', label: 'Net Income' },
+      { key: 'growthRate', label: 'Growth %' },
+      { key: 'status', label: 'Status' },
+    ])
+  }
+
+  const openCopy = (year: number) => {
+    setCopyFrom(year)
+    setCopyTo(String(year + 1))
+    setUplift('0')
+  }
+
+  const handleCopy = async () => {
+    if (copyFrom == null) return
+    const toYear = parseInt(copyTo, 10)
+    if (!Number.isFinite(toYear)) return
+    setCopying(true)
+    setError(null)
+    try {
+      const r = await FinanceService.copyBudgetYear({ fromYear: copyFrom, toYear, upliftPercent: Number(uplift) || 0 })
+      setNotice(`${r.created.length} budget(s) copied from ${copyFrom} into ${toYear} as drafts`)
+      setCopyFrom(null)
+      setReloadKey((k) => k + 1)
+    } catch (e: any) {
+      setError(e?.message || 'Failed to copy budgets')
+    } finally {
+      setCopying(false)
+    }
+  }
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -193,17 +237,33 @@ export default function MultiYearPlanningPage() {
             <p className="text-gray-600 mt-1">Strategic financial planning and forecasting across multiple years</p>
           </div>
           <div className="flex items-center gap-3">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+            <button onClick={handleExport} disabled={yearlyBudgets.length === 0} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all disabled:opacity-50">
               <Download className="h-5 w-5" />
               Export Plan
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all shadow-md">
+            <Link href="/finance/budgeting/budgets?new=1" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:from-purple-700 hover:to-indigo-700 transition-all shadow-md">
               <Plus className="h-5 w-5" />
               New Plan
-            </button>
+            </Link>
           </div>
         </div>
 
+        {notice && (
+          <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-700">{notice}</div>
+        )}
+        {copyFrom != null && (
+          <div className="rounded-lg border border-purple-200 bg-white p-4 flex flex-wrap items-end gap-3 shadow-sm">
+            <div className="text-sm text-gray-700 font-medium">Copy {copyFrom} budgets as drafts into</div>
+            <label className="text-xs text-gray-600">Target year
+              <input type="number" value={copyTo} onChange={(e) => setCopyTo(e.target.value)} className="block mt-1 w-28 px-2 py-1 border border-gray-300 rounded" />
+            </label>
+            <label className="text-xs text-gray-600">Uplift %
+              <input type="number" step="0.1" value={uplift} onChange={(e) => setUplift(e.target.value)} className="block mt-1 w-24 px-2 py-1 border border-gray-300 rounded" />
+            </label>
+            <button onClick={handleCopy} disabled={copying} className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50">{copying ? 'Copying…' : 'Copy budgets'}</button>
+            <button onClick={() => setCopyFrom(null)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+          </div>
+        )}
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200 shadow-sm">
@@ -317,11 +377,11 @@ export default function MultiYearPlanningPage() {
                       </td>
                       <td className="px-3 py-2 text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <Link href={`/finance/budgeting/budgets?year=${budget.year}`} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                             <Edit className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">Edit</span>
-                          </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          </Link>
+                          <button onClick={() => openCopy(budget.year)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                             <Copy className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">Copy</span>
                           </button>

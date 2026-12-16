@@ -83,7 +83,7 @@ interface Payment {
   approvedBy?: string;
   notes: string;
   internalNotes: string;
-  attachments: string[];
+  attachments: { fileName: string; fileUrl: string }[];
   createdAt: string;
   updatedAt: string;
 }
@@ -350,6 +350,13 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
           ...prev,
           ...(m.id != null ? { id: String(m.id) } : {}),
           ...(m.paymentNumber != null ? { paymentNumber: String(m.paymentNumber) } : {}),
+          ...(Array.isArray(m.attachments)
+            ? {
+                attachments: m.attachments
+                  .filter((a: any) => a && a.fileUrl)
+                  .map((a: any) => ({ fileName: String(a.fileName ?? a.fileUrl), fileUrl: String(a.fileUrl) })),
+              }
+            : {}),
           ...(m.status != null
             ? {
                 rawStatus: String(m.status),
@@ -1021,6 +1028,7 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h3>
             <div className="space-y-2">
+              {payment.attachments.length === 0 && <p className="text-sm text-gray-500">No attachments</p>}
               {payment.attachments.map((attachment, index) => (
                 <div
                   key={index}
@@ -1028,12 +1036,12 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
                 >
                   <div className="flex items-center">
                     <FileText className="h-5 w-5 text-blue-600 mr-3" />
-                    <span className="text-gray-900">{attachment}</span>
+                    <span className="text-gray-900">{attachment.fileName}</span>
                   </div>
-                  <button className="text-blue-600 hover:text-blue-700 flex items-center">
+                  <a href={attachment.fileUrl} target="_blank" rel="noopener noreferrer" download className="text-blue-600 hover:text-blue-700 flex items-center">
                     <Download className="h-4 w-4 mr-1" />
                     Download
-                  </button>
+                  </a>
                 </div>
               ))}
             </div>

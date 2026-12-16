@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Wallet,
   Plus,
@@ -13,7 +14,6 @@ import {
   Clock,
   AlertTriangle,
   XCircle,
-  Printer,
   Send,
   Calendar,
   DollarSign,
@@ -478,21 +478,18 @@ export default function CollectionsPage() {
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap text-center">
                         <div className="flex items-center justify-center gap-2">
-                          <button className="text-blue-600 hover:text-blue-800">
+                          <Link href={`/finance/receivables/view/${collection.id}`} title="Open customer account" aria-label="Open customer account" className="text-blue-600 hover:text-blue-800">
                             <Eye className="h-4 w-4" />
-                          </button>
-                          <button className="text-green-600 hover:text-green-800">
+                          </Link>
+                          <Link href={`/finance/receivables/edit/${collection.id}`} title="Edit customer account" aria-label="Edit customer account" className="text-green-600 hover:text-green-800">
                             <Edit className="h-4 w-4" />
-                          </button>
+                          </Link>
                           <button
                             onClick={() => openRecordModal(collection.id)}
                             title="Record collection activity"
                             className="text-emerald-600 hover:text-emerald-800"
                           >
                             <Phone className="h-4 w-4" />
-                          </button>
-                          <button className="text-purple-600 hover:text-purple-800">
-                            <Printer className="h-4 w-4" />
                           </button>
                         </div>
                       </td>

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, CheckCircle, XCircle, Clock, Loader2 } from 'lucide-react';
 import { FinanceService, ExpenseClaimDetail } from '@/services/finance.service';
+import { printCurrentView } from '@/lib/export';
 
 function formatDate(value?: string | null): string {
     if (!value) return '—';
@@ -46,6 +47,32 @@ export default function ExpenseClaimDetailPage() {
             active = false;
         };
     }, [claimId]);
+
+    const [acting, setActing] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const decide = async (decision: 'approve' | 'reject') => {
+        if (!claim) return;
+        let reason = '';
+        if (decision === 'reject') {
+            reason = window.prompt('Reason for rejecting this claim')?.trim() ?? '';
+            if (!reason) return;
+        } else if (!window.confirm(`Approve expense claim ${claim.claimNumber || claim.id}?`)) {
+            return;
+        }
+        setActing(true);
+        setActionError(null);
+        try {
+            const updated = decision === 'approve'
+                ? await FinanceService.approveExpenseClaim(claim.id)
+                : await FinanceService.rejectExpenseClaim(claim.id, reason);
+            setClaim({ ...claim, ...(updated ?? {}) });
+        } catch (e: any) {
+            setActionError(e?.message || `Failed to ${decision} the claim`);
+        } finally {
+            setActing(false);
+        }
+    };
 
     const status = claim?.status ?? '';
     const normalizedStatus = status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
@@ -123,23 +150,26 @@ export default function ExpenseClaimDetailPage() {
                 <div className="flex gap-2">
                     {status.toLowerCase() === 'pending' && (
                         <>
-                            <Button className="bg-green-600">
+                            <Button className="bg-green-600" disabled={acting} onClick={() => decide('approve')}>
                                 <CheckCircle className="mr-2 h-4 w-4" />
                                 Approve
                             </Button>
-                            <Button variant="destructive">
+                            <Button variant="destructive" disabled={acting} onClick={() => decide('reject')}>
                                 <XCircle className="mr-2 h-4 w-4" />
                                 Reject
                             </Button>
                         </>
                     )}
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={printCurrentView}>
                         <Download className="mr-2 h-4 w-4" />
-                        Download PDF
+                        Print / PDF
                     </Button>
                 </div>
             </div>
 
+            {actionError && (
+                <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+            )}
             {/* Claim Content */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 {/* Main Claim Details */}

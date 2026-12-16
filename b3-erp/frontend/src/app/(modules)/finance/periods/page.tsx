@@ -1,5 +1,6 @@
-import FinancialPeriods from '@/components/finance/FinancialPeriods';
+import { redirect } from 'next/navigation';
 
-export default function PeriodsPage() {
-  return <FinancialPeriods />;
+/** Old route: the page lives at /finance/accounting/periods. */
+export default function Page() {
+  redirect('/finance/accounting/periods');
 }

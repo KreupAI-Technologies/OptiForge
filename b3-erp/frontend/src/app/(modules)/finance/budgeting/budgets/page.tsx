@@ -29,7 +29,7 @@ interface Budget {
   fiscalYear: string;
   department: string;
   costCenter: string;
-  budgetType: 'Operating' | 'Capital' | 'Project' | 'Department' | 'Revenue';
+  budgetType: 'Operating' | 'Capital' | 'Cash' | 'Master';
   totalBudget: number;
   allocated: number;
   spent: number;
@@ -46,6 +46,7 @@ interface Budget {
 
 export default function BudgetsPage() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [yearFilter, setYearFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [departmentFilter, setDepartmentFilter] = useState('all');
@@ -86,13 +87,8 @@ export default function BudgetsPage() {
       const typeMap: Record<string, Budget['budgetType']> = {
         'Operating Budget': 'Operating',
         'Capital Budget': 'Capital',
-        'Cash Budget': 'Operating',
-        'Master Budget': 'Operating',
-        Operating: 'Operating',
-        Capital: 'Capital',
-        Project: 'Project',
-        Department: 'Department',
-        Revenue: 'Revenue',
+        'Cash Budget': 'Cash',
+        'Master Budget': 'Master',
       };
       const statusMap: Record<string, Budget['status']> = {
         Draft: 'Draft',
@@ -159,6 +155,14 @@ export default function BudgetsPage() {
     setShowModal(true);
   };
 
+  // Multi-year planning links here with ?new=1 to start a budget directly.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('year')) setYearFilter(params.get('year') ?? '');
+    if (params.get('new') === '1') handleCreateBudget();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSubmitBudget = async () => {
     if (!form.budgetName.trim() || !form.totalBudget) {
       setFormError('Budget name and total budget are required.');
@@ -170,8 +174,8 @@ export default function BudgetsPage() {
       fiscalYear: form.fiscalYear.trim() || undefined,
       department: form.department.trim() || undefined,
       costCenter: form.costCenter.trim() || undefined,
-      budgetType: form.budgetType,
-      totalBudget: Number(form.totalBudget),
+      budgetType: `${form.budgetType} Budget`,
+      totalBudgetedAmount: Number(form.totalBudget),
       startDate: form.startDate || undefined,
       endDate: form.endDate || undefined,
     };
@@ -364,7 +368,7 @@ export default function BudgetsPage() {
       budget.budgetCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
       budget.department.toLowerCase().includes(searchTerm.toLowerCase());
 
-    const matchesType = typeFilter === 'all' || budget.budgetType === typeFilter;
+    const matchesType = (typeFilter === 'all' || budget.budgetType === typeFilter) && (!yearFilter || budget.fiscalYear === yearFilter);
     const matchesStatus = statusFilter === 'all' || budget.status === statusFilter;
     const matchesDepartment = departmentFilter === 'all' || budget.department === departmentFilter;
 
@@ -424,9 +428,8 @@ export default function BudgetsPage() {
     const colors = {
       Operating: 'bg-blue-500/20 text-blue-400',
       Capital: 'bg-purple-500/20 text-purple-400',
-      Project: 'bg-green-500/20 text-green-400',
-      Department: 'bg-orange-500/20 text-orange-400',
-      Revenue: 'bg-cyan-500/20 text-cyan-400'
+      Cash: 'bg-green-500/20 text-green-400',
+      Master: 'bg-orange-500/20 text-orange-400'
     };
 
     return (
@@ -552,6 +555,11 @@ export default function BudgetsPage() {
                   className="w-full pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500"
                 />
               </div>
+              {yearFilter && (
+                <button onClick={() => setYearFilter('')} className="mt-2 text-xs text-green-400 hover:underline">
+                  Showing fiscal year {yearFilter} only. Show all years
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -564,9 +572,8 @@ export default function BudgetsPage() {
                 <option value="all">All Types</option>
                 <option value="Operating">Operating</option>
                 <option value="Capital">Capital</option>
-                <option value="Project">Project</option>
-                <option value="Department">Department</option>
-                <option value="Revenue">Revenue</option>
+                <option value="Cash">Cash</option>
+                <option value="Master">Master</option>
               </select>
             </div>
 
@@ -868,9 +875,8 @@ export default function BudgetsPage() {
                 >
                   <option value="Operating">Operating</option>
                   <option value="Capital">Capital</option>
-                  <option value="Project">Project</option>
-                  <option value="Department">Department</option>
-                  <option value="Revenue">Revenue</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Master">Master</option>
                 </select>
               </div>
               <div>

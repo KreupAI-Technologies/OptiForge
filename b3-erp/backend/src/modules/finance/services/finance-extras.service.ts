@@ -127,7 +127,15 @@ export class FinanceExtrasService {
   listCreditLimits(c?: string) { return this.list(this.creditRepo, c); }
   getCreditLimit(id: string) { return this.one(this.creditRepo, id, 'Credit limit'); }
   createCreditLimit(d: any) { return this.create(this.creditRepo, d); }
-  updateCreditLimit(id: string, d: any) { return this.update(this.creditRepo, id, d, 'Credit limit'); }
+  /**
+   * The limit, hold and exposure are controlled: limits change through an
+   * approved request, holds through hold/release (finance/credit-control),
+   * and credit used is computed from open receivables.
+   */
+  updateCreditLimit(id: string, d: any) {
+    const { creditLimit, creditUsed, onHold, status, ...rest } = d || {};
+    return this.update(this.creditRepo, id, rest, 'Credit limit');
+  }
   deleteCreditLimit(id: string) { return this.remove(this.creditRepo, id, 'Credit limit'); }
 
   // Investments

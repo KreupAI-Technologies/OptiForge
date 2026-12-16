@@ -309,7 +309,6 @@ export default function AddPayablePage() {
       ...formData,
       billNumber,
       status: draft ? 'draft' : 'submitted',
-      companyId: 'default-company-id',
     };
 
     try {
