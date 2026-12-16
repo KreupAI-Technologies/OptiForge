@@ -1,404 +1,360 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { LogisticsService } from '@/services/logistics.service';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
-    AlertTriangle,
-    Search,
-    Filter,
-    Clock,
-    MapPin,
-    Truck,
-    Package,
-    CheckCircle2,
-    XCircle,
-    AlertCircle,
-    ChevronRight,
-    MoreVertical,
-    Phone,
-    MessageSquare,
-    RefreshCw,
-    Eye,
-    FileText,
-    Calendar,
-    User
+  AlertCircle,
+  AlertTriangle,
+  ArrowUpCircle,
+  CheckCircle2,
+  Clock,
+  Eye,
+  MapPin,
+  Phone,
+  Plus,
+  RefreshCw,
+  Search,
+  ShieldCheck,
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import {
+  ExceptionStatus,
+  gpsTrackingService,
+  LogisticsShipment,
+  osmUrl,
+  toNum,
+  TrackingException,
+} from '@/services/gps-tracking.service';
 
-import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
-import { TRACKING_EXCEPTION_FIELDS } from '@/components/logistics/record-fields';
-// Mock Exception Data
-const exceptionStats = {
-    total: 12,
-    critical: 3,
-    warning: 5,
-    resolved: 4,
-    avgResolutionTime: '2.4 hrs'
+const fmt = (v?: string | null) => (v ? new Date(v).toLocaleString() : '-');
+const SEVERITY: Record<string, string> = {
+  Critical: 'bg-red-50 text-red-700 border-red-200',
+  Error: 'bg-orange-50 text-orange-700 border-orange-200',
+  Warning: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+  Info: 'bg-gray-50 text-gray-600 border-gray-200',
 };
+const STATUS_DOT: Record<ExceptionStatus, string> = {
+  Open: 'bg-red-500',
+  Acknowledged: 'bg-blue-500',
+  Escalated: 'bg-purple-500',
+  Resolved: 'bg-green-500',
+};
+const TYPES = ['Delay', 'Damage', 'Route Deviation', 'Documentation', 'Temperature', 'Customer', 'Accident', 'Breakdown', 'Other'];
 
-interface LogisticsException {
-    id: string;
-    shipmentId: string;
-    type: string;
-    severity: string;
-    status: string;
-    description: string;
-    location: string;
-    reportedAt: string;
-    estimatedDelay: string;
-    driver: string;
-    driverPhone: string;
-    customer: string;
-    assignedTo: string;
-    resolvedAt?: string;
-}
+type Action = { kind: 'acknowledge' | 'escalate' | 'resolve'; exc: TrackingException };
 
 export default function TrackingExceptionsPage() {
-    const [filter, setFilter] = useState('all');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [selectedException, setSelectedException] = useState<LogisticsException | null>(null);
-    const [exceptions, setExceptions] = useState<LogisticsException[]>([]);
-    const [loadError, setLoadError] = useState<string | null>(null);
-    const [dialog, setDialog] = useState<DialogState>(null);
-    const [reloadKey, setReloadKey] = useState(0);
-    const [busyId, setBusyId] = useState<string | null>(null);
-    const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
+  const { toast } = useToast();
+  const [rows, setRows] = useState<TrackingException[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'critical' | 'open' | 'in-progress' | 'resolved'>('open');
+  const [search, setSearch] = useState('');
+  const [action, setAction] = useState<Action | null>(null);
+  const [text, setText] = useState('');
+  const [escalateTo, setEscalateTo] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [report, setReport] = useState<{ shipmentId: string; exceptionType: string; severity: string; description: string; locationName: string } | null>(null);
+  const [shipments, setShipments] = useState<LogisticsShipment[]>([]);
 
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            try {
-                const res = await LogisticsService.getTrackingEvents();
-                const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
-                if (cancelled) return;
-                const events = (list as any[]).filter(
-                    (r) => r.isException || ['Exception', 'Delayed', 'On Hold', 'Delivery Attempted', 'Returned'].includes(r.eventType),
-                );
-                const rows: LogisticsException[] = events.map((r, i) => ({
-                    id: String(r.id ?? r.eventId ?? i),
-                    shipmentId: r.shipmentId ?? r.shipmentNumber ?? '',
-                    type: r.exceptionType ?? r.type ?? r.eventType ?? '',
-                    severity: r.severity ?? 'Warning',
-                    status: r.isResolved ? 'Resolved' : r.status === 'In Progress' ? 'In Progress' : 'Open',
-                    description: r.description ?? r.notes ?? '',
-                    location: r.locationName ?? r.location ?? '',
-                    reportedAt: r.eventTimestamp ? new Date(r.eventTimestamp).toLocaleString() : (r.reportedAt ?? r.createdAt ?? ''),
-                    estimatedDelay: r.delayMinutes ? `${r.delayMinutes} min delay` : (r.estimatedDelay ?? 'N/A'),
-                    driver: r.driver ?? r.driverName ?? '',
-                    driverPhone: r.driverPhone ?? '',
-                    customer: r.customer ?? r.customerName ?? '',
-                    assignedTo: r.assignedTo ?? '',
-                    resolvedAt: r.resolvedAt ?? undefined,
-                }));
-                rows.forEach((m, i) => rawOf.current.set(m, events[i] as unknown as Record<string, unknown>));
-                setExceptions(rows);
-            } catch (e) {
-                if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load exceptions');
-            }
-        })();
-        return () => { cancelled = true; };
-    }, [reloadKey]);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setRows(await gpsTrackingService.exceptions('all'));
+    } catch (e: any) {
+      setError(e?.response?.data?.message || e?.message || 'Failed to load exceptions');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    const resolve = async (exc: LogisticsException) => {
-        const raw = rawOf.current.get(exc);
-        if (!raw?.id) return;
-        setBusyId(exc.id);
-        setLoadError(null);
-        try {
-            await LogisticsService.updateRecord('tracking-events', String(raw.id), {
-                isResolved: true,
-                resolvedAt: new Date().toISOString(),
-                status: 'Resolved',
-            });
-            setReloadKey((k) => k + 1);
-        } catch (e) {
-            setLoadError(e instanceof Error ? e.message : 'Could not resolve the exception');
-        } finally {
-            setBusyId(null);
-        }
-    };
+  useEffect(() => {
+    load();
+  }, [load]);
 
-    const getSeverityColor = (severity: string) => {
-        switch (severity) {
-            case 'Critical': return 'bg-red-50 text-red-600 border-red-200';
-            case 'Warning': return 'bg-yellow-50 text-yellow-600 border-yellow-200';
-            default: return 'bg-gray-50 text-gray-600 border-gray-200';
-        }
-    };
+  const scan = async () => {
+    setLoading(true);
+    try {
+      const r = await gpsTrackingService.scanExceptions();
+      toast({ title: r.raised ? `${r.raised} new exception${r.raised > 1 ? 's' : ''}` : 'No new exceptions', description: 'Checked GPS silence and overdue ETAs' });
+    } catch (e: any) {
+      toast({ title: 'Scan failed', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+    }
+    await load();
+  };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'Open': return 'bg-red-500';
-            case 'In Progress': return 'bg-blue-500';
-            case 'Resolved': return 'bg-green-500';
-            default: return 'bg-gray-500';
-        }
-    };
+  const shown = useMemo(
+    () =>
+      rows.filter((r) => {
+        const f =
+          filter === 'all' ||
+          (filter === 'critical' && r.severity === 'Critical' && r.exceptionStatus !== 'Resolved') ||
+          (filter === 'open' && r.exceptionStatus !== 'Resolved') ||
+          (filter === 'in-progress' && (r.exceptionStatus === 'Acknowledged' || r.exceptionStatus === 'Escalated')) ||
+          (filter === 'resolved' && r.exceptionStatus === 'Resolved');
+        const q = search.toLowerCase();
+        const m =
+          !q ||
+          [r.shipmentNumber, r.tripNumber, r.exceptionType, r.description, r.customerName, r.driverName, r.vehicleNumber].some(
+            (v) => v && v.toLowerCase().includes(q),
+          );
+        return f && m;
+      }),
+    [rows, filter, search],
+  );
 
-    const getTypeIcon = (type: string) => {
-        switch (type) {
-            case 'Delay': return <Clock className="w-4 h-4" />;
-            case 'Damage': return <Package className="w-4 h-4" />;
-            case 'Route Deviation': return <MapPin className="w-4 h-4" />;
-            case 'Documentation': return <FileText className="w-4 h-4" />;
-            case 'Temperature': return <AlertTriangle className="w-4 h-4" />;
-            case 'Customer': return <User className="w-4 h-4" />;
-            default: return <AlertCircle className="w-4 h-4" />;
-        }
-    };
+  const resolved = rows.filter((r) => r.exceptionStatus === 'Resolved' && r.resolvedAt);
+  const avgHours = resolved.length
+    ? resolved.reduce((s, r) => s + (new Date(r.resolvedAt!).getTime() - new Date(r.eventTimestamp).getTime()), 0) / resolved.length / 3_600_000
+    : null;
+  const stats = {
+    open: rows.filter((r) => r.exceptionStatus === 'Open').length,
+    critical: rows.filter((r) => r.severity === 'Critical' && r.exceptionStatus !== 'Resolved').length,
+    inProgress: rows.filter((r) => r.exceptionStatus === 'Acknowledged' || r.exceptionStatus === 'Escalated').length,
+    resolved: resolved.length,
+  };
 
-    const filteredExceptions = exceptions.filter(exc => {
-        if (filter === 'all') return true;
-        if (filter === 'critical') return exc.severity === 'Critical';
-        if (filter === 'warning') return exc.severity === 'Warning';
-        if (filter === 'open') return exc.status === 'Open';
-        if (filter === 'resolved') return exc.status === 'Resolved';
-        return true;
-    });
+  const openAction = (kind: Action['kind'], exc: TrackingException) => {
+    setAction({ kind, exc });
+    setText('');
+    setEscalateTo(exc.escalatedTo ?? '');
+  };
 
-    return (
-        <div className="p-6 space-y-3 text-sm font-medium">
-            {loadError && (
-                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">
-                    {loadError}
-                </div>
-            )}
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                        <AlertTriangle className="h-8 w-8 text-orange-600" />
-                        Tracking Exceptions
-                    </h1>
-                    <p className="text-gray-500 mt-1 uppercase text-[10px] font-black tracking-widest leading-none">
-                        Monitor and resolve shipment exceptions in real-time
-                    </p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
-                        <RefreshCw className="w-4 h-4" /> Refresh
-                    </button>
-                    <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
-                        <AlertTriangle className="w-4 h-4" /> Report Exception
-                    </button>
-                </div>
-            </div>
+  const submitAction = async () => {
+    if (!action) return;
+    if (action.kind === 'resolve' && !text.trim()) return toast({ title: 'Describe how it was resolved', variant: 'destructive' });
+    if (action.kind === 'escalate' && !escalateTo.trim()) return toast({ title: 'Say who it is escalated to', variant: 'destructive' });
+    setSaving(true);
+    try {
+      if (action.kind === 'acknowledge') await gpsTrackingService.acknowledge(action.exc.id, text || undefined);
+      if (action.kind === 'escalate') await gpsTrackingService.escalate(action.exc.id, escalateTo.trim(), text || undefined);
+      if (action.kind === 'resolve') await gpsTrackingService.resolve(action.exc.id, text.trim());
+      toast({ title: `Exception ${action.kind === 'acknowledge' ? 'acknowledged' : action.kind === 'escalate' ? 'escalated' : 'resolved'}` });
+      setAction(null);
+      await load();
+    } catch (e: any) {
+      toast({ title: 'Could not update the exception', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
 
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
-                <div className="bg-white p-3 rounded-xl border border-gray-100 shadow-sm">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Exceptions</p>
-                            <p className="text-2xl font-black text-gray-900 mt-1 italic tracking-tighter">{exceptionStats.total}</p>
-                        </div>
-                        <div className="p-2 bg-gray-100 rounded-lg text-gray-600">
-                            <AlertCircle className="w-4 h-4" />
-                        </div>
-                    </div>
-                </div>
+  const openReport = async () => {
+    setReport({ shipmentId: '', exceptionType: 'Delay', severity: 'Warning', description: '', locationName: '' });
+    if (!shipments.length) {
+      try {
+        setShipments(await gpsTrackingService.shipments());
+      } catch {
+        setShipments([]);
+      }
+    }
+  };
 
-                <div className="bg-white p-3 rounded-xl border border-red-100 shadow-sm">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-[10px] font-black text-red-500 uppercase tracking-widest">Critical</p>
-                            <p className="text-2xl font-black text-red-600 mt-1 italic tracking-tighter">{exceptionStats.critical}</p>
-                        </div>
-                        <div className="p-2 bg-red-50 rounded-lg text-red-600">
-                            <XCircle className="w-4 h-4" />
-                        </div>
-                    </div>
-                </div>
+  const submitReport = async () => {
+    if (!report) return;
+    if (!report.shipmentId || !report.description.trim()) return toast({ title: 'Pick a shipment and describe the exception', variant: 'destructive' });
+    setSaving(true);
+    try {
+      await gpsTrackingService.reportException({
+        shipmentId: report.shipmentId,
+        exceptionType: report.exceptionType,
+        severity: report.severity as 'Info' | 'Warning' | 'Error' | 'Critical',
+        description: report.description.trim(),
+        locationName: report.locationName || undefined,
+      });
+      toast({ title: 'Exception reported' });
+      setReport(null);
+      setFilter('open');
+      await load();
+    } catch (e: any) {
+      toast({ title: 'Could not report the exception', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  };
 
-                <div className="bg-white p-3 rounded-xl border border-yellow-100 shadow-sm">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-[10px] font-black text-yellow-600 uppercase tracking-widest">Warning</p>
-                            <p className="text-2xl font-black text-yellow-600 mt-1 italic tracking-tighter">{exceptionStats.warning}</p>
-                        </div>
-                        <div className="p-2 bg-yellow-50 rounded-lg text-yellow-600">
-                            <AlertTriangle className="w-4 h-4" />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-white p-3 rounded-xl border border-green-100 shadow-sm">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-[10px] font-black text-green-600 uppercase tracking-widest">Resolved</p>
-                            <p className="text-2xl font-black text-green-600 mt-1 italic tracking-tighter">{exceptionStats.resolved}</p>
-                        </div>
-                        <div className="p-2 bg-green-50 rounded-lg text-green-600">
-                            <CheckCircle2 className="w-4 h-4" />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="bg-gray-900 p-3 rounded-xl text-white shadow-xl">
-                    <div className="flex justify-between items-start">
-                        <div>
-                            <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Avg Resolution</p>
-                            <p className="text-2xl font-black text-white mt-1 italic tracking-tighter">{exceptionStats.avgResolutionTime}</p>
-                        </div>
-                        <div className="p-2 bg-gray-800 rounded-lg text-orange-500">
-                            <Clock className="w-4 h-4" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Filters & Search */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-wrap">
-                        {['all', 'critical', 'warning', 'open', 'resolved'].map((f) => (
-                            <button
-                                key={f}
-                                onClick={() => setFilter(f)}
-                                className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${filter === f
-                                        ? 'bg-orange-600 text-white'
-                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                                    }`}
-                            >
-                                {f}
-                            </button>
-                        ))}
-                    </div>
-                    <div className="relative w-full sm:w-64">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                        <input
-                            type="text"
-                            placeholder="Search exceptions..."
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-xs"
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* Exceptions List */}
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-                <div className="divide-y divide-gray-50">
-                    {filteredExceptions.map((exception) => (
-                        <div
-                            key={exception.id}
-                            className="p-4 hover:bg-gray-50 transition-colors cursor-pointer group"
-                            onClick={() => setSelectedException(exception)}
-                        >
-                            <div className="flex items-start gap-2">
-                                {/* Status Indicator */}
-                                <div className={`w-2 h-2 rounded-full mt-2 ${getStatusColor(exception.status)}`}></div>
-
-                                {/* Main Content */}
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-start justify-between gap-2">
-                                        <div>
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="font-black text-gray-900 group-hover:text-orange-600 transition-colors">
-                                                    {exception.id}
-                                                </span>
-                                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getSeverityColor(exception.severity)}`}>
-                                                    {getTypeIcon(exception.type)}
-                                                    {exception.type}
-                                                </span>
-                                                <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase ${exception.status === 'Open' ? 'bg-red-100 text-red-600' :
-                                                        exception.status === 'In Progress' ? 'bg-blue-100 text-blue-600' : 'bg-green-100 text-green-600'
-                                                    }`}>
-                                                    {exception.status}
-                                                </span>
-                                            </div>
-                                            <p className="text-[11px] text-gray-700 font-bold">{exception.description}</p>
-                                            <div className="flex items-center gap-2 mt-2 text-[10px] text-gray-500">
-                                                <span className="flex items-center gap-1">
-                                                    <Package className="w-3 h-3" /> {exception.shipmentId}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <MapPin className="w-3 h-3" /> {exception.location}
-                                                </span>
-                                                <span className="flex items-center gap-1">
-                                                    <Clock className="w-3 h-3" /> {exception.reportedAt}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div className="text-right flex-shrink-0">
-                                            <p className="text-[10px] font-black text-orange-600">{exception.estimatedDelay}</p>
-                                            <p className="text-[10px] text-gray-400 mt-1">{exception.customer}</p>
-                                            <div className="flex items-center gap-2 mt-2 justify-end">
-                                                <button title="Details" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(exception) })} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">
-                                                    <Eye className="w-3 h-3" />
-                                                </button>
-                                                {exception.status !== 'Resolved' && (
-                                                    <button title="Mark resolved" disabled={busyId === exception.id} onClick={() => resolve(exception)} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50">
-                                                        <CheckCircle2 className="w-3 h-3" />
-                                                    </button>
-                                                )}
-                                                {exception.driverPhone && (
-                                                    <a title={`Call ${exception.driver}`} href={`tel:${exception.driverPhone}`} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors opacity-0 group-hover:opacity-100">
-                                                        <Phone className="w-3 h-3" />
-                                                    </a>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                <div className="bg-red-50 p-3 rounded-xl border border-red-100">
-                    <h4 className="text-xs font-black text-red-800 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4" /> Critical Actions Required
-                    </h4>
-                    <p className="text-[11px] text-red-700">
-                        {exceptions.filter((e) => e.severity === 'Critical' && e.status !== 'Resolved').length} critical exceptions are unresolved.
-                    </p>
-                    <button onClick={() => setFilter('critical')} className="mt-3 text-[10px] font-black text-red-800 uppercase tracking-widest flex items-center gap-1 hover:text-red-900">
-                        View Critical <ChevronRight className="w-3 h-3" />
-                    </button>
-                </div>
-
-                <div className="bg-blue-50 p-3 rounded-xl border border-blue-100">
-                    <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <Clock className="w-4 h-4" /> Pending Resolution
-                    </h4>
-                    <p className="text-[11px] text-blue-700">
-                        {exceptions.filter((e) => e.status !== 'Resolved').length} exceptions are open or in progress.
-                    </p>
-                    <button onClick={() => setFilter('open')} className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
-                        View Open <ChevronRight className="w-3 h-3" />
-                    </button>
-                </div>
-
-                <div className="bg-green-50 p-3 rounded-xl border border-green-100">
-                    <h4 className="text-xs font-black text-green-800 uppercase tracking-widest mb-2 flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4" /> Recently Resolved
-                    </h4>
-                    <p className="text-[11px] text-green-700">
-                        {exceptions.filter((e) => e.status === 'Resolved').length} exceptions have been resolved.
-                    </p>
-                    <button onClick={() => setFilter('resolved')} className="mt-3 text-[10px] font-black text-green-800 uppercase tracking-widest flex items-center gap-1 hover:text-green-900">
-                        View History <ChevronRight className="w-3 h-3" />
-                    </button>
-                </div>
-            </div>
-            <RecordDialogHost
-                state={dialog}
-                setState={setDialog}
-                onSaved={() => setReloadKey((k) => k + 1)}
-                resource="tracking-events"
-                noun="Exception"
-                fields={TRACKING_EXCEPTION_FIELDS}
-                save={(v, record) =>
-                    record?.id
-                        ? LogisticsService.updateRecord('tracking-events', String(record.id), v)
-                        : LogisticsService.createRecord('tracking-events', { ...v, isException: true, isResolved: false })
-                }
-            />
+  return (
+    <div className="space-y-3 p-6 text-sm">
+      {error && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-red-700">{error}</div>}
+      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+            <AlertTriangle className="h-8 w-8 text-orange-600" /> Tracking Exceptions
+          </h1>
+          <p className="text-gray-500">Delays, silent GPS and incidents on the road: acknowledge, escalate and resolve</p>
         </div>
-    );
+        <div className="flex gap-2">
+          <button onClick={scan} disabled={loading} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh &amp; scan
+          </button>
+          <button onClick={openReport} className="flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-2 text-white hover:bg-orange-700">
+            <Plus className="h-4 w-4" /> Report Exception
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+        {[
+          { label: 'Open', value: stats.open, f: 'open' as const, icon: <AlertCircle className="h-5 w-5 text-red-600" /> },
+          { label: 'Critical', value: stats.critical, f: 'critical' as const, icon: <AlertTriangle className="h-5 w-5 text-red-700" /> },
+          { label: 'In progress', value: stats.inProgress, f: 'in-progress' as const, icon: <Clock className="h-5 w-5 text-blue-600" /> },
+          { label: 'Resolved', value: stats.resolved, f: 'resolved' as const, icon: <CheckCircle2 className="h-5 w-5 text-green-600" /> },
+          { label: 'Avg resolution', value: avgHours == null ? '-' : `${avgHours.toFixed(1)} h`, f: 'all' as const, icon: <ShieldCheck className="h-5 w-5 text-gray-600" /> },
+        ].map((c) => (
+          <button key={c.label} onClick={() => setFilter(c.f)} className={`rounded-lg border p-3 text-left ${filter === c.f ? 'border-orange-400 bg-orange-50' : 'border-gray-200 bg-white'}`}>
+            <div className="flex items-center justify-between text-gray-600">{c.label}{c.icon}</div>
+            <div className="mt-1 text-2xl font-bold text-gray-900">{c.value}</div>
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-3">
+        <Search className="h-4 w-4 text-gray-400" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search shipment, trip, driver, type" className="flex-1 outline-none" />
+        <select value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} className="rounded border px-2 py-1">
+          <option value="open">Not resolved</option>
+          <option value="critical">Critical</option>
+          <option value="in-progress">In progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="all">All</option>
+        </select>
+      </div>
+
+      <div className="space-y-2">
+        {shown.length === 0 && <p className="rounded-lg border border-dashed p-6 text-center text-gray-500">{loading ? 'Loading...' : 'No exceptions'}</p>}
+        {shown.map((r) => {
+          const lat = toNum(r.latitude);
+          const lng = toNum(r.longitude);
+          return (
+            <div key={r.id} className="rounded-lg border border-gray-200 bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={`h-2 w-2 rounded-full ${STATUS_DOT[r.exceptionStatus]}`} />
+                    <span className="font-semibold text-gray-900">{r.exceptionType || r.eventType}</span>
+                    <span className={`rounded border px-2 py-0.5 text-xs ${SEVERITY[r.severity] ?? SEVERITY.Info}`}>{r.severity}</span>
+                    <span className="text-xs text-gray-500">{r.exceptionStatus}</span>
+                    <span className="font-mono text-xs text-gray-400">{r.eventNumber}</span>
+                  </div>
+                  <p className="text-gray-700">{r.description}</p>
+                  <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+                    {r.shipmentNumber && <span>Shipment {r.shipmentNumber}</span>}
+                    {r.tripNumber && <span>Trip {r.tripNumber}</span>}
+                    {r.customerName && <span>{r.customerName}</span>}
+                    {r.vehicleNumber && <span>{r.vehicleNumber}</span>}
+                    {r.driverName && <span>{r.driverName}</span>}
+                    {r.delayMinutes ? <span className="text-red-600">{r.delayMinutes} min late</span> : null}
+                    <span>Raised {fmt(r.eventTimestamp)}</span>
+                    {lat != null && lng != null && (
+                      <a href={osmUrl(lat, lng)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-blue-600 hover:underline">
+                        <MapPin className="h-3 w-3" /> {r.locationName || `${lat.toFixed(4)}, ${lng.toFixed(4)}`}
+                      </a>
+                    )}
+                  </div>
+                  {(r.acknowledgedAt || r.escalatedAt || r.resolvedAt) && (
+                    <div className="text-xs text-gray-500">
+                      {r.acknowledgedAt && <span className="mr-3">Acknowledged by {r.acknowledgedBy} {fmt(r.acknowledgedAt)}</span>}
+                      {r.escalatedAt && <span className="mr-3">Escalated to {r.escalatedTo} by {r.escalatedBy} {fmt(r.escalatedAt)}</span>}
+                      {r.resolvedAt && <span>Resolved by {r.resolvedBy} {fmt(r.resolvedAt)}: {r.resolutionAction}</span>}
+                    </div>
+                  )}
+                  {r.notes && <pre className="whitespace-pre-wrap font-sans text-xs text-gray-500">{r.notes}</pre>}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {r.driverPhone && (
+                    <a href={`tel:${r.driverPhone}`} title="Call driver" className="rounded-lg bg-gray-100 p-2 text-gray-600 hover:bg-gray-200"><Phone className="h-4 w-4" /></a>
+                  )}
+                  {r.shipmentId ? (
+                    <Link href={`/logistics/tracking/view/${r.shipmentId}`} title="View shipment" className="rounded-lg bg-gray-100 p-2 text-gray-600 hover:bg-gray-200"><Eye className="h-4 w-4" /></Link>
+                  ) : r.tripId ? (
+                    <Link href={`/logistics/tracking/trace?tripId=${r.tripId}`} title="View trip" className="rounded-lg bg-gray-100 p-2 text-gray-600 hover:bg-gray-200"><Eye className="h-4 w-4" /></Link>
+                  ) : null}
+                  {r.exceptionStatus === 'Open' && (
+                    <button onClick={() => openAction('acknowledge', r)} className="rounded-lg border border-blue-200 px-3 py-1.5 text-blue-700 hover:bg-blue-50">Acknowledge</button>
+                  )}
+                  {r.exceptionStatus !== 'Resolved' && (
+                    <>
+                      <button onClick={() => openAction('escalate', r)} className="flex items-center gap-1 rounded-lg border border-purple-200 px-3 py-1.5 text-purple-700 hover:bg-purple-50">
+                        <ArrowUpCircle className="h-4 w-4" /> Escalate
+                      </button>
+                      <button onClick={() => openAction('resolve', r)} className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-white hover:bg-green-700">
+                        <CheckCircle2 className="h-4 w-4" /> Resolve
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {action && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md space-y-3 rounded-lg bg-white p-5">
+            <h3 className="text-lg font-semibold capitalize">{action.kind} exception</h3>
+            <p className="text-gray-600">{action.exc.exceptionType}: {action.exc.description}</p>
+            {action.kind === 'escalate' && (
+              <label className="block">
+                <span className="text-gray-700">Escalate to</span>
+                <input value={escalateTo} onChange={(e) => setEscalateTo(e.target.value)} placeholder="Person or team" className="mt-1 w-full rounded-lg border px-3 py-2" />
+              </label>
+            )}
+            <label className="block">
+              <span className="text-gray-700">{action.kind === 'resolve' ? 'Resolution' : 'Note (optional)'}</span>
+              <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} className="mt-1 w-full rounded-lg border px-3 py-2" />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setAction(null)} className="rounded-lg border px-4 py-2">Cancel</button>
+              <button onClick={submitAction} disabled={saving} className="rounded-lg bg-orange-600 px-4 py-2 text-white disabled:opacity-50">{saving ? 'Saving...' : 'Confirm'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {report && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md space-y-3 rounded-lg bg-white p-5">
+            <h3 className="text-lg font-semibold">Report exception</h3>
+            <label className="block">
+              <span className="text-gray-700">Shipment</span>
+              <select value={report.shipmentId} onChange={(e) => setReport({ ...report, shipmentId: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2">
+                <option value="">Select...</option>
+                {shipments.map((s) => (
+                  <option key={s.id} value={s.id}>{s.shipmentNumber} · {s.status} · {s.destinationName || s.destinationCity || ''}</option>
+                ))}
+              </select>
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <label className="block">
+                <span className="text-gray-700">Type</span>
+                <select value={report.exceptionType} onChange={(e) => setReport({ ...report, exceptionType: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2">
+                  {TYPES.map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-gray-700">Severity</span>
+                <select value={report.severity} onChange={(e) => setReport({ ...report, severity: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2">
+                  {['Info', 'Warning', 'Error', 'Critical'].map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </label>
+            </div>
+            <label className="block">
+              <span className="text-gray-700">Location (optional)</span>
+              <input value={report.locationName} onChange={(e) => setReport({ ...report, locationName: e.target.value })} className="mt-1 w-full rounded-lg border px-3 py-2" />
+            </label>
+            <label className="block">
+              <span className="text-gray-700">What happened</span>
+              <textarea value={report.description} onChange={(e) => setReport({ ...report, description: e.target.value })} rows={3} className="mt-1 w-full rounded-lg border px-3 py-2" />
+            </label>
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setReport(null)} className="rounded-lg border px-4 py-2">Cancel</button>
+              <button onClick={submitReport} disabled={saving} className="rounded-lg bg-orange-600 px-4 py-2 text-white disabled:opacity-50">{saving ? 'Saving...' : 'Report'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

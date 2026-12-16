@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { gpsTrackingService, LogisticsShipment, Trace } from '@/services/gps-tracking.service';
+import TraceView, { fmt } from '@/components/logistics/TraceView';
+import { useToast } from '@/hooks/use-toast';
 import {
     Truck,
     User,
@@ -25,7 +30,87 @@ interface CrateRow {
 
 export default function DispatchControlPage() {
     const { id: projectId } = useParams() as { id: string };
-    const [status, setStatus] = useState<'LOADING' | 'IN_TRANSIT' | 'DELIVERED'>('LOADING');
+    const { toast } = useToast();
+    const [shipments, setShipments] = useState<LogisticsShipment[]>([]);
+    const [shipmentId, setShipmentId] = useState<string>('');
+    const [trace, setTrace] = useState<Trace | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [linking, setLinking] = useState<LogisticsShipment[] | null>(null);
+    const [proofs, setProofs] = useState<number>(0);
+    const shipment = shipments.find((s) => s.id === shipmentId) ?? null;
+    const status: 'LOADING' | 'IN_TRANSIT' | 'DELIVERED' =
+        !shipment || ['Draft', 'Confirmed'].includes(shipment.status)
+            ? 'LOADING'
+            : shipment.status === 'Delivered' || shipment.status === 'Partially Delivered'
+                ? 'DELIVERED'
+                : 'IN_TRANSIT';
+
+    const loadShipments = async (keep?: string) => {
+        try {
+            const rows = await gpsTrackingService.shipments({ projectId });
+            setShipments(rows);
+            const active = rows.find((r) => r.id === keep) ?? rows.find((r) => !['Cancelled', 'Returned'].includes(r.status)) ?? rows[0];
+            setShipmentId(active?.id ?? '');
+        } catch { setShipments([]); }
+    };
+
+    useEffect(() => { loadShipments(); }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (!shipmentId) { setTrace(null); setProofs(0); return; }
+        gpsTrackingService.shipmentTrace(shipmentId).then(setTrace).catch(() => setTrace(null));
+        AttachmentsService.list('logistics-shipment-loading', shipmentId).then((a) => setProofs(a.length)).catch(() => setProofs(0));
+    }, [shipmentId]);
+
+    const updateTransit = async () => {
+        if (!shipment) {
+            try {
+                const all = await gpsTrackingService.shipments();
+                setLinking(all.filter((s) => !s.projectId && !['Delivered', 'Cancelled'].includes(s.status)));
+            } catch (e: any) {
+                toast({ title: 'Could not load shipments', description: e?.message, variant: 'destructive' });
+            }
+            return;
+        }
+        if (siteReady === false && ['Draft', 'Confirmed'].includes(shipment.status)) {
+            toast({ title: 'Site is not ready', description: 'Dispatch stays locked until the site readiness checks pass.', variant: 'destructive' });
+            return;
+        }
+        setBusy(true);
+        try {
+            if (['Draft', 'Confirmed'].includes(shipment.status)) await gpsTrackingService.dispatch(shipment.id);
+            else if (shipment.status === 'Dispatched') await gpsTrackingService.markInTransit(shipment.id);
+            toast({ title: 'Transit updated' });
+            await loadShipments(shipment.id);
+            setTrace(await gpsTrackingService.shipmentTrace(shipment.id));
+        } catch (e: any) {
+            toast({ title: 'Could not update transit', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const linkShipment = async (id: string) => {
+        try {
+            await gpsTrackingService.updateShipment(id, { projectId });
+            setLinking(null);
+            toast({ title: 'Shipment linked to this project' });
+            await loadShipments(id);
+        } catch (e: any) {
+            toast({ title: 'Could not link the shipment', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+        }
+    };
+
+    const uploadProof = async (files: FileList | null) => {
+        if (!files?.length || !shipment) return;
+        try {
+            for (const f of Array.from(files)) await AttachmentsService.upload(f, 'logistics-shipment-loading', shipment.id);
+            setProofs((n) => n + files.length);
+            toast({ title: 'Loading proof uploaded' });
+        } catch (e: any) {
+            toast({ title: 'Upload failed', description: e?.message, variant: 'destructive' });
+        }
+    };
     const [crates, setCrates] = useState<CrateRow[]>([]);
     const [siteReady, setSiteReady] = useState<boolean | null>(null);
 
@@ -78,7 +163,21 @@ export default function DispatchControlPage() {
                         }`}>
                         {status}
                     </span>
-                    <button className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg border-b-2 border-slate-950">Update Transit</button>
+                    {shipments.length > 1 && (
+                        <select value={shipmentId} onChange={(e) => setShipmentId(e.target.value)} className="rounded-lg border px-2 py-1.5 text-xs font-bold">
+                            {shipments.map((sh) => <option key={sh.id} value={sh.id}>{sh.shipmentNumber} · {sh.status}</option>)}
+                        </select>
+                    )}
+                    {shipment && ['Dispatched', 'In Transit', 'Out for Delivery'].includes(shipment.status) ? (
+                        <Link href={`/logistics/tracking/pod?shipmentId=${shipment.id}`} className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg">
+                            {shipment.status === 'Dispatched' ? 'Capture POD' : 'Confirm Delivery'}
+                        </Link>
+                    ) : null}
+                    {(!shipment || ['Draft', 'Confirmed', 'Dispatched'].includes(shipment.status)) && (
+                        <button onClick={updateTransit} disabled={busy} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg border-b-2 border-slate-950 disabled:opacity-50">
+                            {!shipment ? 'Link Shipment' : shipment.status === 'Dispatched' ? 'Mark In Transit' : 'Dispatch'}
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -95,7 +194,7 @@ export default function DispatchControlPage() {
                                     </div>
                                     <div className="space-y-1">
                                         <div className="text-[10px] font-black text-slate-400 uppercase">Vehicle No</div>
-                                        <div className="text-xs font-black text-slate-900">DXB-77421</div>
+                                        <div className="text-xs font-black text-slate-900">{trace?.vehicle || 'Not assigned'}</div>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">
@@ -104,16 +203,17 @@ export default function DispatchControlPage() {
                                     </div>
                                     <div className="space-y-1">
                                         <div className="text-[10px] font-black text-slate-400 uppercase">Driver Name</div>
-                                        <div className="text-xs font-black text-slate-900">Satoshi Nakamoto</div>
+                                        <div className="text-xs font-black text-slate-900">{trace?.driver || 'Not assigned'}</div>
                                     </div>
                                 </div>
                             </div>
-                            <div className="p-4 bg-slate-50 rounded-2xl flex flex-col justify-center items-center gap-3 border-2 border-dashed border-gray-200 hover:border-indigo-300 transition-all group">
+                            <label className={`p-4 bg-slate-50 rounded-2xl flex flex-col justify-center items-center gap-3 border-2 border-dashed border-gray-200 hover:border-indigo-300 transition-all group ${shipment ? 'cursor-pointer' : 'opacity-50'}`}>
+                                <input type="file" accept="image/*,application/pdf" multiple className="hidden" disabled={!shipment} onChange={(e) => uploadProof(e.target.files)} />
                                 <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center text-slate-300 group-hover:text-indigo-500 transition-colors shadow-sm">
                                     <Camera className="w-6 h-6" />
                                 </div>
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Upload Loading Proof</span>
-                            </div>
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{shipment ? `Upload Loading Proof${proofs ? ` (${proofs} uploaded)` : ''}` : 'Link a shipment first'}</span>
+                            </label>
                         </div>
 
                         <div className="space-y-3 pt-4 border-t border-gray-50">
@@ -143,27 +243,41 @@ export default function DispatchControlPage() {
                         <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Transit Tracker</div>
                         <div className="space-y-8 relative">
                             <div className="absolute left-4 top-2 bottom-2 w-0.5 bg-slate-800"></div>
-                            <div className="flex gap-6 relative">
-                                <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/20 z-10"><CheckCircle2 className="w-4 h-4" /></div>
-                                <div className="space-y-1">
-                                    <div className="text-[10px] font-black text-emerald-400 uppercase">Loaded</div>
-                                    <div className="text-xs font-black italic">Feb 06, 09:30 AM</div>
+                            {[
+                                {
+                                    label: 'Loaded',
+                                    done: status !== 'LOADING',
+                                    text: shipment ? (shipment.dispatchedDate || shipment.actualPickupDate ? fmt(shipment.dispatchedDate || shipment.actualPickupDate) : 'Loading in progress') : 'No shipment linked',
+                                    icon: <CheckCircle2 className="w-4 h-4" />,
+                                    color: 'bg-emerald-500', tone: 'text-emerald-400',
+                                },
+                                {
+                                    label: 'In Transit',
+                                    done: status !== 'LOADING',
+                                    text: shipment && status !== 'LOADING'
+                                        ? (shipment.arrivedAt ? `At site since ${fmt(shipment.arrivedAt)}` : `En-route to ${shipment.destinationName || 'site'}${trace?.distanceRemainingKm != null ? ` · ${trace.distanceRemainingKm} km left` : ''}`)
+                                        : 'Not dispatched',
+                                    icon: <Clock className="w-4 h-4" />,
+                                    color: 'bg-amber-500', tone: 'text-amber-400',
+                                },
+                                {
+                                    label: 'Delivered',
+                                    done: status === 'DELIVERED',
+                                    text: status === 'DELIVERED'
+                                        ? `${fmt(shipment?.actualDeliveryDate)}${shipment?.deliveredToName ? ` · ${shipment.deliveredToName}` : ''}`
+                                        : `ETA ${fmt(shipment?.estimatedDeliveryDate || shipment?.plannedDeliveryDate)}`,
+                                    icon: <MapPin className="w-4 h-4" />,
+                                    color: 'bg-emerald-500', tone: 'text-emerald-400',
+                                },
+                            ].map((step) => (
+                                <div key={step.label} className={`flex gap-6 relative ${step.done ? '' : 'opacity-40'}`}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${step.done ? step.color : 'bg-slate-700'}`}>{step.icon}</div>
+                                    <div className="space-y-1">
+                                        <div className={`text-[10px] font-black uppercase ${step.done ? step.tone : 'text-slate-400'}`}>{step.label}</div>
+                                        <div className="text-xs font-black italic">{step.text}</div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex gap-6 relative">
-                                <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center shadow-lg shadow-amber-500/20 z-10"><Clock className="w-4 h-4 border-2 border-white rounded-full" /></div>
-                                <div className="space-y-1">
-                                    <div className="text-[10px] font-black text-amber-400 uppercase">In Transit</div>
-                                    <div className="text-xs font-black italic">En-route to Abu Dhabi Site</div>
-                                </div>
-                            </div>
-                            <div className="flex gap-6 relative opacity-30">
-                                <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center z-10"><MapPin className="w-4 h-4" /></div>
-                                <div className="space-y-1">
-                                    <div className="text-[10px] font-black text-slate-400 uppercase">Delivered</div>
-                                    <div className="text-xs font-black italic">Awaiting ETA</div>
-                                </div>
-                            </div>
+                            ))}
                         </div>
                         <div className="absolute bottom-0 right-0 p-8 opacity-5">
                             <Truck className="w-32 h-32" />
@@ -190,6 +304,40 @@ export default function DispatchControlPage() {
                     </div>
                 </div>
             </div>
+
+            {trace && (
+                <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 space-y-3">
+                    <div className="flex items-center justify-between">
+                        <h2 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Live Tracking · {trace.number}</h2>
+                        <Link href={`/logistics/tracking/view/${trace.id}`} className="text-xs font-bold text-indigo-600 hover:underline">Open in Logistics</Link>
+                    </div>
+                    <TraceView trace={trace} mapHeight={320} />
+                </div>
+            )}
+
+            {linking && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5">
+                        <h3 className="text-lg font-bold">Link a shipment to this project</h3>
+                        {linking.length === 0 ? (
+                            <p className="text-sm text-gray-500">No unlinked open shipments. Create one in Logistics &gt; Shipping first.</p>
+                        ) : (
+                            <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
+                                {linking.map((sh) => (
+                                    <li key={sh.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                                        <span><span className="font-mono font-bold">{sh.shipmentNumber}</span> · {sh.status} · {sh.destinationName || sh.destinationCity || ''}</span>
+                                        <button onClick={() => linkShipment(sh.id)} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white">Link</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                        <div className="flex justify-between">
+                            <Link href={`/logistics/shipping/add?projectId=${projectId}`} className="rounded-lg border px-4 py-2 text-sm">New shipment</Link>
+                            <button onClick={() => setLinking(null)} className="rounded-lg border px-4 py-2 text-sm">Close</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
