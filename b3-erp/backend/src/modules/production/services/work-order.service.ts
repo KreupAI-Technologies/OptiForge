@@ -301,6 +301,42 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
+  /**
+   * Put an in-progress work order on hold (GAP-23: "Pause job" on the finite
+   * schedule). The reason is appended to the work order notes so the hold is
+   * visible on the record.
+   */
+  async hold(id: string, reason?: string): Promise<WorkOrderResponseDto> {
+    const workOrder = await this.workOrderRepository.findOne({ where: { id } });
+    if (!workOrder) {
+      throw new NotFoundException(`Work Order with ID ${id} not found`);
+    }
+    if (workOrder.status !== WorkOrderStatus.IN_PROGRESS) {
+      throw new BadRequestException('Only in-progress work orders can be put on hold');
+    }
+    workOrder.status = WorkOrderStatus.ON_HOLD;
+    const line = `[${new Date().toISOString()}] On hold${reason ? `: ${reason}` : ''}`;
+    workOrder.notes = workOrder.notes ? `${workOrder.notes}\n${line}` : line;
+    const saved = await this.workOrderRepository.save(workOrder);
+    return this.mapToResponseDto(saved);
+  }
+
+  /** Resume a work order that is on hold. */
+  async resume(id: string): Promise<WorkOrderResponseDto> {
+    const workOrder = await this.workOrderRepository.findOne({ where: { id } });
+    if (!workOrder) {
+      throw new NotFoundException(`Work Order with ID ${id} not found`);
+    }
+    if (workOrder.status !== WorkOrderStatus.ON_HOLD) {
+      throw new BadRequestException('Only work orders on hold can be resumed');
+    }
+    workOrder.status = WorkOrderStatus.IN_PROGRESS;
+    const line = `[${new Date().toISOString()}] Resumed`;
+    workOrder.notes = workOrder.notes ? `${workOrder.notes}\n${line}` : line;
+    const saved = await this.workOrderRepository.save(workOrder);
+    return this.mapToResponseDto(saved);
+  }
+
   async close(id: string, closedBy: string): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },

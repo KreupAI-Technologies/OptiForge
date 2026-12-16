@@ -1,330 +1,162 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ClipboardCheck, CheckCircle, XCircle, AlertTriangle, TrendingUp, Download, RefreshCw, Settings, Eye, FileText, Plus, Edit } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ClipboardCheck, Download, RefreshCw, CheckCircle, XCircle, FileWarning } from 'lucide-react';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { exportToCsv } from '@/lib/export';
+import { LoadState, NoticeBar, StatCard, StatusBadge, fmtDate, fmtNum, useActionRunner, useApiList, avg } from './advanced/shared';
 
-export type InspectionStatus = 'passed' | 'failed' | 'pending' | 'conditional';
-export type InspectionType = 'first-piece' | 'in-process' | 'final' | 'dimensional' | 'visual';
+/**
+ * Quality inspections from /quality/inspection with approve / reject, and
+ * "Raise NCR" creating a production NCR from a failed inspection. GAP-23.
+ */
+export default function QualityChecks() {
+  const inspections = useApiList(() => api.getInspections());
+  const ncrs = useApiList(() => api.getNcrs());
+  const [filter, setFilter] = useState<string>('all');
+  const { notice, setNotice, busy, run } = useActionRunner(async () => {
+    await Promise.all([inspections.reload(), ncrs.reload()]);
+  });
 
-export interface QualityInspection {
-  id: string;
-  inspectionNumber: string;
-  productName: string;
-  type: InspectionType;
-  status: InspectionStatus;
-  inspector: string;
-  timestamp: string;
-  samplesChecked: number;
-  defectsFound: number;
-  specifications: { parameter: string; target: number; actual: number; tolerance: number; status: 'pass' | 'fail' }[];
-}
+  const rows = useMemo(
+    () => inspections.items.filter((i: any) => filter === 'all' || i.status === filter),
+    [inspections.items, filter],
+  );
+  const statuses = useMemo(
+    () => Array.from(new Set(inspections.items.map((i: any) => String(i.status)))).sort(),
+    [inspections.items],
+  );
 
-const QualityChecks: React.FC = () => {
-  const inspections: QualityInspection[] = [
-    {
-      id: 'QC001',
-      inspectionNumber: 'INS-2025-1001',
-      productName: 'Precision Gear',
-      type: 'dimensional',
-      status: 'passed',
-      inspector: 'John Smith',
-      timestamp: '2025-10-24 10:30',
-      samplesChecked: 5,
-      defectsFound: 0,
-      specifications: [
-        { parameter: 'Outer Diameter', target: 50.0, actual: 50.02, tolerance: 0.05, status: 'pass' },
-        { parameter: 'Inner Diameter', target: 30.0, actual: 29.98, tolerance: 0.05, status: 'pass' },
-        { parameter: 'Thickness', target: 10.0, actual: 10.01, tolerance: 0.03, status: 'pass' },
-      ],
-    },
-    {
-      id: 'QC002',
-      inspectionNumber: 'INS-2025-1002',
-      productName: 'Motor Housing',
-      type: 'visual',
-      status: 'failed',
-      inspector: 'Sarah Johnson',
-      timestamp: '2025-10-24 11:15',
-      samplesChecked: 3,
-      defectsFound: 2,
-      specifications: [
-        { parameter: 'Surface Finish', target: 100, actual: 85, tolerance: 10, status: 'fail' },
-        { parameter: 'Coating Thickness', target: 50, actual: 42, tolerance: 5, status: 'fail' },
-      ],
-    },
-    {
-      id: 'QC003',
-      inspectionNumber: 'INS-2025-1003',
-      productName: 'Valve Body',
-      type: 'first-piece',
-      status: 'pending',
-      inspector: 'Mike Chen',
-      timestamp: '2025-10-24 12:00',
-      samplesChecked: 1,
-      defectsFound: 0,
-      specifications: [],
-    },
-  ];
+  const handleExportQualityReport = () =>
+    exportToCsv('quality-inspections', rows, [
+      { key: 'inspectionNumber', label: 'Inspection' },
+      { key: 'inspectionType', label: 'Type' },
+      { key: 'itemCode', label: 'Item code' },
+      { key: 'itemName', label: 'Item' },
+      { key: 'status', label: 'Status' },
+      { key: 'result', label: 'Result' },
+      { key: 'sampleSize', label: 'Sample' },
+      { key: 'acceptedQuantity', label: 'Accepted' },
+      { key: 'rejectedQuantity', label: 'Rejected' },
+      { key: 'defectRate', label: 'Defect rate %' },
+      { key: 'scheduledDate', label: 'Scheduled' },
+    ]);
 
-  const getStatusColor = (status: InspectionStatus): string => {
-    switch (status) {
-      case 'passed': return 'bg-green-100 text-green-800';
-      case 'failed': return 'bg-red-100 text-red-800';
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'conditional': return 'bg-orange-100 text-orange-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
+  const handleApproveInspection = (i: any) => run(i.id, () => api.approveInspection(i.id), `${i.inspectionNumber} approved.`);
+
+  const handleRejectInspection = (i: any) => {
+    const reason = window.prompt(`Reason for rejecting ${i.inspectionNumber}?`, '');
+    if (!reason) return;
+    run(i.id, () => api.rejectInspection(i.id, reason), `${i.inspectionNumber} rejected.`);
   };
 
-  // Handler functions
-  const handleRefreshInspections = () => {
-    console.log('Refreshing quality inspections...');
-    alert('Refreshing quality inspection data...\n\nAll pending and recent inspections will be updated.');
-  };
+  const handleGenerateNCR = (i: any) =>
+    run(
+      i.id,
+      () =>
+        api.createNcr({
+          ncrNumber: `NCR-${i.inspectionNumber}`,
+          title: `Nonconformance from inspection ${i.inspectionNumber}`,
+          productCode: i.itemCode,
+          productName: i.itemName,
+          quantityAffected: Number(i.rejectedQuantity ?? 0),
+          detectedBy: i.inspectedByName ?? null,
+          detectedDate: new Date().toISOString().slice(0, 10),
+          detectedStage: String(i.inspectionType ?? 'in-process'),
+          severity: Number(i.defectRate ?? 0) > 5 ? 'major' : 'minor',
+          status: 'open',
+          description: `Raised from inspection ${i.inspectionNumber}: ${fmtNum(i.totalDefects)} defects, defect rate ${fmtNum(i.defectRate, 2)}%.`,
+        }),
+      `NCR raised for ${i.inspectionNumber}.`,
+    );
 
-  const handleExportQualityReport = () => {
-    console.log('Exporting quality report...');
-    alert('Exporting Quality Inspection Report to Excel...\n\nIncludes:\n- All inspection records\n- Pass/Fail statistics\n- Specification measurements\n- Inspector details\n- Defect analysis');
-  };
-
-  const handleQualitySettings = () => {
-    console.log('Opening quality settings...');
-    alert('Quality Control Settings\n\nConfigure:\n- Inspection types and workflows\n- Acceptance criteria and tolerances\n- Inspector assignments\n- Alert thresholds\n- Documentation requirements');
-  };
-
-  const handleNewInspection = () => {
-    alert('Create New Inspection\n\nSelect inspection type:\n- First Piece Inspection\n- In-Process Inspection\n- Final Inspection\n- Dimensional Inspection\n- Visual Inspection\n\nChoose product and work order to begin.');
-  };
-
-  const handleViewInspection = (inspection: QualityInspection) => {
-    const specDetails = inspection.specifications.map(spec =>
-      `${spec.parameter}: ${spec.actual} (Target: ${spec.target} ± ${spec.tolerance}) - ${spec.status.toUpperCase()}`
-    ).join('\n');
-
-    alert(`Inspection Details: ${inspection.inspectionNumber}\n\nProduct: ${inspection.productName}\nType: ${inspection.type}\nStatus: ${inspection.status}\n\nInspector: ${inspection.inspector}\nTimestamp: ${inspection.timestamp}\n\nSamples Checked: ${inspection.samplesChecked}\nDefects Found: ${inspection.defectsFound}\n\nSpecifications:\n${specDetails || 'No specifications recorded yet'}`);
-  };
-
-  const handleEditInspection = (inspection: QualityInspection) => {
-    if (inspection.status !== 'pending') {
-      alert(`Inspection ${inspection.inspectionNumber} is ${inspection.status}.\n\nOnly pending inspections can be edited.`);
-      return;
-    }
-    alert(`Edit Inspection: ${inspection.inspectionNumber}\n\nProduct: ${inspection.productName}\nType: ${inspection.type}\n\nUpdate inspection details, measurements, and status.`);
-  };
-
-  const handleApproveInspection = (inspection: QualityInspection) => {
-    if (inspection.status !== 'pending') {
-      alert(`Inspection ${inspection.inspectionNumber} is already ${inspection.status}.`);
-      return;
-    }
-
-    if (inspection.specifications.length === 0) {
-      alert(`Cannot approve inspection ${inspection.inspectionNumber}.\n\nPlease complete all specification measurements first.`);
-      return;
-    }
-
-    const failedSpecs = inspection.specifications.filter(s => s.status === 'fail');
-    if (failedSpecs.length > 0) {
-      if (confirm(`Warning: ${failedSpecs.length} specification(s) failed:\n${failedSpecs.map(s => s.parameter).join(', ')}\n\nMark as FAILED?`)) {
-        console.log('Marking inspection as failed:', inspection);
-        alert(`Inspection ${inspection.inspectionNumber} marked as FAILED.\n\nNon-conformance report will be generated.\nProduction team notified.`);
-      }
-    } else {
-      if (confirm(`Approve inspection ${inspection.inspectionNumber}?\n\nAll specifications passed.\n\nThis will mark the inspection as PASSED.`)) {
-        console.log('Approving inspection:', inspection);
-        alert(`Inspection ${inspection.inspectionNumber} APPROVED!\n\nAll quality checks passed.\nProduct cleared for next stage.`);
-      }
-    }
-  };
-
-  const handleGenerateNCR = (inspection: QualityInspection) => {
-    if (inspection.status !== 'failed') {
-      alert(`Inspection ${inspection.inspectionNumber} has not failed.\n\nNon-conformance reports are only generated for failed inspections.`);
-      return;
-    }
-    alert(`Generate Non-Conformance Report (NCR)\n\nInspection: ${inspection.inspectionNumber}\nProduct: ${inspection.productName}\nDefects: ${inspection.defectsFound}\n\nNCR will be created and routed for corrective action.\n\nRoot cause analysis required.`);
-  };
-
+  const avgDefect = avg(inspections.items.map((i: any) => i.defectRate));
   return (
     <div className="space-y-3">
-      <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 rounded-lg shadow-lg">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <ClipboardCheck className="h-8 w-8" />
-            <div>
-              <h2 className="text-2xl font-bold">Quality Checks & Inspections</h2>
-              <p className="text-purple-100">In-process and final quality control workflows</p>
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gradient-to-r from-green-600 to-emerald-600 p-3 text-white shadow-lg">
+        <div className="flex items-center gap-3">
+          <ClipboardCheck className="h-8 w-8" />
+          <div>
+            <h2 className="text-2xl font-bold">Quality Checks</h2>
+            <p className="text-green-100">Inspections and nonconformances</p>
           </div>
-          <div className="flex space-x-2">
-            <button
-              onClick={handleNewInspection}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span>New Inspection</span>
-            </button>
-            <button
-              onClick={handleRefreshInspections}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>Refresh</span>
-            </button>
-            <button
-              onClick={handleQualitySettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
-            >
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
-            </button>
-            <button
-              onClick={handleExportQualityReport}
-              className="flex items-center space-x-2 px-4 py-2 bg-white text-purple-600 rounded-lg hover:bg-purple-50 transition-colors"
-            >
-              <Download className="h-4 w-4" />
-              <span>Export</span>
-            </button>
-          </div>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => { inspections.reload(); ncrs.reload(); }} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
+            <RefreshCw className="h-4 w-4" /> Refresh
+          </button>
+          <button onClick={handleExportQualityReport} className="flex items-center gap-1 rounded-lg bg-white/20 px-3 py-2 text-sm hover:bg-white/30">
+            <Download className="h-4 w-4" /> Export
+          </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-        <div className="bg-white p-3 rounded-lg shadow border-l-4 border-green-500">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Passed</p>
-              <p className="text-2xl font-bold text-green-600">{inspections.filter(i => i.status === 'passed').length}</p>
-            </div>
-            <CheckCircle className="h-8 w-8 text-green-500" />
-          </div>
-        </div>
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
 
-        <div className="bg-white p-3 rounded-lg shadow border-l-4 border-red-500">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Failed</p>
-              <p className="text-2xl font-bold text-red-600">{inspections.filter(i => i.status === 'failed').length}</p>
-            </div>
-            <XCircle className="h-8 w-8 text-red-500" />
-          </div>
-        </div>
-
-        <div className="bg-white p-3 rounded-lg shadow border-l-4 border-yellow-500">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Pending</p>
-              <p className="text-2xl font-bold text-yellow-600">{inspections.filter(i => i.status === 'pending').length}</p>
-            </div>
-            <AlertTriangle className="h-8 w-8 text-yellow-500" />
-          </div>
-        </div>
-
-        <div className="bg-white p-3 rounded-lg shadow border-l-4 border-blue-500">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Pass Rate</p>
-              <p className="text-2xl font-bold text-blue-600">
-                {((inspections.filter(i => i.status === 'passed').length / inspections.filter(i => i.status !== 'pending').length) * 100).toFixed(0)}%
-              </p>
-            </div>
-            <TrendingUp className="h-8 w-8 text-blue-500" />
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="Inspections" value={inspections.items.length} />
+        <StatCard label="Awaiting approval" value={inspections.items.filter((i: any) => i.status === 'Completed').length} />
+        <StatCard label="Avg defect rate" value={avgDefect == null ? '—' : `${fmtNum(avgDefect, 2)}%`} />
+        <StatCard label="Open NCRs" value={ncrs.items.filter((n: any) => n.status !== 'closed').length} />
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <div className="px-3 py-2 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">Quality Inspections</h3>
-        </div>
-        <div className="divide-y divide-gray-200">
-          {inspections.map((inspection) => (
-            <div key={inspection.id} className="p-6 hover:bg-gray-50">
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex-1">
-                  <div className="flex items-center space-x-3 mb-2">
-                    <h4 className="text-lg font-semibold text-gray-900">{inspection.inspectionNumber}</h4>
-                    <span className={`px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(inspection.status)}`}>
-                      {inspection.status}
-                    </span>
-                    <span className="px-2 py-1 text-xs font-semibold rounded bg-blue-100 text-blue-800">
-                      {inspection.type}
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-2">
-                    Product: <strong>{inspection.productName}</strong> | Inspector: {inspection.inspector} | {inspection.timestamp}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Samples: {inspection.samplesChecked} | Defects: <span className={inspection.defectsFound > 0 ? 'text-red-600 font-bold' : 'text-green-600'}>{inspection.defectsFound}</span>
-                  </p>
-                </div>
-                <div className="flex space-x-2">
-                  <button
-                    onClick={() => handleViewInspection(inspection)}
-                    className="px-3 py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
-                    title="View Details"
-                  >
-                    <Eye className="h-4 w-4" />
-                  </button>
-                  {inspection.status === 'pending' && (
-                    <>
-                      <button
-                        onClick={() => handleEditInspection(inspection)}
-                        className="px-3 py-2 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
-                        title="Edit Inspection"
-                      >
-                        <Edit className="h-4 w-4" />
+      <div className="flex flex-wrap gap-2">
+        {['all', ...statuses].map((s) => (
+          <button key={s} onClick={() => setFilter(s)} className={`rounded-full px-3 py-1 text-xs ${filter === s ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700'}`}>
+            {s === 'all' ? 'All' : s}
+          </button>
+        ))}
+      </div>
+
+      <LoadState loading={inspections.loading} error={inspections.error} empty={!rows.length} emptyText="No inspections." />
+      {!inspections.loading && rows.length > 0 && (
+        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b text-left text-xs uppercase text-gray-500">
+                <th className="p-2">Inspection</th>
+                <th className="p-2">Item</th>
+                <th className="p-2">Type</th>
+                <th className="p-2">Accepted / rejected</th>
+                <th className="p-2">Defect rate</th>
+                <th className="p-2">Scheduled</th>
+                <th className="p-2">Status</th>
+                <th className="p-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((i: any) => (
+                <tr key={i.id} className="border-b border-gray-100">
+                  <td className="p-2 font-medium">{i.inspectionNumber}</td>
+                  <td className="p-2">{i.itemName}</td>
+                  <td className="p-2">{i.inspectionType}</td>
+                  <td className="p-2">{fmtNum(i.acceptedQuantity)} / {fmtNum(i.rejectedQuantity)}</td>
+                  <td className="p-2">{fmtNum(i.defectRate, 2)}%</td>
+                  <td className="p-2">{fmtDate(i.scheduledDate)}</td>
+                  <td className="p-2"><StatusBadge status={i.status} /></td>
+                  <td className="space-x-1 whitespace-nowrap p-2 text-right">
+                    {i.status === 'Completed' && (
+                      <>
+                        <button onClick={() => handleApproveInspection(i)} disabled={busy === i.id} className="inline-flex items-center gap-1 rounded bg-green-600 px-2 py-1 text-xs text-white disabled:opacity-50">
+                          <CheckCircle className="h-3 w-3" /> Approve
+                        </button>
+                        <button onClick={() => handleRejectInspection(i)} disabled={busy === i.id} className="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-1 text-xs text-white disabled:opacity-50">
+                          <XCircle className="h-3 w-3" /> Reject
+                        </button>
+                      </>
+                    )}
+                    {Number(i.rejectedQuantity ?? 0) > 0 && (
+                      <button onClick={() => handleGenerateNCR(i)} disabled={busy === i.id} className="inline-flex items-center gap-1 rounded border border-amber-300 px-2 py-1 text-xs text-amber-800 disabled:opacity-50">
+                        <FileWarning className="h-3 w-3" /> Raise NCR
                       </button>
-                      <button
-                        onClick={() => handleApproveInspection(inspection)}
-                        className="flex items-center space-x-1 px-3 py-2 bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
-                        title="Approve Inspection"
-                      >
-                        <CheckCircle className="h-4 w-4" />
-                        <span>Approve</span>
-                      </button>
-                    </>
-                  )}
-                  {inspection.status === 'failed' && (
-                    <button
-                      onClick={() => handleGenerateNCR(inspection)}
-                      className="flex items-center space-x-1 px-3 py-2 bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
-                      title="Generate Non-Conformance Report"
-                    >
-                      <FileText className="h-4 w-4" />
-                      <span>NCR</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {inspection.specifications.length > 0 && (
-                <div className="mt-4">
-                  <h5 className="text-sm font-semibold text-gray-700 mb-2">Specifications:</h5>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {inspection.specifications.map((spec, idx) => (
-                      <div key={idx} className={`p-3 rounded border-l-4 ${spec.status === 'pass' ? 'border-green-500 bg-green-50' : 'border-red-500 bg-red-50'}`}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-sm font-medium text-gray-700">{spec.parameter}</span>
-                          {spec.status === 'pass' ? <CheckCircle className="h-4 w-4 text-green-600" /> : <XCircle className="h-4 w-4 text-red-600" />}
-                        </div>
-                        <div className="text-xs text-gray-600">
-                          Target: {spec.target} ± {spec.tolerance}
-                        </div>
-                        <div className={`text-sm font-bold ${spec.status === 'pass' ? 'text-green-700' : 'text-red-700'}`}>
-                          Actual: {spec.actual}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
+      )}
     </div>
   );
-};
-
-export default QualityChecks;
+}

@@ -83,6 +83,20 @@ export class WorkOrderController {
     return this.workOrderService.complete(id, completedBy);
   }
 
+  @Post(':id/hold')
+  @ApiOperation({ summary: 'Put an in-progress work order on hold' })
+  @ApiParam({ name: 'id' })
+  async hold(@Param('id') id: string, @Body('reason') reason?: string): Promise<WorkOrderResponseDto> {
+    return this.workOrderService.hold(id, reason);
+  }
+
+  @Post(':id/resume')
+  @ApiOperation({ summary: 'Resume a work order that is on hold' })
+  @ApiParam({ name: 'id' })
+  async resume(@Param('id') id: string): Promise<WorkOrderResponseDto> {
+    return this.workOrderService.resume(id);
+  }
+
   @Post(':id/close')
   @ApiOperation({ summary: 'Close work order' })
   @ApiParam({ name: 'id' })
