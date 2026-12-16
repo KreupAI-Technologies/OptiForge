@@ -104,23 +104,31 @@ export function annualIncomeTax(taxable: number): number {
 }
 
 /** Monthly slip figures for a gross salary and basic. */
-export function computeSlip(grossSalary: number, basicSalary: number, paidRatio = 1): SlipFigures {
-  const gross = round2(grossSalary * paidRatio);
+/**
+ * Monthly slip figures for a gross salary and basic. A bonus paid with the
+ * month is added to gross, carries no PF / ESI, and its whole income tax is
+ * deducted in the month it is paid.
+ */
+export function computeSlip(grossSalary: number, basicSalary: number, paidRatio = 1, bonus = 0): SlipFigures {
+  const gross = round2(grossSalary * paidRatio + bonus);
   const basic = round2(Math.min(basicSalary || gross * 0.5, grossSalary) * paidRatio);
   const pfWage = Math.min(basic, STATUTORY.pfWageCeiling);
   const pfEmployee = round2(pfWage * STATUTORY.pfRate);
   const pfEmployer = pfEmployee;
   const esiApplies = grossSalary > 0 && grossSalary <= STATUTORY.esiWageCeiling;
-  const esiEmployee = esiApplies ? Math.ceil(gross * STATUTORY.esiEmployeeRate) : 0;
-  const esiEmployer = esiApplies ? Math.ceil(gross * STATUTORY.esiEmployerRate) : 0;
+  const esiWage = gross - bonus;
+  const esiEmployee = esiApplies ? Math.ceil(esiWage * STATUTORY.esiEmployeeRate) : 0;
+  const esiEmployer = esiApplies ? Math.ceil(esiWage * STATUTORY.esiEmployerRate) : 0;
   const professionalTax = grossSalary > STATUTORY.ptThreshold ? STATUTORY.ptAmount : 0;
+  const taxable = Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction);
   const tds = round2(
-    annualIncomeTax(Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction)) / 12 * paidRatio,
+    (annualIncomeTax(taxable) / 12) * paidRatio +
+      (bonus > 0 ? annualIncomeTax(taxable + bonus) - annualIncomeTax(taxable) : 0),
   );
   const totalDeductions = round2(pfEmployee + esiEmployee + professionalTax + tds);
   return {
     basic,
-    allowances: round2(gross - basic),
+    allowances: round2(gross - bonus - basic),
     gross,
     pfEmployee,
     pfEmployer,
@@ -199,6 +207,32 @@ export class PayrollService {
       });
     }
     return out;
+  }
+
+  /** Approved bonuses not yet on a payslip, keyed by employee id. */
+  private async approvedBonuses(): Promise<Map<string, Array<{ id: string; amount: number; reference: string }>>> {
+    const out = new Map<string, Array<{ id: string; amount: number; reference: string }>>();
+    if (!this.prisma) return out;
+    const rows = await this.prisma.bonusCalculation.findMany({
+      where: { status: 'Approved', payslipId: null },
+      include: { bonusType: true },
+    });
+    for (const b of rows) {
+      out.set(b.employeeId, [
+        ...(out.get(b.employeeId) ?? []),
+        { id: b.id, amount: round2(b.finalAmount), reference: `${b.bonusType.name} ${b.financialYear}${b.period ? ` ${b.period}` : ''}` },
+      ]);
+    }
+    return out;
+  }
+
+  /** Release bonuses reserved by slips that are being discarded or cancelled. */
+  private async releaseBonuses(slipIds: string[]): Promise<void> {
+    if (!this.prisma || !slipIds.length) return;
+    await this.prisma.bonusCalculation.updateMany({
+      where: { payslipId: { in: slipIds }, status: 'Approved' },
+      data: { payslipId: null },
+    });
   }
 
   async create(createDto: any): Promise<any> {
@@ -284,8 +318,10 @@ export class PayrollService {
 
     const end = new Date(`${String(payroll.endDate).slice(0, 10)}T23:59:59.999Z`);
     const recoveries = await this.dueRecoveries(new Date(`${String(payroll.startDate).slice(0, 10)}T00:00:00.000Z`), end);
+    const bonuses = await this.approvedBonuses();
+    const reserved: Array<{ bonusId: string; slipId: string }> = [];
 
-    return await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const where: any = { status: In(PAYABLE_STATUSES) };
       let employees = await manager.find(Employee, { where });
       const depts = (payroll.includedDepartments ?? []).filter(Boolean);
@@ -309,7 +345,9 @@ export class PayrollService {
 
       const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0, recovered: 0 };
       for (const e of employees) {
-        const f = computeSlip(Number(e.grossSalary), Number(e.basicSalary ?? 0));
+        const due = bonuses.get(e.id) ?? [];
+        const bonusTotal = round2(due.reduce((t, b) => t + b.amount, 0));
+        const f = computeSlip(Number(e.grossSalary), Number(e.basicSalary ?? 0), 1, bonusTotal);
         // Recover what is due, as long as the net pay stays positive; the rest waits.
         const taken: DueRecovery[] = [];
         let net = f.net;
@@ -347,7 +385,9 @@ export class PayrollService {
           earnings: [
             { component: 'Basic Salary', amount: f.basic, isTaxable: true },
             { component: 'Allowances', amount: f.allowances, isTaxable: true },
+            ...(bonusTotal ? [{ component: 'Bonus', amount: bonusTotal, isTaxable: true }] : []),
           ],
+          bonus: bonusTotal,
           grossSalary: f.gross,
           deductions: [
             { component: 'Provident Fund', amount: f.pfEmployee },
@@ -361,7 +401,7 @@ export class PayrollService {
           netSalary: net,
           loan: loanTotal,
           advance: advanceTotal,
-          metadata: taken.length ? { recoveries: taken } : null,
+          metadata: taken.length || due.length ? { recoveries: taken, bonuses: due } : null,
           pfEmployeeContribution: f.pfEmployee,
           pfEmployerContribution: f.pfEmployer,
           esiEmployeeContribution: f.esiEmployee,
@@ -373,6 +413,7 @@ export class PayrollService {
           createdBy: actor(),
         } as Partial<SalarySlip>);
         await manager.save(SalarySlip, slip);
+        due.forEach((b) => reserved.push({ bonusId: b.id, slipId: slip.id }));
         totals.gross += f.gross;
         totals.basic += f.basic;
         totals.deductions += f.totalDeductions + loanTotal + advanceTotal;
@@ -407,6 +448,11 @@ export class PayrollService {
       payroll.processedBy = actor();
       return await manager.save(Payroll, payroll);
     });
+    // Reserve the bonuses for these slips so another run cannot pay them too.
+    for (const r of reserved) {
+      await this.prisma!.bonusCalculation.update({ where: { id: r.bonusId }, data: { payslipId: r.slipId } });
+    }
+    return result;
   }
 
   async verify(id: string, remarks?: string): Promise<any> {
@@ -428,6 +474,7 @@ export class PayrollService {
       throw new BadRequestException('Only a processed or verified payroll can be sent back');
     }
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
+    await this.releaseBonuses((await this.slips(id)).map((s) => s.id));
     return this.dataSource.transaction(async (manager) => {
       await manager.delete(SalarySlip, { payrollId: payroll.id });
       Object.assign(payroll, {
@@ -465,6 +512,7 @@ export class PayrollService {
     if ([PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)) {
       throw new BadRequestException(`A ${payroll.status.toLowerCase()} payroll cannot be cancelled`);
     }
+    await this.releaseBonuses((await this.slips(id)).map((s) => s.id));
     return this.dataSource.transaction(async (manager) => {
       await manager.update(
         SalarySlip,
@@ -598,6 +646,16 @@ export class PayrollService {
           else await this.advances?.processRecovery(r.id, slip.id);
         } catch (e) {
           failed.push(`${r.reference}: ${(e as Error).message}`);
+        }
+      }
+      for (const b of ((slip.metadata as any)?.bonuses ?? []) as Array<{ id: string; reference: string }>) {
+        try {
+          await this.prisma?.bonusCalculation.update({
+            where: { id: b.id },
+            data: { status: 'Paid', paidOn: new Date(), payslipId: slip.id },
+          });
+        } catch (e) {
+          failed.push(`${b.reference}: ${(e as Error).message}`);
         }
       }
     }

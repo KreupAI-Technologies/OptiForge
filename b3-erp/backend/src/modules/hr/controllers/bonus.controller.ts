@@ -1,3 +1,5 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { GenerateBonusesDto } from '../dto/generate-bonuses.dto';
 import {
   Controller,
   Get,
@@ -87,6 +89,12 @@ export class BonusController {
   // BONUS CALCULATIONS
   // ============================================================================
 
+  @Post('calculations/generate')
+  @ApiOperation({ summary: 'Compute draft bonuses for every payable employee under a bonus type' })
+  async generateCalculations(@Body() body: GenerateBonusesDto) {
+    return this.bonusService.generateBonuses(body.bonusTypeId, body.financialYear, body.period);
+  }
+
   @Get('calculations')
   @ApiOperation({ summary: 'Get all bonus calculations' })
   @ApiQuery({ name: 'companyId', required: true })
@@ -145,9 +153,8 @@ export class BonusController {
   @ApiResponse({ status: HttpStatus.OK, type: BonusCalculationResponseDto })
   async approveCalculation(
     @Param('id') id: string,
-    @Body() body: { approvedBy: string },
   ) {
-    return this.bonusService.approveBonusCalculation(id, body.approvedBy);
+    return this.bonusService.approveBonusCalculation(id, TenantContext.current()?.username ?? 'system');
   }
 
   @Post('calculations/:id/mark-paid')
