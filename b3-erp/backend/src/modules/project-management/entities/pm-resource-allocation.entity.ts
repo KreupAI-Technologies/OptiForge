@@ -4,8 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Index,
 } from 'typeorm';
 
+@Index('IDX_pm_resource_allocations_company_resource', ['companyId', 'resourceName'])
 @Entity('pm_resource_allocations')
 export class PmResourceAllocationEntity {
   @PrimaryGeneratedColumn('uuid')

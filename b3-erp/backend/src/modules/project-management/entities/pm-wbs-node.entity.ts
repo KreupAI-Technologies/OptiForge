@@ -4,8 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Index,
 } from 'typeorm';
 
+@Index('IDX_pm_wbs_nodes_company_project', ['companyId', 'projectId'])
 @Entity('pm_wbs_nodes')
 export class PmWbsNodeEntity {
   @PrimaryGeneratedColumn('uuid')
