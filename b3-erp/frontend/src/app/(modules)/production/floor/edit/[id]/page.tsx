@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { productionMesService } from '@/services/production/production-mes.service';
+import apiClient from '@/lib/api-client';
 import {
   ArrowLeft,
   Save,
@@ -172,20 +174,35 @@ export default function ProductionFloorEditPage() {
     };
   }, [floorId]);
 
-  // Dropdown Options
-  const workCenters = [
-    'Assembly Line 1',
-    'Assembly Line 2',
-    'Machining Center 1',
-    'Machining Center 2',
-    'Welding Station 1',
-    'Welding Station 2',
-    'Paint Shop 1',
-    'CNC Machine 1',
-    'CNC Machine 2',
-    'QC Station 1',
-    'Packaging Line 1',
-  ];
+  // Dropdown options from the backend: work centers, open work orders, employees
+  const [workCenters, setWorkCenters] = useState<string[]>([]);
+  const [workOrders, setWorkOrders] = useState<string[]>([]);
+  const [operators, setOperators] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [centers, orders, employees] = await Promise.all([
+        productionMesService.listWorkCenters().catch(() => []),
+        productionMesService.listWorkOrders().catch(() => []),
+        apiClient.get('/hr/employees').then((r) => r.data).catch(() => []),
+      ]);
+      if (cancelled) return;
+      setWorkCenters(centers.map((c) => c.workCenterName || c.workCenterCode).filter(Boolean));
+      setWorkOrders(
+        (orders as any[])
+          .filter((w) => !['Completed', 'Closed', 'Cancelled'].includes(w.status))
+          .map((w) => `${w.workOrderNumber} - ${w.itemName ?? ''}`.trim()),
+      );
+      const list: any[] = Array.isArray(employees) ? employees : Array.isArray((employees as any)?.data) ? (employees as any).data : [];
+      setOperators(
+        list.map((e) => ({
+          id: String(e.employeeCode || e.id),
+          name: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || String(e.employeeCode || e.id),
+        })),
+      );
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const shifts = [
     'Shift 1 (Morning) - 06:00 AM to 02:00 PM',
@@ -193,14 +210,6 @@ export default function ProductionFloorEditPage() {
     'Shift 3 (Night) - 10:00 PM to 06:00 AM',
   ];
 
-  const workOrders = [
-    'WO-2025-0145 - Electric Motor - 5HP',
-    'WO-2025-0146 - Shaft - 50mm Dia',
-    'WO-2025-0147 - Frame Assembly',
-    'WO-2025-0148 - Cabinet - Powder Coated',
-    'WO-2025-0149 - Control Panel',
-    'WO-2025-0150 - Gear - 20 Teeth',
-  ];
 
   const operations = [
     'OP-010 - Material Cutting',
@@ -281,16 +290,6 @@ export default function ProductionFloorEditPage() {
     'Other',
   ];
 
-  const operators = [
-    { id: 'EMP-1234', name: 'Amit Sharma' },
-    { id: 'EMP-1235', name: 'Suresh Patel' },
-    { id: 'EMP-1236', name: 'Vikram Singh' },
-    { id: 'EMP-1237', name: 'Ramesh Yadav' },
-    { id: 'EMP-1238', name: 'Deepak Verma' },
-    { id: 'EMP-1239', name: 'Manoj Kumar' },
-    { id: 'EMP-1240', name: 'Priya Desai' },
-    { id: 'EMP-1241', name: 'Sunita Rao' },
-  ];
 
   const skillLevels = ['Trainee', 'Level 1', 'Level 2', 'Level 3', 'Expert'];
 

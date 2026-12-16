@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
+import { productionMesService, rollupOee, monthKey, monthLabel, OeeRecord } from '@/services/production/production-mes.service';
 
 interface OEEMetrics {
   availability: number;
@@ -87,81 +88,172 @@ export default function ProductionAnalyticsPage() {
   const [selectedDepartment, setSelectedDepartment] = useState('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Mock OEE Metrics
-  const oeeMetrics: OEEMetrics = {
-    availability: 87.5,
-    performance: 92.3,
-    quality: 96.8,
-    oee: 78.2,
-    trend: 'up',
-    previousPeriod: 75.8
-  };
+  // Live sources: OEE records, work orders, downtime records and NCRs
+  const [oeeRecords, setOeeRecords] = useState<OeeRecord[]>([]);
+  const [workOrders, setWorkOrders] = useState<any[]>([]);
+  const [downtimeRecords, setDowntimeRecords] = useState<any[]>([]);
+  const [ncrs, setNcrs] = useState<any[]>([]);
 
-  // Mock Production Trend Data (12 months)
-  const productionTrendData: ProductionData[] = [
-    { month: 'Jan', planned: 45000, actual: 42300, efficiency: 94.0 },
-    { month: 'Feb', planned: 48000, actual: 46100, efficiency: 96.0 },
-    { month: 'Mar', planned: 52000, actual: 49800, efficiency: 95.8 },
-    { month: 'Apr', planned: 50000, actual: 47200, efficiency: 94.4 },
-    { month: 'May', planned: 55000, actual: 53100, efficiency: 96.5 },
-    { month: 'Jun', planned: 58000, actual: 55800, efficiency: 96.2 },
-    { month: 'Jul', planned: 60000, actual: 57000, efficiency: 95.0 },
-    { month: 'Aug', planned: 62000, actual: 59500, efficiency: 95.9 },
-    { month: 'Sep', planned: 61000, actual: 58800, efficiency: 96.4 },
-    { month: 'Oct', planned: 63000, actual: 61200, efficiency: 97.1 },
-    { month: 'Nov', planned: 65000, actual: 62800, efficiency: 96.6 },
-    { month: 'Dec', planned: 64000, actual: 61500, efficiency: 96.1 }
-  ];
+  const loadSources = React.useCallback(async () => {
+    const [o, w, d, n] = await Promise.all([
+      productionMesService.listOeeRecords().catch(() => [] as OeeRecord[]),
+      productionMesService.listWorkOrders().catch(() => [] as any[]),
+      ProductionOrphanService.getDowntimeRecords().catch(() => [] as any[]),
+      ProductionOrphanService.getNcrs().catch(() => [] as any[]),
+    ]);
+    setOeeRecords(o);
+    setWorkOrders(Array.isArray(w) ? w : []);
+    setDowntimeRecords(Array.isArray(d) ? d : []);
+    setNcrs(Array.isArray(n) ? n : []);
+  }, []);
 
-  // Mock Product-wise Production
-  const productWiseData: ProductData[] = [
-    { productCode: 'P001', productName: 'Control Panel CP-1000', planned: 1200, actual: 1156, variance: -44, efficiency: 96.3 },
-    { productCode: 'P002', productName: 'Switch Gear SG-500', planned: 850, actual: 872, variance: 22, efficiency: 102.6 },
-    { productCode: 'P003', productName: 'Motor Starter MS-750', planned: 2100, actual: 2031, variance: -69, efficiency: 96.7 },
-    { productCode: 'P004', productName: 'Transformer TR-300', planned: 450, actual: 467, variance: 17, efficiency: 103.8 },
-    { productCode: 'P005', productName: 'Circuit Breaker CB-250', planned: 3200, actual: 3088, variance: -112, efficiency: 96.5 },
-    { productCode: 'P006', productName: 'Relay Panel RP-400', planned: 680, actual: 702, variance: 22, efficiency: 103.2 },
-    { productCode: 'P007', productName: 'Junction Box JB-150', planned: 4500, actual: 4365, variance: -135, efficiency: 97.0 },
-    { productCode: 'P008', productName: 'Distribution Board DB-600', planned: 920, actual: 896, variance: -24, efficiency: 97.4 }
-  ];
+  useEffect(() => {
+    loadSources();
+  }, [loadSources]);
 
-  // Mock Work Center Utilization (Heatmap data)
-  const workCenterUtilization: WorkCenterUtilization[] = [
-    { workCenter: 'WC-001: CNC Machining', shifts: { morning: 92, afternoon: 88, night: 76 }, avgUtilization: 85.3 },
-    { workCenter: 'WC-002: Welding Bay', shifts: { morning: 85, afternoon: 89, night: 82 }, avgUtilization: 85.3 },
-    { workCenter: 'WC-003: Assembly Line-1', shifts: { morning: 94, afternoon: 91, night: 87 }, avgUtilization: 90.7 },
-    { workCenter: 'WC-004: Assembly Line-2', shifts: { morning: 88, afternoon: 86, night: 79 }, avgUtilization: 84.3 },
-    { workCenter: 'WC-005: Painting Booth', shifts: { morning: 78, afternoon: 82, night: 74 }, avgUtilization: 78.0 },
-    { workCenter: 'WC-006: Quality Testing', shifts: { morning: 96, afternoon: 94, night: 91 }, avgUtilization: 93.7 },
-    { workCenter: 'WC-007: Packaging', shifts: { morning: 89, afternoon: 92, night: 86 }, avgUtilization: 89.0 }
-  ];
+  const r1 = (n: number) => Math.round(n * 10) / 10;
 
-  // Mock Defect Analysis (Pareto Chart)
-  const defectData: DefectData[] = [
-    { defectType: 'Dimensional Variation', count: 342, percentage: 38.5, cumulativePercentage: 38.5 },
-    { defectType: 'Surface Finish', count: 256, percentage: 28.8, cumulativePercentage: 67.3 },
-    { defectType: 'Weld Defects', count: 134, percentage: 15.1, cumulativePercentage: 82.4 },
-    { defectType: 'Assembly Error', count: 89, percentage: 10.0, cumulativePercentage: 92.4 },
-    { defectType: 'Material Defect', count: 45, percentage: 5.1, cumulativePercentage: 97.5 },
-    { defectType: 'Others', count: 22, percentage: 2.5, cumulativePercentage: 100.0 }
-  ];
+  const oeeMetrics: OEEMetrics = React.useMemo(() => {
+    const all = rollupOee(oeeRecords, () => 'all')[0];
+    const months = rollupOee(oeeRecords, monthKey).sort((x, y) => x.key.localeCompare(y.key));
+    const last = months[months.length - 1];
+    const prev = months[months.length - 2];
+    return {
+      availability: all?.availability ?? 0,
+      performance: all?.performance ?? 0,
+      quality: all?.quality ?? 0,
+      oee: last?.oee ?? all?.oee ?? 0,
+      trend: last && prev ? (last.oee >= prev.oee ? 'up' : 'down') : 'stable',
+      previousPeriod: prev?.oee ?? 0,
+    };
+  }, [oeeRecords]);
 
-  // Mock Downtime Reasons (Pie Chart)
-  const downtimeData: DowntimeData[] = [
-    { reason: 'Machine Breakdown', hours: 45.5, percentage: 35.2, color: 'bg-red-500' },
-    { reason: 'Setup & Changeover', hours: 32.8, percentage: 25.4, color: 'bg-orange-500' },
-    { reason: 'Material Shortage', hours: 21.3, percentage: 16.5, color: 'bg-yellow-500' },
-    { reason: 'Tool Change', hours: 15.6, percentage: 12.1, color: 'bg-blue-500' },
-    { reason: 'Quality Hold', hours: 9.2, percentage: 7.1, color: 'bg-purple-500' },
-    { reason: 'Others', hours: 4.8, percentage: 3.7, color: 'bg-gray-500' }
-  ];
+  // Planned vs produced quantity per month of the work orders' planned end (last 12 months)
+  const productionTrendData: ProductionData[] = React.useMemo(() => {
+    const groups = new Map<string, { planned: number; actual: number }>();
+    workOrders.forEach((w) => {
+      const k = monthKey({ recordDate: w.plannedEndDate || w.plannedStartDate || w.createdAt });
+      if (!k) return;
+      const g = groups.get(k) ?? { planned: 0, actual: 0 };
+      g.planned += Number(w.plannedQuantity) || 0;
+      g.actual += Number(w.producedQuantity) || 0;
+      groups.set(k, g);
+    });
+    return Array.from(groups.keys())
+      .sort()
+      .slice(-12)
+      .map((k) => {
+        const g = groups.get(k)!;
+        return {
+          month: monthLabel(k).split(' ')[0].slice(0, 3),
+          planned: g.planned,
+          actual: g.actual,
+          efficiency: g.planned ? r1((g.actual / g.planned) * 100) : 0,
+        };
+      });
+  }, [workOrders]);
+  const trendMax = Math.max(1, ...productionTrendData.map((d) => Math.max(d.planned, d.actual)));
 
-  // Mock Shift Performance
-  const shiftPerformance: ShiftPerformance[] = [
-    { shift: 'Morning (6AM-2PM)', production: 4850, target: 5000, efficiency: 97.0, oee: 82.5, downtime: 2.3 },
-    { shift: 'Afternoon (2PM-10PM)', production: 4680, target: 5000, efficiency: 93.6, oee: 78.9, downtime: 3.8 },
-    { shift: 'Night (10PM-6AM)', production: 4320, target: 5000, efficiency: 86.4, oee: 71.2, downtime: 5.2 }
-  ];
+  const productWiseData: ProductData[] = React.useMemo(() => {
+    const groups = new Map<string, ProductData>();
+    workOrders.forEach((w) => {
+      const code = w.itemCode || w.itemName || '—';
+      const g = groups.get(code) ?? { productCode: code, productName: w.itemName || code, planned: 0, actual: 0, variance: 0, efficiency: 0 };
+      g.planned += Number(w.plannedQuantity) || 0;
+      g.actual += Number(w.producedQuantity) || 0;
+      groups.set(code, g);
+    });
+    return Array.from(groups.values())
+      .map((g) => ({ ...g, variance: g.actual - g.planned, efficiency: g.planned ? r1((g.actual / g.planned) * 100) : 0 }))
+      .sort((x, y) => y.planned - x.planned)
+      .slice(0, 8);
+  }, [workOrders]);
+
+  // OEE availability by work center and shift (shift taken from the record's shift id/name)
+  const workCenterUtilization: WorkCenterUtilization[] = React.useMemo(() => {
+    const bucket = (shift: string | null): 'morning' | 'afternoon' | 'night' | null => {
+      const v = String(shift ?? '').toLowerCase();
+      if (/morning|first|\b1\b|shift-?a|day/.test(v)) return 'morning';
+      if (/afternoon|second|\b2\b|shift-?b|evening/.test(v)) return 'afternoon';
+      if (/night|third|\b3\b|shift-?c/.test(v)) return 'night';
+      return null;
+    };
+    const groups = new Map<string, OeeRecord[]>();
+    oeeRecords.forEach((r) => {
+      const k = r.workCenterName || r.machineName || '';
+      if (k) groups.set(k, [...(groups.get(k) ?? []), r]);
+    });
+    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / xs.length) : 0);
+    return Array.from(groups.entries()).map(([workCenter, rows]) => ({
+      workCenter,
+      shifts: {
+        morning: avg(rows.filter((r) => bucket((r as any).shiftId) === 'morning').map((r) => r.availability)),
+        afternoon: avg(rows.filter((r) => bucket((r as any).shiftId) === 'afternoon').map((r) => r.availability)),
+        night: avg(rows.filter((r) => bucket((r as any).shiftId) === 'night').map((r) => r.availability)),
+      },
+      avgUtilization: avg(rows.map((r) => r.availability)),
+    }));
+  }, [oeeRecords]);
+
+  // Pareto of NCRs by nonconformance type
+  const defectData: DefectData[] = React.useMemo(() => {
+    const counts = new Map<string, number>();
+    ncrs.forEach((n) => {
+      const k = String(n.nonconformanceType || 'other');
+      counts.set(k, (counts.get(k) ?? 0) + (Number(n.quantityAffected) || 1));
+    });
+    const total = Array.from(counts.values()).reduce((x, y) => x + y, 0);
+    let cumulative = 0;
+    return Array.from(counts.entries())
+      .sort((x, y) => y[1] - x[1])
+      .map(([defectType, count]) => {
+        const percentage = total ? r1((count / total) * 100) : 0;
+        cumulative += percentage;
+        return { defectType: defectType.replace(/[_-]/g, ' ').replace(/^./, (c) => c.toUpperCase()), count, percentage, cumulativePercentage: Math.min(100, r1(cumulative)) };
+      });
+  }, [ncrs]);
+
+  // Downtime hours by category
+  const downtimeData: DowntimeData[] = React.useMemo(() => {
+    const colors = ['bg-red-500', 'bg-orange-500', 'bg-yellow-500', 'bg-blue-500', 'bg-purple-500', 'bg-gray-500'];
+    const hours = new Map<string, number>();
+    downtimeRecords.forEach((d) => {
+      const k = String(d.category || d.downtimeType || 'other');
+      hours.set(k, (hours.get(k) ?? 0) + (Number(d.durationMinutes) || 0) / 60);
+    });
+    const total = Array.from(hours.values()).reduce((x, y) => x + y, 0);
+    return Array.from(hours.entries())
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 6)
+      .map(([reason, h], i) => ({
+        reason: reason.replace(/[_-]/g, ' ').replace(/^./, (c) => c.toUpperCase()),
+        hours: r1(h),
+        percentage: total ? r1((h / total) * 100) : 0,
+        color: colors[i],
+      }));
+  }, [downtimeRecords]);
+
+  // OEE records grouped by shift
+  const shiftPerformance: ShiftPerformance[] = React.useMemo(() => {
+    const groups = new Map<string, OeeRecord[]>();
+    oeeRecords.forEach((r) => {
+      const k = String((r as any).shiftId || 'Unassigned shift');
+      groups.set(k, [...(groups.get(k) ?? []), r]);
+    });
+    const avg = (xs: number[]) => (xs.length ? r1(xs.reduce((x, y) => x + y, 0) / xs.length) : 0);
+    return Array.from(groups.entries()).map(([shift, rows]) => {
+      const good = rows.reduce((x, r) => x + r.goodCount, 0);
+      const total = rows.reduce((x, r) => x + r.totalCount, 0);
+      return {
+        shift,
+        production: good,
+        target: total,
+        efficiency: avg(rows.map((r) => r.performance)),
+        oee: avg(rows.map((r) => r.oee)),
+        downtime: r1(rows.reduce((x, r) => x + Math.max(0, r.plannedProductionTime - r.operatingTime), 0) / 60),
+      };
+    });
+  }, [oeeRecords]);
 
   // Operator Productivity — primary table, wired to production/productivity-metrics
   const [operatorProductivity, setOperatorProductivity] = useState<OperatorProductivity[]>([]);
@@ -238,7 +330,7 @@ export default function ProductionAnalyticsPage() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await loadMetrics();
+      await Promise.all([loadMetrics(), loadSources()]);
     } finally {
       setIsRefreshing(false);
     }
@@ -447,7 +539,7 @@ export default function ProductionAnalyticsPage() {
         <div className="relative h-80">
           <div className="absolute inset-0 flex items-end justify-between gap-2">
             {productionTrendData.map((data, index) => {
-              const maxValue = 65000;
+              const maxValue = trendMax;
               const plannedHeight = (data.planned / maxValue) * 100;
               const actualHeight = (data.actual / maxValue) * 100;
 

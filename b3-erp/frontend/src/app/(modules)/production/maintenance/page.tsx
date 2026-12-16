@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Wrench, Clock, AlertTriangle, CheckCircle, TrendingUp, Calendar, Package } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { productionMesService } from '@/services/production/production-mes.service';
 
 interface EquipmentStatus {
   id: string;
@@ -71,59 +72,48 @@ export default function MaintenanceDashboardPage() {
     return () => { cancelled = true; };
   }, []);
 
-  // Mock data for maintenance alerts
-  const maintenanceAlerts: MaintenanceAlert[] = [
-    {
-      id: '1',
-      alertType: 'breakdown',
-      severity: 'critical',
-      equipmentCode: 'ASSY-LINE-01',
-      equipmentName: 'Assembly Conveyor Line #1',
-      message: 'Conveyor motor failure - production line stopped',
-      dueDate: '2025-10-20',
-      assignedTo: 'Maintenance Team Lead'
-    },
-    {
-      id: '2',
-      alertType: 'overdue',
-      severity: 'high',
-      equipmentCode: 'PAINT-BOOTH-01',
-      equipmentName: 'Powder Coating Booth #1',
-      message: 'Preventive maintenance overdue by 5 days',
-      dueDate: '2025-10-15',
-      assignedTo: 'Ramesh Technician'
-    },
-    {
-      id: '3',
-      alertType: 'due-soon',
-      severity: 'medium',
-      equipmentCode: 'FORK-LIFT-03',
-      equipmentName: 'Forklift #3',
-      message: 'Scheduled maintenance due in 12 days',
-      dueDate: '2025-11-01',
-      assignedTo: null
-    },
-    {
-      id: '4',
-      alertType: 'spare-shortage',
-      severity: 'high',
-      equipmentCode: 'CNC-CUT-01',
-      equipmentName: 'CNC Cutting Machine #1',
-      message: 'Critical spare parts inventory below minimum - CNC cutting blades',
-      dueDate: '2025-10-22',
-      assignedTo: 'Procurement Team'
-    },
-    {
-      id: '5',
-      alertType: 'due-soon',
-      severity: 'medium',
-      equipmentCode: 'CNC-CUT-01',
-      equipmentName: 'CNC Cutting Machine #1',
-      message: 'Preventive maintenance scheduled in 16 days',
-      dueDate: '2025-11-05',
-      assignedTo: 'Sunil Technician'
-    }
-  ];
+  // Alerts from open breakdown requests and overdue / due-soon preventive tasks
+  const [maintenanceAlerts, setMaintenanceAlerts] = useState<MaintenanceAlert[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [requests, pm] = await Promise.all([
+        productionMesService.listMaintenanceRequests().catch(() => []),
+        productionMesService.listPreventiveTasks().catch(() => []),
+      ]);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const alerts: MaintenanceAlert[] = [];
+      requests
+        .filter((r) => r.requestType === 'breakdown' && !['completed', 'rejected'].includes(r.status))
+        .forEach((r) => alerts.push({
+          id: `req-${r.id}`,
+          alertType: 'breakdown',
+          severity: r.priority === 'critical' || r.priority === 'high' ? 'critical' : 'high',
+          equipmentCode: r.equipmentCode || '',
+          equipmentName: r.equipmentName || r.equipmentCode || '—',
+          message: r.description || 'Breakdown reported',
+          dueDate: r.requestDate ? r.requestDate.slice(0, 10) : '',
+          assignedTo: r.assignedTo,
+        }));
+      pm.filter((t) => t.nextDue && t.status !== 'completed').forEach((t) => {
+        const days = Math.round((new Date(t.nextDue as string).getTime() - today.getTime()) / 86400000);
+        if (days > 14) return;
+        alerts.push({
+          id: `pm-${t.id}`,
+          alertType: days < 0 ? 'overdue' : 'due-soon',
+          severity: days < 0 ? 'high' : 'medium',
+          equipmentCode: t.equipmentCode || '',
+          equipmentName: t.equipmentName || t.equipmentCode || '—',
+          message: days < 0 ? `${t.taskType} overdue by ${-days} days` : `${t.taskType} due in ${days} days`,
+          dueDate: String(t.nextDue).slice(0, 10),
+          assignedTo: t.assignedTo,
+        });
+      });
+      if (!cancelled) setMaintenanceAlerts(alerts);
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
   const filteredEquipment = equipmentStatus.filter(eq => {
     return filterStatus === 'all' || eq.status === filterStatus;
@@ -133,7 +123,7 @@ export default function MaintenanceDashboardPage() {
   const operational = equipmentStatus.filter(e => e.status === 'operational').length;
   const underMaintenance = equipmentStatus.filter(e => e.status === 'maintenance').length;
   const breakdown = equipmentStatus.filter(e => e.status === 'breakdown').length;
-  const avgUtilization = equipmentStatus.reduce((sum, e) => sum + e.utilization, 0) / totalEquipment;
+  const avgUtilization = totalEquipment ? equipmentStatus.reduce((sum, e) => sum + e.utilization, 0) / totalEquipment : 0;
   const overdueMaintenance = equipmentStatus.filter(e => e.daysUntilMaintenance < 0).length;
   const totalMaintenanceCost = equipmentStatus.reduce((sum, e) => sum + e.maintenanceCost, 0);
 
