@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import { exportToCsv } from '@/lib/export';
 import {
   Calendar,
@@ -154,149 +155,170 @@ export default function ProductionSchedulingViewPage() {
   const [showDependencies, setShowDependencies] = useState(true);
   const [showCriticalPath, setShowCriticalPath] = useState(true);
 
-  // Mock data - in real app, fetch from API
-  const schedule: Schedule = {
-    id: scheduleId,
-    scheduleNumber: 'SCH-2025-0847',
-    name: 'Production Schedule - Week 16',
-    startDate: '2025-04-14',
-    endDate: '2025-04-20',
-    status: 'in_progress',
-    createdBy: 'Rajesh Kumar',
-    createdDate: '2025-04-10T10:30:00',
-    planningHorizon: 7,
-    schedulingMethod: 'Backward Scheduling (Due Date Based)',
-    capacityType: 'Finite Capacity',
-    optimizationCriteria: ['Minimize Makespan', 'Maximize Utilization', 'Meet Due Dates'],
-    totalWorkOrders: 24,
-    scheduledHours: 1840,
-    resourceUtilization: 87.5,
-    criticalPathDuration: 156,
-    completionDate: '2025-04-20T18:00:00',
-    feasibilityScore: 92,
-    workOrders: [
-      {
-        id: '1',
-        woNumber: 'WO-2025-1234',
-        productCode: 'MCB-32A-3P',
-        productName: '32A 3-Pole MCB',
-        quantity: 5000,
-        plannedStartDate: '2025-04-14T08:00:00',
-        plannedEndDate: '2025-04-16T17:00:00',
-        actualStartDate: '2025-04-14T08:15:00',
-        actualEndDate: null,
-        status: 'in_progress',
-        workCenter: 'Assembly Line 1',
-        estimatedHours: 48,
-        actualHours: 24,
-        priority: 1,
-        dependencies: [],
-        isCriticalPath: true,
-        slackTime: 0,
-      },
-      {
-        id: '2',
-        woNumber: 'WO-2025-1235',
-        productCode: 'RCCB-40A-4P',
-        productName: '40A 4-Pole RCCB',
-        quantity: 3000,
-        plannedStartDate: '2025-04-14T08:00:00',
-        plannedEndDate: '2025-04-15T17:00:00',
-        actualStartDate: '2025-04-14T08:00:00',
-        actualEndDate: null,
-        status: 'in_progress',
-        workCenter: 'Assembly Line 2',
-        estimatedHours: 32,
-        actualHours: 16,
-        priority: 2,
-        dependencies: [],
-        isCriticalPath: false,
-        slackTime: 8,
-      },
-      {
-        id: '3',
-        woNumber: 'WO-2025-1236',
-        productCode: 'MCCB-100A-3P',
-        productName: '100A 3-Pole MCCB',
-        quantity: 1500,
-        plannedStartDate: '2025-04-15T08:00:00',
-        plannedEndDate: '2025-04-17T17:00:00',
-        actualStartDate: null,
-        actualEndDate: null,
-        status: 'scheduled',
-        workCenter: 'Assembly Line 3',
-        estimatedHours: 56,
-        actualHours: null,
-        priority: 3,
-        dependencies: [],
-        isCriticalPath: false,
-        slackTime: 4,
-      },
-      {
-        id: '4',
-        woNumber: 'WO-2025-1237',
-        productCode: 'ISO-63A-4P',
-        productName: '63A 4-Pole Isolator',
-        quantity: 2000,
-        plannedStartDate: '2025-04-16T08:00:00',
-        plannedEndDate: '2025-04-18T17:00:00',
-        actualStartDate: null,
-        actualEndDate: null,
-        status: 'scheduled',
-        workCenter: 'Assembly Line 1',
-        estimatedHours: 52,
-        actualHours: null,
-        priority: 1,
-        dependencies: ['WO-2025-1234'],
-        isCriticalPath: true,
-        slackTime: 0,
-      },
-      {
-        id: '5',
-        woNumber: 'WO-2025-1238',
-        productCode: 'DB-8W-4M',
-        productName: '8-Way 4-Module DB',
-        quantity: 1000,
-        plannedStartDate: '2025-04-17T08:00:00',
-        plannedEndDate: '2025-04-19T17:00:00',
-        actualStartDate: null,
-        actualEndDate: null,
-        status: 'scheduled',
-        workCenter: 'Assembly Line 2',
-        estimatedHours: 48,
-        actualHours: null,
-        priority: 2,
-        dependencies: ['WO-2025-1235'],
-        isCriticalPath: false,
-        slackTime: 12,
-      },
-      {
-        id: '6',
-        woNumber: 'WO-2025-1239',
-        productCode: 'MCB-16A-2P',
-        productName: '16A 2-Pole MCB',
-        quantity: 8000,
-        plannedStartDate: '2025-04-18T08:00:00',
-        plannedEndDate: '2025-04-20T17:00:00',
-        actualStartDate: null,
-        actualEndDate: null,
-        status: 'scheduled',
-        workCenter: 'Assembly Line 3',
-        estimatedHours: 60,
-        actualHours: null,
-        priority: 1,
-        dependencies: ['WO-2025-1236'],
-        isCriticalPath: true,
-        slackTime: 0,
-      },
-    ],
-    constraints: [
-      { type: 'Material Availability', description: 'Check raw material stock before scheduling', applied: true },
-      { type: 'Capacity Limits', description: 'Respect work center capacity constraints', applied: true },
-      { type: 'Due Dates', description: 'Meet customer due dates', applied: true },
-      { type: 'Skill Requirements', description: 'Match operator skills to work orders', applied: true },
-    ],
+  // Schedule header + work orders, loaded from the backend. The id is either a
+  // production schedule (from the optimizer) or a schedule line (from the list).
+  const emptySchedule: Schedule = {
+    id: scheduleId, scheduleNumber: '', name: '', startDate: '', endDate: '', status: 'draft',
+    createdBy: '', createdDate: '', planningHorizon: 0, schedulingMethod: '', capacityType: '',
+    optimizationCriteria: [], totalWorkOrders: 0, scheduledHours: 0, resourceUtilization: 0,
+    criticalPathDuration: 0, workOrders: [], constraints: [], completionDate: '', feasibilityScore: 0,
   };
+  const [schedule, setSchedule] = useState<Schedule>(emptySchedule);
+  const [scheduleSource, setScheduleSource] = useState<'schedule' | 'line' | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [scheduleReload, setScheduleReload] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    const hoursBetween = (a?: string | null, b?: string | null) =>
+      a && b ? Math.max(0, Math.round(((new Date(b).getTime() - new Date(a).getTime()) / 3600000) * 10) / 10) : 0;
+    const woStatus = (st?: string): ScheduledWorkOrder['status'] => {
+      const v = String(st ?? '').toLowerCase();
+      if (v.includes('progress') || v === 'started') return 'in_progress';
+      if (v.includes('complete') || v === 'done') return 'completed';
+      if (v.includes('delay') || v === 'late') return 'delayed';
+      return 'scheduled';
+    };
+    const headerStatus = (st?: string): Schedule['status'] => {
+      const v = String(st ?? '').toLowerCase();
+      if (v === 'published' || v === 'confirmed') return 'confirmed';
+      if (v.includes('progress')) return 'in_progress';
+      if (v.includes('complete')) return 'completed';
+      return 'draft';
+    };
+    const finish = (sch: Schedule, source: 'schedule' | 'line') => {
+      const wos = sch.workOrders;
+      const starts = wos.map((w) => w.plannedStartDate).filter(Boolean).sort();
+      const ends = wos.map((w) => w.plannedEndDate).filter(Boolean).sort();
+      const startDate = sch.startDate || starts[0] || '';
+      const endDate = sch.endDate || ends[ends.length - 1] || '';
+      const scheduledHours = sch.scheduledHours || wos.reduce((t, w) => t + w.estimatedHours, 0);
+      setSchedule({
+        ...sch,
+        startDate,
+        endDate,
+        completionDate: ends[ends.length - 1] || endDate,
+        planningHorizon: startDate && endDate ? Math.max(1, Math.ceil(hoursBetween(startDate, endDate) / 24)) : 0,
+        totalWorkOrders: sch.totalWorkOrders || wos.length,
+        scheduledHours,
+        criticalPathDuration: startDate && ends.length ? hoursBetween(startDate, ends[ends.length - 1]) : 0,
+      });
+      setScheduleSource(source);
+    };
+    (async () => {
+      setScheduleError(null);
+      try {
+        let ps: any = null;
+        try {
+          ps = await ProductionPlanningWiring.productionSchedules.get(scheduleId);
+        } catch {
+          ps = null;
+        }
+        if (cancelled) return;
+        if (ps && ps.id) {
+          const items: any[] = Array.isArray(ps.scheduleItems) ? ps.scheduleItems : [];
+          finish(
+            {
+              ...emptySchedule,
+              scheduleNumber: ps.scheduleNumber ?? '',
+              name: ps.name ?? ps.scheduleNumber ?? '',
+              startDate: ps.startDate ? String(ps.startDate) : '',
+              endDate: ps.endDate ? String(ps.endDate) : '',
+              status: headerStatus(ps.status),
+              createdBy: ps.createdBy ?? '',
+              createdDate: ps.createdAt ?? '',
+              schedulingMethod: ps.isOptimized ? 'Optimized sequence' : 'Manual sequence',
+              capacityType: ps.scheduleType ? `${ps.scheduleType} schedule` : '',
+              optimizationCriteria: ps.isOptimized ? ['Minimize average completion time'] : [],
+              totalWorkOrders: Number(ps.totalWorkOrders ?? 0),
+              scheduledHours: Number(ps.totalScheduledHours ?? 0),
+              resourceUtilization: Number(ps.utilizationPercentage ?? 0),
+              feasibilityScore: Math.round(Number(ps.optimizationScore ?? 0)),
+              workOrders: items
+                .slice()
+                .sort((x, y) => (x.sequence ?? 0) - (y.sequence ?? 0))
+                .map((it, idx) => ({
+                  id: String(it.itemId ?? it.workOrderId ?? idx),
+                  woNumber: it.workOrderNumber ?? '',
+                  productCode: it.itemCode ?? '',
+                  productName: it.itemName ?? '',
+                  quantity: Number(it.quantity ?? 0),
+                  plannedStartDate: it.startTime ?? '',
+                  plannedEndDate: it.endTime ?? '',
+                  actualStartDate: null,
+                  actualEndDate: null,
+                  status: woStatus(it.status),
+                  workCenter: it.resourceId ?? '',
+                  estimatedHours: Number(it.duration ?? hoursBetween(it.startTime, it.endTime)),
+                  actualHours: null,
+                  priority: Number(it.sequence ?? idx + 1),
+                  dependencies: [],
+                  isCriticalPath: false,
+                  slackTime: 0,
+                })),
+              constraints: (Array.isArray(ps.conflicts) ? ps.conflicts : []).map((c: any) => ({
+                type: c.type ?? 'Conflict',
+                description: [c.description, c.resolution].filter(Boolean).join(' — '),
+                applied: Boolean(c.resolution),
+              })),
+            },
+            'schedule',
+          );
+          return;
+        }
+        const line: any = await ProductionOrphanService.getScheduleLine(scheduleId);
+        if (cancelled) return;
+        let lines: any[] = [line];
+        if (line?.scheduleCode) {
+          const all: any = await ProductionOrphanService.getScheduleLines().catch(() => []);
+          const rows: any[] = Array.isArray(all) ? all : all?.data ?? [];
+          const same = rows.filter((r) => r.scheduleCode === line.scheduleCode);
+          if (same.length) lines = same;
+        }
+        if (cancelled) return;
+        const prio: Record<string, number> = { urgent: 1, high: 1, medium: 2, normal: 2, low: 3 };
+        finish(
+          {
+            ...emptySchedule,
+            scheduleNumber: line?.scheduleCode ?? '',
+            name: line?.scheduleCode ? `Schedule ${line.scheduleCode}` : `${line?.productName ?? 'Schedule line'}`,
+            status: headerStatus(line?.publishedAt ? 'published' : line?.status),
+            createdDate: line?.createdAt ?? '',
+            schedulingMethod: 'Schedule lines',
+            workOrders: lines
+              .slice()
+              .sort((x, y) => (x.sequenceNo ?? 0) - (y.sequenceNo ?? 0))
+              .map((r) => ({
+                id: String(r.id),
+                woNumber: r.workOrderId ?? '',
+                productCode: r.productCode ?? '',
+                productName: r.productName ?? '',
+                quantity: Number(r.quantity ?? 0),
+                plannedStartDate: r.plannedStart ?? '',
+                plannedEndDate: r.plannedEnd ?? '',
+                actualStartDate: r.actualStart ?? null,
+                actualEndDate: r.actualEnd ?? null,
+                status: woStatus(r.status),
+                workCenter: r.workCenter ?? '',
+                estimatedHours: hoursBetween(r.plannedStart, r.plannedEnd),
+                actualHours: r.actualStart ? hoursBetween(r.actualStart, r.actualEnd ?? new Date().toISOString()) : null,
+                priority: prio[String(r.priority ?? '').toLowerCase()] ?? 2,
+                dependencies: [],
+                isCriticalPath: false,
+                slackTime: 0,
+              })),
+          },
+          'line',
+        );
+      } catch (err) {
+        if (!cancelled) setScheduleError(err instanceof Error ? err.message : 'Failed to load the schedule');
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scheduleId, scheduleReload]);
 
   // Resource allocations — primary table, wired to production/resource-allocations
   const [resourceAllocations, setResourceAllocations] = useState<ResourceAllocation[]>([]);
@@ -450,11 +472,13 @@ export default function ProductionSchedulingViewPage() {
   const timeline = getGanttTimeline();
 
   const formatDate = (date: string | Date) => {
+    if (!date) return '—';
     const d = new Date(date);
     return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
   const formatDateTime = (date: string | Date) => {
+    if (!date) return '—';
     const d = new Date(date);
     return d.toLocaleString('en-IN', {
       day: '2-digit',
@@ -486,8 +510,13 @@ export default function ProductionSchedulingViewPage() {
     try {
       setActionSubmitting(true);
       setActionMessage(null);
-      await ProductionOrphanService.updateScheduleLine(scheduleId, { status: 'confirmed' });
-      setActionMessage({ type: 'success', text: 'Schedule confirmed and locked for execution.' });
+      if (scheduleSource === 'schedule') {
+        await ProductionOrphanService.publishProductionSchedule(scheduleId);
+      } else {
+        await ProductionOrphanService.publishScheduleLines(schedule.workOrders.map((w) => w.id));
+      }
+      setActionMessage({ type: 'success', text: 'Schedule confirmed and published for execution.' });
+      setScheduleReload((k) => k + 1);
     } catch (err) {
       setActionMessage({
         type: 'error',
@@ -524,6 +553,9 @@ export default function ProductionSchedulingViewPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 p-3">
+      {scheduleError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{scheduleError}</div>
+      )}
       {actionMessage && (
         <div
           className={`mb-3 rounded-lg border px-4 py-3 text-sm ${

@@ -19,6 +19,13 @@ import {
 } from '@nestjs/swagger';
 import { BOMService } from '../services/bom.service';
 import { CreateBOMDto, UpdateBOMDto, BOMResponseDto } from '../dto';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** The signed-in user, recorded as the actor when the client names none. */
+function signedInUser(): string {
+  const ctx = TenantContext.current();
+  return ctx?.username || ctx?.userId || 'system';
+}
 
 @ApiTags('Production - BOM')
 @Controller('production/bom')
@@ -87,12 +94,19 @@ export class BOMController {
     return this.bomService.remove(id);
   }
 
+  @Post(':id/copy')
+  @ApiOperation({ summary: 'Copy a BOM (or start its next version) as a new draft' })
+  @ApiParam({ name: 'id', description: 'BOM ID' })
+  async copy(@Param('id') id: string, @Body('newVersion') newVersion?: boolean): Promise<BOMResponseDto> {
+    return this.bomService.copy(id, { newVersion: newVersion === true, createdBy: signedInUser() });
+  }
+
   @Post(':id/submit')
   @ApiOperation({ summary: 'Submit BOM for approval' })
   @ApiParam({ name: 'id', description: 'BOM ID' })
   @ApiResponse({ status: HttpStatus.OK, description: 'BOM submitted successfully' })
   async submit(@Param('id') id: string, @Body('submittedBy') submittedBy: string): Promise<BOMResponseDto> {
-    return this.bomService.submit(id, submittedBy);
+    return this.bomService.submit(id, submittedBy || signedInUser());
   }
 
   @Post(':id/approve')
@@ -104,7 +118,7 @@ export class BOMController {
     @Body('approvedBy') approvedBy: string,
     @Body('comments') comments?: string,
   ): Promise<BOMResponseDto> {
-    return this.bomService.approve(id, approvedBy, comments);
+    return this.bomService.approve(id, approvedBy || signedInUser(), comments);
   }
 
   @Get(':id/explode')

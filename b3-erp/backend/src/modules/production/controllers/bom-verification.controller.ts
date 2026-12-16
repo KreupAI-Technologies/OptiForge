@@ -18,6 +18,13 @@ export class BomVerificationController {
     return this.service.create(createDto);
   }
 
+  @Post(':id/submit-to-procurement')
+  @ApiOperation({ summary: 'Raise a purchase requisition for a verified BOM and mark it submitted' })
+  @ApiParam({ name: 'id' })
+  async submitToProcurement(@Param('id') id: string) {
+    return this.service.submitToProcurement(id);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all BOM verifications' })
   @ApiQuery({ name: 'status', required: false })

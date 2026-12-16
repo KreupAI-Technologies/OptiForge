@@ -4,6 +4,25 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Search, Edit2, Trash2, Clock, Calendar, Users, Moon, Sun, Sunset, AlertTriangle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+
+const FORM_FIELDS: RecordField[] = [
+  { name: 'code', label: 'Shift Code', required: true },
+  { name: 'name', label: 'Shift Name', required: true },
+  { name: 'shiftType', label: 'Shift Type', type: 'select', options: ['day', 'evening', 'night'].map((v) => ({ value: v, label: v })) },
+  { name: 'startTime', label: 'Start Time', type: 'time' },
+  { name: 'endTime', label: 'End Time', type: 'time' },
+  { name: 'duration', label: 'Duration (hours)', type: 'number' },
+  { name: 'breakTime', label: 'Break (minutes)', type: 'number' },
+  { name: 'workingDays', label: 'Working Days (comma separated)', placeholder: 'Mon, Tue, Wed, Thu, Fri' },
+  { name: 'effectiveFrom', label: 'Effective From', type: 'date' },
+  { name: 'effectiveTo', label: 'Effective To', type: 'date' },
+  { name: 'assignedWorkers', label: 'Assigned Workers', type: 'number' },
+  { name: 'allowOvertimeAfter', label: 'Overtime After (hours)', type: 'number' },
+  { name: 'shiftPremium', label: 'Shift Premium (%)', type: 'number' },
+  { name: 'status', label: 'Status', type: 'select', options: ['active', 'inactive', 'scheduled'].map((v) => ({ value: v, label: v })) },
+];
 
 interface Shift {
   id: string;
@@ -32,6 +51,27 @@ export default function ShiftsSettingsPage() {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [editing, setEditing] = useState<Shift | 'new' | null>(null);
+
+  const saveRecord = async (values: Record<string, any>) => {
+    if (typeof values.workingDays === 'string') {
+      values.workingDays = values.workingDays.split(',').map((d: string) => d.trim()).filter(Boolean);
+    }
+    if (editing && editing !== 'new') await ProductionPlanningWiring.shiftDefinitions.update(editing.id, values);
+    else await ProductionPlanningWiring.shiftDefinitions.create(values);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteRecord = async (r: Shift) => {
+    if (!window.confirm(`Delete Shift ${r.code}?`)) return;
+    try {
+      await ProductionPlanningWiring.shiftDefinitions.remove(r.id);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +114,7 @@ export default function ShiftsSettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredShifts = shifts.filter(shift => {
     const matchesSearch = shift.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -144,7 +184,7 @@ export default function ShiftsSettingsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
             <Plus className="w-4 h-4" />
             <span>Add Shift</span>
           </button>
@@ -306,11 +346,11 @@ export default function ShiftsSettingsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-center gap-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setEditing(shift)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                      <button onClick={() => deleteRecord(shift)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
                         <Trash2 className="w-4 h-4 text-red-600" />
                         <span className="text-red-600">Delete</span>
                       </button>
@@ -328,6 +368,14 @@ export default function ShiftsSettingsPage() {
           </div>
         )}
       </div>
+      <RecordFormModal
+        open={editing !== null}
+        title={editing && editing !== 'new' ? `Edit ${editing.code}` : 'Add Shift'}
+        fields={FORM_FIELDS}
+        initial={editing && editing !== 'new' ? { ...editing, workingDays: editing.workingDays.join(', ') } : null}
+        onClose={() => setEditing(null)}
+        onSubmit={saveRecord}
+      />
     </div>
   );
 }

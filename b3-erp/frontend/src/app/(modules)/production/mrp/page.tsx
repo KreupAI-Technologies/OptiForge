@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Package,
   AlertTriangle,
@@ -32,6 +32,15 @@ import {
 } from '@/components/production/MRPRunModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import { exportToCsv } from '@/lib/export';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import {
+  buildExcessStock,
+  buildPurchaseSuggestions,
+  buildTimePhases,
+  mapRequirement,
+  mapShortage,
+} from './_lib/mrp-mappers';
+import { describeRun, runMrp } from './_lib/run-mrp';
 
 // TypeScript Interfaces
 interface MRPRequirement {
@@ -126,7 +135,7 @@ interface TimePhase {
 const MRPPage: React.FC = () => {
   // State Management
   const [isRunning, setIsRunning] = useState(false);
-  const [lastRunDate, setLastRunDate] = useState('2025-10-17 09:30:00');
+  const [lastRunDate, setLastRunDate] = useState('Never');
   const [activeTab, setActiveTab] = useState<'requirements' | 'shortages' | 'purchases' | 'excess' | 'timephased'>('requirements');
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<'All' | 'Critical' | 'Warning' | 'Normal'>('All');
@@ -140,8 +149,7 @@ const MRPPage: React.FC = () => {
 
   // Live data loaded from the NestJS backend (production/mrp-runs,
   // production/planned-orders, production/shortage-records). Used to drive the
-  // dashboard summary stats and last-run info; the tabbed detail views below
-  // still render their reference/mock rows until per-tab endpoints exist.
+  // dashboard summary stats, last-run info and the tabbed detail views.
   const [mrpRuns, setMrpRuns] = useState<any[]>([]);
   const [livePlannedOrders, setLivePlannedOrders] = useState<any[]>([]);
   const [liveShortages, setLiveShortages] = useState<any[]>([]);
@@ -157,474 +165,18 @@ const MRPPage: React.FC = () => {
     reorderPointMethod: 'Dynamic',
   });
 
-  // Mock Data - MRP Requirements
-  const [mrpRequirements] = useState<MRPRequirement[]>([
-    {
-      id: 'MRP001',
-      itemCode: 'RM-STEEL-001',
-      itemName: 'Steel Rod 12mm',
-      description: 'Mild Steel Rod 12mm x 6m',
-      category: 'Raw Material',
-      uom: 'KG',
-      grossRequirement: 5000,
-      scheduledReceipts: 1000,
-      onHandInventory: 800,
-      allocatedQty: 300,
-      availableQty: 500,
-      safetyStock: 500,
-      netRequirement: 3200,
-      plannedOrderRelease: 3500,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 7,
-      requiredDate: '2025-10-24',
-      preferredVendor: 'Tata Steel',
-      unitCost: 65,
-      totalCost: 227500,
-      status: 'Critical',
-      affectedWOs: ['WO-2024-1034', 'WO-2024-1035', 'WO-2024-1036'],
-    },
-    {
-      id: 'MRP002',
-      itemCode: 'RM-ALUM-002',
-      itemName: 'Aluminum Sheet',
-      description: 'Aluminum Sheet 2mm x 4x8',
-      category: 'Raw Material',
-      uom: 'SHT',
-      grossRequirement: 200,
-      scheduledReceipts: 50,
-      onHandInventory: 80,
-      allocatedQty: 20,
-      availableQty: 60,
-      safetyStock: 30,
-      netRequirement: 40,
-      plannedOrderRelease: 50,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 10,
-      requiredDate: '2025-10-27',
-      preferredVendor: 'Hindalco Industries',
-      unitCost: 1200,
-      totalCost: 60000,
-      status: 'Warning',
-      affectedWOs: ['WO-2024-1037'],
-    },
-    {
-      id: 'MRP003',
-      itemCode: 'COMP-BEAR-003',
-      itemName: 'Ball Bearing 6205',
-      description: 'Deep Groove Ball Bearing 6205',
-      category: 'Component',
-      uom: 'NOS',
-      grossRequirement: 500,
-      scheduledReceipts: 200,
-      onHandInventory: 150,
-      allocatedQty: 50,
-      availableQty: 100,
-      safetyStock: 100,
-      netRequirement: 150,
-      plannedOrderRelease: 200,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 5,
-      requiredDate: '2025-10-22',
-      preferredVendor: 'SKF India',
-      unitCost: 180,
-      totalCost: 36000,
-      status: 'Critical',
-      affectedWOs: ['WO-2024-1038', 'WO-2024-1039'],
-    },
-    {
-      id: 'MRP004',
-      itemCode: 'RM-PAINT-004',
-      itemName: 'Industrial Paint Red',
-      description: 'Enamel Paint Red 20L',
-      category: 'Consumable',
-      uom: 'LTR',
-      grossRequirement: 100,
-      scheduledReceipts: 0,
-      onHandInventory: 80,
-      allocatedQty: 10,
-      availableQty: 70,
-      safetyStock: 20,
-      netRequirement: 10,
-      plannedOrderRelease: 50,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 3,
-      requiredDate: '2025-10-20',
-      preferredVendor: 'Asian Paints',
-      unitCost: 350,
-      totalCost: 17500,
-      status: 'Normal',
-      affectedWOs: ['WO-2024-1040'],
-    },
-    {
-      id: 'MRP005',
-      itemCode: 'COMP-MOTOR-005',
-      itemName: 'AC Motor 3HP',
-      description: '3HP 3 Phase AC Motor',
-      category: 'Component',
-      uom: 'NOS',
-      grossRequirement: 30,
-      scheduledReceipts: 10,
-      onHandInventory: 15,
-      allocatedQty: 5,
-      availableQty: 10,
-      safetyStock: 5,
-      netRequirement: 10,
-      plannedOrderRelease: 15,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 14,
-      requiredDate: '2025-10-31',
-      preferredVendor: 'Crompton Greaves',
-      unitCost: 12500,
-      totalCost: 187500,
-      status: 'Warning',
-      affectedWOs: ['WO-2024-1041'],
-    },
-    {
-      id: 'MRP006',
-      itemCode: 'RM-COPPER-006',
-      itemName: 'Copper Wire 2.5mm',
-      description: 'Copper Wire 2.5mm PVC Insulated',
-      category: 'Raw Material',
-      uom: 'MTR',
-      grossRequirement: 2000,
-      scheduledReceipts: 500,
-      onHandInventory: 1200,
-      allocatedQty: 200,
-      availableQty: 1000,
-      safetyStock: 300,
-      netRequirement: 0,
-      plannedOrderRelease: 0,
-      suggestedAction: 'None',
-      leadTimeDays: 7,
-      requiredDate: '2025-11-05',
-      preferredVendor: 'Polycab Wires',
-      unitCost: 45,
-      totalCost: 0,
-      status: 'Normal',
-      affectedWOs: [],
-    },
-    {
-      id: 'MRP007',
-      itemCode: 'COMP-VALVE-007',
-      itemName: 'Hydraulic Valve',
-      description: 'Hydraulic Control Valve 1/2"',
-      category: 'Component',
-      uom: 'NOS',
-      grossRequirement: 80,
-      scheduledReceipts: 0,
-      onHandInventory: 20,
-      allocatedQty: 10,
-      availableQty: 10,
-      safetyStock: 15,
-      netRequirement: 65,
-      plannedOrderRelease: 80,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 12,
-      requiredDate: '2025-10-29',
-      preferredVendor: 'Bosch Rexroth',
-      unitCost: 2800,
-      totalCost: 224000,
-      status: 'Critical',
-      affectedWOs: ['WO-2024-1042', 'WO-2024-1043'],
-    },
-    {
-      id: 'MRP008',
-      itemCode: 'RM-RUBBER-008',
-      itemName: 'Rubber Gasket Material',
-      description: 'NBR Rubber Sheet 3mm',
-      category: 'Raw Material',
-      uom: 'KG',
-      grossRequirement: 150,
-      scheduledReceipts: 50,
-      onHandInventory: 60,
-      allocatedQty: 20,
-      availableQty: 40,
-      safetyStock: 25,
-      netRequirement: 35,
-      plannedOrderRelease: 50,
-      suggestedAction: 'Purchase',
-      leadTimeDays: 6,
-      requiredDate: '2025-10-23',
-      preferredVendor: 'Supreme Rubber',
-      unitCost: 420,
-      totalCost: 21000,
-      status: 'Warning',
-      affectedWOs: ['WO-2024-1044'],
-    },
-  ]);
-
-  // Mock Data - Shortages
-  const [shortages] = useState<ShortageItem[]>([
-    {
-      id: 'SH001',
-      itemCode: 'RM-STEEL-001',
-      itemName: 'Steel Rod 12mm',
-      shortageQty: 3200,
-      requiredDate: '2025-10-24',
-      daysUntilRequired: 7,
-      severity: 'Critical',
-      affectedWOs: ['WO-2024-1034', 'WO-2024-1035', 'WO-2024-1036'],
-      impactDescription: 'Will stop production of 3 work orders. Affects customer orders CO-2024-234, CO-2024-235',
-      recommendedAction: 'Emergency purchase from Tata Steel. Expedite delivery with premium freight.',
-    },
-    {
-      id: 'SH002',
-      itemCode: 'COMP-BEAR-003',
-      itemName: 'Ball Bearing 6205',
-      shortageQty: 150,
-      requiredDate: '2025-10-22',
-      daysUntilRequired: 5,
-      severity: 'Critical',
-      affectedWOs: ['WO-2024-1038', 'WO-2024-1039'],
-      impactDescription: 'Assembly line will be blocked. 2 customer deliveries at risk.',
-      recommendedAction: 'Immediate purchase order. Check alternative suppliers if SKF cannot deliver.',
-    },
-    {
-      id: 'SH003',
-      itemCode: 'COMP-VALVE-007',
-      itemName: 'Hydraulic Valve',
-      shortageQty: 65,
-      requiredDate: '2025-10-29',
-      daysUntilRequired: 12,
-      severity: 'High',
-      affectedWOs: ['WO-2024-1042', 'WO-2024-1043'],
-      impactDescription: 'Hydraulic assembly work will be delayed. Lead time is critical.',
-      recommendedAction: 'Place purchase order immediately. 12-day lead time leaves no buffer.',
-    },
-    {
-      id: 'SH004',
-      itemCode: 'RM-ALUM-002',
-      itemName: 'Aluminum Sheet',
-      shortageQty: 40,
-      requiredDate: '2025-10-27',
-      daysUntilRequired: 10,
-      severity: 'Medium',
-      affectedWOs: ['WO-2024-1037'],
-      impactDescription: 'Sheet metal work will be delayed. 1 work order affected.',
-      recommendedAction: 'Schedule purchase order. Monitor lead time closely.',
-    },
-  ]);
-
-  // Mock Data - Purchase Suggestions
-  const [purchaseSuggestions, setPurchaseSuggestions] = useState<PurchaseSuggestion[]>([
-    {
-      id: 'PS001',
-      itemCode: 'RM-STEEL-001',
-      itemName: 'Steel Rod 12mm',
-      suggestedQty: 3500,
-      uom: 'KG',
-      preferredVendor: 'Tata Steel',
-      unitCost: 65,
-      totalCost: 227500,
-      requiredDate: '2025-10-24',
-      leadTimeDays: 7,
-      orderByDate: '2025-10-17',
-      priority: 'High',
-      selected: false,
-    },
-    {
-      id: 'PS002',
-      itemCode: 'COMP-BEAR-003',
-      itemName: 'Ball Bearing 6205',
-      suggestedQty: 200,
-      uom: 'NOS',
-      preferredVendor: 'SKF India',
-      unitCost: 180,
-      totalCost: 36000,
-      requiredDate: '2025-10-22',
-      leadTimeDays: 5,
-      orderByDate: '2025-10-17',
-      priority: 'High',
-      selected: false,
-    },
-    {
-      id: 'PS003',
-      itemCode: 'COMP-VALVE-007',
-      itemName: 'Hydraulic Valve',
-      suggestedQty: 80,
-      uom: 'NOS',
-      preferredVendor: 'Bosch Rexroth',
-      unitCost: 2800,
-      totalCost: 224000,
-      requiredDate: '2025-10-29',
-      leadTimeDays: 12,
-      orderByDate: '2025-10-17',
-      priority: 'High',
-      selected: false,
-    },
-    {
-      id: 'PS004',
-      itemCode: 'RM-ALUM-002',
-      itemName: 'Aluminum Sheet',
-      suggestedQty: 50,
-      uom: 'SHT',
-      preferredVendor: 'Hindalco Industries',
-      unitCost: 1200,
-      totalCost: 60000,
-      requiredDate: '2025-10-27',
-      leadTimeDays: 10,
-      orderByDate: '2025-10-17',
-      priority: 'Medium',
-      selected: false,
-    },
-    {
-      id: 'PS005',
-      itemCode: 'COMP-MOTOR-005',
-      itemName: 'AC Motor 3HP',
-      suggestedQty: 15,
-      uom: 'NOS',
-      preferredVendor: 'Crompton Greaves',
-      unitCost: 12500,
-      totalCost: 187500,
-      requiredDate: '2025-10-31',
-      leadTimeDays: 14,
-      orderByDate: '2025-10-17',
-      priority: 'Medium',
-      selected: false,
-    },
-    {
-      id: 'PS006',
-      itemCode: 'RM-PAINT-004',
-      itemName: 'Industrial Paint Red',
-      suggestedQty: 50,
-      uom: 'LTR',
-      preferredVendor: 'Asian Paints',
-      unitCost: 350,
-      totalCost: 17500,
-      requiredDate: '2025-10-20',
-      leadTimeDays: 3,
-      orderByDate: '2025-10-17',
-      priority: 'Low',
-      selected: false,
-    },
-    {
-      id: 'PS007',
-      itemCode: 'RM-RUBBER-008',
-      itemName: 'Rubber Gasket Material',
-      suggestedQty: 50,
-      uom: 'KG',
-      preferredVendor: 'Supreme Rubber',
-      unitCost: 420,
-      totalCost: 21000,
-      requiredDate: '2025-10-23',
-      leadTimeDays: 6,
-      orderByDate: '2025-10-17',
-      priority: 'Medium',
-      selected: false,
-    },
-  ]);
-
-  // Mock Data - Excess Stock
-  const [excessStock] = useState<ExcessStock[]>([
-    {
-      id: 'EX001',
-      itemCode: 'RM-BRASS-009',
-      itemName: 'Brass Rod 16mm',
-      excessQty: 500,
-      valueAmount: 45000,
-      lastMovementDate: '2025-06-15',
-      daysSinceMovement: 124,
-      classification: 'Slow Moving',
-      suggestedDisposition: 'Use in alternative products or return to vendor',
-    },
-    {
-      id: 'EX002',
-      itemCode: 'COMP-GEAR-010',
-      itemName: 'Gear Wheel 24T',
-      excessQty: 200,
-      valueAmount: 38000,
-      lastMovementDate: '2025-04-20',
-      daysSinceMovement: 180,
-      classification: 'Obsolete',
-      suggestedDisposition: 'Scrap or sell as dead stock',
-    },
-    {
-      id: 'EX003',
-      itemCode: 'RM-PLASTIC-011',
-      itemName: 'ABS Plastic Granules',
-      excessQty: 800,
-      valueAmount: 56000,
-      lastMovementDate: '2025-08-10',
-      daysSinceMovement: 68,
-      classification: 'Excess',
-      suggestedDisposition: 'Plan production campaigns to consume excess',
-    },
-    {
-      id: 'EX004',
-      itemCode: 'COMP-SPRING-012',
-      itemName: 'Compression Spring 50mm',
-      excessQty: 1000,
-      valueAmount: 15000,
-      lastMovementDate: '2025-05-05',
-      daysSinceMovement: 165,
-      classification: 'Slow Moving',
-      suggestedDisposition: 'Transfer to other plants or adjust safety stock',
-    },
-  ]);
-
-  // Mock Data - Time Phased View
-  const [timePhases] = useState<TimePhase[]>([
-    {
-      week: 'Week 42',
-      weekStart: '2025-10-13',
-      weekEnd: '2025-10-19',
-      grossRequirement: 1200,
-      scheduledReceipts: 500,
-      projectedOnHand: 800,
-      plannedOrderRelease: 0,
-      status: 'OK',
-    },
-    {
-      week: 'Week 43',
-      weekStart: '2025-10-20',
-      weekEnd: '2025-10-26',
-      grossRequirement: 2500,
-      scheduledReceipts: 1000,
-      projectedOnHand: -900,
-      plannedOrderRelease: 2000,
-      status: 'Critical',
-    },
-    {
-      week: 'Week 44',
-      weekStart: '2025-10-27',
-      weekEnd: '2025-11-02',
-      grossRequirement: 1800,
-      scheduledReceipts: 2000,
-      projectedOnHand: 300,
-      plannedOrderRelease: 0,
-      status: 'Warning',
-    },
-    {
-      week: 'Week 45',
-      weekStart: '2025-11-03',
-      weekEnd: '2025-11-09',
-      grossRequirement: 1500,
-      scheduledReceipts: 0,
-      projectedOnHand: -1200,
-      plannedOrderRelease: 1500,
-      status: 'Critical',
-    },
-    {
-      week: 'Week 46',
-      weekStart: '2025-11-10',
-      weekEnd: '2025-11-16',
-      grossRequirement: 1000,
-      scheduledReceipts: 1500,
-      projectedOnHand: 800,
-      plannedOrderRelease: 0,
-      status: 'OK',
-    },
-    {
-      week: 'Week 47',
-      weekStart: '2025-11-17',
-      weekEnd: '2025-11-23',
-      grossRequirement: 1300,
-      scheduledReceipts: 0,
-      projectedOnHand: -500,
-      plannedOrderRelease: 1500,
-      status: 'Critical',
-    },
-  ]);
+  // Requirement rows come from production/material-requirements (written by
+  // the MRP run); the other tabs are derived from them, the planned orders
+  // and the shortage records.
+  const [liveRequirements, setLiveRequirements] = useState<any[]>([]);
+  const mrpRequirements = useMemo(() => liveRequirements.map(mapRequirement), [liveRequirements]);
+  const shortages = useMemo(() => liveShortages.map(mapShortage), [liveShortages]);
+  const [purchaseSuggestions, setPurchaseSuggestions] = useState<PurchaseSuggestion[]>([]);
+  useEffect(() => {
+    setPurchaseSuggestions(buildPurchaseSuggestions(livePlannedOrders, mrpRequirements));
+  }, [livePlannedOrders, mrpRequirements]);
+  const excessStock = useMemo(() => buildExcessStock(liveRequirements), [liveRequirements]);
+  const timePhases = useMemo(() => buildTimePhases(liveRequirements), [liveRequirements]);
 
   // Calculate Statistics — prefer live backend counts, fall back to reference rows.
   const totalRequirements = mrpRequirements.reduce((sum, item) => sum + item.netRequirement, 0);
@@ -651,11 +203,13 @@ const MRPPage: React.FC = () => {
   const loadMrpData = useCallback(async () => {
     setLoadError(null);
     try {
-      const [runs, orders, shortageRecords] = await Promise.all([
+      const [runs, orders, shortageRecords, requirements] = await Promise.all([
         ProductionOrphanService.getMrpRuns(),
         ProductionOrphanService.getPlannedOrders(),
         ProductionOrphanService.getShortageRecords(),
+        ProductionOrphanService.getMaterialRequirements(),
       ]);
+      setLiveRequirements(Array.isArray(requirements) ? requirements : []);
       const runsArr = Array.isArray(runs) ? runs : [];
       setMrpRuns(runsArr);
       setLivePlannedOrders(Array.isArray(orders) ? orders : []);
@@ -680,16 +234,10 @@ const MRPPage: React.FC = () => {
     setIsRunning(true);
     setLoadError(null);
     try {
-      const created = await ProductionOrphanService.createMrpRun({
-        planningHorizon: config?.planningHorizon ?? mrpConfig.planningHorizon,
-        leadTimeConsideration: config?.leadTimeConsideration ?? mrpConfig.leadTimeConsideration,
-        safetyStockConsideration: config?.safetyStockConsideration ?? mrpConfig.safetyStockConsideration,
-        reorderPointMethod: config?.reorderPointMethod ?? mrpConfig.reorderPointMethod,
-      });
-      const runId = created?.id ?? created?.runId;
-      if (runId) {
-        await ProductionOrphanService.executeMrpRun(String(runId));
-      }
+      // planningHorizon is in weeks on this screen.
+      const weeks = Number(config?.planningHorizon ?? mrpConfig.planningHorizon) || 12;
+      const run = await runMrp(weeks * 7);
+      setPrMessage(describeRun(run));
       await loadMrpData();
       setLastRunDate(new Date().toLocaleString());
     } catch (err) {
@@ -749,6 +297,35 @@ const MRPPage: React.FC = () => {
       setLoadError(
         err instanceof Error ? err.message : 'Failed to create purchase requisitions.',
       );
+    } finally {
+      setPrBusy(false);
+    }
+  };
+
+  // Raise an urgent purchase requisition for one shortage.
+  const handleUrgentRequisition = async (shortage: ReturnType<typeof mapShortage>) => {
+    setPrBusy(true);
+    setPrMessage(null);
+    setLoadError(null);
+    try {
+      const created = await ProductionPlanningWiring.createBulkRequisitions({
+        priority: shortage.severity === 'Critical' ? 'Urgent' : 'High',
+        sourceReference: `Shortage ${shortage.itemCode}`,
+        requiredByDate: shortage.requiredDate || undefined,
+        items: [
+          {
+            itemCode: shortage.itemCode,
+            itemName: shortage.itemName,
+            uom: shortage.uom,
+            quantity: shortage.shortageQty,
+            requiredDate: shortage.requiredDate || undefined,
+          },
+        ],
+      });
+      const numbers = (Array.isArray(created) ? created : []).map((pr: any) => pr?.prNumber ?? pr?.requisitionNumber).filter(Boolean);
+      setPrMessage(`Urgent purchase requisition ${numbers.join(', ') || ''} raised for ${shortage.itemCode}.`);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to raise the requisition.');
     } finally {
       setPrBusy(false);
     }
@@ -1258,8 +835,12 @@ const MRPPage: React.FC = () => {
                           <p className="text-xs text-gray-600 mb-1">Recommended Action</p>
                           <p className="text-sm font-medium text-blue-600">{shortage.recommendedAction}</p>
                         </div>
-                        <button className="flex items-center px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700">
-                          Create Emergency PO
+                        <button
+                          onClick={() => handleUrgentRequisition(shortage)}
+                          disabled={prBusy}
+                          className="flex items-center px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                        >
+                          Raise Urgent Requisition
                           <ArrowRight className="w-4 h-4 ml-2" />
                         </button>
                       </div>

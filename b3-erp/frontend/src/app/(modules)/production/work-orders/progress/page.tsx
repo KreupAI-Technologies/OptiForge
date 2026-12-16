@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
 import {
   ArrowLeft,
   Search,
@@ -21,6 +20,9 @@ import {
   Settings
 } from 'lucide-react';
 import { UpdateProgressModal } from '@/components/production/UpdateProgressModal';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import { loadWorkOrders, WorkOrderRow } from '../_lib/work-order-api';
+import WorkOrderActions from '../_lib/WorkOrderActions';
 
 interface InProgressWorkOrder {
   id: string;
@@ -47,6 +49,7 @@ interface InProgressWorkOrder {
   status: 'on-track' | 'at-risk' | 'delayed';
   issues: string[];
   nextMilestone: string;
+  rawStatus: WorkOrderRow['rawStatus'];
 }
 
 export default function InProgressWorkOrdersPage() {
@@ -64,55 +67,59 @@ export default function InProgressWorkOrdersPage() {
   const [pausingId, setPausingId] = useState<string | null>(null);
   const [isSavingProgress, setIsSavingProgress] = useState(false);
 
-  const mapOrder = (r: any): InProgressWorkOrder => ({
-    id: String(r.id ?? ''),
-    workOrderNumber: r.workOrderNumber ?? '',
-    productCode: r.productCode ?? '',
-    productName: r.productName ?? '',
-    category: r.category ?? '',
-    quantity: Number(r.quantity ?? 0),
-    unit: r.unit ?? '',
-    produced: Number(r.produced ?? 0),
-    rejected: Number(r.rejected ?? 0),
-    priority: (r.priority ?? 'medium') as InProgressWorkOrder['priority'],
-    salesOrderNumber: r.salesOrderNumber ?? '',
-    customerName: r.customerName ?? '',
-    startDate: r.startDate ?? '',
-    dueDate: r.dueDate ?? '',
-    daysRemaining: Number(r.daysRemaining ?? 0),
-    currentStation: r.currentStation ?? '',
-    completionPercentage: Number(r.completionPercentage ?? 0),
-    plannedDuration: Number(r.plannedDuration ?? 0),
-    actualDaysElapsed: Number(r.actualDaysElapsed ?? 0),
-    assignedTeam: r.assignedTeam ?? '',
-    shift: r.shift ?? '',
-    status: (r.status ?? 'on-track') as InProgressWorkOrder['status'],
-    issues: Array.isArray(r.issues) ? r.issues.map((i: any) => String(i)) : [],
-    nextMilestone: r.nextMilestone ?? '',
-  });
+  // In-progress work orders from production/work-order; schedule status is
+  // judged from output against elapsed time.
+  const mapOrder = (wo: WorkOrderRow): InProgressWorkOrder => {
+    const dayMs = 86400000;
+    const start = wo.actualStartDate || wo.startDate;
+    const planned = start && wo.dueDate ? Math.max(1, Math.ceil((new Date(wo.dueDate).getTime() - new Date(start).getTime()) / dayMs)) : 0;
+    const elapsed = start ? Math.max(0, Math.ceil((Date.now() - new Date(start).getTime()) / dayMs)) : 0;
+    const remaining = wo.dueDate ? Math.ceil((new Date(wo.dueDate).getTime() - Date.now()) / dayMs) : 0;
+    const expected = planned > 0 ? Math.min(100, (elapsed / planned) * 100) : 0;
+    const status: InProgressWorkOrder['status'] =
+      remaining < 0 ? 'delayed' : wo.completionPercentage + 10 < expected ? 'at-risk' : 'on-track';
+    return {
+      id: wo.id,
+      workOrderNumber: wo.woNumber,
+      productCode: wo.productCode,
+      productName: wo.productName,
+      category: wo.bomReference ? `BOM ${wo.bomReference}` : '',
+      quantity: wo.quantity,
+      unit: wo.unit,
+      produced: wo.producedQuantity,
+      rejected: wo.rejectedQuantity,
+      priority: wo.priority,
+      salesOrderNumber: wo.salesOrder,
+      customerName: wo.customer,
+      startDate: start,
+      dueDate: wo.dueDate,
+      daysRemaining: remaining,
+      currentStation: wo.workCenter,
+      completionPercentage: wo.completionPercentage,
+      plannedDuration: planned,
+      actualDaysElapsed: elapsed,
+      assignedTeam: wo.workCenter,
+      shift: '',
+      status,
+      issues: status === 'delayed' ? ['Past due date'] : status === 'at-risk' ? ['Output behind schedule'] : [],
+      nextMilestone: wo.completionPercentage >= 100 ? 'Ready to complete' : `${Math.max(0, wo.quantity - wo.producedQuantity)} ${wo.unit} to go`,
+      rawStatus: wo.rawStatus,
+    };
+  };
 
   const loadOrders = async () => {
     setIsLoading(true); setLoadError(null);
     try {
-      const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-      setInProgressOrders((raw || []).map(mapOrder));
+      const all = await loadWorkOrders();
+      setInProgressOrders(all.filter((wo) => wo.rawStatus === 'In Progress').map(mapOrder));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load'); setInProgressOrders([]);
     } finally { setIsLoading(false); }
   };
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true); setLoadError(null);
-      try {
-        const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-        if (!cancelled) setInProgressOrders((raw || []).map(mapOrder));
-      } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setInProgressOrders([]); }
-      } finally { if (!cancelled) setIsLoading(false); }
-    })();
-    return () => { cancelled = true; };
+    loadOrders();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const priorities = ['all', 'urgent', 'high', 'medium', 'low'];
@@ -157,7 +164,8 @@ export default function InProgressWorkOrdersPage() {
     setPausingId(order.id);
     setActionError(null);
     try {
-      await ProductionOrphanService.updateWorkOrder(order.id, { status: 'on_hold' });
+      const reason = window.prompt('Reason for pausing (optional)') ?? undefined;
+      await ProductionPlanningWiring.workOrders.hold(order.id, reason || undefined);
       await loadOrders();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : `Failed to pause ${order.workOrderNumber}`);
@@ -176,12 +184,10 @@ export default function InProgressWorkOrdersPage() {
     setIsSavingProgress(true);
     setActionError(null);
     try {
-      await ProductionOrphanService.updateWorkOrderProgress(selectedWorkOrder.id, {
-        produced: updateData.produced,
-        rejected: updateData.rejected,
-        completionPercentage: updateData.completionPercentage,
-        currentStation: updateData.currentStation,
-      });
+      await ProductionPlanningWiring.workOrders.progress(
+        selectedWorkOrder.id,
+        Number(updateData.produced ?? updateData.producedQuantity ?? selectedWorkOrder.produced),
+      );
       setIsProgressModalOpen(false);
       setSelectedWorkOrder(null);
       await loadOrders();
@@ -460,6 +466,12 @@ export default function InProgressWorkOrdersPage() {
                     <TrendingUp className="h-4 w-4" />
                     Update Progress
                   </button>
+                  <WorkOrderActions
+                    workOrder={{ id: order.id, woNumber: order.workOrderNumber, rawStatus: order.rawStatus, producedQuantity: order.produced, quantity: order.quantity }}
+                    only={['complete', 'cancel']}
+                    size="md"
+                    onChanged={() => loadOrders()}
+                  />
                 </div>
               </div>
             </div>

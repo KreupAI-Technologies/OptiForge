@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionSchedule, ScheduleStatus } from '../entities/production-schedule.entity';
+import { resequence } from './schedule-sequencing';
 
 @Injectable()
 export class ProductionScheduleService {
@@ -82,9 +83,30 @@ export class ProductionScheduleService {
     return this.productionScheduleRepository.save(schedule);
   }
 
-  async optimize(id: string): Promise<ProductionSchedule> {
+  /**
+   * Re-sequences the schedule's items on each resource (shortest processing
+   * time by default, or earliest due date) back to back from the schedule
+   * start, and records the improvement in average completion time as the
+   * optimization score (percent).
+   */
+  async optimize(id: string, rule: 'spt' | 'edd' = 'spt'): Promise<ProductionSchedule> {
     const schedule = await this.findOne(id);
+    if (schedule.status === 'completed' || schedule.status === 'cancelled') {
+      throw new BadRequestException(`A ${schedule.status} schedule cannot be optimized`);
+    }
+    const items = Array.isArray(schedule.scheduleItems) ? schedule.scheduleItems : [];
+    const start = schedule.startDate ? new Date(schedule.startDate) : new Date();
+    const result = resequence(items, start, rule);
+    schedule.scheduleItems = result.items as ProductionSchedule['scheduleItems'];
     schedule.isOptimized = true;
+    schedule.optimizationScore =
+      result.before.averageCompletionHours > 0
+        ? Math.round(
+            ((result.before.averageCompletionHours - result.after.averageCompletionHours) /
+              result.before.averageCompletionHours) *
+              10000,
+          ) / 100
+        : 0;
     return this.productionScheduleRepository.save(schedule);
   }
 

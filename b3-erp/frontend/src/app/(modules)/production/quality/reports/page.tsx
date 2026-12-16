@@ -6,6 +6,7 @@ import { ArrowLeft, Download, Filter, BarChart3, TrendingUp, TrendingDown, Calen
 import { ExportQualityReportModal } from '@/components/quality/QualityExportModals';
 import { exportToCsv } from '@/lib/export';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring, asList } from '@/services/production/production-planning-wiring.service';
 
 interface QualityMetric {
   period: string;
@@ -51,8 +52,11 @@ export default function QualityReportsPage() {
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [isExportOpen, setIsExportOpen] = useState(false);
 
-  // Quality metrics over time (live)
+  // Quality metrics, product quality and defect analysis are derived from live
+  // work orders (produced / accepted / rejected / scrap quantities) and NCRs.
   const [qualityMetrics, setQualityMetrics] = useState<QualityMetric[]>([]);
+  const [productQuality, setProductQuality] = useState<ProductQuality[]>([]);
+  const [defectAnalysis, setDefectAnalysis] = useState<DefectAnalysis[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   useEffect(() => {
@@ -60,169 +64,117 @@ export default function QualityReportsPage() {
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getNcrs()) as any[];
-        const mapped: QualityMetric[] = (raw || []).map((r: any) => ({
-          period: String(r.period ?? ''),
-          totalProduced: Number(r.totalProduced ?? 0),
-          totalInspected: Number(r.totalInspected ?? 0),
-          totalPassed: Number(r.totalPassed ?? 0),
-          totalRejected: Number(r.totalRejected ?? 0),
-          rejectedCount: r.rejectedCount != null ? Number(r.rejectedCount) : undefined,
-          passRate: Number(r.passRate ?? 0),
-          rejectionRate: Number(r.rejectionRate ?? 0),
-          firstPassYield: Number(r.firstPassYield ?? 0),
-          reworkCount: Number(r.reworkCount ?? 0),
-          scrapCount: Number(r.scrapCount ?? 0),
-          ncrCount: Number(r.ncrCount ?? 0),
-          costOfQuality: Number(r.costOfQuality ?? 0),
-        }));
-        if (!cancelled) setQualityMetrics(mapped);
+        const [ncrRaw, woRaw] = await Promise.all([
+          ProductionOrphanService.getNcrs(),
+          ProductionPlanningWiring.workOrders.list(),
+        ]);
+        const ncrs: any[] = asList(ncrRaw);
+        const wos: any[] = asList(woRaw);
+        const monthKey = (d: any) => (d ? String(d).slice(0, 7) : '');
+        const now = new Date();
+        const shift = (n: number) => {
+          const d = new Date(now.getFullYear(), now.getMonth() - n, 1);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        };
+        const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 : 0);
+        const metricsFor = (key: string): QualityMetric => {
+          const inMonth = wos.filter((w) => monthKey(w.actualEndDate ?? w.actualStartDate ?? w.plannedEndDate) === key);
+          const produced = inMonth.reduce((t, w) => t + (Number(w.producedQuantity) || 0), 0);
+          const accepted = inMonth.reduce((t, w) => t + (Number(w.acceptedQuantity) || 0), 0);
+          const rejected = inMonth.reduce((t, w) => t + (Number(w.rejectedQuantity) || 0), 0);
+          const scrap = inMonth.reduce((t, w) => t + (Number(w.scrapQuantity) || 0), 0);
+          const monthNcrs = ncrs.filter((n) => monthKey(n.detectedDate ?? n.createdAt) === key);
+          const inspected = accepted + rejected;
+          return {
+            period: key,
+            totalProduced: produced,
+            totalInspected: inspected,
+            totalPassed: accepted,
+            totalRejected: rejected,
+            rejectedCount: rejected,
+            passRate: pct(accepted, inspected),
+            rejectionRate: pct(rejected, inspected),
+            firstPassYield: pct(accepted, produced),
+            reworkCount: monthNcrs.filter((n) => String(n.status).toLowerCase().includes('rework')).length,
+            scrapCount: scrap,
+            ncrCount: monthNcrs.length,
+            costOfQuality: monthNcrs.reduce((t, n) => t + (Number(n.costImpact) || 0), 0),
+          };
+        };
+        const offset = selectedPeriod === 'last-month' ? 1 : 0;
+        const metrics = [metricsFor(shift(offset)), metricsFor(shift(offset + 1))];
+
+        const byProduct = new Map<string, ProductQuality & { _acc: number; _rej: number; _defects: Map<string, number> }>();
+        for (const w of wos) {
+          const code = w.itemCode ?? '';
+          if (!code) continue;
+          const row = byProduct.get(code) ?? {
+            productCode: code, productName: w.itemName ?? code, category: w.workOrderType ?? 'Production',
+            totalProduced: 0, passRate: 0, rejectionRate: 0, defectRate: 0, topDefects: [], qualityScore: 0,
+            trend: 'stable' as const, _acc: 0, _rej: 0, _defects: new Map<string, number>(),
+          };
+          row.totalProduced += Number(w.producedQuantity) || 0;
+          row._acc += Number(w.acceptedQuantity) || 0;
+          row._rej += (Number(w.rejectedQuantity) || 0) + (Number(w.scrapQuantity) || 0);
+          byProduct.set(code, row);
+        }
+        for (const n of ncrs) {
+          const row = n.productCode ? byProduct.get(n.productCode) : undefined;
+          if (!row) continue;
+          const t = n.nonconformanceType || 'Other';
+          row._defects.set(t, (row._defects.get(t) ?? 0) + 1);
+        }
+        const products: ProductQuality[] = Array.from(byProduct.values()).map(({ _acc, _rej, _defects, ...r }) => {
+          const inspected = _acc + _rej;
+          const passRate = pct(_acc, inspected);
+          return {
+            ...r,
+            passRate,
+            rejectionRate: pct(_rej, inspected),
+            defectRate: pct(_rej, r.totalProduced),
+            topDefects: Array.from(_defects.entries()).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k]) => k),
+            qualityScore: inspected > 0 ? passRate : 0,
+          };
+        });
+
+        const byType = new Map<string, { occ: number; products: Set<string>; cost: number; recent: number; older: number }>();
+        const cutoff = Date.now() - 30 * 86400000;
+        for (const n of ncrs) {
+          const t = n.nonconformanceType || 'Other';
+          const row = byType.get(t) ?? { occ: 0, products: new Set<string>(), cost: 0, recent: 0, older: 0 };
+          row.occ += 1;
+          if (n.productCode) row.products.add(n.productCode);
+          row.cost += Number(n.costImpact) || 0;
+          const when = new Date(n.detectedDate ?? n.createdAt ?? 0).getTime();
+          if (when >= cutoff) row.recent += 1; else row.older += 1;
+          byType.set(t, row);
+        }
+        const total = ncrs.length;
+        const defects: DefectAnalysis[] = Array.from(byType.entries())
+          .map(([defectType, r]) => ({
+            defectType,
+            occurrences: r.occ,
+            percentage: pct(r.occ, total),
+            affectedProducts: r.products.size,
+            estimatedCost: r.cost,
+            trend: (r.recent > r.older ? 'increasing' : r.recent < r.older ? 'decreasing' : 'stable') as DefectAnalysis['trend'],
+          }))
+          .sort((x, y) => y.occurrences - x.occurrences);
+
+        if (!cancelled) {
+          setQualityMetrics(metrics);
+          setProductQuality(products);
+          setDefectAnalysis(defects);
+        }
       } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setQualityMetrics([]); }
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : 'Failed to load');
+          setQualityMetrics([]); setProductQuality([]); setDefectAnalysis([]);
+        }
       } finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
-
-  // Mock data for product-wise quality
-  const productQuality: ProductQuality[] = [
-    {
-      productCode: 'KIT-SINK-001',
-      productName: 'Premium Stainless Steel Kitchen Sink',
-      category: 'Kitchen Sinks',
-      totalProduced: 850,
-      passRate: 97.2,
-      rejectionRate: 2.8,
-      defectRate: 2.8,
-      topDefects: ['Surface finish', 'Welding defects', 'Dimensional'],
-      qualityScore: 97.2,
-      trend: 'improving'
-    },
-    {
-      productCode: 'KIT-FAUCET-002',
-      productName: 'Chrome Kitchen Faucet',
-      category: 'Kitchen Faucets',
-      totalProduced: 1120,
-      passRate: 96.5,
-      rejectionRate: 3.5,
-      defectRate: 3.5,
-      topDefects: ['Pressure test failure', 'Chrome defects', 'Thread issues'],
-      qualityScore: 96.5,
-      trend: 'stable'
-    },
-    {
-      productCode: 'KIT-COOKWARE-003',
-      productName: 'Non-Stick Cookware Set',
-      category: 'Cookware',
-      totalProduced: 680,
-      passRate: 95.1,
-      rejectionRate: 4.9,
-      defectRate: 4.9,
-      topDefects: ['Coating adhesion', 'Handle issues', 'Surface defects'],
-      qualityScore: 95.1,
-      trend: 'declining'
-    },
-    {
-      productCode: 'KIT-CHIMNEY-001',
-      productName: 'Built-in Kitchen Chimney',
-      category: 'Kitchen Appliances',
-      totalProduced: 420,
-      passRate: 98.1,
-      rejectionRate: 1.9,
-      defectRate: 1.9,
-      topDefects: ['Noise level', 'Electrical safety', 'Filter efficiency'],
-      qualityScore: 98.1,
-      trend: 'improving'
-    },
-    {
-      productCode: 'KIT-MIXER-007',
-      productName: 'Electric Mixer Grinder',
-      category: 'Kitchen Appliances',
-      totalProduced: 920,
-      passRate: 97.8,
-      rejectionRate: 2.2,
-      defectRate: 2.2,
-      topDefects: ['Motor performance', 'Blade quality', 'Jar leakage'],
-      qualityScore: 97.8,
-      trend: 'stable'
-    },
-    {
-      productCode: 'KIT-CABINET-004',
-      productName: 'Modular Kitchen Cabinet',
-      category: 'Kitchen Cabinets',
-      totalProduced: 580,
-      passRate: 96.0,
-      rejectionRate: 4.0,
-      defectRate: 4.0,
-      topDefects: ['Dimensional', 'Edge banding', 'Hardware issues'],
-      qualityScore: 96.0,
-      trend: 'improving'
-    },
-    {
-      productCode: 'KIT-STORAGE-008',
-      productName: 'Kitchen Storage Container Set',
-      category: 'Kitchen Accessories',
-      totalProduced: 1280,
-      passRate: 98.5,
-      rejectionRate: 1.5,
-      defectRate: 1.5,
-      topDefects: ['Lid fit', 'Material defects', 'Print quality'],
-      qualityScore: 98.5,
-      trend: 'stable'
-    }
-  ];
-
-  // Mock data for defect analysis
-  const defectAnalysis: DefectAnalysis[] = [
-    {
-      defectType: 'Surface Finish Defects',
-      occurrences: 45,
-      percentage: 29.0,
-      affectedProducts: 3,
-      estimatedCost: 385000,
-      trend: 'decreasing'
-    },
-    {
-      defectType: 'Coating Issues',
-      occurrences: 35,
-      percentage: 22.6,
-      affectedProducts: 2,
-      estimatedCost: 425000,
-      trend: 'stable'
-    },
-    {
-      defectType: 'Dimensional Non-Conformance',
-      occurrences: 28,
-      percentage: 18.1,
-      affectedProducts: 4,
-      estimatedCost: 215000,
-      trend: 'stable'
-    },
-    {
-      defectType: 'Functional Test Failures',
-      occurrences: 22,
-      percentage: 14.2,
-      affectedProducts: 3,
-      estimatedCost: 340000,
-      trend: 'increasing'
-    },
-    {
-      defectType: 'Material Defects',
-      occurrences: 15,
-      percentage: 9.7,
-      affectedProducts: 2,
-      estimatedCost: 185000,
-      trend: 'decreasing'
-    },
-    {
-      defectType: 'Packaging Damage',
-      occurrences: 10,
-      percentage: 6.4,
-      affectedProducts: 5,
-      estimatedCost: 45000,
-      trend: 'stable'
-    }
-  ];
+  }, [selectedPeriod]);
 
   const filteredProducts = productQuality.filter(product => {
     return filterCategory === 'all' || product.category === filterCategory;
@@ -320,10 +272,8 @@ export default function QualityReportsPage() {
             onChange={(e) => setSelectedPeriod(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="current-month">Current Month (Oct 2025)</option>
-            <option value="last-month">Last Month (Sep 2025)</option>
-            <option value="last-quarter">Last Quarter (Jul-Sep 2025)</option>
-            <option value="ytd">Year to Date (2025)</option>
+            <option value="current-month">Current Month</option>
+            <option value="last-month">Last Month</option>
           </select>
         </div>
       </div>
@@ -442,12 +392,9 @@ export default function QualityReportsPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
           >
             <option value="all">All Categories</option>
-            <option value="Kitchen Sinks">Kitchen Sinks</option>
-            <option value="Kitchen Faucets">Kitchen Faucets</option>
-            <option value="Cookware">Cookware</option>
-            <option value="Kitchen Cabinets">Kitchen Cabinets</option>
-            <option value="Kitchen Appliances">Kitchen Appliances</option>
-            <option value="Kitchen Accessories">Kitchen Accessories</option>
+            {Array.from(new Set(productQuality.map((p) => p.category))).map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
           </select>
         </div>
         <div className="space-y-3">

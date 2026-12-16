@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, RefreshCw, Filter, Calendar, Package, AlertTriangle, CheckCircle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToCsv } from '@/lib/export';
+import { describeRun, runMrp } from '../_lib/run-mrp';
 
 interface MaterialRequirement {
   id: string;
@@ -32,6 +34,22 @@ export default function MRPRequirementsPage() {
   const [requirements, setRequirements] = useState<MaterialRequirement[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const handleRunMrp = async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      setNotice(describeRun(await runMrp()));
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'MRP run failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +69,7 @@ export default function MRPRequirementsPage() {
         const mapped: MaterialRequirement[] = (Array.isArray(raw) ? raw : []).map((r: any, i: number) => {
           const net = Number(r?.netRequirement ?? 0);
           const wos: string[] = Array.isArray(r?.pegging)
-            ? r.pegging.map((p: any) => p?.workOrderNumber ?? p?.sourceDocumentNumber ?? String(p)).filter(Boolean)
+            ? r.pegging.map((p: any) => p?.workOrderNumber ?? p?.workOrderId ?? p?.sourceDocumentNumber ?? String(p)).filter(Boolean)
             : (r?.sourceDocumentNumber ? [r.sourceDocumentNumber] : []);
           return {
             id: String(r?.id ?? i),
@@ -85,7 +103,7 @@ export default function MRPRequirementsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredRequirements = requirements.filter(req => {
     const categoryMatch = filterCategory === 'all' || req.category === filterCategory;
@@ -118,6 +136,12 @@ export default function MRPRequirementsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
+      {notice && (
+        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
+        </div>
+      )}
       {isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
@@ -150,11 +174,19 @@ export default function MRPRequirementsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
-            <RefreshCw className="w-4 h-4" />
-            <span>Run MRP</span>
+          <button onClick={handleRunMrp} disabled={busy} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 disabled:opacity-50">
+            <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} />
+            <span>{busy ? 'Running...' : 'Run MRP'}</span>
           </button>
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                'material-requirements',
+                filteredRequirements.map((r) => ({ ...r, relatedWorkOrders: r.relatedWorkOrders.join(' ') })),
+              )
+            }
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

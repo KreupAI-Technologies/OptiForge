@@ -3,6 +3,50 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { loadWorkOrders, WorkOrderBackendStatus, WorkOrderRow } from '../_lib/work-order-api';
+import WorkOrderActions from '../_lib/WorkOrderActions';
+
+// Pending = not yet running: draft, submitted, released, on hold.
+const PENDING: WorkOrderBackendStatus[] = ['Draft', 'Submitted', 'Released', 'On Hold'];
+
+function toPending(wo: WorkOrderRow): PendingWorkOrder {
+  const due = wo.dueDate ? Math.ceil((new Date(wo.dueDate).getTime() - Date.now()) / 86400000) : 0;
+  const status: PendingWorkOrder['status'] =
+    wo.rawStatus === 'Released' ? 'ready-to-start' : wo.rawStatus === 'On Hold' ? 'on-hold' : 'awaiting-approval';
+  return {
+    id: wo.id,
+    workOrderNumber: wo.woNumber,
+    productCode: wo.productCode,
+    productName: wo.productName,
+    category: wo.bomReference ? `BOM ${wo.bomReference}` : '',
+    quantity: wo.quantity,
+    unit: wo.unit,
+    priority: wo.priority,
+    salesOrderNumber: wo.salesOrder,
+    customerName: wo.customer,
+    requiredDate: wo.dueDate,
+    daysUntilDue: due,
+    materialAvailability: 0,
+    laborAvailable: Boolean(wo.workCenterId),
+    equipmentReady: Boolean(wo.workCenterId),
+    estimatedDuration:
+      wo.startDate && wo.dueDate
+        ? Math.max(1, Math.ceil((new Date(wo.dueDate).getTime() - new Date(wo.startDate).getTime()) / 86400000))
+        : 0,
+    estimatedCost: wo.estimatedCost,
+    createdDate: wo.createdAt.slice(0, 10),
+    createdBy: wo.createdBy,
+    blockers: [
+      ...(wo.rawStatus === 'Draft' ? ['Not yet submitted'] : []),
+      ...(wo.rawStatus === 'Submitted' ? ['Awaiting release'] : []),
+      ...(wo.rawStatus === 'On Hold' ? ['On hold'] : []),
+      ...(!wo.workCenterId ? ['No work center assigned'] : []),
+    ],
+    status,
+    rawStatus: wo.rawStatus,
+    producedQuantity: wo.producedQuantity,
+  };
+}
 import {
   ArrowLeft,
   Search,
@@ -41,6 +85,8 @@ interface PendingWorkOrder {
   createdBy: string;
   blockers: string[];
   status: 'awaiting-materials' | 'awaiting-approval' | 'ready-to-start' | 'on-hold';
+  rawStatus: WorkOrderBackendStatus;
+  producedQuantity: number;
 }
 
 export default function PendingWorkOrdersPage() {
@@ -58,71 +104,15 @@ export default function PendingWorkOrdersPage() {
   const loadOrders = async () => {
     setIsLoading(true); setLoadError(null);
     try {
-      const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-      const mapped: PendingWorkOrder[] = (raw || []).map((r: any) => ({
-        id: String(r.id ?? ''),
-        workOrderNumber: r.workOrderNumber ?? '',
-        productCode: r.productCode ?? '',
-        productName: r.productName ?? '',
-        category: r.category ?? '',
-        quantity: Number(r.quantity ?? 0),
-        unit: r.unit ?? '',
-        priority: (r.priority ?? 'medium') as PendingWorkOrder['priority'],
-        salesOrderNumber: r.salesOrderNumber ?? '',
-        customerName: r.customerName ?? '',
-        requiredDate: r.requiredDate ?? '',
-        daysUntilDue: Number(r.daysUntilDue ?? 0),
-        materialAvailability: Number(r.materialAvailability ?? 0),
-        laborAvailable: Boolean(r.laborAvailable ?? false),
-        equipmentReady: Boolean(r.equipmentReady ?? false),
-        estimatedDuration: Number(r.estimatedDuration ?? 0),
-        estimatedCost: Number(r.estimatedCost ?? 0),
-        createdDate: r.createdDate ?? '',
-        createdBy: r.createdBy ?? '',
-        blockers: Array.isArray(r.blockers) ? r.blockers.map((b: any) => String(b)) : [],
-        status: (r.status ?? 'awaiting-materials') as PendingWorkOrder['status'],
-      }));
-      setPendingOrders(mapped);
+      const all = await loadWorkOrders();
+      setPendingOrders(all.filter((wo) => PENDING.includes(wo.rawStatus)).map(toPending));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load'); setPendingOrders([]);
     } finally { setIsLoading(false); }
   };
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true); setLoadError(null);
-      try {
-        const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-        const mapped: PendingWorkOrder[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          workOrderNumber: r.workOrderNumber ?? '',
-          productCode: r.productCode ?? '',
-          productName: r.productName ?? '',
-          category: r.category ?? '',
-          quantity: Number(r.quantity ?? 0),
-          unit: r.unit ?? '',
-          priority: (r.priority ?? 'medium') as PendingWorkOrder['priority'],
-          salesOrderNumber: r.salesOrderNumber ?? '',
-          customerName: r.customerName ?? '',
-          requiredDate: r.requiredDate ?? '',
-          daysUntilDue: Number(r.daysUntilDue ?? 0),
-          materialAvailability: Number(r.materialAvailability ?? 0),
-          laborAvailable: Boolean(r.laborAvailable ?? false),
-          equipmentReady: Boolean(r.equipmentReady ?? false),
-          estimatedDuration: Number(r.estimatedDuration ?? 0),
-          estimatedCost: Number(r.estimatedCost ?? 0),
-          createdDate: r.createdDate ?? '',
-          createdBy: r.createdBy ?? '',
-          blockers: Array.isArray(r.blockers) ? r.blockers.map((b: any) => String(b)) : [],
-          status: (r.status ?? 'awaiting-materials') as PendingWorkOrder['status'],
-        }));
-        if (!cancelled) setPendingOrders(mapped);
-      } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setPendingOrders([]); }
-      } finally { if (!cancelled) setIsLoading(false); }
-    })();
-    return () => { cancelled = true; };
+    loadOrders();
   }, []);
 
   const priorities = ['all', 'urgent', 'high', 'medium', 'low'];
@@ -431,6 +421,12 @@ export default function PendingWorkOrdersPage() {
                         {startingId === order.id ? 'Starting…' : 'Start Production'}
                       </button>
                     )}
+                    <WorkOrderActions
+                      workOrder={{ id: order.id, woNumber: order.workOrderNumber, rawStatus: order.rawStatus, producedQuantity: order.producedQuantity, quantity: order.quantity }}
+                      only={['submit', 'release', 'hold', 'resume', 'cancel', 'delete']}
+                      size="md"
+                      onChanged={() => loadOrders()}
+                    />
                   </div>
                 </div>
               </div>

@@ -11,6 +11,7 @@ import {
   PlannedOrder as PlannedOrderType
 } from '@/components/production/PlannedOrderModals';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { exportToCsv } from '@/lib/export';
 
 interface PlannedOrder {
   id: string;
@@ -269,7 +270,17 @@ export default function MRPPlannedOrdersPage() {
             <Plus className="w-4 h-4" />
             <span>Create Order</span>
           </button>
-          <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                'planned-orders',
+                filteredOrders.map((r: any) =>
+                  Object.fromEntries(Object.entries(r).map(([k, v]) => [k, Array.isArray(v) ? v.join(' ') : v])),
+                ),
+              )
+            }
+            className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

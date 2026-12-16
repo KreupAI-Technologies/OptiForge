@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import {
   ArrowLeft,
   Search,
@@ -50,32 +51,76 @@ export default function ProductionSequencingPage() {
   const [sequences, setSequences] = useState<SequenceItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const rawById = useRef<Map<string, any>>(new Map());
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Writes the on-screen order back into each work center's job sequence.
+  const saveSequence = async () => {
+    setSaving(true);
+    setNotice(null);
+    try {
+      const bySeq = new Map<string, SequenceItem[]>();
+      for (const item of [...sequences].sort((a, b) => a.sequence - b.sequence)) {
+        const seqId = item.id.split(':')[0];
+        if (!bySeq.has(seqId)) bySeq.set(seqId, []);
+        bySeq.get(seqId)!.push(item);
+      }
+      for (const [seqId, items] of bySeq) {
+        const raw = rawById.current.get(seqId);
+        const jobs: any[] = Array.isArray(raw?.jobs) ? raw.jobs : [];
+        const reordered = items.map((item, idx) => {
+          const jobKey = item.id.slice(seqId.length + 1);
+          const job = jobs.find((j: any, k: number) => String(j?.jobId ?? k) === jobKey) ?? {};
+          return { ...job, sequenceNumber: idx + 1 };
+        });
+        await ProductionPlanningWiring.jobSequences.update(seqId, {
+          jobs: reordered,
+          sequencingRule: sequenceMode === 'auto' ? 'priority' : raw?.sequencingRule ?? 'priority',
+        });
+      }
+      setNotice(`Sequence saved for ${bySeq.size} work center(s).`);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : 'Saving the sequence failed');
+    } finally {
+      setSaving(false);
+    }
+  };
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
         const raw = (await ProductionOrphanService.getJobSequences()) as any[];
-        const mapped: SequenceItem[] = (raw || []).map((r: any, idx: number) => ({
-          id: String(r.id ?? idx + 1),
-          sequence: Number(r.sequence ?? idx + 1),
-          workOrderNumber: String(r.workOrderNumber ?? ''),
-          productCode: String(r.productCode ?? ''),
-          productName: String(r.productName ?? ''),
-          category: String(r.category ?? ''),
-          quantity: Number(r.quantity ?? 0),
-          unit: String(r.unit ?? ''),
-          priority: (r.priority ?? 'medium') as SequenceItem['priority'],
-          dueDate: String(r.dueDate ?? ''),
-          estimatedDuration: Number(r.estimatedDuration ?? 0),
-          setupTime: Number(r.setupTime ?? 0),
-          station: String(r.station ?? ''),
-          dependencies: Array.isArray(r.dependencies) ? r.dependencies.map(String) : [],
-          materialReady: Boolean(r.materialReady ?? false),
-          status: (r.status ?? 'queued') as SequenceItem['status'],
-          suggestedSequence: Number(r.suggestedSequence ?? idx + 1),
-          setupCost: Number(r.setupCost ?? 0),
-        }));
+        // Each job sequence (one per work center) holds its jobs; the page
+        // lists the jobs, keyed by sequence id + job id.
+        rawById.current = new Map((raw || []).map((r: any) => [String(r.id), r]));
+        const mapped: SequenceItem[] = (raw || []).flatMap((r: any) => {
+          const jobs: any[] = Array.isArray(r?.jobs) ? r.jobs : [];
+          return jobs.map((j: any, idx: number) => {
+            const prio = Number(j?.priority ?? 5);
+            return {
+              id: `${r.id}:${j?.jobId ?? idx}`,
+              sequence: Number(j?.sequenceNumber ?? idx + 1),
+              workOrderNumber: String(j?.workOrderNumber ?? ''),
+              productCode: String(j?.itemCode ?? ''),
+              productName: String(j?.itemName ?? ''),
+              category: String(r?.sequencingRule ?? ''),
+              quantity: Number(j?.quantity ?? 0),
+              unit: String(j?.uom ?? ''),
+              priority: (prio >= 9 ? 'urgent' : prio >= 7 ? 'high' : prio >= 4 ? 'medium' : 'low') as SequenceItem['priority'],
+              dueDate: String(j?.dueDate ?? ''),
+              estimatedDuration: Number(j?.processingTime ?? 0),
+              setupTime: Number(j?.setupTime ?? 0),
+              station: String(r?.workCenterName ?? ''),
+              dependencies: [],
+              materialReady: j?.status !== 'blocked',
+              status: (j?.status === 'blocked' ? 'blocked' : j?.status === 'ready' ? 'ready' : 'queued') as SequenceItem['status'],
+              suggestedSequence: Number(j?.sequenceNumber ?? idx + 1),
+              setupCost: 0,
+            };
+          });
+        });
         if (!cancelled) setSequences(mapped);
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setSequences([]); }
@@ -171,6 +216,12 @@ export default function ProductionSequencingPage() {
     <div className="w-full px-3 py-2">
       {isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700"><div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />Loading…</div>)}
       {loadError && !isLoading && (<div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>)}
+      {notice && (
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
+        </div>
+      )}
       {/* Inline Header */}
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -195,9 +246,9 @@ export default function ProductionSequencingPage() {
             <Zap className="h-4 w-4" />
             Auto-Optimize
           </button>
-          <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+          <button onClick={saveSequence} disabled={saving || sequences.length === 0} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
             <Save className="h-4 w-4" />
-            Save Sequence
+            {saving ? 'Saving...' : 'Save Sequence'}
           </button>
         </div>
       </div>

@@ -43,6 +43,26 @@ export class DieToolAssetController {
     return this.service.update(id, updateDto);
   }
 
+  @Post(':id/issue')
+  @ApiOperation({ summary: 'Issue a die/tool to a work order or location' })
+  @ApiParam({ name: 'id' })
+  async issue(
+    @Param('id') id: string,
+    @Body() body: { workOrder?: string; location?: string },
+  ): Promise<DieToolAsset> {
+    return this.service.issue(id, body ?? {});
+  }
+
+  @Post(':id/return')
+  @ApiOperation({ summary: 'Return an issued die/tool, recording cycles used' })
+  @ApiParam({ name: 'id' })
+  async returnTool(
+    @Param('id') id: string,
+    @Body() body: { cyclesUsed?: number; location?: string; condition?: string },
+  ): Promise<DieToolAsset> {
+    return this.service.returnTool(id, body ?? {});
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete die/tool asset' })

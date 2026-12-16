@@ -4,6 +4,8 @@ import type { JSX } from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import { exportToCsv, printCurrentView } from '@/lib/export';
 import {
   ArrowLeft,
   Edit,
@@ -93,6 +95,8 @@ interface BOM {
   notes: string;
   specifications: string;
   components: BOMComponent[];
+  /** Backend status (Draft, Submitted, Active, Inactive, Obsolete). */
+  rawStatus?: string;
 }
 
 interface CostBreakdown {
@@ -183,37 +187,94 @@ const stockStatusIcons = {
   out_of_stock: AlertTriangle,
 };
 
-// Map a raw BOM record from the backend into the BOM shape the UI renders.
+const BOM_STATUS: Record<string, BOM['status']> = {
+  Active: 'active',
+  Inactive: 'inactive',
+  Draft: 'under_review',
+  Submitted: 'under_review',
+  Obsolete: 'obsolete',
+};
+
+const ITEM_TYPE: Record<string, BOMComponent['itemType']> = {
+  Component: 'component',
+  'Sub-Assembly': 'assembly',
+  Consumable: 'raw_material',
+};
+
+// Map a raw BOM record from the backend (production/bom/:id) into the BOM
+// shape the UI renders; its lines become the component tree.
 function normaliseBom(r: any, id: string): BOM {
+  const items: any[] = Array.isArray(r.items) ? r.items : Array.isArray(r.components) ? r.components : [];
+  const byId = new Map<string, BOMComponent>();
+  const roots: BOMComponent[] = [];
+  const sorted = [...items].sort((a, b) => Number(a?.sequenceNumber ?? 0) - Number(b?.sequenceNumber ?? 0));
+  for (const it of sorted) {
+    const qty = Number(it?.quantity ?? 0);
+    const unit = Number(it?.unitCost ?? it?.costPerUnit ?? 0);
+    byId.set(String(it?.id), {
+      id: String(it?.id),
+      level: Number(it?.level ?? 1),
+      itemCode: it?.itemCode ?? '',
+      itemName: it?.itemName ?? '',
+      description: it?.description ?? '',
+      quantity: qty,
+      uom: it?.uom ?? '',
+      itemType: ITEM_TYPE[it?.itemType] ?? (it?.supplyType === 'Purchase' ? 'purchased_part' : 'component'),
+      stockAvailable: 0,
+      stockStatus: 'available',
+      costPerUnit: unit,
+      extendedCost: Number(it?.totalCost ?? unit * qty),
+      makeOrBuy: it?.supplyType === 'Manufacture' ? 'make' : 'buy',
+      scrapPercent: Number(it?.scrapPercentage ?? 0),
+      isRequired: true,
+      isPhantom: false,
+      alternatives: Array.isArray(it?.alternatives) ? it.alternatives.map((a: any) => a?.itemCode).filter(Boolean) : [],
+      children: [],
+    });
+  }
+  for (const it of sorted) {
+    const node = byId.get(String(it?.id))!;
+    const parent = it?.parentItemId ? Array.from(byId.values()).find((c) => c.id === String(it.parentItemId)) : undefined;
+    if (parent) parent.children!.push(node);
+    else roots.push(node);
+  }
+  const depth = (c: BOMComponent): number => 1 + Math.max(0, ...(c.children ?? []).map(depth));
+  const day = (v: any) => (v ? String(v).slice(0, 10) : '');
   return {
     id: String(r.id ?? id),
-    bomNumber: r.bomNumber ?? r.bom_number ?? '',
-    productCode: r.productCode ?? r.product_code ?? '',
-    productName: r.productName ?? r.product_name ?? '',
-    productDescription: r.productDescription ?? r.product_description ?? '',
-    drawingNumber: r.drawingNumber ?? r.drawing_number ?? '',
-    version: r.version ?? '',
+    bomNumber: r.bomCode ?? r.bomNumber ?? '',
+    productCode: r.itemCode ?? r.productCode ?? '',
+    productName: r.itemName ?? r.bomName ?? r.productName ?? '',
+    productDescription: r.description ?? r.productDescription ?? '',
+    drawingNumber: r.drawingNumber ?? '',
+    version: String(r.version ?? ''),
     revision: r.revision ?? '',
-    status: (r.status ?? 'active') as BOM['status'],
-    bomType: (r.bomType ?? r.bom_type ?? 'manufacturing') as BOM['bomType'],
-    productCategory: (r.productCategory ?? r.product_category ?? 'finished_good') as BOM['productCategory'],
-    effectiveDate: r.effectiveDate ?? r.effective_date ?? '',
-    expiryDate: r.expiryDate ?? r.expiry_date,
-    batchSize: r.batchSize ?? r.batch_size ?? 0,
-    leadTime: r.leadTime ?? r.lead_time ?? 0,
-    scrapPercentage: r.scrapPercentage ?? r.scrap_percentage ?? 0,
+    status: BOM_STATUS[r.status] ?? ((r.isActive ? 'active' : 'inactive') as BOM['status']),
+    bomType: (r.bomType === 'Planning' ? 'planning' : 'manufacturing') as BOM['bomType'],
+    productCategory: (r.productCategory ?? 'finished_good') as BOM['productCategory'],
+    effectiveDate: day(r.effectiveFrom ?? r.effectiveDate),
+    expiryDate: day(r.effectiveTo ?? r.expiryDate) || undefined,
+    batchSize: Number(r.batchSize ?? r.quantity ?? 0),
+    leadTime: Number(r.leadTimeDays ?? r.leadTime ?? 0),
+    scrapPercentage: Number(r.scrapPercentage ?? 0),
     uom: r.uom ?? '',
-    totalComponents: r.totalComponents ?? r.total_components ?? (Array.isArray(r.components) ? r.components.length : 0),
-    totalLevels: r.totalLevels ?? r.total_levels ?? 0,
-    totalCost: r.totalCost ?? r.total_cost ?? 0,
-    createdBy: r.createdBy ?? r.created_by ?? '',
-    createdDate: r.createdDate ?? r.created_date ?? '',
-    approvedBy: r.approvedBy ?? r.approved_by,
-    approvedDate: r.approvedDate ?? r.approved_date,
+    totalComponents: items.length,
+    totalLevels: roots.length ? Math.max(...roots.map(depth)) : 0,
+    totalCost: Number(r.totalCost ?? 0),
+    createdBy: r.createdBy ?? '',
+    createdDate: day(r.createdAt ?? r.createdDate),
+    approvedBy: r.approvedBy ?? undefined,
+    approvedDate: day(r.approvedAt ?? r.approvedDate) || undefined,
     notes: r.notes ?? '',
     specifications: r.specifications ?? '',
-    components: Array.isArray(r.components) ? (r.components as BOMComponent[]) : [],
+    components: roots,
+    rawStatus: r.status ?? '',
   };
+}
+
+/** Flattens the component tree for export. */
+function flattenComponents(list: BOMComponent[]): BOMComponent[] {
+  return list.flatMap((c) => [c, ...flattenComponents(c.children ?? [])]);
 }
 
 export default function BOMViewPage() {
@@ -267,6 +328,60 @@ export default function BOMViewPage() {
     return cleanup;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bomId]);
+
+  const [acting, setActing] = useState(false);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+
+  const runAction = async (fn: () => Promise<void>) => {
+    setActing(true);
+    setActionNotice(null);
+    try {
+      await fn();
+    } catch (e: any) {
+      setActionNotice(e?.message || 'Action failed');
+    } finally {
+      setActing(false);
+    }
+  };
+
+  // Copy / New Version create a draft BOM with the same lines and open it.
+  const copyBom = (newVersion: boolean) =>
+    runAction(async () => {
+      const created = await ProductionPlanningWiring.copyBom(bomId, { newVersion });
+      router.push(`/production/bom/view/${created.id}`);
+    });
+
+  // Draft -> submit; submitted -> approve (active); active <-> inactive.
+  const toggleActive = () =>
+    runAction(async () => {
+      const raw = bom?.rawStatus ?? '';
+      if (raw === 'Draft') {
+        await ProductionPlanningWiring.submitBom(bomId);
+        await ProductionPlanningWiring.approveBom(bomId);
+      } else if (raw === 'Submitted') {
+        await ProductionPlanningWiring.approveBom(bomId);
+      } else {
+        const activate = bom?.status !== 'active';
+        await ProductionPlanningWiring.boms.update(bomId, { status: activate ? 'Active' : 'Inactive' });
+      }
+      loadBom();
+    });
+
+  const exportComponents = () =>
+    exportToCsv(
+      `bom-${bom?.bomNumber || bomId}`,
+      flattenComponents(bom?.components ?? []).map((c) => ({
+        level: c.level,
+        itemCode: c.itemCode,
+        itemName: c.itemName,
+        quantity: c.quantity,
+        uom: c.uom,
+        makeOrBuy: c.makeOrBuy,
+        scrapPercent: c.scrapPercent,
+        costPerUnit: c.costPerUnit,
+        extendedCost: c.extendedCost,
+      })),
+    );
 
   const toggleComponent = (id: string) => {
     const newExpanded = new Set(expandedComponents);
@@ -450,6 +565,12 @@ export default function BOMViewPage() {
 
   return (
     <div className="w-full h-full px-4 py-2">
+      {actionNotice && (
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{actionNotice}</span>
+          <button onClick={() => setActionNotice(null)} className="text-red-500 hover:text-red-800">Dismiss</button>
+        </div>
+      )}
       {/* Header */}
       <div className="mb-3">
         <button
@@ -495,23 +616,31 @@ export default function BOMViewPage() {
               <Edit className="h-4 w-4" />
               <span>Edit</span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => copyBom(false)} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
               <Copy className="h-4 w-4" />
               <span>Copy</span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => copyBom(true)} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
               <GitBranch className="h-4 w-4" />
               <span>New Version</span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={toggleActive} disabled={acting} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
               <Power className="h-4 w-4" />
-              <span>{bom.status === 'active' ? 'Deactivate' : 'Activate'}</span>
+              <span>
+                {bom.rawStatus === 'Draft'
+                  ? 'Submit & Approve'
+                  : bom.rawStatus === 'Submitted'
+                    ? 'Approve'
+                    : bom.status === 'active'
+                      ? 'Deactivate'
+                      : 'Activate'}
+              </span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={exportComponents} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="h-4 w-4" />
               <span>Export</span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={printCurrentView} className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Printer className="h-4 w-4" />
               <span>Print</span>
             </button>
@@ -757,9 +886,9 @@ export default function BOMViewPage() {
                 <h3 className="text-lg font-bold text-gray-900">Bill of Materials - Hierarchical Structure</h3>
                 <p className="text-sm text-gray-600 mt-1">Multi-level indented BOM tree view</p>
               </div>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+              <button onClick={exportComponents} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
                 <Download className="h-4 w-4" />
-                <span>Export to Excel</span>
+                <span>Export to CSV</span>
               </button>
             </div>
 

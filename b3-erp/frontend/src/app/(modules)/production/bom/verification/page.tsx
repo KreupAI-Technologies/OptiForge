@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
 import {
     ArrowLeft,
     CheckCircle,
@@ -43,6 +44,25 @@ export default function BOMVerificationPage() {
     const [showDetailsModal, setShowDetailsModal] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [submitting, setSubmitting] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+
+    const submitToProcurement = async (v: BOMVerification) => {
+        setSubmitting(v.id);
+        setNotice(null);
+        try {
+            const res = await ProductionPlanningWiring.submitBomToProcurement(v.id);
+            const numbers = (res?.requisitions ?? []).map((pr: any) => pr?.prNumber).filter(Boolean);
+            setNotice(`${v.bomCode} submitted to procurement${numbers.length ? `: requisition ${numbers.join(', ')}` : ''}.`);
+            setShowDetailsModal(false);
+            setReloadKey((k) => k + 1);
+        } catch (e: any) {
+            setNotice(e?.message || 'Submission failed');
+        } finally {
+            setSubmitting(null);
+        }
+    };
 
     useEffect(() => {
         let active = true;
@@ -82,7 +102,7 @@ export default function BOMVerificationPage() {
         return () => {
             active = false;
         };
-    }, []);
+    }, [reloadKey]);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -147,6 +167,12 @@ export default function BOMVerificationPage() {
                 {loading && (
                     <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
                         Loading BOM verifications…
+                    </div>
+                )}
+                {notice && (
+                    <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
+                        <span>{notice}</span>
+                        <button onClick={() => setNotice(null)} className="text-blue-500 hover:text-blue-800">Dismiss</button>
                     </div>
                 )}
                 {error && !loading && (
@@ -294,7 +320,11 @@ export default function BOMVerificationPage() {
                                                 View Details
                                             </button>
                                             {verification.status === 'Verified' && !verification.submittedToProcurement && (
-                                                <button className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium">
+                                                <button
+                                                    onClick={() => submitToProcurement(verification)}
+                                                    disabled={submitting === verification.id}
+                                                    className="px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-xs font-medium disabled:opacity-50"
+                                                >
                                                     <Send className="w-4 h-4 inline mr-1" />
                                                     Submit
                                                 </button>
@@ -357,8 +387,12 @@ export default function BOMVerificationPage() {
                                 >
                                     Close
                                 </button>
-                                {selectedVerification.status === 'Verified' && (
-                                    <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                {selectedVerification.status === 'Verified' && !selectedVerification.submittedToProcurement && (
+                                    <button
+                                        onClick={() => submitToProcurement(selectedVerification)}
+                                        disabled={submitting === selectedVerification.id}
+                                        className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                                    >
                                         Submit to Procurement
                                     </button>
                                 )}

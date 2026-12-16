@@ -52,7 +52,6 @@ export default function QualityPlansPage() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [selectedPlanForModal, setSelectedPlanForModal] = useState<QualityPlan | null>(null);
 
-  // Mock data for quality plans
   const [qualityPlans, setQualityPlans] = useState<QualityPlan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);

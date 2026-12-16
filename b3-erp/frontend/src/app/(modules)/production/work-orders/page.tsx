@@ -5,76 +5,10 @@ import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, ClipboardCheck, Factory, AlertCircle, CheckCircle, Clock, TrendingUp, Calendar, ChevronLeft, ChevronRight, Download, Users, Loader2 } from 'lucide-react';
 import { ExportWorkOrdersModal } from '@/components/production/WorkOrderModals';
 import { exportToCsv } from '@/lib/export';
-import { workOrderService, WorkOrder as ServiceWorkOrder } from '@/services/work-order.service';
+import { loadWorkOrders, runWorkOrderAction, WorkOrderRow } from './_lib/work-order-api';
+import WorkOrderActions from './_lib/WorkOrderActions';
 
-interface WorkOrder {
-  id: string;
-  woNumber: string;
-  productName: string;
-  productCode: string;
-  quantity: number;
-  unit: string;
-  startDate: string;
-  dueDate: string;
-  completionDate?: string;
-  status: 'draft' | 'planned' | 'released' | 'in_progress' | 'on_hold' | 'completed' | 'cancelled';
-  priority: 'low' | 'medium' | 'high' | 'urgent';
-  completionPercentage: number;
-  assignedTo: string;
-  workCenter: string;
-  shiftSchedule: string;
-  bomReference: string;
-  customer: string;
-  salesOrder: string;
-  notes: string;
-}
-
-// Map service work order to local display format
-function mapServiceWorkOrderToLocal(wo: ServiceWorkOrder): WorkOrder {
-  const statusMap: Record<string, WorkOrder['status']> = {
-    'Draft': 'draft',
-    'Planned': 'planned',
-    'Released': 'released',
-    'In Progress': 'in_progress',
-    'On Hold': 'on_hold',
-    'Completed': 'completed',
-    'Cancelled': 'cancelled',
-  };
-
-  const priorityMap: Record<string, WorkOrder['priority']> = {
-    'Low': 'low',
-    'Medium': 'medium',
-    'High': 'high',
-    'Critical': 'urgent',
-  };
-
-  const completionPercentage = wo.plannedQuantity > 0
-    ? Math.round((wo.completedQuantity / wo.plannedQuantity) * 100)
-    : 0;
-
-  return {
-    id: wo.id,
-    woNumber: wo.workOrderNumber,
-    productName: wo.productName,
-    productCode: wo.productCode,
-    quantity: wo.plannedQuantity,
-    unit: wo.uom,
-    startDate: wo.plannedStartDate,
-    dueDate: wo.plannedEndDate,
-    completionDate: wo.actualEndDate,
-    status: statusMap[wo.status] || 'draft',
-    priority: priorityMap[wo.priority] || 'medium',
-    completionPercentage,
-    assignedTo: 'Production Team',
-    workCenter: wo.scheduledWorkCenterName || 'Not Assigned',
-    shiftSchedule: 'Day Shift',
-    bomReference: wo.bomCode || 'N/A',
-    customer: wo.customerName || 'N/A',
-    salesOrder: wo.salesOrderNumber || 'N/A',
-    notes: wo.notes || '',
-  };
-}
-
+type WorkOrder = WorkOrderRow;
 
 const statusColors = {
   draft: 'bg-gray-100 text-gray-700',
@@ -88,7 +22,7 @@ const statusColors = {
 
 const statusLabels = {
   draft: 'Draft',
-  planned: 'Planned',
+  planned: 'Submitted',
   released: 'Released',
   in_progress: 'In Progress',
   on_hold: 'On Hold',
@@ -122,24 +56,25 @@ export default function WorkOrdersPage() {
   const itemsPerPage = 10;
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
-  // Fetch work orders from service
+  const [reloadKey, setReloadKey] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // Work orders from production/work-order.
   useEffect(() => {
     async function fetchWorkOrders() {
       setLoading(true);
       setError(null);
       try {
-        const data = await workOrderService.getAllWorkOrders();
-        setWorkOrders(data.map(mapServiceWorkOrderToLocal));
+        setWorkOrders(await loadWorkOrders());
       } catch (err) {
-        console.error('Error fetching work orders:', err);
-        setError('Failed to load work orders. Please try again.');
+        setError(err instanceof Error ? err.message : 'Failed to load work orders. Please try again.');
       } finally {
         setLoading(false);
       }
     }
 
     fetchWorkOrders();
-  }, []);
+  }, [reloadKey]);
 
   const filteredWOs = workOrders.filter((wo) => {
     const matchesSearch =
@@ -167,9 +102,15 @@ export default function WorkOrdersPage() {
     }).length,
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this work order?')) {
-      setWorkOrders(workOrders.filter((wo) => wo.id !== id));
+  // Only draft work orders can be deleted (backend rule); others are cancelled.
+  const handleDelete = async (wo: WorkOrder) => {
+    setActionError(null);
+    try {
+      if (await runWorkOrderAction(wo, wo.rawStatus === 'Draft' ? 'delete' : 'cancel')) {
+        setReloadKey((k) => k + 1);
+      }
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Action failed');
     }
   };
 
@@ -198,7 +139,7 @@ export default function WorkOrdersPage() {
           <p className="text-gray-900 font-semibold mb-2">Error Loading Work Orders</p>
           <p className="text-gray-600">{error}</p>
           <button
-            onClick={() => window.location.reload()}
+            onClick={() => setReloadKey((k) => k + 1)}
             className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Retry
@@ -210,6 +151,12 @@ export default function WorkOrdersPage() {
 
   return (
     <div className="w-full h-full px-4 py-2">
+      {actionError && (
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <span>{actionError}</span>
+          <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-800">Dismiss</button>
+        </div>
+      )}
       {/* Stats */}
       <div className="mb-3 flex items-start gap-2">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2 flex-1">
@@ -390,10 +337,9 @@ export default function WorkOrdersPage() {
                   <td className="px-3 py-2">
                     <div className="flex items-center space-x-1 text-sm">
                       <Users className="h-4 w-4 text-gray-400" />
-                      <span className="font-medium text-gray-900">{wo.assignedTo}</span>
+                      <span className="font-medium text-gray-900">{wo.workCenter || 'Not assigned'}</span>
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">{wo.workCenter}</div>
-                    <div className="text-xs text-gray-400">{wo.shiftSchedule}</div>
+                    <div className="text-xs text-gray-500 mt-1">{wo.bomReference && `BOM ${wo.bomReference}`}</div>
                   </td>
                   <td className="px-3 py-2">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${priorityColors[wo.priority]}`}>
@@ -424,13 +370,20 @@ export default function WorkOrdersPage() {
                         <span>Edit</span>
                       </button>
                       <button
-                        onClick={() => handleDelete(wo.id)}
+                        onClick={() => handleDelete(wo)}
+                        disabled={wo.rawStatus === 'Completed' || wo.rawStatus === 'Closed' || wo.rawStatus === 'Cancelled'}
+                        title={wo.rawStatus === 'Draft' ? 'Delete draft' : 'Cancel work order'}
                         className="flex items-center space-x-1 px-3 py-1.5 text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors text-sm font-medium"
 
                       >
                         <Trash2 className="h-4 w-4" />
-                        <span>Delete</span>
+                        <span>{wo.rawStatus === 'Draft' ? 'Delete' : 'Cancel'}</span>
                       </button>
+                      <WorkOrderActions
+                        workOrder={wo}
+                        only={['submit', 'release', 'start', 'hold', 'resume', 'complete', 'close']}
+                        onChanged={() => setReloadKey((k) => k + 1)}
+                      />
                     </div>
                   </td>
                 </tr>

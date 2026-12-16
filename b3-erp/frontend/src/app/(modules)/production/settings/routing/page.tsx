@@ -4,6 +4,20 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Plus, Search, Edit2, Trash2, GitBranch, Clock, DollarSign, Layers, ChevronRight, Settings, AlertTriangle } from 'lucide-react';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+
+const FORM_FIELDS: RecordField[] = [
+  { name: 'code', label: 'Routing Code', required: true },
+  { name: 'name', label: 'Routing Name', required: true },
+  { name: 'productCode', label: 'Product Code' },
+  { name: 'productName', label: 'Product Name' },
+  { name: 'version', label: 'Version', placeholder: 'v1.0' },
+  { name: 'department', label: 'Department' },
+  { name: 'effectiveFrom', label: 'Effective From', type: 'date' },
+  { name: 'effectiveTo', label: 'Effective To', type: 'date' },
+  { name: 'status', label: 'Status', type: 'select', options: ['draft', 'active', 'inactive', 'archived'].map((v) => ({ value: v, label: v })) },
+];
 
 interface RoutingOperation {
   sequence: number;
@@ -42,6 +56,24 @@ export default function RoutingSettingsPage() {
   const [routings, setRoutings] = useState<Routing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [editing, setEditing] = useState<Routing | 'new' | null>(null);
+
+  const saveRecord = async (values: Record<string, any>) => {
+    if (editing && editing !== 'new') await ProductionPlanningWiring.routingTemplates.update(editing.id, values);
+    else await ProductionPlanningWiring.routingTemplates.create(values);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteRecord = async (r: Routing) => {
+    if (!window.confirm(`Delete Routing ${r.code}?`)) return;
+    try {
+      await ProductionPlanningWiring.routingTemplates.remove(r.id);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Delete failed');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +125,7 @@ export default function RoutingSettingsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredRoutings = routings.filter(routing => {
     const matchesSearch = routing.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -152,7 +184,7 @@ export default function RoutingSettingsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
             <Plus className="w-4 h-4" />
             <span>Add Routing</span>
           </button>
@@ -288,13 +320,15 @@ export default function RoutingSettingsPage() {
                 </div>
                 <div className="flex items-center gap-2 ml-4">
                   <button
-                    onClick={(e) => { e.stopPropagation(); }}
+                    onClick={(e) => { e.stopPropagation(); setEditing(routing); }}
+                    title="Edit routing"
                     className="p-2 hover:bg-gray-100 rounded transition-colors"
                   >
                     <Edit2 className="w-4 h-4 text-blue-600" />
                   </button>
                   <button
-                    onClick={(e) => { e.stopPropagation(); }}
+                    onClick={(e) => { e.stopPropagation(); deleteRecord(routing); }}
+                    title="Delete routing"
                     className="p-2 hover:bg-gray-100 rounded transition-colors"
                   >
                     <Trash2 className="w-4 h-4 text-red-600" />
@@ -371,6 +405,14 @@ export default function RoutingSettingsPage() {
           </div>
         </div>
       )}
+      <RecordFormModal
+        open={editing !== null}
+        title={editing && editing !== 'new' ? `Edit ${editing.code}` : 'Add Routing'}
+        fields={FORM_FIELDS}
+        initial={editing && editing !== 'new' ? editing : null}
+        onClose={() => setEditing(null)}
+        onSubmit={saveRecord}
+      />
     </div>
   );
 }

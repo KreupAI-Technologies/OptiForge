@@ -50,7 +50,6 @@ export default function NCRPage() {
   const [isExportOpen, setIsExportOpen] = useState(false);
   const [selectedNCR, setSelectedNCR] = useState<NCR | null>(null);
 
-  // Mock data for NCRs
   const [ncrs, setNcrs] = useState<NCR[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);

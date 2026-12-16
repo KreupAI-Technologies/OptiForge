@@ -3,7 +3,49 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { loadWorkOrders, WorkOrderRow } from '../_lib/work-order-api';
+import WorkOrderActions from '../_lib/WorkOrderActions';
+
+const DAY = 86400000;
+const daysBetween = (a: string, b: string) =>
+  a && b ? Math.max(0, Math.ceil((new Date(b).getTime() - new Date(a).getTime()) / DAY)) : 0;
+
+// Completed and closed work orders from production/work-order.
+function toCompleted(wo: WorkOrderRow): CompletedWorkOrder {
+  const planned = daysBetween(wo.startDate, wo.dueDate);
+  const actual = daysBetween(wo.actualStartDate || wo.startDate, wo.completionDate || wo.updatedAt);
+  const good = wo.acceptedQuantity || Math.max(0, wo.producedQuantity - wo.rejectedQuantity);
+  return {
+    id: wo.id,
+    workOrderNumber: wo.woNumber,
+    productCode: wo.productCode,
+    productName: wo.productName,
+    category: wo.bomReference ? `BOM ${wo.bomReference}` : '',
+    quantity: wo.quantity,
+    unit: wo.unit,
+    produced: wo.producedQuantity,
+    rejected: wo.rejectedQuantity,
+    successRate: wo.producedQuantity > 0 ? Math.round((good / wo.producedQuantity) * 1000) / 10 : 0,
+    priority: wo.priority,
+    salesOrderNumber: wo.salesOrder,
+    customerName: wo.customer,
+    startDate: wo.actualStartDate || wo.startDate,
+    completionDate: wo.completionDate || wo.updatedAt.slice(0, 10),
+    dueDate: wo.dueDate,
+    plannedDuration: planned,
+    actualDuration: actual,
+    varianceDays: actual - planned,
+    plannedCost: wo.estimatedCost,
+    actualCost: wo.actualCost,
+    costVariance: wo.actualCost - wo.estimatedCost,
+    assignedTeam: wo.workCenter,
+    completedBy: '',
+    deliveryStatus: wo.rawStatus === 'Closed' ? 'delivered' : 'ready-for-shipment',
+    qualityRating: 0,
+    remarks: wo.notes,
+    rawStatus: wo.rawStatus,
+  };
+}
 import {
   ArrowLeft,
   Search,
@@ -49,6 +91,7 @@ interface CompletedWorkOrder {
   deliveryStatus: 'delivered' | 'ready-for-shipment' | 'in-transit' | 'pending-qc';
   qualityRating: number;
   remarks: string;
+  rawStatus: WorkOrderRow['rawStatus'];
 }
 
 export default function CompletedWorkOrdersPage() {
@@ -60,48 +103,29 @@ export default function CompletedWorkOrdersPage() {
   const [completedOrders, setCompletedOrders] = useState<CompletedWorkOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getWorkOrders()) as any[];
-        const mapped: CompletedWorkOrder[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          workOrderNumber: r.workOrderNumber ?? '',
-          productCode: r.productCode ?? '',
-          productName: r.productName ?? '',
-          category: r.category ?? '',
-          quantity: Number(r.quantity ?? 0),
-          unit: r.unit ?? '',
-          produced: Number(r.produced ?? 0),
-          rejected: Number(r.rejected ?? 0),
-          successRate: Number(r.successRate ?? 0),
-          priority: (r.priority ?? 'medium') as CompletedWorkOrder['priority'],
-          salesOrderNumber: r.salesOrderNumber ?? '',
-          customerName: r.customerName ?? '',
-          startDate: r.startDate ?? '',
-          completionDate: r.completionDate ?? '',
-          dueDate: r.dueDate ?? '',
-          plannedDuration: Number(r.plannedDuration ?? 0),
-          actualDuration: Number(r.actualDuration ?? 0),
-          varianceDays: Number(r.varianceDays ?? 0),
-          plannedCost: Number(r.plannedCost ?? 0),
-          actualCost: Number(r.actualCost ?? 0),
-          costVariance: Number(r.costVariance ?? 0),
-          assignedTeam: r.assignedTeam ?? '',
-          completedBy: r.completedBy ?? '',
-          deliveryStatus: (r.deliveryStatus ?? 'pending-qc') as CompletedWorkOrder['deliveryStatus'],
-          qualityRating: Number(r.qualityRating ?? 0),
-          remarks: r.remarks ?? '',
-        }));
-        if (!cancelled) setCompletedOrders(mapped);
+        const all = await loadWorkOrders();
+        const done = all.filter((wo) => wo.rawStatus === 'Completed' || wo.rawStatus === 'Closed').map(toCompleted);
+        if (!cancelled) setCompletedOrders(done);
       } catch (err) {
         if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setCompletedOrders([]); }
       } finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
+
+  const periodStart = (() => {
+    const now = new Date();
+    if (filterPeriod === 'last-7-days') return now.getTime() - 7 * DAY;
+    if (filterPeriod === 'last-30-days') return now.getTime() - 30 * DAY;
+    if (filterPeriod === 'last-90-days') return now.getTime() - 90 * DAY;
+    return new Date(now.getFullYear(), 0, 1).getTime();
+  })();
 
   const deliveryStatuses = ['all', 'delivered', 'in-transit', 'ready-for-shipment', 'pending-qc'];
   const periods = ['last-7-days', 'last-30-days', 'last-90-days', 'this-year'];
@@ -113,8 +137,8 @@ export default function CompletedWorkOrdersPage() {
       order.customerName.toLowerCase().includes(searchTerm.toLowerCase());
 
     const matchesDelivery = filterDelivery === 'all' || order.deliveryStatus === filterDelivery;
-
-    return matchesSearch && matchesDelivery;
+    const matchesPeriod = !order.completionDate || new Date(order.completionDate).getTime() >= periodStart;
+    return matchesSearch && matchesDelivery && matchesPeriod;
   });
 
   const getDeliveryBadge = (status: string) => {
@@ -366,6 +390,11 @@ export default function CompletedWorkOrdersPage() {
                       >
                         <Eye className="h-4 w-4" />
                       </button>
+                      <WorkOrderActions
+                        workOrder={{ id: order.id, woNumber: order.workOrderNumber, rawStatus: order.rawStatus, producedQuantity: order.produced, quantity: order.quantity }}
+                        only={['close']}
+                        onChanged={() => setReloadKey((k) => k + 1)}
+                      />
                     </td>
                   </tr>
                 );

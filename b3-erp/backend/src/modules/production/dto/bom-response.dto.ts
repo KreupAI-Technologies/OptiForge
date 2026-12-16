@@ -124,4 +124,7 @@ export class BOMResponseDto {
 
   @ApiProperty()
   updatedAt: Date;
+
+  @ApiPropertyOptional({ description: 'BOM lines, on the single-BOM read' })
+  items?: any[];
 }

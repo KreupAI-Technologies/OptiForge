@@ -6,6 +6,29 @@ import { ArrowLeft, Plus, Search, Edit2, Trash2, Settings, MapPin, Users, Clock,
 import { workCenterService, WorkCenter as ServiceWorkCenter } from '@/services/work-center.service';
 import { ShiftManager } from '@/components/production/ShiftManager';
 import { MaintenanceLogList } from '@/components/production/MaintenanceLogList';
+import { ProductionPlanningWiring } from '@/services/production/production-planning-wiring.service';
+import RecordFormModal, { RecordField } from '../_components/RecordFormModal';
+
+const WC_FIELDS: RecordField[] = [
+  { name: 'workCenterCode', label: 'Work Center Code', required: true },
+  { name: 'workCenterName', label: 'Work Center Name', required: true },
+  {
+    name: 'workCenterType',
+    label: 'Type',
+    type: 'select',
+    options: ['Machine', 'Manual', 'Assembly Line', 'Inspection', 'Packaging', 'Warehouse', 'Testing', 'Maintenance'].map(
+      (v) => ({ value: v, label: v }),
+    ),
+  },
+  { name: 'department', label: 'Department' },
+  { name: 'location', label: 'Location' },
+  { name: 'numberOfStations', label: 'Stations', type: 'number' },
+  { name: 'workingHoursPerDay', label: 'Working Hours / Day', type: 'number' },
+  { name: 'requiredOperators', label: 'Required Operators', type: 'number' },
+  { name: 'efficiency', label: 'Efficiency (%)', type: 'number' },
+  { name: 'laborCostPerHour', label: 'Labour Cost / Hour', type: 'number' },
+  { name: 'overheadCostPerHour', label: 'Overhead Cost / Hour', type: 'number' },
+];
 
 interface WorkCenter {
   id: string;
@@ -62,6 +85,21 @@ export default function WorkCentersSettingsPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [selectedWC, setSelectedWC] = useState<ServiceWorkCenter | null>(null);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [editing, setEditing] = useState<Record<string, any> | 'new' | null>(null);
+
+  const openEdit = async (id: string) => {
+    try {
+      setEditing(await ProductionPlanningWiring.workCenters.get(id));
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : 'Could not load work center');
+    }
+  };
+
+  const saveWorkCenter = async (values: Record<string, any>) => {
+    if (editing && editing !== 'new') await ProductionPlanningWiring.workCenters.update(editing.id, values);
+    else await ProductionPlanningWiring.workCenters.create(values);
+    await fetchWorkCenters();
+  };
 
   // Fetch work centers from service
   const fetchWorkCenters = async () => {
@@ -160,7 +198,7 @@ export default function WorkCentersSettingsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+          <button onClick={() => setEditing('new')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
             <Plus className="w-4 h-4" />
             <span>Add Work Center</span>
           </button>
@@ -330,7 +368,11 @@ export default function WorkCentersSettingsPage() {
                       >
                         <BarChart3 className="w-4 h-4" />
                       </button>
-                      <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 transition-colors">
+                      <button
+                        onClick={() => openEdit(wc.id)}
+                        title="Edit"
+                        className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-600 transition-colors"
+                      >
                         <Edit2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -383,6 +425,14 @@ export default function WorkCentersSettingsPage() {
           </div>
         </>
       )}
+      <RecordFormModal
+        open={editing !== null}
+        title={editing && editing !== 'new' ? `Edit ${editing.workCenterCode}` : 'Add Work Center'}
+        fields={WC_FIELDS}
+        initial={editing && editing !== 'new' ? editing : null}
+        onClose={() => setEditing(null)}
+        onSubmit={saveWorkCenter}
+      />
     </div>
   );
 }
