@@ -8,7 +8,7 @@ import {
   UpdateOnboardingDocumentDto,
 } from '../dto/supplier-onboarding.dto';
 import { SupplierOnboardingApplication } from '../entities/supplier-onboarding-application.entity';
-import { Vendor } from '../entities/vendor.entity';
+import type { ProcurementVendor } from '../services/vendor.service';
 import { SupplierOnboardingService } from '../services/supplier-onboarding.service';
 
 /** Supplier onboarding applications, ending in an approved vendor. */
@@ -79,7 +79,7 @@ export class SupplierOnboardingController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
     @Body() dto: OnboardingNoteDto,
-  ): Promise<{ application: SupplierOnboardingApplication; vendor: Vendor }> {
+  ): Promise<{ application: SupplierOnboardingApplication; vendor: ProcurementVendor }> {
     return this.service.approve(companyId, id, dto.notes);
   }
 

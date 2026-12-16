@@ -13,7 +13,7 @@ import {
   OnboardingDocument,
   SupplierOnboardingApplication,
 } from '../entities/supplier-onboarding-application.entity';
-import { Vendor } from '../entities/vendor.entity';
+import type { ProcurementVendor } from './vendor.service';
 import { VendorService } from './vendor.service';
 
 /** The stages an application walks through before the approval decision. */
@@ -239,7 +239,7 @@ export class SupplierOnboardingService {
     companyId: string,
     id: string,
     notes?: string,
-  ): Promise<{ application: SupplierOnboardingApplication; vendor: Vendor }> {
+  ): Promise<{ application: SupplierOnboardingApplication; vendor: ProcurementVendor }> {
     const company = this.company(companyId);
     const app = await this.findOne(company, id);
     if (app.status !== 'approval') {

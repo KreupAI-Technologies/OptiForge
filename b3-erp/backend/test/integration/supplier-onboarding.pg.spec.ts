@@ -104,12 +104,13 @@ describePg('Supplier onboarding to an approved vendor', () => {
 
     const { application, vendor } = await buyer(() => service.approve(A, app.id, 'Strategic sheet supplier'));
     expect(application).toMatchObject({ status: 'approved', vendorId: vendor.id, decidedBy: 'buyer' });
+    expect(vendor.status).toBe('active');
     const stored = await buyer(() => ds.getRepository(Vendor).findOneByOrFail({ id: vendor.id }));
     expect(stored).toMatchObject({
       companyId: A,
       legalName: 'Kochi Steel Fabricators',
       gstNumber: '32ABCDE1234F1Z5',
-      status: 'active',
+      status: 'Active',
       categories: ['Sheet Metal'],
     });
     expect(stored.documents).toHaveLength(required.length);
