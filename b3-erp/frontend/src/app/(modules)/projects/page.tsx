@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { projectManagementService } from '@/services/ProjectManagementService'
 import {
   Briefcase,
@@ -178,10 +179,10 @@ export default function ProjectsDashboard() {
             <h1 className="text-3xl font-bold text-gray-900">Project Management</h1>
             <p className="text-gray-600 mt-1">Planning, tracking, and resource management</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all shadow-md">
+          <Link href="/project-management/create-enhanced" className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all shadow-md">
             <Briefcase className="h-5 w-5" />
             New Project
-          </button>
+          </Link>
         </div>
 
         {/* Stats Grid */}
@@ -238,10 +239,10 @@ export default function ProjectsDashboard() {
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Active Projects</h2>
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                <Link href="/project-management" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </Link>
               </div>
             </div>
             <div className="p-6">
@@ -306,10 +307,10 @@ export default function ProjectsDashboard() {
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Upcoming Milestones</h2>
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                <Link href="/project-management/milestone-timeline" className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </Link>
               </div>
             </div>
             <div className="p-6">

@@ -439,9 +439,9 @@ export default function ProjectDashboardPage() {
               </PremiumCard>
             ))}
           </div>
-          <button className="w-full py-2 bg-white border border-gray-100 rounded-xl text-[9px] font-black uppercase tracking-tight text-gray-400 hover:text-blue-600 hover:border-blue-100 transition-all shadow-sm">
+          <Link href="/project-management/milestone-timeline" className="block text-center w-full py-2 bg-white border border-gray-100 rounded-xl text-[9px] font-black uppercase tracking-tight text-gray-400 hover:text-blue-600 hover:border-blue-100 transition-all shadow-sm">
             Exploded View
-          </button>
+          </Link>
         </div>
       </div>
 

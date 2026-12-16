@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { projectCostingService } from '@/services/project-costing.service';
 import { exportToCsv } from '@/lib/export';
 import { DollarSign, TrendingUp, TrendingDown, AlertTriangle, CheckCircle, BarChart3, Eye, Download, Plus, Edit, Calculator, Target, Users, PieChart, FileText, History, Lock, Filter } from 'lucide-react';
 import {
@@ -47,6 +48,8 @@ interface ProjectCost {
  costBreakdown: CostBreakdown[];
  profitMargin: number;
  actualProfit: number;
+ approvalStatus?: string;
+ approver?: string;
 }
 
 export default function ProjectCostingPage() {
@@ -71,11 +74,41 @@ export default function ProjectCostingPage() {
  const [showCostAlertModal, setShowCostAlertModal] = useState(false);
 
  const [mockProjectCosts, setMockProjectCosts] = useState<ProjectCost[]>([]);
+ const [notice, setNotice] = useState<string | null>(null);
+ const [actionError, setActionError] = useState<string | null>(null);
+ const [alertThreshold, setAlertThreshold] = useState<number | null>(null);
+ const [overBudgetOnly, setOverBudgetOnly] = useState(false);
+ const num = (v: unknown) => Number(v ?? 0) || 0;
+ const reload = () =>
+  projectManagementService.listProjectCosts().then((rows) => {
+   if (Array.isArray(rows)) {
+    setMockProjectCosts((rows as any[]).map((r) => ({
+     ...r,
+     totalBudget: num(r.totalBudget), actualCost: num(r.actualCost), committedCost: num(r.committedCost),
+     forecastedCost: num(r.forecastedCost), variance: num(r.variance), variancePercent: num(r.variancePercent),
+     profitMargin: num(r.profitMargin), actualProfit: num(r.actualProfit),
+     costBreakdown: Array.isArray(r.costBreakdown) ? r.costBreakdown : [],
+    })) as unknown as ProjectCost[]);
+   }
+  });
  useEffect(() => {
-   projectManagementService.listProjectCosts().then((rows) => {
-     if (Array.isArray(rows)) setMockProjectCosts(rows as unknown as ProjectCost[]);
-   });
+  reload();
+  projectCostingService.alertThreshold().then(setAlertThreshold).catch(() => undefined);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
+ /** Projects over budget by more than the saved alert threshold (%). */
+ const breached = (p: ProjectCost) =>
+  alertThreshold != null && p.totalBudget > 0 && ((p.actualCost - p.totalBudget) / p.totalBudget) * 100 > alertThreshold;
+ const act = async (label: string, fn: () => Promise<unknown>) => {
+  setActionError(null);
+  try {
+   await fn();
+   setNotice(label);
+   await reload();
+  } catch (e) {
+   setActionError((e as Error).message);
+  }
+ };
 
  const stats = {
   totalProjects: mockProjectCosts.length,
@@ -93,7 +126,7 @@ export default function ProjectCostingPage() {
    project.projectId.toLowerCase().includes(searchQuery.toLowerCase()) ||
    project.customer.toLowerCase().includes(searchQuery.toLowerCase());
   const matchesStatus = filterStatus === 'all' || project.status === filterStatus;
-  return matchesSearch && matchesStatus;
+  return matchesSearch && matchesStatus && (!overBudgetOnly || project.variance < 0);
  });
 
  const totalPages = Math.ceil(filteredProjects.length / itemsPerPage);
@@ -178,25 +211,37 @@ export default function ProjectCostingPage() {
   setShowCostApprovalModal(true);
  };
 
- const handleAddCostEntry = (entry: any) => {
-  console.log('New cost entry:', entry);
-  setShowAddCostEntryModal(false);
- };
+ const handleAddCostEntry = (entry: any) =>
+  selectedProject &&
+  act(`₹${Number(entry.amount).toLocaleString('en-IN')} posted to ${selectedProject.projectName}`, async () => {
+   await projectCostingService.addEntry(selectedProject.id, entry);
+   setShowAddCostEntryModal(false);
+  });
 
  const handleExport = (format: string) => {
   exportToCsv('project-costing', filteredProjects as unknown as Record<string, unknown>[]);
   setShowExportModal(false);
  };
 
- const handleApprovalSubmit = (data: any) => {
-  console.log('Approval submitted:', data);
-  setShowCostApprovalModal(false);
+ const handleApprovalSubmit = (data: any) =>
+  selectedProject &&
+  act(`Sent to ${data.approver} for approval`, async () => {
+   await projectCostingService.requestApproval(selectedProject.id, data.approver, data.comments);
+   setShowCostApprovalModal(false);
+  });
+
+ const handleDecision = (project: ProjectCost, decision: 'approved' | 'rejected') => {
+  const comments = decision === 'rejected' ? window.prompt('Why is it rejected?') ?? '' : '';
+  if (decision === 'rejected' && !comments.trim()) return;
+  act(`Cost sheet ${decision}`, () => projectCostingService.decide(project.id, decision, comments));
  };
 
- const handleSaveAlerts = (data: any) => {
-  console.log('Alert settings saved:', data);
-  setShowCostAlertModal(false);
- };
+ const handleSaveAlerts = (data: any) =>
+  act(`Alert when a project is over budget by more than ${data.threshold}%`, async () => {
+   await projectCostingService.saveAlertThreshold(Number(data.threshold));
+   setAlertThreshold(Number(data.threshold));
+   setShowCostAlertModal(false);
+  });
 
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
@@ -207,6 +252,18 @@ export default function ProjectCostingPage() {
      <p className="text-gray-600 mt-2">Track and analyze project costs, budgets, and financial performance across all projects.</p>
     </div>
 
+    {actionError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{actionError}</div>}
+    {notice && (
+     <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
+      <span>{notice}</span>
+      <button onClick={() => setNotice(null)}>✕</button>
+     </div>
+    )}
+    {mockProjectCosts.some(breached) && (
+     <div className="text-sm bg-yellow-50 border border-yellow-300 text-yellow-900 rounded px-3 py-2">
+      Over budget by more than {alertThreshold}%: {mockProjectCosts.filter(breached).map((p) => p.projectName).join(', ')}
+     </div>
+    )}
     {/* Header Actions */}
     <div className="flex justify-end gap-3 mb-2">
      <button
@@ -223,9 +280,13 @@ export default function ProjectCostingPage() {
       <AlertTriangle className="h-5 w-5" />
       <span>Cost Alerts</span>
      </button>
-     <button className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+     <button
+      onClick={() => { setOverBudgetOnly(!overBudgetOnly); setCurrentPage(1); }}
+      className={`flex items-center space-x-2 px-4 py-2 text-white rounded-lg ${overBudgetOnly ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-600 hover:bg-gray-700'}`}
+      title="Show only projects over budget"
+     >
       <Filter className="h-5 w-5" />
-      <span>Filter</span>
+      <span>{overBudgetOnly ? 'Over budget only' : 'Filter'}</span>
      </button>
      <button
       onClick={() => setShowExportModal(true)}
@@ -517,6 +578,26 @@ export default function ProjectCostingPage() {
         <Lock className="h-4 w-4 text-purple-600" />
         <span className="text-xs text-purple-700">Approval</span>
        </button>
+       {project.approvalStatus === 'pending' && (
+        <>
+         <button
+          onClick={() => handleDecision(project, 'approved')}
+          className="flex items-center justify-center gap-1 p-2 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+          title={`Approve (requested from ${project.approver ?? 'approver'})`}
+         >
+          <CheckCircle className="h-4 w-4 text-green-600" />
+          <span className="text-xs text-green-700">Approve</span>
+         </button>
+         <button
+          onClick={() => handleDecision(project, 'rejected')}
+          className="flex items-center justify-center gap-1 p-2 bg-red-50 hover:bg-red-100 rounded-lg transition-colors"
+          title="Reject"
+         >
+          <AlertTriangle className="h-4 w-4 text-red-600" />
+          <span className="text-xs text-red-700">Reject</span>
+         </button>
+        </>
+       )}
       </div>
      </div>
     ))}

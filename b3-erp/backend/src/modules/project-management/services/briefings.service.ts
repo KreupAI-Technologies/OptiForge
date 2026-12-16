@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LayoutBriefingEntity } from '../entities/layout-briefing.entity';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 
 @Injectable()
 export class BriefingsService {
@@ -26,7 +27,10 @@ export class BriefingsService {
   async create(data: Partial<LayoutBriefingEntity>): Promise<LayoutBriefingEntity> {
     const attendees = Array.isArray(data.attendees) ? data.attendees : [];
     const attachments = Array.isArray(data.attachments) ? data.attachments : [];
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, attendees, attachments });
+    const briefingNumber =
+      data.briefingNumber ||
+      (await nextDocumentNumber(this.repo, 'briefingNumber', { prefix: `BRF-${new Date().getFullYear()}-`, width: 4 }));
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, briefingNumber, attendees, attachments });
     return this.repo.save(row);
   }
 

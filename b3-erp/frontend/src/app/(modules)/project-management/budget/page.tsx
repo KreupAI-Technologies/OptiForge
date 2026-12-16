@@ -1,5 +1,7 @@
 'use client'
 
+import { exportToCsv } from '@/lib/export'
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import {
  PieChart,
@@ -186,11 +188,14 @@ export default function BudgetManagementPage() {
        </option>
       ))}
      </select>
-     <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+     <Link href="/project-management/project-costing" className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
       <Plus className="h-4 w-4" />
       Add Expense
-     </button>
-     <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+     </Link>
+     <button
+      onClick={() => exportToCsv(`budget-${projects.find((p) => p.id === selectedProjectId)?.name ?? 'project'}`, budgetData as unknown as Record<string, unknown>[])}
+      disabled={budgetData.length === 0}
+      className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50">
       <Download className="h-4 w-4" />
       Export Report
      </button>

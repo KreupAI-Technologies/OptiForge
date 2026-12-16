@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { exportToCsv } from '@/lib/export';
 import {
   BarChart,
   Bar,
@@ -161,6 +162,16 @@ export default function ManufacturingWorkflowReportPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stageAnalysisData, setStageAnalysisData] = useState<StageAnalysisRow[]>(defaultStageAnalysisData);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setShareNote('Link copied to the clipboard');
+    } catch {
+      setShareNote(`Copy this link: ${window.location.href}`);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -196,7 +207,7 @@ export default function ManufacturingWorkflowReportPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   // Drill-down states
   const [selectedStage, setSelectedStage] = useState<string | null>(null);
@@ -238,15 +249,16 @@ export default function ManufacturingWorkflowReportPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm">
+              {shareNote && <span className="text-xs text-gray-600">{shareNote}</span>}
+              <Button variant="outline" size="sm" onClick={handleShare}>
                 <Share2 className="h-4 w-4 mr-2" />
                 Share
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => exportToCsv('workflow-stage-analysis', stageAnalysisData)}>
                 <Download className="h-4 w-4 mr-2" />
                 Export
               </Button>
-              <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+              <Button size="sm" className="bg-blue-600 hover:bg-blue-700" disabled={isLoading} onClick={() => setReloadKey((k) => k + 1)}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Refresh Data
               </Button>

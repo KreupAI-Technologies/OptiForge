@@ -995,8 +995,30 @@ export function CostHistoryModal({ isOpen, onClose, project }: { isOpen: boolean
             </button>
           </div>
         </div>
-        <div className="p-6">
-          <p className="text-gray-600">Historical cost tracking for {project.projectName}</p>
+        <div className="p-6 space-y-2 max-h-[60vh] overflow-y-auto">
+          <p className="text-gray-600">Cost entries posted for {project.projectName}</p>
+          {(!(project as any).entries || (project as any).entries.length === 0) && (
+            <p className="text-sm text-gray-500">No cost entries yet. Use Add Cost to post one.</p>
+          )}
+          {[...(((project as any).entries ?? []) as any[])].reverse().map((e) => (
+            <div key={e.id} className="flex items-center justify-between border border-gray-200 rounded-lg p-3 text-sm">
+              <div>
+                <p className="font-medium text-gray-900">{e.category}{e.description ? ` — ${e.description}` : ''}</p>
+                <p className="text-xs text-gray-500">
+                  {e.date} · {e.by}{e.vendor ? ` · ${e.vendor}` : ''}{e.invoiceNumber ? ` · inv ${e.invoiceNumber}` : ''}
+                </p>
+              </div>
+              <span className="font-semibold text-gray-900">₹{Number(e.amount).toLocaleString('en-IN')}</span>
+            </div>
+          ))}
+          {(project as any).approvalStatus && (project as any).approvalStatus !== 'none' && (
+            <p className="text-sm text-gray-700 pt-2 border-t">
+              Approval: {(project as any).approvalStatus}
+              {(project as any).approver ? ` (approver ${(project as any).approver})` : ''}
+              {(project as any).approvedBy ? ` · decided by ${(project as any).approvedBy}` : ''}
+              {(project as any).approvalComments ? ` · ${(project as any).approvalComments}` : ''}
+            </p>
+          )}
         </div>
         <div className="bg-gray-50 px-3 py-2 rounded-b-lg flex justify-end">
           <button onClick={onClose} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">

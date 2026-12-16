@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
 import { projectManagementService, PmTemplate } from '@/services/ProjectManagementService';
 import {
  Layers,
@@ -81,6 +82,36 @@ interface TemplateSettings {
 
 export default function ProjectTemplatesPage() {
  const router = useRouter();
+ const [usingTemplate, setUsingTemplate] = useState(false);
+ /** Creates a planning-stage project from the template, then opens it. */
+ const handleUseTemplate = async (t: ProjectTemplate) => {
+  const projectName = window.prompt('Name of the new project', `${t.templateName} project`)?.trim();
+  if (!projectName) return;
+  const customer = window.prompt('Customer')?.trim();
+  if (!customer) return;
+  const days = Number(String(t.estimatedDuration).match(/\d+/)?.[0] ?? 0) * (/month/i.test(t.estimatedDuration) ? 30 : /week/i.test(t.estimatedDuration) ? 7 : 1);
+  const budget = Number(String(t.estimatedBudget).replace(/[^\d.]/g, '')) * (/cr/i.test(t.estimatedBudget) ? 1e7 : /l/i.test(t.estimatedBudget) ? 1e5 : 1);
+  const start = new Date();
+  setUsingTemplate(true);
+  try {
+   const project = await projectPortfolioService.create({
+    projectName,
+    customer,
+    projectType: t.projectType,
+    budget: Number.isFinite(budget) && budget > 0 ? budget : undefined,
+    startDate: start.toISOString().slice(0, 10),
+    endDate: days > 0 ? new Date(start.getTime() + days * 86400000).toISOString().slice(0, 10) : undefined,
+   });
+   await projectManagementService
+    .updatePmTemplate(String(t.id), { usageCount: (t.usageCount ?? 0) + 1, lastUsed: start.toISOString().slice(0, 10) } as any)
+    .catch(() => undefined);
+   router.push(`/project-management/view/${project.id}`);
+  } catch (e) {
+   window.alert(e instanceof Error ? e.message : 'Failed to create the project');
+  } finally {
+   setUsingTemplate(false);
+  }
+ };
  const [searchTerm, setSearchTerm] = useState('');
  const [categoryFilter, setCategoryFilter] = useState('all');
  const [complexityFilter, setComplexityFilter] = useState('all');
@@ -756,8 +787,12 @@ export default function ProjectTemplatesPage() {
        >
         Close
        </button>
-       <button className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700">
-        Use This Template
+       <button
+        onClick={() => selectedTemplate && handleUseTemplate(selectedTemplate)}
+        disabled={usingTemplate}
+        className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 disabled:opacity-50"
+       >
+        {usingTemplate ? 'Creating project…' : 'Use This Template'}
        </button>
       </div>
      </div>

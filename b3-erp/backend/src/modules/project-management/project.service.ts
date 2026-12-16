@@ -1,10 +1,23 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Not } from 'typeorm';
+import { TenantContext } from '../../common/tenancy/tenant-context';
+import { ProjectTask } from './entities/project-task.entity';
+import { ChangeOrderEntity } from './entities/change-order.entity';
+import { ArchiveProjectDto, BulkUpdateProjectsDto, CloneProjectDto, ProjectNoteDto } from './dto/project-actions.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project, ProjectStatus, HandoverStatus } from '../project/entities/project.entity';
 import { ProjectAttachment, AttachmentCategory } from '../project/entities/project-attachment.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+
+const ARCHIVED = 'archived';
+const EDITABLE_FIELDS = new Set([
+    'name', 'clientName', 'projectManagerId', 'budgetAllocated', 'budgetSpent', 'salesOrderId', 'location',
+    'projectType', 'clientContactPerson', 'clientContactEmail', 'priority', 'status', 'progress', 'startDate',
+    'endDate', 'awardDate',
+]);
+const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
 @Injectable()
 export class ProjectService {
@@ -87,10 +100,11 @@ export class ProjectService {
         return this.projectRepository.save(project);
     }
 
-    async findAll(): Promise<Project[]> {
-        return this.projectRepository.find({
-            order: { createdAt: 'DESC' },
-        });
+    /** Archived projects are left out unless asked for (scope=archived|all). */
+    async findAll(scope: string = 'active'): Promise<Project[]> {
+        const where =
+            scope === 'all' ? {} : scope === 'archived' ? { status: ARCHIVED } : { status: Not(ARCHIVED) };
+        return this.projectRepository.find({ where, order: { createdAt: 'DESC' } });
     }
 
     async findOne(id: string): Promise<Project> {
@@ -101,17 +115,171 @@ export class ProjectService {
         return project;
     }
 
-    async update(id: string, updateProjectDto: UpdateProjectDto): Promise<Project> {
+    /** Maps the form's field names (projectName, customer, budget, ...) onto the entity. */
+    async update(id: string, dto: UpdateProjectDto): Promise<Project> {
         const project = await this.findOne(id);
-        Object.assign(project, updateProjectDto);
+        if (project.status === ARCHIVED) throw new ConflictException('Restore the project before editing it');
+        const map: Record<string, keyof Project> = {
+            projectName: 'name',
+            customer: 'clientName',
+            projectManager: 'projectManagerId',
+            budget: 'budgetAllocated',
+            actualCost: 'budgetSpent',
+            salesOrderNumber: 'salesOrderId',
+        };
+        for (const [k, v] of Object.entries(dto ?? {})) {
+            if (v === undefined) continue;
+            const field = (map[k] ?? k) as keyof Project;
+            if (field === ('phase' as any)) {
+                project.metadata = { ...(project.metadata ?? {}), phase: v };
+                continue;
+            }
+            if (!EDITABLE_FIELDS.has(field as string)) continue;
+            (project as any)[field] = v;
+        }
+        if (dto.startDate) project.plannedStart = new Date(dto.startDate);
+        if (dto.endDate) project.plannedEnd = new Date(dto.endDate);
         return this.projectRepository.save(project);
     }
 
+    /**
+     * Deletes a project only while nothing hangs off it: still planning, no
+     * tasks, no change orders. Anything further along is archived instead.
+     */
     async remove(id: string): Promise<void> {
-        const result = await this.projectRepository.delete(id);
-        if (result.affected === 0) {
-            throw new NotFoundException(`Project with ID ${id} not found`);
+        const project = await this.findOne(id);
+        if (project.status !== 'planning') {
+            throw new ConflictException('Only a project still in planning can be deleted; archive it instead');
         }
+        const m = this.projectRepository.manager;
+        const [tasks, changeOrders] = await Promise.all([
+            m.count(ProjectTask, { where: { projectId: id } }),
+            m.count(ChangeOrderEntity, { where: { projectId: id } }),
+        ]);
+        if (tasks || changeOrders) {
+            throw new ConflictException(
+                `The project has ${tasks} task(s) and ${changeOrders} change order(s); archive it instead`,
+            );
+        }
+        await this.projectRepository.delete(id);
+    }
+
+    async archive(id: string, dto: ArchiveProjectDto): Promise<Project> {
+        const project = await this.findOne(id);
+        if (project.status === ARCHIVED) throw new ConflictException('The project is already archived');
+        if (!dto.reason?.trim()) throw new BadRequestException('Say why the project is archived');
+        project.metadata = {
+            ...(project.metadata ?? {}),
+            archived: { at: new Date().toISOString(), by: actor(), reason: dto.reason.trim(), previousStatus: project.status },
+        };
+        project.status = ARCHIVED;
+        return this.projectRepository.save(project);
+    }
+
+    async restore(id: string): Promise<Project> {
+        const project = await this.findOne(id);
+        if (project.status !== ARCHIVED) throw new ConflictException('The project is not archived');
+        const prev = project.metadata?.archived?.previousStatus;
+        project.status = prev && prev !== ARCHIVED ? prev : 'active';
+        project.metadata = { ...(project.metadata ?? {}), archived: null };
+        return this.projectRepository.save(project);
+    }
+
+    /** Copies the project header (and optionally its budget) as a new planning project. */
+    async clone(id: string, dto: CloneProjectDto): Promise<Project> {
+        const src = await this.findOne(id);
+        if (!dto.name?.trim()) throw new BadRequestException('Name the new project');
+        const projectCode = dto.projectCode?.trim() || (await this.generateProjectNumber());
+        if (await this.projectRepository.findOne({ where: { projectCode } })) {
+            throw new ConflictException(`Project number ${projectCode} is already used`);
+        }
+        let start = src.startDate ? new Date(src.startDate) : undefined;
+        let end = src.endDate ? new Date(src.endDate) : undefined;
+        if (dto.newStartDate) {
+            const shift = start ? new Date(dto.newStartDate).getTime() - start.getTime() : 0;
+            start = new Date(dto.newStartDate);
+            end = end ? new Date(end.getTime() + shift) : undefined;
+        }
+        const copy = this.projectRepository.create({
+            name: dto.name.trim(),
+            projectCode,
+            clientName: src.clientName,
+            description: src.description,
+            location: src.location,
+            projectType: src.projectType,
+            priority: src.priority,
+            projectManagerId: src.projectManagerId,
+            clientContactPerson: src.clientContactPerson,
+            clientContactEmail: src.clientContactEmail,
+            status: ProjectStatus.PLANNING,
+            progress: 0,
+            budgetAllocated: dto.includeBudget === false ? 0 : src.budgetAllocated,
+            startDate: start,
+            endDate: end,
+            plannedStart: start,
+            plannedEnd: end,
+            metadata: { clonedFrom: { id: src.id, projectCode: src.projectCode, by: actor(), at: new Date().toISOString() } },
+        });
+        return this.projectRepository.save(copy);
+    }
+
+    async assignManager(id: string, projectManager: string, notes?: string): Promise<Project> {
+        const project = await this.findOne(id);
+        if (!projectManager?.trim()) throw new BadRequestException('Choose a project manager');
+        project.projectManagerId = projectManager.trim();
+        if (notes?.trim()) this.pushNote(project, { text: `Manager set to ${projectManager.trim()}: ${notes.trim()}`, category: 'Assignment' });
+        return this.projectRepository.save(project);
+    }
+
+    async addNote(id: string, dto: ProjectNoteDto): Promise<Project> {
+        const project = await this.findOne(id);
+        if (!dto.text?.trim()) throw new BadRequestException('Write the note');
+        this.pushNote(project, dto);
+        return this.projectRepository.save(project);
+    }
+
+    async removeNote(id: string, noteId: string): Promise<Project> {
+        const project = await this.findOne(id);
+        const notes: any[] = project.metadata?.notes ?? [];
+        if (!notes.some((n) => n.id === noteId)) throw new NotFoundException('Note not found');
+        project.metadata = { ...(project.metadata ?? {}), notes: notes.filter((n) => n.id !== noteId) };
+        return this.projectRepository.save(project);
+    }
+
+    private pushNote(project: Project, dto: ProjectNoteDto) {
+        const note = {
+            id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+            text: dto.text.trim(),
+            category: dto.category || 'General',
+            pinned: !!dto.pinned,
+            by: actor(),
+            at: new Date().toISOString(),
+        };
+        project.metadata = { ...(project.metadata ?? {}), notes: [...(project.metadata?.notes ?? []), note] };
+    }
+
+    /** Applies the same status / priority / manager to many projects; each succeeds or fails alone. */
+    async bulkUpdate(dto: BulkUpdateProjectsDto) {
+        if (!dto.status && !dto.priority && !dto.projectManager) {
+            throw new BadRequestException('Choose what to change');
+        }
+        const done: string[] = [];
+        const failed: Array<{ id: string; error: string }> = [];
+        for (const id of dto.ids) {
+            try {
+                const project = await this.findOne(id);
+                if (project.status === ARCHIVED) throw new ConflictException('archived');
+                if (dto.status) project.status = dto.status;
+                if (dto.priority) project.priority = dto.priority;
+                if (dto.projectManager) project.projectManagerId = dto.projectManager;
+                if (dto.notes?.trim()) this.pushNote(project, { text: dto.notes.trim(), category: 'Bulk update' });
+                await this.projectRepository.save(project);
+                done.push(id);
+            } catch (e) {
+                failed.push({ id, error: (e as Error).message });
+            }
+        }
+        return { done, failed };
     }
 
     private async generateProjectNumber(): Promise<string> {

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import Link from 'next/link';
+import { projectPortfolioService, type ProjectRow } from '@/services/project-portfolio.service';
 import {
   ArrowLeft,
   Plus,
@@ -52,11 +53,82 @@ interface LayoutBriefing {
 
 export default function LayoutBriefingsPage() {
   const [briefings, setBriefings] = useState<LayoutBriefing[]>([]);
-  useEffect(() => {
+  const reload = () =>
     projectManagementService.listBriefings().then((rows) => {
       if (Array.isArray(rows)) setBriefings(rows as unknown as LayoutBriefing[]);
     });
+  useEffect(() => {
+    reload();
   }, []);
+  const [projectOptions, setProjectOptions] = useState<ProjectRow[]>([]);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ projectId: '', briefingDate: '', briefingTime: '10:00', duration: '1 hour', location: '', organizer: '', agenda: '', attendees: '' });
+  const openSchedule = () => {
+    setScheduleError(null);
+    setShowSchedule(true);
+    if (projectOptions.length === 0) projectPortfolioService.list('active').then(setProjectOptions).catch(() => undefined);
+  };
+  const handleSchedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const project = projectOptions.find((p) => p.id === form.projectId);
+    if (!project || !form.briefingDate) {
+      setScheduleError('Choose a project and a date');
+      return;
+    }
+    setSaving(true);
+    setScheduleError(null);
+    const created = await projectManagementService.createBriefing({
+      projectId: project.id,
+      projectName: project.name,
+      briefingDate: form.briefingDate,
+      briefingTime: form.briefingTime,
+      duration: form.duration,
+      location: form.location,
+      organizer: form.organizer,
+      agenda: form.agenda,
+      status: 'Scheduled',
+      attendees: form.attendees
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean)
+        .map((name) => ({ name, role: '', attended: false })),
+    } as any);
+    setSaving(false);
+    if (!created) {
+      setScheduleError('The briefing could not be saved. Try again.');
+      return;
+    }
+    setShowSchedule(false);
+    setForm({ ...form, briefingDate: '', agenda: '', attendees: '' });
+    reload();
+  };
+  /** Minutes and action items as a text file. */
+  const downloadMinutes = (b: LayoutBriefing) => {
+    const text = [
+      `Briefing ${b.briefingNumber} — ${b.projectName}`,
+      `Date: ${b.briefingDate} ${b.briefingTime ?? ''}  Location: ${b.location ?? ''}  Organizer: ${b.organizer ?? ''}`,
+      '',
+      'Attendees:',
+      ...(b.attendees ?? []).map((a) => `- ${a.name}${a.role ? ` (${a.role})` : ''}${a.attended ? '' : ' — absent'}`),
+      '',
+      'Agenda:',
+      b.agenda ?? '',
+      '',
+      'Minutes:',
+      b.minutes ?? '',
+      '',
+      'Action items:',
+      b.actionItems ?? '',
+    ].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${b.briefingNumber || 'briefing'}-minutes.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
   const [statusFilter, setStatusFilter] = useState('All');
   const [selectedBriefing, setSelectedBriefing] = useState<LayoutBriefing | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
@@ -122,7 +194,7 @@ export default function LayoutBriefingsPage() {
                 </p>
               </div>
             </div>
-            <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+            <button onClick={openSchedule} className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
               <Plus className="w-4 h-4" />
               Schedule Briefing
             </button>
@@ -273,6 +345,7 @@ export default function LayoutBriefingsPage() {
                       </button>
                       {briefing.status === 'Completed' && (
                         <button
+                          onClick={() => downloadMinutes(briefing)}
                           className="p-2 hover:bg-green-100 rounded-lg transition-colors"
                           title="Download Minutes"
                         >
@@ -362,9 +435,15 @@ export default function LayoutBriefingsPage() {
                               <p className="text-xs text-gray-500">{attachment.type}</p>
                             </div>
                           </div>
-                          <button className="p-2 hover:bg-gray-100 rounded-lg">
-                            <Download className="w-4 h-4 text-gray-600" />
-                          </button>
+                          {(attachment as BriefingAttachment & { url?: string }).url ? (
+                            <a href={(attachment as BriefingAttachment & { url?: string }).url} target="_blank" rel="noreferrer" className="p-2 hover:bg-gray-100 rounded-lg" title="Download">
+                              <Download className="w-4 h-4 text-gray-600" />
+                            </a>
+                          ) : (
+                            <button disabled className="p-2 rounded-lg opacity-40 cursor-not-allowed" title="No file is stored for this attachment">
+                              <Download className="w-4 h-4 text-gray-600" />
+                            </button>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -399,6 +478,35 @@ export default function LayoutBriefingsPage() {
           </div>
         </div>
       </div>
+      {showSchedule && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <form onSubmit={handleSchedule} className="bg-white rounded-lg shadow-xl w-full max-w-lg p-5 space-y-3">
+            <h2 className="text-lg font-semibold text-gray-900">Schedule briefing</h2>
+            <select required value={form.projectId} onChange={(e) => setForm({ ...form, projectId: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+              <option value="">Choose a project…</option>
+              {projectOptions.map((p) => (
+                <option key={p.id} value={p.id}>{p.projectCode ? `${p.projectCode} — ` : ''}{p.name}</option>
+              ))}
+            </select>
+            <div className="grid grid-cols-3 gap-2">
+              <input required type="date" value={form.briefingDate} onChange={(e) => setForm({ ...form, briefingDate: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <input type="time" value={form.briefingTime} onChange={(e) => setForm({ ...form, briefingTime: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <input placeholder="Duration" value={form.duration} onChange={(e) => setForm({ ...form, duration: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <input placeholder="Location" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+              <input placeholder="Organizer" value={form.organizer} onChange={(e) => setForm({ ...form, organizer: e.target.value })} className="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <input placeholder="Attendees, separated by commas" value={form.attendees} onChange={(e) => setForm({ ...form, attendees: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            <textarea placeholder="Agenda" rows={3} value={form.agenda} onChange={(e) => setForm({ ...form, agenda: e.target.value })} className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+            {scheduleError && <p className="text-sm text-red-600">{scheduleError}</p>}
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setShowSchedule(false)} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
+              <button type="submit" disabled={saving} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm disabled:opacity-50">{saving ? 'Saving…' : 'Schedule'}</button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

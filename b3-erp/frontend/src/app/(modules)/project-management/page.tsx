@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
 import {
@@ -42,7 +42,14 @@ import {
 } from '@/components/project-management/ProjectListModals';
 import { ProjectRoadmapModal } from '@/components/project-management/ProjectRoadmapModal';
 import { WorkflowQuickActions } from '@/components/project-management/WorkflowQuickActions';
-import { projectManagementService, Project as ServiceProject } from '@/services/ProjectManagementService';
+import {
+    projectPortfolioService,
+    ProjectRow,
+    STATUS_LABEL,
+    STATUS_VALUE,
+    PRIORITY_LABEL,
+    PRIORITY_VALUE,
+} from '@/services/project-portfolio.service';
 import { DocumentControlWidget } from '@/components/project-management/DocumentControlWidget';
 
 interface Project {
@@ -57,7 +64,8 @@ interface Project {
     startDate: string;
     endDate: string;
     actualEndDate?: string;
-    status: 'Planning' | 'In Progress' | 'On Hold' | 'Delayed' | 'Completed' | 'Cancelled';
+    status: 'Planning' | 'In Progress' | 'On Hold' | 'Delayed' | 'Completed' | 'Cancelled' | 'Archived';
+    rawStatus: string;
     progress: number;
     budget: number;
     actualCost: number;
@@ -83,52 +91,72 @@ export default function ProjectsListPage() {
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
 
-    // Fetch projects from backend using ProjectManagementService
-    useEffect(() => {
-        const fetchProjects = async () => {
-            setLoading(true);
-            try {
-                const data = await projectManagementService.getProjects();
-                // Map service data to local Project interface
-                const mappedProjects: Project[] = data.map((p: ServiceProject & {
-                    awardDate?: string;
-                    clientContactPerson?: string;
-                    clientContactEmail?: string;
-                }) => ({
-                    id: p.id,
-                    projectNumber: p.projectCode || `PRJ-${p.id}`,
-                    projectName: p.name,
-                    projectType: (p.projectType as Project['projectType']) || 'Commercial Kitchen',
-                    customer: p.clientName,
-                    location: p.location || 'N/A',
-                    salesOrderNumber: `SO-${p.id}`,
-                    projectManager: p.projectManagerId || 'Unassigned',
-                    startDate: p.startDate || new Date().toISOString().split('T')[0],
-                    endDate: p.endDate || new Date().toISOString().split('T')[0],
-                    status: (p.status as Project['status']) || 'Planning',
-                    progress: p.progress || 0,
-                    budget: p.budgetAllocated || 0,
-                    actualCost: p.budgetSpent || 0,
-                    phase: p.status || 'Planning',
-                    priority: (p.priority as Project['priority']) || 'P2',
-                    awardDate: p.awardDate || p.startDate || new Date().toISOString().split('T')[0],
-                    clientContactPerson: p.clientContactPerson,
-                    clientContactEmail: p.clientContactEmail,
-                    team: 0,
-                    deliverables: 0,
-                    completedDeliverables: 0,
-                }));
+    const [scope, setScope] = useState<'active' | 'archived'>('active');
+    const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [advanced, setAdvanced] = useState<any | null>(null);
 
-                setProjects(mappedProjects);
-            } catch (error) {
-                console.error('Error fetching projects:', error);
-                setProjects([]);
-            } finally {
-                setLoading(false);
-            }
+    const toRow = (p: ProjectRow): Project => {
+        const label = STATUS_LABEL[p.status] ?? p.status ?? 'Planning';
+        const overdue = p.endDate && new Date(p.endDate) < new Date() && (p.status === 'active' || p.status === 'planning');
+        return {
+            id: p.id,
+            projectNumber: p.projectCode || p.id.slice(0, 8),
+            projectName: p.name,
+            projectType: (p.projectType as Project['projectType']) || 'Commercial Kitchen',
+            customer: p.clientName || '',
+            location: p.location || '',
+            salesOrderNumber: p.salesOrderId || '',
+            projectManager: p.projectManagerId || 'Unassigned',
+            startDate: p.startDate || '',
+            endDate: p.endDate || '',
+            status: (overdue ? 'Delayed' : label) as Project['status'],
+            rawStatus: p.status,
+            progress: Number(p.progress) || 0,
+            budget: p.budgetAllocated,
+            actualCost: p.budgetSpent,
+            phase: p.metadata?.phase || label,
+            priority: (PRIORITY_LABEL[p.priority] ?? 'P2') as Project['priority'],
+            awardDate: p.awardDate,
+            clientContactPerson: p.clientContactPerson,
+            clientContactEmail: p.clientContactEmail,
+            handoverStatus: p.handoverStatus as Project['handoverStatus'],
+            team: 0,
+            deliverables: 0,
+            completedDeliverables: 0,
         };
-        fetchProjects();
-    }, []);
+    };
+
+    const reload = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            setProjects((await projectPortfolioService.list(scope)).map(toRow));
+        } catch (e) {
+            setError((e as Error).message);
+            setProjects([]);
+        } finally {
+            setLoading(false);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [scope]);
+
+    useEffect(() => {
+        reload();
+        setSelectedProjects([]);
+    }, [reload]);
+
+    /** Runs a project action, reports the outcome and reloads the list. */
+    const act = async (label: string, fn: () => Promise<unknown>) => {
+        setError(null);
+        try {
+            await fn();
+            setNotice(label);
+            await reload();
+        } catch (e) {
+            setError((e as Error).message);
+        }
+    };
 
     // Modal states
     const [showAdvancedFilter, setShowAdvancedFilter] = useState(false);
@@ -168,6 +196,30 @@ export default function ProjectsListPage() {
         totalActualCost: projects.reduce((sum, p) => sum + p.actualCost, 0),
     };
 
+    /** The Advanced Filter dialog's criteria (empty fields are ignored). */
+    const matchesAdvanced = (p: Project) => {
+        const f = advanced;
+        if (!f) return true;
+        const inRange = (v: number, r: { min?: string; max?: string }) =>
+            (!r?.min || v >= Number(r.min)) && (!r?.max || v <= Number(r.max));
+        const inDates = (d: string, r: { from?: string; to?: string }) =>
+            (!r?.from || (d && d >= r.from)) && (!r?.to || (d && d.slice(0, 10) <= r.to));
+        const inList = (v: string, list: string[]) => !list?.length || list.includes(v);
+        return (
+            inRange(p.budget, f.budget) &&
+            inRange(p.progress, f.progress) &&
+            inDates(p.startDate, f.startDate) &&
+            inDates(p.endDate, f.endDate) &&
+            inList(p.status, f.statuses) &&
+            inList(p.projectType, f.types) &&
+            inList(p.priority, f.priorities) &&
+            inList(p.projectManager, f.managers) &&
+            inList(p.customer, f.customers) &&
+            inList(p.location, f.locations)
+        );
+    };
+    const distinct = (vals: string[]) => Array.from(new Set(vals.filter((v) => v && v !== 'Unassigned'))).sort();
+
     // Filter projects
     const filteredProjects = projects.filter(project => {
         const matchesSearch =
@@ -177,7 +229,7 @@ export default function ProjectsListPage() {
         const matchesStatus = statusFilter === 'All' || project.status === statusFilter;
         const matchesType = typeFilter === 'All' || project.projectType === typeFilter;
         const matchesPriority = priorityFilter === 'All' || project.priority === priorityFilter;
-        return matchesSearch && matchesStatus && matchesType && matchesPriority;
+        return matchesSearch && matchesStatus && matchesType && matchesPriority && matchesAdvanced(project);
     });
 
     // Pagination
@@ -225,6 +277,7 @@ export default function ProjectsListPage() {
     };
 
     const formatDate = (dateString: string) => {
+        if (!dateString) return '—';
         return new Date(dateString).toLocaleDateString('en-IN', {
             day: '2-digit',
             month: 'short',
@@ -232,40 +285,82 @@ export default function ProjectsListPage() {
         });
     };
 
-    // Modal handlers
+    // Modal handlers: each one calls the projects API.
     const handleAdvancedFilter = (filters: any) => {
-        console.log('Applying filters:', filters);
+        setAdvanced(filters);
+        setCurrentPage(1);
         setShowAdvancedFilter(false);
     };
 
-    const handleBulkUpdate = (updates: any) => {
-        console.log('Bulk updating:', updates);
-        setShowBulkUpdate(false);
-    };
+    const handleBulkUpdate = (updates: { status?: string; priority?: string; manager?: string; notes?: string }) =>
+        act(`${selectedProjects.length} project(s) updated`, async () => {
+            const res = await projectPortfolioService.bulkUpdate({
+                ids: selectedProjects.map((p) => p.id),
+                status: updates.status ? STATUS_VALUE[updates.status] ?? updates.status.toLowerCase().replace(/\s+/g, '_') : undefined,
+                priority: updates.priority ? PRIORITY_VALUE[updates.priority] ?? updates.priority.toLowerCase() : undefined,
+                projectManager: updates.manager || undefined,
+                notes: updates.notes || undefined,
+            });
+            setShowBulkUpdate(false);
+            setSelectedProjects([]);
+            if (res.failed.length) throw new Error(`${res.done.length} updated; ${res.failed.length} failed: ${res.failed.map((f) => f.error).join('; ')}`);
+        });
 
-    const handleCloneProject = (options: any) => {
-        console.log('Cloning project with options:', options);
-        setShowCloneProject(false);
-    };
+    const handleCloneProject = (options: { newProjectName: string; newProjectNumber?: string; includeBudget?: boolean; adjustDates?: boolean; newStartDate?: string }) =>
+        selectedProject &&
+        act(`Cloned as ${options.newProjectName}`, async () => {
+            await projectPortfolioService.clone(selectedProject.id, {
+                name: options.newProjectName,
+                projectCode: options.newProjectNumber || undefined,
+                includeBudget: options.includeBudget,
+                newStartDate: options.adjustDates && options.newStartDate ? options.newStartDate : undefined,
+            });
+            setShowCloneProject(false);
+        });
 
-    const handleAssignManager = (manager: string, notes: string) => {
-        console.log('Assigning manager:', manager, notes);
-        setShowAssignManager(false);
-    };
+    const handleAssignManager = (manager: string, notes: string) =>
+        selectedProject &&
+        act(`${manager} now manages ${selectedProject.projectName}`, async () => {
+            await projectPortfolioService.assignManager(selectedProject.id, manager, notes);
+            setShowAssignManager(false);
+        });
 
     const handleExport = (options: any) => {
-        exportToCsv('projects', filteredProjects as unknown as Record<string, unknown>[]);
+        exportToCsv('projects', (selectedProjects.length ? selectedProjects : filteredProjects) as unknown as Record<string, unknown>[]);
         setShowExport(false);
     };
 
-    const handleArchive = (reason: string, preserveData: boolean) => {
-        console.log('Archiving project:', reason, preserveData);
-        setShowArchive(false);
+    const handleArchive = (reason: string, _preserveData: boolean) =>
+        selectedProject &&
+        act(`${selectedProject.projectName} archived`, async () => {
+            await projectPortfolioService.archive(selectedProject.id, reason);
+            setShowArchive(false);
+        });
+
+    const handleRestore = (project: Project) =>
+        act(`${project.projectName} restored`, () => projectPortfolioService.restore(project.id));
+
+    const handleDelete = (project: Project) => {
+        if (!window.confirm(`Delete ${project.projectName}? This cannot be undone.`)) return;
+        act(`${project.projectName} deleted`, () => projectPortfolioService.remove(project.id));
     };
 
-    const handleSaveNote = (note: any) => {
-        console.log('Saving note:', note);
+    const handleSaveNote = async (note: { text: string; category: string; pinned: boolean }) => {
+        if (!selectedProject) return;
+        const saved = await projectPortfolioService.addNote(selectedProject.id, note);
+        return saved.metadata?.notes ?? [];
     };
+
+    const handleDeleteNote = async (noteId: string) => {
+        if (!selectedProject) return;
+        const saved = await projectPortfolioService.removeNote(selectedProject.id, noteId);
+        return saved.metadata?.notes ?? [];
+    };
+
+    const toggleSelected = (project: Project) =>
+        setSelectedProjects((prev) =>
+            prev.some((p) => p.id === project.id) ? prev.filter((p) => p.id !== project.id) : [...prev, project],
+        );
 
     const openQuickView = (project: Project) => {
         setSelectedProject(project);
@@ -309,6 +404,13 @@ export default function ProjectsListPage() {
 
     return (
         <div className="w-full min-h-screen px-3 py-2 space-y-3">
+            {error && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{error}</div>}
+            {notice && (
+                <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
+                    <span>{notice}</span>
+                    <button onClick={() => setNotice(null)}>✕</button>
+                </div>
+            )}
             {/* One-Line Header: Actions & Filters */}
             <div className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-lg border border-gray-200 shadow-sm relative z-10">
                 {/* Search */}
@@ -363,6 +465,23 @@ export default function ProjectsListPage() {
                 </select>
 
                 <div className="flex items-center gap-1.5 ml-auto">
+                    <button
+                        onClick={() => setScope(scope === 'active' ? 'archived' : 'active')}
+                        className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-sm rounded-lg transition-colors ${scope === 'archived' ? 'bg-gray-800 text-white border-gray-800' : 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+                        title="Show archived projects"
+                    >
+                        <Archive className="w-4 h-4" />
+                        <span className="hidden xl:inline">{scope === 'archived' ? 'Archived' : 'Active'}</span>
+                    </button>
+                    {advanced && (
+                        <button
+                            onClick={() => setAdvanced(null)}
+                            className="px-2.5 py-1.5 text-sm rounded-lg bg-blue-50 text-blue-700 border border-blue-200"
+                            title="Clear advanced filters"
+                        >
+                            Filters on ✕
+                        </button>
+                    )}
                     <button
                         onClick={() => setShowAdvancedFilter(true)}
                         className="flex items-center gap-1.5 bg-white border border-gray-300 text-gray-700 px-2.5 py-1.5 text-sm rounded-lg hover:bg-gray-50 transition-colors"
@@ -472,6 +591,18 @@ export default function ProjectsListPage() {
                     <table className="w-full">
                         <thead className="bg-gray-50 border-b border-gray-200">
                             <tr>
+                                <th className="px-3 py-2 w-8">
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Select all on this page"
+                                        checked={paginatedProjects.length > 0 && paginatedProjects.every((p) => selectedProjects.some((s) => s.id === p.id))}
+                                        onChange={(e) =>
+                                            setSelectedProjects(e.target.checked
+                                                ? [...selectedProjects, ...paginatedProjects.filter((p) => !selectedProjects.some((s) => s.id === p.id))]
+                                                : selectedProjects.filter((s) => !paginatedProjects.some((p) => p.id === s.id)))
+                                        }
+                                    />
+                                </th>
                                 <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Project Details</th>
                                 <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Client & PM</th>
                                 <th className="px-3 py-2 text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">Schedule</th>
@@ -484,6 +615,14 @@ export default function ProjectsListPage() {
                         <tbody className="bg-white divide-y divide-gray-200">
                             {paginatedProjects.map((project) => (
                                 <tr key={project.id} className="hover:bg-gray-50">
+                                    <td className="px-3 py-2">
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Select ${project.projectName}`}
+                                            checked={selectedProjects.some((s) => s.id === project.id)}
+                                            onChange={() => toggleSelected(project)}
+                                        />
+                                    </td>
                                     <td className="px-3 py-2">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 bg-blue-50 rounded flex items-center justify-center flex-shrink-0">
@@ -547,11 +686,15 @@ export default function ProjectsListPage() {
                                                 <Users className="w-3.5 h-3.5" />
                                             </button>
                                             <div className="relative group">
-                                                <button className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-md transition-colors">
+                                                <button
+                                                    onClick={(e) => (e.currentTarget as HTMLButtonElement).focus()}
+                                                    className="p-1.5 text-gray-400 hover:bg-gray-100 rounded-md transition-colors"
+                                                    title="More actions"
+                                                >
                                                     <MoreVertical className="w-3.5 h-3.5" />
                                                 </button>
                                                 {/* Action Dropdown */}
-                                                <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                                <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all z-50">
                                                     <button
                                                         onClick={() => openRoadmapModal(project)}
                                                         className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
@@ -567,11 +710,59 @@ export default function ProjectsListPage() {
                                                         Schedule View
                                                     </button>
                                                     <button
+                                                        onClick={() => openTeamMembersModal(project)}
                                                         className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
                                                     >
                                                         <UserPlus className="w-3.5 h-3.5" />
                                                         Assign Resources
                                                     </button>
+                                                    <button
+                                                        onClick={() => openAssignManager(project)}
+                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2"
+                                                    >
+                                                        <Users className="w-3.5 h-3.5" />
+                                                        Assign Manager
+                                                    </button>
+                                                    <button
+                                                        onClick={() => openCloneModal(project)}
+                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-2"
+                                                    >
+                                                        <Copy className="w-3.5 h-3.5" />
+                                                        Clone Project
+                                                    </button>
+                                                    <button
+                                                        onClick={() => openQuickNotesModal(project)}
+                                                        className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-yellow-50 hover:text-yellow-700 flex items-center gap-2"
+                                                    >
+                                                        <StickyNote className="w-3.5 h-3.5" />
+                                                        Notes
+                                                    </button>
+                                                    {project.rawStatus === 'archived' ? (
+                                                        <button
+                                                            onClick={() => handleRestore(project)}
+                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-green-50 hover:text-green-700 flex items-center gap-2"
+                                                        >
+                                                            <Archive className="w-3.5 h-3.5" />
+                                                            Restore
+                                                        </button>
+                                                    ) : (
+                                                        <button
+                                                            onClick={() => openArchiveModal(project)}
+                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-slate-700 hover:bg-gray-100 flex items-center gap-2"
+                                                        >
+                                                            <Archive className="w-3.5 h-3.5" />
+                                                            Archive / Close
+                                                        </button>
+                                                    )}
+                                                    {project.rawStatus === 'planning' && (
+                                                        <button
+                                                            onClick={() => handleDelete(project)}
+                                                            className="w-full text-left px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50 flex items-center gap-2"
+                                                        >
+                                                            <AlertCircle className="w-3.5 h-3.5" />
+                                                            Delete
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -580,7 +771,7 @@ export default function ProjectsListPage() {
                             ))}
                             {!loading && paginatedProjects.length === 0 && (
                                 <tr>
-                                    <td colSpan={8} className="px-3 py-10 text-center text-sm font-bold text-gray-400">No projects found.</td>
+                                    <td colSpan={9} className="px-3 py-10 text-center text-sm font-bold text-gray-400">No projects found.</td>
                                 </tr>
                             )}
                         </tbody>
@@ -617,6 +808,11 @@ export default function ProjectsListPage() {
                 isOpen={showAdvancedFilter}
                 onClose={() => setShowAdvancedFilter(false)}
                 onApply={handleAdvancedFilter}
+                options={{
+                    managers: distinct(projects.map((p) => p.projectManager)),
+                    customers: distinct(projects.map((p) => p.customer)),
+                    locations: distinct(projects.map((p) => p.location)),
+                }}
             />
 
             <BulkUpdateModal
@@ -679,6 +875,7 @@ export default function ProjectsListPage() {
                             onClose={() => setShowQuickNotes(false)}
                             project={selectedProject}
                             onSaveNote={handleSaveNote}
+                            onDeleteNote={handleDeleteNote}
                         />
                     </>
                 )
@@ -687,7 +884,7 @@ export default function ProjectsListPage() {
             <ExportProjectsModal
                 isOpen={showExport}
                 onClose={() => setShowExport(false)}
-                selectedProjects={filteredProjects}
+                selectedProjects={selectedProjects.length ? selectedProjects : filteredProjects}
                 onExport={handleExport}
             />
         </div >

@@ -353,7 +353,23 @@ interface ManageCustomFieldsModalProps {
 }
 
 export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: ManageCustomFieldsModalProps) {
+  const [fields, setFields] = useState<Array<{ fieldName: string; fieldType: string; isMandatory: boolean }>>([]);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  if (type && loadedFor !== String(type.id ?? type.typeName)) {
+    setLoadedFor(String(type.id ?? type.typeName));
+    setFields(Array.isArray(type.customFields) ? type.customFields.map((f: any) => ({ ...f })) : []);
+    setEditing(null);
+  }
   if (!isOpen || !type) return null;
+
+  const patch = (idx: number, change: Partial<{ fieldName: string; fieldType: string; isMandatory: boolean }>) =>
+    setFields((list) => list.map((f, i) => (i === idx ? { ...f, ...change } : f)));
+  const addField = () => {
+    setFields((list) => [...list, { fieldName: `New field ${list.length + 1}`, fieldType: 'Text', isMandatory: false }]);
+    setEditing(fields.length);
+  };
+  const invalid = fields.some((f) => !f.fieldName.trim());
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -375,34 +391,60 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
 
         <div className="flex-1 overflow-y-auto p-3">
           <div className="space-y-2">
-            {type.customFields.map((field: any, idx: number) => (
+            {fields.length === 0 && <p className="text-sm text-gray-500">No custom fields yet.</p>}
+            {fields.map((field, idx) => (
               <div key={idx} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <p className="font-medium text-gray-900">{field.fieldName}</p>
-                      {field.isMandatory && (
-                        <span className="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded">Required</span>
-                      )}
+                {editing === idx ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      autoFocus
+                      value={field.fieldName}
+                      onChange={(e) => patch(idx, { fieldName: e.target.value })}
+                      className="flex-1 min-w-[160px] border border-gray-300 rounded px-2 py-1 text-sm"
+                    />
+                    <select value={field.fieldType} onChange={(e) => patch(idx, { fieldType: e.target.value })} className="border border-gray-300 rounded px-2 py-1 text-sm">
+                      {['Text', 'Number', 'Date', 'Dropdown', 'Checkbox', 'Currency'].map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                    <label className="flex items-center gap-1 text-sm">
+                      <input type="checkbox" checked={field.isMandatory} onChange={(e) => patch(idx, { isMandatory: e.target.checked })} />
+                      Required
+                    </label>
+                    <button onClick={() => setEditing(null)} className="px-3 py-1 text-sm bg-blue-600 text-white rounded">Done</button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="font-medium text-gray-900">{field.fieldName}</p>
+                        {field.isMandatory && (
+                          <span className="text-xs text-red-600 bg-red-50 px-2 py-0.5 rounded">Required</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-600">Type: {field.fieldType}</p>
                     </div>
-                    <p className="text-sm text-gray-600">Type: {field.fieldType}</p>
+                    <div className="flex gap-2">
+                      <button onClick={() => setEditing(idx)} title="Edit field" className="p-2 text-blue-600 hover:bg-blue-50 rounded">
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => setFields((list) => list.filter((_, i) => i !== idx))}
+                        title="Remove field"
+                        className="p-2 text-red-600 hover:bg-red-50 rounded"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <button className="p-2 text-blue-600 hover:bg-blue-50 rounded">
-                      <Edit className="w-4 h-4" />
-                    </button>
-                    <button className="p-2 text-red-600 hover:bg-red-50 rounded">
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+                )}
               </div>
             ))}
           </div>
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-between bg-gray-50">
-          <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+          <button onClick={addField} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
             + Add Field
           </button>
           <div className="flex gap-3">
@@ -410,8 +452,9 @@ export function ManageCustomFieldsModal({ isOpen, onClose, onSave, type }: Manag
               Cancel
             </button>
             <button
-              onClick={() => onSave({})}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700"
+              onClick={() => onSave({ customFields: fields.map((f) => ({ ...f, fieldName: f.fieldName.trim() })) })}
+              disabled={invalid}
+              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-50"
             >
               Save Changes
             </button>

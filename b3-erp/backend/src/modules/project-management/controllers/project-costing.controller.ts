@@ -4,6 +4,7 @@ import { ProjectCostEntity } from '../entities/project-cost.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { CostApprovalDecisionDto, CostApprovalRequestDto, CostEntryDto } from '../dto/project-cost.dto';
 @Controller('project-management/project-costing')
 export class ProjectCostingController {
   constructor(private readonly service: ProjectCostingService) {}
@@ -31,5 +32,20 @@ export class ProjectCostingController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.service.remove(id);
+  }
+
+  @Post(':id/entries')
+  addEntry(@Param('id') id: string, @Body() body: CostEntryDto) {
+    return this.service.addEntry(id, body);
+  }
+
+  @Post(':id/approval')
+  requestApproval(@Param('id') id: string, @Body() body: CostApprovalRequestDto) {
+    return this.service.requestApproval(id, body);
+  }
+
+  @Post(':id/approval/decision')
+  decide(@Param('id') id: string, @Body() body: CostApprovalDecisionDto) {
+    return this.service.decide(id, body);
   }
 }

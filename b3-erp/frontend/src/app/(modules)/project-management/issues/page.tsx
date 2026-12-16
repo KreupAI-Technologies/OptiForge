@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { projectManagementService, PmProjectIssue } from '@/services/ProjectManagementService';
+import { projectIssuesService, IssueRecord, IssueActivity, IssueLink } from '@/services/project-issues.service';
+import { exportToCsv } from '@/lib/export';
 import {
  Search,
  Plus,
@@ -65,6 +66,8 @@ interface IssueRisk {
  mitigationPlan: string;
  costImpact: number;
  scheduleImpact: number;
+ activity?: IssueActivity[];
+ links?: IssueLink[];
 }
 
 export default function IssuesRisksPage() {
@@ -72,46 +75,37 @@ export default function IssuesRisksPage() {
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState<string | null>(null);
 
- useEffect(() => {
-  let mounted = true;
-  (async () => {
-   try {
-    setLoading(true);
-    const rows = await projectManagementService.listProjectIssues();
-    if (!mounted) return;
-    const mapped: IssueRisk[] = (Array.isArray(rows) ? rows : []).map((r: PmProjectIssue) => ({
-     id: r.id,
-     number: r.number ?? '',
-     title: r.title ?? '',
-     type: (r.type as IssueRisk['type']) ?? 'Issue',
-     category: (r.category as IssueRisk['category']) ?? 'Technical',
-     projectNumber: r.projectNumber ?? '',
-     projectName: r.projectName ?? '',
-     description: r.description ?? '',
-     impact: (r.impact as IssueRisk['impact']) ?? 'Medium',
-     probability: (r.probability as IssueRisk['probability']) ?? 'Medium',
-     status: (r.status as IssueRisk['status']) ?? 'Open',
-     priority: (r.priority as IssueRisk['priority']) ?? 'P3',
-     raisedBy: r.raisedBy ?? '',
-     assignedTo: r.assignedTo ?? '',
-     raisedDate: r.raisedDate ?? '',
-     targetDate: r.targetDate ?? '',
-     resolvedDate: r.resolvedDate,
-     mitigationPlan: r.mitigationPlan ?? '',
-     costImpact: Number(r.costImpact ?? 0),
-     scheduleImpact: Number(r.scheduleImpact ?? 0),
-    }));
-    setItems(mapped);
-   } catch (e) {
-    if (!mounted) return;
-    setError('Failed to load issues');
-    setItems([]);
-   } finally {
-    if (mounted) setLoading(false);
-   }
-  })();
-  return () => { mounted = false; };
+ const [notice, setNotice] = useState<string | null>(null);
+ const toItem = (r: IssueRecord): IssueRisk => ({
+  ...r,
+  type: (r.type as IssueRisk['type']) || 'Issue',
+  category: (r.category as IssueRisk['category']) || 'Technical',
+  impact: (r.impact as IssueRisk['impact']) || 'Medium',
+  probability: (r.probability as IssueRisk['probability']) || 'Medium',
+  status: (r.status as IssueRisk['status']) || 'Open',
+  priority: (r.priority as IssueRisk['priority']) || 'P3',
+ });
+
+ const reload = React.useCallback(async () => {
+  try {
+   setLoading(true);
+   setError(null);
+   setItems((await projectIssuesService.list()).map(toItem));
+  } catch (e) {
+   setError((e as Error).message || 'Failed to load issues');
+   setItems([]);
+  } finally {
+   setLoading(false);
+  }
  }, []);
+
+ useEffect(() => {
+  reload();
+  // /project-management/issues?new=1 opens the log dialog (linked from the execution pages).
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1') {
+   setModals((m) => ({ ...m, logIssue: true }));
+  }
+ }, [reload]);
  const [searchTerm, setSearchTerm] = useState('');
  const [typeFilter, setTypeFilter] = useState('All');
  const [statusFilter, setStatusFilter] = useState('All');
@@ -152,9 +146,78 @@ export default function IssuesRisksPage() {
   setSelectedIssue(null);
  };
 
- const handleModalSubmit = (modalName: string, data: any) => {
-  console.log(`${modalName} submitted:`, data);
-  // Here you would typically make an API call to save the data
+ /** Runs one issue action against the API, then shows the saved row. */
+ const act = async (label: string, fn: () => Promise<IssueRecord | void>) => {
+  try {
+   setError(null);
+   const row = await fn();
+   if (row) {
+    const item = toItem(row);
+    setItems((prev) => (prev.some((i) => i.id === item.id) ? prev.map((i) => (i.id === item.id ? item : i)) : [item, ...prev]));
+   }
+   setNotice(label);
+  } catch (e) {
+   setError((e as Error).message);
+  }
+ };
+
+ const handleModalSubmit = async (modalName: string, data: any, issue: IssueRisk | null = selectedIssue) => {
+  const id = issue?.id ?? '';
+  switch (modalName) {
+   case 'logIssue':
+    return act('Issue logged', () => projectIssuesService.create(data));
+   case 'editIssue':
+    return act('Issue saved', () => projectIssuesService.update(id, data));
+   case 'assignIssue':
+    return act(`Assigned to ${data.assignedTo}`, () => projectIssuesService.assign(id, data.assignedTo, data.comment));
+   case 'updateStatus':
+    if (data.status === 'Resolved') return act('Issue resolved', () => projectIssuesService.resolve(id, { resolution: data.comment || 'Resolved' }));
+    if (data.status === 'Closed') return act('Issue closed', () => projectIssuesService.close(id, { verified: true, closureNotes: data.comment }));
+    return act(`Status set to ${data.status}`, () => projectIssuesService.setStatus(id, data.status, data.comment));
+   case 'addComment':
+    return act('Comment added', () => projectIssuesService.comment(id, data.comment, data.isPrivate));
+   case 'attachFiles':
+    return act(`${(data as File[]).length} file(s) uploaded`, async () => {
+     await projectIssuesService.upload(id, data as File[]);
+    });
+   case 'linkItems':
+    return act('Item linked', () => projectIssuesService.link(id, data));
+   case 'unlink':
+    return act('Link removed', () => projectIssuesService.unlink(id, data.itemType, data.itemId));
+   case 'escalateIssue':
+    return act(`Escalated to ${data.escalateTo}`, () => projectIssuesService.escalate(id, data));
+   case 'resolveIssue':
+    return act('Issue resolved', () =>
+     projectIssuesService.resolve(id, {
+      resolution: data.resolution,
+      actualCost: Number(data.actualCost) || 0,
+      actualDays: Number(data.actualDays) || 0,
+      lessonsLearned: data.lessonsLearned,
+     }),
+    );
+   case 'closeIssue':
+    return act('Issue closed', () => projectIssuesService.close(id, { verified: !!data.verified, closureNotes: data.closureNotes }));
+   case 'rootCause':
+    return act('Root cause saved', () => projectIssuesService.rootCause(id, data));
+   case 'issueReport':
+    exportToCsv(
+     `issues-${String(data.reportType || 'summary').toLowerCase()}`,
+     filteredItems.map(({ activity, links, ...i }) => i) as unknown as Record<string, unknown>[],
+    );
+    return;
+   case 'bulkUpdate': {
+    const action = data.action === 'assignee' ? 'assign' : data.action;
+    try {
+     const res = await projectIssuesService.bulk(selectedIssues.map((i) => i.id), action, data.value);
+     await reload();
+     setSelectedIssues([]);
+     setNotice(`${res.done.length} updated${res.failed.length ? `; ${res.failed.length} failed: ${res.failed.map((f) => f.error).join('; ')}` : ''}`);
+    } catch (e) {
+     setError((e as Error).message);
+    }
+    return;
+   }
+  }
  };
 
  // Calculate statistics
@@ -248,6 +311,12 @@ export default function IssuesRisksPage() {
    )}
    {error && (
     <div className="text-sm text-red-600">{error}</div>
+   )}
+   {notice && (
+    <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
+     <span>{notice}</span>
+     <button onClick={() => setNotice(null)} className="text-green-700">✕</button>
+    </div>
    )}
    {/* Header */}
    <div className="flex justify-between items-center">
@@ -774,6 +843,7 @@ export default function IssuesRisksPage() {
       onClose={() => closeModal('linkItems')}
       issue={selectedIssue}
       onSubmit={(data) => handleModalSubmit('linkItems', data)}
+      onUnlink={(link) => handleModalSubmit('unlink', link)}
      />
 
      <EscalateIssueModal

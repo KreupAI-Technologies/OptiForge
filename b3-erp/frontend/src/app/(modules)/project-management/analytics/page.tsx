@@ -16,6 +16,8 @@ import {
  SavedViewsModal,
 } from '@/components/project-management/AnalyticsModals';
 import { projectManagementService, Project, PmAnalyticsSummary } from '@/services/ProjectManagementService';
+import { projectPortfolioService } from '@/services/project-portfolio.service';
+import { projectAnalyticsService, AnalyticsConfig, AnalyticsPeriod, periodRange } from '@/services/project-analytics.service';
 
 interface ProjectMetrics {
  totalProjects: number;
@@ -55,26 +57,6 @@ interface ResourceUtilization {
  efficiency: number;
 }
 
-// Fallback series used only until real/derived data overwrites it.
-const FALLBACK_MONTHLY_DATA: MonthlyData[] = [
- { month: 'Jul 24', revenue: 8500000, cost: 6200000, profit: 2300000, projectsCompleted: 2 },
- { month: 'Aug 24', revenue: 11200000, cost: 8100000, profit: 3100000, projectsCompleted: 3 },
- { month: 'Sep 24', revenue: 9800000, cost: 7000000, profit: 2800000, projectsCompleted: 2 },
- { month: 'Oct 24', revenue: 13500000, cost: 9800000, profit: 3700000, projectsCompleted: 4 },
- { month: 'Nov 24', revenue: 12100000, cost: 8700000, profit: 3400000, projectsCompleted: 3 },
- { month: 'Dec 24', revenue: 15200000, cost: 10800000, profit: 4400000, projectsCompleted: 4 },
- { month: 'Jan 25', revenue: 16800000, cost: 12100000, profit: 4700000, projectsCompleted: 4 },
-];
-
-const FALLBACK_RESOURCE_UTILIZATION: ResourceUtilization[] = [
- { department: 'Installation Team', allocated: 85, available: 15, utilization: 85, efficiency: 92 },
- { department: 'Project Management', allocated: 78, available: 22, utilization: 78, efficiency: 88 },
- { department: 'Quality Control', allocated: 62, available: 38, utilization: 62, efficiency: 95 },
- { department: 'Design & Engineering', allocated: 70, available: 30, utilization: 70, efficiency: 90 },
- { department: 'Procurement', allocated: 55, available: 45, utilization: 55, efficiency: 85 },
- { department: 'Service & Support', allocated: 48, available: 52, utilization: 48, efficiency: 87 },
-];
-
 /** Group projects into a monthly revenue/cost/profit series keyed by end month. */
 function deriveMonthlyData(projects: Project[]): MonthlyData[] {
  const buckets = new Map<string, { sortKey: number; month: string; revenue: number; cost: number; profit: number; projectsCompleted: number }>();
@@ -91,7 +73,7 @@ function deriveMonthlyData(projects: Project[]): MonthlyData[] {
   existing.revenue += revenue;
   existing.cost += cost;
   existing.profit += revenue - cost;
-  if (p.status === 'Completed') existing.projectsCompleted += 1;
+  if (String(p.status).toLowerCase() === 'completed') existing.projectsCompleted += 1;
   buckets.set(month, existing);
  }
  return Array.from(buckets.values())
@@ -131,8 +113,8 @@ export default function ProjectAnalyticsPage() {
  const [isLoading, setIsLoading] = useState(true);
  const [projects, setProjects] = useState<Project[]>([]);
  const [summary, setSummary] = useState<PmAnalyticsSummary | null>(null);
- const [monthlyData, setMonthlyData] = useState<MonthlyData[]>(FALLBACK_MONTHLY_DATA);
- const [resourceUtilization, setResourceUtilization] = useState<ResourceUtilization[]>(FALLBACK_RESOURCE_UTILIZATION);
+ const [monthlyData, setMonthlyData] = useState<MonthlyData[]>([]);
+ const [resourceUtilization, setResourceUtilization] = useState<ResourceUtilization[]>([]);
 
  // Modal states
  const [isCustomDashboardModalOpen, setIsCustomDashboardModalOpen] = useState(false);
@@ -147,6 +129,12 @@ export default function ProjectAnalyticsPage() {
  const [isSavedViewsModalOpen, setIsSavedViewsModalOpen] = useState(false);
  const [drillDownMetric, setDrillDownMetric] = useState<string | null>(null);
  const [drillDownData, setDrillDownData] = useState<any>(null);
+ const [period, setPeriod] = useState<AnalyticsPeriod | null>(null);
+ const [kpiTargets, setKpiTargets] = useState<Record<string, string>>({});
+ const [alertConfig, setAlertConfig] = useState<{ enabled: boolean; thresholds: Record<string, string> } | null>(null);
+ const [activeView, setActiveView] = useState<string | null>(null);
+ const [notice, setNotice] = useState<string | null>(null);
+ const [actionError, setActionError] = useState<string | null>(null);
 
  // Fetch projects from service
  useEffect(() => {
@@ -154,22 +142,18 @@ export default function ProjectAnalyticsPage() {
    setIsLoading(true);
    try {
     const [data, summaryData, utilRows] = await Promise.all([
-     projectManagementService.getProjects(),
+     projectPortfolioService.list('all') as unknown as Promise<Project[]>,
      projectManagementService.getPmAnalyticsSummary(),
      projectManagementService.getPmResourceUtilization().catch(() => []),
     ]);
     setProjects(data);
     setSummary(summaryData);
 
-    // Monthly series: derive from real projects grouped by month; keep the
-    // seeded fallback only when there is nothing to group.
-    const derivedMonthly = deriveMonthlyData(data);
-    if (derivedMonthly.length > 0) setMonthlyData(derivedMonthly);
+    // Monthly series: real projects grouped by end month.
+    setMonthlyData(deriveMonthlyData(data));
 
-    // Resource utilization: aggregate the real per-resource endpoint into
-    // department bars; keep the seeded fallback only when the feed is empty.
-    const derivedUtil = deriveResourceUtilization(Array.isArray(utilRows) ? utilRows : []);
-    if (derivedUtil.length > 0) setResourceUtilization(derivedUtil);
+    // Resource utilization: the per-resource endpoint aggregated into department bars.
+    setResourceUtilization(deriveResourceUtilization(Array.isArray(utilRows) ? utilRows : []));
    } catch (error) {
     console.error('Error fetching projects for analytics:', error);
    } finally {
@@ -179,9 +163,25 @@ export default function ProjectAnalyticsPage() {
   fetchProjects();
  }, []);
 
- // Compute metrics: prefer aggregated backend summary, then derive from
- // fetched projects, then fall back to static defaults.
- const computedMetrics: ProjectMetrics = summary ? {
+ // Metrics come from the backend summary, or, while a time period is applied,
+ // from the projects in that period. No made-up defaults.
+ const inPeriod = (p: Project) => {
+  if (!period) return true;
+  const ref = p.endDate || p.startDate;
+  if (!ref) return false;
+  const d = String(ref).slice(0, 10);
+  return (!period.start || d >= period.start) && (!period.end || d <= period.end);
+ };
+ const scoped = projects.filter(inPeriod);
+ const st = (p: Project) => String(p.status).toLowerCase();
+ const sum = (f: (p: Project) => number) => scoped.reduce((a, p) => a + (Number(f(p)) || 0), 0);
+ const durations = scoped
+  .filter((p) => p.startDate && p.endDate)
+  .map((p) => (new Date(p.endDate!).getTime() - new Date(p.startDate!).getTime()) / 86400000)
+  .filter((d) => d > 0);
+ const avgDuration = durations.length ? Math.round(durations.reduce((a, b) => a + b, 0) / durations.length) : 0;
+ const overdue = (p: Project) => p.endDate && new Date(p.endDate) < new Date() && !['completed', 'cancelled', 'archived'].includes(st(p));
+ const computedMetrics: ProjectMetrics = summary && !period ? {
   totalProjects: summary.metrics.totalProjects,
   activeProjects: summary.metrics.activeProjects,
   completedProjects: summary.metrics.completedProjects,
@@ -189,47 +189,25 @@ export default function ProjectAnalyticsPage() {
   totalRevenue: summary.metrics.totalRevenue,
   totalCost: summary.metrics.totalCost,
   profitMargin: summary.metrics.profitMargin,
-  avgProjectDuration: 92,
+  avgProjectDuration: avgDuration,
   onTimeDelivery: summary.metrics.onTimeDelivery,
-  customerSatisfaction: 4.2,
- } : projects.length > 0 ? {
-  totalProjects: projects.length,
-  activeProjects: projects.filter(p => p.status === 'In Progress').length,
-  completedProjects: projects.filter(p => p.status === 'Completed').length,
-  delayedProjects: projects.filter(p => p.status === 'Delayed').length,
-  totalRevenue: projects.reduce((sum, p) => sum + (p.budgetAllocated || 0), 0),
-  totalCost: projects.reduce((sum, p) => sum + (p.budgetSpent || 0), 0),
-  profitMargin: projects.length > 0
-   ? Math.round(((projects.reduce((sum, p) => sum + (p.budgetAllocated || 0), 0) - projects.reduce((sum, p) => sum + (p.budgetSpent || 0), 0)) / projects.reduce((sum, p) => sum + (p.budgetAllocated || 0), 0)) * 100 * 10) / 10
-   : 28.4,
-  avgProjectDuration: 92,
-  onTimeDelivery: projects.length > 0
-   ? Math.round((projects.filter(p => p.status !== 'Delayed').length / projects.length) * 100)
-   : 78,
-  customerSatisfaction: 4.2,
+  customerSatisfaction: 0,
  } : {
-  totalProjects: 45,
-  activeProjects: 18,
-  completedProjects: 22,
-  delayedProjects: 5,
-  totalRevenue: 125000000,
-  totalCost: 89500000,
-  profitMargin: 28.4,
-  avgProjectDuration: 92,
-  onTimeDelivery: 78,
-  customerSatisfaction: 4.2,
+  totalProjects: scoped.length,
+  activeProjects: scoped.filter((p) => st(p) === 'active').length,
+  completedProjects: scoped.filter((p) => st(p) === 'completed').length,
+  delayedProjects: scoped.filter((p) => st(p) === 'on_hold' || overdue(p)).length,
+  totalRevenue: sum((p) => p.budgetAllocated),
+  totalCost: sum((p) => p.budgetSpent),
+  profitMargin: sum((p) => p.budgetAllocated) > 0
+   ? Math.round(((sum((p) => p.budgetAllocated) - sum((p) => p.budgetSpent)) / sum((p) => p.budgetAllocated)) * 1000) / 10
+   : 0,
+  avgProjectDuration: avgDuration,
+  onTimeDelivery: scoped.length ? Math.round((scoped.filter((p) => !overdue(p)).length / scoped.length) * 100) : 0,
+  customerSatisfaction: 0,
  };
 
- // Use computed metrics
  const metrics = computedMetrics;
-
- const fallbackProjectTypeMetrics: ProjectTypeMetrics[] = [
-  { type: 'Commercial Kitchen', count: 18, revenue: 52000000, avgDuration: 105, successRate: 83, color: 'bg-blue-500' },
-  { type: 'Cold Room', count: 12, revenue: 38000000, avgDuration: 78, successRate: 92, color: 'bg-cyan-500' },
-  { type: 'Industrial Kitchen', count: 8, revenue: 28000000, avgDuration: 120, successRate: 75, color: 'bg-green-500' },
-  { type: 'Modular Kitchen', count: 5, revenue: 5500000, avgDuration: 42, successRate: 100, color: 'bg-purple-500' },
-  { type: 'Switchgear', count: 2, revenue: 15000000, avgDuration: 150, successRate: 50, color: 'bg-orange-500' },
- ];
 
  const projectTypeMetrics: ProjectTypeMetrics[] =
   summary && summary.projectTypeMetrics.length > 0
@@ -241,21 +219,13 @@ export default function ProjectAnalyticsPage() {
       successRate: t.successRate,
       color: t.color,
      }))
-   : fallbackProjectTypeMetrics;
-
- const fallbackTopProjects = [
-  { name: 'Taj Hotels - Commercial Kitchen', revenue: 8500000, profit: 2550000, margin: 30, status: 'In Progress' },
-  { name: 'L&T Campus - Industrial Kitchen', revenue: 12000000, profit: 3000000, margin: 25, status: 'In Progress' },
-  { name: 'Siemens - Switchgear Unit', revenue: 15000000, profit: 3750000, margin: 25, status: 'In Progress' },
-  { name: 'ITC Grand - Bakery Setup', revenue: 3500000, profit: 1050000, margin: 30, status: 'Completed' },
-  { name: 'BigBasket - Cold Room', revenue: 4200000, profit: 1260000, margin: 30, status: 'Completed' },
- ];
+   : [];
 
  const topProjects =
-  summary && summary.topProjects.length > 0 ? summary.topProjects : fallbackTopProjects;
+  summary && summary.topProjects.length > 0 ? summary.topProjects : [];
 
  const getMaxValue = () => {
-  return Math.max(...monthlyData.map(d => {
+  return Math.max(1, ...monthlyData.map(d => {
    if (selectedMetric === 'revenue') return d.revenue;
    if (selectedMetric === 'profit') return d.profit;
    return d.projectsCompleted * 3000000;
@@ -277,50 +247,108 @@ export default function ProjectAnalyticsPage() {
   : 'Resource utilization data is being collected.';
  const deliveryInsight = `${metrics.onTimeDelivery}% on-time delivery across ${metrics.totalProjects} projects (${metrics.delayedProjects} delayed).${bestSuccessType ? ` ${bestSuccessType.type} leads with a ${bestSuccessType.successRate}% success rate.` : ''}`;
 
- // Modal Handlers
- const handleSaveDashboardConfig = (config: any) => {
-  console.log('Dashboard Config:', config);
-  setIsCustomDashboardModalOpen(false);
+ // Modal Handlers: saved settings live in project-management/analytics/configs.
+
+ useEffect(() => {
+  // The latest saved KPI targets and alert thresholds apply on load.
+  projectAnalyticsService.list().then((rows) => {
+   const kpi = rows.find((r) => r.kind === 'kpi');
+   const alerts = rows.find((r) => r.kind === 'alerts');
+   if (kpi?.config?.targets) setKpiTargets(kpi.config.targets as Record<string, string>);
+   if (alerts?.config) setAlertConfig(alerts.config as any);
+  }).catch(() => undefined);
+ }, []);
+
+ const save = async (label: string, fn: () => Promise<unknown>) => {
+  setActionError(null);
+  try {
+   await fn();
+   setNotice(label);
+  } catch (e) {
+   setActionError((e as Error).message);
+  }
  };
 
+ const handleSaveDashboardConfig = (config: any) =>
+  save(`Saved view "${config.name || 'My dashboard'}"`, async () => {
+   await projectAnalyticsService.save({
+    kind: 'dashboard',
+    name: config.name || 'My dashboard',
+    config: { ...config, period, kpiTargets },
+   });
+   setActiveView(config.name || 'My dashboard');
+   setIsCustomDashboardModalOpen(false);
+  });
+
  const handleApplyTimePeriodFilter = (filter: any) => {
-  console.log('Time Period Filter:', filter);
+  setPeriod(periodRange(filter));
   setIsTimePeriodFilterModalOpen(false);
  };
 
  const handleExportAnalytics = (exportConfig: any) => {
-  exportToCsv('project-analytics', projects as unknown as Record<string, unknown>[]);
+  exportToCsv('project-analytics', scoped as unknown as Record<string, unknown>[]);
   setIsExportAnalyticsModalOpen(false);
  };
 
- const handleSaveKPIConfiguration = (config: any) => {
-  console.log('KPI Configuration:', config);
-  setIsKPIConfigurationModalOpen(false);
- };
+ const handleSaveKPIConfiguration = (config: any) =>
+  save('KPI targets saved', async () => {
+   await projectAnalyticsService.saveSingleton('kpi', 'KPI targets', { kpis: config.kpis, targets: config.targets });
+   setKpiTargets(config.targets ?? {});
+   setIsKPIConfigurationModalOpen(false);
+  });
 
  const handleComparisonAnalysis = () => {
   setIsComparisonAnalysisModalOpen(false);
  };
 
- const handleSaveAlertThresholds = (thresholds: any) => {
-  console.log('Alert Thresholds:', thresholds);
-  setIsAlertThresholdModalOpen(false);
- };
+ const handleSaveAlertThresholds = (thresholds: any) =>
+  save('Alert thresholds saved', async () => {
+   await projectAnalyticsService.saveSingleton('alerts', 'Alert thresholds', thresholds);
+   setAlertConfig(thresholds);
+   setIsAlertThresholdModalOpen(false);
+  });
 
- const handleScheduleAnalytics = (schedule: any) => {
-  console.log('Schedule Analytics:', schedule);
-  setIsScheduleAnalyticsModalOpen(false);
- };
+ const handleScheduleAnalytics = (schedule: any) =>
+  save(`Scheduled "${schedule.name || 'Analytics report'}" (${schedule.frequency})`, async () => {
+   await projectAnalyticsService.save({
+    kind: 'schedule',
+    name: schedule.name || 'Analytics report',
+    frequency: schedule.frequency,
+    recipients: schedule.recipients,
+    config: { includeCharts: schedule.includeCharts },
+   });
+   setIsScheduleAnalyticsModalOpen(false);
+  });
 
- const handleShareAnalytics = (shareData: any) => {
-  console.log('Share Analytics:', shareData);
-  setIsShareAnalyticsModalOpen(false);
- };
+ const handleShareAnalytics = (shareData: any) =>
+  save('Analytics emailed', async () => {
+   const recipients = String(shareData.recipients ?? '').split(/[\s,;]+/).filter(Boolean);
+   const res = await projectAnalyticsService.share(recipients, shareData.message);
+   if (res.failed.length) throw new Error(`Could not email ${res.failed.join(', ')} (check the mail settings)`);
+   setIsShareAnalyticsModalOpen(false);
+  });
 
- const handleLoadView = (viewId: string) => {
-  console.log('Load View:', viewId);
+ const handleLoadView = (view: AnalyticsConfig) => {
+  const cfg = (view.config ?? {}) as any;
+  setPeriod(cfg.period ?? null);
+  if (cfg.kpiTargets) setKpiTargets(cfg.kpiTargets);
+  setActiveView(view.name);
   setIsSavedViewsModalOpen(false);
  };
+
+ /** Alert thresholds the current figures break. */
+ const breaches = alertConfig?.enabled
+  ? [
+     Number(alertConfig.thresholds.revenueMin) > 0 && metrics.totalRevenue < Number(alertConfig.thresholds.revenueMin)
+      ? `Revenue below ₹${Number(alertConfig.thresholds.revenueMin).toLocaleString('en-IN')}` : null,
+     metrics.profitMargin < Number(alertConfig.thresholds.profitMarginMin || 0)
+      ? `Profit margin ${metrics.profitMargin}% is under ${alertConfig.thresholds.profitMarginMin}%` : null,
+     metrics.onTimeDelivery < Number(alertConfig.thresholds.onTimeDeliveryMin || 0)
+      ? `On-time delivery ${metrics.onTimeDelivery}% is under ${alertConfig.thresholds.onTimeDeliveryMin}%` : null,
+     resourceUtilization.some((r) => r.utilization > Number(alertConfig.thresholds.utilizationMax || 100))
+      ? `Utilisation above ${alertConfig.thresholds.utilizationMax}% in ${resourceUtilization.filter((r) => r.utilization > Number(alertConfig.thresholds.utilizationMax || 100)).map((r) => r.department).join(', ')}` : null,
+    ].filter(Boolean) as string[]
+  : [];
 
  const handleDrillDown = (metric: string, data: any) => {
   setDrillDownMetric(metric);
@@ -342,6 +370,37 @@ export default function ProjectAnalyticsPage() {
  return (
   <div className="w-full h-screen overflow-y-auto overflow-x-hidden">
    <div className="px-3 py-2 space-y-3">
+    {actionError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{actionError}</div>}
+    {notice && (
+     <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
+      <span>{notice}</span>
+      <button onClick={() => setNotice(null)}>✕</button>
+     </div>
+    )}
+    {(activeView || period) && (
+     <div className="flex flex-wrap items-center gap-2 text-sm">
+      {activeView && <span className="px-2 py-1 rounded bg-blue-50 text-blue-800 border border-blue-200">View: {activeView}</span>}
+      {period && (
+       <span className="px-2 py-1 rounded bg-purple-50 text-purple-800 border border-purple-200">
+        Period: {period.label}
+        <button onClick={() => setPeriod(null)} className="ml-2" title="Clear period">✕</button>
+       </span>
+      )}
+     </div>
+    )}
+    {breaches.length > 0 && (
+     <div className="text-sm bg-yellow-50 border border-yellow-300 text-yellow-900 rounded px-3 py-2">
+      <p className="font-semibold">Alert thresholds breached</p>
+      <ul className="list-disc ml-5">{breaches.map((b) => <li key={b}>{b}</li>)}</ul>
+     </div>
+    )}
+    {Object.keys(kpiTargets).length > 0 && (
+     <div className="flex flex-wrap gap-2 text-xs">
+      {Object.entries(kpiTargets).filter(([, v]) => v).map(([k, v]) => (
+       <span key={k} className="px-2 py-1 rounded bg-gray-100 text-gray-700">Target {k}: {v}</span>
+      ))}
+     </div>
+    )}
     {/* Page Header with Actions */}
     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
      <div>
@@ -639,7 +698,7 @@ export default function ProjectAnalyticsPage() {
         />
        </svg>
        <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <p className="text-4xl font-bold text-gray-900">{metrics.customerSatisfaction}</p>
+        <p className="text-4xl font-bold text-gray-900">{metrics.customerSatisfaction || '—'}</p>
         <p className="text-sm text-gray-600">out of 5.0</p>
        </div>
       </div>
