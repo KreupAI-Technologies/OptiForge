@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -410,10 +410,10 @@ export class SupportManagementService {
     resolutionBusinessHours: boolean;
     isActive: boolean;
   }>) {
-    return this.prisma.sLAPolicy.update({
-      where: { id },
-      data,
-    });
+    // Prisma is not covered by the tenant query filter: only touch the caller's row.
+    const res = await this.prisma.sLAPolicy.updateMany({ where: { id, companyId }, data });
+    if (!res.count) throw new NotFoundException(`Record ${id} not found`);
+    return this.prisma.sLAPolicy.findFirst({ where: { id, companyId } });
   }
 
   async getSLABreaches(params: {
@@ -557,10 +557,10 @@ export class SupportManagementService {
     assignedToId: string;
     assignedToName: string;
   }>) {
-    return this.prisma.iTAsset.update({
-      where: { id },
-      data,
-    });
+    // Prisma is not covered by the tenant query filter: only touch the caller's row.
+    const res = await this.prisma.iTAsset.updateMany({ where: { id, companyId }, data });
+    if (!res.count) throw new NotFoundException(`Record ${id} not found`);
+    return this.prisma.iTAsset.findFirst({ where: { id, companyId } });
   }
 
   async createMaintenanceRecord(data: {
