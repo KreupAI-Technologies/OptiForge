@@ -36,6 +36,9 @@ import { FinancialPeriodService } from '../../src/modules/finance/services/finan
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
 import { ProfitCenterService } from '../../src/modules/finance/services/profit-center.service';
 import { CostCenter } from '../../src/modules/finance/entities/cost-accounting.entity';
+import { AssetDisposalService } from '../../src/modules/finance/services/asset-disposal.service';
+import { DisposalMethod } from '../../src/modules/finance/entities/asset-disposal.entity';
+import { AssetStatus, FixedAsset } from '../../src/modules/finance/entities/fixed-asset.entity';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 
 /**
@@ -510,5 +513,31 @@ describePg('Finance banking, periods and credit control', () => {
       netProfit: 3000,
       netMargin: 30,
     });
+  });
+
+  it('disposes of a fixed asset: request, second-person approval, gain or loss at book value', async () => {
+    const asset = await as(() =>
+      ds.getRepository(FixedAsset).save({
+        assetCode: 'FA-001', assetName: 'Combi oven line', assetCategory: 'Machinery',
+        acquisitionDate: `${Y}-01-01` as any, acquisitionCost: 100000, accumulatedDepreciation: 30000,
+        netBookValue: 70000, usefulLifeYears: 5, depreciationStartDate: `${Y}-01-01` as any, status: AssetStatus.ACTIVE,
+      } as any),
+    );
+    const svc = new AssetDisposalService(ds);
+    const d = await as(() =>
+      svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SALE, disposalDate: `${Y}-08-01`, saleProceeds: 65000, disposalCost: 1000, buyer: 'Kitchen Resale', reason: 'Replaced' }),
+    );
+    expect(d.disposalNumber).toBe(`AD-${Y}-00001`);
+    await expect(as(() => svc.complete(d.id))).rejects.toThrow(/Only an approved/);
+    await expect(as(() => svc.approve(d.id))).rejects.toThrow(/another user must approve/i);
+    await asUser('bob', () => svc.approve(d.id));
+    const done = await as(() => svc.complete(d.id));
+    expect(done).toMatchObject({ status: 'completed' });
+    expect(Number(done.bookValue)).toBe(70000);
+    expect(Number(done.gainLoss)).toBe(-6000);
+    expect(await as(() => ds.getRepository(FixedAsset).findOneByOrFail({ id: asset.id }))).toMatchObject({ status: AssetStatus.SOLD });
+    await expect(
+      as(() => svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SCRAP, disposalDate: `${Y}-08-02`, reason: 'x' })),
+    ).rejects.toThrow(/sold/);
   });
 });

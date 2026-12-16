@@ -119,6 +119,9 @@ import { CreditControlController } from './controllers/credit-control.controller
 import { CreditLimitRequest } from './entities/credit-limit-request.entity';
 import { FinancialPeriodService } from './services/financial-period.service';
 import { ProfitCenterService } from './services/profit-center.service';
+import { AssetDisposalService } from './services/asset-disposal.service';
+import { AssetDisposalController } from './controllers/asset-disposal.controller';
+import { AssetDisposal } from './entities/asset-disposal.entity';
 import { FinancialPeriodController } from './controllers/financial-period.controller';
 import { BankAccountController } from './controllers/bank-account.controller';
 import { BankReconciliationController } from './controllers/bank-reconciliation.controller';
@@ -242,6 +245,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
       FinanceAuditTrail,
       FinanceCreditLimit,
       CreditLimitRequest,
+      AssetDisposal,
       FinanceInvestment,
       FinanceReportTemplate,
       FinanceIntegration,
@@ -265,6 +269,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     BankAccountController,
     BankReconciliationController,
     CreditControlController,
+    AssetDisposalController,
     FinancialPeriodController,
     PostingAccountsController,
     LedgerOutboxController,
@@ -314,6 +319,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CreditControlService,
     FinancialPeriodService,
     ProfitCenterService,
+    AssetDisposalService,
     FinancialPeriodSeederService,
     TaxConfigSeederService,
     CostCenterSeederService,
