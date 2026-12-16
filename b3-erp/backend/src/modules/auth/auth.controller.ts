@@ -14,10 +14,14 @@ import { MfaCodeDto, MfaEnableDto, MfaSetupDto, MfaVerifyDto } from './mfa/mfa.d
 /** Tighter limit for second-factor endpoints (per client IP). */
 const MFA_THROTTLE = { long: { limit: 10, ttl: 60_000 } };
 
-const ACCESS_COOKIE = 'access_token';
-const REFRESH_COOKIE = 'refresh_token';
-const ACCESS_MAX_AGE = 60 * 60 * 1000; // 1 hour
-const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+import {
+    ACCESS_COOKIE,
+    REFRESH_COOKIE,
+    accessCookieOptions,
+    authCookieSettings,
+    clearCookieOptions,
+    refreshCookieOptions,
+} from './auth-cookies';
 
 @ApiTags('Authentication')
 @AllowPasswordChangePending()
@@ -28,21 +32,19 @@ export class AuthController {
         private readonly mfa: MfaService,
     ) { }
 
-    /** HttpOnly cookie options — the browser never exposes these to JS, which is
-     * what makes cookie storage XSS-safe (unlike localStorage). */
-    private cookieOptions(maxAge: number) {
-        return {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax' as const,
-            maxAge,
-            path: '/',
-        };
-    }
+    /** HttpOnly cookies: the browser never exposes them to JS, which is what
+     * makes cookie storage XSS-safe (unlike localStorage). Attributes come
+     * from AUTH_COOKIE_* (see auth-cookies.ts), read once at startup. */
+    private readonly cookies = authCookieSettings();
 
     private setAuthCookies(res: Response, tokens: { access_token: string; refresh_token: string }) {
-        res.cookie(ACCESS_COOKIE, tokens.access_token, this.cookieOptions(ACCESS_MAX_AGE));
-        res.cookie(REFRESH_COOKIE, tokens.refresh_token, this.cookieOptions(REFRESH_MAX_AGE));
+        res.cookie(ACCESS_COOKIE, tokens.access_token, accessCookieOptions(this.cookies));
+        res.cookie(REFRESH_COOKIE, tokens.refresh_token, refreshCookieOptions(this.cookies));
+    }
+
+    private clearAuthCookies(res: Response) {
+        res.clearCookie(ACCESS_COOKIE, clearCookieOptions(this.cookies));
+        res.clearCookie(REFRESH_COOKIE, clearCookieOptions(this.cookies));
     }
 
     @Public()
@@ -133,9 +135,16 @@ export class AuthController {
     @ApiResponse({ status: 401, description: 'Invalid or missing refresh token' })
     async refresh(@Req() req: ExpressRequest, @Res({ passthrough: true }) res: Response) {
         const refreshToken = req.cookies?.[REFRESH_COOKIE];
-        const result = await this.authService.refreshTokens(refreshToken);
-        this.setAuthCookies(res, result);
-        return { user: result.user };
+        try {
+            const result = await this.authService.refreshTokens(refreshToken);
+            this.setAuthCookies(res, result);
+            return { user: result.user };
+        } catch (err) {
+            // A dead refresh token must not linger: the frontend middleware
+            // treats its presence as "signed in" and would loop.
+            this.clearAuthCookies(res);
+            throw err;
+        }
     }
 
     @Public()
@@ -143,8 +152,7 @@ export class AuthController {
     @ApiOperation({ summary: 'Logout and clear session' })
     @ApiResponse({ status: 200, description: 'Logout successful' })
     async logout(@Res({ passthrough: true }) res: Response) {
-        res.clearCookie(ACCESS_COOKIE, { path: '/' });
-        res.clearCookie(REFRESH_COOKIE, { path: '/' });
+        this.clearAuthCookies(res);
         return { message: 'Logged out successfully' };
     }
 

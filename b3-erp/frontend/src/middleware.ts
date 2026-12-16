@@ -33,11 +33,16 @@ export function middleware(request: NextRequest) {
         return NextResponse.next();
     }
 
-    // 3. Check for auth token in cookies (sent by the hardened ApiClient)
-    const token = request.cookies.get('access_token')?.value;
+    // 3. Check for a session cookie. These are only visible here when the
+    //    API is served from this origin (API_PROXY_TARGET) or the backend
+    //    sets AUTH_COOKIE_DOMAIN to a parent domain. The access token lasts
+    //    an hour; the refresh token keeps the session, and the API client
+    //    renews the access token on the first 401.
+    const hasSession =
+        !!request.cookies.get('access_token')?.value || !!request.cookies.get('refresh_token')?.value;
 
-    // 4. Redirect to login if token is missing on a protected route
-    if (!token) {
+    // 4. Redirect to login if there is no session on a protected route
+    if (!hasSession) {
         const loginUrl = new URL('/login', request.url);
         // Store the original destination to redirect back after login
         loginUrl.searchParams.set('callbackUrl', pathname);
