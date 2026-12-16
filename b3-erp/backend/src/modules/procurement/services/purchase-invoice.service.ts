@@ -486,6 +486,8 @@ export class PurchaseInvoiceService {
           journalEntryId: journal.id,
           journalEntryNumber: journal.journalNumber,
           status: PurchaseInvoiceStatus.POSTED,
+          // What is owed to the supplier: the total less TDS withheld, less anything paid.
+          balanceAmount: Math.round((n(invoice.totalAmount) - n(invoice.tdsAmount) - n(invoice.paidAmount)) * 100) / 100,
         },
       );
     });

@@ -1080,6 +1080,44 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       expect(pending.map((p) => p.id)).toEqual(expect.arrayContaining([free.id, stray.id]));
       expect(service.id).toBeTruthy();
     });
+
+    it('a supplier payment settles a posted procurement invoice, shows in payables ageing, and a bounce re-opens it', async () => {
+      const inv = await bill([{ code: 'AUDIT', id: 'i-audit', qty: 1, price: 1000 }], false);
+      await by('clerk', () => supplierInvoices.submit(inv.id));
+      await by('boss', () => supplierInvoices.approve(inv.id, { notes: 'Annual audit fee' }));
+      const pay = () =>
+        as(A, () =>
+          ds.getRepository(Payment).save({
+            paymentNumber: `PAY-${Math.random().toString(36).slice(2, 8)}`,
+            paymentType: PaymentType.PAYMENT,
+            paymentDate: day as any,
+            partyId: 'v1',
+            partyName: 'Steel Co',
+            amount: 400,
+            exchangeRate: 1,
+            status: PaymentStatus.APPROVED,
+            invoiceAllocations: [
+              { invoiceId: inv.id, invoiceNumber: inv.internalInvoiceNumber, invoiceAmount: 1000, allocatedAmount: 400 },
+            ],
+          } as Partial<Payment>),
+        );
+      const early = await pay();
+      await expect(as(A, () => payments.postToGL(early.id))).rejects.toThrow('must be posted before it is settled');
+      await as(A, () => supplierInvoices.postToAccounting(inv.id));
+      await as(A, () => payments.postToGL(early.id));
+      const state = () => as(A, () => ds.getRepository(PurchaseInvoice).findOneByOrFail({ id: inv.id }));
+      let b = await state();
+      expect([b.status, Number(b.paidAmount), Number(b.balanceAmount)]).toEqual([PurchaseInvoiceStatus.PARTIALLY_PAID, 400, 600]);
+      const items = await as(A, () => payments.openItems('v1', 'Vendor'));
+      expect(items.find((i) => i.id === inv.id)).toMatchObject({ source: 'Supplier Invoice', balanceAmount: 600, paidAmount: 400 });
+      expect((await as(B, () => payments.openItems('v1', 'Vendor'))).find((i) => i.id === inv.id)).toBeUndefined();
+      const ageing = await as(A, () => invoices.getAgingReport(InvoiceType.PURCHASE_INVOICE, `${year}-12-31`));
+      expect(ageing.byParty.find((p) => p.partyId === 'v1')?.total).toBeGreaterThanOrEqual(600);
+      await as(A, () => payments.markBounced(early.id, 'Stopped'));
+      b = await state();
+      expect([Number(b.paidAmount), Number(b.balanceAmount)]).toEqual([0, 1000]);
+      expect(b.status).not.toBe(PurchaseInvoiceStatus.PARTIALLY_PAID);
+    });
   });
 });
 const round = (n: number) => Math.round(n * 100) / 100;

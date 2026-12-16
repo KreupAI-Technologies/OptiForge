@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
+import { InvoiceService } from '@/services/invoice.service';
 import {
   ArrowLeft,
   Save,
@@ -117,45 +118,32 @@ export default function PaymentAddPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [coa, receivables, payables] = await Promise.all([
-          FinanceService.getChartOfAccounts().catch(() => []),
-          FinanceService.getReceivables().catch(() => []),
-          FinanceService.getPayables().catch(() => []),
+        const [banks, customerList, vendorList] = await Promise.all([
+          FinanceService.getPaymentBankAccounts().catch(() => []),
+          InvoiceService.getParties('Customer'),
+          InvoiceService.getParties('Vendor'),
         ]);
         if (cancelled) return;
-        const banks = Array.isArray(coa)
-          ? coa
-              .filter((a: any) => a.isBankAccount)
-              .map((a: any, i: number) => ({
-                id: String(a.id ?? i + 1),
-                bankName: String(a.name ?? ''),
-                accountNumber: String(a.code ?? ''),
-                ifscCode: '',
-                branch: '',
-                balance: Number(a.balance ?? 0),
-              }))
-          : [];
-        setBankAccountsList(banks);
-        setCustomers(
-          (Array.isArray(receivables) ? receivables : []).map((r: any, i: number) => ({
-            id: String(r.id ?? r.customerId ?? i + 1),
-            name: String(r.customer ?? r.customerName ?? r.name ?? ''),
-            type: 'customer' as const,
-            email: String(r.email ?? ''),
-            phone: String(r.phone ?? ''),
-            outstandingAmount: Number(r.outstandingAmount ?? r.balanceDue ?? r.balance ?? 0),
-          }))
+        setBankAccountsList(
+          banks.map((b) => ({
+            id: b.id,
+            bankName: `${b.accountName} · ${b.bankName}`,
+            accountNumber: b.accountNumber,
+            ifscCode: '',
+            branch: '',
+            balance: 0,
+          })),
         );
-        setVendors(
-          (Array.isArray(payables) ? payables : []).map((p: any, i: number) => ({
-            id: String(p.id ?? p.vendorId ?? i + 1),
-            name: String(p.vendor ?? p.vendorName ?? p.name ?? ''),
-            type: 'vendor' as const,
-            email: String(p.email ?? ''),
-            phone: String(p.phone ?? ''),
-            outstandingAmount: Number(p.outstandingAmount ?? p.balanceDue ?? p.balance ?? 0),
-          }))
-        );
+        const toParty = (type: 'customer' | 'vendor') => (c: { id: string; name: string; email?: string; phone?: string }) => ({
+          id: c.id,
+          name: c.name,
+          type,
+          email: c.email ?? '',
+          phone: c.phone ?? '',
+          outstandingAmount: 0,
+        });
+        setCustomers(customerList.map(toParty('customer')));
+        setVendors(vendorList.map(toParty('vendor')));
       } catch (err: any) {
         if (!cancelled) setLoadError(err?.message || 'Failed to load payment reference data');
       } finally {
@@ -233,16 +221,15 @@ export default function PaymentAddPage() {
 
     // Load outstanding invoices for the selected party
     try {
-      const invoiceType = party.type === 'customer' ? 'receivable' : 'payable';
-      const raw = await FinanceService.getInvoices({ partyId: party.id, invoiceType });
-      const mapped: OutstandingInvoice[] = (Array.isArray(raw) ? raw : []).map((inv: any, i: number) => ({
-        id: String(inv.id ?? i + 1),
-        invoiceNumber: String(inv.invoiceNumber ?? ''),
-        invoiceDate: String(inv.invoiceDate ?? ''),
-        dueDate: String(inv.dueDate ?? ''),
-        totalAmount: Number(inv.total ?? inv.totalAmount ?? 0),
-        paidAmount: Number(inv.paidAmount ?? 0),
-        balanceAmount: Number(inv.balanceDue ?? inv.balanceAmount ?? 0),
+      const raw = await FinanceService.getPaymentOpenItems(party.id, party.type === 'customer' ? 'Customer' : 'Vendor');
+      const mapped: OutstandingInvoice[] = raw.map((inv) => ({
+        id: inv.id,
+        invoiceNumber: inv.source === 'Supplier Invoice' || inv.source === 'Sales Invoice' || inv.source === 'Purchase Invoice' ? inv.number : `${inv.number} (${inv.source})`,
+        invoiceDate: String(inv.invoiceDate ?? '').slice(0, 10),
+        dueDate: String(inv.dueDate ?? '').slice(0, 10),
+        totalAmount: inv.totalAmount,
+        paidAmount: inv.paidAmount,
+        balanceAmount: inv.balanceAmount,
         selected: false,
         allocatedAmount: 0,
       }));
@@ -377,18 +364,44 @@ export default function PaymentAddPage() {
     setLoading(true);
 
     try {
-      const paymentData = {
-        ...formData,
-        paymentAmount: totalAllocated,
-        invoices: outstandingInvoices.filter((inv) => inv.selected),
-        companyId: 'default-company-id',
+      const selected = outstandingInvoices.filter((inv) => inv.selected && inv.allocatedAmount > 0);
+      const methodMap: Record<PaymentFormData['paymentMethod'], string> = {
+        bank_transfer: 'Bank Transfer',
+        upi: 'UPI',
+        credit_card: 'Credit Card',
+        debit_card: 'Debit Card',
+        check: 'Cheque',
+        cash: 'Cash',
+        neft: 'NEFT',
+        rtgs: 'RTGS',
+        imps: 'IMPS',
       };
-
-      await FinanceService.createPayment(paymentData);
-
-      router.push('/finance/payments');
+      const reference = [formData.referenceNumber, formData.transactionId, formData.upiId && `UPI ${formData.upiId}`, formData.cardLastFourDigits && `card ••${formData.cardLastFourDigits}`]
+        .filter(Boolean)
+        .join(' / ');
+      const created = await FinanceService.createPayment({
+        paymentType: formData.paymentType === 'received' ? 'Receipt' : 'Payment',
+        paymentDate: formData.paymentDate,
+        partyId: formData.partyId,
+        partyName: formData.partyName,
+        partyType: formData.partyType === 'customer' ? 'Customer' : 'Vendor',
+        paymentMethod: methodMap[formData.paymentMethod],
+        amount: Math.round(totalAllocated * 100) / 100,
+        bankAccountId: formData.bankAccountId || undefined,
+        chequeNumber: formData.paymentMethod === 'check' ? formData.checkNumber : undefined,
+        chequeDate: formData.paymentMethod === 'check' ? formData.checkDate : undefined,
+        transactionReference: reference || undefined,
+        notes: [formData.notes, formData.internalNotes && `Internal: ${formData.internalNotes}`].filter(Boolean).join('\n') || undefined,
+        invoiceAllocations: selected.map((inv) => ({
+          invoiceId: inv.id,
+          invoiceNumber: inv.invoiceNumber,
+          invoiceAmount: inv.totalAmount,
+          allocatedAmount: Math.round(inv.allocatedAmount * 100) / 100,
+        })),
+      });
+      router.push(created?.id ? `/finance/payments/view/${created.id}` : '/finance/payments');
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Failed to record payment');
+      setErrors((prev) => ({ ...prev, submit: error instanceof Error ? error.message : 'Failed to record payment' }));
     } finally {
       setLoading(false);
     }
@@ -449,6 +462,11 @@ export default function PaymentAddPage() {
         </div>
       </div>
 
+      {errors.submit && (
+        <div className="mx-3 mb-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" /> {errors.submit}
+        </div>
+      )}
       <form onSubmit={handleSubmit}>
         <div className="space-y-3">
           {/* Payment Type Selection */}

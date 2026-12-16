@@ -62,6 +62,9 @@ interface Payment {
   currency: string;
   paymentMethod: 'bank_transfer' | 'upi' | 'credit_card' | 'debit_card' | 'check' | 'cash' | 'neft' | 'rtgs' | 'imps';
   status: 'pending' | 'processing' | 'completed' | 'failed' | 'refunded';
+  /** The backend status (Draft, Approved, Processed, ...), which decides the actions. */
+  rawStatus?: string;
+  isPosted?: boolean;
   referenceNumber: string;
   transactionId: string;
   bankName: string;
@@ -222,6 +225,19 @@ export default function PaymentViewPage() {
     }
   };
 
+  const runStep = async (fn: () => Promise<unknown>, failure: string) => {
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (err: any) {
+      setActionError(err?.message || failure);
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleCancel = async () => {
     if (!paymentId) return;
     if (!window.confirm('Cancel this payment? This action cannot be undone.')) return;
@@ -334,7 +350,27 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
           ...prev,
           ...(m.id != null ? { id: String(m.id) } : {}),
           ...(m.paymentNumber != null ? { paymentNumber: String(m.paymentNumber) } : {}),
-          ...(m.status != null ? { status: m.status } : {}),
+          ...(m.status != null
+            ? {
+                rawStatus: String(m.status),
+                status: (({
+                  Draft: 'pending',
+                  Submitted: 'pending',
+                  Approved: 'processing',
+                  Processed: 'completed',
+                  Reconciled: 'completed',
+                  Bounced: 'failed',
+                  Failed: 'failed',
+                  Cancelled: 'failed',
+                  Refunded: 'refunded',
+                } as Record<string, Payment['status']>)[String(m.status)] ?? 'pending'),
+                reconciliationStatus: m.status === 'Reconciled' || m.isReconciled ? 'reconciled' : 'not_reconciled',
+              }
+            : {}),
+          ...(m.isPosted != null ? { isPosted: !!m.isPosted } : {}),
+          ...(m.amount != null ? { paymentAmount: Number(m.amount), netAmount: Number(m.amount) } : {}),
+          ...(m.transactionReference != null ? { referenceNumber: String(m.transactionReference) } : {}),
+          ...(m.currency != null ? { currency: String(m.currency) } : {}),
           ...(m.paymentDate != null ? { paymentDate: String(m.paymentDate) } : {}),
           ...(m.transactionDate != null ? { transactionDate: String(m.transactionDate) } : {}),
           ...(m.dueDate != null ? { dueDate: String(m.dueDate) } : {}),
@@ -1065,6 +1101,26 @@ td.k{font-weight:600;width:200px;text-transform:capitalize;color:#555}</style></
 
       {/* Action Buttons */}
       <div className="flex items-center justify-end space-x-3 mt-6 pt-6 border-t border-gray-200">
+        {(payment.rawStatus === 'Draft' || payment.rawStatus === 'Submitted') && (
+          <button
+            onClick={() => runStep(() => FinanceService.approvePayment(paymentId), 'Failed to approve payment')}
+            disabled={actionLoading}
+            className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+          >
+            <CheckCircle className="h-4 w-4" />
+            <span>Approve</span>
+          </button>
+        )}
+        {payment.rawStatus === 'Approved' && !payment.isPosted && (
+          <button
+            onClick={() => runStep(() => FinanceService.postPayment(paymentId), 'Failed to post payment')}
+            disabled={actionLoading}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          >
+            <CheckCircle className="h-4 w-4" />
+            <span>Post to ledger</span>
+          </button>
+        )}
         {payment.status === 'completed' && payment.reconciliationStatus === 'not_reconciled' && (
           <button
             onClick={handleReconcile}
