@@ -6,9 +6,132 @@ import {
   IsArray,
   IsOptional,
   IsBoolean,
+  IsNumber,
+  Min,
+  Max,
+  MaxLength,
+  ArrayMinSize,
+  ArrayMaxSize,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { InvoiceType } from '../entities/purchase-invoice.entity';
+
+/**
+ * One billed line. Amounts (line total, tax, total) are computed by the server
+ * from quantity, price, discount and tax rate; when the line names a purchase
+ * order line, missing item details and the tax rate come from that line.
+ */
+export class PurchaseInvoiceLineDto {
+  @ApiPropertyOptional({ description: 'Purchase order line id' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  poItemId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  grnItemId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  itemId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  itemCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  itemName?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  description?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  uom?: string;
+
+  @ApiPropertyOptional({ description: 'Quantity billed' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  invoicedQuantity?: number;
+
+  @ApiPropertyOptional({ description: 'Alias of invoicedQuantity for older clients' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  quantity?: number;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(0)
+  unitPrice: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  discountPercentage?: number;
+
+  @ApiPropertyOptional({ description: 'Tax rate in percent; defaults to the order line rate' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  taxRate?: number;
+
+  @ApiPropertyOptional({ description: 'Tax amount as billed; computed from the rate when absent' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  taxAmount?: number;
+
+  @ApiPropertyOptional({ description: 'Accepted for older clients and ignored: the server computes it' })
+  @IsOptional()
+  @IsNumber()
+  totalAmount?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  taxCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  accountCode?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  costCenter?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  project?: string;
+}
 
 export class CreatePurchaseInvoiceDto {
   @ApiProperty()
@@ -51,9 +174,13 @@ export class CreatePurchaseInvoiceDto {
   @IsNotEmpty()
   vendorName: string;
 
-  @ApiProperty()
+  @ApiProperty({ type: [PurchaseInvoiceLineDto] })
   @IsArray()
-  items: any[];
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => PurchaseInvoiceLineDto)
+  items: PurchaseInvoiceLineDto[];
 
   @ApiPropertyOptional()
   @IsString()

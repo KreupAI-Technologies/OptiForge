@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Download, Printer, Calendar, DollarSign } from 'lucide-react';
 import { procurementPurchaseInvoiceService } from '@/services/procurement-purchase-invoice.service';
+import { printCurrentView } from '@/lib/export';
 
 interface BillItem {
     description: string;
@@ -49,22 +50,22 @@ export default function PurchaseBillDetailPage() {
             try {
                 const raw = await procurementPurchaseInvoiceService.getInvoiceById(billId);
                 if (cancelled) return;
-                if (!raw || !(raw.id || raw.invoiceNumber)) {
+                if (!raw || !raw.id) {
                     setNotFound(true);
                     return;
                 }
                 const items: BillItem[] = Array.isArray(raw.items)
                     ? raw.items.map((it: any) => ({
                         description: it.itemName ?? it.description ?? '',
-                        quantity: Number(it.quantity ?? 0),
-                        rate: Number(it.unitPrice ?? it.rate ?? 0),
-                        amount: Number(it.totalAmount ?? it.amount ?? 0),
+                        quantity: Number(it.invoicedQuantity ?? it.quantity ?? 0),
+                        rate: Number(it.netUnitPrice ?? it.unitPrice ?? it.rate ?? 0),
+                        amount: Number(it.lineTotal ?? it.totalAmount ?? it.amount ?? 0),
                     }))
                     : [];
                 const total = Number(raw.totalAmount ?? raw.total ?? 0);
                 setBill({
                     id: raw.id ?? billId,
-                    number: raw.invoiceNumber ?? billId,
+                    number: raw.internalInvoiceNumber ?? raw.vendorInvoiceNumber ?? billId,
                     vendor: {
                         name: raw.vendorName ?? '',
                         id: raw.vendorId ?? '',
@@ -75,9 +76,9 @@ export default function PurchaseBillDetailPage() {
                     status: raw.status ?? '',
                     items,
                     subtotal: Number(raw.subtotal ?? 0),
-                    tax: Number(raw.taxAmount ?? raw.tax ?? 0),
+                    tax: Number(raw.totalTaxAmount ?? raw.taxAmount ?? 0),
                     total,
-                    balanceDue: Number(raw.balanceDue ?? raw.amountDue ?? total),
+                    balanceDue: Number(raw.balanceAmount ?? total),
                 });
             } catch (err) {
                 if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load bill');
@@ -148,13 +149,15 @@ export default function PurchaseBillDetailPage() {
                 </div>
 
                 <div className="flex gap-2">
-                    <Button>
-                        <DollarSign className="mr-2 h-4 w-4" />
-                        Record Payment
-                    </Button>
-                    <Button variant="outline">
+                    {['Posted', 'Partially Paid', 'Overdue'].includes(bill.status) && bill.balanceDue > 0 && (
+                        <Button onClick={() => router.push('/finance/payments/add')}>
+                            <DollarSign className="mr-2 h-4 w-4" />
+                            Record Payment
+                        </Button>
+                    )}
+                    <Button variant="outline" onClick={() => printCurrentView()}>
                         <Download className="mr-2 h-4 w-4" />
-                        PDF
+                        Print / PDF
                     </Button>
                 </div>
             </div>
@@ -202,7 +205,7 @@ export default function PurchaseBillDetailPage() {
                                         <span className="font-semibold">₹{bill.subtotal.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-2">
-                                        <span className="text-gray-600">Tax (18%):</span>
+                                        <span className="text-gray-600">Tax:</span>
                                         <span className="font-semibold">₹{bill.tax.toLocaleString()}</span>
                                     </div>
                                     <div className="flex justify-between py-3 border-t-2 border-gray-300">

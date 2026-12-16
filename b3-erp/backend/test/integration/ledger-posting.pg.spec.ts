@@ -1081,6 +1081,37 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       expect(service.id).toBeTruthy();
     });
 
+    it('computes line amounts on the server and fills order line details (invoice entry, GAP-23)', async () => {
+      const header = {
+        vendorInvoiceNumber: 'S-CALC-1',
+        invoiceDate: day,
+        dueDate: day,
+        invoiceType: PurchaseInvoiceType.STANDARD,
+        purchaseOrderId: po.id,
+        purchaseOrderNumber: po.poNumber,
+        vendorId: 'v1',
+        vendorName: 'Steel Co',
+      };
+      const inv = await by('clerk', () =>
+        supplierInvoices.create({
+          ...header,
+          // `quantity` is the older alias; the total sent by the client is ignored.
+          items: [{ poItemId: service.id, quantity: 1, unitPrice: 1000, discountPercentage: 10, taxRate: 18, totalAmount: 1 }],
+        }),
+      );
+      expect([Number(inv.subtotal), Number(inv.totalTaxAmount), Number(inv.totalAmount), Number(inv.balanceAmount)]).toEqual([
+        900, 162, 1062, 1062,
+      ]);
+      expect(inv.items?.[0]).toMatchObject({ itemCode: 'INSTALL', itemId: 'i-svc', invoicedQuantity: 1, netUnitPrice: 900, lineTotal: 900, totalAmount: 1062 });
+      await expect(
+        by('clerk', () => supplierInvoices.create({ ...header, items: [{ poItemId: line.id + 'x', quantity: 1, unitPrice: 1 }] })),
+      ).rejects.toThrow('not a line of the purchase order');
+      await expect(
+        by('clerk', () => supplierInvoices.create({ ...header, items: [{ poItemId: line.id, quantity: 0, unitPrice: 1 }] })),
+      ).rejects.toThrow('greater than zero');
+      await by('clerk', () => supplierInvoices.remove(inv.id));
+    });
+
     it('a supplier payment settles a posted procurement invoice, shows in payables ageing, and a bounce re-opens it', async () => {
       const inv = await bill([{ code: 'AUDIT', id: 'i-audit', qty: 1, price: 1000 }], false);
       await by('clerk', () => supplierInvoices.submit(inv.id));
