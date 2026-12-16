@@ -256,6 +256,8 @@ import { PmProjectCategoryEntity } from './entities/pm-project-category.entity';
 import { PmProjectCategoriesController } from './controllers/pm-project-categories.controller';
 import { PmProjectCategoriesService } from './services/pm-project-categories.service';
 
+import { NotificationsModule } from '../notifications/notifications.module';
+
 @Module({
     imports: [TypeOrmModule.forFeature([
         Project,
@@ -349,7 +351,7 @@ import { PmProjectCategoriesService } from './services/pm-project-categories.ser
         DrawingVerification,
         PmReportTemplateEntity,
         PmProjectCategoryEntity
-    ])],
+    ]), NotificationsModule],
     controllers: [
         ProjectController,
         MobileController,

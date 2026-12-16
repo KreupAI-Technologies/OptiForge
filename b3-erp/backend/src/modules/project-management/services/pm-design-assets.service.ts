@@ -11,9 +11,14 @@ export class PmDesignAssetsService {
     private readonly repo: Repository<PmDesignAssetEntity>,
   ) {}
 
-  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmDesignAssetEntity[]> {
+  async findAll(
+    companyId = companyOr(undefined, 'default'),
+    status?: string,
+    projectId?: string,
+  ): Promise<PmDesignAssetEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
+    if (projectId) where.projectId = projectId;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 
@@ -23,8 +28,34 @@ export class PmDesignAssetsService {
     return row;
   }
 
+  /**
+   * Add an asset. Uploading a file with the same name to the same project is a
+   * new revision: it gets the next version number, starts pending review and
+   * becomes the latest; earlier revisions stay for the history.
+   */
   async create(data: Partial<PmDesignAssetEntity>): Promise<PmDesignAssetEntity> {
-    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
+    const companyId = companyOr(undefined, 'default');
+    let version = 1;
+    if (data.projectId && data.fileName) {
+      const previous = await this.repo.find({
+        where: { companyId, projectId: data.projectId, fileName: data.fileName },
+      });
+      if (previous.length) {
+        version = Math.max(...previous.map((p) => p.version ?? 1)) + 1;
+        await this.repo.update(
+          previous.map((p) => p.id),
+          { isLatest: false },
+        );
+      }
+    }
+    const row = this.repo.create({
+      companyId,
+      status: 'pending',
+      uploadDate: new Date().toISOString(),
+      ...data,
+      version,
+      isLatest: true,
+    });
     return this.repo.save(row);
   }
 

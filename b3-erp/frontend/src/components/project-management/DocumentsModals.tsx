@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { AttachmentsService } from '@/services/attachments.service';
 import { X, FileSearch, Share2, Edit, CheckCircle2 } from 'lucide-react';
 
-export function UploadDocumentModal({ isOpen, onClose, onUpload }: any) {
-  const [data, setData] = useState({ name: '', category: 'Contract', tags: '' });
+export function UploadDocumentModal({ isOpen, onClose, onUpload, projects }: any) {
+  const [data, setData] = useState({ name: '', category: 'Contract', projectId: '', file: null as File | null });
+  const fileInput = useRef<HTMLInputElement>(null);
   if (!isOpen) return null;
-  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-2xl"><div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Upload Document</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6 space-y-2"><div><label className="block text-sm font-medium mb-1">Document Name</label><input type="text" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg" /></div><div><label className="block text-sm font-medium mb-1">Category</label><select value={data.category} onChange={(e) => setData({ ...data, category: e.target.value })} className="w-full px-3 py-2 border rounded-lg"><option>Contract</option><option>Drawing</option><option>Report</option><option>Certificate</option><option>Confirmation</option></select></div><div className="border-2 border-dashed rounded-lg p-8 text-center"><button className="px-4 py-2 bg-blue-600 text-white rounded-lg">Choose File</button></div></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onUpload(data)} className="px-4 py-2 bg-blue-600 text-white rounded-lg">Upload</button></div></div></div>);
+  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-2xl"><div className="bg-gradient-to-r from-blue-600 to-blue-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Upload Document</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6 space-y-2"><div><label className="block text-sm font-medium mb-1">Document Name</label><input type="text" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg" /></div><div><label className="block text-sm font-medium mb-1">Category</label><select value={data.category} onChange={(e) => setData({ ...data, category: e.target.value })} className="w-full px-3 py-2 border rounded-lg"><option>Contract</option><option>Drawing</option><option>Report</option><option>Certificate</option><option>Confirmation</option></select></div>{Array.isArray(projects) && projects.length > 0 && (<div><label className="block text-sm font-medium mb-1">Project</label><select value={data.projectId} onChange={(e) => setData({ ...data, projectId: e.target.value })} className="w-full px-3 py-2 border rounded-lg"><option value="">No project</option>{projects.map((p: any) => (<option key={p.id} value={p.id}>{p.name}</option>))}</select></div>)}<div className="border-2 border-dashed rounded-lg p-8 text-center"><input ref={fileInput} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0] ?? null; setData((d) => ({ ...d, file: f, name: d.name || (f ? f.name.replace(/\.[^.]+$/, '') : '') })); }} /><button onClick={() => fileInput.current?.click()} className="px-4 py-2 bg-blue-600 text-white rounded-lg">Choose File</button><p className="text-sm text-gray-600 mt-2">{data.file ? `${data.file.name} (${(data.file.size / 1024 / 1024).toFixed(2)} MB)` : 'No file chosen'}</p></div></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onUpload(data)} disabled={!data.file || !data.name} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">Upload</button></div></div></div>);
 }
 
 export function EditDocumentModal({ isOpen, onClose, onEdit, doc }: any) {
-  const [data, setData] = useState({ name: doc?.name || '', tags: doc?.tags || '' });
+  const [data, setData] = useState({ name: '', tags: '' });
+  const [forId, setForId] = useState<string | null>(null);
+  if (doc && doc.id !== forId) {
+    setForId(doc.id);
+    setData({ name: doc.documentName || doc.name || '', tags: Array.isArray(doc.tags) ? doc.tags.join(', ') : doc.tags || '' });
+  }
   if (!isOpen || !doc) return null;
   return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-2xl"><div className="bg-gradient-to-r from-green-600 to-green-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Edit Document</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6 space-y-2"><div><label className="block text-sm font-medium mb-1">Name</label><input type="text" value={data.name} onChange={(e) => setData({ ...data, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg" /></div><div><label className="block text-sm font-medium mb-1">Tags</label><input type="text" value={data.tags} onChange={(e) => setData({ ...data, tags: e.target.value })} className="w-full px-3 py-2 border rounded-lg" /></div></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onEdit(data)} className="px-4 py-2 bg-green-600 text-white rounded-lg">Save</button></div></div></div>);
 }
@@ -70,8 +77,16 @@ export function DeleteDocumentModal({ isOpen, onClose, onDelete, doc }: any) {
   return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-md"><div className="bg-gradient-to-r from-red-600 to-red-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Delete Document</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><p className="text-gray-700">Are you sure you want to delete {doc.name}?</p><p className="text-sm text-red-600 mt-2">This action cannot be undone.</p></div><div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t"><button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button><button onClick={() => onDelete()} className="px-4 py-2 bg-red-600 text-white rounded-lg">Delete</button></div></div></div>);
 }
 
-export function PreviewDocumentModal({ isOpen, onClose, doc }: any) {
+export function PreviewDocumentModal({ isOpen, onClose, doc, onShare, onEdit }: any) {
   if (!isOpen || !doc) return null;
+  const fileUrl = doc.attachmentId ? AttachmentsService.downloadUrl(doc.attachmentId) : null;
+  const download = () => {
+    if (!fileUrl) return;
+    const link = document.createElement('a');
+    link.href = fileUrl;
+    link.download = doc.documentName || doc.name || 'document';
+    link.click();
+  };
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
@@ -96,10 +111,10 @@ export function PreviewDocumentModal({ isOpen, onClose, doc }: any) {
             <div className="bg-white shadow-lg w-full max-w-[800px] aspect-[1/1.41] flex flex-col items-center justify-center rounded-lg border border-gray-200 p-12 text-center">
               <FileSearch className="w-20 h-20 text-gray-200 mb-6" />
               <h3 className="text-xl font-black text-gray-900 mb-2">Attachment Preview</h3>
-              <p className="text-gray-500 max-w-sm">Detailed content preview for {doc.documentName || doc.name} is currently loading or requires a specialized viewer.</p>
+              <p className="text-gray-500 max-w-sm">{fileUrl ? `Open ${doc.documentName || doc.name} in a new tab to view it, or download the original file.` : 'No file has been uploaded for this document yet.'}</p>
               <div className="mt-8 flex gap-3">
-                <button className="px-6 py-2 bg-violet-600 text-white font-bold rounded-lg hover:bg-violet-700 shadow-md">Download Original</button>
-                <button className="px-6 py-2 border border-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-50">Open in New Tab</button>
+                <button onClick={download} disabled={!fileUrl} className="px-6 py-2 bg-violet-600 text-white font-bold rounded-lg hover:bg-violet-700 shadow-md disabled:opacity-50">Download Original</button>
+                <button onClick={() => fileUrl && window.open(fileUrl, '_blank', 'noopener')} disabled={!fileUrl} className="px-6 py-2 border border-gray-300 text-gray-700 font-bold rounded-lg hover:bg-gray-50 disabled:opacity-50">Open in New Tab</button>
               </div>
             </div>
           </div>
@@ -132,7 +147,7 @@ export function PreviewDocumentModal({ isOpen, onClose, doc }: any) {
               <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Compliance</h4>
               <div className="flex items-center gap-2 bg-green-50 p-3 rounded-lg border border-green-100">
                 <CheckCircle2 className="w-4 h-4 text-green-600" />
-                <span className="text-[10px] font-bold text-green-800 uppercase">Verified Secure</span>
+                <span className="text-[10px] font-bold text-green-800 uppercase">{doc.accessLevel || 'Internal'} · {doc.status || 'Draft'}</span>
               </div>
             </div>
           </div>
@@ -140,11 +155,11 @@ export function PreviewDocumentModal({ isOpen, onClose, doc }: any) {
 
         <div className="bg-gray-50 px-4 py-3 flex justify-between items-center border-t shrink-0">
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
+            <button onClick={() => onShare?.(doc)} disabled={!onShare} className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
               <Share2 className="w-4 h-4" />
               <span className="text-xs font-bold">Share</span>
             </button>
-            <button className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
+            <button onClick={() => onEdit?.(doc)} disabled={!onEdit} className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
               <Edit className="w-4 h-4" />
               <span className="text-xs font-bold">Edit Metadata</span>
             </button>
@@ -158,5 +173,5 @@ export function PreviewDocumentModal({ isOpen, onClose, doc }: any) {
 
 export function ViewDetailsModal({ isOpen, onClose, doc }: any) {
   if (!isOpen || !doc) return null;
-  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-3xl"><div className="bg-gradient-to-r from-slate-600 to-slate-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Document Details</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><p className="text-gray-600">Details for {doc.name}</p></div><div className="bg-gray-50 px-3 py-2 flex justify-end border-t"><button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Close</button></div></div></div>);
+  return (<div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3"><div className="bg-white rounded-lg shadow-xl w-full max-w-3xl"><div className="bg-gradient-to-r from-slate-600 to-slate-700 px-3 py-2 flex justify-between items-center"><h2 className="text-xl font-bold text-white">Document Details</h2><button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button></div><div className="p-6"><dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">{([['Number', doc.documentNumber], ['Name', doc.documentName || doc.name], ['Type', doc.documentType], ['Category', doc.category], ['Project', doc.projectName], ['Version', doc.version], ['Status', doc.status], ['Access', doc.accessLevel], ['Folder', doc.folder], ['Uploaded', [doc.uploadDate, doc.uploadedBy].filter(Boolean).join(' by ')], ['Approved', [doc.approvalDate, doc.approvedBy].filter(Boolean).join(' by ')], ['Size', doc.fileSize], ['Tags', Array.isArray(doc.tags) ? doc.tags.join(', ') : doc.tags], ['Description', doc.description]] as Array<[string, unknown]>).map(([k, v]) => (<div key={k}><dt className="text-gray-500">{k}</dt><dd className="font-medium text-gray-900">{v ? String(v) : '-'}</dd></div>))}</dl></div><div className="bg-gray-50 px-3 py-2 flex justify-end border-t"><button onClick={onClose} className="px-4 py-2 bg-slate-600 text-white rounded-lg">Close</button></div></div></div>);
 }
