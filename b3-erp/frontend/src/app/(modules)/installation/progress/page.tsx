@@ -233,7 +233,12 @@ function InstallationProgressPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}

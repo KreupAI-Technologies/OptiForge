@@ -26,17 +26,17 @@ export interface ClosureStatus {
 
 export class HandoverService {
     static async getClosureStatus(projectId: string): Promise<ClosureStatus> {
-        const response = await axiosInstance.get(`/project-closure/status/${projectId}`);
+        const response = await axiosInstance.get(`/api/project-closure/status/${projectId}`);
         return response.data;
     }
 
     static async initiateHandover(projectId: string): Promise<HandoverCertificate> {
-        const response = await axiosInstance.post(`/project-closure/initiate/${projectId}`);
+        const response = await axiosInstance.post(`/api/project-closure/initiate/${projectId}`);
         return response.data;
     }
 
     static async signHandover(id: string, signatory: string, title: string, signatureData?: string): Promise<HandoverCertificate> {
-        const response = await axiosInstance.patch(`/project-closure/sign/${id}`, {
+        const response = await axiosInstance.patch(`/api/project-closure/sign/${id}`, {
             signatory,
             title,
             signatureData, // Base64 signature image
@@ -45,7 +45,7 @@ export class HandoverService {
     }
 
     static async getCertificate(projectId: string): Promise<HandoverCertificate> {
-        const response = await axiosInstance.get(`/project-closure/certificate/${projectId}`);
+        const response = await axiosInstance.get(`/api/project-closure/certificate/${projectId}`);
         return response.data;
     }
 }

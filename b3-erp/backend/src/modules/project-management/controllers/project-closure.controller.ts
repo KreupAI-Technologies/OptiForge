@@ -24,6 +24,12 @@ export class ProjectClosureController {
         return this.service.signHandover(id, data.signatory, data.title);
     }
 
+    /** Rating and feedback after the client signed (signing already closed the project). */
+    @Post('close/:projectId')
+    closeProject(@Param('projectId') projectId: string, @Body() body: InitiateClosureDto) {
+        return this.service.recordClosureFeedback(projectId, body);
+    }
+
     @Get('certificate/:projectId')
     getCertificate(@Param('projectId') projectId: string) {
         return this.service.getCertificate(projectId);

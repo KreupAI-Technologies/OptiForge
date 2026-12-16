@@ -1,12 +1,16 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense, type ChangeEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+
+/** Alignment photos are linked to the checklist item in the attachments module. */
+const PHOTO_ENTITY = 'installation-checklist-item';
 import {
     ArrowLeft,
     ArrowRight,
@@ -51,6 +55,49 @@ function CabinetAlignPageContent() {
     const [checks, setChecks] = useState<AlignmentCheck[]>([]);
     const [isLoadingChecks, setIsLoadingChecks] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [photoCounts, setPhotoCounts] = useState<Record<string, number>>({});
+    const [uploadingId, setUploadingId] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const photoCheckRef = useRef<string | null>(null);
+
+    const loadPhotoCounts = async (ids: string[]) => {
+        const entries = await Promise.all(
+            ids.map(async (id) => {
+                try {
+                    return [id, (await AttachmentsService.list(PHOTO_ENTITY, id)).length] as const;
+                } catch {
+                    return [id, 0] as const;
+                }
+            }),
+        );
+        setPhotoCounts(Object.fromEntries(entries));
+    };
+
+    const pickPhoto = (id: string) => {
+        photoCheckRef.current = id;
+        fileInputRef.current?.click();
+    };
+
+    const handlePhotoChosen = async (e: ChangeEvent<HTMLInputElement>) => {
+        const id = photoCheckRef.current;
+        const files = Array.from(e.target.files ?? []);
+        e.target.value = '';
+        if (!id || files.length === 0) return;
+        setUploadingId(id);
+        try {
+            await Promise.all(files.map((f) => AttachmentsService.upload(f, PHOTO_ENTITY, id)));
+            setPhotoCounts((prev) => ({ ...prev, [id]: (prev[id] ?? 0) + files.length }));
+            toast({ title: 'Photo Added', description: `${files.length} photo(s) attached to this section.` });
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: 'Upload Failed',
+                description: error instanceof Error ? error.message : 'Could not upload the photo.',
+            });
+        } finally {
+            setUploadingId(null);
+        }
+    };
 
     useEffect(() => {
         loadProjects();
@@ -73,6 +120,7 @@ function CabinetAlignPageContent() {
                     notes: it.notes || '',
                 })),
             );
+            loadPhotoCounts(items.map((it) => it.id));
         } catch (error) {
             console.error('Error loading cabinet alignment checklist:', error);
         } finally {
@@ -243,7 +291,12 @@ function CabinetAlignPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -256,6 +309,7 @@ function CabinetAlignPageContent() {
 
     return (
         <div className="w-full py-2 space-y-8">
+            <input ref={fileInputRef} type="file" accept="image/*" capture="environment" multiple className="hidden" onChange={handlePhotoChosen} />
             <div className="flex justify-between items-center">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-bold flex items-center gap-2">
@@ -379,10 +433,12 @@ function CabinetAlignPageContent() {
                                                 <Button
                                                     size="sm"
                                                     variant="ghost"
-                                                    title="Add photos in Photo Documentation"
-                                                    onClick={() => selectedProject && router.push(`/installation/photo-doc?projectId=${encodeURIComponent(selectedProject.id)}`)}
+                                                    aria-label="Attach photo"
+                                                    disabled={uploadingId === check.id}
+                                                    onClick={() => pickPhoto(check.id)}
                                                 >
-                                                    <Camera className="h-4 w-4" />
+                                                    {uploadingId === check.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+                                                    {photoCounts[check.id] ? <span className="ml-1 text-xs">{photoCounts[check.id]}</span> : null}
                                                 </Button>
                                             </div>
                                         </td>

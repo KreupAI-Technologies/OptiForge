@@ -3212,25 +3212,25 @@ class ProjectManagementService {
     // Site readiness + field installation writes (logistics-installation).
     // Uses apiClient so the server's validation message reaches the user.
     async addInstallationReadinessCheck(projectId: string, data: { item: string; notes?: string }): Promise<any> {
-        return (await apiClient.post<any>(`/api/logistics-installation/readiness/${projectId}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.post<any>(`/api/logistics-installation/readiness/${projectId}`, data)).data;
     }
     async updateInstallationReadiness(id: string, data: { status?: 'ready' | 'not_ready' | 'waiting'; notes?: string; photos?: string[] }): Promise<any> {
-        return (await apiClient.patch<any>(`/api/logistics-installation/readiness/${id}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.patch<any>(`/api/logistics-installation/readiness/${id}`, data)).data;
     }
     async confirmSiteAttendance(projectId: string, data: { manpowerCount?: number; notes?: string }): Promise<any> {
-        return (await apiClient.post<any>(`/api/logistics-installation/confirm-attendance/${projectId}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.post<any>(`/api/logistics-installation/confirm-attendance/${projectId}`, data)).data;
     }
     async addInstallationTask(projectId: string, data: { taskName: string; installerId?: string }): Promise<any> {
-        return (await apiClient.post<any>(`/api/logistics-installation/tasks/${projectId}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.post<any>(`/api/logistics-installation/tasks/${projectId}`, data)).data;
     }
     async updateInstallationTask(
         id: string,
         data: { progress?: number; status?: 'todo' | 'in_progress' | 'done' | 'blocked'; completionPhotos?: string[]; snagNotes?: string },
     ): Promise<any> {
-        return (await apiClient.patch<any>(`/api/logistics-installation/task/${id}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.patch<any>(`/api/logistics-installation/task/${id}`, data)).data;
     }
     async completeInstallationSite(projectId: string, data: { notes?: string } = {}): Promise<any> {
-        return (await apiClient.post<any>(`/api/logistics-installation/complete-site/${projectId}`, data)) as any; // raw JSON body (no envelope)
+        return (await apiClient.post<any>(`/api/logistics-installation/complete-site/${projectId}`, data)).data;
     }
     getDesignVerificationSurveys(projectId: string) { return this.pmModuleGet<any>(`/api/design-verification/surveys/${projectId}`); }
     getProjectClosureStatus(projectId: string) { return this.pmModuleGetObject<any>(`/api/project-closure/status/${projectId}`); }
@@ -3380,7 +3380,7 @@ class ProjectManagementService {
             ...data,
             status: 'dispatched',
             dispatchedAt: new Date().toISOString(),
-        })) as any;
+        })).data;
     }
 
     /** Issue a single tool to a project site (tool-management). */
@@ -3392,6 +3392,30 @@ class ProjectManagementService {
      *  Optionally persists an internal closure rating + feedback. */
     initiateProjectClosure(projectId: string, feedback?: { rating?: number; feedback?: string }): Promise<any> {
         return this.pmModulePost<any>(`/api/project-closure/initiate/${projectId}`, feedback ?? {});
+    }
+
+    /** Latest handover certificate for a project, or null when none was raised. */
+    async getHandoverCertificate(projectId: string): Promise<any | null> {
+        try {
+            return (await apiClient.get<any>(`/api/project-closure/certificate/${projectId}`)).data ?? null;
+        } catch {
+            return null; // empty body when no certificate exists
+        }
+    }
+
+    /** Raise (or fetch the already raised) handover certificate; the server explains a blocked gate. */
+    async raiseHandoverCertificate(projectId: string): Promise<any> {
+        return (await apiClient.post<any>(`/api/project-closure/initiate/${projectId}`, {})).data;
+    }
+
+    /** Record the client's sign-off on the handover certificate. */
+    async signHandoverCertificate(id: string, data: { signatory: string; title: string }): Promise<any> {
+        return (await apiClient.patch<any>(`/api/project-closure/sign/${id}`, data)).data;
+    }
+
+    /** Close a project whose handover the client signed: stores the rating and marks it completed. */
+    async closeInstalledProject(projectId: string, data: { rating?: number; feedback?: string }): Promise<any> {
+        return (await apiClient.post<any>(`/api/project-closure/close/${projectId}`, data)).data;
     }
 
     /** Sign an existing handover certificate. */

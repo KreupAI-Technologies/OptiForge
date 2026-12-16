@@ -17,7 +17,8 @@ import {
     Search,
     Loader2,
     FolderKanban,
-    Building2
+    Building2,
+    AlertCircle
 } from 'lucide-react';
 
 interface ProjectInfo {
@@ -41,6 +42,27 @@ function ProjectClosurePageContent() {
     const [feedback, setFeedback] = useState('');
     const [closed, setClosed] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [gate, setGate] = useState<any | null>(null);
+    const [certificate, setCertificate] = useState<any | null>(null);
+
+    useEffect(() => {
+        if (!selectedProject) { setGate(null); setCertificate(null); setClosed(false); return; }
+        (async () => {
+            try {
+                const [status, cert] = await Promise.all([
+                    projectManagementService.getProjectClosureStatus(selectedProject.id),
+                    projectManagementService.getHandoverCertificate(selectedProject.id),
+                ]);
+                setGate(status);
+                setCertificate(cert);
+                setClosed(status?.projectStatus === 'completed' && cert?.closureRating != null);
+                if (cert?.closureRating) setRating(cert.closureRating);
+                if (cert?.closureFeedback) setFeedback(cert.closureFeedback);
+            } catch (error) {
+                console.error('Error loading closure status:', error);
+            }
+        })();
+    }, [selectedProject]);
 
     useEffect(() => {
         loadProjects();
@@ -87,14 +109,14 @@ function ProjectClosurePageContent() {
         try {
             // Persist the internal closure rating + feedback alongside the handover
             // certificate (POST /api/project-closure/initiate/:projectId accepts { rating, feedback }).
-            await projectManagementService.initiateProjectClosure(selectedProject.id, {
+            await projectManagementService.closeInstalledProject(selectedProject.id, {
                 rating,
-                feedback,
+                feedback: feedback.trim() || undefined,
             });
             setClosed(true);
             toast({
                 title: 'Project Closed',
-                description: 'Project has been formally closed and a handover certificate generated.',
+                description: 'Closure rating and notes saved on the signed handover certificate.',
             });
         } catch (error) {
             console.error('Error closing project:', error);
@@ -164,7 +186,12 @@ function ProjectClosurePageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -208,7 +235,7 @@ function ProjectClosurePageContent() {
                         </div>
                         <h2 className="text-3xl font-bold text-green-800 mb-2">Project Successfully Closed!</h2>
                         <p className="text-green-700 max-w-md mb-8">
-                            Thank you for your hard work. The project {selectedProject.name} has been completed and archived.
+                            Thank you for your hard work. The project {selectedProject.name} has been marked completed.
                         </p>
                         <div className="flex justify-center gap-2">
                             <Button variant="outline" className="bg-white" onClick={() => window.print()}>
@@ -244,18 +271,22 @@ function ProjectClosurePageContent() {
                             <div className="pt-4 border-t">
                                 <h4 className="font-medium mb-2">Deliverables Status</h4>
                                 <ul className="space-y-2 text-sm">
-                                    <li className="flex items-center gap-2 text-green-600">
-                                        <CheckCircle2 className="h-4 w-4" /> Manufacturing Completed
-                                    </li>
-                                    <li className="flex items-center gap-2 text-green-600">
-                                        <CheckCircle2 className="h-4 w-4" /> Delivery Verified
-                                    </li>
-                                    <li className="flex items-center gap-2 text-green-600">
-                                        <CheckCircle2 className="h-4 w-4" /> Installation Finished
-                                    </li>
-                                    <li className="flex items-center gap-2 text-green-600">
-                                        <CheckCircle2 className="h-4 w-4" /> Client Handover Signed
-                                    </li>
+                                    {[
+                                        ...((gate?.openItems ?? []) as { key: string; label: string; open: number }[]).map((i) => ({
+                                            ok: i.open === 0,
+                                            text: i.open ? `${i.open} × ${i.label}` : `${i.label}: none`,
+                                        })),
+                                        {
+                                            ok: certificate?.status === 'signed',
+                                            text: certificate?.status === 'signed'
+                                                ? `Client Handover Signed (${certificate.clientSignatory})`
+                                                : certificate ? 'Client sign-off pending' : 'Handover certificate not raised',
+                                        },
+                                    ].map((item) => (
+                                        <li key={item.text} className={`flex items-center gap-2 ${item.ok ? 'text-green-600' : 'text-amber-600'}`}>
+                                            {item.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />} {item.text}
+                                        </li>
+                                    ))}
                                 </ul>
                             </div>
                         </CardContent>
@@ -293,11 +324,23 @@ function ProjectClosurePageContent() {
                                 className="w-full"
                                 size="lg"
                                 onClick={handleCloseProject}
-                                disabled={rating === 0 || isSubmitting}
+                                disabled={rating === 0 || isSubmitting || certificate?.status !== 'signed'}
                             >
                                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Archive className="mr-2 h-4 w-4" />}
                                 Close Project
                             </Button>
+                            {certificate?.status !== 'signed' && (
+                                <p className="text-xs text-muted-foreground">
+                                    The client must sign the handover certificate first.{' '}
+                                    <button
+                                        type="button"
+                                        className="underline"
+                                        onClick={() => router.push(`/installation/handover?projectId=${selectedProject.id}`)}
+                                    >
+                                        Go to handover
+                                    </button>
+                                </p>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
