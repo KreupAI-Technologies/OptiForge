@@ -1,381 +1,438 @@
-import { Injectable } from '@nestjs/common';
-import { DocumentCollection, DocumentStore } from '../../../common/persistence/document-store';
-import { CreateServiceInvoiceDto } from '../dto/create-service-invoice.dto';
-import { UpdateServiceInvoiceDto } from '../dto/update-service-invoice.dto';
+import { BadRequestException, forwardRef, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
+import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
+import { CrmCustomer } from '../../crm/entities/crm-customer.entity';
+import { InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
+import { InvoiceService } from '../../finance/services/invoice.service';
+import { actor, money, pushEvent } from '../common/after-sales-util';
 import {
-  ServiceInvoice,
-  InvoiceStatus,
-  PaymentCollection,
-} from '../entities/service-billing.entity';
+  ContractInvoiceDto,
+  CreateServiceInvoiceDto,
+  InvoiceLineDto,
+  InvoicePricingDto,
+  UpdateServiceInvoiceDto,
+} from '../dto/service-billing.dto';
+import { FieldServiceJobRecord } from '../entities/field-service-job.entity';
+import { ServiceContractRecord } from '../entities/service-contract-record.entity';
+import { ServiceInvoiceLine, ServiceInvoiceRecord } from '../entities/service-invoice-record.entity';
 
+const PERIODS: Record<string, number> = { monthly: 1, quarterly: 3, half_yearly: 6, annual: 12 };
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Next contract instalment (tax included): the whole value up front, else one billing period's share. */
+export function contractInstalment(c: Pick<ServiceContractRecord, 'billingFrequency' | 'durationMonths' | 'totalAmount' | 'amountBilled'>) {
+  const total = Number(c.totalAmount);
+  const unbilled = Math.max(0, round2(total - Number(c.amountBilled ?? 0)));
+  const months = PERIODS[c.billingFrequency ?? 'upfront'];
+  const share = months ? round2(total / Math.max(1, Math.ceil(c.durationMonths / months))) : total;
+  return Math.min(share, unbilled);
+}
+
+/**
+ * Service billing (service_invoices): invoices drafted from completed field
+ * visits, contract instalments or by hand, priced with discount and GST, then
+ * posted to Finance as a draft sales invoice through Finance's InvoiceService.
+ * Payment status is read back from Finance; Finance owns the invoice from
+ * then on.
+ */
 @Injectable()
 export class ServiceBillingService {
-  // Stored in app_documents (were process-memory arrays, lost on restart).
-  private readonly invoices: DocumentCollection<ServiceInvoice>;
-  private readonly payments: DocumentCollection<PaymentCollection>;
+  constructor(
+    @InjectRepository(ServiceInvoiceRecord) private readonly repo: Repository<ServiceInvoiceRecord>,
+    @InjectRepository(FieldServiceJobRecord) private readonly jobs: Repository<FieldServiceJobRecord>,
+    @InjectRepository(ServiceContractRecord) private readonly contracts: Repository<ServiceContractRecord>,
+    @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
+    @Optional() @Inject(forwardRef(() => InvoiceService)) private readonly finance?: InvoiceService,
+  ) {}
 
-  constructor(private readonly store: DocumentStore) {
-    this.invoices = store.collection<ServiceInvoice>('after-sales.service-invoices');
-    this.payments = store.collection<PaymentCollection>('after-sales.service-payments');
-  }
+  // ─── What is waiting to be billed ──────────────────────────────────────────
 
-  async createInvoice(createServiceInvoiceDto: CreateServiceInvoiceDto): Promise<ServiceInvoice> {
-    const seq = await this.invoices.nextNumber();
-    const invoice: ServiceInvoice = {
-      id: `INV-${String(seq).padStart(6, '0')}`,
-      invoiceNumber: `SI-${new Date().getFullYear()}-${String(seq).padStart(5, '0')}`,
-      status: InvoiceStatus.DRAFT,
-      ...createServiceInvoiceDto,
-      lineItems: createServiceInvoiceDto.lineItems.map((item) => ({
-        ...item,
-        itemType: item.itemType as any,
-        amount: item.quantity * item.unitPrice,
-        taxable: true,
+  async pending() {
+    const jobs = await this.jobs.find({
+      where: { status: 'completed', billingStatus: 'to_invoice', isActive: true },
+      order: { actualEndTime: 'ASC' },
+    });
+    const contracts = (await this.contracts.find({ where: { status: In(['active', 'suspended']), isActive: true } }))
+      .map((c) => ({ contract: c, next: contractInstalment(c), unbilled: round2(Number(c.totalAmount) - Number(c.amountBilled ?? 0)) }))
+      .filter((x) => x.next > 0);
+    return {
+      fieldJobs: jobs.map((j) => ({
+        id: j.id,
+        jobNumber: j.jobNumber,
+        customerId: j.customerId,
+        customerName: j.customerName,
+        completedAt: j.actualEndTime,
+        technicianName: j.technicianName,
+        workPerformed: j.workPerformed,
+        totalCost: Number(j.totalCost ?? 0),
       })),
-      invoiceDate: new Date(),
-      paidAmount: 0,
-      balanceAmount: createServiceInvoiceDto.totalAmount,
-      paymentStatus: 'unpaid',
-      isOverdue: false,
-      billingAddress: 'Unknown', // Should come from customer or DTO
-      serviceDate: new Date(),
-      serviceDescription: 'Service Invoice',
-      laborCharges: 0,
-      partsCharges: 0,
-      travelCharges: 0,
-      emergencyCharges: 0,
-      otherCharges: 0,
-      subtotal: createServiceInvoiceDto.totalAmount, // Assuming totalAmount is subtotal for now, or calculate
-      taxableAmount: createServiceInvoiceDto.totalAmount,
-      totalTaxAmount: 0,
-      grandTotal: createServiceInvoiceDto.totalAmount,
-      underContract: false,
-      underWarranty: false,
-      warrantyCovered: 0,
-      customerPayable: createServiceInvoiceDto.totalAmount,
-      amountPaid: 0,
-      amountDue: createServiceInvoiceDto.totalAmount,
-      approvalRequired: false,
-      sentToCustomer: false,
-      serviceReportAttached: false,
-      createdBy: 'system',
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    return this.invoices.insert(invoice);
-  }
-
-  async findAllInvoices(filters?: {
-    status?: string;
-    customerId?: string;
-    invoiceType?: string;
-  }): Promise<ServiceInvoice[]> {
-    const allInvoices = await this.invoices.all();
-    let filtered = allInvoices;
-
-    if (filters?.status) {
-      filtered = filtered.filter((i) => i.status === filters.status);
-    }
-    if (filters?.customerId) {
-      filtered = filtered.filter((i) => i.customerId === filters.customerId);
-    }
-    if (filters?.invoiceType) {
-      filtered = filtered.filter((i) => i.invoiceType === filters.invoiceType);
-    }
-
-    // Update overdue status
-    filtered.forEach((invoice) => this.checkAndUpdateOverdue(invoice));
-
-    return filtered;
-  }
-
-  async findOneInvoice(id: string): Promise<ServiceInvoice | null> {
-    const invoice = await this.invoices.get(id);
-    if (invoice) {
-      this.checkAndUpdateOverdue(invoice);
-    }
-    return invoice;
-  }
-
-  async updateInvoice(
-    id: string,
-    updateServiceInvoiceDto: UpdateServiceInvoiceDto,
-  ): Promise<ServiceInvoice | null> {
-    const existing = await this.invoices.get(id);
-    if (!existing) {
-      return null;
-    }
-
-    Object.assign(existing, updateServiceInvoiceDto, { id: existing.id, updatedAt: new Date() });
-    return this.invoices.save(existing);
-  }
-
-  async sendInvoice(id: string, sentBy: string): Promise<ServiceInvoice | null> {
-    const invoice = await this.findOneInvoice(id);
-    if (!invoice) {
-      return null;
-    }
-
-    invoice.status = InvoiceStatus.SENT;
-    invoice.sentDate = new Date();
-    invoice.sentBy = sentBy;
-    invoice.updatedAt = new Date();
-
-    return this.invoices.save(invoice);
-  }
-
-  async recordPayment(
-    id: string,
-    paymentData: {
-      amount: number;
-      paymentMethod: string;
-      paymentReference?: string;
-      paymentDate: Date;
-      notes?: string;
-      recordedBy: string;
-    },
-  ): Promise<PaymentCollection> {
-    const invoice = await this.findOneInvoice(id);
-    if (!invoice) {
-      throw new Error('Invoice not found');
-    }
-
-    const seq = await this.payments.nextNumber();
-    const payment: PaymentCollection = {
-      id: `PAY-${String(seq).padStart(6, '0')}`,
-      paymentNumber: `PMT-${new Date().getFullYear()}-${String(seq).padStart(6, '0')}`,
-      invoiceId: id,
-      invoiceNumber: invoice.invoiceNumber,
-      customerId: invoice.customerId,
-      customerName: invoice.customerName,
-      ...paymentData,
-      invoiceType: invoice.invoiceType,
-      paymentMode: paymentData.paymentMethod,
-      allocatedToInvoice: paymentData.amount,
-      reconciled: false,
-      receiptGenerated: false,
-      receiptSent: false,
-      collectedBy: paymentData.recordedBy,
-      enteredBy: paymentData.recordedBy,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    // Update invoice payment status
-    invoice.paidAmount = (invoice.paidAmount ?? 0) + paymentData.amount;
-    invoice.balanceAmount = invoice.totalAmount - (invoice.paidAmount ?? 0);
-
-    if ((invoice.balanceAmount ?? 0) <= 0) {
-      invoice.status = InvoiceStatus.PAID;
-      invoice.paymentStatus = 'paid';
-      invoice.paidDate = paymentData.paymentDate;
-    } else if ((invoice.paidAmount ?? 0) > 0) {
-      invoice.status = InvoiceStatus.PARTIALLY_PAID;
-      invoice.paymentStatus = 'partial';
-    }
-
-    invoice.updatedAt = new Date();
-
-    // One transaction: the invoice's version check refuses the write if another
-    // payment changed it meanwhile, and the balance never moves without its
-    // payment record (or the other way round).
-    return this.store.transaction(async (tx) => {
-      await tx.collection<ServiceInvoice>(this.invoices.name).save(invoice);
-      return tx.collection<PaymentCollection>(this.payments.name).insert(payment);
-    });
-  }
-
-  async voidInvoice(id: string, reason: string, voidedBy: string): Promise<ServiceInvoice | null> {
-    const invoice = await this.findOneInvoice(id);
-    if (!invoice) {
-      return null;
-    }
-
-    invoice.status = InvoiceStatus.VOID;
-    invoice.voidDate = new Date();
-    invoice.voidReason = reason;
-    invoice.updatedBy = voidedBy;
-    invoice.updatedAt = new Date();
-
-    return this.invoices.save(invoice);
-  }
-
-  async writeOffInvoice(
-    id: string,
-    reason: string,
-    approvedBy: string,
-  ): Promise<ServiceInvoice | null> {
-    const invoice = await this.findOneInvoice(id);
-    if (!invoice) {
-      return null;
-    }
-
-    invoice.status = InvoiceStatus.WRITTEN_OFF;
-    invoice.writeOffDate = new Date();
-    invoice.writeOffReason = reason;
-    invoice.writeOffApprovedBy = approvedBy;
-    invoice.updatedAt = new Date();
-
-    return this.invoices.save(invoice);
-  }
-
-  async getOverdueInvoices(): Promise<ServiceInvoice[]> {
-    const allInvoices = await this.invoices.all();
-    const now = new Date();
-    return allInvoices.filter((invoice) => {
-      return (
-        [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID].includes(invoice.status) &&
-        new Date(invoice.dueDate) < now &&
-        (invoice.balanceAmount ?? 0) > 0
-      );
-    });
-  }
-
-  private checkAndUpdateOverdue(invoice: ServiceInvoice): void {
-    const now = new Date();
-    if (
-      [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID].includes(invoice.status) &&
-      new Date(invoice.dueDate) < now &&
-      (invoice.balanceAmount ?? 0) > 0
-    ) {
-      invoice.isOverdue = true;
-
-      // Calculate overdue days
-      const daysDiff = Math.floor(
-        (now.getTime() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24),
-      );
-      invoice.overdueDays = daysDiff;
-    }
-  }
-
-  async generateAMCInvoices(
-    month: number,
-    year: number,
-    generatedBy: string,
-  ): Promise<ServiceInvoice[]> {
-    // This would typically fetch active AMC contracts and generate invoices
-    // For now, returning empty array as this requires integration with ServiceContractsService
-    // In a real implementation, this would:
-    // 1. Fetch all active AMC contracts with billing frequency matching the month
-    // 2. Generate invoices for each contract
-    // 3. Return the generated invoices
-
-    const generatedInvoices: ServiceInvoice[] = [];
-
-    // TODO: Integrate with ServiceContractsService to fetch active contracts
-    // and generate invoices based on billing frequency
-
-    return generatedInvoices;
-  }
-
-  async getRevenueSummary(startDate?: Date, endDate?: Date) {
-    const allInvoices = await this.invoices.all();
-    let filtered = allInvoices;
-
-    if (startDate) {
-      filtered = filtered.filter((i) => new Date(i.invoiceDate) >= startDate);
-    }
-    if (endDate) {
-      filtered = filtered.filter((i) => new Date(i.invoiceDate) <= endDate);
-    }
-
-    const totalInvoiced = filtered.reduce((sum, i) => sum + i.totalAmount, 0);
-    const totalCollected = filtered.reduce((sum, i) => sum + (i.paidAmount ?? 0), 0);
-    const totalOutstanding = filtered.reduce((sum, i) => sum + (i.balanceAmount ?? 0), 0);
-
-    const paidInvoices = filtered.filter((i) => i.status === InvoiceStatus.PAID).length;
-    const overdueInvoices = filtered.filter((i) => i.isOverdue).length;
-
-    return {
-      totalInvoices: filtered.length,
-      totalInvoiced,
-      totalCollected,
-      totalOutstanding,
-      paidInvoices,
-      overdueInvoices,
-      collectionRate: totalInvoiced > 0 ? (totalCollected / totalInvoiced) * 100 : 0,
+      contracts: contracts.map((x) => ({
+        id: x.contract.id,
+        contractNumber: x.contract.contractNumber,
+        customerId: x.contract.customerId,
+        customerName: x.contract.customerName,
+        billingFrequency: x.contract.billingFrequency,
+        totalAmount: Number(x.contract.totalAmount),
+        amountBilled: Number(x.contract.amountBilled ?? 0),
+        unbilled: x.unbilled,
+        nextInstalment: x.next,
+      })),
+      totals: {
+        jobs: jobs.length,
+        jobValue: money(jobs.reduce((s, j) => s + Number(j.totalCost ?? 0), 0)),
+        contracts: contracts.length,
+        contractValue: money(contracts.reduce((s, x) => s + x.next, 0)),
+      },
     };
   }
 
-  async getRevenueByType(startDate?: Date, endDate?: Date) {
-    const allInvoices = await this.invoices.all();
-    let filtered = allInvoices;
+  // ─── Drafting ──────────────────────────────────────────────────────────────
 
-    if (startDate) {
-      filtered = filtered.filter((i) => new Date(i.invoiceDate) >= startDate);
-    }
-    if (endDate) {
-      filtered = filtered.filter((i) => new Date(i.invoiceDate) <= endDate);
-    }
-
-    const revenueByType: Record<string, { count: number; amount: number }> = {};
-
-    filtered.forEach((invoice) => {
-      if (!revenueByType[invoice.invoiceType]) {
-        revenueByType[invoice.invoiceType] = { count: 0, amount: 0 };
-      }
-      revenueByType[invoice.invoiceType].count += 1;
-      revenueByType[invoice.invoiceType].amount += invoice.totalAmount;
-    });
-
-    return revenueByType;
+  async create(dto: CreateServiceInvoiceDto) {
+    const inv = this.repo.create({ invoiceType: dto.invoiceType ?? 'service', serviceRequestId: dto.serviceRequestId ?? null });
+    await this.setCustomer(inv, dto.customerId, dto.customerName);
+    inv.customerGst = dto.customerGst ?? null;
+    inv.billingAddress = dto.billingAddress ?? inv.billingAddress ?? null;
+    return this.saveNew(inv, dto.items.map((l) => this.line(l)), dto, 'drafted');
   }
 
-  async getPaymentHistory(
-    customerId?: string,
-    startDate?: Date,
-    endDate?: Date,
-  ): Promise<PaymentCollection[]> {
-    const allPayments = await this.payments.all();
-    let filtered = allPayments;
+  /** Invoice a completed, billable field visit: labour, parts, travel and other charges from the job. */
+  async createFromFieldJob(jobId: string, dto: InvoicePricingDto) {
+    const j = await this.jobs.findOne({ where: { id: jobId, isActive: true } });
+    if (!j) throw new NotFoundException('Field job not found');
+    if (j.status !== 'completed') throw new BadRequestException(`${j.jobNumber} is not completed yet`);
+    if (!j.isBillable) throw new BadRequestException(`${j.jobNumber} is not billable (warranty or contract)`);
+    if (j.billingStatus !== 'to_invoice') throw new BadRequestException(`${j.jobNumber} is already invoiced`);
+    const lines: ServiceInvoiceLine[] = [];
+    const hours = Number(j.laborHours ?? 0);
+    const laborCost = Number(j.laborCost ?? 0);
+    if (laborCost > 0) {
+      lines.push({ kind: 'labor', description: `Labour ${hours} h (${j.jobNumber})`, quantity: hours || 1, unitPrice: round2(laborCost / (hours || 1)), amount: laborCost });
+    }
+    for (const p of j.partsUsed ?? []) {
+      lines.push({ kind: 'parts', description: p.description, partNumber: p.partNumber, quantity: p.quantity, unitPrice: p.unitPrice, amount: round2(p.quantity * p.unitPrice) });
+    }
+    if (Number(j.travelCost ?? 0) > 0) lines.push(this.line({ kind: 'travel', description: 'Travel', quantity: 1, unitPrice: Number(j.travelCost) }));
+    if (Number(j.otherCharges ?? 0) > 0) lines.push(this.line({ kind: 'other', description: 'Other charges', quantity: 1, unitPrice: Number(j.otherCharges) }));
+    if (!lines.length) throw new BadRequestException(`${j.jobNumber} has nothing to bill`);
+    const inv = this.repo.create({ invoiceType: 'field_service', fieldJobId: j.id, serviceRequestId: j.serviceRequestId, contractId: j.contractId });
+    await this.setCustomer(inv, j.customerId ?? undefined, j.customerName);
+    inv.billingAddress = inv.billingAddress ?? j.serviceAddress;
+    const saved = await this.saveNew(inv, lines, dto, 'drafted', `From field visit ${j.jobNumber}`);
+    j.billingStatus = 'invoiced';
+    j.invoiceId = saved.id;
+    await this.jobs.save(j);
+    return saved;
+  }
 
-    if (customerId) {
-      filtered = filtered.filter((p) => p.customerId === customerId);
-    }
-    if (startDate) {
-      filtered = filtered.filter((p) => new Date(p.paymentDate) >= startDate);
-    }
-    if (endDate) {
-      filtered = filtered.filter((p) => new Date(p.paymentDate) <= endDate);
-    }
-
-    return filtered.sort(
-      (a, b) => new Date(b.paymentDate).getTime() - new Date(a.paymentDate).getTime(),
+  /** Invoice the next contract instalment (or a given amount, tax included), never more than is unbilled. */
+  async createFromContract(contractId: string, dto: ContractInvoiceDto) {
+    const c = await this.contracts.findOne({ where: { id: contractId, isActive: true } });
+    if (!c) throw new NotFoundException('Contract not found');
+    if (!['active', 'suspended'].includes(c.status)) throw new BadRequestException(`A ${c.status} contract cannot be billed`);
+    const unbilled = round2(Number(c.totalAmount) - Number(c.amountBilled ?? 0));
+    const amount = dto.amount ?? contractInstalment(c);
+    if (amount <= 0) throw new BadRequestException(`${c.contractNumber} is fully billed`);
+    if (amount > unbilled + 0.001) throw new BadRequestException(`Only ${money(unbilled)} of ${c.contractNumber} is unbilled`);
+    const rate = Number(c.contractValue) > 0 ? round2((Number(c.taxAmount ?? 0) / Number(c.contractValue)) * 100) : 0;
+    const preTax = round2(amount / (1 + rate / 100));
+    const inv = this.repo.create({ invoiceType: 'contract', contractId: c.id });
+    await this.setCustomer(inv, c.customerId ?? undefined, c.customerName);
+    inv.billingAddress = c.billingAddress ?? inv.billingAddress;
+    inv.paymentTerms = dto.paymentTerms ?? c.paymentTerms;
+    const saved = await this.saveNew(
+      inv,
+      [this.line({ kind: 'contract', description: `${c.contractNumber} ${c.contractType.toUpperCase()} (${(c.billingFrequency ?? 'upfront').replace('_', ' ')})`, quantity: 1, unitPrice: preTax })],
+      { ...dto, taxRate: dto.taxRate ?? rate, discountPercent: 0 },
+      'drafted',
+      `Instalment of ${c.contractNumber}`,
     );
+    c.amountBilled = money(Number(c.amountBilled ?? 0) + Number(saved.grandTotal));
+    pushEvent(c, 'billed', `${saved.invoiceNumber}: ${saved.grandTotal}`);
+    await this.contracts.save(c);
+    return saved;
   }
 
-  async getStatistics() {
-    const allPayments = await this.payments.all();
-    const allInvoices = await this.invoices.all();
-    const total = allInvoices.length;
-    const draft = allInvoices.filter((i) => i.status === InvoiceStatus.DRAFT).length;
-    const sent = allInvoices.filter((i) => i.status === InvoiceStatus.SENT).length;
-    const paid = allInvoices.filter((i) => i.status === InvoiceStatus.PAID).length;
-    const overdue = (await this.getOverdueInvoices()).length;
+  async update(id: string, dto: UpdateServiceInvoiceDto) {
+    const inv = await this.load(id);
+    if (inv.status !== 'draft') throw new BadRequestException('Only a draft can be changed');
+    if (inv.invoiceType === 'contract' && dto.items) throw new BadRequestException('A contract instalment keeps its line; cancel and re-bill instead');
+    if (dto.customerGst !== undefined) inv.customerGst = dto.customerGst;
+    if (dto.billingAddress !== undefined) inv.billingAddress = dto.billingAddress;
+    const before = inv.grandTotal;
+    this.price(inv, dto.items ? dto.items.map((l) => this.line(l)) : inv.items, { ...this.currentPricing(inv), ...dto });
+    pushEvent(inv, 'updated', before !== inv.grandTotal ? `${before} -> ${inv.grandTotal}` : null);
+    return this.view(await this.repo.save(inv));
+  }
 
-    const totalInvoiced = allInvoices.reduce((sum, i) => sum + i.totalAmount, 0);
-    const totalCollected = allInvoices.reduce((sum, i) => sum + (i.paidAmount ?? 0), 0);
-    const totalOutstanding = allInvoices.reduce((sum, i) => sum + (i.balanceAmount ?? 0), 0);
+  // ─── Finance ───────────────────────────────────────────────────────────────
 
+  /** Raise the draft sales invoice in Finance; from then on Finance owns it. */
+  async post(id: string) {
+    const inv = await this.load(id);
+    if (inv.status !== 'draft') throw new BadRequestException(`Invoice is ${inv.status}`);
+    if (!inv.customerId) throw new BadRequestException('Link the invoice to a CRM customer before posting to Finance');
+    if (Number(inv.grandTotal) <= 0) throw new BadRequestException('Nothing to bill');
+    if (!this.finance) throw new BadRequestException('Finance is not available');
+    const disc = Number(inv.discountPercent ?? 0);
+    const rate = Number(inv.taxRate);
+    const created: any = await this.finance.create({
+      invoiceType: InvoiceType.SALES_INVOICE,
+      invoiceDate: inv.invoiceDate.toISOString().slice(0, 10),
+      dueDate: (inv.dueDate ?? inv.invoiceDate).toISOString().slice(0, 10),
+      partyId: inv.customerId,
+      partyName: inv.customerName,
+      partyType: 'Customer',
+      billingAddress: inv.billingAddress ?? undefined,
+      referenceNumber: inv.invoiceNumber,
+      referenceId: inv.id,
+      paymentTerms: inv.paymentTerms ?? undefined,
+      notes: `After-sales ${inv.invoiceType.replace('_', ' ')} invoice ${inv.invoiceNumber}`,
+      lines: inv.items.map((l, i) => {
+        const gross = round2(l.quantity * l.unitPrice);
+        const discount = round2((gross * disc) / 100);
+        return {
+          lineNumber: i + 1,
+          productName: l.description.slice(0, 200),
+          productCode: l.partNumber,
+          description: `${l.kind}`,
+          quantity: l.quantity,
+          unit: l.kind === 'labor' ? 'Hrs' : 'Nos',
+          unitPrice: l.unitPrice,
+          discountPercentage: disc,
+          discountAmount: discount,
+          taxRate: rate,
+          taxAmount: round2(((gross - discount) * rate) / 100),
+        };
+      }),
+      createdBy: actor(),
+    } as any);
+    inv.financeInvoiceId = created.id;
+    inv.financeInvoiceNumber = created.invoiceNumber;
+    inv.financeStatus = created.status;
+    inv.status = 'posted';
+    inv.sentAt = new Date();
+    pushEvent(inv, 'posted', `Finance draft ${created.invoiceNumber}`);
+    return this.view(await this.repo.save(inv));
+  }
+
+  /** Read payment status back from Finance for posted invoices (one, or all open ones). */
+  async sync(id?: string) {
+    if (!this.finance) return { updated: 0 };
+    const rows = id
+      ? [await this.load(id)]
+      : await this.repo.find({ where: { status: In(['posted', 'partially_paid']), isActive: true } });
+    let updated = 0;
+    for (const inv of rows) {
+      if (!inv.financeInvoiceId) continue;
+      let f: any;
+      try {
+        f = await this.finance.findOne(inv.financeInvoiceId);
+      } catch {
+        continue;
+      }
+      const paid = Number(f.paidAmount ?? 0);
+      const next =
+        f.status === InvoiceStatus.CANCELLED || f.status === InvoiceStatus.VOID
+          ? 'cancelled'
+          : f.status === InvoiceStatus.PAID
+            ? 'paid'
+            : paid > 0
+              ? 'partially_paid'
+              : 'posted';
+      if (next !== inv.status || f.status !== inv.financeStatus || money(paid) !== inv.amountPaid) {
+        inv.financeStatus = f.status;
+        inv.amountPaid = money(paid);
+        inv.balanceDue = money(Math.max(0, Number(f.totalAmount ?? inv.grandTotal) - paid));
+        inv.paymentStatus = next === 'paid' ? 'paid' : paid > 0 ? 'partial' : 'pending';
+        if (next !== inv.status) {
+          pushEvent(inv, next === 'cancelled' ? 'cancelled_in_finance' : next, `Finance: ${f.status}`);
+          if (next === 'paid') inv.paidAt = new Date();
+          if (next === 'cancelled') await this.release(inv);
+          inv.status = next;
+        }
+        await this.repo.save(inv);
+        updated++;
+      }
+    }
+    return id ? this.view(rows[0]) : { updated };
+  }
+
+  /** A draft, or a posted invoice whose Finance invoice is still a draft (cancelled there too). */
+  async cancel(id: string, reason: string) {
+    const inv = await this.load(id);
+    if (inv.status === 'posted' && inv.financeInvoiceId && this.finance) {
+      const f: any = await this.finance.findOne(inv.financeInvoiceId);
+      if (f.status !== InvoiceStatus.DRAFT) {
+        throw new BadRequestException(`Finance invoice ${f.invoiceNumber} is ${f.status}; raise a credit note in Finance instead`);
+      }
+      await this.finance.cancel(inv.financeInvoiceId);
+      inv.financeStatus = InvoiceStatus.CANCELLED;
+    } else if (inv.status !== 'draft') {
+      throw new BadRequestException(`A ${inv.status.replace('_', ' ')} invoice cannot be cancelled here`);
+    }
+    inv.status = 'cancelled';
+    inv.cancellationReason = reason.trim();
+    pushEvent(inv, 'cancelled', inv.cancellationReason);
+    await this.release(inv);
+    return this.view(await this.repo.save(inv));
+  }
+
+  // ─── Reading ───────────────────────────────────────────────────────────────
+
+  async findAll(f: { status?: string; invoiceType?: string; customerId?: string; search?: string } = {}) {
+    const qb = this.repo.createQueryBuilder('i').where('i.isActive = true').orderBy('i.invoiceDate', 'DESC');
+    if (f.status) qb.andWhere('i.status IN (:...st)', { st: f.status.split(',') });
+    if (f.invoiceType) qb.andWhere('i.invoiceType = :t', { t: f.invoiceType });
+    if (f.customerId) qb.andWhere('i.customerId = :c', { c: f.customerId });
+    if (f.search) qb.andWhere('(i.invoiceNumber ILIKE :q OR i.customerName ILIKE :q OR i.financeInvoiceNumber ILIKE :q)', { q: `%${f.search}%` });
+    return (await qb.getMany()).map((i) => this.view(i));
+  }
+
+  async findOne(id: string) {
+    return this.view(await this.load(id));
+  }
+
+  async statistics() {
+    const all = await this.repo.find({ where: { isActive: true } });
+    const live = all.filter((i) => i.status !== 'cancelled');
+    const sum = (rows: ServiceInvoiceRecord[], k: keyof ServiceInvoiceRecord) => money(rows.reduce((s, i) => s + Number(i[k] ?? 0), 0));
+    const byType: Record<string, string> = {};
+    for (const t of [...new Set(live.map((i) => i.invoiceType))]) byType[t] = sum(live.filter((i) => i.invoiceType === t), 'grandTotal');
+    const now = new Date();
     return {
-      totalInvoices: total,
-      draftInvoices: draft,
-      sentInvoices: sent,
-      paidInvoices: paid,
-      overdueInvoices: overdue,
-      totalInvoiced,
-      totalCollected,
-      totalOutstanding,
-      collectionRate: totalInvoiced > 0 ? (totalCollected / totalInvoiced) * 100 : 0,
-      totalPayments: allPayments.length,
+      total: all.length,
+      drafts: all.filter((i) => i.status === 'draft').length,
+      posted: all.filter((i) => ['posted', 'partially_paid'].includes(i.status)).length,
+      paid: all.filter((i) => i.status === 'paid').length,
+      billed: sum(live, 'grandTotal'),
+      collected: sum(live, 'amountPaid'),
+      outstanding: sum(live.filter((i) => ['posted', 'partially_paid'].includes(i.status)), 'balanceDue'),
+      overdue: live.filter((i) => ['posted', 'partially_paid'].includes(i.status) && i.dueDate && i.dueDate < now).length,
+      byType,
     };
   }
 
-  async removeInvoice(id: string): Promise<{ message: string }> {
-    if (!(await this.invoices.remove(id))) {
-      return { message: 'Invoice not found' };
+  // ─── internals ─────────────────────────────────────────────────────────────
+
+  private line(l: InvoiceLineDto): ServiceInvoiceLine {
+    return {
+      kind: l.kind,
+      description: l.description.trim(),
+      partNumber: l.partNumber,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      amount: round2(l.quantity * l.unitPrice),
+    };
+  }
+
+  private currentPricing(inv: ServiceInvoiceRecord): InvoicePricingDto {
+    return {
+      taxRate: Number(inv.taxRate),
+      supply: Number(inv.igst ?? 0) > 0 ? 'inter' : 'intra',
+      discountPercent: Number(inv.discountPercent ?? 0),
+      paymentTerms: inv.paymentTerms ?? undefined,
+      remarks: inv.remarks ?? undefined,
+    };
+  }
+
+  /** Totals: discount on the subtotal, GST on the taxable amount (CGST + SGST, or IGST), rounded to the rupee. */
+  private price(inv: ServiceInvoiceRecord, items: ServiceInvoiceLine[], p: InvoicePricingDto) {
+    const by = (k: ServiceInvoiceLine['kind']) => round2(items.filter((l) => l.kind === k).reduce((s, l) => s + l.amount, 0));
+    const subtotal = round2(items.reduce((s, l) => s + l.amount, 0));
+    const disc = p.discountPercent ?? 0;
+    const discount = round2((subtotal * disc) / 100);
+    const taxable = round2(subtotal - discount);
+    const rate = p.taxRate ?? 18;
+    const tax = round2((taxable * rate) / 100);
+    const total = round2(taxable + tax);
+    const grand = Math.round(total);
+    inv.items = items;
+    inv.laborCharges = money(by('labor'));
+    inv.partsCharges = money(by('parts'));
+    inv.travelCharges = money(by('travel'));
+    inv.otherCharges = money(by('other') + by('contract'));
+    inv.subtotal = money(subtotal);
+    inv.discountPercent = money(disc);
+    inv.discountAmount = money(discount);
+    inv.taxableAmount = money(taxable);
+    inv.taxRate = money(rate);
+    inv.igst = p.supply === 'inter' ? money(tax) : '0.00';
+    inv.cgst = p.supply === 'inter' ? '0.00' : money(tax / 2);
+    inv.sgst = p.supply === 'inter' ? '0.00' : money(tax - Number(inv.cgst));
+    inv.totalTax = money(tax);
+    inv.totalAmount = money(total);
+    inv.roundOff = money(grand - total);
+    inv.grandTotal = money(grand);
+    inv.amountPaid = inv.amountPaid ?? '0.00';
+    inv.balanceDue = money(grand - Number(inv.amountPaid));
+    if (p.paymentTerms !== undefined) inv.paymentTerms = p.paymentTerms;
+    if (p.remarks !== undefined) inv.remarks = p.remarks;
+    if (p.dueDate) inv.dueDate = new Date(p.dueDate);
+  }
+
+  private async saveNew(inv: ServiceInvoiceRecord, items: ServiceInvoiceLine[], p: InvoicePricingDto, action: string, note?: string) {
+    if (!items.length) throw new BadRequestException('Add at least one line');
+    inv.invoiceDate = new Date();
+    const days = Number(String(p.paymentTerms ?? inv.paymentTerms ?? '').match(/(\d+)/)?.[1] ?? 30);
+    inv.dueDate = p.dueDate ? new Date(p.dueDate) : new Date(Date.now() + days * 86_400_000);
+    inv.status = 'draft';
+    inv.paymentStatus = 'pending';
+    inv.createdBy = actor();
+    inv.timeline = [];
+    this.price(inv, items, p);
+    const number = await nextDocumentNumber(this.repo, 'invoiceNumber', { prefix: `SVI-${new Date().getFullYear()}-`, width: 5 });
+    inv.invoiceNumber = number;
+    inv.invoiceCode = number;
+    pushEvent(inv, action, note ?? `${inv.grandTotal}`);
+    return this.view(await this.repo.save(inv));
+  }
+
+  /** A cancelled invoice gives its field visit or contract instalment back to be billed again. */
+  private async release(inv: ServiceInvoiceRecord) {
+    if (inv.fieldJobId) {
+      const j = await this.jobs.findOne({ where: { id: inv.fieldJobId } });
+      if (j && j.invoiceId === inv.id) {
+        j.billingStatus = 'to_invoice';
+        j.invoiceId = null;
+        await this.jobs.save(j);
+      }
     }
-    return { message: 'Invoice deleted successfully' };
+    if (inv.invoiceType === 'contract' && inv.contractId) {
+      const c = await this.contracts.findOne({ where: { id: inv.contractId } });
+      if (c) {
+        c.amountBilled = money(Math.max(0, Number(c.amountBilled ?? 0) - Number(inv.grandTotal)));
+        pushEvent(c, 'billing_cancelled', inv.invoiceNumber);
+        await this.contracts.save(c);
+      }
+    }
+  }
+
+  private async setCustomer(inv: ServiceInvoiceRecord, customerId?: string, customerName?: string | null) {
+    if (customerId) {
+      const c = await this.customers.findOne({ where: { id: customerId } });
+      if (!c) throw new BadRequestException('Customer not found');
+      inv.customerId = c.id;
+      inv.customerName = c.customerName;
+      inv.billingAddress = inv.billingAddress ?? c.location ?? null;
+      return;
+    }
+    if (!customerName?.trim()) throw new BadRequestException('Pick the customer or enter their name');
+    inv.customerId = null;
+    inv.customerName = customerName.trim();
+  }
+
+  private async load(id: string) {
+    const inv = await this.repo.findOne({ where: { id, isActive: true } });
+    if (!inv) throw new NotFoundException(`Service invoice ${id} not found`);
+    return inv;
+  }
+
+  view(i: ServiceInvoiceRecord) {
+    return {
+      ...i,
+      isOverdue: ['posted', 'partially_paid'].includes(i.status) && !!i.dueDate && new Date(i.dueDate) < new Date(),
+    };
   }
 }

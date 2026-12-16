@@ -1,10 +1,6 @@
 {
   "app/(modules)/after-sales-service/analytics/ftf/page.tsx": 3,
   "app/(modules)/after-sales-service/analytics/technicians/page.tsx": 2,
-  "app/(modules)/after-sales-service/billing/page.tsx": 1,
-  "app/(modules)/after-sales-service/billing/payments/page.tsx": 1,
-  "app/(modules)/after-sales-service/billing/pending/page.tsx": 4,
-  "app/(modules)/after-sales-service/billing/view/[id]/page.tsx": 3,
   "app/(modules)/after-sales-service/dashboard/analytics/page.tsx": 2,
   "app/(modules)/after-sales-service/dashboard/reports/page.tsx": 9,
   "app/(modules)/after-sales-service/installations/add/page.tsx": 1,
