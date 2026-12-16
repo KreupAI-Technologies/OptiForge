@@ -17,6 +17,7 @@ import { FieldServiceJobRecord, FsjStatus } from '../entities/field-service-job.
 import { ServiceRequestRecord } from '../entities/service-request-record.entity';
 import { Technician, TechAvailability } from '../entities/technician.entity';
 import { ServiceRequestsService } from '../service-requests/service-requests.service';
+import { ServiceContractsService } from '../service-contracts/service-contracts.service';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const ACTIVE: FsjStatus[] = ['scheduled', 'assigned', 'dispatched', 'in_progress'];
@@ -113,6 +114,7 @@ export class FieldServiceService {
     @InjectRepository(ServiceRequestRecord) private readonly requests: Repository<ServiceRequestRecord>,
     @InjectRepository(CrmCustomer) private readonly customers: Repository<CrmCustomer>,
     private readonly serviceRequests: ServiceRequestsService,
+    private readonly contracts: ServiceContractsService,
   ) {}
 
   // ─── Jobs ──────────────────────────────────────────────────────────────────
@@ -170,6 +172,14 @@ export class FieldServiceService {
       job.serviceAddress = dto.serviceAddress?.trim() ?? '';
     }
     if (!job.serviceAddress) throw new BadRequestException('Enter the site address');
+    // A customer on an active contract with visits left gets the visit under it.
+    if (!job.contractId && job.customerId) {
+      const cover = await this.contracts.coverage(job.customerId, dto.scheduledDate);
+      if (cover.covered && cover.contract) {
+        job.contractId = cover.contract.id;
+        if (dto.isBillable === undefined && cover.covers.labor) job.isBillable = false;
+      }
+    }
 
     const number = await nextDocumentNumber(this.jobs, 'jobNumber', {
       prefix: `FSJ-${new Date().getFullYear()}-`,
@@ -368,6 +378,7 @@ export class FieldServiceService {
     this.event(j, 'completed', 'in_progress', 'completed', j.followUpRequired ? 'Follow-up visit needed' : null);
     const saved = await this.jobs.save(j);
 
+    if (j.contractId) await this.contracts.useVisit(j.contractId, j.jobNumber);
     const tech = await this.techs.findOne({ where: { id: j.technicianId! } });
     if (tech) {
       tech.totalJobsCompleted += 1;

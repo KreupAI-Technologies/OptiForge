@@ -7,6 +7,8 @@ import { ServiceRequestEvent } from '../../src/modules/after-sales-service/entit
 import { ServiceRequestRecord } from '../../src/modules/after-sales-service/entities/service-request-record.entity';
 import { SlaPolicy } from '../../src/modules/after-sales-service/entities/sla-policy.entity';
 import { FieldServiceJobRecord } from '../../src/modules/after-sales-service/entities/field-service-job.entity';
+import { ServiceContractRecord } from '../../src/modules/after-sales-service/entities/service-contract-record.entity';
+import { ServiceContractsService } from '../../src/modules/after-sales-service/service-contracts/service-contracts.service';
 import { Technician } from '../../src/modules/after-sales-service/entities/technician.entity';
 import { FieldServiceService, planRoute } from '../../src/modules/after-sales-service/field-service/field-service.service';
 import { ServiceRequestsService } from '../../src/modules/after-sales-service/service-requests/service-requests.service';
@@ -71,6 +73,7 @@ describePg('After-sales field service dispatch and routing', () => {
       ds.getRepository(ServiceRequestRecord),
       ds.getRepository(CrmCustomer),
       svc,
+      new ServiceContractsService(ds.getRepository(ServiceContractRecord), ds.getRepository(CrmCustomer)),
     );
     const c = await desk(() =>
       ds.getRepository(CrmCustomer).save(

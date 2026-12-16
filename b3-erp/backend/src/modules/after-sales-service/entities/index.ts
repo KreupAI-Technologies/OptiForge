@@ -1,8 +1,9 @@
 // Service Contracts
-export * from './service-contract.entity';
+export * from './service-contract-record.entity';
 
 // Warranties
-export * from './warranty.entity';
+export * from './warranty-record.entity';
+export * from './warranty-claim-record.entity';
 
 // Service Requests & Tickets
 export * from './service-request.entity';

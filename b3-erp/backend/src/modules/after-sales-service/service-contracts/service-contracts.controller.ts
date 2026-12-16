@@ -1,108 +1,81 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+  ContractPaymentDto,
+  ContractReasonDto,
+  ContractTermsDto,
+  CreateContractDto,
+  RenewContractDto,
+} from '../dto/service-contract.dto';
 import { ServiceContractsService } from './service-contracts.service';
-import { CreateServiceContractDto } from '../dto/create-service-contract.dto';
-import { UpdateServiceContractDto } from '../dto/update-service-contract.dto';
 
-@Controller('after-sales/contracts')
+/** Service contracts (AMC / CMC). The acting user always comes from the session. */
+@Controller('after-sales/service-contracts')
 export class ServiceContractsController {
-  constructor(
-    private readonly serviceContractsService: ServiceContractsService,
-  ) {}
+  constructor(private readonly service: ServiceContractsService) {}
 
   @Post()
-  create(@Body() createServiceContractDto: CreateServiceContractDto) {
-    return this.serviceContractsService.create(createServiceContractDto);
+  create(@Body() body: CreateContractDto) {
+    return this.service.create(body);
   }
 
+  /** state: draft, active, expiring, expired, suspended, terminated, renewed (comma separated). */
   @Get()
-  findAll(
-    @Query('status') status?: string,
-    @Query('customerId') customerId?: string,
-    @Query('contractType') contractType?: string,
-  ) {
-    return this.serviceContractsService.findAll({
-      status,
-      customerId,
-      contractType,
-    });
-  }
-
-  @Get('expiring')
-  getExpiringContracts(@Query('days') days: number = 30) {
-    return this.serviceContractsService.getExpiringContracts(days);
+  findAll(@Query('state') state?: string, @Query('customerId') customerId?: string, @Query('search') search?: string) {
+    return this.service.findAll({ state, customerId, search });
   }
 
   @Get('statistics')
-  getStatistics() {
-    return this.serviceContractsService.getStatistics();
+  statistics() {
+    return this.service.statistics();
+  }
+
+  @Get('coverage')
+  coverage(@Query('customerId') customerId: string, @Query('date') date?: string) {
+    return this.service.coverage(customerId ?? '', date);
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.serviceContractsService.findOne(id);
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateServiceContractDto: UpdateServiceContractDto,
-  ) {
-    return this.serviceContractsService.update(id, updateServiceContractDto);
-  }
-
-  @Post(':id/renew')
-  renewContract(
-    @Param('id') id: string,
-    @Body() renewalData: { duration: number; startDate: Date; updatedBy: string },
-  ) {
-    return this.serviceContractsService.renewContract(
-      id,
-      renewalData.duration,
-      renewalData.startDate,
-      renewalData.updatedBy,
-    );
+  update(@Param('id') id: string, @Body() body: ContractTermsDto) {
+    return this.service.update(id, body);
   }
 
   @Post(':id/activate')
-  activateContract(@Param('id') id: string, @Body() body: { updatedBy: string }) {
-    return this.serviceContractsService.activateContract(id, body.updatedBy);
+  activate(@Param('id') id: string) {
+    return this.service.activate(id);
   }
 
   @Post(':id/suspend')
-  suspendContract(
-    @Param('id') id: string,
-    @Body() body: { reason: string; updatedBy: string },
-  ) {
-    return this.serviceContractsService.suspendContract(
-      id,
-      body.reason,
-      body.updatedBy,
-    );
+  suspend(@Param('id') id: string, @Body() body: ContractReasonDto) {
+    return this.service.suspend(id, body.reason);
+  }
+
+  @Post(':id/resume')
+  resume(@Param('id') id: string) {
+    return this.service.resume(id);
   }
 
   @Post(':id/terminate')
-  terminateContract(
-    @Param('id') id: string,
-    @Body() body: { reason: string; updatedBy: string },
-  ) {
-    return this.serviceContractsService.terminateContract(
-      id,
-      body.reason,
-      body.updatedBy,
-    );
+  terminate(@Param('id') id: string, @Body() body: ContractReasonDto) {
+    return this.service.terminate(id, body.reason);
+  }
+
+  @Post(':id/renew')
+  renew(@Param('id') id: string, @Body() body: RenewContractDto) {
+    return this.service.renew(id, body);
+  }
+
+  @Post(':id/payments')
+  recordPayment(@Param('id') id: string, @Body() body: ContractPaymentDto) {
+    return this.service.recordPayment(id, body);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.serviceContractsService.remove(id);
+    return this.service.remove(id);
   }
 }
