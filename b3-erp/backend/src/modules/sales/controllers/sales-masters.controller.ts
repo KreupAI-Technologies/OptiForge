@@ -17,65 +17,7 @@ import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 export class SalesMastersController {
     constructor(private readonly salesMastersService: SalesMastersService) { }
 
-    // ============================================================================
-    // DELIVERY NOTES
-    // ============================================================================
-
-    @Get('delivery-notes')
-    async findAllDeliveryNotes(
-        @Headers('x-company-id') companyId: string,
-        @Query('status') status?: string,
-        @Query('customerId') customerId?: string,
-        @Query('orderId') orderId?: string,
-        @Query('dateFrom') dateFrom?: string,
-        @Query('dateTo') dateTo?: string,
-        @Query('search') search?: string,
-    ) {
-        return this.salesMastersService.findAllDeliveryNotes(companyId, {
-            status,
-            customerId,
-            orderId,
-            dateFrom,
-            dateTo,
-            search,
-        });
-    }
-
-    @Get('delivery-notes/:id')
-    async findDeliveryNoteById(@Param('id') id: string) {
-        return this.salesMastersService.findDeliveryNoteById(id);
-    }
-
-    @Post('delivery-notes')
-    async createDeliveryNote(
-        @Headers('x-company-id') companyId: string,
-        @Body(new PrismaBodyPipe('DeliveryNote')) data: any,
-    ) {
-        return this.salesMastersService.createDeliveryNote({ ...data, companyId });
-    }
-
-    @Put('delivery-notes/:id')
-    async updateDeliveryNote(@Param('id') id: string, @Body() data: any) {
-        return this.salesMastersService.updateDeliveryNote(id, data);
-    }
-
-    @Patch('delivery-notes/:id/issue')
-    async issueDeliveryNote(@Param('id') id: string) {
-        return this.salesMastersService.issueDeliveryNote(id);
-    }
-
-    @Patch('delivery-notes/:id/acknowledge')
-    async acknowledgeDeliveryNote(
-        @Param('id') id: string,
-        @Body() data: { receivedBy: string; signatureUrl?: string },
-    ) {
-        return this.salesMastersService.acknowledgeDeliveryNote(id, data.receivedBy, data.signatureUrl);
-    }
-
-    @Delete('delivery-notes/:id')
-    async deleteDeliveryNote(@Param('id') id: string) {
-        return this.salesMastersService.deleteDeliveryNote(id);
-    }
+    // Delivery notes: sales/delivery-notes (DeliveryNoteService).
 
     // ============================================================================
     // SHIPMENTS

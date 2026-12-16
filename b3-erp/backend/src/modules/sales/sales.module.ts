@@ -38,6 +38,8 @@ import { SalesReportService } from './services/sales-report.service';
 import { Handover } from './entities/handover.entity';
 import { HandoverPackageDocument } from './entities/handover-package-document.entity';
 import { HandoverController } from './controllers/handover.controller';
+import { DeliveryNoteController } from './controllers/delivery-note.controller';
+import { DeliveryNoteService } from './services/delivery-note.service';
 import { HandoverService } from './services/handover.service';
 import { RFPController } from './rfp.controller';
 import { RFPService } from './rfp.service';
@@ -103,6 +105,7 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     SpecialPriceController,
     PriceListItemController,
     HandoverController,
+    DeliveryNoteController,
   ],
   providers: [
     RFPService,
@@ -123,6 +126,7 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     SalesTargetService,
     SalesReportService,
     HandoverService,
+    DeliveryNoteService,
     OrderFulfilmentListener,
     SalesReturnService,
   ],

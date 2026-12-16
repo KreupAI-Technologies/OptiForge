@@ -18,6 +18,8 @@ import {
   ClipboardCheck
 } from 'lucide-react';
 import { InstallationService } from '@/services/installation.service';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
 
 interface Installation {
   id: string;
@@ -210,12 +212,24 @@ export default function InstallationPage() {
             <ArrowLeft className="w-5 h-5 text-gray-700" />
           </button>
           <div className="flex items-center gap-3 ml-auto">
-            <button className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">
+            <button
+              onClick={() =>
+                exportToCsv(
+                  `installation-schedule-${new Date().toISOString().slice(0, 10)}`,
+                  filteredInstallations.map(({ id: _id, ...rest }) => rest),
+                )
+              }
+              disabled={!filteredInstallations.length}
+              className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors disabled:opacity-50"
+            >
               Export Schedule
             </button>
-            <button className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors">
+            <Link
+              href="/after-sales-service/installations/add"
+              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors"
+            >
               Schedule Installation
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -449,15 +463,21 @@ export default function InstallationPage() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 pt-2 border-t border-gray-200">
-                  <button className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+                  <Link
+                    href={`/after-sales-service/installations/view/${installation.id}`}
+                    className="flex-1 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center justify-center gap-2"
+                  >
                     <FileText className="w-4 h-4" />
                     View Details
-                  </button>
+                  </Link>
                   {installation.photosAvailable && (
-                    <button className="inline-flex items-center gap-1.5 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-sm">
+                    <Link
+                      href={`/after-sales-service/installations/view/${installation.id}`}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-sm"
+                    >
                       <Camera className="w-4 h-4" />
                       <span>Photos</span>
-                    </button>
+                    </Link>
                   )}
                 </div>
               </div>
