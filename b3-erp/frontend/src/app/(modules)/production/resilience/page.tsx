@@ -8,8 +8,17 @@ import {
   BusinessContinuityStatus
 } from '@/components/industry4';
 import { resilienceService } from '@/services/resilience.service';
-
-const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'default-company-id';
+import type { Scenario } from '@/components/industry4/ScenarioPlanningTool';
+import { useAuth } from '@/context/AuthContext';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import {
+  fromScenario,
+  toBusinessContinuity,
+  toRecoveryPlan,
+  toScenarios,
+  toSupplyChainRisk,
+} from '@/components/production/advanced/industry4-mappers';
 
 interface ResilienceStats {
   resilienceScore: number;
@@ -35,21 +44,44 @@ export default function ResilienceDashboardPage() {
   const [activeTab, setActiveTab] = useState<ResilienceTab>('overview');
 
   const DEFAULT_STATS: ResilienceStats = {
-    resilienceScore: 78,
-    activeRiskAlerts: 12,
-    criticalRisks: 3,
-    highRisks: 5,
-    capacityUtilization: 87,
-    bcpHealth: 92,
-    healthyProcesses: 6,
-    totalProcesses: 8,
-    soleSourceCount: 2,
-    scenarioCount: 8,
-    scenariosAnalyzed: 3,
-    strainedResources: 2,
-    overloadedResources: 2,
-    criticalProcesses: 1,
-    drillsYTD: 12,
+    resilienceScore: 0,
+    activeRiskAlerts: 0,
+    criticalRisks: 0,
+    highRisks: 0,
+    capacityUtilization: 0,
+    bcpHealth: 0,
+    healthyProcesses: 0,
+    totalProcesses: 0,
+    soleSourceCount: 0,
+    scenarioCount: 0,
+    scenariosAnalyzed: 0,
+    strainedResources: 0,
+    overloadedResources: 0,
+    criticalProcesses: 0,
+    drillsYTD: 0,
+  };
+
+  const { user } = useAuth();
+  const meName = user?.fullName || user?.username || 'resilience';
+  const companyId = user?.companyId ?? '';
+  const riskRows = useApiList(() => api.getSupplyChainRisks());
+  const scenarioRows = useApiList(() => api.getScenarioPlans());
+  const bcpRows = useApiList(() => api.getBusinessContinuityPlans());
+  const { notice, setNotice } = useActionRunner();
+  const supplyRisk = React.useMemo(() => toSupplyChainRisk(riskRows.items), [riskRows.items]);
+  const scenarios = React.useMemo(() => toScenarios(scenarioRows.items), [scenarioRows.items]);
+  const continuity = React.useMemo(() => toBusinessContinuity(bcpRows.items), [bcpRows.items]);
+
+  const scenarioAction = async (label: string, fn: () => Promise<unknown>) => {
+    await fn();
+    await scenarioRows.reload();
+    setNotice({ kind: 'success', text: label });
+  };
+  const saveScenario = async (s: Scenario, analyze: boolean) => {
+    const created: any = await api.createScenarioPlan(fromScenario(s, meName));
+    if (analyze && created?.id) await api.analyzeScenarioPlan(created.id);
+    await scenarioRows.reload();
+    setNotice({ kind: 'success', text: analyze ? `Scenario "${s.name}" saved and analysed` : `Scenario "${s.name}" saved as draft` });
   };
 
   const [stats, setStats] = useState<ResilienceStats>(DEFAULT_STATS);
@@ -64,10 +96,10 @@ export default function ResilienceDashboardPage() {
       setLastUpdated(new Date());
       try {
         const [risk, capacity, bcp, scenario] = await Promise.all([
-          resilienceService.getRiskSummary(COMPANY_ID).catch(() => null),
-          resilienceService.getCapacitySummary(COMPANY_ID).catch(() => null),
-          resilienceService.getBCPSummary(COMPANY_ID).catch(() => null),
-          resilienceService.getScenarioSummary(COMPANY_ID).catch(() => null),
+          resilienceService.getRiskSummary(companyId).catch(() => null),
+          resilienceService.getCapacitySummary(companyId).catch(() => null),
+          resilienceService.getBCPSummary(companyId).catch(() => null),
+          resilienceService.getScenarioSummary(companyId).catch(() => null),
         ]);
         if (cancelled) return;
 
@@ -113,7 +145,8 @@ export default function ResilienceDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [refreshKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey, companyId]);
 
   const tabs: { id: ResilienceTab; label: string; icon: string }[] = [
     { id: 'overview', label: 'Overview', icon: '📊' },
@@ -127,7 +160,7 @@ export default function ResilienceDashboardPage() {
     <div className="space-y-3">
       {loadError && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-          Live resilience metrics unavailable — showing reference figures.
+          Could not load resilience metrics: {loadError}
         </div>
       )}
       {/* Hero Stats */}
@@ -379,7 +412,7 @@ export default function ResilienceDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-gray-500">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
-            <button onClick={() => setRefreshKey((k) => k + 1)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+            <button onClick={() => { setRefreshKey((k) => k + 1); riskRows.reload(); scenarioRows.reload(); bcpRows.reload(); }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
@@ -414,10 +447,52 @@ export default function ResilienceDashboardPage() {
 
       {/* Content */}
       {activeTab === 'overview' && renderOverview()}
-      {activeTab === 'supply-risk' && <SupplyChainRiskDashboard />}
-      {activeTab === 'scenarios' && <ScenarioPlanningTool />}
+      <div className="mb-3">
+        <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+      </div>
+      {activeTab === 'supply-risk' && (
+        <SupplyChainRiskDashboard
+          data={supplyRisk}
+          onAcknowledgeAlert={async (alert) => {
+            await api.updateSupplyChainRisk(alert.id, { status: 'monitoring' });
+            await riskRows.reload();
+            setNotice({ kind: 'success', text: `${alert.title} acknowledged; the risk is now being monitored` });
+          }}
+        />
+      )}
+      {activeTab === 'scenarios' && (
+        <ScenarioPlanningTool
+          data={scenarios}
+          onSaveScenario={saveScenario}
+          onAnalyze={(s) => scenarioAction(`Scenario "${s.name}" analysed`, () => api.analyzeScenarioPlan(s.id))}
+          onApprove={(s) => scenarioAction(`Scenario "${s.name}" approved`, () => api.approveScenarioPlan(s.id, meName))}
+          onArchive={(s) => scenarioAction(`Scenario "${s.name}" archived`, () => api.archiveScenarioPlan(s.id))}
+          onAddMitigation={(s, m) =>
+            scenarioAction('Mitigation added', () =>
+              api.addScenarioMitigation(s.id, {
+                strategy: m.action,
+                cost: m.cost,
+                effectivenessScore: m.effectiveness,
+                implementationTime: m.timeToImplement,
+                priority: m.priority === 'critical' ? 'high' : m.priority,
+                status: 'proposed',
+              }),
+            )
+          }
+        />
+      )}
       {activeTab === 'capacity' && <CapacityFlexibilityView />}
-      {activeTab === 'continuity' && <BusinessContinuityStatus />}
+      {activeTab === 'continuity' && (
+        <BusinessContinuityStatus
+          data={continuity}
+          onScheduleDrill={async (process, when) => {
+            await api.updateBusinessContinuity(process.id, { nextDrillDate: when.toISOString() });
+            await bcpRows.reload();
+            setNotice({ kind: 'success', text: `Next drill for ${process.name} set to ${when.toLocaleDateString()}` });
+          }}
+          onLoadRecoveryPlan={async (process) => toRecoveryPlan(await api.getRecoveryPlan(process.id), process.id)}
+        />
+      )}
     </div>
   );
 }

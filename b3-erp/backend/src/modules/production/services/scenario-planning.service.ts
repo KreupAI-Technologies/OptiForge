@@ -6,6 +6,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ScenarioPlanning, DisruptionType, ScenarioStatus } from '../entities/scenario-planning.entity';
+import { assessScenario } from './scenario-impact-model';
 
 @Injectable()
 export class ScenarioPlanningService {
@@ -66,8 +67,18 @@ export class ScenarioPlanningService {
     await this.scenarioPlanningRepository.remove(record);
   }
 
+  /** Computes the impact from the scenario's parameters and marks it analyzed. */
   async analyze(id: string): Promise<ScenarioPlanning> {
     const record = await this.findOne(id);
+    if (record.status === 'approved' || record.status === 'archived') {
+      throw new BadRequestException(`Cannot analyze a scenario that is ${record.status}`);
+    }
+    const result = assessScenario(record.parameters);
+    record.impactAnalysis = result.impactAnalysis;
+    record.severity = result.severity;
+    record.estimatedFinancialImpact = result.estimatedFinancialImpact as number;
+    if (result.estimatedRecoveryDays != null) record.estimatedRecoveryDays = result.estimatedRecoveryDays;
+    record.lastReviewDate = new Date();
     record.status = 'analyzed';
     return this.scenarioPlanningRepository.save(record);
   }
@@ -98,28 +109,24 @@ export class ScenarioPlanningService {
     return this.scenarioPlanningRepository.save(record);
   }
 
-  async runImpactAnalysis(id: string, parameters: any[]): Promise<any> {
+  /** What-if: assesses the given parameters (or the stored ones) and saves the result. */
+  async runImpactAnalysis(id: string, parameters?: any[]): Promise<any> {
     const record = await this.findOne(id);
-
-    // Mock impact analysis calculation
-    const impactResults = parameters.map(p => ({
-      area: p.name,
-      metric: p.name,
-      baselineValue: p.baseValue,
-      projectedValue: p.scenarioValue,
-      variance: ((p.scenarioValue - p.baseValue) / p.baseValue) * 100,
-      financialImpact: Math.abs(p.scenarioValue - p.baseValue) * 1000,
-    }));
-
-    record.impactAnalysis = impactResults;
-    record.estimatedFinancialImpact = impactResults.reduce((sum, r) => sum + r.financialImpact, 0);
+    if (Array.isArray(parameters) && parameters.length) record.parameters = parameters;
+    const result = assessScenario(record.parameters);
+    record.impactAnalysis = result.impactAnalysis;
+    record.severity = result.severity;
+    record.estimatedFinancialImpact = result.estimatedFinancialImpact as number;
+    if (result.estimatedRecoveryDays != null) record.estimatedRecoveryDays = result.estimatedRecoveryDays;
     await this.scenarioPlanningRepository.save(record);
 
     return {
       scenarioId: id,
       scenarioName: record.scenarioName,
-      impactResults,
-      totalFinancialImpact: record.estimatedFinancialImpact,
+      impactResults: result.impactAnalysis,
+      severity: result.severity,
+      totalFinancialImpact: result.estimatedFinancialImpact,
+      recoveryDays: result.estimatedRecoveryDays,
     };
   }
 

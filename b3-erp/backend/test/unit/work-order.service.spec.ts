@@ -169,4 +169,34 @@ describe('WorkOrderService', () => {
             await expect(service.resume('missing')).rejects.toThrow(NotFoundException);
         });
     });
+
+    describe('updateProgress', () => {
+        it('records produced and rejected quantities from the shop floor', async () => {
+            const wo: any = { id: 'wo-1', plannedQuantity: 100, producedQuantity: 0, rejectedQuantity: 0 };
+            workOrderRepository.findOne.mockResolvedValue(wo);
+            workOrderRepository.save.mockImplementation(async (x: any) => x);
+
+            await service.updateProgress('wo-1', 40, 3);
+
+            expect(workOrderRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({ producedQuantity: 40, rejectedQuantity: 3, pendingQuantity: 60, progressPercentage: 40 }),
+            );
+        });
+
+        it('leaves the rejected quantity alone when it is not given', async () => {
+            const wo: any = { id: 'wo-1', plannedQuantity: 10, producedQuantity: 0, rejectedQuantity: 2 };
+            workOrderRepository.findOne.mockResolvedValue(wo);
+            workOrderRepository.save.mockImplementation(async (x: any) => x);
+
+            await service.updateProgress('wo-1', 5);
+
+            expect(wo.rejectedQuantity).toBe(2);
+        });
+
+        it('refuses a negative quantity', async () => {
+            workOrderRepository.findOne.mockResolvedValue({ id: 'wo-1', plannedQuantity: 10 } as any);
+            await expect(service.updateProgress('wo-1', -1)).rejects.toThrow(BadRequestException);
+            await expect(service.updateProgress('wo-1', 1, -2)).rejects.toThrow(BadRequestException);
+        });
+    });
 });

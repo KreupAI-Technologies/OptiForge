@@ -129,7 +129,8 @@ export class WorkOrderController {
   async updateProgress(
     @Param('id') id: string,
     @Body('producedQuantity') producedQty: number,
+    @Body('rejectedQuantity') rejectedQty?: number,
   ): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.updateProgress(id, producedQty);
+    return this.workOrderService.updateProgress(id, producedQty, rejectedQty);
   }
 }

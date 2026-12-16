@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   PersonalizedDashboard,
   RoleBasedViews,
@@ -10,11 +11,271 @@ import {
   ErgonomicAlerts,
 } from '@/components/industry4';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { useApiList } from '@/components/production/advanced/shared';
+import type { CurrentJob, JobStatus, QualityCheck, WorkstationQuickAction } from '@/components/industry4/OperatorWorkstation';
+import type { QuickAction, RoleDashboard, UserRole } from '@/components/industry4/RoleBasedViews';
+import { useAuth } from '@/context/AuthContext';
+
+const OPEN_WO = ['Released', 'In Progress', 'On Hold'];
+const n = (v: unknown) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : 0;
+};
+const pct = (v: number | null) => (v == null ? '—' : `${v.toFixed(1)}%`);
+const mean = (xs: unknown[]) => {
+  const v = xs.map(Number).filter(Number.isFinite);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+};
+const JOB_STATUS: Record<string, JobStatus> = {
+  'In Progress': 'in_progress',
+  'On Hold': 'paused',
+  Completed: 'completed',
+  Closed: 'completed',
+};
+
+function toJob(wo: any, station: any): CurrentJob {
+  return {
+    id: wo.id,
+    workOrderId: wo.workOrderNumber ?? wo.id,
+    productName: wo.itemName ?? '',
+    operationName: wo.operationName ?? '',
+    targetQuantity: n(wo.plannedQuantity),
+    completedQuantity: n(wo.producedQuantity),
+    scrapQuantity: n(wo.rejectedQuantity),
+    startTime: wo.actualStartDate ? new Date(wo.actualStartDate) : undefined,
+    status: JOB_STATUS[wo.status] ?? 'not_started',
+    machineId: station?.workstationCode ?? '',
+    machineName: station?.workstationName ?? wo.workCenterName ?? '',
+  };
+}
+
+/** Role dashboards from work orders, OEE, maintenance and NCR records. */
+function buildDashboards(workOrders: any[], oee: any[], maintenance: any[], ncrs: any[], stations: any[]): Partial<Record<UserRole, RoleDashboard>> {
+  const open = workOrders.filter((w) => OPEN_WO.includes(w.status));
+  const inProgress = workOrders.filter((w) => w.status === 'In Progress');
+  const onHold = workOrders.filter((w) => w.status === 'On Hold');
+  const done = workOrders.filter((w) => ['Completed', 'Closed'].includes(w.status));
+  const onTime = done.filter((w) => w.actualEndDate && w.plannedEndDate && new Date(w.actualEndDate) <= new Date(w.plannedEndDate));
+  const late = open.filter((w) => w.plannedEndDate && new Date(w.plannedEndDate).getTime() < Date.now());
+  const openMaint = maintenance.filter((m) => !['completed', 'rejected', 'cancelled'].includes(String(m.status)));
+  const openNcrs = ncrs.filter((x) => !['closed', 'cancelled'].includes(String(x.status)));
+  const produced = open.reduce((s, w) => s + n(w.producedQuantity), 0);
+  const planned = open.reduce((s, w) => s + n(w.plannedQuantity), 0);
+  const rejected = workOrders.reduce((s, w) => s + n(w.rejectedQuantity), 0);
+  const producedAll = workOrders.reduce((s, w) => s + n(w.producedQuantity), 0);
+  const qualityRate = producedAll ? ((producedAll - rejected) / producedAll) * 100 : null;
+  const avgOee = mean(oee.map((r) => r.oee));
+  const byMachine = new Map<string, number[]>();
+  for (const r of oee) {
+    const k = r.machineName ?? r.workCenterName ?? 'Unassigned';
+    byMachine.set(k, [...(byMachine.get(k) ?? []), n(r.oee)]);
+  }
+  const lowest = Array.from(byMachine.entries())
+    .map(([k, v]) => ({ label: k, value: v.reduce((a, b) => a + b, 0) / v.length }))
+    .sort((a, b) => a.value - b.value)
+    .slice(0, 5);
+  const staffed = stations.filter((s) => s.currentOperatorId);
+  const woLine = (w: any) => ({ label: `${w.workOrderNumber} · ${w.itemName ?? ''}`, value: `${n(w.producedQuantity)}/${n(w.plannedQuantity)}` });
+  const statusCounts = new Map<string, number>();
+  for (const w of workOrders) statusCounts.set(w.status, (statusCounts.get(w.status) ?? 0) + 1);
+
+  return {
+    operator: {
+      tiles: [
+        { label: 'Jobs in progress', value: inProgress.length },
+        { label: 'Units produced (open jobs)', value: produced.toLocaleString(), hint: `of ${planned.toLocaleString()} planned` },
+        { label: 'Quality rate', value: pct(qualityRate), tone: qualityRate != null && qualityRate < 95 ? 'warn' : 'good' },
+        { label: 'Jobs on hold', value: onHold.length, tone: onHold.length ? 'warn' : 'neutral' },
+      ],
+      lists: [{ title: 'Jobs in progress', items: inProgress.slice(0, 8).map(woLine), emptyText: 'No jobs running.' }],
+    },
+    supervisor: {
+      tiles: [
+        { label: 'Staffed workstations', value: `${staffed.length}/${stations.length}` },
+        { label: 'Open work orders', value: open.length },
+        { label: 'Late work orders', value: late.length, tone: late.length ? 'bad' : 'good' },
+        { label: 'Open maintenance', value: openMaint.length, tone: openMaint.length ? 'warn' : 'good' },
+      ],
+      lists: [
+        { title: 'On hold', items: onHold.slice(0, 8).map(woLine), emptyText: 'Nothing on hold.' },
+        {
+          title: 'Operators at workstations',
+          items: staffed.slice(0, 8).map((s) => ({ label: s.workstationName, value: s.currentOperatorName ?? '' })),
+          emptyText: 'No operator is assigned to a workstation.',
+        },
+      ],
+    },
+    manager: {
+      tiles: [
+        { label: 'Average OEE', value: pct(avgOee), hint: `${oee.length} OEE records` },
+        { label: 'Quality rate', value: pct(qualityRate) },
+        { label: 'On-time completion', value: pct(done.length ? (onTime.length / done.length) * 100 : null), hint: `${done.length} completed orders` },
+        { label: 'Open NCRs', value: openNcrs.length, tone: openNcrs.length ? 'warn' : 'good' },
+      ],
+      lists: [
+        { title: 'Lowest OEE', items: lowest.map((x) => ({ label: x.label, value: `${x.value.toFixed(1)}%` })), emptyText: 'No OEE records.' },
+        { title: 'Late work orders', items: late.slice(0, 8).map(woLine), emptyText: 'Nothing is late.' },
+      ],
+    },
+    executive: {
+      tiles: [
+        { label: 'Orders completed', value: done.length },
+        { label: 'Open orders', value: open.length },
+        { label: 'Average OEE', value: pct(avgOee) },
+        { label: 'Maintenance backlog', value: openMaint.length },
+      ],
+      lists: [
+        {
+          title: 'Work orders by status',
+          items: Array.from(statusCounts.entries()).map(([label, count]) => ({ label, value: String(count) })),
+          emptyText: 'No work orders.',
+        },
+      ],
+    },
+  };
+}
 
 type ViewType = 'personalized' | 'role-based' | 'workstation' | 'skills' | 'workload' | 'ergonomics';
 
 export default function HumanCentricPage() {
   const [currentView, setCurrentView] = useState<ViewType>('personalized');
+  const router = useRouter();
+  const { user } = useAuth();
+  const meName = user?.fullName || user?.username || 'Operator';
+  const meId = user?.id ?? 'unknown-user';
+
+  const workOrders = useApiList(() => api.getWorkOrders());
+  const oee = useApiList(() => api.getOeeRecords());
+  const maintenance = useApiList(() => api.getMaintenanceRequests());
+  const ncrs = useApiList(() => api.getNcrs());
+  const stations = useApiList(() => api.getOperatorWorkstations());
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const roleLoading = workOrders.loading || oee.loading || maintenance.loading || ncrs.loading || stations.loading;
+  useEffect(() => {
+    if (!roleLoading) setLastUpdated(new Date());
+  }, [roleLoading]);
+  const dashboards = useMemo(
+    () => buildDashboards(workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items),
+    [workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items],
+  );
+  const refreshAll = () => {
+    workOrders.reload();
+    oee.reload();
+    maintenance.reload();
+    ncrs.reload();
+    stations.reload();
+  };
+
+  const [stationId, setStationId] = useState<string>('');
+  const station = stations.items.find((x: any) => x.id === stationId) ?? stations.items[0];
+  const stationWo = station?.currentWorkOrderId ? workOrders.items.find((w: any) => w.id === station.currentWorkOrderId) : null;
+  const currentJob = useMemo(() => (stationWo ? toJob(stationWo, station) : null), [stationWo, station]);
+
+  const handleJobAction = async (action: string, jobId: string) => {
+    if (action === 'start') {
+      const wo = workOrders.items.find((w: any) => w.id === jobId);
+      if (wo && ['Draft', 'Submitted'].includes(wo.status)) throw new Error(`${wo.workOrderNumber} must be released before it can start`);
+      await api.startWorkOrder(jobId);
+    } else if (action === 'pause') await api.holdWorkOrder(jobId, `Paused at ${station?.workstationName ?? 'workstation'} by ${meName}`);
+    else if (action === 'resume') await api.resumeWorkOrder(jobId);
+    else if (action === 'complete') await api.completeWorkOrder(jobId);
+    await workOrders.reload();
+  };
+  const handleQuantity = async (good: number, scrap: number) => {
+    if (!stationWo) throw new Error('No work order is running at this workstation');
+    await api.updateWorkOrderProgress(stationWo.id, n(stationWo.producedQuantity) + good, n(stationWo.rejectedQuantity) + scrap);
+    await workOrders.reload();
+  };
+  const handleQuality = async (checks: QualityCheck[]) => {
+    const failed = checks.filter((c) => c.result === 'fail');
+    const woNo = stationWo?.workOrderNumber ?? '';
+    if (failed.length) {
+      await api.createNcr({
+        title: `In-process check failed${woNo ? ` on ${woNo}` : ''}: ${failed.map((c) => c.name).join(', ')}`,
+        productCode: stationWo?.itemCode ?? null,
+        productName: stationWo?.itemName ?? null,
+        workOrder: woNo || null,
+        quantityAffected: 0,
+        detectedBy: meName,
+        detectedDate: new Date().toISOString().slice(0, 10),
+        detectedStage: 'in-process',
+        severity: 'minor',
+        status: 'open',
+        description: `Failed at ${station?.workstationName ?? 'workstation'}: ${failed.map((c) => `${c.name} (${c.specification})`).join('; ')}`,
+      });
+      await ncrs.reload();
+    } else {
+      await api.logTeamActivity({
+        userId: meId,
+        userName: meName,
+        activityType: 'task_completed',
+        activityDescription: `In-process quality checks passed (${checks.map((c) => c.name).join(', ')})`,
+        resourceType: 'quality_check',
+        resourceId: stationWo?.id ?? null,
+        resourceName: woNo || station?.workstationName || 'workstation',
+        workstationId: station?.id ?? null,
+      });
+    }
+  };
+  const raiseMaintenance = async (type: string, description: string, priority = type === 'urgent' ? 'high' : 'medium') => {
+    await api.createMaintenanceRequest({
+      equipmentCode: station?.workstationCode ?? 'WORKSTATION',
+      equipmentName: station?.workstationName ?? 'Workstation',
+      requestType: type === 'scheduled' ? 'preventive' : 'corrective',
+      priority,
+      status: 'pending',
+      requestDate: new Date().toISOString().slice(0, 10),
+      description: `[${type}] ${description || 'Raised from the operator workstation'}${stationWo ? ` (work order ${stationWo.workOrderNumber})` : ''}`,
+    });
+    await maintenance.reload();
+  };
+  const alertChannel = (channelId: string, channelName: string, content: string) =>
+    api.sendTeamMessage({
+      channelId,
+      channelName,
+      channelType: 'department',
+      senderId: meId,
+      senderName: meName,
+      messageType: 'alert',
+      content,
+      metadata: { priority: 'urgent' },
+    });
+  const where = `${station?.workstationName ?? 'a workstation'}${stationWo ? ` (${stationWo.workOrderNumber})` : ''}`;
+  const handleQuickAction = async (action: WorkstationQuickAction) => {
+    if (action === 'emergency') {
+      await raiseMaintenance('emergency', `EMERGENCY stop at ${where}`, 'critical');
+      await alertChannel('supervisors', 'Supervisors', `EMERGENCY at ${where}, raised by ${meName}`);
+    } else if (action === 'supervisor') {
+      await alertChannel('supervisors', 'Supervisors', `${meName} needs a supervisor at ${where}`);
+    } else if (action === 'material') {
+      await alertChannel('material-handling', 'Material Handling', `${meName} requests material at ${where}`);
+    } else if (action === 'docs' && stationWo) {
+      router.push(`/production/work-orders/view/${stationWo.id}`);
+    }
+  };
+
+  const ROUTES: Record<string, string> = {
+    logDefect: '/production/quality/ncr',
+    callMaintenance: '/production/maintenance',
+    assignWork: '/production/work-orders',
+    approveTime: '/hr/attendance',
+    shiftReport: '/production/collaboration',
+    createSchedule: '/production/scheduling',
+    viewAnalytics: '/production/analytics',
+    manageResources: '/production/capacity-planning',
+    strategicView: '/production/analytics',
+    financialDashboard: '/finance',
+    crossPlantView: '/production/real-time-monitoring',
+  };
+  const handleRoleAction = (action: QuickAction) => {
+    if (['startJob', 'pauseJob', 'completeJob', 'requestMaterial'].includes(action.action)) {
+      setCurrentView('workstation');
+      return;
+    }
+    const to = ROUTES[action.action];
+    if (to) router.push(to);
+  };
 
   const [skillMatrices, setSkillMatrices] = useState<any[]>([]);
   const [smLoading, setSmLoading] = useState(true);
@@ -57,9 +318,35 @@ export default function HumanCentricPage() {
       case 'personalized':
         return <PersonalizedDashboard />;
       case 'role-based':
-        return <RoleBasedViews currentRole="supervisor" userName="Demo User" />;
+        return (
+          <RoleBasedViews
+            currentRole="supervisor"
+            userName={meName}
+            dashboards={dashboards}
+            loading={roleLoading}
+            lastUpdated={lastUpdated}
+            onRefresh={refreshAll}
+            onActionClick={handleRoleAction}
+          />
+        );
       case 'workstation':
-        return <OperatorWorkstation operatorName="Shop Floor Operator" />;
+        return (
+          <OperatorWorkstation
+            operatorName={meName}
+            currentJob={currentJob}
+            workstations={stations.items.map((w: any) => ({
+              id: w.id,
+              label: `${w.workstationCode} · ${w.workstationName}${w.currentOperatorName ? ` (${w.currentOperatorName})` : ''}`,
+            }))}
+            selectedWorkstationId={station?.id}
+            onSelectWorkstation={setStationId}
+            onJobAction={handleJobAction}
+            onQuantityUpdate={handleQuantity}
+            onQualityCheck={handleQuality}
+            onMaintenanceRequest={(type, description) => raiseMaintenance(type, description)}
+            onQuickAction={handleQuickAction}
+          />
+        );
       case 'skills':
         return <SkillMatrixVisualization />;
       case 'workload':

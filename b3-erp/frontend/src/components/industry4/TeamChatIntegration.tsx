@@ -42,6 +42,7 @@ export interface ChatMessage {
   mentions?: string[];
   reactions?: MessageReaction[];
   isEdited: boolean;
+  isPinned?: boolean;
   replyTo?: {
     messageId: string;
     senderName: string;
@@ -63,238 +64,77 @@ export interface MessageReaction {
   users: string[];
 }
 
+export interface TeamChatData {
+  channels: ChatChannel[];
+  messages: ChatMessage[];
+}
+
 interface TeamChatIntegrationProps {
   className?: string;
   defaultChannelId?: string;
+  /** Channels and messages from /production/collaboration/team-messages. */
+  data?: TeamChatData;
+  /** The signed-in user; their messages are shown on the right. */
+  currentUserId?: string;
+  onSendMessage?: (channel: ChatChannel, content: string, replyTo?: ChatMessage) => Promise<void>;
+  onToggleReaction?: (message: ChatMessage, emoji: string, reacted: boolean) => Promise<void>;
+  onTogglePin?: (message: ChatMessage) => Promise<void>;
+  onChannelOpen?: (channel: ChatChannel, unread: ChatMessage[]) => Promise<void>;
 }
 
-// Mock data generators
-const generateChannels = (): ChatChannel[] => [
-  {
-    id: 'ch1',
-    name: 'Project Alpha',
-    type: 'project',
-    description: 'Customer Project Alpha discussions',
-    resourceId: 'PRJ-2024-022',
-    participants: [
-      { id: 'u1', name: 'Sarah Chen', avatar: 'SC', role: 'Production Manager', isOnline: true },
-      { id: 'u2', name: 'Mike Rodriguez', avatar: 'MR', role: 'Quality Engineer', isOnline: true },
-      { id: 'u3', name: 'Emily Watson', avatar: 'EW', role: 'Supply Chain Lead', isOnline: false },
-      { id: 'u4', name: 'James Park', avatar: 'JP', role: 'Shop Floor Supervisor', isOnline: true },
-    ],
-    unreadCount: 3,
-    lastMessage: {
-      id: 'm1',
-      channelId: 'ch1',
-      senderId: 'u2',
-      senderName: 'Mike Rodriguez',
-      senderAvatar: 'MR',
-      content: 'Quality inspection passed! Moving to assembly.',
-      type: 'text',
-      status: 'delivered',
-      timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      isEdited: false
-    },
-    isPinned: true,
-    isMuted: false
-  },
-  {
-    id: 'ch2',
-    name: 'WO-2024-1547',
-    type: 'work_order',
-    description: 'Assembly Order #1547',
-    resourceId: 'WO-2024-1547',
-    participants: [
-      { id: 'u1', name: 'Sarah Chen', avatar: 'SC', role: 'Production Manager', isOnline: true },
-      { id: 'u4', name: 'James Park', avatar: 'JP', role: 'Shop Floor Supervisor', isOnline: true },
-      { id: 'u6', name: 'David Kim', avatar: 'DK', role: 'Maintenance Tech', isOnline: true },
-    ],
-    unreadCount: 0,
-    lastMessage: {
-      id: 'm2',
-      channelId: 'ch2',
-      senderId: 'u4',
-      senderName: 'James Park',
-      senderAvatar: 'JP',
-      content: 'Started batch production. ETA 3 hours.',
-      type: 'text',
-      status: 'read',
-      timestamp: new Date(Date.now() - 30 * 60 * 1000),
-      isEdited: false
-    },
-    isPinned: false,
-    isMuted: false
-  },
-  {
-    id: 'ch3',
-    name: 'Production Team',
-    type: 'team',
-    description: 'Production department channel',
-    participants: [
-      { id: 'u1', name: 'Sarah Chen', avatar: 'SC', role: 'Production Manager', isOnline: true },
-      { id: 'u4', name: 'James Park', avatar: 'JP', role: 'Shop Floor Supervisor', isOnline: true },
-      { id: 'u7', name: 'Anna Martinez', avatar: 'AM', role: 'Planner', isOnline: false },
-    ],
-    unreadCount: 12,
-    lastMessage: {
-      id: 'm3',
-      channelId: 'ch3',
-      senderId: 'u1',
-      senderName: 'Sarah Chen',
-      senderAvatar: 'SC',
-      content: '@everyone Shift meeting in 15 minutes',
-      type: 'mention',
-      status: 'delivered',
-      timestamp: new Date(Date.now() - 2 * 60 * 1000),
-      mentions: ['everyone'],
-      isEdited: false
-    },
-    isPinned: true,
-    isMuted: false
-  },
-  {
-    id: 'ch4',
-    name: 'Announcements',
-    type: 'announcement',
-    description: 'Company-wide announcements',
-    participants: [],
-    unreadCount: 1,
-    lastMessage: {
-      id: 'm4',
-      channelId: 'ch4',
-      senderId: 'u0',
-      senderName: 'System',
-      senderAvatar: '📢',
-      content: 'New safety protocol updates have been posted. Please review.',
-      type: 'system',
-      status: 'delivered',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      isEdited: false
-    },
-    isPinned: false,
-    isMuted: false
-  }
-];
+const QUICK_EMOJIS = ['👍', '✅', '👀', '⚠️', '🔧', '🎉'];
 
-const generateMessages = (channelId: string): ChatMessage[] => {
-  const baseMessages: ChatMessage[] = [
-    {
-      id: `${channelId}-m1`,
-      channelId,
-      senderId: 'u1',
-      senderName: 'Sarah Chen',
-      senderAvatar: 'SC',
-      content: 'Good morning team! Here\'s the status update for today.',
-      type: 'text',
-      status: 'read',
-      timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      isEdited: false,
-      reactions: [{ emoji: '👍', count: 3, users: ['u2', 'u4', 'u6'] }]
-    },
-    {
-      id: `${channelId}-m2`,
-      channelId,
-      senderId: 'u4',
-      senderName: 'James Park',
-      senderAvatar: 'JP',
-      content: 'Line A is running at full capacity. We\'ve completed 450 units so far.',
-      type: 'text',
-      status: 'read',
-      timestamp: new Date(Date.now() - 1.5 * 60 * 60 * 1000),
-      isEdited: false
-    },
-    {
-      id: `${channelId}-m3`,
-      channelId,
-      senderId: 'u2',
-      senderName: 'Mike Rodriguez',
-      senderAvatar: 'MR',
-      content: 'Quality check on batch #547 is complete. All units passed inspection.',
-      type: 'text',
-      status: 'read',
-      timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
-      attachments: [
-        { id: 'att1', name: 'QC_Report_547.pdf', type: 'document', size: 245000, url: '#' }
-      ],
-      isEdited: false,
-      reactions: [{ emoji: '✅', count: 2, users: ['u1', 'u4'] }]
-    },
-    {
-      id: `${channelId}-m4`,
-      channelId,
-      senderId: 'u6',
-      senderName: 'David Kim',
-      senderAvatar: 'DK',
-      content: '@Sarah Chen We have a minor issue with machine #3. Scheduled maintenance for 2pm.',
-      type: 'mention',
-      status: 'read',
-      timestamp: new Date(Date.now() - 45 * 60 * 1000),
-      mentions: ['u1'],
-      isEdited: false
-    },
-    {
-      id: `${channelId}-m5`,
-      channelId,
-      senderId: 'u1',
-      senderName: 'Sarah Chen',
-      senderAvatar: 'SC',
-      content: 'Thanks David. Please keep us posted on the repair status.',
-      type: 'text',
-      status: 'read',
-      timestamp: new Date(Date.now() - 40 * 60 * 1000),
-      replyTo: {
-        messageId: `${channelId}-m4`,
-        senderName: 'David Kim',
-        preview: '@Sarah Chen We have a minor issue with machine #3...'
-      },
-      isEdited: false
-    },
-    {
-      id: `${channelId}-m6`,
-      channelId,
-      senderId: 'u2',
-      senderName: 'Mike Rodriguez',
-      senderAvatar: 'MR',
-      content: 'Quality inspection passed! Moving to assembly.',
-      type: 'text',
-      status: 'delivered',
-      timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      isEdited: false
-    }
-  ];
-
-  return baseMessages;
-};
-
-const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '', defaultChannelId }) => {
-  const [channels, setChannels] = useState<ChatChannel[]>([]);
-  const [selectedChannel, setSelectedChannel] = useState<ChatChannel | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({
+  className = '',
+  defaultChannelId,
+  data,
+  currentUserId = 'current-user',
+  onSendMessage,
+  onToggleReaction,
+  onTogglePin,
+  onChannelOpen,
+}) => {
+  const channels = data?.channels ?? [];
+  const [selectedChannelId, setSelectedChannelId] = useState<string | null>(defaultChannelId ?? null);
   const [newMessage, setNewMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showChannelList, setShowChannelList] = useState(true);
+  const [showMessageSearch, setShowMessageSearch] = useState(false);
+  const [messageQuery, setMessageQuery] = useState('');
+  const [pinnedOnly, setPinnedOnly] = useState(false);
+  const [showEmoji, setShowEmoji] = useState(false);
+  const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const generatedChannels = generateChannels();
-    setChannels(generatedChannels);
-    if (defaultChannelId) {
-      const channel = generatedChannels.find(c => c.id === defaultChannelId);
-      if (channel) setSelectedChannel(channel);
-    } else {
-      setSelectedChannel(generatedChannels[0]);
-    }
-  }, [defaultChannelId]);
-
-  useEffect(() => {
-    if (selectedChannel) {
-      setMessages(generateMessages(selectedChannel.id));
-    }
-  }, [selectedChannel]);
+  const selectedChannel = channels.find(c => c.id === selectedChannelId) ?? channels[0] ?? null;
+  const channelMessages = (data?.messages ?? []).filter(m => m.channelId === selectedChannel?.id);
+  const messages = channelMessages.filter(m =>
+    (!pinnedOnly || m.isPinned) &&
+    (!messageQuery || m.content.toLowerCase().includes(messageQuery.toLowerCase()))
+  );
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages.length]);
+
+  const selectedId = selectedChannel?.id;
+  useEffect(() => {
+    if (!selectedChannel || !onChannelOpen) return;
+    const unread = channelMessages.filter(m => m.senderId !== currentUserId && m.status !== 'read');
+    if (unread.length) onChannelOpen(selectedChannel, unread).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
+
+  const run = async (fn: () => Promise<void>) => {
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+    }
+  };
 
   const getChannelIcon = (type: ChannelType): string => {
     switch (type) {
@@ -321,31 +161,15 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   };
 
-  const handleSendMessage = () => {
-    if (!newMessage.trim() || !selectedChannel) return;
-
-    const message: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      channelId: selectedChannel.id,
-      senderId: 'current-user',
-      senderName: 'You',
-      senderAvatar: 'YO',
-      content: newMessage,
-      type: newMessage.includes('@') ? 'mention' : 'text',
-      status: 'sending',
-      timestamp: new Date(),
-      isEdited: false
-    };
-
-    setMessages(prev => [...prev, message]);
-    setNewMessage('');
-
-    // Simulate message being sent
-    setTimeout(() => {
-      setMessages(prev =>
-        prev.map(m => m.id === message.id ? { ...m, status: 'sent' as MessageStatus } : m)
-      );
-    }, 500);
+  const handleSendMessage = async () => {
+    if (!newMessage.trim() || !selectedChannel || !onSendMessage || sending) return;
+    setSending(true);
+    await run(async () => {
+      await onSendMessage(selectedChannel, newMessage.trim(), replyTo ?? undefined);
+      setNewMessage('');
+      setReplyTo(null);
+    });
+    setSending(false);
   };
 
   const filteredChannels = channels.filter(c =>
@@ -386,7 +210,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
                 {pinnedChannels.map(channel => (
                   <button
                     key={channel.id}
-                    onClick={() => setSelectedChannel(channel)}
+                    onClick={() => setSelectedChannelId(channel.id)}
                     className={`w-full p-2 rounded-lg text-left mb-1 transition-colors ${
                       selectedChannel?.id === channel.id
                         ? 'bg-blue-50 border-l-2 border-blue-600'
@@ -421,7 +245,7 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
               {otherChannels.map(channel => (
                 <button
                   key={channel.id}
-                  onClick={() => setSelectedChannel(channel)}
+                  onClick={() => setSelectedChannelId(channel.id)}
                   className={`w-full p-2 rounded-lg text-left mb-1 transition-colors ${
                     selectedChannel?.id === channel.id
                       ? 'bg-blue-50 border-l-2 border-blue-600'
@@ -478,23 +302,49 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <button
+                  onClick={() => { setShowMessageSearch(v => !v); setMessageQuery(''); }}
+                  title="Search messages"
+                  className={`p-2 rounded-lg transition-colors ${showMessageSearch ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
+                >
                   <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
                 </button>
-                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                  <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
-                  </svg>
+                <button
+                  onClick={() => setPinnedOnly(v => !v)}
+                  title={pinnedOnly ? 'Show all messages' : 'Show pinned messages only'}
+                  className={`p-2 rounded-lg transition-colors text-sm ${pinnedOnly ? 'bg-amber-50' : 'hover:bg-gray-100'}`}
+                >
+                  📌
                 </button>
               </div>
             </div>
+            {showMessageSearch && (
+              <div className="px-4 py-2 bg-white border-b border-gray-200">
+                <input
+                  type="text"
+                  autoFocus
+                  value={messageQuery}
+                  onChange={(e) => setMessageQuery(e.target.value)}
+                  placeholder="Search in this channel..."
+                  className="w-full px-3 py-1.5 bg-gray-100 border-0 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            )}
+            {error && (
+              <div className="px-4 py-2 bg-red-50 text-red-700 text-sm border-b border-red-200">{error}</div>
+            )}
 
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-gray-50">
+              {messages.length === 0 && (
+                <p className="text-sm text-gray-400 text-center py-8">
+                  {pinnedOnly || messageQuery ? 'No matching messages.' : 'No messages in this channel yet.'}
+                </p>
+              )}
               {messages.map((message, idx) => {
-                const isCurrentUser = message.senderId === 'current-user';
+                const isCurrentUser = message.senderId === currentUserId;
                 const showAvatar = idx === 0 || messages[idx - 1].senderId !== message.senderId;
 
                 return (
@@ -560,20 +410,45 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
                         )}
                       </div>
 
-                      {/* Reactions */}
-                      {message.reactions && message.reactions.length > 0 && (
-                        <div className="flex gap-1 mt-1">
-                          {message.reactions.map((reaction, rIdx) => (
+                      {/* Reactions, pin and reply */}
+                      <div className={`flex flex-wrap items-center gap-1 mt-1 ${isCurrentUser ? 'justify-end' : ''}`}>
+                        {(message.reactions ?? []).map((reaction, rIdx) => {
+                          const reacted = reaction.users.includes(currentUserId);
+                          return (
                             <button
                               key={rIdx}
-                              className="flex items-center gap-1 px-2 py-0.5 bg-white border border-gray-200 rounded-full hover:bg-gray-50"
+                              onClick={() => onToggleReaction && run(() => onToggleReaction(message, reaction.emoji, reacted))}
+                              className={`flex items-center gap-1 px-2 py-0.5 border rounded-full hover:bg-gray-50 ${reacted ? 'bg-blue-50 border-blue-300' : 'bg-white border-gray-200'}`}
                             >
                               <span>{reaction.emoji}</span>
                               <span className="text-xs text-gray-600">{reaction.count}</span>
                             </button>
-                          ))}
-                        </div>
-                      )}
+                          );
+                        })}
+                        {onToggleReaction && !(message.reactions ?? []).some(r => r.emoji === '👍') && (
+                          <button
+                            onClick={() => run(() => onToggleReaction(message, '👍', false))}
+                            title="React"
+                            className="px-1.5 py-0.5 text-xs text-gray-400 hover:text-gray-700"
+                          >
+                            👍+
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setReplyTo(message)}
+                          className="px-1.5 py-0.5 text-xs text-gray-400 hover:text-gray-700"
+                        >
+                          Reply
+                        </button>
+                        {onTogglePin && (
+                          <button
+                            onClick={() => run(() => onTogglePin(message))}
+                            className={`px-1.5 py-0.5 text-xs ${message.isPinned ? 'text-amber-600' : 'text-gray-400 hover:text-gray-700'}`}
+                          >
+                            {message.isPinned ? '📌 Unpin' : 'Pin'}
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -582,29 +457,47 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
             </div>
 
             {/* Message Input */}
-            <div className="p-4 bg-white border-t border-gray-200">
+            <div className="p-4 bg-white border-t border-gray-200 relative">
+              {replyTo && (
+                <div className="mb-2 flex items-center justify-between p-2 bg-gray-50 border-l-2 border-blue-400 rounded text-xs text-gray-600">
+                  <span className="truncate">Replying to <span className="font-medium">{replyTo.senderName}</span>: {replyTo.content}</span>
+                  <button onClick={() => setReplyTo(null)} className="ml-2 text-gray-400 hover:text-gray-600">✕</button>
+                </div>
+              )}
+              {showEmoji && (
+                <div className="absolute bottom-16 right-16 bg-white border border-gray-200 rounded-lg shadow-lg p-2 flex gap-1">
+                  {QUICK_EMOJIS.map(emoji => (
+                    <button
+                      key={emoji}
+                      onClick={() => { setNewMessage(prev => prev + emoji); setShowEmoji(false); }}
+                      className="p-1 text-lg hover:bg-gray-100 rounded"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="flex items-center gap-2">
-                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-                  </svg>
-                </button>
                 <input
                   type="text"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   placeholder={`Message ${selectedChannel.name}...`}
                   className="flex-1 px-4 py-2 bg-gray-100 border-0 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
                 />
-                <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                <button
+                  onClick={() => setShowEmoji(v => !v)}
+                  title="Insert emoji"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
                   <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </button>
                 <button
                   onClick={handleSendMessage}
-                  disabled={!newMessage.trim()}
+                  disabled={!newMessage.trim() || sending || !onSendMessage}
                   className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -618,8 +511,8 @@ const TeamChatIntegration: React.FC<TeamChatIntegrationProps> = ({ className = '
           <div className="flex-1 flex items-center justify-center bg-gray-50">
             <div className="text-center">
               <div className="text-4xl mb-2">💬</div>
-              <h3 className="text-lg font-medium text-gray-800">Select a channel</h3>
-              <p className="text-sm text-gray-500">Choose a channel to start messaging</p>
+              <h3 className="text-lg font-medium text-gray-800">No channels yet</h3>
+              <p className="text-sm text-gray-500">Messages sent to a channel appear here</p>
             </div>
           </div>
         )}

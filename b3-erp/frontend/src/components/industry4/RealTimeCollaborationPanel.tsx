@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 // Types
 export type UserStatus = 'online' | 'away' | 'busy' | 'offline';
@@ -47,237 +47,27 @@ export interface RecentActivity {
   details?: string;
 }
 
+export interface CollaborationData {
+  users: ActiveUser[];
+  resources: ResourceActivity[];
+  recent: RecentActivity[];
+}
+
 interface RealTimeCollaborationPanelProps {
   className?: string;
   compact?: boolean;
+  /** Presence and activity derived from /production/collaboration/team-activities. */
+  data?: CollaborationData;
+  /** Opens a conversation with the user (the page switches to Team Chat). */
+  onMessageUser?: (user: ActiveUser) => void;
 }
 
-// Mock data generators
-const generateActiveUsers = (): ActiveUser[] => [
-  {
-    id: 'u1',
-    name: 'Sarah Chen',
-    avatar: 'SC',
-    role: 'Production Manager',
-    department: 'Production',
-    status: 'online',
-    lastActive: new Date(),
-    currentActivity: {
-      type: 'viewing',
-      resourceType: 'work_order',
-      resourceId: 'WO-2024-1547',
-      resourceName: 'Assembly Order #1547',
-      startedAt: new Date(Date.now() - 15 * 60 * 1000)
-    }
-  },
-  {
-    id: 'u2',
-    name: 'Mike Rodriguez',
-    avatar: 'MR',
-    role: 'Quality Engineer',
-    department: 'Quality',
-    status: 'online',
-    lastActive: new Date(),
-    currentActivity: {
-      type: 'editing',
-      resourceType: 'document',
-      resourceId: 'DOC-QC-445',
-      resourceName: 'Inspection Report #445',
-      startedAt: new Date(Date.now() - 5 * 60 * 1000)
-    }
-  },
-  {
-    id: 'u3',
-    name: 'Emily Watson',
-    avatar: 'EW',
-    role: 'Supply Chain Lead',
-    department: 'Supply Chain',
-    status: 'busy',
-    lastActive: new Date(Date.now() - 2 * 60 * 1000),
-    currentActivity: {
-      type: 'approving',
-      resourceType: 'bom',
-      resourceId: 'BOM-2024-089',
-      resourceName: 'Product BOM Rev C',
-      startedAt: new Date(Date.now() - 8 * 60 * 1000)
-    }
-  },
-  {
-    id: 'u4',
-    name: 'James Park',
-    avatar: 'JP',
-    role: 'Shop Floor Supervisor',
-    department: 'Production',
-    status: 'online',
-    lastActive: new Date(),
-    currentActivity: {
-      type: 'viewing',
-      resourceType: 'schedule',
-      resourceId: 'SCH-W48',
-      resourceName: 'Week 48 Schedule',
-      startedAt: new Date(Date.now() - 3 * 60 * 1000)
-    }
-  },
-  {
-    id: 'u5',
-    name: 'Lisa Thompson',
-    avatar: 'LT',
-    role: 'Design Engineer',
-    department: 'Engineering',
-    status: 'away',
-    lastActive: new Date(Date.now() - 15 * 60 * 1000),
-    currentActivity: null
-  },
-  {
-    id: 'u6',
-    name: 'David Kim',
-    avatar: 'DK',
-    role: 'Maintenance Tech',
-    department: 'Maintenance',
-    status: 'online',
-    lastActive: new Date(),
-    currentActivity: {
-      type: 'commenting',
-      resourceType: 'work_order',
-      resourceId: 'WO-2024-1542',
-      resourceName: 'Maintenance Order #1542',
-      startedAt: new Date(Date.now() - 1 * 60 * 1000)
-    }
-  },
-  {
-    id: 'u7',
-    name: 'Anna Martinez',
-    avatar: 'AM',
-    role: 'Planner',
-    department: 'Planning',
-    status: 'offline',
-    lastActive: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    currentActivity: null
-  }
-];
-
-const generateResourceActivities = (): ResourceActivity[] => [
-  {
-    resourceId: 'WO-2024-1547',
-    resourceName: 'Assembly Order #1547',
-    resourceType: 'work_order',
-    viewers: generateActiveUsers().filter(u => u.id === 'u1'),
-    editors: [],
-    lastModified: new Date(Date.now() - 30 * 60 * 1000),
-    modifiedBy: 'James Park'
-  },
-  {
-    resourceId: 'DOC-QC-445',
-    resourceName: 'Inspection Report #445',
-    resourceType: 'document',
-    viewers: [],
-    editors: generateActiveUsers().filter(u => u.id === 'u2'),
-    lastModified: new Date(Date.now() - 5 * 60 * 1000),
-    modifiedBy: 'Mike Rodriguez'
-  },
-  {
-    resourceId: 'PRJ-2024-022',
-    resourceName: 'Customer Project Alpha',
-    resourceType: 'project',
-    viewers: generateActiveUsers().filter(u => ['u1', 'u4'].includes(u.id)),
-    editors: generateActiveUsers().filter(u => u.id === 'u3'),
-    lastModified: new Date(Date.now() - 1 * 60 * 60 * 1000),
-    modifiedBy: 'Emily Watson'
-  }
-];
-
-const generateRecentActivities = (): RecentActivity[] => [
-  {
-    id: 'ra1',
-    userId: 'u2',
-    userName: 'Mike Rodriguez',
-    userAvatar: 'MR',
-    action: 'updated',
-    resourceType: 'document',
-    resourceName: 'Inspection Report #445',
-    timestamp: new Date(Date.now() - 2 * 60 * 1000),
-    details: 'Added quality measurements'
-  },
-  {
-    id: 'ra2',
-    userId: 'u3',
-    userName: 'Emily Watson',
-    userAvatar: 'EW',
-    action: 'approved',
-    resourceType: 'bom',
-    resourceName: 'Product BOM Rev C',
-    timestamp: new Date(Date.now() - 8 * 60 * 1000),
-    details: 'Approved for production'
-  },
-  {
-    id: 'ra3',
-    userId: 'u4',
-    userName: 'James Park',
-    userAvatar: 'JP',
-    action: 'completed',
-    resourceType: 'work_order',
-    resourceId: 'WO-2024-1545',
-    resourceName: 'Work Order #1545',
-    timestamp: new Date(Date.now() - 15 * 60 * 1000),
-    details: '150 units completed'
-  },
-  {
-    id: 'ra4',
-    userId: 'u6',
-    userName: 'David Kim',
-    userAvatar: 'DK',
-    action: 'commented on',
-    resourceType: 'work_order',
-    resourceName: 'Maintenance Order #1542',
-    timestamp: new Date(Date.now() - 20 * 60 * 1000),
-    details: 'Parts received, starting repair'
-  },
-  {
-    id: 'ra5',
-    userId: 'u1',
-    userName: 'Sarah Chen',
-    userAvatar: 'SC',
-    action: 'created',
-    resourceType: 'schedule',
-    resourceName: 'Week 49 Schedule',
-    timestamp: new Date(Date.now() - 45 * 60 * 1000),
-    details: 'Draft schedule for review'
-  },
-  {
-    id: 'ra6',
-    userId: 'u5',
-    userName: 'Lisa Thompson',
-    userAvatar: 'LT',
-    action: 'uploaded',
-    resourceType: 'drawing',
-    resourceName: 'Assembly Drawing v2.3',
-    timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000),
-    details: 'Updated tolerances'
-  }
-];
-
-const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({ className = '', compact = false }) => {
-  const [activeUsers, setActiveUsers] = useState<ActiveUser[]>([]);
-  const [resourceActivities, setResourceActivities] = useState<ResourceActivity[]>([]);
-  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
+const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({ className = '', compact = false, data, onMessageUser }) => {
+  const activeUsers = data?.users ?? [];
+  const resourceActivities = data?.resources ?? [];
+  const recentActivities = data?.recent ?? [];
   const [activeTab, setActiveTab] = useState<'users' | 'resources' | 'activity'>('users');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
-
-  useEffect(() => {
-    setActiveUsers(generateActiveUsers());
-    setResourceActivities(generateResourceActivities());
-    setRecentActivities(generateRecentActivities());
-
-    // Simulate real-time updates
-    const interval = setInterval(() => {
-      setActiveUsers(prev => prev.map(user => ({
-        ...user,
-        lastActive: user.status === 'online' ? new Date() : user.lastActive
-      })));
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, []);
 
   const getStatusColor = (status: UserStatus): string => {
     switch (status) {
@@ -345,6 +135,9 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
       {/* User List */}
       <div className="space-y-2">
+        {filteredUsers.length === 0 && (
+          <p className="text-sm text-gray-400 text-center py-6">No team activity recorded yet.</p>
+        )}
         {filteredUsers.map(user => (
           <div
             key={user.id}
@@ -388,7 +181,11 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
             {/* Actions */}
             <div className="flex gap-1">
-              <button className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors">
+              <button
+                onClick={() => onMessageUser?.(user)}
+                title={`Message ${user.name}`}
+                className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+              >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
@@ -402,6 +199,9 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
   const renderResources = () => (
     <div className="space-y-3">
+      {resourceActivities.length === 0 && (
+        <p className="text-sm text-gray-400 text-center py-6">No resources with recent activity.</p>
+      )}
       {resourceActivities.map(resource => (
         <div
           key={resource.resourceId}
@@ -463,6 +263,9 @@ const RealTimeCollaborationPanel: React.FC<RealTimeCollaborationPanelProps> = ({
 
   const renderActivity = () => (
     <div className="space-y-2">
+      {recentActivities.length === 0 && (
+        <p className="text-sm text-gray-400 text-center py-6">No recent activity.</p>
+      )}
       {recentActivities.map(activity => (
         <div
           key={activity.id}

@@ -3,10 +3,10 @@
 import React, { useState, useEffect } from 'react';
 
 // Types
-export type ShiftType = 'morning' | 'afternoon' | 'night';
+export type ShiftType = 'morning' | 'afternoon' | 'night' | 'custom';
 export type HandoffStatus = 'pending' | 'in_progress' | 'completed' | 'acknowledged';
 export type ItemPriority = 'critical' | 'high' | 'normal' | 'low';
-export type ItemCategory = 'safety' | 'production' | 'quality' | 'maintenance' | 'inventory' | 'personnel';
+export type ItemCategory = 'safety' | 'production' | 'quality' | 'maintenance' | 'inventory' | 'personnel' | 'general';
 
 export interface ChecklistItem {
   id: string;
@@ -17,9 +17,6 @@ export interface ChecklistItem {
   completedBy?: string;
   completedAt?: Date;
   notes?: string;
-  requiresAcknowledgment: boolean;
-  isAcknowledged: boolean;
-  acknowledgedBy?: string;
 }
 
 export interface ActiveIssue {
@@ -36,13 +33,12 @@ export interface ActiveIssue {
 }
 
 export interface ProductionStatus {
-  line: string;
-  currentOrder: string;
-  unitsCompleted: number;
-  targetUnits: number;
-  efficiency: number;
-  status: 'running' | 'paused' | 'stopped' | 'changeover';
-  notes?: string;
+  ordersCompleted: number;
+  ordersInProgress: number;
+  ordersPending: number;
+  unitsProduced: number;
+  defectsFound: number;
+  machines: { id: string; name: string; status: string }[];
 }
 
 export interface ShiftHandoff {
@@ -63,8 +59,9 @@ export interface ShiftHandoff {
   status: HandoffStatus;
   checklist: ChecklistItem[];
   activeIssues: ActiveIssue[];
-  productionStatus: ProductionStatus[];
+  productionStatus: ProductionStatus | null;
   generalNotes: string;
+  area?: string;
   startedAt?: Date;
   completedAt?: Date;
   acknowledgedAt?: Date;
@@ -72,192 +69,58 @@ export interface ShiftHandoff {
 
 interface HandoffChecklistsProps {
   className?: string;
+  /** Handoffs from /production/collaboration/shift-handoffs, most relevant first. */
+  data?: ShiftHandoff[];
+  onToggleItem?: (handoff: ShiftHandoff, item: ChecklistItem) => Promise<void>;
+  onStart?: (handoff: ShiftHandoff) => Promise<void>;
+  onComplete?: (handoff: ShiftHandoff) => Promise<void>;
+  onAcknowledge?: (handoff: ShiftHandoff, notes: string) => Promise<void>;
+  onSaveNotes?: (handoff: ShiftHandoff, notes: string) => Promise<void>;
+  onResolveIssue?: (handoff: ShiftHandoff, issue: ActiveIssue, resolution: string) => Promise<void>;
 }
 
-// Mock data generators
-const generateChecklist = (): ChecklistItem[] => [
-  {
-    id: 'cl1',
-    category: 'safety',
-    description: 'All safety equipment inspected and functional',
-    priority: 'critical',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 15 * 60 * 1000),
-    requiresAcknowledgment: true,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl2',
-    category: 'safety',
-    description: 'Emergency exits clear and accessible',
-    priority: 'critical',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 14 * 60 * 1000),
-    requiresAcknowledgment: true,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl3',
-    category: 'production',
-    description: 'Current work orders status documented',
-    priority: 'high',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 12 * 60 * 1000),
-    requiresAcknowledgment: false,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl4',
-    category: 'production',
-    description: 'Production targets and actual output recorded',
-    priority: 'high',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 10 * 60 * 1000),
-    requiresAcknowledgment: false,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl5',
-    category: 'quality',
-    description: 'Quality issues and NCRs reviewed',
-    priority: 'high',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 8 * 60 * 1000),
-    notes: 'Minor defect rate on Line B - monitoring',
-    requiresAcknowledgment: true,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl6',
-    category: 'maintenance',
-    description: 'Equipment status and any ongoing maintenance',
-    priority: 'normal',
-    isCompleted: true,
-    completedBy: 'James Park',
-    completedAt: new Date(Date.now() - 6 * 60 * 1000),
-    notes: 'CNC #3 scheduled for 2pm maintenance',
-    requiresAcknowledgment: true,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl7',
-    category: 'inventory',
-    description: 'Critical material levels verified',
-    priority: 'normal',
-    isCompleted: false,
-    requiresAcknowledgment: false,
-    isAcknowledged: false
-  },
-  {
-    id: 'cl8',
-    category: 'personnel',
-    description: 'Team attendance and any absences noted',
-    priority: 'normal',
-    isCompleted: false,
-    requiresAcknowledgment: false,
-    isAcknowledged: false
-  }
-];
-
-const generateActiveIssues = (): ActiveIssue[] => [
-  {
-    id: 'ai1',
-    title: 'CNC Machine #3 Vibration',
-    description: 'Unusual vibration detected during operation. Scheduled for preventive maintenance.',
-    severity: 'major',
-    area: 'CNC Department',
-    reportedBy: 'David Kim',
-    reportedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    status: 'in_progress',
-    assignedTo: 'Maintenance Team',
-    estimatedResolution: '2:00 PM today'
-  },
-  {
-    id: 'ai2',
-    title: 'Material Shortage - Aluminum 6061',
-    description: 'Running low on aluminum stock. Emergency order placed.',
-    severity: 'minor',
-    area: 'Supply Chain',
-    reportedBy: 'Emily Watson',
-    reportedAt: new Date(Date.now() - 4 * 60 * 60 * 1000),
-    status: 'monitoring',
-    assignedTo: 'Supply Chain Team',
-    estimatedResolution: 'Delivery expected tomorrow AM'
-  }
-];
-
-const generateProductionStatus = (): ProductionStatus[] => [
-  {
-    line: 'Assembly Line A',
-    currentOrder: 'WO-2024-1547',
-    unitsCompleted: 450,
-    targetUnits: 600,
-    efficiency: 94,
-    status: 'running',
-    notes: 'On track for completion by EOD'
-  },
-  {
-    line: 'Assembly Line B',
-    currentOrder: 'WO-2024-1548',
-    unitsCompleted: 280,
-    targetUnits: 400,
-    efficiency: 87,
-    status: 'running',
-    notes: 'Slight delay due to component issue - resolved'
-  },
-  {
-    line: 'CNC Department',
-    currentOrder: 'WO-2024-1542',
-    unitsCompleted: 75,
-    targetUnits: 100,
-    efficiency: 91,
-    status: 'paused',
-    notes: 'Paused for scheduled maintenance on Machine #3'
-  }
-];
-
-const generateCurrentHandoff = (): ShiftHandoff => ({
-  id: 'hf1',
-  date: new Date(),
-  outgoingShift: 'morning',
-  incomingShift: 'afternoon',
-  outgoingOperator: {
-    id: 'u4',
-    name: 'James Park',
-    avatar: 'JP'
-  },
-  incomingOperator: {
-    id: 'u8',
-    name: 'Robert Chen',
-    avatar: 'RC'
-  },
-  status: 'in_progress',
-  checklist: generateChecklist(),
-  activeIssues: generateActiveIssues(),
-  productionStatus: generateProductionStatus(),
-  generalNotes: 'Busy shift with good output. Watch CNC #3 after maintenance. New safety briefing scheduled for tomorrow morning.',
-  startedAt: new Date(Date.now() - 20 * 60 * 1000)
-});
-
-const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' }) => {
-  const [handoff, setHandoff] = useState<ShiftHandoff | null>(null);
+const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({
+  className = '',
+  data,
+  onToggleItem,
+  onStart,
+  onComplete,
+  onAcknowledge,
+  onSaveNotes,
+  onResolveIssue,
+}) => {
+  const handoffs = data ?? [];
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const handoff = handoffs.find(h => h.id === selectedId) ?? handoffs[0] ?? null;
   const [activeTab, setActiveTab] = useState<'checklist' | 'issues' | 'production' | 'notes'>('checklist');
-  const [expandedCategories, setExpandedCategories] = useState<Set<ItemCategory>>(new Set<ItemCategory>(['safety', 'production', 'quality', 'maintenance']));
+  const [expandedCategories, setExpandedCategories] = useState<Set<ItemCategory>>(new Set<ItemCategory>(['safety', 'production', 'quality', 'maintenance', 'general']));
+  const [notesDraft, setNotesDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setHandoff(generateCurrentHandoff());
-  }, []);
+    setNotesDraft(handoff?.generalNotes ?? '');
+  }, [handoff?.id, handoff?.generalNotes]);
+
+  const run = async (fn?: () => Promise<void>) => {
+    if (!fn) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const getShiftLabel = (shift: ShiftType): string => {
     switch (shift) {
       case 'morning': return 'Morning (6AM - 2PM)';
       case 'afternoon': return 'Afternoon (2PM - 10PM)';
       case 'night': return 'Night (10PM - 6AM)';
+      default: return 'Custom shift';
     }
   };
 
@@ -278,6 +141,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
       case 'maintenance': return '🔧';
       case 'inventory': return '📦';
       case 'personnel': return '👥';
+      default: return '📝';
     }
   };
 
@@ -289,7 +153,7 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
     }
   };
 
-  const getStatusColor = (status: ProductionStatus['status']): string => {
+  const getStatusColor = (status: 'running' | 'paused' | 'stopped' | 'changeover'): string => {
     switch (status) {
       case 'running': return '#22c55e';
       case 'paused': return '#f59e0b';
@@ -310,35 +174,18 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
     });
   };
 
-  const handleItemComplete = (itemId: string) => {
-    if (!handoff) return;
-    setHandoff({
-      ...handoff,
-      checklist: handoff.checklist.map(item =>
-        item.id === itemId
-          ? { ...item, isCompleted: !item.isCompleted, completedBy: 'You', completedAt: new Date() }
-          : item
-      )
-    });
-  };
-
-  const handleItemAcknowledge = (itemId: string) => {
-    if (!handoff) return;
-    setHandoff({
-      ...handoff,
-      checklist: handoff.checklist.map(item =>
-        item.id === itemId
-          ? { ...item, isAcknowledged: true, acknowledgedBy: 'You' }
-          : item
-      )
-    });
-  };
-
-  if (!handoff) return null;
+  if (!handoff) {
+    return (
+      <div className={`bg-white border border-gray-200 rounded-lg p-8 text-center ${className}`}>
+        <div className="text-4xl mb-2">🔄</div>
+        <h3 className="font-medium text-gray-800">No shift handoffs</h3>
+        <p className="text-sm text-gray-500">Handoffs recorded for your shifts appear here.</p>
+      </div>
+    );
+  }
 
   const completedItems = handoff.checklist.filter(i => i.isCompleted).length;
   const totalItems = handoff.checklist.length;
-  const requiresAck = handoff.checklist.filter(i => i.requiresAcknowledgment && !i.isAcknowledged).length;
 
   const groupedChecklist = handoff.checklist.reduce((acc, item) => {
     if (!acc[item.category]) acc[item.category] = [];
@@ -357,17 +204,9 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
         <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
           <div
             className="h-full bg-blue-600 rounded-full transition-all"
-            style={{ width: `${(completedItems / totalItems) * 100}%` }}
+            style={{ width: `${totalItems ? (completedItems / totalItems) * 100 : 0}%` }}
           ></div>
         </div>
-        {requiresAck > 0 && (
-          <div className="mt-2 flex items-center gap-2 text-amber-600">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <span className="text-sm">{requiresAck} items require acknowledgment</span>
-          </div>
-        )}
       </div>
 
       {/* Categorized Checklist */}
@@ -400,7 +239,8 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
                 <div key={item.id} className="p-3">
                   <div className="flex items-start gap-3">
                     <button
-                      onClick={() => handleItemComplete(item.id)}
+                      onClick={() => run(onToggleItem && (() => onToggleItem(handoff, item)))}
+                      disabled={busy || !onToggleItem || handoff.status === 'completed' || handoff.status === 'acknowledged'}
                       className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
                         item.isCompleted
                           ? 'bg-green-500 border-green-500 text-white'
@@ -437,24 +277,10 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
 
                       {item.isCompleted && (
                         <p className="text-xs text-gray-400 mt-1">
-                          Completed by {item.completedBy} at {item.completedAt?.toLocaleTimeString()}
+                          Completed{item.completedBy ? ` by ${item.completedBy}` : ''}{item.completedAt ? ` at ${item.completedAt.toLocaleTimeString()}` : ''}
                         </p>
                       )}
 
-                      {item.requiresAcknowledgment && item.isCompleted && !item.isAcknowledged && (
-                        <button
-                          onClick={() => handleItemAcknowledge(item.id)}
-                          className="mt-2 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded hover:bg-amber-200 transition-colors"
-                        >
-                          ✓ Acknowledge
-                        </button>
-                      )}
-
-                      {item.isAcknowledged && (
-                        <p className="text-xs text-green-600 mt-1">
-                          ✓ Acknowledged by {item.acknowledgedBy}
-                        </p>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -521,83 +347,102 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
                 </div>
               )}
             </div>
+            {issue.status !== 'resolved' && onResolveIssue && (
+              <div className="mt-3 flex justify-end">
+                <button
+                  onClick={() => {
+                    const resolution = window.prompt(`How was "${issue.title}" resolved?`);
+                    if (resolution) run(() => onResolveIssue(handoff, issue, resolution));
+                  }}
+                  disabled={busy}
+                  className="px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 disabled:opacity-50"
+                >
+                  Mark Resolved
+                </button>
+              </div>
+            )}
           </div>
         ))
       )}
     </div>
   );
 
-  const renderProduction = () => (
-    <div className="space-y-2">
-      {handoff.productionStatus.map(line => (
-        <div key={line.line} className="bg-white border border-gray-200 rounded-lg p-3">
-          <div className="flex justify-between items-start mb-3">
-            <div>
-              <h4 className="font-semibold text-gray-800">{line.line}</h4>
-              <p className="text-xs text-gray-500">Order: {line.currentOrder}</p>
+  const getMachineColor = (status: string): string => {
+    const v = status.toLowerCase();
+    if (/run|active|ok/.test(v)) return getStatusColor('running');
+    if (/pause|idle|wait/.test(v)) return getStatusColor('paused');
+    if (/change|setup/.test(v)) return getStatusColor('changeover');
+    return getStatusColor('stopped');
+  };
+
+  const renderProduction = () => {
+    const ps = handoff.productionStatus;
+    if (!ps) {
+      return (
+        <div className="bg-white border border-gray-200 rounded-lg p-8 text-center text-sm text-gray-500">
+          No production status was recorded with this handoff.
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-2">
+        <div className="grid grid-cols-5 gap-2">
+          {[
+            { label: 'Orders completed', value: ps.ordersCompleted },
+            { label: 'In progress', value: ps.ordersInProgress },
+            { label: 'Pending', value: ps.ordersPending },
+            { label: 'Units produced', value: ps.unitsProduced },
+            { label: 'Defects found', value: ps.defectsFound },
+          ].map(tile => (
+            <div key={tile.label} className="bg-white border border-gray-200 rounded-lg p-3 text-center">
+              <div className="text-xl font-bold text-gray-800">{tile.value}</div>
+              <div className="text-xs text-gray-500">{tile.label}</div>
             </div>
+          ))}
+        </div>
+        {ps.machines.map(machine => (
+          <div key={machine.id} className="bg-white border border-gray-200 rounded-lg p-3 flex justify-between items-center">
+            <h4 className="font-semibold text-gray-800">{machine.name}</h4>
             <span
               className="px-2 py-1 rounded text-xs font-medium text-white capitalize"
-              style={{ backgroundColor: getStatusColor(line.status) }}
+              style={{ backgroundColor: getMachineColor(machine.status) }}
             >
-              {line.status}
+              {machine.status}
             </span>
           </div>
+        ))}
+      </div>
+    );
+  };
 
-          <div className="mb-3">
-            <div className="flex justify-between text-sm mb-1">
-              <span className="text-gray-600">Progress</span>
-              <span className="font-medium">{line.unitsCompleted} / {line.targetUnits} units</span>
-            </div>
-            <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-blue-600 rounded-full"
-                style={{ width: `${(line.unitsCompleted / line.targetUnits) * 100}%` }}
-              ></div>
-            </div>
-          </div>
-
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Efficiency:</span>
-              <span className={`font-bold ${line.efficiency >= 90 ? 'text-green-600' : line.efficiency >= 80 ? 'text-amber-600' : 'text-red-600'}`}>
-                {line.efficiency}%
-              </span>
-            </div>
-          </div>
-
-          {line.notes && (
-            <p className="mt-3 text-xs text-gray-500 bg-gray-50 p-2 rounded">
-              📝 {line.notes}
-            </p>
-          )}
-        </div>
-      ))}
-    </div>
-  );
+  const editable = handoff.status === 'pending' || handoff.status === 'in_progress';
 
   const renderNotes = () => (
     <div className="space-y-2">
       <div className="bg-white border border-gray-200 rounded-lg p-3">
-        <h4 className="font-semibold text-gray-800 mb-3">General Notes from Outgoing Shift</h4>
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-700 whitespace-pre-wrap">{handoff.generalNotes}</p>
-        </div>
-        <p className="text-xs text-gray-400 mt-2">
-          From {handoff.outgoingOperator.name} • {handoff.startedAt?.toLocaleTimeString()}
-        </p>
-      </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg p-3">
-        <h4 className="font-semibold text-gray-800 mb-3">Add Notes for Incoming Shift</h4>
+        <h4 className="font-semibold text-gray-800 mb-3">Notes for Incoming Shift</h4>
         <textarea
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          rows={4}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-50"
+          rows={5}
+          value={notesDraft}
+          onChange={(e) => setNotesDraft(e.target.value)}
+          disabled={!editable}
           placeholder="Add any additional notes or observations..."
         ></textarea>
-        <button className="mt-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
-          Save Notes
-        </button>
+        <div className="flex items-center justify-between mt-2">
+          <p className="text-xs text-gray-400">
+            From {handoff.outgoingOperator.name}{handoff.startedAt ? ` • started ${handoff.startedAt.toLocaleTimeString()}` : ''}
+          </p>
+          {editable && onSaveNotes && (
+            <button
+              onClick={() => run(() => onSaveNotes(handoff, notesDraft))}
+              disabled={busy || notesDraft === (handoff.generalNotes ?? '')}
+              className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+            >
+              Save Notes
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -611,6 +456,19 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
           <p className="text-sm text-gray-600">Digital shift handover interface</p>
         </div>
         <div className="flex items-center gap-2">
+          {handoffs.length > 1 && (
+            <select
+              value={handoff.id}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="px-2 py-1 border border-gray-300 rounded-lg text-sm bg-white"
+            >
+              {handoffs.map(h => (
+                <option key={h.id} value={h.id}>
+                  {h.date.toLocaleDateString()} {h.outgoingShift} → {h.incomingShift}{h.area ? ` • ${h.area}` : ''} ({h.status.replace('_', ' ')})
+                </option>
+              ))}
+            </select>
+          )}
           <span className={`px-3 py-1 rounded-full text-sm font-medium ${
             handoff.status === 'completed' ? 'bg-green-100 text-green-700' :
             handoff.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
@@ -678,20 +536,52 @@ const HandoffChecklists: React.FC<HandoffChecklistsProps> = ({ className = '' })
       {activeTab === 'production' && renderProduction()}
       {activeTab === 'notes' && renderNotes()}
 
+      {error && (
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+      )}
+
       {/* Action Buttons */}
       <div className="mt-6 flex justify-end gap-3">
-        <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-          Save Draft
-        </button>
-        <button
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
-          disabled={completedItems < totalItems}
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-          Complete Handoff
-        </button>
+        {handoff.status === 'pending' && onStart && (
+          <button
+            onClick={() => run(() => onStart(handoff))}
+            disabled={busy}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+          >
+            Start Handoff
+          </button>
+        )}
+        {handoff.status === 'in_progress' && onComplete && (
+          <button
+            onClick={() => run(() => onComplete(handoff))}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+            disabled={busy || completedItems < totalItems}
+            title={completedItems < totalItems ? 'Complete every checklist item first' : undefined}
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+            Complete Handoff
+          </button>
+        )}
+        {handoff.status === 'completed' && onAcknowledge && (
+          <button
+            onClick={() => {
+              const notes = window.prompt('Acknowledgement notes (optional)') ?? undefined;
+              if (notes !== undefined) run(() => onAcknowledge(handoff, notes));
+            }}
+            disabled={busy}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+          >
+            Acknowledge as Incoming Shift
+          </button>
+        )}
+        {handoff.status === 'acknowledged' && (
+          <span className="text-sm text-green-700">
+            ✓ Acknowledged by {handoff.incomingOperator?.name ?? 'incoming shift'}
+            {handoff.acknowledgedAt ? ` at ${handoff.acknowledgedAt.toLocaleString()}` : ''}
+          </span>
+        )}
       </div>
     </div>
   );

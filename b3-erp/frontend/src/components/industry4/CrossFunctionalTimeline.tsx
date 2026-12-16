@@ -38,169 +38,46 @@ export interface Project {
 interface CrossFunctionalTimelineProps {
   className?: string;
   projectId?: string;
+  /** Projects and their milestones, e.g. from customer portal records. */
+  data?: Project[];
+  /** Saves a milestone's new status; the page reloads the data afterwards. */
+  onUpdateMilestone?: (project: Project, milestone: Milestone, status: MilestoneStatus) => Promise<void>;
 }
 
-// Mock data
-const generateProject = (): Project => ({
-  id: 'PRJ-2024-022',
-  name: 'Customer Project Alpha',
-  customer: 'Acme Corporation',
-  startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-  endDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-  status: 'on_track',
-  overallProgress: 58,
-  milestones: [
-    {
-      id: 'ms1',
-      name: 'Order Confirmation',
-      description: 'Sales order finalized and confirmed with customer',
-      type: 'sales',
-      status: 'completed',
-      plannedDate: new Date(Date.now() - 28 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 29 * 24 * 60 * 60 * 1000),
-      owner: 'Lisa Chen',
-      ownerAvatar: 'LC',
-      department: 'Sales',
-      dependencies: [],
-      progress: 100,
-      notes: 'Signed ahead of schedule'
-    },
-    {
-      id: 'ms2',
-      name: 'Design Review',
-      description: 'Engineering design review and approval',
-      type: 'engineering',
-      status: 'completed',
-      plannedDate: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
-      owner: 'Tom Wright',
-      ownerAvatar: 'TW',
-      department: 'Engineering',
-      dependencies: ['ms1'],
-      progress: 100,
-      attachments: 5
-    },
-    {
-      id: 'ms3',
-      name: 'Material Procurement',
-      description: 'All materials ordered and delivery scheduled',
-      type: 'procurement',
-      status: 'completed',
-      plannedDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 12 * 24 * 60 * 60 * 1000),
-      owner: 'Emily Watson',
-      ownerAvatar: 'EW',
-      department: 'Procurement',
-      dependencies: ['ms2'],
-      progress: 100,
-      notes: '2 days delay due to supplier lead time'
-    },
-    {
-      id: 'ms4',
-      name: 'Production Start',
-      description: 'Manufacturing production begins',
-      type: 'production',
-      status: 'completed',
-      plannedDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      actualDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      owner: 'James Park',
-      ownerAvatar: 'JP',
-      department: 'Production',
-      dependencies: ['ms3'],
-      progress: 100
-    },
-    {
-      id: 'ms5',
-      name: 'Phase 1 Complete',
-      description: 'First batch production completed',
-      type: 'production',
-      status: 'in_progress',
-      plannedDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      owner: 'James Park',
-      ownerAvatar: 'JP',
-      department: 'Production',
-      dependencies: ['ms4'],
-      progress: 75,
-      notes: 'On track for completion',
-      comments: 3
-    },
-    {
-      id: 'ms6',
-      name: 'Quality Inspection',
-      description: 'Full quality inspection and testing',
-      type: 'quality',
-      status: 'upcoming',
-      plannedDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      owner: 'Mike Rodriguez',
-      ownerAvatar: 'MR',
-      department: 'Quality',
-      dependencies: ['ms5'],
-      progress: 0
-    },
-    {
-      id: 'ms7',
-      name: 'Phase 2 Complete',
-      description: 'Final batch production completed',
-      type: 'production',
-      status: 'upcoming',
-      plannedDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000),
-      owner: 'James Park',
-      ownerAvatar: 'JP',
-      department: 'Production',
-      dependencies: ['ms6'],
-      progress: 0
-    },
-    {
-      id: 'ms8',
-      name: 'Final QC & Packaging',
-      description: 'Final quality check and packaging for shipment',
-      type: 'quality',
-      status: 'upcoming',
-      plannedDate: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000),
-      owner: 'Mike Rodriguez',
-      ownerAvatar: 'MR',
-      department: 'Quality',
-      dependencies: ['ms7'],
-      progress: 0
-    },
-    {
-      id: 'ms9',
-      name: 'Shipment',
-      description: 'Products shipped to customer',
-      type: 'shipping',
-      status: 'upcoming',
-      plannedDate: new Date(Date.now() + 35 * 24 * 60 * 60 * 1000),
-      owner: 'Sarah Chen',
-      ownerAvatar: 'SC',
-      department: 'Logistics',
-      dependencies: ['ms8'],
-      progress: 0
-    },
-    {
-      id: 'ms10',
-      name: 'Customer Delivery',
-      description: 'Delivery confirmed at customer site',
-      type: 'delivery',
-      status: 'upcoming',
-      plannedDate: new Date(Date.now() + 42 * 24 * 60 * 60 * 1000),
-      owner: 'Lisa Chen',
-      ownerAvatar: 'LC',
-      department: 'Sales',
-      dependencies: ['ms9'],
-      progress: 0
-    }
-  ]
-});
+const UPDATABLE_STATUSES: MilestoneStatus[] = ['upcoming', 'in_progress', 'completed', 'delayed'];
 
-const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ className = '' }) => {
-  const [project, setProject] = useState<Project | null>(null);
+const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ className = '', projectId, data, onUpdateMilestone }) => {
+  const projects = data ?? [];
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(projectId ?? null);
+  const project = projects.find(p => p.id === selectedProjectId) ?? projects[0] ?? null;
   const [viewMode, setViewMode] = useState<'timeline' | 'list' | 'gantt'>('timeline');
   const [filterType, setFilterType] = useState<MilestoneType | 'all'>('all');
-  const [selectedMilestone, setSelectedMilestone] = useState<Milestone | null>(null);
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>(null);
+  const selectedMilestone = project?.milestones.find(m => m.id === selectedMilestoneId) ?? null;
+  const setSelectedMilestone = (m: Milestone | null) => setSelectedMilestoneId(m?.id ?? null);
+  const [statusDraft, setStatusDraft] = useState<MilestoneStatus>('upcoming');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setProject(generateProject());
-  }, []);
+    if (selectedMilestone) setStatusDraft(selectedMilestone.status);
+    setError(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedMilestoneId]);
+
+  const saveStatus = async () => {
+    if (!project || !selectedMilestone || !onUpdateMilestone) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await onUpdateMilestone(project, selectedMilestone, statusDraft);
+      setSelectedMilestone(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update the milestone');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const getMilestoneTypeColor = (type: MilestoneType): string => {
     switch (type) {
@@ -244,7 +121,15 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
     return Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   };
 
-  if (!project) return null;
+  if (!project) {
+    return (
+      <div className={`bg-white border border-gray-200 rounded-lg p-8 text-center ${className}`}>
+        <div className="text-4xl mb-2">📅</div>
+        <h3 className="font-medium text-gray-800">No project milestones</h3>
+        <p className="text-sm text-gray-500">Milestones shared with customers on the portal appear here.</p>
+      </div>
+    );
+  }
 
   const filteredMilestones = project.milestones.filter(m =>
     filterType === 'all' || m.type === filterType
@@ -540,6 +425,17 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
           <p className="text-sm text-gray-600">Unified view of sales, production, and delivery milestones</p>
         </div>
         <div className="flex gap-2">
+          {projects.length > 1 && (
+            <select
+              value={project.id}
+              onChange={(e) => setSelectedProjectId(e.target.value)}
+              className="px-2 py-1.5 border border-gray-300 rounded text-sm bg-white"
+            >
+              {projects.map(p => (
+                <option key={p.id} value={p.id}>{p.name} — {p.customer}</option>
+              ))}
+            </select>
+          )}
           {(['timeline', 'list', 'gantt'] as const).map(mode => (
             <button
               key={mode}
@@ -689,14 +585,27 @@ const CrossFunctionalTimeline: React.FC<CrossFunctionalTimelineProps> = ({ class
               </div>
             )}
 
-            <div className="flex justify-end gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                View Details
-              </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Update Status
-              </button>
-            </div>
+            {onUpdateMilestone && (
+              <div className="flex justify-end items-center gap-2">
+                {error && <span className="text-xs text-red-600 mr-auto">{error}</span>}
+                <select
+                  value={statusDraft}
+                  onChange={(e) => setStatusDraft(e.target.value as MilestoneStatus)}
+                  className="px-2 py-2 border border-gray-300 rounded-lg text-sm"
+                >
+                  {UPDATABLE_STATUSES.map(st => (
+                    <option key={st} value={st}>{st.replace('_', ' ')}</option>
+                  ))}
+                </select>
+                <button
+                  onClick={saveStatus}
+                  disabled={saving || statusDraft === selectedMilestone.status}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {saving ? 'Saving…' : 'Update Status'}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

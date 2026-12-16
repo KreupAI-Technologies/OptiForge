@@ -39,58 +39,98 @@ export interface QualityCheck {
   value?: string;
 }
 
+export type WorkstationQuickAction = 'emergency' | 'supervisor' | 'material' | 'docs';
+
 export interface OperatorWorkstationProps {
   operatorId?: string;
   operatorName?: string;
-  currentJob?: CurrentJob;
-  onJobAction?: (action: string, jobId: string, data?: Record<string, unknown>) => void;
-  onQuantityUpdate?: (completed: number, scrap: number) => void;
-  onQualityCheck?: (checks: QualityCheck[]) => void;
-  onMaintenanceRequest?: (type: string, description: string) => void;
+  /** The work order running at the selected workstation; none shows an idle screen. */
+  currentJob?: CurrentJob | null;
+  /** Workstations to choose from (from /production/operator-workstations). */
+  workstations?: { id: string; label: string }[];
+  selectedWorkstationId?: string;
+  onSelectWorkstation?: (id: string) => void;
+  /** Each handler calls the API; local state only changes once it succeeds. */
+  onJobAction?: (action: string, jobId: string, data?: Record<string, unknown>) => Promise<void> | void;
+  onQuantityUpdate?: (completed: number, scrap: number) => Promise<void> | void;
+  onQualityCheck?: (checks: QualityCheck[]) => Promise<void> | void;
+  onMaintenanceRequest?: (type: string, description: string) => Promise<void> | void;
+  onQuickAction?: (action: WorkstationQuickAction) => Promise<void> | void;
   className?: string;
 }
 
-// Fixed date for consistent rendering
-const MOCK_NOW = new Date('2024-03-10T14:30:00').getTime();
-
-// Mock data
-const generateMockJob = (): CurrentJob => ({
-  id: 'JOB-001',
-  workOrderId: 'WO-2024-1847',
-  productName: 'Assembly Unit A-7',
-  operationName: 'Final Assembly',
-  targetQuantity: 150,
-  completedQuantity: 87,
-  scrapQuantity: 3,
-  startTime: new Date(MOCK_NOW - 3 * 60 * 60 * 1000),
-  status: 'in_progress',
-  machineId: 'MC-04',
-  machineName: 'Assembly Station 4',
-});
-
-const mockQualityChecks: QualityCheck[] = [
-  { id: 'qc1', name: 'Dimension A', specification: '25.0 ± 0.1 mm', result: 'pending' },
-  { id: 'qc2', name: 'Dimension B', specification: '15.5 ± 0.05 mm', result: 'pending' },
-  { id: 'qc3', name: 'Surface Finish', specification: 'Ra ≤ 1.6 μm', result: 'pending' },
-  { id: 'qc4', name: 'Visual Inspection', specification: 'No defects', result: 'pending' },
+/** Generic in-process checks; the result of each is recorded when submitted. */
+const DEFAULT_QUALITY_CHECKS: QualityCheck[] = [
+  { id: 'qc1', name: 'Critical dimensions', specification: 'Per drawing tolerance', result: 'pending' },
+  { id: 'qc2', name: 'Surface finish', specification: 'Per drawing / work instruction', result: 'pending' },
+  { id: 'qc3', name: 'Visual inspection', specification: 'No visible defects', result: 'pending' },
 ];
+
+const SETUP_TASKS = [
+  { id: 1, task: 'Load raw materials', icon: '📦' },
+  { id: 2, task: 'Verify machine settings', icon: '⚙️' },
+  { id: 3, task: 'Check tooling condition', icon: '🔧' },
+  { id: 4, task: 'Review work instructions', icon: '📋' },
+  { id: 5, task: 'Perform first piece inspection', icon: '🔍' },
+];
+
+const IDLE_JOB: CurrentJob = {
+  id: '',
+  workOrderId: 'No work order',
+  productName: 'Nothing assigned to this workstation',
+  operationName: '',
+  targetQuantity: 0,
+  completedQuantity: 0,
+  scrapQuantity: 0,
+  status: 'not_started',
+  machineId: '',
+  machineName: '—',
+};
 
 export function OperatorWorkstation({
   operatorName = 'Operator',
   currentJob: initialJob,
+  workstations = [],
+  selectedWorkstationId,
+  onSelectWorkstation,
   onJobAction,
   onQuantityUpdate,
   onQualityCheck,
   onMaintenanceRequest,
+  onQuickAction,
   className = '',
 }: OperatorWorkstationProps) {
   const [mode, setMode] = useState<WorkstationMode>('production');
-  const [job, setJob] = useState<CurrentJob>(initialJob || generateMockJob());
+  const [job, setJob] = useState<CurrentJob>(initialJob ?? IDLE_JOB);
+  const hasJob = !!initialJob;
   const [elapsedTime, setElapsedTime] = useState('0:00:00');
   const [showConfirmDialog, setShowConfirmDialog] = useState<string | null>(null);
-  const [qualityChecks, setQualityChecks] = useState<QualityCheck[]>(mockQualityChecks);
+  const [qualityChecks, setQualityChecks] = useState<QualityCheck[]>(DEFAULT_QUALITY_CHECKS);
   const [countInput, setCountInput] = useState({ good: 0, scrap: 0 });
   const [maintenanceNote, setMaintenanceNote] = useState('');
+  const [setupDone, setSetupDone] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  useEffect(() => {
+    setJob(initialJob ?? IDLE_JOB);
+    setSetupDone(new Set());
+  }, [initialJob]);
+
+  const run = useCallback(async (fn: () => Promise<void> | void, success: string) => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await fn();
+      setFeedback({ ok: true, text: success });
+      return true;
+    } catch (e) {
+      setFeedback({ ok: false, text: e instanceof Error ? e.message : 'Action failed' });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
 
   // Update elapsed time
   useEffect(() => {
@@ -108,14 +148,14 @@ export function OperatorWorkstation({
     }
   }, [job.status, job.startTime]);
 
-  const handleJobAction = useCallback((action: string) => {
+  const handleJobAction = useCallback(async (action: string) => {
+    setShowConfirmDialog(null);
+    if (!hasJob || !onJobAction) return;
+    const ok = await run(() => onJobAction(action, job.id), `Job ${action === 'complete' ? 'completed' : action === 'pause' ? 'paused' : action === 'resume' ? 'resumed' : 'started'}`);
+    if (!ok) return;
     switch (action) {
       case 'start':
-        setJob(prev => ({
-          ...prev,
-          status: 'in_progress',
-          startTime: new Date(),
-        }));
+        setJob(prev => ({ ...prev, status: 'in_progress', startTime: prev.startTime ?? new Date() }));
         break;
       case 'pause':
         setJob(prev => ({ ...prev, status: 'paused' }));
@@ -127,17 +167,18 @@ export function OperatorWorkstation({
         setJob(prev => ({ ...prev, status: 'completed' }));
         break;
     }
-    onJobAction?.(action, job.id);
-    setShowConfirmDialog(null);
-  }, [job.id, onJobAction]);
+  }, [hasJob, job.id, onJobAction, run]);
 
-  const handleQuantitySubmit = () => {
+  const handleQuantitySubmit = async () => {
+    if (!onQuantityUpdate) return;
+    const { good, scrap } = countInput;
+    const ok = await run(() => onQuantityUpdate(good, scrap), `Recorded ${good} good and ${scrap} scrap`);
+    if (!ok) return;
     setJob(prev => ({
       ...prev,
-      completedQuantity: prev.completedQuantity + countInput.good,
-      scrapQuantity: prev.scrapQuantity + countInput.scrap,
+      completedQuantity: prev.completedQuantity + good,
+      scrapQuantity: prev.scrapQuantity + scrap,
     }));
-    onQuantityUpdate?.(countInput.good, countInput.scrap);
     setCountInput({ good: 0, scrap: 0 });
   };
 
@@ -149,18 +190,29 @@ export function OperatorWorkstation({
     );
   };
 
-  const submitQualityChecks = () => {
-    onQualityCheck?.(qualityChecks);
-    setQualityChecks(mockQualityChecks);
+  const submitQualityChecks = async () => {
+    if (!onQualityCheck) return;
+    const failed = qualityChecks.filter(c => c.result === 'fail').length;
+    const ok = await run(
+      () => onQualityCheck(qualityChecks),
+      failed ? `${failed} failed check(s) raised as a nonconformance` : 'All checks passed and recorded',
+    );
+    if (ok) setQualityChecks(DEFAULT_QUALITY_CHECKS);
   };
 
-  const submitMaintenanceRequest = (type: string) => {
-    onMaintenanceRequest?.(type, maintenanceNote);
-    setMaintenanceNote('');
+  const submitMaintenanceRequest = async (type: string) => {
     setShowConfirmDialog(null);
+    if (!onMaintenanceRequest) return;
+    const ok = await run(() => onMaintenanceRequest(type, maintenanceNote), `${type} maintenance request raised`);
+    if (ok) setMaintenanceNote('');
   };
 
-  const progress = Math.round((job.completedQuantity / job.targetQuantity) * 100);
+  const quickAction = (action: WorkstationQuickAction, label: string) => {
+    if (!onQuickAction) return;
+    run(() => onQuickAction(action), label);
+  };
+
+  const progress = job.targetQuantity ? Math.round((job.completedQuantity / job.targetQuantity) * 100) : 0;
 
   const getStatusColor = (status: JobStatus) => {
     switch (status) {
@@ -227,7 +279,8 @@ export function OperatorWorkstation({
         {job.status === 'not_started' && (
           <button
             onClick={() => setShowConfirmDialog('start')}
-            className="col-span-2 bg-green-600 hover:bg-green-700 text-white text-3xl font-bold py-10 rounded-2xl transition-colors active:scale-95"
+            disabled={!hasJob || busy}
+            className="col-span-2 disabled:opacity-50 bg-green-600 hover:bg-green-700 text-white text-3xl font-bold py-10 rounded-2xl transition-colors active:scale-95"
           >
             <span className="text-5xl mb-2 block">▶️</span>
             START JOB
@@ -451,19 +504,19 @@ export function OperatorWorkstation({
         <p className="text-gray-400 mb-3">Complete setup checklist before starting production</p>
 
         <div className="space-y-2">
-          {[
-            { id: 1, task: 'Load raw materials', icon: '📦' },
-            { id: 2, task: 'Verify machine settings', icon: '⚙️' },
-            { id: 3, task: 'Check tooling condition', icon: '🔧' },
-            { id: 4, task: 'Review work instructions', icon: '📋' },
-            { id: 5, task: 'Perform first piece inspection', icon: '🔍' },
-          ].map(item => (
+          {SETUP_TASKS.map(item => (
             <label
               key={item.id}
               className="flex items-center gap-2 p-3 bg-gray-700 rounded-xl cursor-pointer hover:bg-gray-650 transition-colors"
             >
               <input
                 type="checkbox"
+                checked={setupDone.has(item.id)}
+                onChange={() => setSetupDone(prev => {
+                  const next = new Set(prev);
+                  if (next.has(item.id)) next.delete(item.id); else next.add(item.id);
+                  return next;
+                })}
                 className="w-8 h-8 rounded-lg accent-green-600"
               />
               <span className="text-3xl">{item.icon}</span>
@@ -472,8 +525,15 @@ export function OperatorWorkstation({
           ))}
         </div>
 
-        <button className="w-full mt-6 py-4 bg-green-600 hover:bg-green-700 text-white text-xl font-bold rounded-xl transition-colors">
-          SETUP COMPLETE
+        <button
+          onClick={async () => {
+            await handleJobAction('start');
+            setMode('production');
+          }}
+          disabled={busy || !hasJob || job.status !== 'not_started' || setupDone.size < SETUP_TASKS.length}
+          className="w-full mt-6 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white text-xl font-bold rounded-xl transition-colors"
+        >
+          SETUP COMPLETE — START JOB
         </button>
       </div>
     </div>
@@ -489,7 +549,19 @@ export function OperatorWorkstation({
           </div>
           <div>
             <p className="text-white text-xl font-bold">{operatorName}</p>
-            <p className="text-gray-400">{job.machineName}</p>
+            {workstations.length > 0 ? (
+              <select
+                value={selectedWorkstationId ?? ''}
+                onChange={e => onSelectWorkstation?.(e.target.value)}
+                className="bg-gray-700 text-gray-200 rounded px-2 py-1 mt-1"
+              >
+                {workstations.map(w => (
+                  <option key={w.id} value={w.id}>{w.label}</option>
+                ))}
+              </select>
+            ) : (
+              <p className="text-gray-400">No workstations set up</p>
+            )}
           </div>
         </div>
         <div className="text-right">
@@ -526,6 +598,11 @@ export function OperatorWorkstation({
 
       {/* Content */}
       <div className="p-4">
+        {feedback && (
+          <div className={`mb-3 rounded-xl px-4 py-3 text-lg ${feedback.ok ? 'bg-green-900 text-green-200' : 'bg-red-900 text-red-200'}`}>
+            {feedback.text}
+          </div>
+        )}
         {mode === 'production' && renderProductionMode()}
         {mode === 'quality' && renderQualityMode()}
         {mode === 'maintenance' && renderMaintenanceMode()}
@@ -535,16 +612,32 @@ export function OperatorWorkstation({
       {/* Quick Actions Footer */}
       <div className="fixed bottom-0 left-0 right-0 bg-gray-800 border-t border-gray-700 px-4 py-3">
         <div className="grid grid-cols-4 gap-2">
-          <button className="py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl transition-colors active:scale-95">
+          <button
+            onClick={() => setShowConfirmDialog('emergency')}
+            disabled={busy || !onQuickAction}
+            className="py-3 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-bold rounded-xl transition-colors active:scale-95"
+          >
             🚨 EMERGENCY
           </button>
-          <button className="py-3 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-xl transition-colors active:scale-95">
+          <button
+            onClick={() => quickAction('supervisor', 'Supervisor called')}
+            disabled={busy || !onQuickAction}
+            className="py-3 bg-yellow-600 hover:bg-yellow-700 disabled:opacity-50 text-white font-bold rounded-xl transition-colors active:scale-95"
+          >
             👤 SUPERVISOR
           </button>
-          <button className="py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition-colors active:scale-95">
+          <button
+            onClick={() => quickAction('material', 'Material requested')}
+            disabled={busy || !onQuickAction}
+            className="py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold rounded-xl transition-colors active:scale-95"
+          >
             📦 MATERIAL
           </button>
-          <button className="py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors active:scale-95">
+          <button
+            onClick={() => quickAction('docs', 'Opening work order documents')}
+            disabled={!onQuickAction || !hasJob}
+            className="py-3 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-xl transition-colors active:scale-95"
+          >
             📋 DOCS
           </button>
         </div>
@@ -564,6 +657,9 @@ export function OperatorWorkstation({
             )}
             {showConfirmDialog === 'complete' && (
               <p className="text-gray-300 text-lg mb-3">Are you sure you want to complete this job?</p>
+            )}
+            {showConfirmDialog === 'emergency' && (
+              <p className="text-gray-300 text-lg mb-3">Raise an emergency stop: an urgent maintenance request and an alert to the supervisors?</p>
             )}
             {showConfirmDialog.startsWith('maintenance') && (
               <>
@@ -587,6 +683,9 @@ export function OperatorWorkstation({
                 onClick={() => {
                   if (showConfirmDialog.startsWith('maintenance')) {
                     submitMaintenanceRequest(showConfirmDialog.split('-')[1]);
+                  } else if (showConfirmDialog === 'emergency') {
+                    setShowConfirmDialog(null);
+                    quickAction('emergency', 'Emergency raised: maintenance and supervisors alerted');
                   } else {
                     handleJobAction(showConfirmDialog);
                   }
