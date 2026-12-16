@@ -7,8 +7,10 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
+import { SetSavingsBaselineDto } from '../dto/savings-initiative.dto';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
 import { SavingsInitiativeService } from '../services/savings-initiative.service';
 
@@ -56,6 +58,16 @@ export class SavingsInitiativeController {
     @Body(new EntityBodyPipe(SavingsInitiative)) data: Partial<SavingsInitiative>,
   ): Promise<SavingsInitiative> {
     return this.savingsInitiativeService.update(companyId, id, data);
+  }
+
+  /** Records the baseline and current spend, then recalculates savings. */
+  @Put(':id/baseline')
+  setBaseline(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: SetSavingsBaselineDto,
+  ): Promise<SavingsInitiative> {
+    return this.savingsInitiativeService.setBaseline(companyId, id, body);
   }
 
   @Post(':id/calculate')

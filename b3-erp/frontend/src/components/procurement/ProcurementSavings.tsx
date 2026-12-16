@@ -3,13 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import {
   DollarSign, TrendingUp, Target, Zap, BarChart3, Award, Plus,
-  Edit, Trash2, Download, RefreshCw, Settings, CheckCircle, XCircle,
+  Edit, Trash2, Download, RefreshCw, CheckCircle, XCircle,
   AlertCircle, FileText, Calendar, Star, TrendingDown, Activity,
   Percent, Package, Clock, Filter, Search, Eye, Send, ArrowUpRight
 } from 'lucide-react';
 import { procurementSavingsService } from '@/services/procurement-savings.service';
 import { procurementPagesService } from '@/services/procurement-pages.service';
 import { exportToCsv } from '@/lib/export';
+import { ComparePeriodsModal, SavingsBaselinesModal } from './ProcurementSavingsModals';
 import {
   LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -131,6 +132,8 @@ const ProcurementSavings: React.FC = () => {
   const totalInitiatives = savingsInitiatives.length;
 
   const [calculating, setCalculating] = useState(false);
+  const [baselinesOpen, setBaselinesOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   // Handler functions
   // Recompute realized/projected savings for every loaded initiative via the
@@ -157,9 +160,9 @@ const ProcurementSavings: React.FC = () => {
     }
   };
 
+  // Progress tracking lives on the Tracking tab.
   const handleTrackInitiatives = () => {
-    console.log('Tracking savings initiatives...', savingsInitiatives);
-    alert(`Track Savings Initiatives - Active: ${savingsInitiatives.filter(i => i.status === 'active').length}, Completed: ${savingsInitiatives.filter(i => i.status === 'completed').length}`);
+    setActiveTab('tracking');
   };
 
   const handleExportReports = () => {
@@ -187,8 +190,7 @@ const ProcurementSavings: React.FC = () => {
   };
 
   const handleComparePeriods = () => {
-    console.log('Comparing periods...');
-    alert('Compare Savings Periods - This would show period-over-period comparison of savings, categories, types, and trends.');
+    setCompareOpen(true);
   };
 
   const handleCreateInitiative = async () => {
@@ -247,18 +249,13 @@ const ProcurementSavings: React.FC = () => {
   };
 
   const handleManageBaselines = () => {
-    console.log('Managing baselines...');
-    alert('Manage Savings Baselines - This would open baseline creation, validation, and audit trail management.');
+    setBaselinesOpen(true);
   };
 
   const handleRefresh = () => {
     void loadInitiatives();
   };
 
-  const handleSettings = () => {
-    console.log('Opening savings settings...');
-    alert('Procurement Savings Settings - Configure program targets, savings types, calculation methods, and baseline requirements.');
-  };
   return (
     <div className="p-6">
       {/* Header */}
@@ -301,14 +298,6 @@ const ProcurementSavings: React.FC = () => {
             >
               <RefreshCw className="h-4 w-4" />
               <span>Refresh</span>
-            </button>
-            <button
-              onClick={handleSettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-              title="Settings"
-            >
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
             </button>
           </div>
         </div>
@@ -443,7 +432,10 @@ const ProcurementSavings: React.FC = () => {
               </div>
               <div className="text-2xl font-bold text-gray-900">$24.5K</div>
               <div className="text-xs text-amber-600 mt-1">8 initiatives awaiting</div>
-              <button className="mt-2 text-xs text-amber-700 hover:text-amber-800 font-medium">
+              <button
+                onClick={() => setActiveTab('initiatives')}
+                className="mt-2 text-xs text-amber-700 hover:text-amber-800 font-medium"
+              >
                 Review Now →
               </button>
             </div>
@@ -978,6 +970,16 @@ const ProcurementSavings: React.FC = () => {
           </div>
         </div>
       )}
+      <SavingsBaselinesModal
+        open={baselinesOpen}
+        onClose={() => setBaselinesOpen(false)}
+        onSaved={() => void loadInitiatives()}
+      />
+      <ComparePeriodsModal
+        open={compareOpen}
+        initiatives={savingsInitiatives}
+        onClose={() => setCompareOpen(false)}
+      />
     </div>
   );
 };

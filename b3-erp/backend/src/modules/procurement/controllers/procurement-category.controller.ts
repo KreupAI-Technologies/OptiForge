@@ -7,10 +7,18 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
+import {
+  AssignCategorySuppliersDto,
+  SetCategoryBudgetDto,
+} from '../dto/procurement-category.dto';
 import { ProcurementCategory } from '../entities/procurement-category.entity';
-import { ProcurementCategoryService } from '../services/procurement-category.service';
+import {
+  CategoryAnalytics,
+  ProcurementCategoryService,
+} from '../services/procurement-category.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('procurement/categories')
@@ -45,6 +53,34 @@ export class ProcurementCategoryController {
     @Param('id') id: string,
   ): Promise<ProcurementCategory> {
     return this.procurementCategoryService.findOne(companyId, id);
+  }
+
+  /** Spend with the assigned suppliers, savings initiatives, sourcing strategies. */
+  @Get(':id/analytics')
+  analytics(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CategoryAnalytics> {
+    return this.procurementCategoryService.analytics(companyId, id);
+  }
+
+  /** Replaces the supplier assignments (vendor, role, allocation %). */
+  @Put(':id/suppliers')
+  assignSuppliers(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: AssignCategorySuppliersDto,
+  ): Promise<ProcurementCategory> {
+    return this.procurementCategoryService.assignSuppliers(companyId, id, body);
+  }
+
+  @Put(':id/budget')
+  setBudget(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body() body: SetCategoryBudgetDto,
+  ): Promise<ProcurementCategory> {
+    return this.procurementCategoryService.setBudget(companyId, id, body);
   }
 
   @Patch(':id')

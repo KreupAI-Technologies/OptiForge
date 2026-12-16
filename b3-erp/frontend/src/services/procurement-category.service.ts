@@ -22,8 +22,47 @@ export interface ProcurementCategory {
   savingsTarget: number;
   actualSavings: number;
   status: string;
+  supplierAssignments?: CategorySupplierAssignment[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+export interface CategorySupplierAssignment {
+  vendorId: string;
+  vendorName?: string;
+  role: 'primary' | 'secondary' | 'backup';
+  allocationPct?: number;
+}
+
+export interface CategoryAnalytics {
+  category: ProcurementCategory;
+  budgetUtilizationPct: number;
+  savingsAchievementPct: number;
+  supplierSpendYtd: number;
+  purchaseOrderCount: number;
+  supplierSpend: Array<{
+    vendorId: string;
+    vendorName: string;
+    role: string;
+    allocationPct: number | null;
+    spend: number;
+    orders: number;
+    sharePct: number;
+  }>;
+  savingsInitiatives: Array<{
+    id: string;
+    title: string;
+    status: string;
+    targetSavings: number;
+    actualSavings: number;
+  }>;
+  sourcingStrategies: Array<{
+    id: string;
+    name: string;
+    strategyType: string;
+    status: string;
+    progress: number;
+  }>;
 }
 
 export type UpsertProcurementCategoryPayload = Partial<
@@ -78,6 +117,31 @@ export const procurementCategoryService = {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });
+  },
+
+  /** Replaces the category's supplier assignments. */
+  async assignSuppliers(
+    id: string,
+    suppliers: CategorySupplierAssignment[],
+  ): Promise<ProcurementCategory> {
+    return request<ProcurementCategory>(`/procurement/categories/${id}/suppliers`, {
+      method: 'PUT',
+      body: JSON.stringify({ suppliers }),
+    });
+  },
+
+  async setBudget(
+    id: string,
+    payload: { budget: number; savingsTarget?: number },
+  ): Promise<ProcurementCategory> {
+    return request<ProcurementCategory>(`/procurement/categories/${id}/budget`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getAnalytics(id: string): Promise<CategoryAnalytics> {
+    return request<CategoryAnalytics>(`/procurement/categories/${id}/analytics`);
   },
 
   async deleteCategory(id: string): Promise<void> {

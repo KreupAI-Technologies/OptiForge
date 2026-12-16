@@ -3,12 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import {
   Package, TrendingUp, DollarSign, Users, BarChart3, Plus,
-  Edit, Trash2, Eye, Settings, Download, RefreshCw, AlertCircle,
+  Edit, Trash2, Eye, Download, RefreshCw, AlertCircle,
   CheckCircle, Target, Activity, PieChart, Layers, Tag, Shield,
   FileText, Share2, Filter, Search, ArrowUpRight, ArrowDownRight,
   AlertTriangle, Award
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { procurementCategoryService } from '@/services/procurement-category.service';
+import {
+  AssignSuppliersModal,
+  BudgetForecastModal,
+  CategoryAnalyticsModal,
+  SetBudgetModal,
+} from './CategoryManagementModals';
 import { exportToCsv } from '@/lib/export';
 import {
   LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
@@ -47,6 +54,11 @@ const CategoryManagement: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [suppliersFor, setSuppliersFor] = useState<Category | null>(null);
+  const [budgetFor, setBudgetFor] = useState<Category | null>(null);
+  const [analyticsFor, setAnalyticsFor] = useState<Category | null>(null);
+  const [forecastOpen, setForecastOpen] = useState(false);
+  const router = useRouter();
 
   const loadCategories = React.useCallback(async () => {
     try {
@@ -136,179 +148,15 @@ const CategoryManagement: React.FC = () => {
   };
 
   const handleAssignSuppliers = (category: Category) => {
-    console.log('Assigning suppliers to category:', category.id);
-    alert(`Assign Suppliers: ${category.name}
-
-Current Suppliers (${category.suppliers}):
-
-ASSIGNED SUPPLIERS:
-✓ Metal Works Inc (Primary)
-  - Rating: ⭐⭐⭐⭐⭐ 4.8/5
-  - Products: 45
-  - Annual Spend: $${Math.floor(Math.random() * 200000 + 100000).toLocaleString()}
-
-✓ Tech Components Ltd
-  - Rating: ⭐⭐⭐⭐ 4.5/5
-  - Products: 32
-  - Annual Spend: $${Math.floor(Math.random() * 150000 + 50000).toLocaleString()}
-
-AVAILABLE SUPPLIERS (${Math.floor(Math.random() * 20 + 10)}):
-
-☐ Global Materials Co
-  - Rating: ⭐⭐⭐⭐ 4.6/5
-  - Capabilities: ${category.name}
-  - Status: Pre-qualified
-
-☐ Industrial Supply Partners
-  - Rating: ⭐⭐⭐⭐⭐ 4.9/5
-  - Capabilities: ${category.name}
-  - Status: Pre-qualified
-
-SUPPLIER ASSIGNMENT CRITERIA:
-☑ Meets category certifications
-☑ Passed quality audit
-☑ Financial stability verified
-☑ Insurance requirements met
-☑ Contract terms agreed
-
-ACTIONS:
-• Add Supplier: [Search suppliers...]
-• Set Primary Supplier: [Select ▼]
-• Set Backup Suppliers: [Select ▼]
-• Define allocation %:
-  - Primary: [__]%
-  - Secondary: [__]%
-  - Tertiary: [__]%
-
-SUPPLIER PERFORMANCE REQUIREMENTS:
-• Minimum rating: 4.0/5
-• On-time delivery: >95%
-• Quality acceptance: >98%
-• Response time: <24 hours
-
-[Save Assignments] [Import from Template] [Cancel]`);
+    setSuppliersFor(category);
   };
 
   const handleSetBudget = (category: Category) => {
-    console.log('Setting budget for category:', category.id);
-    alert(`Set Budget: ${category.name}
-
-CURRENT BUDGET ALLOCATION
-
-Fiscal Year 2025:
-━━━━━━━━━━━━━━━━━━━━━
-• Total Annual Budget: $${category.budget.toLocaleString()}
-• Spent YTD: $${category.spent.toLocaleString()}
-• Remaining: $${(category.budget - category.spent).toLocaleString()}
-• Utilization: ${((category.spent / category.budget) * 100).toFixed(1)}%
-
-QUARTERLY BREAKDOWN:
-
-Q1 (Jan-Mar):
-• Budget: $${(category.budget * 0.25).toLocaleString()}
-• Spent: $${Math.floor(category.spent * 0.30).toLocaleString()}
-• Status: ${Math.random() > 0.5 ? 'Over budget ⚠' : 'On track ✓'}
-
-Q2 (Apr-Jun):
-• Budget: $${(category.budget * 0.25).toLocaleString()}
-• Spent: $${Math.floor(category.spent * 0.28).toLocaleString()}
-• Status: On track ✓
-
-Q3 (Jul-Sep):
-• Budget: $${(category.budget * 0.25).toLocaleString()}
-• Spent: $${Math.floor(category.spent * 0.25).toLocaleString()}
-• Status: On track ✓
-
-Q4 (Oct-Dec) - CURRENT:
-• Budget: $${(category.budget * 0.25).toLocaleString()}
-• Spent: $${Math.floor(category.spent * 0.17).toLocaleString()}
-• Remaining: $${Math.floor(category.budget * 0.25 - category.spent * 0.17).toLocaleString()}
-
-BUDGET ADJUSTMENT OPTIONS:
-
-1. INCREASE BUDGET
-   Additional Amount: $[_______]
-   Justification: [Required]
-   Funding Source: [Select ▼]
-   Requires: Executive approval
-
-2. DECREASE BUDGET
-   Reduction Amount: $[_______]
-   Justification: [Required]
-   Impact Analysis: [Required]
-
-3. REALLOCATE QUARTERS
-   Move from Q[_] to Q[_]: $[_______]
-
-4. CARRYOVER FROM PREVIOUS YEAR
-   Available: $${Math.floor(Math.random() * 50000).toLocaleString()}
-
-BUDGET ALERTS:
-☑ Alert at 75% utilization
-☑ Alert at 90% utilization
-☑ Weekly spend reports
-☑ Monthly variance analysis
-
-[Save Budget] [Request Increase] [Generate Report] [Cancel]`);
+    setBudgetFor(category);
   };
 
   const handleViewAnalytics = (category: Category) => {
-    console.log('Viewing analytics for category:', category.id);
-    alert(`Category Analytics: ${category.name}
-
-📊 PERFORMANCE DASHBOARD
-
-━━━ KEY METRICS ━━━
-
-Spend Analysis:
-• Total Spend: $${category.spent.toLocaleString()}
-• Budget Variance: ${category.spent > category.budget ? '+' : ''}${(((category.spent - category.budget) / category.budget) * 100).toFixed(1)}%
-• Average Order Value: $${Math.floor(category.spent / (category.items * 0.3)).toLocaleString()}
-• Order Count: ${Math.floor(category.items * 0.3)}
-
-Supplier Performance:
-• Active Suppliers: ${category.suppliers}
-• Average Rating: ${(Math.random() * 0.5 + 4.5).toFixed(2)}/5
-• On-Time Delivery: ${Math.floor(Math.random() * 5 + 95)}%
-• Quality Score: ${Math.floor(Math.random() * 3 + 97)}%
-
-Savings Performance:
-• Target: $${category.savingsTarget.toLocaleString()}
-• Achieved: $${category.actualSavings.toLocaleString()}
-• Variance: ${((category.actualSavings / category.savingsTarget - 1) * 100).toFixed(1)}%
-• ROI: ${((category.actualSavings / category.spent) * 100).toFixed(1)}%
-
-━━━ TREND ANALYSIS ━━━
-
-6-Month Trend:
-• Spend: ${Math.random() > 0.5 ? '↗ +12%' : '↘ -8%'}
-• Supplier Count: ${Math.random() > 0.5 ? '↗ +2' : '→ Stable'}
-• Item Count: ${Math.random() > 0.5 ? '↗ +45' : '↗ +23'}
-• Savings: ${Math.random() > 0.5 ? '↗ +18%' : '↗ +9%'}
-
-Top 5 Items by Spend:
-1. ${['Steel Plates', 'Control Modules', 'Safety Kits', 'Bearings', 'Chemicals'][0]} - $${Math.floor(Math.random() * 100000 + 50000).toLocaleString()}
-2. ${['Steel Plates', 'Control Modules', 'Safety Kits', 'Bearings', 'Chemicals'][1]} - $${Math.floor(Math.random() * 80000 + 40000).toLocaleString()}
-3. ${['Steel Plates', 'Control Modules', 'Safety Kits', 'Bearings', 'Chemicals'][2]} - $${Math.floor(Math.random() * 60000 + 30000).toLocaleString()}
-4. ${['Steel Plates', 'Control Modules', 'Safety Kits', 'Bearings', 'Chemicals'][3]} - $${Math.floor(Math.random() * 40000 + 20000).toLocaleString()}
-5. ${['Steel Plates', 'Control Modules', 'Safety Kits', 'Bearings', 'Chemicals'][4]} - $${Math.floor(Math.random() * 30000 + 10000).toLocaleString()}
-
-Top 3 Suppliers by Value:
-1. ${['Metal Works Inc', 'Tech Components', 'Global Supply'][0]} - ${Math.floor(Math.random() * 30 + 30)}%
-2. ${['Metal Works Inc', 'Tech Components', 'Global Supply'][1]} - ${Math.floor(Math.random() * 20 + 20)}%
-3. ${['Metal Works Inc', 'Tech Components', 'Global Supply'][2]} - ${Math.floor(Math.random() * 15 + 10)}%
-
-━━━ INSIGHTS & RECOMMENDATIONS ━━━
-
-Opportunities:
-• Consolidate with top 3 suppliers for ${Math.floor(Math.random() * 5 + 5)}% savings
-• Negotiate volume discounts: Potential $${Math.floor(Math.random() * 20000 + 10000).toLocaleString()}
-• Review slow-moving items: ${Math.floor(Math.random() * 20 + 10)} items
-
-Risks:
-${Math.random() > 0.7 ? '⚠ Single source dependency on critical items\n' : ''}${Math.random() > 0.6 ? '⚠ Budget utilization approaching limit\n' : ''}${Math.random() > 0.5 ? '⚠ Supplier performance declining\n' : ''}
-
-[Export Analytics] [Schedule Report] [Deep Dive] [Close]`);
+    setAnalyticsFor(category);
   };
 
   const handleDeleteCategory = async (category: Category) => {
@@ -349,257 +197,23 @@ ${Math.random() > 0.7 ? '⚠ Single source dependency on critical items\n' : ''}
     );
   };
 
+  // Category strategies are sourcing strategies filed under the category.
   const handleManageStrategies = () => {
-    console.log('Managing category strategies...');
-    alert(`Category Strategies Management
-
-STRATEGIC SOURCING FRAMEWORK
-
-━━━ CATEGORY STRATEGIES ━━━
-
-1. RAW MATERIALS
-   Strategy: Global Sourcing
-   • Multi-source to mitigate risk
-   • Long-term contracts with price protection
-   • Quarterly market reviews
-   • Target: 10% cost reduction
-   Status: On Track ✓
-
-2. ELECTRONIC COMPONENTS
-   Strategy: Preferred Supplier Program
-   • 3 strategic suppliers
-   • Volume consolidation discounts
-   • Technology partnerships
-   • Target: 8% savings through standardization
-   Status: Behind Target ⚠
-
-3. OFFICE SUPPLIES
-   Strategy: E-Procurement Automation
-   • Online catalog ordering
-   • Punch-out integration
-   • Auto-replenishment
-   • Target: 15% admin cost reduction
-   Status: Exceeding ✓
-
-STRATEGIC INITIATIVES:
-
-📊 SPEND ANALYSIS
-• Identify consolidation opportunities
-• Benchmark against industry
-• Find cost reduction levers
-• Review make vs. buy decisions
-
-🤝 SUPPLIER RELATIONSHIP
-• Develop strategic partnerships
-• Annual business reviews
-• Innovation workshops
-• Risk mitigation plans
-
-💡 DEMAND MANAGEMENT
-• Standardize specifications
-• Reduce variety/SKU count
-• Implement value engineering
-• Control maverick spending
-
-🔄 PROCESS IMPROVEMENT
-• Streamline approval workflows
-• Automate routine purchases
-• Implement e-sourcing tools
-• Improve supplier onboarding
-
-STRATEGY TEMPLATES:
-• Cost Reduction Focus
-• Innovation Partnership
-• Risk Mitigation
-• Sustainability Focus
-• Total Cost of Ownership
-
-[Create New Strategy] [Edit Existing] [Strategy Review] [Close]`);
+    router.push('/procurement/strategic-sourcing');
   };
 
   const handleBudgetForecast = () => {
-    console.log('Creating budget forecast...');
-    alert(`Budget Forecast & Planning
-
-FORECAST ANALYSIS - FY 2025
-
-━━━ CURRENT PERFORMANCE ━━━
-
-YTD Actual:
-• Total Spend: $${categories.reduce((sum, cat) => sum + cat.spent, 0).toLocaleString()}
-• vs Budget: ${(((categories.reduce((sum, cat) => sum + cat.spent, 0) / categories.reduce((sum, cat) => sum + cat.budget, 0)) - 1) * 100).toFixed(1)}%
-• Trend: ${Math.random() > 0.5 ? '↗ Increasing' : '↘ Decreasing'}
-
-━━━ FORECAST MODELS ━━━
-
-1. LINEAR PROJECTION
-   Based on current trend
-   • Q4 Forecast: $${Math.floor(Math.random() * 500000 + 400000).toLocaleString()}
-   • Year End Total: $${Math.floor(categories.reduce((sum, cat) => sum + cat.budget, 0) * (Math.random() * 0.1 + 0.95)).toLocaleString()}
-   • Variance: ${(Math.random() * 10 - 5).toFixed(1)}%
-   • Confidence: 75%
-
-2. SEASONAL ADJUSTMENT
-   Accounting for seasonal patterns
-   • Q4 Forecast: $${Math.floor(Math.random() * 550000 + 450000).toLocaleString()}
-   • Year End Total: $${Math.floor(categories.reduce((sum, cat) => sum + cat.budget, 0) * (Math.random() * 0.1 + 0.98)).toLocaleString()}
-   • Variance: ${(Math.random() * 8 - 4).toFixed(1)}%
-   • Confidence: 85%
-
-3. ADVANCED ANALYTICS
-   Machine learning based
-   • Q4 Forecast: $${Math.floor(Math.random() * 520000 + 480000).toLocaleString()}
-   • Year End Total: $${Math.floor(categories.reduce((sum, cat) => sum + cat.budget, 0) * (Math.random() * 0.08 + 0.96)).toLocaleString()}
-   • Variance: ${(Math.random() * 6 - 3).toFixed(1)}%
-   • Confidence: 92%
-
-━━━ CATEGORY FORECASTS ━━━
-
-Top Categories by Projected Spend:
-${categories.slice(0, 3).map((cat, idx) =>
-  `${idx + 1}. ${cat.name}: $${Math.floor(cat.spent * (1 + Math.random() * 0.2)).toLocaleString()} (${(Math.random() * 10 + 90).toFixed(1)}% of budget)`
-).join('\n')}
-
-Risk Categories (Over Budget):
-${Math.random() > 0.5 ? `• ${categories[0].name}: ${(Math.random() * 15 + 100).toFixed(1)}% utilization` : 'None identified'}
-
-━━━ PLANNING SCENARIOS ━━━
-
-BASE CASE (Most Likely):
-• Probability: 60%
-• Total Budget Need: $${categories.reduce((sum, cat) => sum + cat.budget, 0).toLocaleString()}
-• vs Current: 0%
-
-OPTIMISTIC CASE:
-• Probability: 20%
-• Total Budget Need: $${Math.floor(categories.reduce((sum, cat) => sum + cat.budget, 0) * 0.92).toLocaleString()}
-• vs Current: -8% (savings opportunities)
-
-PESSIMISTIC CASE:
-• Probability: 20%
-• Total Budget Need: $${Math.floor(categories.reduce((sum, cat) => sum + cat.budget, 0) * 1.08).toLocaleString()}
-• vs Current: +8% (market increases)
-
-━━━ RECOMMENDATIONS ━━━
-
-Budget Adjustments Needed:
-${Math.random() > 0.7 ? `• Increase ${categories[0].name} by $${Math.floor(Math.random() * 50000 + 20000).toLocaleString()}\n` : ''}${Math.random() > 0.6 ? `• Reduce ${categories[2].name} by $${Math.floor(Math.random() * 30000 + 10000).toLocaleString()}\n` : ''}• Maintain current allocations for ${Math.floor(Math.random() * 3 + 2)} categories
-
-[Export Forecast] [Scenario Planning] [Submit Budget Request] [Close]`);
+    setForecastOpen(true);
   };
 
-  const handleRefresh = () => {
-    console.log('Refreshing category data...');
-    alert(`Refresh Category Management
-
-Syncing latest data from:
-✓ Budget system
-✓ Supplier database
-✓ Purchase order system
-✓ Contract management
-✓ Savings tracking
-✓ Performance metrics
-
-Updated Information:
-• Categories: ${categories.length}
-• Total Budget: $${categories.reduce((sum, cat) => sum + cat.budget, 0).toLocaleString()}
-• Total Spend: $${categories.reduce((sum, cat) => sum + cat.spent, 0).toLocaleString()}
-• Active Suppliers: ${categories.reduce((sum, cat) => sum + cat.suppliers, 0)}
-• Total Items: ${categories.reduce((sum, cat) => sum + cat.items, 0)}
-
-Recent Changes:
-• ${Math.floor(Math.random() * 5)} budget updates
-• ${Math.floor(Math.random() * 3)} supplier assignments
-• ${Math.floor(Math.random() * 8)} new items added
-
-Last Refresh: ${new Date(Date.now() - Math.random() * 600000).toLocaleString()}
-
-[Refresh Complete]`);
-  };
-
-  const handleSettings = () => {
-    console.log('Opening category settings...');
-    alert(`Category Management Settings
-
-━━━ GENERAL SETTINGS ━━━
-
-Default Values:
-• Budget Period: Fiscal Year
-• Currency: USD
-• Decimal Places: 2
-• Date Format: MM/DD/YYYY
-
-Category Naming:
-• Naming Convention: [Prefix][Name][Code]
-• Auto-numbering: Enabled
-• Next Category ID: CAT${String(categories.length + 1).padStart(3, '0')}
-
-━━━ BUDGET SETTINGS ━━━
-
-Budget Controls:
-☑ Require budget approval for new categories
-☑ Alert at 75% budget utilization
-☑ Alert at 90% budget utilization
-☑ Block spending at 100% budget
-☐ Allow budget overruns with approval
-
-Budget Periods:
-• Fiscal Year Start: January 1
-• Quarters: Standard (Q1-Q4)
-• Reporting: Monthly
-
-━━━ SUPPLIER SETTINGS ━━━
-
-Assignment Rules:
-• Min suppliers per category: 2
-• Max suppliers per category: 15
-• Require certification: By category
-• Performance reviews: Quarterly
-
-━━━ APPROVAL WORKFLOWS ━━━
-
-Category Creation:
-• <$100K: Manager approval
-• $100K-$500K: Director approval
-• >$500K: Executive approval
-
-Budget Changes:
-• <10% increase: Category manager
-• 10-25% increase: Director
-• >25% increase: CFO + Executive
-
-━━━ NOTIFICATIONS ━━━
-
-Email Notifications:
-☑ Weekly performance summary
-☑ Monthly budget reports
-☑ Quarterly business reviews
-☑ Budget threshold alerts
-☑ Supplier performance issues
-
-Recipients:
-• Category Managers
-• Procurement Director
-• Finance Team
-
-━━━ DATA & REPORTING ━━━
-
-Data Retention:
-• Transaction data: 7 years
-• Performance metrics: 5 years
-• Archived categories: Indefinite
-
-Export Settings:
-• Default format: Excel
-• Include historical data: Yes
-• Auto-schedule: Monthly
-
-Integration:
-☑ ERP system sync: Real-time
-☑ Budget system: Daily
-☑ Supplier portal: Real-time
-
-[Save Settings] [Reset to Defaults] [Cancel]`);
+  const handleRefresh = async () => {
+    setActionBusy(true);
+    setActionError(null);
+    try {
+      await loadCategories();
+    } finally {
+      setActionBusy(false);
+    }
   };
 
   return (
@@ -657,14 +271,6 @@ Integration:
             >
               <RefreshCw className="h-4 w-4" />
               <span>Refresh</span>
-            </button>
-            <button
-              onClick={handleSettings}
-              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
-              title="Settings"
-            >
-              <Settings className="h-4 w-4" />
-              <span>Settings</span>
             </button>
           </div>
         </div>
@@ -1336,6 +942,22 @@ Integration:
           </div>
         </div>
       )}
+      <AssignSuppliersModal
+        category={suppliersFor}
+        onClose={() => setSuppliersFor(null)}
+        onSaved={() => void loadCategories()}
+      />
+      <SetBudgetModal
+        category={budgetFor}
+        onClose={() => setBudgetFor(null)}
+        onSaved={() => void loadCategories()}
+      />
+      <CategoryAnalyticsModal category={analyticsFor} onClose={() => setAnalyticsFor(null)} />
+      <BudgetForecastModal
+        open={forecastOpen}
+        categories={categories}
+        onClose={() => setForecastOpen(false)}
+      />
     </div>
   );
 };

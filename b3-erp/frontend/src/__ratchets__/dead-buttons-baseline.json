@@ -593,7 +593,6 @@
   "components/procurement/ProcurementAnalytics.tsx": 3,
   "components/procurement/ProcurementAutomation.tsx": 6,
   "components/procurement/ProcurementRiskManagement.tsx": 2,
-  "components/procurement/ProcurementSavings.tsx": 1,
   "components/procurement/PurchaseRequisitionModals.tsx": 1,
   "components/procurement/PurchaseRequisitionWorkflow.tsx": 6,
   "components/procurement/RFQRFPManagement.tsx": 1,
