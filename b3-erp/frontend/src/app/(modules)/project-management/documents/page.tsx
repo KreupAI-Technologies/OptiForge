@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { AttachmentsService } from '@/services/attachments.service';
+import { listProjectRefs } from '@/services/pm-execution.service';
 import { FileText, Folder, Upload, Download, Eye, Trash2, Search, Filter, Calendar, User, Edit, Share2, FolderInput, Lock, Clock, Archive, Tag, FileSearch } from 'lucide-react';
 import {
   UploadDocumentModal,
@@ -52,6 +54,8 @@ interface Document {
   tags: string[];
   description: string;
   relatedDocuments: string[];
+  attachmentId?: string | null;
+  folder?: string | null;
 }
 
 export default function DocumentsPage() {
@@ -87,7 +91,17 @@ export default function DocumentsPage() {
 
   const loadDocuments = () => {
     projectManagementService.listPmDocuments()
-     .then((rows) => { if (Array.isArray(rows)) setMockDocuments(rows as unknown as Document[]); })
+     .then((rows) => {
+       if (Array.isArray(rows)) {
+         setMockDocuments((rows as unknown as Document[]).map((d) => ({
+           ...d,
+           documentName: d.documentName || '',
+           documentNumber: d.documentNumber || '',
+           projectName: d.projectName || '',
+           tags: Array.isArray(d.tags) ? d.tags : [],
+         })));
+       }
+     })
      .catch(() => setMockDocuments([]));
   };
 
@@ -199,43 +213,93 @@ export default function DocumentsPage() {
   const updateSelectedDoc = (data: any) =>
     projectManagementService.updatePmDocument(String(selectedDocument!.id), data);
 
-  const handleUpload = (data: any) => {
-    // The upload modal collects metadata; posting as a document record (file bytes handled server-side later).
-    return runSave(
-      () => projectManagementService.createPmDocument(data),
-      () => setShowUploadModal(false),
-    );
+  const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
+  useEffect(() => {
+    listProjectRefs()
+      .then((rows) => setProjects(rows))
+      .catch(() => setProjects([]));
+  }, []);
+
+  const splitTags = (v: unknown): string[] =>
+    Array.isArray(v) ? v.map(String) : String(v ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+
+  /** Create the register entry, store the file in the attachments module, link the two. */
+  const handleUpload = (data: { name: string; category: string; projectId: string; file: File | null }) => {
+    if (!data.file) return;
+    const file = data.file;
+    const project = projects.find((p) => p.id === data.projectId);
+    return runSave(async () => {
+      const doc = await projectManagementService.createPmDocument({
+        documentName: data.name,
+        documentType: data.category,
+        projectId: project?.id,
+        projectName: project?.name,
+        version: '1.0',
+        status: 'Draft',
+        uploadDate: new Date().toISOString().slice(0, 10),
+        fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+        fileFormat: (file.name.split('.').pop() || '').toUpperCase(),
+      } as any);
+      if (!doc) throw new Error('Could not create the document record.');
+      const stored = await AttachmentsService.upload(file, 'pm-document', String((doc as any).id));
+      return projectManagementService.updatePmDocument(String((doc as any).id), { attachmentId: stored.id } as any);
+    }, () => setShowUploadModal(false));
   };
 
+  const downloadDocument = (doc: Document) => {
+    if (!doc.attachmentId) return;
+    const link = window.document.createElement('a');
+    link.href = AttachmentsService.downloadUrl(doc.attachmentId);
+    link.download = doc.documentName;
+    link.click();
+  };
+
+  const handleExport = () =>
+    exportToCsv('documents', filteredDocuments.map((d) => ({
+      number: d.documentNumber,
+      name: d.documentName,
+      project: d.projectName,
+      type: d.documentType,
+      category: d.category,
+      version: d.version,
+      status: d.status,
+      access: d.accessLevel,
+      uploaded: d.uploadDate,
+      uploadedBy: d.uploadedBy,
+      approvedBy: d.approvedBy,
+      tags: (d.tags || []).join('; '),
+    })));
+
   const handleEdit = (data: any) => runSave(
-    () => updateSelectedDoc(data),
+    () => updateSelectedDoc({ documentName: data.name, tags: splitTags(data.tags) } as any),
     () => { setShowEditModal(false); setSelectedDocument(null); },
   );
 
-  const handleShare = (data: any) => runSave(
-    () => updateSelectedDoc(data),
-    () => { setShowShareModal(false); setSelectedDocument(null); },
-  );
+  /** Share = e-mail the recipient a link to the stored file through the user's mail client. */
+  const handleShare = (data: { email: string }) => {
+    const doc = selectedDocument;
+    if (!doc || !data?.email) return;
+    const link = doc.attachmentId ? AttachmentsService.downloadUrl(doc.attachmentId) : '';
+    const body = `${doc.documentName} (${doc.documentNumber}, version ${doc.version})${doc.projectName ? ` for ${doc.projectName}` : ''}.${link ? `\n\nDownload: ${link}` : ''}`;
+    window.open(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent(`Document: ${doc.documentName}`)}&body=${encodeURIComponent(body)}`);
+    setShowShareModal(false);
+    setSelectedDocument(null);
+  };
 
   const handleMove = (data: any) => runSave(
-    () => updateSelectedDoc(data),
+    () => updateSelectedDoc({ folder: data?.folder || null } as any),
     () => { setShowMoveModal(false); setSelectedDocument(null); },
   );
 
   const handleCreateFolder = (data: any) => runSave(
-    () => projectManagementService.createPmDocument({ ...data, documentType: 'Folder' }),
+    () => projectManagementService.createPmDocument({ documentName: data?.name, documentType: 'Folder', status: 'Draft' } as any),
     () => setShowCreateFolderModal(false),
   );
 
   const handleSetPermissions = (data: any) => runSave(
-    () => updateSelectedDoc(data),
+    () => updateSelectedDoc({ permissions: data } as any),
     () => { setShowPermissionsModal(false); setSelectedDocument(null); },
   );
-
-  const handleVersionHistory = () => {
-    setShowVersionHistoryModal(false);
-    setSelectedDocument(null);
-  };
 
   const handleBulkDownload = () => {
     exportToCsv('documents', selectedDocuments as unknown as Record<string, unknown>[]);
@@ -259,7 +323,9 @@ export default function DocumentsPage() {
     return runSave(
       () => Promise.all(
         selectedDocuments.map((d) =>
-          projectManagementService.updatePmDocument(String(d.id), { tags: data?.tags ?? data } as any),
+          projectManagementService.updatePmDocument(String(d.id), {
+            tags: Array.from(new Set([...(d.tags || []), ...splitTags(data?.tags ?? data)])),
+          } as any),
         ),
       ),
       () => setShowTagModal(false),
@@ -282,15 +348,6 @@ export default function DocumentsPage() {
       setShowDeleteModal(false);
       setSelectedDocument(null);
     }
-  };
-
-  const handlePreview = () => {
-    // NEEDS BACKEND: document records carry metadata only (no file URL / storage); nothing to preview inline yet.
-    alert('Document preview is not available yet.');
-  };
-
-  const handleViewDetails = () => {
-    setShowDetailsModal(true);
   };
 
   // Helper functions to open modals with context
@@ -448,6 +505,7 @@ export default function DocumentsPage() {
               <span>Tag Selected</span>
             </button>
             <button
+              onClick={handleExport}
               className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
             >
               <Download className="h-4 w-4" />
@@ -742,8 +800,10 @@ export default function DocumentsPage() {
                               <Share2 className="h-4 w-4" />
                             </button>
                             <button
-                              className="p-1.5 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors"
-                              title="Download"
+                              onClick={() => downloadDocument(doc)}
+                              disabled={!doc.attachmentId}
+                              className="p-1.5 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors disabled:opacity-40"
+                              title={doc.attachmentId ? 'Download' : 'No file uploaded'}
                             >
                               <Download className="h-4 w-4" />
                             </button>
@@ -875,8 +935,10 @@ export default function DocumentsPage() {
                           <Eye className="h-4 w-4" />
                         </button>
                         <button
-                          className="p-2 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors"
-                          title="Download"
+                          onClick={() => downloadDocument(doc)}
+                          disabled={!doc.attachmentId}
+                          className="p-2 rounded hover:bg-blue-50 text-blue-600 hover:text-blue-800 transition-colors disabled:opacity-40"
+                          title={doc.attachmentId ? 'Download' : 'No file uploaded'}
                         >
                           <Download className="h-4 w-4" />
                         </button>
@@ -957,6 +1019,7 @@ export default function DocumentsPage() {
           isOpen={showUploadModal}
           onClose={() => setShowUploadModal(false)}
           onUpload={handleUpload}
+          projects={projects}
         />
 
         <EditDocumentModal
@@ -1036,6 +1099,8 @@ export default function DocumentsPage() {
           isOpen={showPreviewModal}
           onClose={() => setShowPreviewModal(false)}
           doc={selectedDocument}
+          onShare={(d: Document) => { setShowPreviewModal(false); openShareModal(d); }}
+          onEdit={(d: Document) => { setShowPreviewModal(false); openEditModal(d); }}
         />
 
         <ViewDetailsModal

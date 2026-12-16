@@ -9,8 +9,12 @@ export class PmDesignAssetsController {
   constructor(private readonly service: PmDesignAssetsService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyOr(companyId, 'default'), status);
+  findAll(
+    @Query('companyId') companyId?: string,
+    @Query('status') status?: string,
+    @Query('projectId') projectId?: string,
+  ) {
+    return this.service.findAll(companyOr(companyId, 'default'), status, projectId);
   }
 
   @Get(':id')
@@ -19,7 +23,7 @@ export class PmDesignAssetsController {
   }
 
   @Post()
-  create(@Body(new EntityBodyPipe(PmDesignAssetEntity)) body: Partial<PmDesignAssetEntity>) {
+  create(@Body(new EntityBodyPipe(PmDesignAssetEntity, { deny: ['version', 'isLatest'] })) body: Partial<PmDesignAssetEntity>) {
     return this.service.create(body);
   }
 

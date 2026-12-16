@@ -59,6 +59,24 @@ export class PmDocumentApprovalEntity {
   @Column({ name: 'reminders_sent', type: 'int', default: 0 })
   remindersSent: number;
 
+  /** The pm_documents row this request is for, when raised from the register. */
+  @Column({ name: 'document_id', type: 'varchar', nullable: true })
+  documentId: string | null;
+
+  /** User who sent the document for approval (separation of duties). */
+  @Column({ name: 'requested_by', type: 'varchar', nullable: true })
+  requestedBy: string | null;
+
+  /** User who recorded the approval or rejection. */
+  @Column({ name: 'decided_by', type: 'varchar', nullable: true })
+  decidedBy: string | null;
+
+  @Column({ name: 'decided_at', type: 'timestamp', nullable: true })
+  decidedAt: Date | null;
+
+  @Column({ name: 'last_reminder_at', type: 'timestamp', nullable: true })
+  lastReminderAt: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

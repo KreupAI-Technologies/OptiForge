@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, pmDesignAssets } from '@/services/pm-execution.service';
 import {
     Image as ImageIcon,
     FileText,
@@ -26,7 +27,7 @@ interface DesignAsset {
     status: 'pending' | 'approved' | 'rejected';
     thumbnailUrl?: string;
     fileUrl: string;
-    comments?: string;
+    comments?: string | null;
     isLatest: boolean;
 }
 
@@ -37,38 +38,97 @@ export default function DesignAssetGallery() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        let active = true;
-        (async () => {
-            try {
-                setLoading(true);
-                const rows = await projectManagementService.listDesignAssets();
-                if (!active) return;
-                if (rows && rows.length > 0) {
-                    setAssets(rows.map((r) => ({
-                        id: r.id,
-                        fileName: r.fileName || '',
-                        category: (r.category as DesignAsset['category']) || 'drawing',
-                        version: r.version ?? 1,
-                        uploadDate: r.uploadDate || '',
-                        status: (r.status as DesignAsset['status']) || 'pending',
-                        thumbnailUrl: r.thumbnailUrl,
-                        fileUrl: r.fileUrl || '#',
-                        comments: r.comments,
-                        isLatest: r.isLatest ?? true,
-                    })));
-                }
-                setError(null);
-            } catch (e) {
-                if (active) setError('Failed to load design assets');
-            } finally {
-                if (active) setLoading(false);
-            }
-        })();
-        return () => { active = false; };
+    const [busy, setBusy] = useState(false);
+    const [historyOf, setHistoryOf] = useState<string | null>(null);
+    const [menuFor, setMenuFor] = useState<string | null>(null);
+    const [uploadCategory, setUploadCategory] = useState<'drawing' | 'render'>('drawing');
+    const fileInput = useRef<HTMLInputElement>(null);
+
+    const load = useCallback(async () => {
+        try {
+            setLoading(true);
+            const rows = await pmDesignAssets.list(id);
+            setAssets(rows.map((r) => ({
+                id: r.id,
+                fileName: r.fileName || '',
+                category: r.category || 'drawing',
+                version: r.version ?? 1,
+                uploadDate: r.uploadDate || '',
+                status: r.status || 'pending',
+                thumbnailUrl: r.thumbnailUrl ?? undefined,
+                fileUrl: r.fileUrl || '',
+                comments: r.comments,
+                isLatest: r.isLatest ?? true,
+            })));
+            setError(null);
+        } catch (e) {
+            setError(apiErrorMessage(e, 'Failed to load design assets'));
+        } finally {
+            setLoading(false);
+        }
     }, [id]);
 
-    const filteredAssets = filter === 'all' ? assets : assets.filter(a => a.category === filter);
+    useEffect(() => { load(); }, [load]);
+
+    /** Store the file in the attachments module, then register it (same name = new revision). */
+    const upload = async (files: FileList | null) => {
+        const file = files?.[0];
+        if (!file) return;
+        setBusy(true);
+        try {
+            const stored = await AttachmentsService.upload(file, 'pm-design-asset', id);
+            const url = AttachmentsService.downloadUrl(stored.id);
+            await pmDesignAssets.create({
+                projectId: id,
+                fileName: file.name,
+                category: uploadCategory,
+                fileUrl: url,
+                thumbnailUrl: file.type.startsWith('image/') ? url : null,
+            });
+            await load();
+        } catch (e) {
+            setError(apiErrorMessage(e, 'Upload failed'));
+        } finally {
+            setBusy(false);
+            if (fileInput.current) fileInput.current.value = '';
+        }
+    };
+
+    const startUpload = (category: 'drawing' | 'render') => {
+        setUploadCategory(category);
+        fileInput.current?.click();
+    };
+
+    const review = async (asset: DesignAsset, status: 'approved' | 'rejected') => {
+        const comments = window.prompt(status === 'approved' ? 'Approval comments (optional)' : 'Reason for rejection');
+        if (comments === null) return;
+        if (status === 'rejected' && !comments.trim()) {
+            setError('A rejection needs a reason.');
+            return;
+        }
+        setMenuFor(null);
+        try {
+            await pmDesignAssets.update(asset.id, { status, comments: comments || asset.comments || null });
+            await load();
+        } catch (e) {
+            setError(apiErrorMessage(e, 'Could not update the asset'));
+        }
+    };
+
+    const download = (asset: DesignAsset) => {
+        if (!asset.fileUrl) return;
+        const link = document.createElement('a');
+        link.href = asset.fileUrl;
+        link.download = asset.fileName;
+        link.click();
+    };
+
+    const history = historyOf
+        ? assets.filter((a) => a.fileName === historyOf).sort((a, b) => b.version - a.version)
+        : [];
+
+    const latest = assets.filter(a => a.isLatest);
+    const filteredAssets = filter === 'all' ? latest : latest.filter(a => a.category === filter);
 
     const getStatusIcon = (status: string) => {
         switch (status) {
@@ -113,9 +173,14 @@ export default function DesignAssetGallery() {
                             Renders
                         </button>
                     </div>
-                    <button className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all">
+                    <input ref={fileInput} type="file" className="hidden" onChange={(e) => upload(e.target.files)} />
+                    <button
+                        onClick={() => startUpload(filter === 'render' ? 'render' : 'drawing')}
+                        disabled={busy}
+                        className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all disabled:opacity-50"
+                    >
                         <Plus className="w-4 h-4" />
-                        Upload Asset
+                        {busy ? 'Uploading…' : filter === 'render' ? 'Upload Render' : 'Upload Drawing'}
                     </button>
                 </div>
             </div>
@@ -145,8 +210,8 @@ export default function DesignAssetGallery() {
                                 )}
                             </div>
                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100">
-                                <button className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Maximize2 className="w-4 h-4" /></button>
-                                <button className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Download className="w-4 h-4" /></button>
+                                <button onClick={() => asset.fileUrl && window.open(asset.fileUrl, '_blank', 'noopener')} disabled={!asset.fileUrl} title="Open" className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Maximize2 className="w-4 h-4" /></button>
+                                <button onClick={() => download(asset)} disabled={!asset.fileUrl} title="Download" className="p-2 bg-white text-blue-600 rounded-lg shadow-lg hover:scale-110 transition-transform"><Download className="w-4 h-4" /></button>
                             </div>
                         </div>
 
@@ -171,16 +236,49 @@ export default function DesignAssetGallery() {
                             )}
 
                             <div className="mt-3 pt-3 border-t border-gray-50 flex items-center justify-between">
-                                <button className="flex items-center gap-1.5 text-[10px] font-black text-gray-500 hover:text-blue-600 transition-colors">
+                                <button onClick={() => setHistoryOf(asset.fileName)} className="flex items-center gap-1.5 text-[10px] font-black text-gray-500 hover:text-blue-600 transition-colors">
                                     <History className="w-3 h-3" />
                                     Revision History
                                 </button>
-                                <button className="p-1 text-gray-400 hover:bg-gray-100 rounded transition-colors"><MoreVertical className="w-4 h-4" /></button>
+                                <div className="relative">
+                                    <button onClick={() => setMenuFor(menuFor === asset.id ? null : asset.id)} title="Actions" className="p-1 text-gray-400 hover:bg-gray-100 rounded transition-colors"><MoreVertical className="w-4 h-4" /></button>
+                                    {menuFor === asset.id && (
+                                        <div className="absolute right-0 bottom-7 z-10 w-44 bg-white border border-gray-200 rounded-lg shadow-lg text-xs font-bold">
+                                            <button onClick={() => review(asset, 'approved')} disabled={asset.status === 'approved'} className="block w-full text-left px-3 py-2 hover:bg-gray-50 disabled:opacity-40">Approve</button>
+                                            <button onClick={() => review(asset, 'rejected')} disabled={asset.status === 'rejected'} className="block w-full text-left px-3 py-2 hover:bg-gray-50 disabled:opacity-40">Reject</button>
+                                            <button onClick={() => { setMenuFor(null); startUpload(asset.category); }} className="block w-full text-left px-3 py-2 hover:bg-gray-50">Upload new revision</button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
                 ))}
             </div>
+            {historyOf && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+                    <div className="bg-white rounded-xl w-full max-w-lg p-4 space-y-3">
+                        <div className="flex justify-between items-center">
+                            <h2 className="text-lg font-black text-gray-900">Revisions of {historyOf}</h2>
+                            <button onClick={() => setHistoryOf(null)} className="text-gray-500">✕</button>
+                        </div>
+                        <ul className="divide-y divide-gray-100">
+                            {history.map((rev) => (
+                                <li key={rev.id} className="py-2 flex items-center justify-between text-sm">
+                                    <span className="flex items-center gap-2">
+                                        {getStatusIcon(rev.status)} Version {rev.version}
+                                        {rev.isLatest && <span className="text-[10px] font-black text-blue-600 uppercase">Latest</span>}
+                                    </span>
+                                    <span className="flex items-center gap-3 text-xs text-gray-500">
+                                        {rev.uploadDate ? new Date(rev.uploadDate).toLocaleDateString() : ''}
+                                        <button onClick={() => download(rev)} disabled={!rev.fileUrl} className="text-blue-600 disabled:opacity-40"><Download className="w-4 h-4" /></button>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            )}
             {!loading && filteredAssets.length === 0 && (
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-10 text-center text-xs font-bold text-gray-400">
                     No design assets found.

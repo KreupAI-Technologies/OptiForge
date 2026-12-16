@@ -74,6 +74,17 @@ export class PmDocumentEntity {
   @Column({ name: 'related_documents', type: 'jsonb', nullable: true })
   relatedDocuments: any;
 
+  /** Stored file in the attachments module. */
+  @Column({ name: 'attachment_id', type: 'varchar', nullable: true })
+  attachmentId: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  folder: string | null;
+
+  /** { view, edit, delete } flags set from the register. */
+  @Column({ type: 'jsonb', nullable: true })
+  permissions: Record<string, boolean> | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

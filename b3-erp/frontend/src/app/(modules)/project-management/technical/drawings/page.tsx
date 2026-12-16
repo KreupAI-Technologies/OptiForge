@@ -297,11 +297,15 @@ export default function TechnicalDrawingsPage() {
                       <TableCell className="text-sm text-gray-600">{drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : '—'}</TableCell>
                       <TableCell className="text-right pr-6">
                         <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <a href={AttachmentsService.downloadUrl(drawing.id)} target="_blank" rel="noopener noreferrer">
-                            <Button variant="ghost" size="icon" className="h-8 w-8 hover:bg-white shadow-sm border border-transparent hover:border-gray-200">
-                              <Eye className="w-4 h-4 text-gray-500" />
-                            </Button>
-                          </a>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Open"
+                            className="h-8 w-8 hover:bg-white shadow-sm border border-transparent hover:border-gray-200"
+                            onClick={() => window.open(AttachmentsService.downloadUrl(drawing.id), '_blank', 'noopener')}
+                          >
+                            <Eye className="w-4 h-4 text-gray-500" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"
