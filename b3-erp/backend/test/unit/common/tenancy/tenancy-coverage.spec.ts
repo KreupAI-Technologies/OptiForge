@@ -29,6 +29,8 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 
 /** Reviewed: what each file's raw SQL does about company isolation. */
 const REVIEWED_RAW_SQL: Record<string, string> = {
+  'common/jobs/jobs.service.ts':
+    'job_outbox relay by queue name (system work) and per-queue counts for system admins',
   'common/numbering/next-sequential-number.ts':
     'advisory lock + MAX of a document number; no rows returned',
   'common/numbering/next-sequential-number-prisma.ts': 'same, for Prisma transactions, per company',

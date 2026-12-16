@@ -16,6 +16,7 @@ import { InspectionService } from '../../quality/services/inspection.service';
 import { NCRService } from '../../quality/services/ncr.service';
 import { InspectionStatus } from '../../quality/entities/inspection.entity';
 import { NotificationService } from '../services/notification.service';
+import { TenantJob } from '../../../common/jobs/tenant-job';
 
 @Processor('workflow')
 export class WorkflowProcessor {
@@ -35,6 +36,7 @@ export class WorkflowProcessor {
   ) { }
 
   @Process('create-order-from-rfp')
+  @TenantJob()
   async createOrderFromRFP(job: Job): Promise<void> {
     const { rfpId, rfpNumber, customerId, customerName, userId } = job.data;
     this.logger.log(`Processing job: create-order-from-rfp for RFP ${rfpNumber}`);
@@ -66,6 +68,7 @@ export class WorkflowProcessor {
   }
 
   @Process('create-work-orders-from-order')
+  @TenantJob()
   async createWorkOrdersFromOrder(job: Job): Promise<void> {
     const { orderId, orderNumber, items, userId, customerId, customerName, deliveryDate, priority } = job.data;
     this.logger.log(`Processing job: create-work-orders-from-order for Order ${orderNumber}`);
@@ -102,6 +105,7 @@ export class WorkflowProcessor {
   }
 
   @Process('check-material-availability')
+  @TenantJob()
   async checkMaterialAvailability(job: Job): Promise<void> {
     const { orderId, orderNumber, items, userId } = job.data;
     this.logger.log(`Processing job: check-material-availability for Order ${orderNumber}`);
@@ -143,6 +147,7 @@ export class WorkflowProcessor {
   }
 
   @Process('reserve-materials-for-work-order')
+  @TenantJob()
   async reserveMaterials(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, materials, userId } = job.data;
     this.logger.log(`Processing job: reserve-materials-for-work-order for WO ${workOrderNumber}`);
@@ -196,6 +201,7 @@ export class WorkflowProcessor {
   }
 
   @Process('issue-materials-for-work-order')
+  @TenantJob()
   async issueMaterials(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, materials, userId } = job.data;
     this.logger.log(`Processing job: issue-materials-for-work-order for WO ${workOrderNumber}`);
@@ -233,6 +239,7 @@ export class WorkflowProcessor {
   }
 
   @Process('receive-finished-goods')
+  @TenantJob()
   async receiveFinishedGoods(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, itemId, itemName, quantity, userId } = job.data;
     this.logger.log(`Processing job: receive-finished-goods for WO ${workOrderNumber}`);
@@ -265,6 +272,7 @@ export class WorkflowProcessor {
   }
 
   @Process('handle-material-shortage')
+  @TenantJob()
   async handleMaterialShortage(job: Job): Promise<void> {
     const { orderId, orderNumber, shortages = [], userId } = job.data;
     this.logger.log(`Processing job: handle-material-shortage for Order ${orderNumber}`);
@@ -299,6 +307,7 @@ export class WorkflowProcessor {
   }
 
   @Process('schedule-production')
+  @TenantJob()
   async scheduleProduction(job: Job): Promise<void> {
     const { orderId, orderNumber, userId } = job.data;
     this.logger.log(`Processing job: schedule-production for Order ${orderNumber}`);
@@ -326,6 +335,7 @@ export class WorkflowProcessor {
   }
 
   @Process('start-production')
+  @TenantJob()
   async startProduction(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, userId } = job.data;
     this.logger.log(`Processing job: start-production for Work Order ${workOrderNumber}`);
@@ -344,6 +354,7 @@ export class WorkflowProcessor {
   }
 
   @Process('complete-production')
+  @TenantJob()
   async completeProduction(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, userId } = job.data;
     this.logger.log(`Processing job: complete-production for Work Order ${workOrderNumber}`);
@@ -362,6 +373,7 @@ export class WorkflowProcessor {
   }
 
   @Process('quality-inspection')
+  @TenantJob()
   async qualityInspection(job: Job): Promise<void> {
     const { workOrderId, workOrderNumber, itemId, itemName, userId } = job.data;
     this.logger.log(`Processing job: quality-inspection for Work Order ${workOrderNumber}`);
@@ -390,6 +402,7 @@ export class WorkflowProcessor {
   }
 
   @Process('handle-inspection-failure')
+  @TenantJob()
   async handleInspectionFailure(job: Job): Promise<void> {
     const { inspectionId, inspectionNumber, reason, userId } = job.data;
     this.logger.log(`Processing job: handle-inspection-failure for Inspection ${inspectionNumber}`);
@@ -413,6 +426,7 @@ export class WorkflowProcessor {
   }
 
   @Process('generate-ncr')
+  @TenantJob()
   async generateNCR(job: Job): Promise<void> {
     const { inspectionId, inspectionNumber, reason, userId } = job.data;
     this.logger.log(`Processing job: generate-ncr for Inspection ${inspectionNumber}`);

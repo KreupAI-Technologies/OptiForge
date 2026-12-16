@@ -7,6 +7,7 @@ const goodProd = {
   JWT_REFRESH_SECRET: strong('b2'),
   MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
   DATABASE_URL: 'postgres://app:Xk3%40vR9qL2mZp7@db.example.org:5432/erp',
+  REDIS_URL: 'rediss://:Rk7pQ2xLm9@cache.example.org:6380/0',
 };
 
 describe('startup secrets check', () => {
@@ -26,6 +27,22 @@ describe('startup secrets check', () => {
       'JWT_REFRESH_SECRET is not set',
       'MFA_ENCRYPTION_KEY must be 32 bytes (64 hex or 44 base64 characters)',
     ]);
+  });
+
+  it('refuses production without Redis, and warns on a Redis URL without a password', () => {
+    expect(checkSecrets({ ...goodProd, REDIS_URL: undefined }).errors).toEqual([
+      'REDIS_URL (or BULL_REDIS_HOST) is not set; background jobs need Redis',
+    ]);
+    expect(
+      checkSecrets({ ...goodProd, REDIS_URL: undefined, BULL_REDIS_HOST: 'redis' }).errors,
+    ).toEqual([]);
+    expect(checkSecrets({ ...goodProd, REDIS_URL: 'redis://redis:6379/1' }).warnings).toEqual([
+      'REDIS_URL has no password; use rediss:// with a password outside a private network',
+    ]);
+    // The demo may run without Redis.
+    expect(
+      checkSecrets({ ...goodProd, REDIS_URL: undefined, DEPLOYMENT_ENV: 'demo' }).errors,
+    ).toEqual([]);
   });
 
   it('refuses the same secret for access and refresh tokens', () => {

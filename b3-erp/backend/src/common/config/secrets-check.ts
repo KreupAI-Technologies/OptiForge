@@ -105,6 +105,14 @@ export function checkSecrets(env: Env = process.env): SecretsReport {
     errors.push('SMTP_PASSWORD looks like a placeholder value');
   }
 
+  // Background jobs (notifications, workflow steps, reminders) need Redis;
+  // without it they only pile up in job_outbox. The demo may run without.
+  if (production && !env.REDIS_URL?.trim() && !env.BULL_REDIS_HOST?.trim()) {
+    errors.push('REDIS_URL (or BULL_REDIS_HOST) is not set; background jobs need Redis');
+  } else if (production && /^redis:\/\//.test(env.REDIS_URL ?? '') && !/@/.test(env.REDIS_URL!)) {
+    warnings.push('REDIS_URL has no password; use rediss:// with a password outside a private network');
+  }
+
   return { errors, warnings };
 }
 

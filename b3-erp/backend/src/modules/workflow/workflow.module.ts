@@ -153,7 +153,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
         name: 'workflow',
         defaultJobOptions: {
           removeOnComplete: true,
-          removeOnFail: false,
+          removeOnFail: 5000, // kept for inspection and retry (GET /admin/jobs)
           attempts: 3,
           backoff: {
             type: 'exponential',
@@ -165,7 +165,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
         name: 'notifications',
         defaultJobOptions: {
           removeOnComplete: true,
-          removeOnFail: false,
+          removeOnFail: 5000, // kept for inspection and retry (GET /admin/jobs)
           attempts: 3,
           backoff: {
             type: 'exponential',

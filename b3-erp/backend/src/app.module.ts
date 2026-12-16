@@ -63,6 +63,8 @@ import { WorkflowModule } from './modules/workflow/workflow.module';
 installTenantQueryFilter();
 installAuditQueryHooks();
 
+import { bullRootOptions } from './common/jobs/bull-options';
+import { JobsModule } from './common/jobs/jobs.module';
 @Module({
   imports: [
     // Configuration
@@ -124,16 +126,8 @@ installAuditQueryHooks();
     SeedingModule,
 
     // Bull Queue
-    BullModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        redis: {
-          host: configService.get('BULL_REDIS_HOST', 'localhost'),
-          port: +configService.get('BULL_REDIS_PORT', 6379),
-        },
-      }),
-      inject: [ConfigService],
-    }),
+    BullModule.forRoot(bullRootOptions()),
+    JobsModule,
 
     // Application Modules
     CoreModule,

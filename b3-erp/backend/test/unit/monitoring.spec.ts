@@ -6,7 +6,7 @@ import { MetricsController } from '../../src/common/metrics/metrics.controller';
 import { AccessLogMiddleware } from '../../src/common/middleware/access-log.middleware';
 import { pickCorrelationId } from '../../src/common/middleware/correlation-id.middleware';
 import { TenantContext } from '../../src/common/tenancy/tenant-context';
-import { configuredRedis } from '../../src/modules/health/redis-ping';
+import { configuredRedis } from '../../src/common/jobs/redis-config';
 
 describe('log settings', () => {
   it('defaults to JSON at info in production and text at warn in development', () => {
