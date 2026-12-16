@@ -1,83 +1,132 @@
-import { apiClient } from './http';
+import { apiClient, apiError } from './http';
+
+const wrap = <T>(p: Promise<{ data: T }>, msg: string): Promise<T> =>
+  p.then((r) => r.data).catch((e) => {
+    throw apiError(e, msg);
+  });
+
+const G = '/cpq/guided-selling';
+
+/** CRUD adapter for one guided-selling resource. */
+function crud<T>(path: string, label: string) {
+  return {
+    list: () => wrap<T[]>(apiClient.get(`${G}/${path}`), `Could not load ${label}s`),
+    create: (data: Partial<T>) => wrap<T>(apiClient.post(`${G}/${path}`, data), `Could not create the ${label}`),
+    update: (id: string, data: Partial<T>) => wrap<T>(apiClient.patch(`${G}/${path}/${id}`, data), `Could not update the ${label}`),
+    remove: (id: string) => wrap<void>(apiClient.delete(`${G}/${path}/${id}`), `Could not delete the ${label}`),
+  };
+}
+
+export const guidedSellingCrud = {
+  playbooks: crud<SalesPlaybook>('playbooks', 'playbook'),
+  recommendationRules: crud<RecommendationRule>('recommendations', 'recommendation rule'),
+  questionnaires: crud<SalesQuestionnaire>('questionnaires', 'questionnaire'),
+  recordPlaybookUsage: (id: string) => wrap<void>(apiClient.post(`${G}/playbooks/${id}/usage`, {}), 'Could not record the playbook use'),
+  productRecommendations: (productId: string) =>
+    wrap<ProductRecommendation[]>(apiClient.get(`${G}/recommendations/products/${productId}`), 'Could not load recommendations'),
+  submitResponse: (data: Partial<QuestionnaireResponse>) =>
+    wrap<QuestionnaireResponse>(apiClient.post(`${G}/questionnaires/responses`, data), 'Could not save the answers'),
+  responses: (questionnaireId: string) =>
+    wrap<QuestionnaireResponse[]>(apiClient.get(`${G}/questionnaires/${questionnaireId}/responses`), 'Could not load responses'),
+};
 
 // ==================== TypeScript Interfaces ====================
+
+// Types mirror backend entities/guided-selling.entity.ts.
+
+export interface PlaybookStage {
+  stageNumber: number;
+  stageName: string;
+  description: string;
+  objectives: string[];
+  activities?: { activity: string; description: string; isRequired: boolean; resources: string[] }[];
+  exitCriteria: string[];
+  suggestedContent: string[];
+}
 
 export interface SalesPlaybook {
   id: string;
   companyId: string;
   name: string;
-  description?: string;
-  industry?: string;
-  customerSegment?: string;
-  stages: {
-    stageNumber: number;
-    stageName: string;
-    objectives: string[];
-    keyQuestions: string[];
-    recommendedProducts?: string[];
-    talkingPoints?: string[];
-    objectionHandling?: { objection: string; response: string }[];
-  }[];
-  attachments?: { name: string; url: string; type: string }[];
+  description?: string | null;
+  industry?: string | null;
+  customerSegment?: string | null;
+  productCategory?: string | null;
+  stages: PlaybookStage[] | null;
   usageCount: number;
-  successRate?: number;
+  successRate?: number | null;
   isActive: boolean;
-  createdBy: string;
+  createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RecommendedProduct {
+  productId: string;
+  productName: string;
+  reason: string;
+  priority: number;
+  discountOffer?: number;
 }
 
 export interface RecommendationRule {
   id: string;
   companyId: string;
-  ruleName: string;
-  recommendationType: 'cross_sell' | 'up_sell' | 'bundle' | 'alternative';
-  sourceProductId: string;
-  sourceProductName?: string;
-  targetProductIds: string[];
-  targetProductNames?: string[];
-  conditions?: { field: string; operator: string; value: unknown }[];
+  name: string;
+  description?: string | null;
+  recommendationType: 'cross_sell' | 'up_sell' | 'frequently_bought' | 'similar_products' | 'custom';
+  sourceProductId?: string | null;
+  sourceProductCategory?: string | null;
+  recommendedProducts: RecommendedProduct[];
+  conditions?: { field: string; operator: string; value: unknown }[] | null;
+  minConfidenceScore?: number | null;
   priority: number;
-  discountOffer?: number;
-  reason: string;
-  effectivenessScore?: number;
   isActive: boolean;
+  impressionCount: number;
+  clickCount: number;
+  conversionCount: number;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface QuestionnaireQuestion {
+  questionId: string;
+  questionText: string;
+  questionType: 'single_choice' | 'multiple_choice' | 'text' | 'number' | 'scale';
+  options?: { value: string; label: string; productRecommendations?: string[]; score?: number }[];
+  isRequired: boolean;
+  order: number;
+  helpText?: string;
 }
 
 export interface SalesQuestionnaire {
   id: string;
   companyId: string;
   name: string;
-  description?: string;
-  industry?: string;
-  productCategory?: string;
-  questions: {
-    questionId: string;
-    questionText: string;
-    questionType: 'single_choice' | 'multiple_choice' | 'scale' | 'text' | 'number';
-    options?: { value: string; label: string; score?: number }[];
-    isRequired: boolean;
-    displayOrder: number;
-    logic?: { dependsOn: string; showWhen: string };
-  }[];
-  scoringLogic?: Record<string, unknown>;
-  productMapping?: { scoreRange: { min: number; max: number }; productIds: string[] }[];
+  description?: string | null;
+  industry?: string | null;
+  productCategory?: string | null;
+  questions: QuestionnaireQuestion[];
   isActive: boolean;
+  completionCount: number;
+  createdBy?: string | null;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface QuestionnaireResponse {
   id: string;
   companyId: string;
   questionnaireId: string;
-  questionnaireName?: string;
-  customerId?: string;
-  opportunityId?: string;
-  responses: { questionId: string; answer: unknown }[];
-  totalScore?: number;
-  recommendedProducts?: string[];
-  completedAt: string;
-  salesRepId: string;
+  customerId?: string | null;
+  opportunityId?: string | null;
+  quoteId?: string | null;
+  responses: { questionId: string; questionText: string; answer: unknown }[];
+  totalScore?: number | null;
+  recommendedProducts?: { productId: string; productName: string; confidenceScore: number }[] | null;
+  completedBy?: string | null;
+  createdAt: string;
 }
 
 export interface ProductRecommendation {
