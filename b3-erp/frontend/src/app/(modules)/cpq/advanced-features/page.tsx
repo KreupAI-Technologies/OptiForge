@@ -59,23 +59,27 @@ import { exportToCsv } from '@/lib/export';
 const ruleTypeToApi = (t: PricingRule['type']): ApiPricingRule['ruleType'] => {
   switch (t) {
     case 'discount':
-      return 'discount';
+      return 'markdown';
     case 'markup':
       return 'markup';
+    case 'price_override':
+      return 'fixed_price';
     case 'volume':
-      return 'volume';
+      return 'tiered';
     default:
-      return 'promotional';
+      return 'formula';
   }
 };
 
 const apiToRuleType = (t: ApiPricingRule['ruleType']): PricingRule['type'] => {
   switch (t) {
-    case 'discount':
+    case 'markdown':
       return 'discount';
     case 'markup':
       return 'markup';
-    case 'volume':
+    case 'fixed_price':
+      return 'price_override';
+    case 'tiered':
       return 'volume';
     default:
       return 'bundle';
@@ -84,60 +88,53 @@ const apiToRuleType = (t: ApiPricingRule['ruleType']): PricingRule['type'] => {
 
 const apiRuleToComponent = (r: ApiPricingRule): PricingRule => ({
   id: r.id,
-  name: r.ruleName,
-  description: r.formulaExpression,
+  name: r.name,
+  description: r.description ?? r.formula ?? undefined,
   type: apiToRuleType(r.ruleType),
   priority: Number(r.priority) || 1,
   status: r.isActive ? 'active' : 'inactive',
   conditions: (r.conditions ?? []).map((c, i) => ({
     id: `c${i}`,
     field: c.field,
-    operator: (c.operator === 'not_equals' || c.operator === 'not_in'
-      ? 'equals'
-      : c.operator) as PricingRule['conditions'][number]['operator'],
+    operator: (['equals', 'greater_than', 'less_than', 'between', 'in', 'contains'].includes(c.operator)
+      ? c.operator
+      : 'equals') as PricingRule['conditions'][number]['operator'],
     value: c.value,
   })),
   actions: [
     {
       type:
-        r.adjustmentType === 'fixed'
-          ? 'add_amount'
-          : r.adjustmentType === 'formula'
-            ? 'multiply'
-            : 'add_discount',
-      value: Number(r.adjustmentValue) || 0,
+        r.ruleType === 'fixed_price'
+          ? 'set_price'
+          : r.valueType === 'fixed'
+            ? 'add_amount'
+            : r.ruleType === 'formula'
+              ? 'multiply'
+              : 'add_discount',
+      value: Number(r.value) || 0,
       applyTo: 'total',
     },
   ],
-  validFrom: r.validFrom,
-  validTo: r.validTo,
+  validFrom: r.effectiveFrom ?? undefined,
+  validTo: r.effectiveUntil ?? undefined,
   createdBy: '',
-  createdAt: r.createdAt,
-  lastModified: r.updatedAt,
+  createdAt: r.createdAt ?? '',
+  lastModified: r.updatedAt ?? '',
 });
 
 const componentRuleToApiPayload = (r: Partial<PricingRule>): Partial<ApiPricingRule> => {
   const action = r.actions?.[0];
-  const adjustmentType: ApiPricingRule['adjustmentType'] =
-    action?.type === 'add_amount' || action?.type === 'set_price'
-      ? 'fixed'
-      : action?.type === 'multiply'
-        ? 'formula'
-        : 'percentage';
   return {
-    ruleName: r.name ?? '',
+    name: r.name ?? '',
+    description: r.description ?? null,
     ruleType: ruleTypeToApi(r.type ?? 'discount'),
+    applyTo: 'global',
     priority: r.priority ?? 1,
-    conditions: (r.conditions ?? []).map((c) => ({
-      field: c.field,
-      operator: c.operator as ApiPricingRule['conditions'][number]['operator'],
-      value: c.value,
-    })),
-    adjustmentType,
-    adjustmentValue: Number(action?.value) || 0,
-    formulaExpression: r.description,
-    validFrom: r.validFrom,
-    validTo: r.validTo,
+    conditions: (r.conditions ?? []).map((c) => ({ field: c.field, operator: c.operator, value: c.value })),
+    valueType: action?.type === 'add_amount' || action?.type === 'set_price' ? 'fixed' : 'percentage',
+    value: Number(action?.value) || 0,
+    effectiveFrom: r.validFrom || null,
+    effectiveUntil: r.validTo || null,
     isActive: r.status === 'active',
   };
 };
@@ -575,7 +572,7 @@ export default function CPQAdvancedFeaturesPage() {
     try {
       await cpqPricingService.createRule({
         ...componentRuleToApiPayload(rule),
-        ruleName: `${rule.name} (Copy)`,
+        name: `${rule.name} (Copy)`,
         isActive: false,
       });
       await loadRules();

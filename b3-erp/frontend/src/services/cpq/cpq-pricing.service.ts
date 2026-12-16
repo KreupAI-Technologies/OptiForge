@@ -1,214 +1,252 @@
-import { apiClient } from '../api/client';
+/**
+ * CPQ pricing engine client: `/cpq/pricing/*` on the NestJS backend.
+ * Types mirror the TypeORM entities in
+ * backend/src/modules/cpq/entities/pricing-*.entity.ts. No mock fallbacks:
+ * a failed request throws an Error carrying the server's message.
+ */
+import { apiClient, call } from './http';
 
-// ==================== TypeScript Interfaces ====================
+// ==================== Types (entity-accurate) ====================
 
-export interface PricingRule {
-  id: string;
-  companyId: string;
-  ruleName: string;
-  ruleType: 'base_price' | 'discount' | 'markup' | 'volume' | 'customer_specific' | 'promotional';
-  priority: number;
-  conditions: {
-    field: string;
-    operator: 'equals' | 'not_equals' | 'greater_than' | 'less_than' | 'in' | 'not_in';
-    value: unknown;
-  }[];
-  adjustmentType: 'percentage' | 'fixed' | 'formula';
-  adjustmentValue: number;
-  formulaExpression?: string;
-  applicableProducts?: string[];
-  applicableCategories?: string[];
-  applicableCustomerTiers?: string[];
-  validFrom?: string;
-  validTo?: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+export type PricingRuleType = 'markup' | 'markdown' | 'fixed_price' | 'formula' | 'tiered';
+export type PricingApplyTo = 'product' | 'category' | 'customer' | 'channel' | 'global';
+
+export interface PricingCondition {
+  field: string;
+  operator: string;
+  value: unknown;
 }
 
-export interface VolumeDiscount {
+interface Audited {
   id: string;
   companyId: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PricingRule extends Audited {
   name: string;
-  productId?: string;
-  categoryId?: string;
-  tiers: {
-    minQuantity: number;
-    maxQuantity?: number;
-    discountPercentage: number;
-  }[];
-  isStackable: boolean;
+  description?: string | null;
+  ruleType: PricingRuleType;
+  applyTo: PricingApplyTo;
+  targetId?: string | null;
+  conditions?: PricingCondition[] | null;
+  value: number;
+  valueType: 'fixed' | 'percentage';
+  formula?: string | null;
+  priority: number;
   isActive: boolean;
-  validFrom?: string;
-  validTo?: string;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
 }
 
-export interface CustomerPricing {
-  id: string;
-  companyId: string;
-  customerId: string;
-  customerName?: string;
-  pricingType: 'discount' | 'special_price' | 'tier';
+export interface VolumeTier {
+  minQuantity: number;
+  maxQuantity?: number;
   discountPercentage?: number;
-  specialPrices?: { productId: string; price: number }[];
-  pricingTier?: string;
-  contractReference?: string;
-  validFrom?: string;
-  validTo?: string;
-  isActive: boolean;
+  discountAmount?: number;
+  unitPrice?: number;
 }
 
-export interface ContractPricing {
-  id: string;
-  companyId: string;
+export interface VolumeDiscount extends Audited {
+  name: string;
+  description?: string | null;
+  discountBasis: 'quantity' | 'value' | 'weight';
+  productId?: string | null;
+  productCategory?: string | null;
+  tiers: VolumeTier[];
+  isCumulative: boolean;
+  isActive: boolean;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+}
+
+export interface CustomerPricing extends Audited {
+  customerId: string;
+  customerName?: string | null;
+  productId?: string | null;
+  productCategory?: string | null;
+  pricingType: 'fixed_price' | 'discount_percentage' | 'cost_plus';
+  value: number;
+  currency: string;
+  priority: number;
+  isActive: boolean;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+  notes?: string | null;
+}
+
+export interface ContractPricing extends Audited {
   contractId: string;
   contractNumber: string;
   customerId: string;
-  customerName?: string;
-  discountPercentage: number;
-  priceList?: { productId: string; contractPrice: number }[];
-  minimumOrderValue?: number;
-  validFrom: string;
-  validTo: string;
+  productId?: string | null;
+  productCategory?: string | null;
+  contractPrice?: number | null;
+  discountPercentage?: number | null;
+  currency: string;
+  minQuantity?: number | null;
+  maxQuantity?: number | null;
+  committedVolume?: number | null;
+  utilizedVolume?: number | null;
+  startDate: string;
+  endDate: string;
   isActive: boolean;
 }
 
-export interface PromotionalPricing {
-  id: string;
-  companyId: string;
-  promotionName: string;
-  promotionCode?: string;
-  promotionType: 'percentage_off' | 'fixed_amount_off' | 'buy_x_get_y' | 'bundle_discount';
+export interface BuyXGetY {
+  buyQuantity: number;
+  getQuantity: number;
+  getProductId?: string;
+  discountOnGet: number;
+}
+
+export interface PromotionalPricing extends Audited {
+  promoCode: string;
+  name: string;
+  description?: string | null;
+  promotionType: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'bundle_discount';
   discountValue: number;
-  applicableProducts?: string[];
-  applicableCategories?: string[];
-  minimumPurchase?: number;
-  maximumDiscount?: number;
-  usageLimit?: number;
-  usageCount: number;
-  validFrom: string;
-  validTo: string;
+  productId?: string | null;
+  productCategory?: string | null;
+  bundleId?: string | null;
+  buyXGetY?: BuyXGetY | null;
+  minimumOrderValue?: number | null;
+  minimumQuantity?: number | null;
+  maxUsageCount?: number | null;
+  currentUsageCount: number;
+  maxUsagePerCustomer?: number | null;
+  eligibleCustomerIds?: string[] | null;
+  eligibleChannels?: string[] | null;
+  startDate: string;
+  endDate: string;
   isActive: boolean;
+  isStackable: boolean;
+}
+
+export interface DynamicRuleStep {
+  condition: string;
+  operator: string;
+  value: unknown;
+  adjustment: number;
+  adjustmentType: 'percentage' | 'fixed';
+}
+
+export interface DynamicPricingRule extends Audited {
+  name: string;
+  description?: string | null;
+  pricingStrategy: 'demand_based' | 'time_based' | 'inventory_based' | 'competitor_based' | 'custom';
+  productId?: string | null;
+  productCategory?: string | null;
+  rules: DynamicRuleStep[];
+  minPriceFloor?: number | null;
+  maxPriceCeiling?: number | null;
+  updateFrequencyMinutes?: number | null;
+  isActive: boolean;
+  lastExecutedAt?: string | null;
 }
 
 export interface PriceCalculationResult {
-  productId: string;
-  basePrice: number;
-  quantity: number;
-  appliedRules: { ruleId: string; ruleName: string; adjustment: number }[];
-  volumeDiscount: number;
-  customerDiscount: number;
-  promotionalDiscount: number;
-  contractPrice?: number;
-  subtotal: number;
+  listPrice: number;
+  unitPrice: number;
+  extendedPrice: number;
+  discounts: { type: string; amount: number; description: string }[];
   totalDiscount: number;
-  finalPrice: number;
-  currency: string;
 }
 
-// ==================== Service Class ====================
+export interface PromoValidation {
+  isValid: boolean;
+  promotion?: PromotionalPricing;
+  error?: string;
+}
+
+type Filters = Record<string, string | number | boolean | undefined>;
+
+function qs(filters?: Filters): string {
+  const p = new URLSearchParams();
+  Object.entries(filters ?? {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== '') p.append(k, String(v));
+  });
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+
+/** One CRUD resource under /cpq/pricing. */
+function resource<T>(path: string, label: string) {
+  const url = `/cpq/pricing/${path}`;
+  return {
+    list: (filters?: Filters) => call<T[]>(() => apiClient.get(`${url}${qs(filters)}`), `Could not load ${label}`),
+    create: (data: Partial<T>) => call<T>(() => apiClient.post(url, data), `Could not create ${label}`),
+    update: (id: string, data: Partial<T>) =>
+      call<T>(() => apiClient.patch(`${url}/${id}`, data), `Could not update ${label}`),
+    remove: (id: string) => call<void>(() => apiClient.delete(`${url}/${id}`), `Could not delete ${label}`),
+  };
+}
+
+// ==================== Service ====================
 
 class CPQPricingService {
-  private baseUrl = '/cpq/pricing';
+  readonly rules = resource<PricingRule>('rules', 'pricing rule');
+  readonly volumeDiscounts = resource<VolumeDiscount>('volume-discounts', 'volume discount');
+  readonly customerPricing = resource<CustomerPricing>('customer-pricing', 'customer pricing');
+  readonly contractPricing = resource<ContractPricing>('contract-pricing', 'contract pricing');
+  readonly promotions = resource<PromotionalPricing>('promotions', 'promotion');
+  readonly dynamic = resource<DynamicPricingRule>('dynamic', 'dynamic pricing rule');
 
-  // Pricing Rules
-  async findAllRules(filters?: { ruleType?: string; isActive?: boolean }): Promise<PricingRule[]> {
-    const params = new URLSearchParams();
-    if (filters?.ruleType) params.append('ruleType', filters.ruleType);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<PricingRule[]>(`${this.baseUrl}/rules?${params.toString()}`);
-    return response.data;
+  // Pricing rules
+  findAllRules(filters?: { ruleType?: string; applyTo?: string; isActive?: boolean }) {
+    return this.rules.list(filters);
+  }
+  createRule(data: Partial<PricingRule>) {
+    return this.rules.create(data);
+  }
+  updateRule(id: string, data: Partial<PricingRule>) {
+    return this.rules.update(id, data);
+  }
+  deleteRule(id: string) {
+    return this.rules.remove(id);
   }
 
-  async createRule(data: Partial<PricingRule>): Promise<PricingRule> {
-    const response = await apiClient.post<PricingRule>(`${this.baseUrl}/rules`, data);
-    return response.data;
+  // Volume discounts
+  findAllVolumeDiscounts(filters?: { productId?: string; isActive?: boolean }) {
+    return this.volumeDiscounts.list(filters);
+  }
+  createVolumeDiscount(data: Partial<VolumeDiscount>) {
+    return this.volumeDiscounts.create(data);
   }
 
-  async updateRule(id: string, data: Partial<PricingRule>): Promise<PricingRule> {
-    const response = await apiClient.patch<PricingRule>(`${this.baseUrl}/rules/${id}`, data);
-    return response.data;
+  // Customer pricing (no customerId: every row of the company)
+  findAllCustomerPricing(filters?: { customerId?: string; productId?: string }) {
+    return this.customerPricing.list(filters);
   }
 
-  async deleteRule(id: string): Promise<void> {
-    await apiClient.delete(`${this.baseUrl}/rules/${id}`);
-  }
-
-  // Volume Discounts
-  async findAllVolumeDiscounts(filters?: { productId?: string; isActive?: boolean }): Promise<VolumeDiscount[]> {
-    const params = new URLSearchParams();
-    if (filters?.productId) params.append('productId', filters.productId);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<VolumeDiscount[]>(`${this.baseUrl}/volume-discounts?${params.toString()}`);
-    return response.data;
-  }
-
-  async createVolumeDiscount(data: Partial<VolumeDiscount>): Promise<VolumeDiscount> {
-    const response = await apiClient.post<VolumeDiscount>(`${this.baseUrl}/volume-discounts`, data);
-    return response.data;
-  }
-
-  // Customer Pricing
-  async findAllCustomerPricing(filters?: { customerId?: string; isActive?: boolean }): Promise<CustomerPricing[]> {
-    const params = new URLSearchParams();
-    if (filters?.customerId) params.append('customerId', filters.customerId);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<CustomerPricing[]>(`${this.baseUrl}/customer-pricing?${params.toString()}`);
-    return response.data;
-  }
-
-  async getCustomerPricing(customerId: string): Promise<CustomerPricing | null> {
-    const response = await apiClient.get<CustomerPricing>(`${this.baseUrl}/customer-pricing/${customerId}`);
-    return response.data;
-  }
-
-  async setCustomerPricing(customerId: string, data: Partial<CustomerPricing>): Promise<CustomerPricing> {
-    const response = await apiClient.post<CustomerPricing>(`${this.baseUrl}/customer-pricing/${customerId}`, data);
-    return response.data;
-  }
-
-  // Contract Pricing
-  async findAllContractPricing(filters?: {
-    customerId?: string;
-    contractId?: string;
-    isActive?: boolean;
-  }): Promise<ContractPricing[]> {
-    const params = new URLSearchParams();
-    if (filters?.customerId) params.append('customerId', filters.customerId);
-    if (filters?.contractId) params.append('contractId', filters.contractId);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<ContractPricing[]>(
-      `${this.baseUrl}/contract-pricing?${params.toString()}`,
-    );
-    return response.data;
+  // Contract pricing
+  findAllContractPricing(filters?: { customerId?: string; contractId?: string; isActive?: boolean }) {
+    return this.contractPricing.list(filters);
   }
 
   // Promotions
-  async findAllPromotions(filters?: { isActive?: boolean }): Promise<PromotionalPricing[]> {
-    const params = new URLSearchParams();
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<PromotionalPricing[]>(`${this.baseUrl}/promotions?${params.toString()}`);
-    return response.data;
+  findAllPromotions(filters?: { isActive?: boolean }) {
+    return this.promotions.list(filters);
   }
-
-  async validatePromoCode(code: string): Promise<{ isValid: boolean; promotion?: PromotionalPricing; message?: string }> {
-    const response = await apiClient.post<{ isValid: boolean; promotion?: PromotionalPricing; message?: string }>(
-      `${this.baseUrl}/promotions/validate`,
-      { code }
+  validatePromoCode(promoCode: string, customerId?: string, orderValue?: number) {
+    return call<PromoValidation>(
+      () => apiClient.post('/cpq/pricing/promotions/validate', { promoCode, customerId, orderValue }),
+      'Could not validate the promo code',
     );
-    return response.data;
   }
 
-  // Price Calculation
-  async calculatePrice(params: {
-    productId: string;
-    quantity: number;
-    customerId?: string;
-    promoCode?: string;
-    selectedOptions?: Record<string, unknown>;
-  }): Promise<PriceCalculationResult> {
-    const response = await apiClient.post<PriceCalculationResult>(`${this.baseUrl}/calculate`, params);
-    return response.data;
+  // Dynamic pricing
+  findAllDynamicRules(filters?: { pricingStrategy?: string; isActive?: boolean }) {
+    return this.dynamic.list(filters);
+  }
+
+  /** Runs the backend price waterfall (contract, customer, volume, rules). */
+  calculatePrice(params: { productId: string; basePrice: number; quantity: number; customerId?: string }) {
+    return call<PriceCalculationResult>(
+      () => apiClient.post('/cpq/pricing/calculate', params),
+      'Could not calculate the price',
+    );
   }
 }
 
