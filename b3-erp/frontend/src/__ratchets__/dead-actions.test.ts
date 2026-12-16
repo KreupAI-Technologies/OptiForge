@@ -1,54 +1,73 @@
 /**
  * @jest-environment node
  *
- * Ratchet: no new button or form may fake its work (GAP-23).
- * A handler that only console.logs or alerts "saved/sent/…" must call the API
- * (or be removed). Known ones are listed in dead-actions-baseline.json; the
- * list may only shrink. After wiring a handler, regenerate the baseline with
+ * Ratchet: no new button may do nothing or fake its work (GAP-23).
+ * - fake handlers: only console.log or alert "saved/sent/…", no API call;
+ * - dead buttons: no onClick, not a submit button, not a link or trigger.
+ * Known ones are listed in the baseline JSON files, which may only shrink.
+ * After wiring or removing some, regenerate the baselines with
  *   UPDATE_DEAD_ACTIONS=1 npx jest src/__ratchets__
  */
 import * as fs from 'fs';
 import * as path from 'path';
-import { countByFile, findDeadActions } from './dead-actions';
+import { countByFile, DeadAction, findDeadActions, findDeadButtons } from './dead-actions';
 
 const SRC = path.resolve(__dirname, '..');
-const BASELINE = path.join(__dirname, 'dead-actions-baseline.json');
 
-describe('dead UI actions ratchet', () => {
-  const actions = findDeadActions(SRC);
-  const current = countByFile(actions);
 
-  if (process.env.UPDATE_DEAD_ACTIONS === '1') {
-    fs.writeFileSync(BASELINE, JSON.stringify(current, null, 2) + '\n');
-  }
-  const baseline: Record<string, number> = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+function ratchet(name: string, baselineFile: string, actions: DeadAction[]) {
+  describe(name, () => {
+    const current = countByFile(actions);
+    const file = path.join(__dirname, baselineFile);
+    if (process.env.UPDATE_DEAD_ACTIONS === '1') {
+      fs.writeFileSync(file, JSON.stringify(current, null, 2) + '\n');
+    }
+    const baseline: Record<string, number> = JSON.parse(fs.readFileSync(file, 'utf8'));
 
-  it('adds no new fake handlers', () => {
-    const grown = Object.entries(current)
-      .filter(([file, n]) => n > (baseline[file] ?? 0))
-      .map(([file]) =>
-        actions
-          .filter((a) => a.file === file)
-          .map((a) => `${a.file}:${a.line} ${a.handler}`)
-          .join('\n'),
-      );
-    expect(grown).toEqual([]);
+    it('adds none', () => {
+      const grown = Object.entries(current)
+        .filter(([f, n]) => n > (baseline[f] ?? 0))
+        .map(([f]) =>
+          actions
+            .filter((a) => a.file === f)
+            .map((a) => `${a.file}:${a.line} ${a.handler}`)
+            .join('\n'),
+        );
+      expect(grown).toEqual([]);
+    });
+
+    it('baseline is tight (shrink it after wiring)', () => {
+      const stale = Object.entries(baseline)
+        .filter(([f, n]) => (current[f] ?? 0) < n)
+        .map(([f, n]) => `${f}: baseline ${n}, now ${current[f] ?? 0}`);
+      expect(stale).toEqual([]);
+    });
   });
+}
 
-  it('baseline is tight (shrink it after wiring handlers)', () => {
-    const stale = Object.entries(baseline)
-      .filter(([file, n]) => (current[file] ?? 0) < n)
-      .map(([file, n]) => `${file}: baseline ${n}, now ${current[file] ?? 0}`);
-    expect(stale).toEqual([]);
-  });
+ratchet('fake UI handlers', 'dead-actions-baseline.json', findDeadActions(SRC));
+ratchet('buttons with no behaviour', 'dead-buttons-baseline.json', findDeadButtons(SRC));
 
-  it('detects a fake handler', () => {
-    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dead-'));
-    fs.writeFileSync(
-      path.join(dir, 'x.tsx'),
-      "const handleSave = () => { console.log('Saving', data); onClose(); };\n" +
-        'const handleReal = async () => { await api.save(data); };\n',
-    );
+describe('detectors', () => {
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'dead-'));
+  fs.writeFileSync(
+    path.join(dir, 'x.tsx'),
+    "const handleSave = () => { console.log('Saving', data); onClose(); };\n" +
+      'const handleReal = async () => { await api.save(data); };\n' +
+      'const A = () => (<div>\n' +
+      '  <button className="x">Export</button>\n' +
+      '  <button onClick={go}>Go</button>\n' +
+      '  <Link href="/a"><button>Open</button></Link>\n' +
+      '  <form onSubmit={save}><button>Save</button></form>\n' +
+      '  <Button disabled>Soon</Button>\n' +
+      '</div>);\n',
+  );
+
+  it('finds a fake handler', () => {
     expect(findDeadActions(dir).map((a) => a.handler)).toEqual(['handleSave']);
+  });
+
+  it('finds a button that does nothing', () => {
+    expect(findDeadButtons(dir).map((a) => a.handler)).toEqual(['<button> Export']);
   });
 });
