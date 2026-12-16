@@ -17,6 +17,8 @@ import {
   Eye,
   BarChart3
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
+import { useRouter } from 'next/navigation';
 
 interface ValueAdjustment {
   id: number;
@@ -39,6 +41,7 @@ interface ValueAdjustment {
 }
 
 export default function ValueAdjustmentsPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
@@ -136,7 +139,7 @@ export default function ValueAdjustmentsPage() {
           <p className="text-gray-600 mt-1">Manage inventory value and price adjustments</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('value-adjustments', filteredAdjustments)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
@@ -314,7 +317,7 @@ export default function ValueAdjustmentsPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <button className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
+                    <button onClick={() => router.push(`/inventory/adjustments/view/${adj.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View</span>
                     </button>

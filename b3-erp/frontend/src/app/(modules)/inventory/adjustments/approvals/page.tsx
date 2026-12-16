@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import {
   CheckCircle,
@@ -33,9 +34,12 @@ interface ApprovalItem {
   approver?: string;
   reviewDate?: string;
   comments?: string;
+  /** Approved and already moved into stock. */
+  posted?: boolean;
 }
 
 export default function AdjustmentApprovalsPage() {
+  const router = useRouter();
   const [selectedPriority, setSelectedPriority] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('pending');
@@ -87,6 +91,7 @@ export default function AdjustmentApprovalsPage() {
             approver: a.approvedByName ?? undefined,
             reviewDate: toDate(a.approvedAt) || undefined,
             comments: a.approvalRemarks ?? undefined,
+            posted: a.status === 'Posted' || a.isPosted === true,
           };
         });
       setApprovals(mapped);
@@ -158,6 +163,21 @@ export default function AdjustmentApprovalsPage() {
       await loadApprovals();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to approve adjustment.');
+    } finally {
+      setActioningId(null);
+    }
+  };
+
+  /** Moves an approved adjustment into stock (a posted stock entry). */
+  const handlePost = async (id: number) => {
+    const target = approvals.find(a => a.id === id);
+    if (!target?.backendId || actioningId !== null) return;
+    setActioningId(id);
+    try {
+      await inventoryService.postStockAdjustment(target.backendId);
+      await loadApprovals();
+    } catch (err) {
+      alert((err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : 'Failed to post adjustment.'));
     } finally {
       setActioningId(null);
     }
@@ -411,10 +431,25 @@ export default function AdjustmentApprovalsPage() {
                         </button>
                       </div>
                     ) : (
-                      <button className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
-                        <Eye className="w-4 h-4" />
-                        <span>View</span>
-                      </button>
+                      <div className="flex items-center space-x-2">
+                        {approval.status === 'approved' && !approval.posted && (
+                          <button
+                            onClick={() => handlePost(approval.id)}
+                            disabled={actioningId !== null}
+                            className="text-green-600 hover:text-green-800 flex items-center space-x-1 disabled:opacity-50"
+                          >
+                            <CheckCircle className="w-4 h-4" />
+                            <span>Post to Stock</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => approval.backendId && router.push(`/inventory/adjustments/view/${approval.backendId}`)}
+                          className="text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                        >
+                          <Eye className="w-4 h-4" />
+                          <span>View</span>
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>

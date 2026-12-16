@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { X, Plus, Trash2, Calendar, ClipboardList, CheckCircle, AlertCircle, Play, Pause, FileText, Download, TrendingUp } from 'lucide-react'
 import { inventoryService } from '@/services/InventoryService'
+import { exportToCsv } from '@/lib/export'
 
 // ==================== INTERFACES ====================
 
@@ -1246,7 +1247,7 @@ export const VarianceAnalysisModal: React.FC<VarianceAnalysisModalProps> = ({
           >
             Close
           </button>
-          <button
+          <button onClick={() => exportToCsv(`variance-analysis-${analysis.sessionId}`, analysis.highVarianceItems)}
             className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all flex items-center gap-2"
           >
             <Download className="w-4 h-4" />

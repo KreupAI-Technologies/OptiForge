@@ -308,6 +308,14 @@ class InventoryService {
         return this.unwrapArray(response);
     }
 
+    async updateSerialNumber(
+        id: string,
+        data: { status?: string; warrantyEndDate?: string; remarks?: string },
+    ): Promise<any> {
+        const response = await apiClient.put<any>(`/inventory/serial-numbers/${id}`, data);
+        return response.data;
+    }
+
     async getBatchNumbers(): Promise<any[]> {
         const response = await apiClient.get<any[]>('/inventory/batch-numbers');
         return this.unwrapArray(response);
@@ -331,6 +339,20 @@ class InventoryService {
         if (filters?.search) params.append('search', filters.search);
         const response = await apiClient.get<AdjustmentReason[]>(`/inventory/adjustment-reasons?${params.toString()}`);
         return this.unwrapArray(response) as AdjustmentReason[];
+    }
+
+    async createAdjustmentReason(data: Partial<Pick<AdjustmentReason, 'code' | 'name' | 'description' | 'reasonType' | 'status' | 'requiresApproval'>>): Promise<AdjustmentReason> {
+        const response = await apiClient.post<AdjustmentReason>('/inventory/adjustment-reasons', data);
+        return response.data;
+    }
+
+    async updateAdjustmentReason(id: string, data: Partial<Pick<AdjustmentReason, 'code' | 'name' | 'description' | 'reasonType' | 'status' | 'requiresApproval'>>): Promise<AdjustmentReason> {
+        const response = await apiClient.put<AdjustmentReason>(`/inventory/adjustment-reasons/${id}`, data);
+        return response.data;
+    }
+
+    async deleteAdjustmentReason(id: string): Promise<void> {
+        await apiClient.delete(`/inventory/adjustment-reasons/${id}`);
     }
 
     async getCycleCounts(filters?: { status?: string; search?: string; warehouseId?: string }): Promise<CycleCountSummary[]> {

@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
 import {
   AlertTriangle,
   TrendingUp,
@@ -17,7 +19,10 @@ import {
 } from 'lucide-react';
 
 interface VarianceItem {
-  id: number;
+  id: string;
+  adjustmentId: string;
+  adjustmentNumber: string;
+  adjustmentStatus: string;
   itemCode: string;
   itemName: string;
   location: string;
@@ -35,53 +40,101 @@ interface VarianceItem {
 }
 
 export default function VariancePage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSeverity, setSelectedSeverity] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
 
   const [varianceItems, setVarianceItems] = useState<VarianceItem[]>([]);
 
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  /**
+   * Variances are the lines of the Cycle Count adjustments that completing a
+   * count creates: one row per item whose physical count differs.
+   */
   const loadVariances = async () => {
     try {
-      const rows = await inventoryService.getCycleCounts();
-      if (!Array.isArray(rows)) {
-        setVarianceItems([]);
-        return;
-      }
-      const mapped: VarianceItem[] = rows.map((r, idx) => {
-        const systemQty = Number(r?.itemsToCount) || 0;
-        const physicalQty = Number(r?.itemsCounted) || 0;
-        const variance = Number(r?.variancesFound) || 0;
-        const accuracy = Number(r?.accuracy) || 0;
-        const variancePercent = systemQty > 0 ? (variance / systemQty) * 100 : 0;
-        const absPct = Math.abs(variancePercent);
-        const severity: VarianceItem['severity'] =
-          absPct > 15 ? 'critical' : absPct > 10 ? 'high' : absPct > 5 ? 'medium' : 'low';
-        const status: VarianceItem['status'] =
-          r?.status === 'reconciled' || r?.status === 'completed' ? 'approved' : 'pending';
-        return {
-          id: idx + 1,
-          itemCode: r?.countNumber ?? `CC-${idx + 1}`,
-          itemName: r?.title ?? r?.countNumber ?? 'Cycle Count',
-          location: [r?.warehouse, r?.zone].filter(Boolean).join(' / ') || '-',
-          systemQty,
-          physicalQty,
-          variance,
-          variancePercent,
-          unitValue: 0,
-          varianceValue: 0,
-          uom: 'Items',
-          category: r?.countType ?? '-',
-          reason: `Accuracy ${accuracy.toFixed(1)}%`,
-          severity,
-          status,
-        };
-      });
+      const adjustments = (await inventoryService.getStockAdjustments()) as any[];
+      const statusOf = (s: string): VarianceItem['status'] =>
+        s === 'Approved' || s === 'Posted' ? 'approved' : s === 'Rejected' ? 'rejected' : 'pending';
+      const mapped: VarianceItem[] = (Array.isArray(adjustments) ? adjustments : [])
+        .filter((a) => a?.adjustmentType === 'Cycle Count' || a?.isCycleCount)
+        .flatMap((a) =>
+          (a.lines ?? []).map((l: any) => {
+            const systemQty = Number(l.systemQuantity) || 0;
+            const physicalQty = Number(l.physicalQuantity) || 0;
+            const variance = Number(l.adjustmentQuantity ?? physicalQty - systemQty);
+            const variancePercent = systemQty > 0 ? (variance / systemQty) * 100 : physicalQty > 0 ? 100 : 0;
+            const absPct = Math.abs(variancePercent);
+            return {
+              id: l.id,
+              adjustmentId: a.id,
+              adjustmentNumber: a.adjustmentNumber,
+              adjustmentStatus: a.status,
+              itemCode: l.itemCode ?? '-',
+              itemName: l.itemName ?? '-',
+              location: a.warehouseName || a.warehouseId || '-',
+              systemQty,
+              physicalQty,
+              variance,
+              variancePercent,
+              unitValue: Number(l.valuationRate) || 0,
+              varianceValue: Number(l.adjustmentValue) || 0,
+              uom: l.uom ?? '',
+              category: a.referenceNumber ?? a.adjustmentNumber ?? '-',
+              reason: a.rejectionReason || a.reason || '-',
+              severity: (absPct > 15 ? 'critical' : absPct > 10 ? 'high' : absPct > 5 ? 'medium' : 'low') as VarianceItem['severity'],
+              status: statusOf(a.status),
+            };
+          }),
+        );
       setVarianceItems(mapped);
     } catch (err) {
       console.error('Failed to load variances', err);
       setVarianceItems([]);
     }
+  };
+
+  const apiError = (err: unknown) =>
+    (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : 'The action failed');
+
+  /** Approves a count's adjustment and posts it, so stock matches the count. */
+  const approveAndPost = async (adjustmentId: string, status: string) => {
+    if (status === 'Submitted') await inventoryService.approveStockAdjustment(adjustmentId);
+    if (status === 'Submitted' || status === 'Approved') await inventoryService.postStockAdjustment(adjustmentId);
+  };
+
+  const runAction = async (action: () => Promise<unknown>) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await action();
+    } catch (err) {
+      setActionError(apiError(err));
+    } finally {
+      setBusy(false);
+      await loadVariances();
+    }
+  };
+
+  const handleApprove = (item: VarianceItem) =>
+    runAction(() => approveAndPost(item.adjustmentId, item.adjustmentStatus));
+
+  const handleApproveAll = () =>
+    runAction(async () => {
+      const pending = new Map<string, string>();
+      varianceItems
+        .filter((i) => i.adjustmentStatus === 'Submitted' || i.adjustmentStatus === 'Approved')
+        .forEach((i) => pending.set(i.adjustmentId, i.adjustmentStatus));
+      for (const [id, status] of pending) await approveAndPost(id, status);
+    });
+
+  const handleReject = (item: VarianceItem) => {
+    const reason = window.prompt(`Reason for rejecting count adjustment ${item.adjustmentNumber}:`);
+    if (reason === null) return;
+    runAction(() => inventoryService.rejectStockAdjustment(item.adjustmentId, reason.trim() || undefined));
   };
 
   useEffect(() => {
@@ -138,21 +191,28 @@ export default function VariancePage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
             <AlertTriangle className="w-8 h-8 text-red-600" />
-            <span>Variance Analysis - CC-2025-002</span>
+            <span>Variance Analysis</span>
           </h1>
           <p className="text-gray-600 mt-1">Review and analyze inventory count variances</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => loadVariances()} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('cycle-count-variances', filteredItems)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={handleApproveAll} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50">
             <CheckCircle className="w-4 h-4" />
             <span>Approve All</span>
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>
+      )}
+      <p className="text-sm text-gray-500">
+        Approving a variance approves its count adjustment (every item of that count) and posts it, so stock matches the physical count.
+      </p>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
@@ -351,18 +411,22 @@ export default function VariancePage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => router.push(`/inventory/adjustments/view/${item.adjustmentId}`)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Edit</span>
+                        <span className="text-gray-700">Open</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm">
-                        <CheckCircle className="w-4 h-4 text-green-600" />
-                        <span className="text-green-600">Approve</span>
-                      </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <MessageSquare className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Comment</span>
-                      </button>
+                      {item.status === 'pending' && (
+                        <>
+                          <button onClick={() => handleApprove(item)} disabled={busy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-green-300 rounded-lg hover:bg-green-50 text-sm disabled:opacity-50">
+                            <CheckCircle className="w-4 h-4 text-green-600" />
+                            <span className="text-green-600">Approve &amp; Post</span>
+                          </button>
+                          <button onClick={() => handleReject(item)} disabled={busy} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
+                            <MessageSquare className="w-4 h-4 text-gray-600" />
+                            <span className="text-gray-700">Reject</span>
+                          </button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>

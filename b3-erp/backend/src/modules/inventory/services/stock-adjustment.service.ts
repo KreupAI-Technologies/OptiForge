@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import {
   StockAdjustment,
   StockAdjustmentLine,
@@ -16,6 +16,29 @@ import {
   StockAdjustmentResponseDto,
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { StockBalance } from '../entities/stock-balance.entity';
+import { StockEntryType } from '../entities/stock-entry.entity';
+import { RejectStockAdjustmentDto } from '../dto/create-stock-adjustment.dto';
+import { StockEntryService } from './stock-entry.service';
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+
+/** Write-on, write-off and net value of a set of adjustment lines. */
+export function adjustmentTotals(lines: Array<{ adjustmentValue: number }>) {
+  const positiveAdjustmentValue = round2(
+    lines.reduce((s, l) => s + Math.max(0, Number(l.adjustmentValue)), 0),
+  );
+  const negativeAdjustmentValue = round2(
+    lines.reduce((s, l) => s + Math.max(0, -Number(l.adjustmentValue)), 0),
+  );
+  return {
+    positiveAdjustmentValue,
+    negativeAdjustmentValue,
+    totalAdjustmentValue: round2(positiveAdjustmentValue - negativeAdjustmentValue),
+  };
+}
 
 @Injectable()
 export class StockAdjustmentService {
@@ -25,54 +48,72 @@ export class StockAdjustmentService {
     @InjectRepository(StockAdjustmentLine)
     private readonly stockAdjustmentLineRepository: Repository<StockAdjustmentLine>,
     private readonly dataSource: DataSource,
+    @InjectRepository(StockBalance)
+    private readonly stockBalanceRepository: Repository<StockBalance>,
+    private readonly stockEntryService: StockEntryService,
   ) {}
 
   async create(
     createDto: CreateStockAdjustmentDto,
   ): Promise<StockAdjustmentResponseDto> {
+    const rates = await this.currentRates(
+      createDto.warehouseId,
+      createDto.lines.map((l) => l.itemId),
+    );
     return await this.dataSource.transaction(async (manager) => {
       const adjustmentNumber = await this.generateAdjustmentNumber();
-
-      let totalPositive = 0;
-      let totalNegative = 0;
-
-      createDto.lines.forEach((line) => {
-        const adjustment = line.physicalQuantity - line.systemQuantity;
-        const value = adjustment * 0; // Would calculate with valuation rate
-        if (adjustment > 0) {
-          totalPositive += value;
-        } else {
-          totalNegative += Math.abs(value);
-        }
-      });
-
-      const adjustment = manager.create(StockAdjustment, {
-        ...createDto,
-        adjustmentNumber,
-        status: AdjustmentStatus.DRAFT,
-        positiveAdjustmentValue: totalPositive,
-        negativeAdjustmentValue: totalNegative,
-        totalAdjustmentValue: totalPositive - totalNegative,
-      });
-
-      const saved = await manager.save(StockAdjustment, adjustment);
-
-      const lines = createDto.lines.map((lineDto) => {
-        const adjustmentQty = lineDto.physicalQuantity - lineDto.systemQuantity;
-        return manager.create(StockAdjustmentLine, {
+      const lines = createDto.lines.map((lineDto, index) => {
+        const adjustmentQuantity =
+          Number(lineDto.physicalQuantity) - Number(lineDto.systemQuantity);
+        const valuationRate = Number(
+          lineDto.valuationRate ?? rates.get(lineDto.itemId) ?? 0,
+        );
+        return {
           ...lineDto,
-          stockAdjustmentId: saved.id,
-          adjustmentQuantity: adjustmentQty,
+          lineNumber: lineDto.lineNumber ?? index + 1,
+          adjustmentQuantity,
+          valuationRate,
+          adjustmentValue: round2(adjustmentQuantity * valuationRate),
+          systemValue: round2(Number(lineDto.systemQuantity) * valuationRate),
+          physicalValue: round2(Number(lineDto.physicalQuantity) * valuationRate),
           variancePercentage:
-            lineDto.systemQuantity > 0
-              ? (adjustmentQty / lineDto.systemQuantity) * 100
+            Number(lineDto.systemQuantity) > 0
+              ? round2((adjustmentQuantity / Number(lineDto.systemQuantity)) * 100)
               : 0,
-        });
+        };
       });
+      const totals = adjustmentTotals(lines);
 
-      await manager.save(StockAdjustmentLine, lines);
-      return this.findOne(saved.id);
+      const saved = await manager.save(
+        StockAdjustment,
+        manager.create(StockAdjustment, {
+          ...createDto,
+          lines: undefined,
+          warehouseName: createDto.warehouseName || createDto.warehouseId,
+          adjustmentNumber,
+          status: AdjustmentStatus.DRAFT,
+          createdBy: TenantContext.current()?.userId,
+          ...totals,
+        } as any),
+      );
+
+      await manager.save(
+        StockAdjustmentLine,
+        lines.map((l) =>
+          manager.create(StockAdjustmentLine, { ...l, stockAdjustmentId: saved.id } as any),
+        ),
+      );
+      return saved.id;
+    }).then((id) => this.findOne(id));
+  }
+
+  /** Current valuation rate per item in a warehouse (0 when never stocked). */
+  private async currentRates(warehouseId: string, itemIds: string[]): Promise<Map<string, number>> {
+    if (!itemIds.length) return new Map();
+    const balances = await this.stockBalanceRepository.find({
+      where: { warehouseId, itemId: In(itemIds) },
     });
+    return new Map(balances.map((b) => [b.itemId, Number(b.valuationRate) || 0]));
   }
 
   async findAll(filters?: any): Promise<StockAdjustmentResponseDto[]> {
@@ -163,71 +204,146 @@ export class StockAdjustmentService {
     });
   }
 
-  async submit(id: string): Promise<StockAdjustmentResponseDto> {
-    const adjustment = await this.stockAdjustmentRepository.findOne({
-      where: { id },
-    });
-
-    if (!adjustment) {
-      throw new NotFoundException(`Stock adjustment with ID ${id} not found`);
+  /**
+   * Moves an adjustment from one status to the next only while it is still in
+   * an expected status (one conditional UPDATE, so two clicks can't both win).
+   */
+  private async transition(
+    id: string,
+    from: AdjustmentStatus[],
+    patch: Partial<StockAdjustment>,
+    action: string,
+  ): Promise<StockAdjustmentResponseDto> {
+    const result = await this.stockAdjustmentRepository.update(
+      { id, status: In(from), isPosted: false },
+      patch as any,
+    );
+    if (!result.affected) {
+      const adjustment = await this.stockAdjustmentRepository.findOne({ where: { id } });
+      if (!adjustment) {
+        throw new NotFoundException(`Stock adjustment with ID ${id} not found`);
+      }
+      throw new BadRequestException(
+        `Adjustment ${adjustment.adjustmentNumber} is ${adjustment.status} and cannot be ${action}`,
+      );
     }
-
-    adjustment.status = AdjustmentStatus.SUBMITTED;
-    await this.stockAdjustmentRepository.save(adjustment);
     return this.findOne(id);
+  }
+
+  async submit(id: string): Promise<StockAdjustmentResponseDto> {
+    return this.transition(
+      id,
+      [AdjustmentStatus.DRAFT, AdjustmentStatus.REJECTED],
+      { status: AdjustmentStatus.SUBMITTED },
+      'submitted',
+    );
   }
 
   async approve(id: string): Promise<StockAdjustmentResponseDto> {
-    const adjustment = await this.stockAdjustmentRepository.findOne({
-      where: { id },
-    });
-
-    if (!adjustment) {
-      throw new NotFoundException(`Stock adjustment with ID ${id} not found`);
-    }
-
-    adjustment.status = AdjustmentStatus.APPROVED;
-    adjustment.approvedAt = new Date();
-    await this.stockAdjustmentRepository.save(adjustment);
-    return this.findOne(id);
+    const user = TenantContext.current();
+    // The conditional update below skips the TypeORM separation-of-duties
+    // subscriber, so check here: whoever raised the adjustment can't approve it.
+    const current = await this.stockAdjustmentRepository.findOne({ where: { id } });
+    if (current) assertNotOwnRecord(current as unknown as Record<string, unknown>);
+    return this.transition(
+      id,
+      [AdjustmentStatus.SUBMITTED],
+      {
+        status: AdjustmentStatus.APPROVED,
+        approvedAt: new Date(),
+        approvedBy: user?.userId,
+        approvedByName: user?.username,
+      },
+      'approved',
+    );
   }
 
-  async reject(id: string, rejectData: any): Promise<StockAdjustmentResponseDto> {
-    const adjustment = await this.stockAdjustmentRepository.findOne({
-      where: { id },
-    });
-
-    if (!adjustment) {
-      throw new NotFoundException(`Stock adjustment with ID ${id} not found`);
-    }
-
-    adjustment.status = AdjustmentStatus.REJECTED;
-    adjustment.rejectedAt = new Date();
-    adjustment.rejectionReason = rejectData.reason;
-    await this.stockAdjustmentRepository.save(adjustment);
-    return this.findOne(id);
+  async reject(id: string, rejectData?: RejectStockAdjustmentDto): Promise<StockAdjustmentResponseDto> {
+    return this.transition(
+      id,
+      [AdjustmentStatus.SUBMITTED, AdjustmentStatus.APPROVED],
+      {
+        status: AdjustmentStatus.REJECTED,
+        rejectedAt: new Date(),
+        rejectedBy: TenantContext.current()?.userId,
+        rejectionReason: rejectData?.reason,
+      },
+      'rejected',
+    );
   }
 
+  /**
+   * Posts an approved adjustment to stock through StockEntryService: one
+   * Stock Reconciliation entry, write-ons into the warehouse at the line's
+   * valuation rate and write-offs out of it at the current rate (refused when
+   * the stock is not there). The ledger journal is queued by the stock
+   * entry (ledger_posting_outbox). The adjustment is claimed first (isPosted)
+   * so two posts can't both move stock; a failed post releases the claim.
+   */
   async post(id: string): Promise<StockAdjustmentResponseDto> {
+    const claimed = await this.stockAdjustmentRepository.update(
+      { id, status: AdjustmentStatus.APPROVED, isPosted: false },
+      { isPosted: true },
+    );
     const adjustment = await this.stockAdjustmentRepository.findOne({
       where: { id },
       relations: ['lines'],
     });
-
     if (!adjustment) {
       throw new NotFoundException(`Stock adjustment with ID ${id} not found`);
     }
-
-    if (adjustment.status !== AdjustmentStatus.APPROVED) {
-      throw new BadRequestException('Adjustment must be approved before posting');
+    if (!claimed.affected) {
+      throw new BadRequestException(
+        adjustment.isPosted
+          ? `Adjustment ${adjustment.adjustmentNumber} is already posted`
+          : 'Adjustment must be approved before posting',
+      );
     }
 
-    // Create stock entry and update balances
-    adjustment.status = AdjustmentStatus.POSTED;
-    adjustment.isPosted = true;
-    adjustment.postedAt = new Date();
-    await this.stockAdjustmentRepository.save(adjustment);
-
+    try {
+      const moving = (adjustment.lines || []).filter((l) => Number(l.adjustmentQuantity) !== 0);
+      let stockEntryId: string | null = null;
+      if (moving.length) {
+        const entry = await this.stockEntryService.postForSource({
+          entryType: StockEntryType.STOCK_RECONCILIATION,
+          postingDate: new Date().toISOString().slice(0, 10),
+          referenceType: 'Stock Adjustment',
+          referenceId: adjustment.id,
+          referenceNumber: adjustment.adjustmentNumber,
+          remarks: adjustment.reason || adjustment.remarks,
+          lines: moving.map((l) => {
+            const qty = Number(l.adjustmentQuantity);
+            return {
+              itemId: l.itemId,
+              itemCode: l.itemCode,
+              itemName: l.itemName,
+              quantity: Math.abs(qty),
+              uom: l.uom,
+              rate: Number(l.valuationRate) || 0,
+              ...(qty > 0
+                ? { toLocationId: adjustment.warehouseId }
+                : { fromLocationId: adjustment.warehouseId }),
+            };
+          }),
+        } as any);
+        stockEntryId = entry.id;
+      }
+      await this.stockAdjustmentRepository.update(
+        { id },
+        {
+          status: AdjustmentStatus.POSTED,
+          postedAt: new Date(),
+          postedBy: TenantContext.current()?.userId,
+          stockEntryId: stockEntryId as any,
+        },
+      );
+    } catch (err) {
+      await this.stockAdjustmentRepository.update(
+        { id, status: AdjustmentStatus.APPROVED },
+        { isPosted: false },
+      );
+      throw err;
+    }
     return this.findOne(id);
   }
 

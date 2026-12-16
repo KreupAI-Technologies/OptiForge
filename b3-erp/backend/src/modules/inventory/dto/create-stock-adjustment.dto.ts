@@ -63,6 +63,12 @@ export class StockAdjustmentLineDto {
   @IsNotEmpty()
   uom: string;
 
+  @ApiPropertyOptional({ description: 'Rate a write-on is valued at; defaults to the current stock valuation rate' })
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  valuationRate?: number;
+
   @ApiPropertyOptional()
   @IsString()
   @IsOptional()
@@ -89,6 +95,11 @@ export class CreateStockAdjustmentDto {
   @IsString()
   @IsNotEmpty()
   warehouseId: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  warehouseName?: string;
 
   @ApiPropertyOptional()
   @IsString()
@@ -125,4 +136,11 @@ export class CreateStockAdjustmentDto {
   @IsString()
   @IsOptional()
   remarks?: string;
+}
+
+export class RejectStockAdjustmentDto {
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  reason?: string;
 }

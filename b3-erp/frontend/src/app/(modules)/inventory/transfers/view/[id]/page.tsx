@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Printer, Truck, CheckCircle, ArrowRight } from 'lucide-react';
+import { ArrowLeft, Printer, Truck, CheckCircle, ArrowRight, Send, XCircle, PackageCheck } from 'lucide-react';
+import { printCurrentView } from '@/lib/export';
+
+const errorText = (err: unknown, fallback: string) =>
+    (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : fallback);
 
 export default function StockTransferDetailPage() {
     const params = useParams();
@@ -15,25 +19,48 @@ export default function StockTransferDetailPage() {
 
     const [transfer, setTransfer] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    // Per-line received / damaged quantities, entered while receiving.
+    const [receipt, setReceipt] = useState<Record<string, { received: string; damaged: string }>>({});
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        try {
+            const data = await inventoryService.getStockTransfer(id);
+            setTransfer(data);
+            setReceipt(
+                Object.fromEntries(
+                    (data?.lines ?? []).map((l: any) => [
+                        l.id,
+                        { received: String(Number(l.dispatchedQuantity) || 0), damaged: '0' },
+                    ]),
+                ),
+            );
+        } catch (err) {
+            setError(errorText(err, 'Failed to load stock transfer'));
+            setTransfer(null);
+        } finally {
+            setLoading(false);
+        }
+    }, [id]);
 
     useEffect(() => {
-        let active = true;
-        (async () => {
-            setLoading(true);
-            try {
-                const data = await inventoryService.getStockTransfer(id);
-                if (active) setTransfer(data);
-            } catch (err) {
-                console.error('Failed to load stock transfer', err);
-                if (active) setTransfer(null);
-            } finally {
-                if (active) setLoading(false);
-            }
-        })();
-        return () => {
-            active = false;
-        };
-    }, [id]);
+        load();
+    }, [load]);
+
+    const run = async (action: () => Promise<unknown>) => {
+        setBusy(true);
+        setError(null);
+        try {
+            await action();
+            await load();
+        } catch (err) {
+            setError(errorText(err, 'The action failed'));
+        } finally {
+            setBusy(false);
+        }
+    };
 
     if (loading || !transfer) {
         return (
@@ -44,87 +71,166 @@ export default function StockTransferDetailPage() {
                 </Button>
                 <Card>
                     <CardContent className="py-12 text-center text-gray-500">
-                        {loading ? 'Loading transfer...' : 'Transfer not found.'}
+                        {loading ? 'Loading transfer...' : error ?? 'Transfer not found.'}
                     </CardContent>
                 </Card>
             </div>
         );
     }
 
-    const lines: any[] = transfer?.lines ?? transfer?.items ?? [];
+    const lines: any[] = transfer?.lines ?? [];
+    const status: string = transfer?.status ?? '';
+    const receiving = status === 'In Transit';
+
+    const handleReceive = () =>
+        run(() =>
+            inventoryService.receiveStockTransfer(id, {
+                lines: lines.map((l) => ({
+                    lineId: l.id,
+                    receivedQuantity: Number(receipt[l.id]?.received ?? 0),
+                    damageQuantity: Number(receipt[l.id]?.damaged ?? 0),
+                })),
+            }),
+        );
 
     return (
         <div className="w-full p-3">
             {/* Header */}
             <div className="flex items-center justify-between mb-3">
                 <div>
-                    <Button
-                        variant="ghost"
-                        onClick={() => router.back()}
-                        className="mb-2"
-                    >
+                    <Button variant="ghost" onClick={() => router.back()} className="mb-2">
                         <ArrowLeft className="mr-2 h-4 w-4" />
                         Back
                     </Button>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-3xl font-bold">Transfer {transfer?.transferNumber ?? transfer?.number ?? id}</h1>
-                        <Badge className="bg-green-600">{transfer?.status ?? 'Unknown'}</Badge>
+                        <h1 className="text-3xl font-bold">Transfer {transfer?.transferNumber ?? id}</h1>
+                        <Badge className="bg-green-600">{status || 'Unknown'}</Badge>
                     </div>
                     <p className="text-gray-600 mt-1">
-                        Date: {transfer?.transferDate ?? transfer?.date ?? '-'} | Ref: {transfer?.transferNumber ?? transfer?.reference ?? id}
+                        Date: {String(transfer?.transferDate ?? '-').split('T')[0]} | Ref: {transfer?.transferNumber ?? id}
                     </p>
                 </div>
 
                 <div className="flex gap-2">
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={printCurrentView}>
                         <Printer className="mr-2 h-4 w-4" />
                         Print Slip
                     </Button>
-                    <Button>
-                        <CheckCircle className="mr-2 h-4 w-4" />
-                        Verify Receipt
-                    </Button>
+                    {(status === 'Draft' || status === 'Rejected') && (
+                        <Button disabled={busy} onClick={() => run(() => inventoryService.submitStockTransfer(id))}>
+                            <Send className="mr-2 h-4 w-4" />
+                            Submit
+                        </Button>
+                    )}
+                    {status === 'Submitted' && (
+                        <Button disabled={busy} onClick={() => run(() => inventoryService.approveStockTransfer(id))}>
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            Approve
+                        </Button>
+                    )}
+                    {status === 'Approved' && (
+                        <Button disabled={busy} onClick={() => run(() => inventoryService.dispatchStockTransfer(id))}>
+                            <Truck className="mr-2 h-4 w-4" />
+                            Dispatch
+                        </Button>
+                    )}
+                    {receiving && (
+                        <Button disabled={busy} onClick={handleReceive}>
+                            <PackageCheck className="mr-2 h-4 w-4" />
+                            Verify Receipt
+                        </Button>
+                    )}
+                    {['Draft', 'Submitted', 'Approved'].includes(status) && (
+                        <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => run(() => inventoryService.cancelStockTransfer(id))}
+                        >
+                            <XCircle className="mr-2 h-4 w-4" />
+                            Cancel Transfer
+                        </Button>
+                    )}
                 </div>
             </div>
 
-            {/* Transfer Content */}
+            {error && (
+                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                {/* Main Details */}
                 <div className="lg:col-span-2">
                     <Card>
                         <CardHeader>
                             <CardTitle>Transfer Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {/* Route Info */}
                             <div className="flex items-center justify-between bg-gray-50 p-3 rounded-lg mb-3">
                                 <div>
                                     <p className="text-sm text-gray-500">From Location</p>
-                                    <p className="font-semibold text-lg">{transfer?.fromWarehouseName ?? transfer?.fromLocation ?? '-'}</p>
+                                    <p className="font-semibold text-lg">{transfer?.fromWarehouseName ?? transfer?.fromWarehouseId ?? '-'}</p>
                                 </div>
                                 <ArrowRight className="text-gray-400 w-6 h-6" />
                                 <div className="text-right">
                                     <p className="text-sm text-gray-500">To Location</p>
-                                    <p className="font-semibold text-lg">{transfer?.toWarehouseName ?? transfer?.toLocation ?? '-'}</p>
+                                    <p className="font-semibold text-lg">{transfer?.toWarehouseName ?? transfer?.toWarehouseId ?? '-'}</p>
                                 </div>
                             </div>
 
-                            {/* Line Items */}
                             <table className="w-full mb-3">
                                 <thead className="bg-gray-50">
                                     <tr>
                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Item Code</th>
                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Description</th>
-                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Quantity</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Requested</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Dispatched</th>
+                                        <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Received</th>
+                                        {receiving && <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Damaged</th>}
+                                        {!receiving && <th className="px-4 py-3 text-right text-xs font-medium text-gray-500">Short / Damaged</th>}
                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 pl-2">UOM</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
-                                    {lines.map((item: any, idx: number) => (
-                                        <tr key={idx}>
-                                            <td className="px-4 py-3 text-sm font-medium text-blue-600">{item?.itemCode ?? item?.code ?? '-'}</td>
-                                            <td className="px-4 py-3 text-sm">{item?.itemName ?? item?.name ?? '-'}</td>
-                                            <td className="px-4 py-3 text-right text-sm font-bold">{item?.requestedQuantity ?? item?.quantity ?? 0}</td>
+                                    {lines.map((item: any) => (
+                                        <tr key={item.id}>
+                                            <td className="px-4 py-3 text-sm font-medium text-blue-600">{item?.itemCode ?? '-'}</td>
+                                            <td className="px-4 py-3 text-sm">{item?.itemName ?? '-'}</td>
+                                            <td className="px-4 py-3 text-right text-sm font-bold">{Number(item?.requestedQuantity ?? 0)}</td>
+                                            <td className="px-4 py-3 text-right text-sm">{Number(item?.dispatchedQuantity ?? 0)}</td>
+                                            {receiving ? (
+                                                <>
+                                                    <td className="px-4 py-3 text-right text-sm">
+                                                        <input
+                                                            type="number"
+                                                            min={0}
+                                                            aria-label={`Received quantity of ${item?.itemCode}`}
+                                                            className="w-24 rounded border px-2 py-1 text-right"
+                                                            value={receipt[item.id]?.received ?? ''}
+                                                            onChange={(e) =>
+                                                                setReceipt((r) => ({ ...r, [item.id]: { ...r[item.id], received: e.target.value } }))
+                                                            }
+                                                        />
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right text-sm">
+                                                        <input
+                                                            type="number"
+                                                            min={0}
+                                                            aria-label={`Damaged quantity of ${item?.itemCode}`}
+                                                            className="w-24 rounded border px-2 py-1 text-right"
+                                                            value={receipt[item.id]?.damaged ?? ''}
+                                                            onChange={(e) =>
+                                                                setReceipt((r) => ({ ...r, [item.id]: { ...r[item.id], damaged: e.target.value } }))
+                                                            }
+                                                        />
+                                                    </td>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <td className="px-4 py-3 text-right text-sm">{Number(item?.receivedQuantity ?? 0)}</td>
+                                                    <td className="px-4 py-3 text-right text-sm">
+                                                        {Number(item?.shortageQuantity ?? 0)} / {Number(item?.damageQuantity ?? 0)}
+                                                    </td>
+                                                </>
+                                            )}
                                             <td className="px-4 py-3 text-sm text-gray-600 pl-2">{item?.uom ?? '-'}</td>
                                         </tr>
                                     ))}
@@ -132,13 +238,17 @@ export default function StockTransferDetailPage() {
                             </table>
 
                             <div className="border-t pt-4">
-                                <p className="text-sm text-gray-600"><span className="font-medium">Notes:</span> {transfer?.remarks ?? transfer?.notes ?? '-'}</p>
+                                <p className="text-sm text-gray-600"><span className="font-medium">Notes:</span> {transfer?.remarks ?? '-'}</p>
+                                {receiving && (
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        Quantity neither received nor damaged is recorded as a shortage and written off from stock in transit.
+                                    </p>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {/* Sidebar */}
                 <div className="space-y-3">
                     <Card>
                         <CardHeader>
@@ -146,35 +256,29 @@ export default function StockTransferDetailPage() {
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-2">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                                        <CheckCircle className="w-5 h-5" />
+                                {[
+                                    { label: 'Requested', by: transfer?.requestedByName ?? transfer?.createdBy, done: true },
+                                    { label: 'Approved', by: transfer?.approvedByName ?? transfer?.approvedBy, done: !!transfer?.approvedAt },
+                                    { label: 'Dispatched (in transit)', by: transfer?.dispatchedByName, done: !!transfer?.dispatchedAt },
+                                    { label: 'Received', by: transfer?.receivedByName, done: !!transfer?.receivedAt },
+                                ].map((step, i) => (
+                                    <div key={step.label}>
+                                        {i > 0 && <div className="w-0.5 h-4 bg-gray-200 ml-4 mb-2"></div>}
+                                        <div className="flex items-center gap-3">
+                                            <div
+                                                className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                                    step.done ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'
+                                                }`}
+                                            >
+                                                {i === 2 ? <Truck className="w-5 h-5" /> : <CheckCircle className="w-5 h-5" />}
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-medium">{step.label}</p>
+                                                <p className="text-xs text-gray-500">{step.done ? `by ${step.by ?? '-'}` : 'Pending'}</p>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-sm font-medium">Requested</p>
-                                        <p className="text-xs text-gray-500">by {transfer?.requestedBy ?? '-'}</p>
-                                    </div>
-                                </div>
-                                <div className="w-0.5 h-4 bg-gray-200 ml-4"></div>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                                        <CheckCircle className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium">Approved</p>
-                                        <p className="text-xs text-gray-500">by {transfer?.approvedBy ?? '-'}</p>
-                                    </div>
-                                </div>
-                                <div className="w-0.5 h-4 bg-gray-200 ml-4"></div>
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
-                                        <Truck className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium">Dispatched</p>
-                                        <p className="text-xs text-gray-500">In Transit</p>
-                                    </div>
-                                </div>
+                                ))}
                             </div>
                         </CardContent>
                     </Card>
