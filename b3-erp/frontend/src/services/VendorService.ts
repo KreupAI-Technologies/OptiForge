@@ -11,7 +11,11 @@ export interface Vendor {
     taxId?: string;
     paymentTerms?: string;
     currency: string;
-    status: 'Active' | 'Inactive' | 'Blacklisted';
+    /** Procurement API: snake_case (active, on_hold, blacklisted, onboarded, ...). */
+    status: string;
+    legalName?: string;
+    tradeName?: string | null;
+    rating?: number | string;
     vendorType: 'Manufacturer' | 'Distributor' | 'Service Provider';
     category: string;
     isApproved: boolean;
@@ -27,6 +31,32 @@ export interface Vendor {
     lastPurchaseAmount?: number;
     outstandingPayables: number;
     paymentStatus: 'Clear' | 'Outstanding' | 'Unknown';
+}
+
+export interface VendorPurchaseOrder {
+    id: string;
+    poNumber: string;
+    poDate?: string;
+    orderDate?: string;
+    deliveryDate?: string;
+    expectedDeliveryDate?: string;
+    totalAmount?: number | string;
+    grandTotal?: number | string;
+    status: string;
+    items?: unknown[];
+}
+
+export interface VendorInvoice {
+    id: string;
+    internalInvoiceNumber?: string;
+    vendorInvoiceNumber?: string;
+    invoiceDate?: string;
+    dueDate?: string;
+    lastPaymentDate?: string | null;
+    totalAmount?: number | string;
+    paidAmount?: number | string;
+    balanceAmount?: number | string;
+    status: string;
 }
 
 export interface VendorEvaluation {
@@ -117,30 +147,54 @@ export const vendorService = {
         return response.data;
     },
 
+    /** Moves a vendor to a procurement status: active, on_hold, inactive, blacklisted, ... */
+    async setVendorStatus(id: string, status: string): Promise<Vendor> {
+        const response = await apiClient.patch<Vendor>(`/procurement/vendors/${id}`, { status });
+        return response.data;
+    },
+
+    /** The vendor's purchase orders (same vendor id finance pays: one vendor master). */
+    async getVendorPurchaseOrders(vendorId: string): Promise<VendorPurchaseOrder[]> {
+        const response = await apiClient.get<VendorPurchaseOrder[] | { data: VendorPurchaseOrder[] }>(
+            `/procurement/purchase-orders?vendorId=${encodeURIComponent(vendorId)}`,
+        );
+        const d = response.data as any;
+        return Array.isArray(d) ? d : d?.data ?? [];
+    },
+
+    /** The vendor's supplier invoices with what is paid and still owed. */
+    async getVendorInvoices(vendorId: string): Promise<VendorInvoice[]> {
+        const response = await apiClient.get<VendorInvoice[] | { data: VendorInvoice[] }>(
+            `/procurement/purchase-invoices?vendorId=${encodeURIComponent(vendorId)}`,
+        );
+        const d = response.data as any;
+        return Array.isArray(d) ? d : d?.data ?? [];
+    },
+
     // Vendor Evaluation
     async getEvaluations(filters?: any): Promise<VendorEvaluation[]> {
         const params = new URLSearchParams(filters);
-        const response = await apiClient.get<VendorEvaluation[]>(`/vendor-evaluations?${params.toString()}`);
+        const response = await apiClient.get<VendorEvaluation[]>(`/procurement/vendor-evaluations?${params.toString()}`);
         return response.data;
     },
 
     async getEvaluationById(id: string): Promise<VendorEvaluation> {
-        const response = await apiClient.get<VendorEvaluation>(`/vendor-evaluations/${id}`);
+        const response = await apiClient.get<VendorEvaluation>(`/procurement/vendor-evaluations/${id}`);
         return response.data;
     },
 
     async createEvaluation(data: any): Promise<VendorEvaluation> {
-        const response = await apiClient.post<VendorEvaluation>('/vendor-evaluations', data);
+        const response = await apiClient.post<VendorEvaluation>('/procurement/vendor-evaluations', data);
         return response.data;
     },
 
     async updateEvaluation(id: string, data: any): Promise<VendorEvaluation> {
-        const response = await apiClient.put<VendorEvaluation>(`/vendor-evaluations/${id}`, data);
+        const response = await apiClient.put<VendorEvaluation>(`/procurement/vendor-evaluations/${id}`, data);
         return response.data;
     },
 
     async approveEvaluation(id: string): Promise<VendorEvaluation> {
-        const response = await apiClient.post<VendorEvaluation>(`/vendor-evaluations/${id}/approve`, {});
+        const response = await apiClient.post<VendorEvaluation>(`/procurement/vendor-evaluations/${id}/approve`, {});
         return response.data;
     },
 

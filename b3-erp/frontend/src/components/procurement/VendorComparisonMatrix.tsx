@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { exportToCsv } from '@/lib/export';
 import {
   Building2,
   Star,
@@ -59,111 +60,6 @@ interface VendorComparisonMatrixProps {
   onViewDetails?: (vendorId: string) => void;
 }
 
-// Sample data
-const sampleVendors: ComparisonVendor[] = [
-  {
-    id: 'V001',
-    name: 'Precision Components Inc.',
-    location: 'Detroit, MI',
-    category: 'CNC Machined Parts',
-    overallScore: 92,
-    isPreferred: true,
-    lastOrderDate: '2024-01-15',
-    totalSpend: 450000,
-    metrics: {
-      price: 45.50,
-      priceUnit: 'per unit',
-      leadTime: 14,
-      leadTimeUnit: 'days',
-      qualityScore: 98,
-      deliveryReliability: 95,
-      financialStability: 'A',
-      certifications: ['ISO 9001', 'AS9100', 'IATF 16949'],
-      paymentTerms: 'Net 45',
-      minimumOrder: 100,
-      warrantyPeriod: '24 months',
-      supportLevel: 'Premium',
-    },
-    strengths: ['Excellent quality', 'On-time delivery', 'Strong technical support'],
-    weaknesses: ['Higher pricing', 'Limited rush capacity'],
-  },
-  {
-    id: 'V002',
-    name: 'Global Manufacturing Ltd.',
-    location: 'Shanghai, China',
-    category: 'CNC Machined Parts',
-    overallScore: 78,
-    lastOrderDate: '2023-12-20',
-    totalSpend: 280000,
-    metrics: {
-      price: 32.00,
-      priceUnit: 'per unit',
-      leadTime: 28,
-      leadTimeUnit: 'days',
-      qualityScore: 85,
-      deliveryReliability: 75,
-      financialStability: 'B',
-      certifications: ['ISO 9001', 'ISO 14001'],
-      paymentTerms: 'Net 30',
-      minimumOrder: 500,
-      warrantyPeriod: '12 months',
-      supportLevel: 'Standard',
-    },
-    strengths: ['Competitive pricing', 'Large capacity', 'Flexible MOQ'],
-    weaknesses: ['Longer lead times', 'Communication delays', 'Quality variability'],
-  },
-  {
-    id: 'V003',
-    name: 'TechParts Solutions',
-    location: 'Guadalajara, Mexico',
-    category: 'CNC Machined Parts',
-    overallScore: 85,
-    lastOrderDate: '2024-01-10',
-    totalSpend: 320000,
-    metrics: {
-      price: 38.75,
-      priceUnit: 'per unit',
-      leadTime: 10,
-      leadTimeUnit: 'days',
-      qualityScore: 90,
-      deliveryReliability: 88,
-      financialStability: 'B+',
-      certifications: ['ISO 9001', 'IATF 16949'],
-      paymentTerms: 'Net 30',
-      minimumOrder: 200,
-      warrantyPeriod: '18 months',
-      supportLevel: 'Premium',
-    },
-    strengths: ['Fast delivery', 'Good quality', 'Nearshoring benefits'],
-    weaknesses: ['Limited certifications', 'Medium capacity'],
-  },
-  {
-    id: 'V004',
-    name: 'European Precision GmbH',
-    location: 'Stuttgart, Germany',
-    category: 'CNC Machined Parts',
-    overallScore: 88,
-    lastOrderDate: '2023-11-28',
-    totalSpend: 180000,
-    metrics: {
-      price: 52.00,
-      priceUnit: 'per unit',
-      leadTime: 21,
-      leadTimeUnit: 'days',
-      qualityScore: 96,
-      deliveryReliability: 92,
-      financialStability: 'A',
-      certifications: ['ISO 9001', 'AS9100', 'ISO 14001', 'IATF 16949'],
-      paymentTerms: 'Net 60',
-      minimumOrder: 50,
-      warrantyPeriod: '36 months',
-      supportLevel: 'Premium',
-    },
-    strengths: ['Highest quality', 'Extensive certifications', 'Low MOQ'],
-    weaknesses: ['Premium pricing', 'Longer lead times'],
-  },
-];
-
 const comparisonCriteria = [
   { key: 'price', label: 'Unit Price', icon: DollarSign, format: 'currency', lowerIsBetter: true },
   { key: 'leadTime', label: 'Lead Time', icon: Clock, format: 'days', lowerIsBetter: true },
@@ -174,7 +70,7 @@ const comparisonCriteria = [
 ];
 
 export function VendorComparisonMatrix({
-  vendors = sampleVendors,
+  vendors = [],
   onVendorSelect,
   onRequestQuote,
   onViewDetails,
@@ -184,6 +80,7 @@ export function VendorComparisonMatrix({
   const [sortBy, setSortBy] = useState<string>('overallScore');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [highlightBest, setHighlightBest] = useState(true);
+  const [preferredOnly, setPreferredOnly] = useState(false);
 
   const toggleVendor = (vendorId: string) => {
     setSelectedVendors(prev =>
@@ -201,7 +98,33 @@ export function VendorComparisonMatrix({
     );
   };
 
-  const filteredVendors = vendors.filter(v => selectedVendors.includes(v.id));
+  const filteredVendors = vendors.filter(
+    v => selectedVendors.includes(v.id) && (!preferredOnly || v.isPreferred),
+  );
+
+  const exportComparison = () => {
+    exportToCsv(
+      `vendor-comparison-${new Date().toISOString().slice(0, 10)}`,
+      sortedVendors.map(v => ({
+        vendor: v.name,
+        location: v.location,
+        category: v.category,
+        overallScore: v.overallScore,
+        preferred: v.isPreferred ? 'Yes' : 'No',
+        price: v.metrics.price,
+        priceUnit: v.metrics.priceUnit,
+        leadTimeDays: v.metrics.leadTime,
+        qualityScore: v.metrics.qualityScore,
+        deliveryReliability: v.metrics.deliveryReliability,
+        financialStability: v.metrics.financialStability,
+        paymentTerms: v.metrics.paymentTerms,
+        minimumOrder: v.metrics.minimumOrder,
+        certifications: v.metrics.certifications.join('; '),
+        totalSpend: v.totalSpend ?? '',
+        lastOrderDate: v.lastOrderDate ?? '',
+      })),
+    );
+  };
 
   const sortedVendors = [...filteredVendors].sort((a, b) => {
     let aVal: number | string = 0;
@@ -311,11 +234,24 @@ export function VendorComparisonMatrix({
               />
               <span className="text-gray-600 dark:text-gray-400">Highlight best values</span>
             </label>
-            <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+            <button
+              onClick={() => setPreferredOnly(p => !p)}
+              aria-pressed={preferredOnly}
+              title="Show only preferred vendors"
+              className={`flex items-center gap-2 px-3 py-2 text-sm border rounded-lg ${
+                preferredOnly
+                  ? 'border-blue-500 bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700'
+              }`}
+            >
               <Filter className="h-4 w-4" />
-              Filter
+              {preferredOnly ? 'Preferred only' : 'Filter'}
             </button>
-            <button className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+            <button
+              onClick={exportComparison}
+              disabled={sortedVendors.length === 0}
+              className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>
