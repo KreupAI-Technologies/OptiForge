@@ -1,5 +1,7 @@
 'use client'
 
+import { crmService } from '@/services/crm.service'
+
 import { X, Plus, Trash2, FileText, Star, Copy, AlertCircle } from 'lucide-react'
 import { useState, useEffect } from 'react'
 
@@ -479,16 +481,31 @@ export function ViewTemplateModal({ isOpen, onClose, template, onEdit, onUse, on
 
 export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTemplateModalProps) {
   const [quoteData, setQuoteData] = useState({
+    customerId: '',
     customerName: '',
     projectName: '',
     validUntil: ''
   })
+  const [customers, setCustomers] = useState<{ id: string; name: string }[]>([])
+  const [formError, setFormError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen) return
+    crmService.customers
+      .getAll()
+      .then((res: any[]) =>
+        setCustomers((Array.isArray(res) ? res : []).map((c) => ({ id: String(c?.id ?? ''), name: c?.name ?? c?.customerName ?? 'Unnamed customer' }))),
+      )
+      .catch(() => setFormError('Could not load customers'))
+  }, [isOpen])
 
   useEffect(() => {
     if (isOpen) {
       const futureDate = new Date()
       futureDate.setDate(futureDate.getDate() + 30)
+      setFormError(null)
       setQuoteData({
+        customerId: '',
         customerName: '',
         projectName: '',
         validUntil: futureDate.toISOString().split('T')[0]
@@ -497,12 +514,12 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
   }, [isOpen])
 
   const handleSubmit = () => {
-    if (!quoteData.customerName.trim()) {
-      alert('Please enter customer name')
+    if (!quoteData.customerId) {
+      setFormError('Select a customer')
       return
     }
     if (!quoteData.projectName.trim()) {
-      alert('Please enter project name')
+      setFormError('Enter the project name')
       return
     }
 
@@ -536,15 +553,24 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
 
             <div>
               <label className="block text-sm font-medium text-gray-900 mb-2">
-                Customer Name <span className="text-red-600">*</span>
+                Customer <span className="text-red-600">*</span>
               </label>
-              <input
-                type="text"
-                value={quoteData.customerName}
-                onChange={(e) => setQuoteData({ ...quoteData, customerName: e.target.value })}
+              <select
+                value={quoteData.customerId}
+                onChange={(e) =>
+                  setQuoteData({
+                    ...quoteData,
+                    customerId: e.target.value,
+                    customerName: customers.find((c) => c.id === e.target.value)?.name ?? '',
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                placeholder="e.g., Prestige Properties Ltd"
-              />
+              >
+                <option value="">Select a customer…</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -578,9 +604,10 @@ export function UseTemplateModal({ isOpen, onClose, template, onConfirm }: UseTe
             <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <div className="text-sm text-blue-700">
               <p className="font-medium mb-1">What happens next?</p>
-              <p>You'll be redirected to the quote builder with all template sections pre-filled. You can customize the quote before saving.</p>
+              <p>A draft quote is created with the template&apos;s lines and terms, and opens in the quote editor.</p>
             </div>
           </div>
+          {formError && <p className="text-sm text-red-600">{formError}</p>}
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 pt-4 border-t">

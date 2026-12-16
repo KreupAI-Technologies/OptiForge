@@ -1,5 +1,5 @@
 // CPQ Frontend Services
-// Configure, Price, Quote module services with mock data fallback
+// Configure, Price, Quote module API clients (no mock fallbacks)
 
 export * from './cpq-product.service';
 export * from './cpq-pricing.service';

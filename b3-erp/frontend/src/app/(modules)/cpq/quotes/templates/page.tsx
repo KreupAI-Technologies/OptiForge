@@ -247,8 +247,9 @@ export default function CPQQuotesTemplatesPage() {
           )
         : undefined
       const created = await cpqQuoteService.createFromTemplate(quoteData.templateId, {
+        customerId: quoteData.customerId,
         customerName: quoteData.customerName,
-        title: quoteData.projectName,
+        name: quoteData.projectName,
         ...(validityDays ? { validityDays } : {}),
       })
       setActionSuccess(`Quote created from "${quoteData.templateName}".`)
