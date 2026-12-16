@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Calendar, Download, TrendingUp, Package, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
@@ -147,7 +148,7 @@ export default function PlanningOptimizationPage() {
             <p className="text-sm text-gray-500 mt-1">Plan inventory requirements based on forecast and lead times</p>
           </div>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <button onClick={() => exportToCsv('inventory-plan', filteredData)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
           <Download className="w-4 h-4" />
           <span>Export Plan</span>
         </button>

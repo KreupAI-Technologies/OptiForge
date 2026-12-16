@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, TrendingUp, Calculator, Save, RefreshCw, Download, AlertTriangle, CheckCircle, FileText } from 'lucide-react';
 import {
@@ -236,7 +237,7 @@ export default function ReorderOptimizationPage() {
             <RefreshCw className={`w-4 h-4 ${isRecalculating ? 'animate-spin' : ''}`} />
             <span>{isRecalculating ? 'Recalculating…' : 'Recalculate'}</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <button onClick={() => exportToCsv('reorder-points', filteredData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

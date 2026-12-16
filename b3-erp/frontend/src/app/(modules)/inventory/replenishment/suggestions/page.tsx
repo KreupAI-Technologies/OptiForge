@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/services/warehouse-task.service';
 import {
     ArrowLeft,
     Search,
@@ -45,6 +48,48 @@ const ReplenishmentSuggestionsPage = () => {
     const [suggestions, setSuggestions] = useState<ReplenishmentSuggestion[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const { toast } = useToast();
+    const [requested, setRequested] = useState<Record<string, string>>({});
+    const [busy, setBusy] = useState(false);
+
+    /** Raises a purchase requisition for each suggestion (procurement turns it into a PO). */
+    const handleCreateRequisitions = async (items: ReplenishmentSuggestion[]) => {
+        const todo = items.filter((i) => !requested[i.id] && i.suggestedQty > 0);
+        if (!todo.length) {
+            toast({ title: 'Nothing to requisition', description: 'Every listed suggestion already has a requisition.' });
+            return;
+        }
+        if (todo.length > 1 && !window.confirm(`Raise ${todo.length} purchase requisitions?`)) return;
+        setBusy(true);
+        let ok = 0;
+        for (const item of todo) {
+            try {
+                const { prId } = await inventoryService.createPurchaseRequisition(item.id, item.suggestedQty);
+                setRequested((r) => ({ ...r, [item.id]: prId }));
+                ok++;
+            } catch (err) {
+                toast({ title: `No requisition for ${item.itemCode}`, description: apiErrorMessage(err), variant: 'destructive' });
+            }
+        }
+        setBusy(false);
+        if (ok) toast({ title: `${ok} purchase requisition(s) raised`, description: 'Procurement converts them into purchase orders.', variant: 'success' });
+    };
+
+    const handleExport = () =>
+        exportToCsv('replenishment-suggestions', filteredSuggestions.map((i) => ({
+            itemCode: i.itemCode,
+            itemName: i.itemName,
+            currentStock: i.currentStock,
+            reorderPoint: i.reorderPoint,
+            suggestedQty: i.suggestedQty,
+            uom: i.uom,
+            location: i.location,
+            supplier: i.supplier,
+            leadTimeDays: i.leadTime,
+            avgDailyConsumption: i.avgConsumption,
+            status: i.status,
+            requisition: requested[i.id] ?? '',
+        })));
 
     useEffect(() => {
         let cancelled = false;
@@ -144,13 +189,18 @@ const ReplenishmentSuggestionsPage = () => {
                     <p className="text-gray-600">AI-driven stock replenishment recommendations based on consumption patterns</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
+                    <button onClick={handleExport} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
                         <Download className="w-4 h-4" />
                         Export
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm transition-all">
+                    <button
+                        onClick={() => handleCreateRequisitions(filteredSuggestions)}
+                        disabled={busy || filteredSuggestions.length === 0}
+                        title="Raise a purchase requisition for each listed suggestion"
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-sm transition-all disabled:opacity-50"
+                    >
                         <ShoppingCart className="w-4 h-4" />
-                        Create Purchase Orders
+                        Create Requisitions
                     </button>
                 </div>
             </div>
@@ -264,9 +314,17 @@ const ReplenishmentSuggestionsPage = () => {
                                         </span>
                                     </td>
                                     <td className="px-3 py-2 text-right">
-                                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline">
-                                            Create PO
-                                        </button>
+                                        {requested[item.id] ? (
+                                            <span className="text-xs text-green-700">Requisition raised</span>
+                                        ) : (
+                                            <button
+                                                onClick={() => handleCreateRequisitions([item])}
+                                                disabled={busy}
+                                                className="text-blue-600 hover:text-blue-800 text-sm font-medium hover:underline"
+                                            >
+                                                Create Requisition
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
                             ))}

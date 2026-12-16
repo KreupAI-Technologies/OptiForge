@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, BarChart3, Download, RefreshCw, TrendingUp, Package, DollarSign, Percent } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
@@ -39,6 +40,7 @@ export default function ABCAnalysisPage() {
     C: { count: 0, value: 0, percent: 0 },
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function ABCAnalysisPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredItems = abcItems.filter(item => {
     const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -138,11 +140,11 @@ export default function ABCAnalysisPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
             <RefreshCw className="w-4 h-4" />
             <span>Recalculate</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button onClick={() => exportToCsv('abc-analysis', filteredItems)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>

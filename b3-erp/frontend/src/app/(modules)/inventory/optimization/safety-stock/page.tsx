@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/services/warehouse-task.service';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -21,6 +24,7 @@ import {
 
 interface SafetyStockItem {
     id: string;
+    itemId?: string;
     itemCode: string;
     itemName: string;
     category: string;
@@ -47,6 +51,19 @@ const SafetyStockPage = () => {
     // State for items (loaded from backend)
     const [items, setItems] = useState<SafetyStockItem[]>([]);
 
+    const { toast } = useToast();
+    /** Writes the recommended safety stock to the item master. */
+    const handleApply = async (item: SafetyStockItem, recommended: number) => {
+        if (!item.itemId) return;
+        try {
+            await inventoryService.updateReorderParameters(item.itemId, { safetyStock: recommended });
+            toast({ title: `Safety stock of ${item.itemCode} set to ${recommended}`, variant: 'success' });
+            await loadItems();
+        } catch (err) {
+            toast({ title: `Could not update ${item.itemCode}`, description: apiErrorMessage(err), variant: 'destructive' });
+        }
+    };
+
     const loadItems = async () => {
         try {
             const res = await inventoryService.getOptimization();
@@ -58,6 +75,7 @@ const SafetyStockPage = () => {
                 const avgDailyDemand = annualDemand > 0 ? annualDemand / 365 : 0;
                 return {
                     id: String(row?.id ?? idx),
+                    itemId: row?.itemId ?? undefined,
                     itemCode: row?.itemCode ?? '',
                     itemName: row?.itemName ?? '',
                     category: row?.category ?? '',
@@ -147,7 +165,7 @@ const SafetyStockPage = () => {
                     <p className="text-gray-600">Balance inventory costs against stockout risks using statistical models</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
+                    <button onClick={() => exportToCsv('safety-stock-analysis', items)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
                         <Download className="w-4 h-4" />
                         Export Analysis
                     </button>
@@ -290,8 +308,13 @@ const SafetyStockPage = () => {
                                             <span className="text-sm text-gray-600">${holdingCost}/yr</span>
                                         </td>
                                         <td className="px-3 py-2 text-right">
-                                            <button className="text-sm font-medium text-blue-600 hover:text-blue-800">
-                                                Detail
+                                            <button
+                                                onClick={() => handleApply(item, recommended)}
+                                                disabled={!item.itemId || recommended === item.currentSafetystock}
+                                                title="Set the item's safety stock to the recommended value"
+                                                className="text-sm font-medium text-blue-600 hover:text-blue-800 disabled:text-gray-400"
+                                            >
+                                                Apply
                                             </button>
                                         </td>
                                     </tr>
