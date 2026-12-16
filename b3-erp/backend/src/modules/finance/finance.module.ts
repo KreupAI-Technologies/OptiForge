@@ -113,6 +113,9 @@ import { ConsolidationService } from './services/consolidation.service';
 import { FinanceSeederService } from './services/finance-seeder.service';
 import { LedgerPostingService } from './posting/ledger-posting.service';
 import { PostingAccount } from './posting/posting-account.entity';
+import { LedgerOutboxEntry } from './posting/ledger-outbox.entity';
+import { LedgerOutboxController } from './posting/ledger-outbox.controller';
+import { LedgerOutboxService } from './posting/ledger-outbox.service';
 import { PostingAccountsController } from './posting/posting-accounts.controller';
 import { PostingAccountsService } from './posting/posting-accounts.service';
 import { AdvancedAnalyticsService } from './services/advanced-analytics.service';
@@ -146,6 +149,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
       // Core Accounting
       ChartOfAccounts,
       PostingAccount,
+      LedgerOutboxEntry,
       GeneralLedger,
       Company,
 
@@ -245,6 +249,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
   ],
   controllers: [
     PostingAccountsController,
+    LedgerOutboxController,
     ChartOfAccountsController,
     ChartOfAccountsSeederController,
     JournalEntryController,
@@ -280,6 +285,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     JournalEntryService,
     LedgerPostingService,
     PostingAccountsService,
+    LedgerOutboxService,
     InvoiceService,
     PaymentService,
     FinancialReportsService,
@@ -318,6 +324,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     JournalEntryService,
     LedgerPostingService,
     PostingAccountsService,
+    LedgerOutboxService,
     InvoiceService,
     PaymentService,
     FinancialReportsService,

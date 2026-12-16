@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import {
@@ -26,9 +22,7 @@ export class StockAdjustmentService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async create(
-    createDto: CreateStockAdjustmentDto,
-  ): Promise<StockAdjustmentResponseDto> {
+  async create(createDto: CreateStockAdjustmentDto): Promise<StockAdjustmentResponseDto> {
     return await this.dataSource.transaction(async (manager) => {
       const adjustmentNumber = await this.generateAdjustmentNumber();
 
@@ -63,9 +57,7 @@ export class StockAdjustmentService {
           stockAdjustmentId: saved.id,
           adjustmentQuantity: adjustmentQty,
           variancePercentage:
-            lineDto.systemQuantity > 0
-              ? (adjustmentQty / lineDto.systemQuantity) * 100
-              : 0,
+            lineDto.systemQuantity > 0 ? (adjustmentQty / lineDto.systemQuantity) * 100 : 0,
         });
       });
 
@@ -75,8 +67,7 @@ export class StockAdjustmentService {
   }
 
   async findAll(filters?: any): Promise<StockAdjustmentResponseDto[]> {
-    const query =
-      this.stockAdjustmentRepository.createQueryBuilder('stockAdjustment');
+    const query = this.stockAdjustmentRepository.createQueryBuilder('stockAdjustment');
 
     if (filters?.status) {
       query.andWhere('stockAdjustment.status = :status', {
@@ -236,9 +227,7 @@ export class StockAdjustmentService {
     return `ADJ-${year}-${String(count + 1).padStart(6, '0')}`;
   }
 
-  private mapToResponseDto(
-    adjustment: StockAdjustment,
-  ): StockAdjustmentResponseDto {
+  private mapToResponseDto(adjustment: StockAdjustment): StockAdjustmentResponseDto {
     return {
       ...adjustment,
       lines: adjustment.lines?.map((line) => ({ ...line })) || [],

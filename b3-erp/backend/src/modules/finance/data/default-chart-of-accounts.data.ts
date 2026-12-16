@@ -1281,6 +1281,18 @@ export const DEFAULT_CHART_OF_ACCOUNTS: DefaultAccount[] = [
     allowPosting: true,
     isSystemAccount: false,
   },
+  {
+    accountCode: '3230',
+    accountName: 'Opening Balance Equity',
+    accountType: AccountType.EQUITY,
+    accountSubType: AccountSubType.RETAINED_EARNINGS,
+    normalBalance: BalanceType.CREDIT,
+    description: 'Contra account for opening balances (opening stock) entered at go-live',
+    parentAccountCode: '3200',
+    level: 2,
+    allowPosting: true,
+    isSystemAccount: true,
+  },
 
   // ==================== INCOME (4000-4999) ====================
   {

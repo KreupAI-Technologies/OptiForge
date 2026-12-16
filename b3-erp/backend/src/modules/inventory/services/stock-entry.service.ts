@@ -1,4 +1,6 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StockValuationService } from './stock-valuation.service';
 import { StockBalanceService } from './stock-balance.service';
@@ -10,6 +12,8 @@ import {
   StockEntryStatus,
   MovementDirection,
 } from '../entities/stock-entry.entity';
+import { LEDGER_OUTBOX_EVENT } from '../../finance/posting/ledger-outbox.entity';
+import { stockPostingDocument } from '../../finance/posting/stock-posting-rules';
 
 @Injectable()
 export class StockEntryService {
@@ -18,6 +22,7 @@ export class StockEntryService {
     private readonly stockValuationService: StockValuationService,
     private readonly stockBalanceService: StockBalanceService,
     private readonly auditLogger: AuditLogger,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async create(createDto: CreateStockEntryDto): Promise<StockEntryResponseDto> {
@@ -203,13 +208,21 @@ export class StockEntryService {
    * current rate and are refused when stock is short. Everything happens in
    * one transaction with the entry and each balance row locked, so a double
    * post or two concurrent issues can't drive stock below zero.
+   *
+   * The value moved goes to the general ledger (GAP-14): the journal is
+   * queued in ledger_posting_outbox in this same transaction, and the
+   * finance module posts it right after commit (and retries it if the
+   * ledger refuses, e.g. a closed period).
    */
   async post(id: string): Promise<StockEntryResponseDto> {
-    return await this.prisma.$transaction(async (tx) => {
-      const locked: Array<{ id: string }> = await tx.$queryRaw`
-        SELECT "id" FROM "stock_entries" WHERE "id" = ${id} FOR UPDATE
-      `;
-      const entry = locked.length
+    const result = await this.prisma.$transaction(async (tx) => {
+      // An UPDATE takes the row lock (the id column is uuid in the migrated
+      // schema, which a raw text parameter can't be compared with).
+      const locked = await tx.stockEntry.updateMany({
+        where: { id },
+        data: { updatedAt: new Date() },
+      });
+      const entry = locked.count
         ? await tx.stockEntry.findUnique({ where: { id }, include: { lines: true } })
         : null;
       if (!entry) {
@@ -237,8 +250,11 @@ export class StockEntryService {
       const keys = [...new Set(moves.map((m) => `${m.line.itemId}:${m.warehouseId}`))].sort();
       for (const key of keys) {
         // Serialises creating the first balance row for an item/warehouse too.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'stock_balance:' + key}))::text`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'stock_balance:' + (TenantContext.companyId() ?? '') + ':' + key}))::text`;
       }
+
+      let valueIn = 0;
+      let valueOut = 0;
 
       // Issues first, so a transfer within one warehouse is checked against
       // the stock that is there before it moves.
@@ -246,6 +262,7 @@ export class StockEntryService {
         const balances: any[] = await tx.$queryRaw`
           SELECT * FROM "stock_balances"
           WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
           ORDER BY "id"
           FOR UPDATE
         `;
@@ -274,6 +291,7 @@ export class StockEntryService {
           data: { rate, amount: rate * Number(line.quantity) },
         });
         (line as any).rate = rate;
+        valueOut += rate * Number(line.quantity);
 
         const newAvailable = Number(balance.availableQuantity) - Number(line.quantity);
         await tx.stockBalance.update({
@@ -293,6 +311,7 @@ export class StockEntryService {
         const balances: any[] = await tx.$queryRaw`
           SELECT * FROM "stock_balances"
           WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
           ORDER BY "id"
           FOR UPDATE
         `;
@@ -315,6 +334,7 @@ export class StockEntryService {
             } as any,
           }));
 
+        valueIn += Number(line.rate) * Number(line.quantity);
         const method = balance.valuationMethod || 'Weighted Average';
         const { valuationRate, stockValue } = await this.stockValuationService.calculateNewRate(
           line.itemId,
@@ -351,6 +371,28 @@ export class StockEntryService {
         include: { lines: true },
       });
 
+      const journal = stockPostingDocument({
+        entryId: entry.id,
+        entryNumber: entry.entryNumber,
+        entryType: String(entry.entryType),
+        postingDate: entry.postingDate,
+        valueIn,
+        valueOut,
+        postedBy: entry.createdBy ?? undefined,
+        projectId: entry.projectId,
+      });
+      if (journal) {
+        await tx.ledgerPostingOutbox.create({
+          data: {
+            companyId: entry.companyId,
+            sourceType: journal.sourceType,
+            sourceId: journal.sourceId,
+            reference: journal.reference,
+            document: { ...journal, date: journal.date.toISOString().slice(0, 10) } as any,
+          },
+        });
+      }
+
       this.auditLogger.logAction('STOCK_POST', entry.createdBy || 'SYSTEM', {
         entryId: entry.id,
         entryNumber: entry.entryNumber,
@@ -360,6 +402,8 @@ export class StockEntryService {
 
       return this.mapToResponseDto(posted);
     });
+    this.events?.emit(LEDGER_OUTBOX_EVENT);
+    return result;
   }
 
   /**

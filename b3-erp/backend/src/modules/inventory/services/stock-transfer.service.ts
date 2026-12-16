@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import {
@@ -10,11 +6,7 @@ import {
   StockTransferLine,
   TransferStatus,
 } from '../entities/stock-transfer.entity';
-import {
-  CreateStockTransferDto,
-  UpdateStockTransferDto,
-  StockTransferResponseDto,
-} from '../dto';
+import { CreateStockTransferDto, UpdateStockTransferDto, StockTransferResponseDto } from '../dto';
 
 @Injectable()
 export class StockTransferService {
@@ -24,11 +16,9 @@ export class StockTransferService {
     @InjectRepository(StockTransferLine)
     private readonly stockTransferLineRepository: Repository<StockTransferLine>,
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
-  async create(
-    createDto: CreateStockTransferDto,
-  ): Promise<StockTransferResponseDto> {
+  async create(createDto: CreateStockTransferDto): Promise<StockTransferResponseDto> {
     return await this.dataSource.transaction(async (manager) => {
       const transferNumber = await this.generateTransferNumber();
 
@@ -56,8 +46,7 @@ export class StockTransferService {
   }
 
   async findAll(filters?: any): Promise<StockTransferResponseDto[]> {
-    const query =
-      this.stockTransferRepository.createQueryBuilder('stockTransfer');
+    const query = this.stockTransferRepository.createQueryBuilder('stockTransfer');
 
     if (filters?.status) {
       query.andWhere('stockTransfer.status = :status', {
@@ -98,10 +87,7 @@ export class StockTransferService {
     return this.mapToResponseDto(transfer);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateStockTransferDto,
-  ): Promise<StockTransferResponseDto> {
+  async update(id: string, updateDto: UpdateStockTransferDto): Promise<StockTransferResponseDto> {
     const transfer = await this.stockTransferRepository.findOne({
       where: { id },
     });
@@ -161,13 +147,8 @@ export class StockTransferService {
       throw new NotFoundException(`Stock transfer with ID ${id} not found`);
     }
 
-    if (
-      transfer.status !== TransferStatus.SUBMITTED &&
-      transfer.status !== TransferStatus.DRAFT
-    ) {
-      throw new BadRequestException(
-        'Only submitted transfers can be approved',
-      );
+    if (transfer.status !== TransferStatus.SUBMITTED && transfer.status !== TransferStatus.DRAFT) {
+      throw new BadRequestException('Only submitted transfers can be approved');
     }
 
     transfer.status = TransferStatus.APPROVED;
@@ -176,10 +157,7 @@ export class StockTransferService {
     return this.findOne(id);
   }
 
-  async reject(
-    id: string,
-    rejectionReason?: string,
-  ): Promise<StockTransferResponseDto> {
+  async reject(id: string, rejectionReason?: string): Promise<StockTransferResponseDto> {
     const transfer = await this.stockTransferRepository.findOne({
       where: { id },
     });
@@ -193,9 +171,7 @@ export class StockTransferService {
       transfer.status === TransferStatus.IN_TRANSIT ||
       transfer.status === TransferStatus.CANCELLED
     ) {
-      throw new BadRequestException(
-        `Cannot reject a transfer in status ${transfer.status}`,
-      );
+      throw new BadRequestException(`Cannot reject a transfer in status ${transfer.status}`);
     }
 
     transfer.status = TransferStatus.REJECTED;
