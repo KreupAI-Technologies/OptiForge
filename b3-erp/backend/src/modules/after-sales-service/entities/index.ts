@@ -9,7 +9,7 @@ export * from './warranty-claim-record.entity';
 export * from './service-request.entity';
 
 // Installations
-export * from './installation.entity';
+export * from './installation-record.entity';
 
 // Field Service
 export * from './field-service-job.entity';
