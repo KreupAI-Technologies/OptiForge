@@ -20,6 +20,7 @@ import {
   ValuationReportModal,
   ValuationReportData
 } from '@/components/inventory/InventoryAnalyticsModals';
+import { exportToCsv } from '@/lib/export';
 
 interface CategoryValuation {
   category: string;
@@ -39,6 +40,7 @@ interface ValuationHistory {
 }
 
 export default function StockValuationPage() {
+  const [reloadKey, setReloadKey] = useState(0);
   const [valuationMethod, setValuationMethod] = useState<'FIFO' | 'LIFO' | 'WAVG'>('FIFO');
   const [selectedPeriod, setSelectedPeriod] = useState('current');
 
@@ -70,7 +72,7 @@ export default function StockValuationPage() {
         }
       } catch { /* keep empty */ }
     })();
-  }, []);
+  }, [reloadKey]);
 
   const getCurrentValue = (category: CategoryValuation) => {
     switch (valuationMethod) {
@@ -147,11 +149,11 @@ export default function StockValuationPage() {
             <FileText className="w-4 h-4" />
             <span>Generate Report</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <RefreshCw className="w-4 h-4" />
             <span>Refresh</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('stock-valuation', categoryData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>

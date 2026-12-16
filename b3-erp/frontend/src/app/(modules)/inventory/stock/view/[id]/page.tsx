@@ -11,6 +11,7 @@ import {
   PieChart, Target, Zap, ArrowRight, Box, Layers
 } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
 
 interface StockItem {
   id: string;
@@ -305,7 +306,7 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
           </div>
         </div>
         <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button onClick={() => exportToCsv(`stock-${stockItem.itemCode || params.id}`, [stockItem])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" />
             Export
           </button>
@@ -690,7 +691,7 @@ export default function StockViewPage({ params: paramsPromise }: { params: Promi
               <Activity className="w-5 h-5 text-blue-600" />
               Stock Transaction History
             </h3>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportToCsv(`stock-transactions-${stockItem.itemCode || params.id}`, transactions)} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Download className="w-4 h-4" />
               Export Transactions
             </button>

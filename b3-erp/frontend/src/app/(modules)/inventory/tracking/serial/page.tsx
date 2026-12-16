@@ -1,11 +1,20 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, Filter, QrCode, Download, Plus, Edit2, Eye, AlertCircle } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
+
+const SERIAL_STATUSES = [
+  'Available', 'In Store', 'Issued', 'In Transit', 'Installed', 'In Service',
+  'Under Repair', 'Quarantine', 'Returned', 'Scrapped',
+];
 
 interface SerialProduct {
+  id: string;
+  rawStatus: string;
+  remarks?: string;
   serialNumber: string;
   productId: string;
   productName: string;
@@ -22,6 +31,38 @@ interface SerialProduct {
 
 export default function SerialTrackingPage() {
   const router = useRouter();
+  const [reloadKey, setReloadKey] = useState(0);
+  // A QR / barcode scanner types into the focused field, so "Scan QR" focuses search.
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [dialog, setDialog] = useState<{ mode: 'view' | 'edit'; product: SerialProduct } | null>(null);
+  const [edit, setEdit] = useState({ status: '', warrantyEndDate: '', remarks: '' });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const openDialog = (mode: 'view' | 'edit', product: SerialProduct) => {
+    setEdit({ status: product.rawStatus, warrantyEndDate: product.warrantyExpiry, remarks: product.remarks ?? '' });
+    setSaveError(null);
+    setDialog({ mode, product });
+  };
+
+  const saveSerial = async () => {
+    if (!dialog) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await inventoryService.updateSerialNumber(dialog.product.id, {
+        status: edit.status || undefined,
+        warrantyEndDate: edit.warrantyEndDate || undefined,
+        remarks: edit.remarks,
+      });
+      setDialog(null);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setSaveError((err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : 'Failed to save'));
+    } finally {
+      setSaving(false);
+    }
+  };
   const [products, setProducts] = useState<SerialProduct[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -53,6 +94,9 @@ export default function SerialTrackingPage() {
           return days <= 60 ? 'Expiring Soon' : 'Active';
         };
         const mapped: SerialProduct[] = raw.map((s) => ({
+          id: String(s.id ?? ''),
+          rawStatus: s.status ?? '',
+          remarks: s.remarks ?? undefined,
           serialNumber: s.serialNumber ?? '',
           productId: s.itemCode ?? s.itemId ?? '',
           productName: s.itemName ?? s.itemCode ?? '',
@@ -80,7 +124,7 @@ export default function SerialTrackingPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -129,7 +173,7 @@ export default function SerialTrackingPage() {
               <p className="text-slate-600 mt-1">Track products by serial number and warranty status</p>
             </div>
           </div>
-          <button className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium">
+          <button onClick={() => searchRef.current?.focus()} title="Focus the search box and scan with a QR / barcode scanner" className="flex items-center gap-2 px-3 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium">
             <QrCode className="w-5 h-5" />
             Scan QR
           </button>
@@ -184,6 +228,7 @@ export default function SerialTrackingPage() {
                 <input
                   type="text"
                   placeholder="SN-MK-2024-001 or product name..."
+                  ref={searchRef}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -276,11 +321,11 @@ export default function SerialTrackingPage() {
                     <td className="px-3 py-2 text-slate-600 text-sm">{product.location}</td>
                     <td className="px-3 py-2">
                       <div className="flex gap-2">
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => openDialog('view', product)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => openDialog('edit', product)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Edit2 className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
@@ -304,12 +349,56 @@ export default function SerialTrackingPage() {
 
         {/* Export Button */}
         <div className="mt-6 flex justify-end">
-          <button className="flex items-center gap-2 px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-medium">
+          <button onClick={() => exportToCsv('serial-numbers', filteredProducts)} className="flex items-center gap-2 px-3 py-2 bg-slate-200 text-slate-900 rounded-lg hover:bg-slate-300 font-medium">
             <Download className="w-5 h-5" />
             Export Data
           </button>
         </div>
       </div>
+      {dialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-lg rounded-lg bg-white p-4 space-y-3">
+            <h3 className="text-lg font-semibold">Serial {dialog.product.serialNumber}</h3>
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              <dt className="text-gray-500">Product</dt><dd>{dialog.product.productName} ({dialog.product.productId})</dd>
+              <dt className="text-gray-500">Batch</dt><dd>{dialog.product.batchNumber}</dd>
+              <dt className="text-gray-500">Location</dt><dd>{dialog.product.location}</dd>
+              <dt className="text-gray-500">Manufactured</dt><dd>{dialog.product.manufacturingDate || '-'}</dd>
+              <dt className="text-gray-500">Customer</dt><dd>{dialog.product.customerName || '-'}</dd>
+              <dt className="text-gray-500">Last Service</dt><dd>{dialog.product.lastServiceDate || '-'}</dd>
+            </dl>
+            <fieldset disabled={dialog.mode === 'view'} className="grid grid-cols-2 gap-3">
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Status</span>
+                <select className="w-full rounded-lg border px-3 py-2" value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value })}>
+                  {SERIAL_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Warranty Ends</span>
+                <input type="date" className="w-full rounded-lg border px-3 py-2" value={edit.warrantyEndDate} onChange={(e) => setEdit({ ...edit, warrantyEndDate: e.target.value })} />
+              </label>
+              <label className="col-span-2 text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Remarks</span>
+                <textarea className="w-full rounded-lg border px-3 py-2" rows={2} value={edit.remarks} onChange={(e) => setEdit({ ...edit, remarks: e.target.value })} />
+              </label>
+            </fieldset>
+            {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setDialog(null)} className="rounded-lg border px-4 py-2 hover:bg-gray-50">
+                {dialog.mode === 'view' ? 'Close' : 'Cancel'}
+              </button>
+              {dialog.mode === 'view' ? (
+                <button onClick={() => setDialog({ ...dialog, mode: 'edit' })} className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Edit</button>
+              ) : (
+                <button onClick={saveSerial} disabled={saving} className="rounded-lg bg-emerald-600 px-4 py-2 text-white disabled:opacity-50">
+                  {saving ? 'Saving...' : 'Save'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

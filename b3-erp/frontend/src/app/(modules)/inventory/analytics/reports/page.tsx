@@ -28,6 +28,32 @@ import {
   ReorderAnalysisData
 } from '@/components/inventory/InventoryAnalyticsModals';
 import { inventoryService } from '@/services/InventoryService';
+import { useRouter } from 'next/navigation';
+import { exportToCsv } from '@/lib/export';
+
+/** Where each report type's data comes from and which screen shows it. */
+const REPORT_SOURCES: Record<string, { href: string; fetch: () => Promise<unknown> }> = {
+  Turnover: { href: '/inventory/analytics/turnover', fetch: () => inventoryService.getTurnover() },
+  Velocity: { href: '/inventory/analytics/velocity', fetch: () => inventoryService.getVelocity() },
+  'Dead Stock': { href: '/inventory/analytics/dead-stock', fetch: () => inventoryService.getDeadStock() },
+  'Carrying Cost': { href: '/inventory/analytics/carrying-cost', fetch: () => inventoryService.getCarryingCost() },
+  'ABC Analysis': { href: '/inventory/stock/levels', fetch: () => inventoryService.getABCAnalysis() },
+  Valuation: { href: '/inventory/stock/valuation', fetch: () => inventoryService.getValuationReport() },
+  Movements: { href: '/inventory/movements', fetch: () => inventoryService.getStockEntries() },
+  Warehouse: { href: '/inventory/warehouse', fetch: () => inventoryService.getCapacityUtilization() },
+  Aging: { href: '/inventory/stock/aging', fetch: () => inventoryService.getAgingItems() },
+  Reorder: { href: '/inventory/stock/low-stock', fetch: () => inventoryService.getReorderAnalysis() },
+};
+
+/** The rows of a report response: the array itself, or its first array field. */
+function toRows(data: unknown): object[] {
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === 'object') {
+    const list = Object.values(data).find((v) => Array.isArray(v));
+    return (list as object[] | undefined) ?? [data];
+  }
+  return [];
+}
 
 interface Report {
   id: number;
@@ -42,6 +68,30 @@ interface Report {
 }
 
 export default function AnalyticsReportsPage() {
+  const router = useRouter();
+  const [downloading, setDownloading] = useState<string | null>(null);
+
+  /** Pulls the report's live data and saves it as CSV. */
+  const downloadReport = async (report: Report) => {
+    const source = REPORT_SOURCES[report.reportType];
+    if (!source) return;
+    setDownloading(report.reportType);
+    try {
+      const rows = toRows(await source.fetch());
+      exportToCsv(report.reportName.toLowerCase().replace(/[^a-z0-9]+/g, '-'), rows);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to download ' + report.reportName);
+    } finally {
+      setDownloading(null);
+    }
+  };
+
+  const downloadAll = async () => {
+    for (const report of filteredReports) {
+      await downloadReport(report);
+    }
+  };
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedFrequency, setSelectedFrequency] = useState('all');
 
@@ -349,7 +399,7 @@ export default function AnalyticsReportsPage() {
           <p className="text-gray-600 mt-1">Access and generate inventory analysis reports</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={downloadAll} disabled={downloading !== null} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Download All</span>
           </button>
@@ -480,11 +530,11 @@ export default function AnalyticsReportsPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => router.push(REPORT_SOURCES[report.reportType]?.href ?? '/inventory')} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => downloadReport(report)} disabled={downloading !== null} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Download className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Download</span>
                       </button>

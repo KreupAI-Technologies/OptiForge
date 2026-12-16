@@ -17,6 +17,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
+import { exportToCsv } from '@/lib/export';
+import { useRouter } from 'next/navigation';
 
 interface Receipt {
   id: number;
@@ -35,6 +37,7 @@ interface Receipt {
 }
 
 export default function InventoryReceiptPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -178,7 +181,7 @@ export default function InventoryReceiptPage() {
           <p className="text-gray-600 mt-1">Track and manage incoming stock receipts</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('material-receipts', filteredReceipts)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
@@ -361,7 +364,7 @@ export default function InventoryReceiptPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <button className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
+                    <button onClick={() => router.push(`/inventory/movements/view/${receipt.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View</span>
                     </button>

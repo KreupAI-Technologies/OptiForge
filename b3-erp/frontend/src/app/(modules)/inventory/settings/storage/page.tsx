@@ -27,7 +27,31 @@ interface StorageLocation {
   currentOccupancy: number;
   status: 'active' | 'inactive' | 'maintenance';
   itemsStored: number;
+  /** The record as the backend returned it, for the edit form. */
+  raw?: any;
 }
+
+const LOCATION_TYPES = [
+  'Bin', 'Rack', 'Shelf', 'Pallet', 'Floor', 'Zone', 'Aisle',
+  'Receiving Area', 'Dispatch Area', 'Quarantine', 'Staging Area',
+];
+
+interface LocationForm {
+  warehouseId: string;
+  locationCode: string;
+  locationName: string;
+  locationType: string;
+  zone: string;
+  aisle: string;
+  rack: string;
+  bin: string;
+  maxCapacity: string;
+}
+
+const EMPTY_LOCATION: LocationForm = {
+  warehouseId: '', locationCode: '', locationName: '', locationType: 'Bin',
+  zone: '', aisle: '', rack: '', bin: '', maxCapacity: '',
+};
 
 export default function StorageLocationsPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,6 +74,7 @@ export default function StorageLocationsPage() {
     currentOccupancy: Number(l?.currentOccupancy ?? l?.occupancy ?? 0),
     status: (l?.status ?? 'active') as StorageLocation['status'],
     itemsStored: Number(l?.itemsStored ?? l?.itemsCount ?? 0),
+    raw: l,
   });
 
   const loadLocations = async () => {
@@ -66,36 +91,76 @@ export default function StorageLocationsPage() {
     loadLocations();
   }, []);
 
-  const handleCreateLocation = async (payload: any) => {
+  const [warehouses, setWarehouses] = useState<any[]>([]);
+  useEffect(() => {
+    inventoryService.getWarehouses().then((w) => setWarehouses(Array.isArray(w) ? w : [])).catch(() => setWarehouses([]));
+  }, []);
+
+  const [dialog, setDialog] = useState<{ mode: 'create' | 'view' | 'edit'; location?: StorageLocation } | null>(null);
+  const [form, setForm] = useState<LocationForm>(EMPTY_LOCATION);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const apiError = (err: unknown, fallback: string) =>
+    (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : fallback);
+
+  const openDialog = (mode: 'create' | 'view' | 'edit', location?: StorageLocation) => {
+    const r = location?.raw ?? {};
+    setForm(
+      location
+        ? {
+            warehouseId: String(r.warehouseId ?? ''),
+            locationCode: location.locationCode,
+            locationName: location.locationName,
+            locationType: r.locationType ?? 'Bin',
+            zone: location.zone ?? '',
+            aisle: location.aisle ?? '',
+            rack: location.rack ?? '',
+            bin: location.bin ?? '',
+            maxCapacity: r.maxCapacity != null ? String(r.maxCapacity) : '',
+          }
+        : { ...EMPTY_LOCATION, warehouseId: warehouses[0]?.id ? String(warehouses[0].id) : '' },
+    );
+    setFormError(null);
+    setDialog({ mode, location });
+  };
+
+  const saveLocation = async () => {
+    if (!form.warehouseId || !form.locationCode.trim() || !form.locationName.trim()) {
+      setFormError('Warehouse, code and name are required.');
+      return;
+    }
+    const payload: Record<string, unknown> = {
+      warehouseId: form.warehouseId,
+      locationCode: form.locationCode.trim(),
+      locationName: form.locationName.trim(),
+      locationType: form.locationType,
+    };
+    for (const k of ['zone', 'aisle', 'rack', 'bin'] as const) if (form[k].trim()) payload[k] = form[k].trim();
+    if (form.maxCapacity !== '') payload.maxCapacity = Number(form.maxCapacity);
+    setSaving(true);
+    setFormError(null);
     try {
-      await inventoryService.createStockLocation(payload);
+      if (dialog?.mode === 'edit' && dialog.location) await inventoryService.updateStockLocation(dialog.location.id, payload);
+      else await inventoryService.createStockLocation(payload);
+      setDialog(null);
       await loadLocations();
     } catch (err) {
-      console.error('Failed to create storage location', err);
+      setFormError(apiError(err, 'Failed to save the location'));
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleUpdateLocation = async (id: string, payload: any) => {
+  const deleteLocation = async (location: StorageLocation) => {
+    if (!confirm(`Delete location ${location.locationCode}?`)) return;
     try {
-      await inventoryService.updateStockLocation(id, payload);
+      await inventoryService.deleteStockLocation(location.id);
+      setDialog(null);
       await loadLocations();
     } catch (err) {
-      console.error('Failed to update storage location', err);
+      setFormError(apiError(err, 'Failed to delete the location'));
     }
   };
-
-  const handleDeleteLocation = async (id: string) => {
-    try {
-      await inventoryService.deleteStockLocation(id);
-      await loadLocations();
-    } catch (err) {
-      console.error('Failed to delete storage location', err);
-    }
-  };
-
-  void handleCreateLocation;
-  void handleUpdateLocation;
-  void handleDeleteLocation;
 
   const getTypeColor = (type: string) => {
     const colors: { [key: string]: string } = {
@@ -152,7 +217,7 @@ export default function StorageLocationsPage() {
           <p className="text-gray-600 mt-1">Manage warehouse storage location hierarchy</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={() => openDialog('create')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Add Location</span>
           </button>
@@ -314,11 +379,11 @@ export default function StorageLocationsPage() {
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm">
                       <div className="flex items-center space-x-2">
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => openDialog('view', location)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                        <button onClick={() => openDialog('edit', location)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                           <Edit2 className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">Edit</span>
                         </button>
@@ -331,6 +396,84 @@ export default function StorageLocationsPage() {
           </table>
         </div>
       </div>
+      {dialog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="mx-4 w-full max-w-xl rounded-lg bg-white p-4 space-y-3">
+            <h3 className="text-lg font-semibold">
+              {dialog.mode === 'create' ? 'Add Location' : dialog.mode === 'edit' ? `Edit ${dialog.location?.locationCode}` : dialog.location?.locationCode}
+            </h3>
+            <fieldset disabled={dialog.mode === 'view'} className="grid grid-cols-2 gap-3">
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Warehouse</span>
+                <select className="w-full rounded-lg border px-3 py-2" value={form.warehouseId} onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}>
+                  <option value="">Select...</option>
+                  {warehouses.map((w) => (
+                    <option key={w.id} value={w.id}>{w.warehouseName ?? w.name ?? w.warehouseCode ?? w.id}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Type</span>
+                <select className="w-full rounded-lg border px-3 py-2" value={form.locationType} onChange={(e) => setForm({ ...form, locationType: e.target.value })}>
+                  {LOCATION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                </select>
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Code</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.locationCode} onChange={(e) => setForm({ ...form, locationCode: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Name</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.locationName} onChange={(e) => setForm({ ...form, locationName: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Zone</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.zone} onChange={(e) => setForm({ ...form, zone: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Aisle</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.aisle} onChange={(e) => setForm({ ...form, aisle: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Rack</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.rack} onChange={(e) => setForm({ ...form, rack: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Bin</span>
+                <input className="w-full rounded-lg border px-3 py-2" value={form.bin} onChange={(e) => setForm({ ...form, bin: e.target.value })} />
+              </label>
+              <label className="text-sm">
+                <span className="mb-1 block font-medium text-gray-700">Max Capacity</span>
+                <input type="number" min={0} className="w-full rounded-lg border px-3 py-2" value={form.maxCapacity} onChange={(e) => setForm({ ...form, maxCapacity: e.target.value })} />
+              </label>
+            </fieldset>
+            {formError && <p className="text-sm text-red-600">{formError}</p>}
+            <div className="flex justify-between pt-2">
+              <div>
+                {dialog.mode === 'edit' && dialog.location && (
+                  <button onClick={() => deleteLocation(dialog.location!)} className="rounded-lg border border-red-300 px-4 py-2 text-red-700 hover:bg-red-50">
+                    Delete
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setDialog(null)} className="rounded-lg border px-4 py-2 hover:bg-gray-50">
+                  {dialog.mode === 'view' ? 'Close' : 'Cancel'}
+                </button>
+                {dialog.mode === 'view' ? (
+                  <button onClick={() => openDialog('edit', dialog.location)} className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+                    Edit
+                  </button>
+                ) : (
+                  <button onClick={saveLocation} disabled={saving} className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50">
+                    {saving ? 'Saving...' : 'Save Location'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

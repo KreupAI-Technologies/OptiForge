@@ -15,6 +15,7 @@ import {
   Warehouse,
   FileText
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 interface MovementReport {
   warehouse: string;
@@ -107,7 +108,7 @@ export default function MovementReportsPage() {
           <p className="text-gray-600 mt-1">Analyze inventory movements and stock trends</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('movement-report', warehouseData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>

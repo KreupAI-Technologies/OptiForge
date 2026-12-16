@@ -21,6 +21,7 @@ import {
   ABCAnalysisData
 } from '@/components/inventory/InventoryAnalyticsModals';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
 
 interface ItemTurnover {
   itemCode: string;
@@ -205,7 +206,7 @@ export default function InventoryTurnoverPage() {
             <PieChart className="w-4 h-4" />
             <span>ABC Analysis</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('inventory-turnover', filteredData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>

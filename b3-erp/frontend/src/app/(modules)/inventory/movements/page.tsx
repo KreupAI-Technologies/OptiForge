@@ -53,6 +53,11 @@ interface InventoryMovement {
 
 const InventoryMovementsPage = () => {
   const [searchQuery, setSearchQuery] = useState('')
+  // Deep links (e.g. an item's "Movement History") pre-fill the search: ?search=CODE
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search')
+    if (q) setSearchQuery(q)
+  }, [])
   const [movementTypeFilter, setMovementTypeFilter] = useState('all')
   const [locationFilter, setLocationFilter] = useState('all')
   const [currentPage, setCurrentPage] = useState(1)
