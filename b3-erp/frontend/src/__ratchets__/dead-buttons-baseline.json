@@ -315,7 +315,6 @@
   "app/(modules)/procurement/requisitions/add/page.tsx": 1,
   "app/(modules)/procurement/requisitions/view/[id]/page.tsx": 8,
   "app/(modules)/procurement/rfq/[id]/compare/page.tsx": 2,
-  "app/(modules)/procurement/supplier-portal/page.tsx": 26,
   "app/(modules)/procurement/vendor-performance/page.tsx": 1,
   "app/(modules)/procurement/vendors/[id]/page.tsx": 4,
   "app/(modules)/procurement/vendors/page.tsx": 4,
