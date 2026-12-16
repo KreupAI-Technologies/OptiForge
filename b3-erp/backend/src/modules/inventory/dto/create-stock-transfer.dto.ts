@@ -8,6 +8,7 @@ import {
   IsArray,
   ValidateNested,
   MaxLength,
+  Min,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -136,6 +137,40 @@ export class CreateStockTransferDto {
   @IsString()
   @IsOptional()
   purpose?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  remarks?: string;
+}
+
+export class ReceiveStockTransferLineDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  lineId: string;
+
+  @ApiProperty()
+  @IsNumber()
+  @Min(0)
+  @Type(() => Number)
+  receivedQuantity: number;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  @Type(() => Number)
+  damageQuantity?: number;
+}
+
+export class ReceiveStockTransferDto {
+  @ApiPropertyOptional({ type: [ReceiveStockTransferLineDto] })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => ReceiveStockTransferLineDto)
+  lines?: ReceiveStockTransferLineDto[];
 
   @ApiPropertyOptional()
   @IsString()

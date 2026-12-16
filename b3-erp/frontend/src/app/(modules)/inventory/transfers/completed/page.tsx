@@ -15,6 +15,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
+import { exportToCsv } from '@/lib/export';
+import { useRouter } from 'next/navigation';
 
 interface CompletedTransfer {
   id: number;
@@ -32,6 +34,7 @@ interface CompletedTransfer {
 }
 
 export default function CompletedTransfersPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPeriod, setSelectedPeriod] = useState('this-month');
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
@@ -128,7 +131,7 @@ export default function CompletedTransfersPage() {
           <p className="text-gray-600 mt-1">View history of completed stock transfers</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('completed-transfers', filteredTransfers)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
@@ -298,7 +301,7 @@ export default function CompletedTransfersPage() {
                     </span>
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <button className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
+                    <button onClick={() => router.push(`/inventory/transfers/view/${transfer.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View Details</span>
                     </button>

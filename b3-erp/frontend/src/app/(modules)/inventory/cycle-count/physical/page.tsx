@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 interface CountItem {
-  id: number;
+  id: string;
   itemCode: string;
   itemName: string;
   location: string;
@@ -37,55 +37,119 @@ export default function PhysicalCountPage() {
 
   const [countItems, setCountItems] = useState<CountItem[]>([]);
 
-  const loadCounts = async () => {
+  // The count session being worked: open (scheduled / in-progress) plans.
+  const [plans, setPlans] = useState<any[]>([]);
+  const [planId, setPlanId] = useState('');
+  const [plan, setPlan] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const loadPlans = async () => {
     try {
       const rows = await inventoryService.getCycleCounts();
-      if (!Array.isArray(rows)) {
-        setCountItems([]);
-        return;
-      }
-      // Physical inventory page: focus on full/physical count types when present.
-      const physical = rows.filter(r =>
-        typeof r?.countType === 'string' &&
-        /full|physical/i.test(r.countType)
+      const open = (Array.isArray(rows) ? rows : []).filter(
+        (r: any) => r?.status === 'scheduled' || r?.status === 'in-progress',
       );
-      const source = physical.length > 0 ? physical : rows;
-
-      const mapped: CountItem[] = source.map((r, idx) => {
-        const systemQty = Number(r?.itemsToCount) || 0;
-        const physicalQty = r?.itemsCounted != null ? Number(r.itemsCounted) : null;
-        const variance = physicalQty !== null ? physicalQty - systemQty : 0;
-        const variancesFound = Number(r?.variancesFound) || 0;
-        let status: CountItem['status'] = 'pending';
-        if (physicalQty !== null && physicalQty > 0) {
-          status = variancesFound > 0 || variance !== 0 ? 'variance' : 'counted';
-        }
-        return {
-          id: idx + 1,
-          itemCode: r?.countNumber ?? `CC-${idx + 1}`,
-          itemName: r?.title ?? r?.countNumber ?? 'Cycle Count',
-          location: [r?.warehouse, r?.zone].filter(Boolean).join(' / ') || '-',
-          systemQty,
-          physicalQty,
-          uom: 'Items',
-          batchNumber: '',
-          serialNumber: '',
-          variance,
-          status,
-        };
-      });
-      setCountItems(mapped);
+      setPlans(open);
+      setPlanId((current) => current || (open[0]?.id ? String(open[0].id) : ''));
     } catch (err) {
       console.error('Failed to load cycle counts', err);
+      setPlans([]);
+    }
+  };
+
+  const loadCounts = async (id = planId) => {
+    if (!id) {
+      setPlan(null);
+      setCountItems([]);
+      return;
+    }
+    try {
+      const data = await inventoryService.getCycleCount(id);
+      setPlan(data);
+      setCountItems(
+        (data?.items ?? []).map((i: any) => {
+          const systemQty = Number(i.systemQuantity) || 0;
+          const physicalQty = i.actualQuantity != null ? Number(i.actualQuantity) : null;
+          const variance = physicalQty !== null ? physicalQty - systemQty : 0;
+          return {
+            id: i.itemId,
+            itemCode: i.itemCode ?? '-',
+            itemName: i.itemName ?? '-',
+            location: data?.warehouse || '-',
+            systemQty,
+            physicalQty,
+            uom: '',
+            batchNumber: '',
+            serialNumber: '',
+            variance,
+            status: physicalQty === null ? 'pending' : variance === 0 ? 'counted' : 'variance',
+          } as CountItem;
+        }),
+      );
+    } catch (err) {
+      console.error('Failed to load the count', err);
+      setPlan(null);
       setCountItems([]);
     }
   };
 
   useEffect(() => {
-    loadCounts();
+    loadPlans();
   }, []);
 
-  const updatePhysicalQty = (id: number, qty: number) => {
+  useEffect(() => {
+    loadCounts(planId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planId]);
+
+  const recorded = () =>
+    countItems
+      .filter((i) => i.physicalQty !== null)
+      .map((i) => ({ itemId: String(i.id), actualQty: Number(i.physicalQty) }));
+
+  const apiError = (err: unknown) =>
+    (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : 'The request failed');
+
+  const saveProgress = async () => {
+    if (!planId) return;
+    setSaving(true);
+    setMessage(null);
+    try {
+      await inventoryService.saveCycleCountItems(planId, recorded());
+      setMessage({ kind: 'ok', text: 'Count progress saved.' });
+      await loadCounts();
+    } catch (err) {
+      setMessage({ kind: 'error', text: apiError(err) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitCount = async () => {
+    if (!planId) return;
+    const pending = countItems.filter((i) => i.physicalQty === null).length;
+    if (pending > 0 && !confirm(`${pending} item(s) are not counted yet and will be left as they are. Submit the count?`)) {
+      return;
+    }
+    setSaving(true);
+    setMessage(null);
+    try {
+      await inventoryService.completeCycleCount(planId, recorded());
+      setMessage({
+        kind: 'ok',
+        text: 'Count submitted. Any variances were raised as a cycle count adjustment for approval (Variance Analysis).',
+      });
+      setPlanId('');
+      await loadPlans();
+    } catch (err) {
+      setMessage({ kind: 'error', text: apiError(err) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const updatePhysicalQty = (id: string, qty: number) => {
     setCountItems(prev =>
       prev.map(item => {
         if (item.id === id) {
@@ -98,14 +162,14 @@ export default function PhysicalCountPage() {
     );
   };
 
-  const incrementQty = (id: number) => {
+  const incrementQty = (id: string) => {
     const item = countItems.find(i => i.id === id);
     if (item) {
       updatePhysicalQty(id, (item.physicalQty || 0) + 1);
     }
   };
 
-  const decrementQty = (id: number) => {
+  const decrementQty = (id: string) => {
     const item = countItems.find(i => i.id === id);
     if (item && (item.physicalQty || 0) > 0) {
       updatePhysicalQty(id, (item.physicalQty || 0) - 1);
@@ -137,21 +201,42 @@ export default function PhysicalCountPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
             <Scan className="w-8 h-8 text-blue-600" />
-            <span>Physical Count - CC-2025-002</span>
+            <span>Physical Count{plan?.countNumber ? ` - ${plan.countNumber}` : ''}</span>
           </h1>
-          <p className="text-gray-600 mt-1">Zone B - Components | Assigned to: Sarah Johnson</p>
+          <p className="text-gray-600 mt-1">
+            {plan ? `${plan.warehouse || '-'}${plan.zone ? ` - ${plan.zone}` : ''} | Assigned to: ${plan.assignedTo || '-'}` : 'No open count selected'}
+          </p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => loadCounts()} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <select
+            aria-label="Count session"
+            value={planId}
+            onChange={(e) => setPlanId(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-lg"
+          >
+            {plans.length === 0 && <option value="">No open counts</option>}
+            {plans.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.countNumber} - {p.title || p.warehouse}
+              </option>
+            ))}
+          </select>
+          <button onClick={saveProgress} disabled={saving || !planId} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2 disabled:opacity-50">
             <Save className="w-4 h-4" />
             <span>Save Progress</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={submitCount} disabled={saving || !planId} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50">
             <Send className="w-4 h-4" />
             <span>Submit Count</span>
           </button>
         </div>
       </div>
+
+      {message && (
+        <div className={`rounded-lg border p-3 text-sm ${message.kind === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>
+          {message.text}
+        </div>
+      )}
 
       {/* Progress Summary */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -234,6 +319,13 @@ export default function PhysicalCountPage() {
                   placeholder="Scan barcode or enter item code..."
                   value={barcodeInput}
                   onChange={(e) => setBarcodeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return;
+                    const code = barcodeInput.trim().toLowerCase();
+                    const hit = countItems.find((i) => i.itemCode.toLowerCase() === code);
+                    if (hit) incrementQty(hit.id);
+                    setBarcodeInput('');
+                  }}
                   className="w-full px-4 py-3 border-2 border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg"
                   autoFocus
                 />

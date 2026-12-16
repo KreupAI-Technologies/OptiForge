@@ -55,15 +55,14 @@ export default function AdjustmentReasonsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = await inventoryService.getAdjustmentReasons();
-        const list = Array.isArray(raw) ? raw : [];
-        const mapped: ReasonCode[] = list.map((r) => ({
+  const loadReasons = async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const raw = await inventoryService.getAdjustmentReasons();
+      const list = Array.isArray(raw) ? raw : [];
+      setReasonCodes(
+        list.map((r) => ({
           id: String(r.id),
           code: r.code ?? '',
           description: r.name ?? r.description ?? '',
@@ -76,22 +75,73 @@ export default function AdjustmentReasonsPage() {
           createdBy: r.createdBy ?? 'System',
           createdDate: r.createdAt ? String(r.createdAt).slice(0, 10) : '',
           lastUsed: r.updatedAt ? String(r.updatedAt).slice(0, 10) : undefined,
-        }));
-        if (!cancelled) setReasonCodes(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load adjustment reasons');
-          setReasonCodes([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
+        })),
+      );
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load adjustment reasons');
+      setReasonCodes([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadReasons();
   }, []);
+
+  const emptyForm = { code: '', description: '', category: 'quantity' as ReasonCode['category'], requiresApproval: false };
+  const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const apiError = (err: unknown, fallback: string) =>
+    (err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : fallback);
+
+  const openAdd = () => {
+    setForm(emptyForm);
+    setFormError(null);
+    setEditingReasonId(null);
+    setIsAddingReason(true);
+  };
+
+  const openEdit = (id: string) => {
+    const r = reasonCodes.find((x) => x.id === id);
+    if (!r) return;
+    setForm({ code: r.code, description: r.description, category: r.category, requiresApproval: r.requiresApproval });
+    setFormError(null);
+    setEditingReasonId(id);
+    setIsAddingReason(true);
+  };
+
+  const closeForm = () => {
+    setIsAddingReason(false);
+    setEditingReasonId(null);
+  };
+
+  const saveReason = async () => {
+    if (!form.code.trim() || !form.description.trim()) {
+      setFormError('Code and description are required.');
+      return;
+    }
+    setSaving(true);
+    setFormError(null);
+    const body = {
+      code: form.code.trim(),
+      name: form.description.trim(),
+      // Write-offs only ever reduce stock; other reasons can go either way.
+      reasonType: (form.category === 'write-off' ? 'Negative' : 'Both') as AdjustmentReason['reasonType'],
+      requiresApproval: form.requiresApproval,
+    };
+    try {
+      if (editingReasonId) await inventoryService.updateAdjustmentReason(editingReasonId, body);
+      else await inventoryService.createAdjustmentReason(body);
+      closeForm();
+      await loadReasons();
+    } catch (err) {
+      setFormError(apiError(err, 'Failed to save the reason code'));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const getCategoryColor = (category: string) => {
     switch (category) {
@@ -106,15 +156,24 @@ export default function AdjustmentReasonsPage() {
     }
   };
 
-  const toggleReasonStatus = (id: string) => {
-    setReasonCodes(reasonCodes.map(reason =>
-      reason.id === id ? { ...reason, active: !reason.active } : reason
-    ));
+  const toggleReasonStatus = async (id: string) => {
+    const reason = reasonCodes.find((r) => r.id === id);
+    if (!reason) return;
+    try {
+      await inventoryService.updateAdjustmentReason(id, { status: reason.active ? 'Inactive' : 'Active' });
+      await loadReasons();
+    } catch (err) {
+      alert(apiError(err, 'Failed to change the reason status'));
+    }
   };
 
-  const deleteReason = (id: string) => {
-    if (confirm('Are you sure you want to delete this reason code?')) {
-      setReasonCodes(reasonCodes.filter(reason => reason.id !== id));
+  const deleteReason = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this reason code?')) return;
+    try {
+      await inventoryService.deleteAdjustmentReason(id);
+      await loadReasons();
+    } catch (err) {
+      alert(apiError(err, 'Failed to delete the reason code'));
     }
   };
 
@@ -147,7 +206,7 @@ export default function AdjustmentReasonsPage() {
         </div>
         <div className="flex items-center space-x-3">
           <button
-            onClick={() => setIsAddingReason(true)}
+            onClick={openAdd}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
           >
             <Plus className="w-4 h-4" />
@@ -325,7 +384,7 @@ export default function AdjustmentReasonsPage() {
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
                       <button
-                        onClick={() => setEditingReasonId(reason.id)}
+                        onClick={() => openEdit(reason.id)}
                         className="text-blue-600 hover:text-blue-800"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -357,8 +416,8 @@ export default function AdjustmentReasonsPage() {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-3 max-w-lg w-full mx-4">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold">Add New Reason Code</h3>
-              <button onClick={() => setIsAddingReason(false)} className="text-gray-500 hover:text-gray-700">
+              <h3 className="text-lg font-semibold">{editingReasonId ? 'Edit Reason Code' : 'Add New Reason Code'}</h3>
+              <button onClick={closeForm} className="text-gray-500 hover:text-gray-700">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -368,6 +427,8 @@ export default function AdjustmentReasonsPage() {
                 <input
                   type="text"
                   placeholder="REASON_CODE"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
@@ -376,12 +437,18 @@ export default function AdjustmentReasonsPage() {
                 <input
                   type="text"
                   placeholder="Description of the reason"
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-                <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value as ReasonCode['category'] })}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
                   <option value="quantity">Quantity</option>
                   <option value="value">Value</option>
                   <option value="write-off">Write-Off</option>
@@ -389,22 +456,28 @@ export default function AdjustmentReasonsPage() {
               </div>
               <div className="flex items-center space-x-6">
                 <label className="flex items-center space-x-2">
-                  <input type="checkbox" className="rounded" />
+                  <input
+                    type="checkbox"
+                    className="rounded"
+                    checked={form.requiresApproval}
+                    onChange={(e) => setForm({ ...form, requiresApproval: e.target.checked })}
+                  />
                   <span className="text-sm text-gray-700">Requires Approval</span>
                 </label>
-                <label className="flex items-center space-x-2">
-                  <input type="checkbox" className="rounded" />
-                  <span className="text-sm text-gray-700">Requires Document</span>
-                </label>
               </div>
+              {formError && <p className="text-sm text-red-600">{formError}</p>}
               <div className="flex items-center justify-end space-x-3 pt-4">
                 <button
-                  onClick={() => setIsAddingReason(false)}
+                  onClick={closeForm}
                   className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                 >
                   Cancel
                 </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+                <button
+                  onClick={saveReason}
+                  disabled={saving}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50"
+                >
                   <Save className="w-4 h-4" />
                   <span>Save Reason Code</span>
                 </button>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
 import {
   RefreshCw,
   CheckCircle,
@@ -18,6 +19,9 @@ import {
 
 interface ReconciliationAction {
   id: number;
+  planId: string;
+  planStatus: string;
+  itemsCounted: number;
   itemCode: string;
   itemName: string;
   variance: number;
@@ -61,6 +65,9 @@ export default function ReconciliationPage() {
           variance > 10 ? 'high' : variance > 0 ? 'medium' : 'low';
         return {
           id: idx + 1,
+          planId: String(r?.id ?? ''),
+          planStatus: r?.status ?? '',
+          itemsCounted: Number(r?.itemsCounted) || 0,
           itemCode: r?.countNumber ?? `CC-${idx + 1}`,
           itemName: r?.title ?? [r?.warehouse, r?.zone].filter(Boolean).join(' / ') ?? 'Cycle Count',
           variance,
@@ -84,6 +91,39 @@ export default function ReconciliationPage() {
   useEffect(() => {
     loadReconciliation();
   }, []);
+
+  const [finalizing, setFinalizing] = useState(false);
+  const [finalizeMessage, setFinalizeMessage] = useState<string | null>(null);
+
+  /**
+   * Completes every in-progress count that has counted items. Completing a
+   * count turns its variances into a Cycle Count adjustment awaiting approval
+   * (see Variance Analysis).
+   */
+  const finalizeReconciliation = async () => {
+    const open = reconciliationActions.filter((a) => a.planStatus === 'in-progress' && a.itemsCounted > 0);
+    if (open.length === 0) {
+      setFinalizeMessage('No in-progress counts with recorded quantities to finalize.');
+      return;
+    }
+    setFinalizing(true);
+    setFinalizeMessage(null);
+    const failed: string[] = [];
+    for (const a of open) {
+      try {
+        await inventoryService.completeCycleCount(a.planId);
+      } catch (err) {
+        failed.push(`${a.itemCode}: ${(err as any)?.response?.data?.message ?? (err instanceof Error ? err.message : 'failed')}`);
+      }
+    }
+    setFinalizing(false);
+    setFinalizeMessage(
+      failed.length
+        ? `Could not finalize: ${failed.join('; ')}`
+        : `Finalized ${open.length} count(s); variances are waiting for approval in Variance Analysis.`,
+    );
+    await loadReconciliation();
+  };
 
   const getActionColor = (action: string) => {
     switch (action) {
@@ -140,21 +180,25 @@ export default function ReconciliationPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
             <RefreshCw className="w-8 h-8 text-blue-600" />
-            <span>Reconciliation - CC-2025-002</span>
+            <span>Reconciliation</span>
           </h1>
           <p className="text-gray-600 mt-1">Resolve variances and update inventory records</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button onClick={() => loadReconciliation()} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('cycle-count-reconciliation', reconciliationActions)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={finalizeReconciliation} disabled={finalizing} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2 disabled:opacity-50">
             <Send className="w-4 h-4" />
             <span>Finalize Reconciliation</span>
           </button>
         </div>
       </div>
+
+      {finalizeMessage && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">{finalizeMessage}</div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-3">

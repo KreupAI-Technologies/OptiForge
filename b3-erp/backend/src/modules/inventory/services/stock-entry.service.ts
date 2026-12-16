@@ -231,6 +231,35 @@ export class StockEntryService {
   }
 
   /**
+   * Creates, submits and posts the stock entry for a source document (an
+   * adjustment, a transfer dispatch or receipt) in one transaction. The
+   * entry is keyed by referenceType + referenceId: when one is already
+   * posted for that source it is returned as is, so a retried request
+   * moves the stock once.
+   */
+  async postForSource(
+    dto: CreateStockEntryDto & { referenceType: string; referenceId: string },
+  ): Promise<StockEntryResponseDto> {
+    const { entry, ledgerQueued } = await this.prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.stockEntry.findFirst({
+          where: { referenceType: dto.referenceType, referenceId: dto.referenceId },
+          include: { lines: true },
+        });
+        if (existing?.isPosted) {
+          return { entry: this.mapToResponseDto(existing), ledgerQueued: false };
+        }
+        const id = existing?.id ?? (await this.createIn(tx, dto)).id;
+        await tx.stockEntry.update({ where: { id }, data: { status: 'SUBMITTED' as any } });
+        return this.postIn(tx, id);
+      },
+      { timeout: 60_000 },
+    );
+    if (ledgerQueued) this.events?.emit(LEDGER_OUTBOX_EVENT);
+    return entry;
+  }
+
+  /**
    * Posts a submitted entry inside the caller's Prisma transaction (see
    * post()). ledgerQueued tells the caller to wake the ledger queue after commit.
    */

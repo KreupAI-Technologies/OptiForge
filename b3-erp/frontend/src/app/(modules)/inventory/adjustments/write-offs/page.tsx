@@ -17,6 +17,8 @@ import {
   TrendingDown,
   BarChart3
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
+import { useRouter } from 'next/navigation';
 
 interface WriteOff {
   id: number;
@@ -39,6 +41,7 @@ interface WriteOff {
 }
 
 export default function WriteOffsPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWarehouse, setSelectedWarehouse] = useState('all');
   const [selectedReason, setSelectedReason] = useState('all');
@@ -168,7 +171,7 @@ export default function WriteOffsPage() {
           <p className="text-gray-600 mt-1">Manage inventory write-offs and disposals</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('write-offs', filteredWriteOffs)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
@@ -351,7 +354,7 @@ export default function WriteOffsPage() {
                     )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
-                    <button className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
+                    <button onClick={() => router.push(`/inventory/adjustments/view/${wo.id}`)} className="text-blue-600 hover:text-blue-800 flex items-center space-x-1">
                       <Eye className="w-4 h-4" />
                       <span>View</span>
                     </button>

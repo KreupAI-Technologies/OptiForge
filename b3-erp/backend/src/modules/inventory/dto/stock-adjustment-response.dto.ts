@@ -38,6 +38,9 @@ export class StockAdjustmentResponseDto {
   @ApiProperty()
   isPosted: boolean;
 
+  @ApiPropertyOptional({ description: 'Stock entry that moved the stock when posted' })
+  stockEntryId?: string;
+
   @ApiPropertyOptional()
   approvedBy?: string;
 

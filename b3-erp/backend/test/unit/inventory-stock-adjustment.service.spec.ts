@@ -8,6 +8,8 @@ import {
   StockAdjustmentLine,
   AdjustmentStatus,
 } from '../../src/modules/inventory/entities/stock-adjustment.entity';
+import { StockBalance } from '../../src/modules/inventory/entities/stock-balance.entity';
+import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { createMockRepository } from '../utils/test-setup';
 
 // Numbering talks to the database; these unit tests only need a number.
@@ -32,11 +34,16 @@ describe('StockAdjustmentService', () => {
   let repo: ReturnType<typeof createMockRepository>;
   let lineRepo: ReturnType<typeof createMockRepository>;
   let dataSource: any;
+  let balanceRepo: ReturnType<typeof createMockRepository>;
+  let stock: { postForSource: jest.Mock };
 
   beforeEach(async () => {
     repo = createMockRepository<StockAdjustment>();
     lineRepo = createMockRepository<StockAdjustmentLine>();
     dataSource = { transaction: jest.fn() };
+    balanceRepo = createMockRepository<StockBalance>();
+    balanceRepo.find.mockResolvedValue([]);
+    stock = { postForSource: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -44,6 +51,8 @@ describe('StockAdjustmentService', () => {
         { provide: getRepositoryToken(StockAdjustment), useValue: repo },
         { provide: getRepositoryToken(StockAdjustmentLine), useValue: lineRepo },
         { provide: DataSource, useValue: dataSource },
+        { provide: getRepositoryToken(StockBalance), useValue: balanceRepo },
+        { provide: StockEntryService, useValue: stock },
       ],
     }).compile();
     service = module.get(StockAdjustmentService);
@@ -168,25 +177,75 @@ describe('StockAdjustmentService', () => {
   });
 
   describe('approve/post', () => {
-    it('approve stamps status + approvedAt', async () => {
-      const entity: any = { id: 'a1', status: AdjustmentStatus.SUBMITTED };
-      repo.findOne
-        .mockResolvedValueOnce(entity)
-        .mockResolvedValueOnce({ ...entity, status: AdjustmentStatus.APPROVED, lines: [] });
-      repo.save.mockResolvedValue(entity);
+    it('approve moves only a submitted adjustment and stamps approvedAt', async () => {
+      repo.update.mockResolvedValue({ affected: 1 } as any);
+      repo.findOne.mockResolvedValue({ id: 'a1', status: AdjustmentStatus.APPROVED, lines: [] } as any);
       const result = await service.approve('a1');
-      expect(entity.status).toBe(AdjustmentStatus.APPROVED);
-      expect(entity.approvedAt).toBeInstanceOf(Date);
+      expect(repo.update).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'a1' }),
+        expect.objectContaining({ status: AdjustmentStatus.APPROVED, approvedAt: expect.any(Date) }),
+      );
       expect(result.status).toBe(AdjustmentStatus.APPROVED);
     });
 
-    it('post rejects when not approved', async () => {
+    it('approve refuses an adjustment that is not submitted', async () => {
+      repo.update.mockResolvedValue({ affected: 0 } as any);
+      repo.findOne.mockResolvedValue({ id: 'a1', status: AdjustmentStatus.DRAFT } as any);
+      await expect(service.approve('a1')).rejects.toThrow(BadRequestException);
+    });
+
+    it('post rejects when not approved and moves no stock', async () => {
+      repo.update.mockResolvedValue({ affected: 0 } as any);
       repo.findOne.mockResolvedValue({
         id: 'a1',
         status: AdjustmentStatus.DRAFT,
         lines: [],
       } as any);
       await expect(service.post('a1')).rejects.toThrow(BadRequestException);
+      expect(stock.postForSource).not.toHaveBeenCalled();
+    });
+
+    it('post books write-ons in and write-offs out through one stock entry', async () => {
+      repo.update.mockResolvedValue({ affected: 1 } as any);
+      repo.findOne.mockResolvedValue({
+        id: 'a1',
+        adjustmentNumber: 'ADJ-1',
+        warehouseId: 'W1',
+        status: AdjustmentStatus.APPROVED,
+        lines: [
+          { itemId: 'i1', itemCode: 'I1', itemName: 'I1', adjustmentQuantity: 2, valuationRate: 5, uom: 'pcs' },
+          { itemId: 'i2', itemCode: 'I2', itemName: 'I2', adjustmentQuantity: -3, valuationRate: 7, uom: 'pcs' },
+          { itemId: 'i3', itemCode: 'I3', itemName: 'I3', adjustmentQuantity: 0, valuationRate: 1, uom: 'pcs' },
+        ],
+      } as any);
+      stock.postForSource.mockResolvedValue({ id: 'se-1' });
+      await service.post('a1');
+      const doc = stock.postForSource.mock.calls[0][0];
+      expect(doc).toMatchObject({ referenceType: 'Stock Adjustment', referenceId: 'a1' });
+      expect(doc.lines).toEqual([
+        expect.objectContaining({ itemId: 'i1', quantity: 2, rate: 5, toLocationId: 'W1' }),
+        expect.objectContaining({ itemId: 'i2', quantity: 3, fromLocationId: 'W1' }),
+      ]);
+      expect(repo.update).toHaveBeenLastCalledWith(
+        { id: 'a1' },
+        expect.objectContaining({ status: AdjustmentStatus.POSTED, stockEntryId: 'se-1' }),
+      );
+    });
+
+    it('post releases its claim when the stock entry fails', async () => {
+      repo.update.mockResolvedValue({ affected: 1 } as any);
+      repo.findOne.mockResolvedValue({
+        id: 'a1',
+        warehouseId: 'W1',
+        status: AdjustmentStatus.APPROVED,
+        lines: [{ itemId: 'i1', itemCode: 'I1', itemName: 'I1', adjustmentQuantity: -1, uom: 'pcs' }],
+      } as any);
+      stock.postForSource.mockRejectedValue(new BadRequestException('Insufficient stock'));
+      await expect(service.post('a1')).rejects.toThrow('Insufficient stock');
+      expect(repo.update).toHaveBeenLastCalledWith(
+        { id: 'a1', status: AdjustmentStatus.APPROVED },
+        { isPosted: false },
+      );
     });
   });
 });

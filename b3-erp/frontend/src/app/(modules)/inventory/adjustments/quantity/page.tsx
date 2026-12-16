@@ -17,6 +17,7 @@ import {
   BarChart3,
   AlertCircle
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 interface QuantityAdjustment {
   id: number;
@@ -213,7 +214,7 @@ export default function QuantityAdjustmentsPage() {
           <p className="text-gray-600 mt-1">Track inventory quantity adjustments and variances</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('quantity-adjustments', filteredAdjustments)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

@@ -1,10 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
   AdjustmentReason,
   AdjustmentReasonStatus,
 } from '../entities/adjustment-reason.entity';
+import {
+  CreateAdjustmentReasonDto,
+  UpdateAdjustmentReasonDto,
+} from '../dto/adjustment-reason.dto';
 
 @Injectable()
 export class AdjustmentReasonService {
@@ -57,5 +61,33 @@ export class AdjustmentReasonService {
       }),
     ]);
     return { total, active, inactive: total - active };
+  }
+
+  async create(dto: CreateAdjustmentReasonDto): Promise<AdjustmentReason> {
+    const code = dto.code.trim().toUpperCase();
+    if (await this.adjustmentReasonRepository.findOne({ where: { code } })) {
+      throw new ConflictException(`Reason code ${code} already exists`);
+    }
+    return this.adjustmentReasonRepository.save(
+      this.adjustmentReasonRepository.create({ ...dto, code }),
+    );
+  }
+
+  async update(id: string, dto: UpdateAdjustmentReasonDto): Promise<AdjustmentReason> {
+    const reason = await this.adjustmentReasonRepository.findOne({ where: { id } });
+    if (!reason) throw new NotFoundException(`Adjustment reason ${id} not found`);
+    if (dto.code) {
+      const code = dto.code.trim().toUpperCase();
+      const clash = await this.adjustmentReasonRepository.findOne({ where: { code } });
+      if (clash && clash.id !== id) throw new ConflictException(`Reason code ${code} already exists`);
+      dto = { ...dto, code };
+    }
+    Object.assign(reason, dto);
+    return this.adjustmentReasonRepository.save(reason);
+  }
+
+  async remove(id: string): Promise<void> {
+    const result = await this.adjustmentReasonRepository.delete({ id });
+    if (!result.affected) throw new NotFoundException(`Adjustment reason ${id} not found`);
   }
 }

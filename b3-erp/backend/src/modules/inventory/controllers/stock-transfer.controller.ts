@@ -24,6 +24,7 @@ import {
   UpdateStockTransferDto,
   StockTransferResponseDto,
 } from '../dto';
+import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
 
 @ApiTags('Inventory - Stock Transfer')
 @Controller('inventory/stock-transfers')
@@ -131,11 +132,11 @@ export class StockTransferController {
   @Post(':id/receive')
   @ApiOperation({ summary: 'Receive transfer' })
   @ApiParam({ name: 'id' })
-  @ApiBody({ description: 'Received quantities', schema: { type: 'object' } })
+  @ApiBody({ type: ReceiveStockTransferDto, required: false })
   @ApiResponse({ status: HttpStatus.OK, type: StockTransferResponseDto })
   async receive(
     @Param('id') id: string,
-    @Body() receiveData: any,
+    @Body() receiveData: ReceiveStockTransferDto,
   ): Promise<StockTransferResponseDto> {
     return this.stockTransferService.receive(id, receiveData);
   }

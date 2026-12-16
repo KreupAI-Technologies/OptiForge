@@ -4,7 +4,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, IsNull } from 'typeorm';
 import {
   StockTransfer,
   StockTransferLine,
@@ -16,6 +16,19 @@ import {
   StockTransferResponseDto,
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { StockEntryType } from '../entities/stock-entry.entity';
+import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
+import { StockEntryService } from './stock-entry.service';
+
+/**
+ * Stock between dispatch and receipt sits in this pseudo-warehouse (one
+ * balance per item and company), so it is counted and valued while on the road.
+ */
+export const TRANSIT_WAREHOUSE_ID = 'IN-TRANSIT';
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+const today = () => new Date().toISOString().slice(0, 10);
 
 @Injectable()
 export class StockTransferService {
@@ -25,16 +38,20 @@ export class StockTransferService {
     @InjectRepository(StockTransferLine)
     private readonly stockTransferLineRepository: Repository<StockTransferLine>,
     private readonly dataSource: DataSource,
+    private readonly stockEntryService: StockEntryService,
   ) { }
 
   async create(
     createDto: CreateStockTransferDto,
   ): Promise<StockTransferResponseDto> {
-    return await this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction(async (manager) => {
       const transferNumber = await this.generateTransferNumber();
 
+      // Lines are saved below; passing them here too would save them twice
+      // (the relation cascades).
+      const { lines: _lines, ...header } = createDto;
       const transfer = manager.create(StockTransfer, {
-        ...createDto,
+        ...header,
         transferNumber,
         status: TransferStatus.DRAFT,
         totalValue: 0,
@@ -52,8 +69,8 @@ export class StockTransferService {
       );
 
       await manager.save(StockTransferLine, lines);
-      return this.findOne(saved.id);
-    });
+      return saved.id;
+    }).then((id) => this.findOne(id));
   }
 
   async findAll(filters?: any): Promise<StockTransferResponseDto[]> {
@@ -208,45 +225,182 @@ export class StockTransferService {
     return this.findOne(id);
   }
 
+  /**
+   * Dispatches an approved transfer: the requested quantities leave the
+   * source warehouse for the in-transit pool (TRANSIT_WAREHOUSE_ID) through
+   * a posted StockEntryService transfer, at the source's valuation rate. The
+   * transfer is claimed (status In Transit) first, so two dispatches can't
+   * both move stock; a failed post puts it back to Approved.
+   */
   async dispatch(id: string): Promise<StockTransferResponseDto> {
-    return await this.dataSource.transaction(async (manager) => {
-      const transfer = await manager.findOne(StockTransfer, {
-        where: { id },
-        relations: ['lines'],
-      });
-
-      if (!transfer) {
-        throw new NotFoundException(`Stock transfer with ID ${id} not found`);
-      }
-
-      // Create dispatch stock entry and update quantities
-      transfer.status = TransferStatus.IN_TRANSIT;
-      transfer.dispatchedAt = new Date();
-      const saved = await manager.save(StockTransfer, transfer);
-
-      return this.findOne(saved.id);
+    const claimed = await this.stockTransferRepository.update(
+      { id, status: TransferStatus.APPROVED },
+      { status: TransferStatus.IN_TRANSIT },
+    );
+    const transfer = await this.stockTransferRepository.findOne({
+      where: { id },
+      relations: ['lines'],
     });
+    if (!transfer) {
+      throw new NotFoundException(`Stock transfer with ID ${id} not found`);
+    }
+    if (!claimed.affected) {
+      throw new BadRequestException(
+        `Transfer ${transfer.transferNumber} is ${transfer.status}; only an approved transfer can be dispatched`,
+      );
+    }
+    try {
+      const entry = await this.stockEntryService.postForSource({
+        entryType: StockEntryType.MATERIAL_TRANSFER,
+        postingDate: today(),
+        referenceType: 'Stock Transfer Dispatch',
+        referenceId: transfer.id,
+        referenceNumber: transfer.transferNumber,
+        fromWarehouseId: transfer.fromWarehouseId,
+        toWarehouseId: TRANSIT_WAREHOUSE_ID,
+        lines: transfer.lines.map((l) => ({
+          itemId: l.itemId,
+          itemCode: l.itemCode,
+          itemName: l.itemName,
+          quantity: Number(l.requestedQuantity),
+          uom: l.uom,
+          rate: 0,
+          fromLocationId: transfer.fromWarehouseId,
+          toLocationId: TRANSIT_WAREHOUSE_ID,
+        })),
+      } as any);
+      const rateOf = new Map(entry.lines.map((l: any) => [l.itemId, Number(l.rate) || 0]));
+      await this.dataSource.transaction(async (manager) => {
+        let total = 0;
+        for (const line of transfer.lines) {
+          const rate = rateOf.get(line.itemId) ?? 0;
+          const qty = Number(line.requestedQuantity);
+          total += rate * qty;
+          await manager.update(StockTransferLine, { id: line.id }, {
+            dispatchedQuantity: qty,
+            rate,
+            amount: round2(rate * qty),
+          });
+        }
+        await manager.update(StockTransfer, { id }, {
+          dispatchedAt: new Date(),
+          dispatchedBy: TenantContext.current()?.userId,
+          dispatchedByName: TenantContext.current()?.username,
+          dispatchStockEntryId: entry.id,
+          totalValue: round2(total),
+        });
+      });
+    } catch (err) {
+      await this.stockTransferRepository.update(
+        { id, status: TransferStatus.IN_TRANSIT, dispatchStockEntryId: IsNull() },
+        { status: TransferStatus.APPROVED },
+      );
+      throw err;
+    }
+    return this.findOne(id);
   }
 
-  async receive(id: string, receiveData: any): Promise<StockTransferResponseDto> {
-    return await this.dataSource.transaction(async (manager) => {
-      const transfer = await manager.findOne(StockTransfer, {
-        where: { id },
-        relations: ['lines'],
-      });
-
-      if (!transfer) {
-        throw new NotFoundException(`Stock transfer with ID ${id} not found`);
-      }
-
-      // Create receipt stock entry and update quantities
-      transfer.status = TransferStatus.RECEIVED;
-      transfer.receivedAt = new Date();
-      transfer.actualReceiptDate = new Date();
-      const saved = await manager.save(StockTransfer, transfer);
-
-      return this.findOne(saved.id);
+  /**
+   * Receives an in-transit transfer at the destination. Each line's received
+   * quantity (default: all dispatched) moves from the in-transit pool to the
+   * destination warehouse; damaged and missing quantity is written off from
+   * transit (a Scrap entry) and recorded on the line as damage / shortage.
+   */
+  async receive(id: string, receiveData?: ReceiveStockTransferDto): Promise<StockTransferResponseDto> {
+    const claimed = await this.stockTransferRepository.update(
+      { id, status: TransferStatus.IN_TRANSIT },
+      { status: TransferStatus.RECEIVED },
+    );
+    const transfer = await this.stockTransferRepository.findOne({
+      where: { id },
+      relations: ['lines'],
     });
+    if (!transfer) {
+      throw new NotFoundException(`Stock transfer with ID ${id} not found`);
+    }
+    if (!claimed.affected) {
+      throw new BadRequestException(
+        `Transfer ${transfer.transferNumber} is ${transfer.status}; only an in-transit transfer can be received`,
+      );
+    }
+    try {
+      const given = new Map((receiveData?.lines || []).map((l) => [l.lineId, l]));
+      const plan = transfer.lines.map((line) => {
+        const dispatched = Number(line.dispatchedQuantity);
+        const g = given.get(line.id);
+        const received = g?.receivedQuantity ?? dispatched;
+        const damaged = g?.damageQuantity ?? 0;
+        if (received < 0 || damaged < 0 || received + damaged > dispatched) {
+          throw new BadRequestException(
+            `Item ${line.itemCode}: received ${received} + damaged ${damaged} exceeds the ${dispatched} dispatched`,
+          );
+        }
+        return { line, received, damaged, shortage: dispatched - received - damaged };
+      });
+      const mk = (quantity: number, line: StockTransferLine, to?: string) => ({
+        itemId: line.itemId,
+        itemCode: line.itemCode,
+        itemName: line.itemName,
+        quantity,
+        uom: line.uom,
+        rate: 0,
+        fromLocationId: TRANSIT_WAREHOUSE_ID,
+        ...(to ? { toLocationId: to } : {}),
+      });
+      const receiptLines = plan.filter((p) => p.received > 0).map((p) => mk(p.received, p.line, transfer.toWarehouseId));
+      const lossLines = plan
+        .filter((p) => p.damaged + p.shortage > 0)
+        .map((p) => mk(p.damaged + p.shortage, p.line));
+      const receipt = receiptLines.length
+        ? await this.stockEntryService.postForSource({
+            entryType: StockEntryType.MATERIAL_TRANSFER,
+            postingDate: today(),
+            referenceType: 'Stock Transfer Receipt',
+            referenceId: transfer.id,
+            referenceNumber: transfer.transferNumber,
+            fromWarehouseId: TRANSIT_WAREHOUSE_ID,
+            toWarehouseId: transfer.toWarehouseId,
+            lines: receiptLines,
+          } as any)
+        : null;
+      if (lossLines.length) {
+        await this.stockEntryService.postForSource({
+          entryType: StockEntryType.SCRAP,
+          postingDate: today(),
+          referenceType: 'Stock Transfer Loss',
+          referenceId: transfer.id,
+          referenceNumber: transfer.transferNumber,
+          fromWarehouseId: TRANSIT_WAREHOUSE_ID,
+          remarks: `Damaged or short on receipt of ${transfer.transferNumber}`,
+          lines: lossLines,
+        } as any);
+      }
+      await this.dataSource.transaction(async (manager) => {
+        for (const p of plan) {
+          await manager.update(StockTransferLine, { id: p.line.id }, {
+            receivedQuantity: p.received,
+            acceptedQuantity: p.received,
+            damageQuantity: p.damaged,
+            shortageQuantity: p.shortage,
+          });
+        }
+        await manager.update(StockTransfer, { id }, {
+          receivedAt: new Date(),
+          actualReceiptDate: new Date(),
+          receivedBy: TenantContext.current()?.userId,
+          receivedByName: TenantContext.current()?.username,
+          receiptStockEntryId: receipt?.id as any,
+          ...(receiveData?.remarks ? { remarks: receiveData.remarks } : {}),
+        } as any);
+      });
+    } catch (err) {
+      await this.stockTransferRepository.update(
+        { id, status: TransferStatus.RECEIVED, receivedAt: IsNull() },
+        { status: TransferStatus.IN_TRANSIT },
+      );
+      throw err;
+    }
+    return this.findOne(id);
   }
 
   async cancel(id: string): Promise<StockTransferResponseDto> {
@@ -258,8 +412,13 @@ export class StockTransferService {
       throw new NotFoundException(`Stock transfer with ID ${id} not found`);
     }
 
-    if (transfer.status === TransferStatus.RECEIVED) {
-      throw new BadRequestException('Cannot cancel received transfer');
+    if (
+      transfer.status === TransferStatus.RECEIVED ||
+      transfer.status === TransferStatus.IN_TRANSIT
+    ) {
+      throw new BadRequestException(
+        `Cannot cancel a ${transfer.status.toLowerCase()} transfer: its stock has already left the source warehouse`,
+      );
     }
 
     transfer.status = TransferStatus.CANCELLED;

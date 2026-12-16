@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { stockTransferService } from '@/services/stock-transfer.service';
+import { exportToCsv } from '@/lib/export';
 
 interface PendingTransfer {
   id: string;
@@ -208,7 +209,7 @@ export default function PendingTransfersPage() {
           <p className="text-gray-600 mt-1">Monitor and manage active stock transfers</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('pending-transfers', filteredTransfers)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

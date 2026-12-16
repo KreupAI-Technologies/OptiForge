@@ -24,6 +24,7 @@ import {
   UpdateStockAdjustmentDto,
   StockAdjustmentResponseDto,
 } from '../dto';
+import { RejectStockAdjustmentDto } from '../dto/create-stock-adjustment.dto';
 
 @ApiTags('Inventory - Stock Adjustment')
 @Controller('inventory/stock-adjustments')
@@ -116,11 +117,11 @@ export class StockAdjustmentController {
   @Post(':id/reject')
   @ApiOperation({ summary: 'Reject adjustment' })
   @ApiParam({ name: 'id' })
-  @ApiBody({ description: 'Rejection reason', schema: { type: 'object' } })
+  @ApiBody({ type: RejectStockAdjustmentDto, required: false })
   @ApiResponse({ status: HttpStatus.OK, type: StockAdjustmentResponseDto })
   async reject(
     @Param('id') id: string,
-    @Body() rejectData: any,
+    @Body() rejectData: RejectStockAdjustmentDto,
   ): Promise<StockAdjustmentResponseDto> {
     return this.stockAdjustmentService.reject(id, rejectData);
   }

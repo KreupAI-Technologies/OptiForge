@@ -1,7 +1,9 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
-import { nextSequentialNumber } from '../../../common/numbering';
+import { Repository, DataSource, In } from 'typeorm';
+import { nextDocumentNumber, nextSequentialNumber } from '../../../common/numbering';
+import { adjustmentTotals } from './stock-adjustment.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   CycleCountPlan,
   CycleCountStatus,
@@ -9,10 +11,13 @@ import {
 } from '../entities/cycle-count-plan.entity';
 import {
   StockAdjustment,
+  StockAdjustmentLine,
   AdjustmentType,
   AdjustmentStatus,
 } from '../entities/stock-adjustment.entity';
 import { StockBalance } from '../entities/stock-balance.entity';
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 
 @Injectable()
 export class CycleCountService {
@@ -236,6 +241,9 @@ export class CycleCountService {
       if (!plan) {
         throw new NotFoundException('Plan not found');
       }
+      if (plan.status === CycleCountStatus.COMPLETED) {
+        throw new BadRequestException(`Cycle count ${plan.planNumber} is already completed`);
+      }
 
       // Update item counts
       for (const item of plan.items) {
@@ -248,26 +256,76 @@ export class CycleCountService {
       }
       await manager.save(CycleCountItem, plan.items);
 
-      // Create Stock Adjustment for discrepancies
+      // Counted items whose physical count differs from the system become a
+      // Cycle Count adjustment, submitted for approval; approving and posting
+      // it moves the stock (StockAdjustmentService.post).
       const discrepancies = plan.items.filter(
-        (i) => Number(i.actualQuantity) !== Number(i.systemQuantity),
+        (i) => i.isCounted && Number(i.actualQuantity) !== Number(i.systemQuantity),
       );
 
-      if (discrepancies.length > 0) {
-        const adjustment = manager.create(StockAdjustment, {
-          adjustmentNumber: `ADJ-CC-${plan.planNumber}`,
-          adjustmentType: AdjustmentType.CYCLE_COUNT,
-          status: AdjustmentStatus.DRAFT,
-          adjustmentDate: new Date(),
-          warehouseId: plan.warehouseId || '',
-          warehouseName: plan.warehouseName || '',
-          referenceType: 'Cycle Count Plan',
-          referenceId: plan.id,
-          referenceNumber: plan.planNumber,
-          isCycleCount: true,
+      if (discrepancies.length > 0 && !plan.adjustmentId) {
+        const balances = await manager.find(StockBalance, {
+          where: {
+            warehouseId: plan.warehouseId || '',
+            itemId: In(discrepancies.map((d) => d.itemId)),
+          },
+        });
+        const rate = new Map(balances.map((b) => [b.itemId, Number(b.valuationRate) || 0]));
+        const lines = discrepancies.map((i, index) => {
+          const system = Number(i.systemQuantity);
+          const physical = Number(i.actualQuantity);
+          const qty = physical - system;
+          const r = rate.get(i.itemId) ?? 0;
+          const balance = balances.find((b) => b.itemId === i.itemId);
+          return {
+            lineNumber: index + 1,
+            itemId: i.itemId,
+            itemCode: i.itemCode,
+            itemName: i.itemName,
+            uom: balance?.uom || 'Nos',
+            systemQuantity: system,
+            physicalQuantity: physical,
+            adjustmentQuantity: qty,
+            valuationRate: r,
+            adjustmentValue: round2(qty * r),
+            systemValue: round2(system * r),
+            physicalValue: round2(physical * r),
+            variancePercentage: system > 0 ? round2((qty / system) * 100) : 0,
+            countedAt: i.countedAt,
+          };
         });
 
-        const savedAdj = await manager.save(StockAdjustment, adjustment);
+        const adjustmentNumber = await nextDocumentNumber(
+          manager,
+          StockAdjustment,
+          'adjustmentNumber',
+          { format: (n) => `ADJ-${new Date().getFullYear()}-${String(n).padStart(6, '0')}` },
+        );
+        const savedAdj = await manager.save(
+          StockAdjustment,
+          manager.create(StockAdjustment, {
+            adjustmentNumber,
+            adjustmentType: AdjustmentType.CYCLE_COUNT,
+            status: AdjustmentStatus.SUBMITTED,
+            adjustmentDate: new Date(),
+            warehouseId: plan.warehouseId || '',
+            warehouseName: plan.warehouseName || plan.warehouseId || '',
+            referenceType: 'Cycle Count Plan',
+            referenceId: plan.id,
+            referenceNumber: plan.planNumber,
+            isCycleCount: true,
+            countDate: new Date(),
+            createdBy: TenantContext.current()?.userId,
+            reason: `Cycle count ${plan.planNumber} variance`,
+            ...adjustmentTotals(lines),
+          } as any),
+        );
+        await manager.save(
+          StockAdjustmentLine,
+          lines.map((l) =>
+            manager.create(StockAdjustmentLine, { ...l, stockAdjustmentId: savedAdj.id } as any),
+          ),
+        );
         plan.adjustmentId = savedAdj.id;
       }
 

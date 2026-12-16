@@ -415,13 +415,21 @@ const InventoryTransfersPage = () => {
     try {
       setSubmitting(true)
       setActionError(null)
+      // The API takes quantities per transfer line; lines the form did not
+      // list are received in full. Damaged quantity is written off from transit.
+      const full = await inventoryService.getStockTransfer(selectedTransfer.id)
+      const lineByItem = new Map<string, any>((full?.lines ?? []).map((l: any) => [String(l.itemId), l]))
       await inventoryService.receiveStockTransfer(selectedTransfer.id, {
-        lines: (data?.itemsReceived ?? []).map((item) => ({
-          itemId: item?.itemId,
-          receivedQuantity: item?.receivedQuantity ?? 0,
-          receivedCondition: item?.condition === 'damaged' ? 'Damaged' : 'Good',
-        })),
-        remarks: data?.qcNotes,
+        lines: (data?.itemsReceived ?? [])
+          .filter((item) => lineByItem.has(String(item?.itemId)))
+          .map((item) => {
+            const qty = Number(item?.receivedQuantity ?? 0)
+            const lineId = lineByItem.get(String(item.itemId)).id
+            return item?.condition === 'damaged'
+              ? { lineId, receivedQuantity: 0, damageQuantity: qty }
+              : { lineId, receivedQuantity: qty }
+          }),
+        remarks: data?.qcNotes || undefined,
       })
       await fetchTransfers()
     } catch (err) {

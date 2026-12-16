@@ -30,6 +30,7 @@ import {
   CycleCountVarianceAnalysis,
   CycleCountItem
 } from '@/components/inventory/InventoryCycleCountModals';
+import { exportToCsv } from '@/lib/export';
 
 interface CycleCount {
   id: string;
@@ -423,7 +424,7 @@ export default function CycleCountPage() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('cycle-counts', filteredCounts)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>
