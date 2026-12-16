@@ -692,7 +692,12 @@ export const ViewContractDetailsModal: React.FC<ViewContractDetailsModalProps> =
                         <p className="text-xs text-gray-500">{doc.type} • {doc.size} • {doc.uploadDate}</p>
                       </div>
                     </div>
-                    <button className="text-blue-600 hover:text-blue-700">
+                    <button
+                      onClick={() => doc.url && window.open(doc.url, '_blank')}
+                      disabled={!doc.url}
+                      title={doc.url ? 'Download' : 'No file stored for this document'}
+                      className="text-blue-600 hover:text-blue-700 disabled:opacity-40"
+                    >
                       <Download className="w-4 h-4" />
                     </button>
                   </div>

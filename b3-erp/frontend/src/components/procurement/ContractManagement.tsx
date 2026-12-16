@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react'
 import { procurementContractService } from '@/services/procurement-contract.service'
+import { exportToCsv } from '@/lib/export'
+import { useRouter } from 'next/navigation'
 import {
   FileText,
   Calendar,
@@ -106,6 +108,7 @@ interface ContractMilestone {
 }
 
 export default function ContractManagement() {
+  const router = useRouter()
   const [activeTab, setActiveTab] = useState('overview')
   const [selectedContract, setSelectedContract] = useState<Contract | null>(null)
   const [filterStatus, setFilterStatus] = useState('all')
@@ -137,8 +140,12 @@ export default function ContractManagement() {
           title: c.title ?? c.name ?? 'Untitled Contract',
           supplier: c.vendorName ?? c.supplier ?? c.vendor?.name ?? '—',
           type: contractTypeMap[String(c.contractType ?? c.type ?? '').toUpperCase()] ?? 'purchase',
-          status: contractStatusMap[String(c.status ?? '').toUpperCase()] ?? 'draft',
-          value: Number(c.value ?? c.contractValue ?? 0),
+          status: (() => {
+            const st = contractStatusMap[String(c.status ?? '').toUpperCase()] ?? 'draft'
+            const daysLeft = (new Date(c.endDate).getTime() - Date.now()) / 86_400_000
+            return st === 'active' && daysLeft <= 30 ? 'expiring' : st
+          })(),
+          value: Number(c.totalValue ?? c.value ?? 0),
           startDate: (c.startDate ?? '').toString().slice(0, 10),
           endDate: (c.endDate ?? '').toString().slice(0, 10),
           renewalDate: c.renewalDate ? c.renewalDate.toString().slice(0, 10) : undefined,
@@ -146,13 +153,15 @@ export default function ContractManagement() {
           department: c.department ?? '—',
           compliance: Number(c.complianceScore ?? c.compliance ?? 100),
           risk: (String(c.riskLevel ?? c.risk ?? 'low').toLowerCase() as Contract['risk']),
-          autoRenew: Boolean(c.autoRenew),
+          autoRenew: Boolean(c.autoRenewal ?? c.autoRenew),
           notifications: Number(c.notifications ?? 0),
           _backendId: c.id ?? undefined,
         } as Contract & { _backendId?: string })))
+      } else {
+        setContracts([])
       }
-    } catch {
-      // leave contracts empty on error
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to load contracts')
     }
   }, [])
 
@@ -166,7 +175,12 @@ export default function ContractManagement() {
     setActionBusy(true)
     setActionError(null)
     try {
-      await procurementContractService.renewContract(backendId)
+      const current = contracts.find((c) => (c as Contract & { _backendId?: string })._backendId === backendId)
+      const suggested = new Date(current?.endDate || Date.now())
+      suggested.setFullYear(suggested.getFullYear() + 1)
+      const newEndDate = window.prompt('Renew until (YYYY-MM-DD)', suggested.toISOString().slice(0, 10))?.trim()
+      if (!newEndDate) return
+      await procurementContractService.renewContract(backendId, { newEndDate })
       await loadContracts()
     } catch (err) {
       setActionError(err instanceof Error ? err.message : `Failed to renew ${label}`)
@@ -176,24 +190,14 @@ export default function ContractManagement() {
   }
 
   // Handler functions
-  const handleCreateContract = async () => {
-    const title = window.prompt('New contract title')?.trim();
-    if (!title) return;
-    setActionBusy(true);
-    setActionError(null);
-    try {
-      await procurementContractService.createContract({ title, status: 'draft' });
-      await loadContracts();
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Failed to create contract');
-    } finally {
-      setActionBusy(false);
-    }
+  // New contracts need vendor, dates and value: the full form is on the contracts register.
+  const handleCreateContract = () => {
+    router.push('/procurement/contracts');
   };
 
   const handleEditContract = async (contract: Contract) => {
-    if (contract.status === 'expired' || contract.status === 'terminated') {
-      setActionError(`Cannot edit ${contract.status} contract ${contract.id}.`);
+    if (contract.status !== 'draft') {
+      setActionError(`Only draft contracts can be edited; amend ${contract.id} instead.`);
       return;
     }
     const backendId = (contract as Contract & { _backendId?: string })._backendId;
@@ -236,7 +240,7 @@ export default function ContractManagement() {
     setActionBusy(true);
     setActionError(null);
     try {
-      await procurementContractService.updateContract(backendId, { amendment: { note } });
+      await procurementContractService.amendContract(backendId, { amendmentType: 'other', description: note });
       await loadContracts();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : `Failed to amend ${contract.id}`);
@@ -289,32 +293,31 @@ export default function ContractManagement() {
     }
   };
 
-  const handleViewTerms = (contract: Contract) => {
-    console.log('Viewing contract terms:', contract.id, contract);
-    alert(`Contract Terms: ${contract.id} - ${contract.title}. Value: $${(contract.value / 1000).toFixed(0)}K, Type: ${contract.type.toUpperCase()}, Auto-Renewal: ${contract.autoRenew ? 'Yes' : 'No'}.`);
-  };
+  const handleViewTerms = (contract: Contract) => setSelectedContract(contract);
 
-  const handleExportContract = () => {
-    console.log('Exporting contract data...');
-    alert('Export Contract Report - This would export contract register, financial summary, renewal schedule, and compliance reports in various formats.');
-  };
+  const handleExportContract = () =>
+    exportToCsv(
+      'contract-register',
+      contracts.map((c) => ({
+        contract: c.id,
+        title: c.title,
+        supplier: c.supplier,
+        type: c.type,
+        status: c.status,
+        value: c.value,
+        startDate: c.startDate,
+        endDate: c.endDate,
+        department: c.department,
+        autoRenew: c.autoRenew ? 'yes' : 'no',
+      })),
+    );
 
   const handleRefresh = () => {
-    console.log('Refreshing contract data...');
-    alert('Refreshing Contract Management - Updating contract status, compliance scores, and renewal dates.');
+    setActionError(null);
+    void loadContracts();
   };
 
-  const handleSettings = () => {
-    console.log('Opening contract settings...');
-    alert('Contract Management Settings - Configure contract durations, approval workflows, renewal management, and compliance settings.');
-  };
-
-  const handleViewContract = (contract: Contract) => {
-    console.log('Viewing contract details:', contract.id);
-    const daysRemaining = Math.ceil((new Date(contract.endDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
-    console.log('Contract details:', { contract, daysRemaining });
-    alert(`Contract: ${contract.id} - ${contract.title}. Supplier: ${contract.supplier}, Value: $${(contract.value / 1000).toFixed(0)}K, Status: ${contract.status.toUpperCase()}, Days Remaining: ${daysRemaining}.`);
-  };
+  const handleViewContract = (contract: Contract) => setSelectedContract(contract);
 
   useEffect(() => {
     void loadContracts()
@@ -418,9 +421,6 @@ export default function ContractManagement() {
           <div className="flex items-center gap-3">
             <button onClick={handleRefresh} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2" title="Refresh Data">
               <RefreshCw className="w-4 h-4" />
-            </button>
-            <button onClick={handleSettings} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2" title="Settings">
-              <Settings className="w-4 h-4" />
             </button>
             <button onClick={handleExportContract} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition flex items-center gap-2" title="Export Report">
               <Download className="w-4 h-4" />
@@ -816,9 +816,15 @@ export default function ContractManagement() {
                   <option value="negotiation">In Negotiation</option>
                   <option value="expired">Expired</option>
                 </select>
-                <button className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setFilterStatus('all')
+                    setSearchTerm('')
+                  }}
+                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
+                >
                   <Filter className="w-4 h-4" />
-                  More Filters
+                  Clear Filters
                 </button>
               </div>
 
@@ -980,6 +986,7 @@ export default function ContractManagement() {
                             </button>
 
                             <button
+                              onClick={() => router.push('/procurement/notifications')}
                               className="p-2 hover:bg-gray-100 rounded relative transition-colors"
                               title={`${ contract.notifications } notification${ contract.notifications !== 1 ? 's' : '' } `}
                             >
@@ -1103,19 +1110,31 @@ export default function ContractManagement() {
                 <div className="bg-white border border-gray-200 rounded-lg p-3">
                   <h4 className="font-semibold text-gray-900 mb-2">Automation Opportunities</h4>
                   <div className="space-y-3">
-                    <button className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between">
+                    <button
+                      onClick={() => router.push('/procurement/contracts')}
+                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
+                    >
                       <span className="text-sm text-gray-700">Template Generation</span>
                       <ChevronRight className="w-4 h-4 text-gray-400" />
                     </button>
-                    <button className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between">
+                    <button
+                      onClick={() => router.push('/procurement/approvals')}
+                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
+                    >
                       <span className="text-sm text-gray-700">Approval Workflows</span>
                       <ChevronRight className="w-4 h-4 text-gray-400" />
                     </button>
-                    <button className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between">
+                    <button
+                      onClick={() => setActiveTab('renewals')}
+                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
+                    >
                       <span className="text-sm text-gray-700">Renewal Reminders</span>
                       <ChevronRight className="w-4 h-4 text-gray-400" />
                     </button>
-                    <button className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between">
+                    <button
+                      onClick={() => setActiveTab('compliance')}
+                      className="w-full text-left p-2 hover:bg-gray-50 rounded-lg transition flex items-center justify-between"
+                    >
                       <span className="text-sm text-gray-700">Compliance Checks</span>
                       <ChevronRight className="w-4 h-4 text-gray-400" />
                     </button>
@@ -1181,7 +1200,10 @@ export default function ContractManagement() {
                           <div className="text-sm text-gray-600">Affects {issue.contracts} contracts • Due: {issue.dueDate}</div>
                         </div>
                       </div>
-                      <button className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm">
+                      <button
+                        onClick={() => router.push('/procurement/compliance')}
+                        className="px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm"
+                      >
                         Take Action
                       </button>
                     </div>
@@ -1435,6 +1457,52 @@ export default function ContractManagement() {
           )}
         </div>
       </div>
+
+      {selectedContract && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelectedContract(null)}>
+          <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-start justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-gray-900">{selectedContract.title}</h3>
+                <p className="text-sm text-gray-600">{selectedContract.id}</p>
+              </div>
+              <button onClick={() => setSelectedContract(null)} className="rounded px-2 text-gray-500 hover:bg-gray-100" aria-label="Close">
+                x
+              </button>
+            </div>
+            <dl className="grid grid-cols-2 gap-2 text-sm">
+              <dt className="text-gray-500">Supplier</dt>
+              <dd className="font-medium">{selectedContract.supplier}</dd>
+              <dt className="text-gray-500">Type</dt>
+              <dd className="font-medium capitalize">{selectedContract.type}</dd>
+              <dt className="text-gray-500">Status</dt>
+              <dd className="font-medium capitalize">{selectedContract.status}</dd>
+              <dt className="text-gray-500">Value</dt>
+              <dd className="font-medium">{selectedContract.value.toLocaleString()}</dd>
+              <dt className="text-gray-500">Term</dt>
+              <dd className="font-medium">
+                {selectedContract.startDate} to {selectedContract.endDate}
+              </dd>
+              <dt className="text-gray-500">Days remaining</dt>
+              <dd className="font-medium">
+                {Math.max(0, Math.ceil((new Date(selectedContract.endDate).getTime() - Date.now()) / 86_400_000))}
+              </dd>
+              <dt className="text-gray-500">Department</dt>
+              <dd className="font-medium">{selectedContract.department}</dd>
+              <dt className="text-gray-500">Auto-renewal</dt>
+              <dd className="font-medium">{selectedContract.autoRenew ? 'Yes' : 'No'}</dd>
+            </dl>
+            <div className="mt-4 flex justify-end">
+              <button
+                onClick={() => router.push('/procurement/contracts')}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+              >
+                Open in contract register
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

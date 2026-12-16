@@ -56,7 +56,15 @@ import {
   AmendContractData,
   TerminateContractData
 } from '@/components/procurement/ContractModals'
-import { procurementContractService } from '@/services/procurement-contract.service'
+import {
+  procurementContractService,
+  toBackendContractType,
+  type VendorContractRecord,
+} from '@/services/procurement-contract.service'
+import { AttachmentsService } from '@/services/attachments.service'
+import { exportToCsv } from '@/lib/export'
+
+const CONTRACT_ENTITY = 'vendor_contract'
 
 interface Contract {
   id: string
@@ -80,6 +88,8 @@ interface Contract {
   compliance: number // percentage
   risk: 'low' | 'medium' | 'high'
   documents: {
+    id?: string
+    url?: string
     type: string
     name: string
     uploadDate: string
@@ -95,6 +105,8 @@ interface Contract {
   lastReviewDate?: string
   nextReviewDate?: string
   tags?: string[]
+  terminationReason?: string
+  history?: VendorContractRecord['lifecycleHistory']
 }
 
 interface ContractStats {
@@ -121,7 +133,7 @@ export default function ContractsPage() {
       try {
         // Backend (NestJS vendor_contracts) returns raw ORM shape
         // (contractType/totalValue/autoRenewal/timestamps); map to the page model.
-        const raw = (await procurementContractService.getContracts()) as any[]
+        const raw = (await procurementContractService.getContracts()) as Array<VendorContractRecord & Record<string, any>>
         const typeMap: Record<string, Contract['type']> = {
           purchase: 'purchase', service: 'service', maintenance: 'maintenance',
           lease: 'lease', nda: 'nda', framework: 'framework',
@@ -147,6 +159,8 @@ export default function ContractsPage() {
           endDate: toDate(c?.endDate),
           renewalDate: c?.terminationDate ? toDate(c?.terminationDate) : undefined,
           department: c?.department ?? '',
+          terminationReason: c?.terminationReason ?? undefined,
+          history: Array.isArray(c?.lifecycleHistory) ? c.lifecycleHistory : [],
           owner: c?.createdBy ?? '',
           category: c?.category ?? '',
           paymentTerms: c?.paymentTerms ?? '',
@@ -207,22 +221,60 @@ export default function ContractsPage() {
 
   const handleCreateContract = (data: ContractData) =>
     runAction(
-      () => procurementContractService.createContract(data as unknown as Record<string, unknown>),
+      () =>
+        procurementContractService.createContract({
+          title: data.title,
+          contractType: toBackendContractType(data.type),
+          vendorId: data.vendorCode || data.vendorName,
+          vendorName: data.vendorName,
+          vendorCode: data.vendorCode || undefined,
+          startDate: data.startDate,
+          endDate: data.endDate,
+          totalValue: Number(data.value) || 0,
+          currency: (data.currency || 'INR').slice(0, 3),
+          paymentTerms: data.paymentTerms || undefined,
+          department: data.department || undefined,
+          autoRenewal: Boolean(data.autoRenew),
+          renewalNoticeDays: Number(data.renewalNotice) || 0,
+          description: data.category ? `Category: ${data.category}` : undefined,
+        }),
       () => setIsCreateModalOpen(false)
     )
 
   const handleRenewContract = (data: RenewContractData) => {
     if (!selectedContract) return
     return runAction(
-      () => procurementContractService.renewContract(selectedContract.id, data as unknown as Record<string, unknown>),
+      () =>
+        procurementContractService.renewContract(selectedContract.id, {
+          newEndDate: data.newEndDate,
+          newStartDate: data.newStartDate || undefined,
+          newValue: Number.isFinite(Number(data.newValue)) && data.newValue ? Number(data.newValue) : undefined,
+          renewalType: data.renewalType,
+          notes: [data.valueChangeReason, data.changesDescription].filter(Boolean).join(' | ') || undefined,
+        }),
       () => setIsRenewModalOpen(false)
     )
   }
 
   const handleAmendContract = (data: AmendContractData) => {
     if (!selectedContract) return
+    const valueChange = data.changes.find((c) => /value|amount|price/i.test(c.field) && c.newValue)
+    const endChange = data.changes.find((c) => /end/i.test(c.field) && c.newValue)
+    const termsChange = data.changes.find((c) => /payment/i.test(c.field) && c.newValue)
+    const summary = data.changes
+      .filter((c) => c.field)
+      .map((c) => `${c.field}: ${c.oldValue} -> ${c.newValue}${c.reason ? ` (${c.reason})` : ''}`)
+      .join('; ')
     return runAction(
-      () => procurementContractService.updateContract(selectedContract.id, { amendment: data } as unknown as Record<string, unknown>),
+      () =>
+        procurementContractService.amendContract(selectedContract.id, {
+          amendmentType: data.amendmentType,
+          description: [data.description, summary].filter(Boolean).join(' - ') || 'Amendment',
+          effectiveDate: data.effectiveDate || undefined,
+          newValue: valueChange && Number.isFinite(Number(valueChange.newValue)) ? Number(valueChange.newValue) : undefined,
+          newEndDate: endChange && !Number.isNaN(Date.parse(endChange.newValue)) ? endChange.newValue : undefined,
+          paymentTerms: termsChange ? termsChange.newValue : undefined,
+        }),
       () => setIsAmendModalOpen(false)
     )
   }
@@ -230,7 +282,13 @@ export default function ContractsPage() {
   const handleTerminateContract = (data: TerminateContractData) => {
     if (!selectedContract) return
     return runAction(
-      () => procurementContractService.terminateContract(selectedContract.id, data as unknown as Record<string, unknown>),
+      () =>
+        procurementContractService.terminateContract(selectedContract.id, {
+          reason: [data.reason, data.exitObligations].filter(Boolean).join(' - ') || 'Terminated',
+          terminationDate: data.terminationDate || undefined,
+          terminationType: data.terminationType,
+          penaltyAmount: data.penaltyApplicable && data.penaltyAmount ? Number(data.penaltyAmount) : undefined,
+        }),
       () => setIsTerminateModalOpen(false)
     )
   }
@@ -240,6 +298,122 @@ export default function ContractsPage() {
       () => procurementContractService.submitContract(contract.id),
       () => {}
     )
+
+  const handleApprove = (contract: Contract) =>
+    runAction(() => procurementContractService.approveContract(contract.id), () => {})
+
+  const handleReject = (contract: Contract) => {
+    const reason = window.prompt(`Why is ${contract.contractNumber} being sent back to draft?`)
+    if (!reason || !reason.trim()) return
+    return runAction(() => procurementContractService.rejectContract(contract.id, reason.trim()), () => {})
+  }
+
+  // ---- Documents (stored as attachments of the contract) ----
+  const [documents, setDocuments] = useState<Record<string, Contract['documents']>>({})
+  const [uploadFiles, setUploadFiles] = useState<File[]>([])
+
+  const loadDocuments = async (contractId: string) => {
+    try {
+      const list = await AttachmentsService.list(CONTRACT_ENTITY, contractId)
+      setDocuments((prev) => ({
+        ...prev,
+        [contractId]: list.map((a) => ({
+          id: a.id,
+          type: a.mimeType,
+          name: a.fileName,
+          uploadDate: a.createdAt?.slice(0, 10) ?? '',
+          size: `${Math.max(1, Math.round(a.size / 1024))} KB`,
+          url: AttachmentsService.downloadUrl(a.id),
+        })),
+      }))
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed to load documents')
+    }
+  }
+
+  const toggleExpanded = (contractId: string) => {
+    const next = expandedContract === contractId ? null : contractId
+    setExpandedContract(next)
+    if (next && !documents[next]) void loadDocuments(next)
+  }
+
+  const handleUploadDocuments = async () => {
+    if (!selectedContract || uploadFiles.length === 0) return
+    await runAction(
+      () => Promise.all(uploadFiles.map((f) => AttachmentsService.upload(f, CONTRACT_ENTITY, selectedContract.id))),
+      () => {
+        setShowUploadModal(false)
+        setUploadFiles([])
+      }
+    )
+    await loadDocuments(selectedContract.id)
+  }
+
+  const handleExport = () =>
+    exportToCsv(
+      'vendor-contracts',
+      filteredContracts.map((c) => ({
+        contractNumber: c.contractNumber,
+        title: c.title,
+        vendor: c.vendorName,
+        vendorCode: c.vendorCode,
+        type: c.type,
+        status: c.status,
+        value: c.value,
+        currency: c.currency,
+        startDate: c.startDate,
+        endDate: c.endDate,
+        department: c.department,
+        paymentTerms: c.paymentTerms,
+        autoRenew: c.autoRenew ? 'yes' : 'no',
+      }))
+    )
+
+  /** Import contracts from a spreadsheet: one draft per row. */
+  const handleImport = async (file: File | undefined) => {
+    if (!file) return
+    await runAction(async () => {
+      const { rows } = await AttachmentsService.parseSpreadsheet(file)
+      const pick = (r: Record<string, string>, ...keys: string[]) => {
+        const k = Object.keys(r).find((h) => keys.includes(h.toLowerCase().replace(/[^a-z]/g, '')))
+        return k ? String(r[k]).trim() : ''
+      }
+      const errors: string[] = []
+      let created = 0
+      for (const [i, r] of rows.entries()) {
+        const title = pick(r, 'title', 'contract', 'contracttitle')
+        const vendorName = pick(r, 'vendor', 'vendorname', 'supplier')
+        const vendorCode = pick(r, 'vendorcode', 'vendorid', 'suppliercode')
+        const startDate = pick(r, 'startdate', 'start')
+        const endDate = pick(r, 'enddate', 'end')
+        if (!title || !vendorName || !startDate || !endDate) {
+          errors.push(`row ${i + 2}: title, vendor, start date and end date are required`)
+          continue
+        }
+        try {
+          await procurementContractService.createContract({
+            title,
+            vendorId: vendorCode || vendorName,
+            vendorName,
+            vendorCode: vendorCode || undefined,
+            startDate,
+            endDate,
+            totalValue: Number(pick(r, 'value', 'totalvalue', 'amount')) || 0,
+            currency: (pick(r, 'currency') || 'INR').slice(0, 3),
+            contractType: toBackendContractType(pick(r, 'type', 'contracttype').toLowerCase()),
+            department: pick(r, 'department') || undefined,
+            paymentTerms: pick(r, 'paymentterms') || undefined,
+          })
+          created++
+        } catch (err) {
+          errors.push(`row ${i + 2}: ${err instanceof Error ? err.message : 'failed'}`)
+        }
+      }
+      if (errors.length) {
+        throw new Error(`Imported ${created} of ${rows.length} contracts. ${errors.slice(0, 5).join('; ')}`)
+      }
+    }, () => {})
+  }
 
   const stats: ContractStats = {
     total: contracts.length,
@@ -355,11 +529,26 @@ export default function ContractsPage() {
           <p className="text-gray-500 mt-1">Manage vendor contracts, track compliance and renewals</p>
         </div>
         <div className="flex gap-3">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <label
+            className={`px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 cursor-pointer ${isActioning ? 'opacity-50 pointer-events-none' : ''}`}
+            title="Spreadsheet with title, vendor, vendor code, start date, end date, value columns"
+          >
             <Upload className="h-4 w-4" />
             Import
-          </button>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+            <input
+              type="file"
+              accept=".csv,.xlsx,.xls"
+              className="hidden"
+              onChange={(e) => {
+                void handleImport(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+          <button
+            onClick={handleExport}
+            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+          >
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -611,7 +800,7 @@ export default function ContractsPage() {
 
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => setExpandedContract(isExpanded ? null : contract.id)}
+                      onClick={() => toggleExpanded(contract.id)}
                       className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
                     >
                       {isExpanded ? (
@@ -635,13 +824,15 @@ export default function ContractsPage() {
                         setSelectedContract(contract)
                         setIsAmendModalOpen(true)
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      disabled={contract.status !== 'active'}
+                      title={contract.status === 'active' ? 'Amend this contract' : 'Only active contracts can be amended'}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
                     >
                       <Edit className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">Edit</span>
+                      <span className="text-gray-700">Amend</span>
                     </button>
                     <button
-                      onClick={() => setExpandedContract(isExpanded ? null : contract.id)}
+                      onClick={() => toggleExpanded(contract.id)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
                     >
                       <MoreVertical className="h-4 w-4 text-gray-600" />
@@ -660,14 +851,18 @@ export default function ContractsPage() {
                         Documents
                       </h4>
                       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                        {contract.documents.map((doc, index) => (
+                        {(documents[contract.id] ?? contract.documents).map((doc, index) => (
                           <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
                             <File className="h-5 w-5 text-gray-400" />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm font-medium text-gray-900 truncate">{doc.name}</p>
                               <p className="text-xs text-gray-500">{doc.type} • {doc.size}</p>
                             </div>
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <button
+                              onClick={() => doc.id && window.open(AttachmentsService.downloadUrl(doc.id), '_blank')}
+                              disabled={!doc.id}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                            >
                               <Download className="h-4 w-4 text-gray-600" />
                               <span className="text-gray-700">Download</span>
                             </button>
@@ -722,6 +917,7 @@ export default function ContractsPage() {
 
                     {/* Actions Bar */}
                     <div className="flex gap-3 pt-3 border-t">
+                      {contract.status === 'draft' && (
                       <button
                         onClick={() => handleSendForReview(contract)}
                         disabled={isActioning}
@@ -730,6 +926,28 @@ export default function ContractsPage() {
                         <Send className="h-4 w-4" />
                         Send for Review
                       </button>
+                      )}
+                      {contract.status === 'under_review' && (
+                        <>
+                          <button
+                            onClick={() => handleApprove(contract)}
+                            disabled={isActioning}
+                            className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-1 disabled:opacity-50"
+                          >
+                            <CheckCircle className="h-4 w-4" />
+                            Approve
+                          </button>
+                          <button
+                            onClick={() => handleReject(contract)}
+                            disabled={isActioning}
+                            className="px-3 py-1.5 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm flex items-center gap-1 disabled:opacity-50"
+                          >
+                            <FileX className="h-4 w-4" />
+                            Send Back
+                          </button>
+                        </>
+                      )}
+                      {(contract.status === 'active' || contract.status === 'expired') && (
                       <button
                         onClick={() => {
                           setSelectedContract(contract)
@@ -740,6 +958,9 @@ export default function ContractsPage() {
                         <RefreshCw className="h-4 w-4" />
                         Renew Contract
                       </button>
+                      )}
+                      {contract.status === 'active' && (
+                      <>
                       <button
                         onClick={() => {
                           setSelectedContract(contract)
@@ -760,7 +981,26 @@ export default function ContractsPage() {
                         <AlertCircle className="h-4 w-4" />
                         Terminate
                       </button>
+                      </>
+                      )}
                     </div>
+                    {contract.history && contract.history.length > 0 && (
+                      <div>
+                        <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                          <Activity className="h-4 w-4" />
+                          History
+                        </h4>
+                        <ul className="space-y-1 text-xs text-gray-600">
+                          {contract.history.map((h, i) => (
+                            <li key={i}>
+                              <span className="font-medium capitalize">{h.action}</span> by {h.by} on{' '}
+                              {h.at.slice(0, 10)}
+                              {h.note ? ` - ${h.note}` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -801,7 +1041,11 @@ export default function ContractsPage() {
                   multiple
                   className="hidden"
                   id="contract-upload"
+                  onChange={(e) => setUploadFiles(Array.from(e.target.files ?? []))}
                 />
+                {uploadFiles.length > 0 && (
+                  <p className="mt-2 text-sm text-gray-700">{uploadFiles.map((f) => f.name).join(', ')}</p>
+                )}
                 <label
                   htmlFor="contract-upload"
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer inline-flex items-center gap-2"
@@ -820,9 +1064,9 @@ export default function ContractsPage() {
                 Cancel
               </button>
               <button
-                disabled
-                title="Document upload is not yet available"
-                className="px-4 py-2 bg-blue-300 text-white rounded-lg cursor-not-allowed"
+                onClick={handleUploadDocuments}
+                disabled={isActioning || uploadFiles.length === 0}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
                 Upload Documents
               </button>
@@ -841,7 +1085,11 @@ export default function ContractsPage() {
       <ViewContractDetailsModal
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
-        contract={selectedContract as ContractData | null}
+        contract={
+          selectedContract
+            ? ({ ...selectedContract, documents: documents[selectedContract.id] ?? selectedContract.documents } as ContractData)
+            : null
+        }
       />
 
       <RenewContractModal

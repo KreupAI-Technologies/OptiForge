@@ -1,76 +1,184 @@
-// Procurement Vendor Contracts service.
-// Hits the NestJS domain backend (b3-erp) at NEXT_PUBLIC_API_URL.
-// Endpoint source of truth: procurement/controllers/vendor-contract.controller.ts
-//   @Controller('procurement/contracts') -> @Get() findAll
+// Procurement vendor contracts client (GAP-23).
+// Endpoint source of truth: backend procurement/controllers/vendor-contract.controller.ts
+//   (@Controller('procurement/contracts')).
+// Lifecycle: draft -> submit -> approve (active) / reject (draft);
+// active -> amend / renew / terminate; active past end date -> expired -> renew.
+import apiClient from '@/lib/api-client';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+export type BackendContractStatus =
+  | 'draft'
+  | 'pending_approval'
+  | 'active'
+  | 'expired'
+  | 'terminated'
+  | 'suspended'
+  | 'renewed';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status}) for ${path}`);
-  }
-  if (res.status === 204) return undefined as unknown as T;
-  return res.json() as Promise<T>;
+export type BackendContractType = 'framework' | 'rate' | 'quantity' | 'value' | 'service' | 'maintenance';
+
+export interface ContractLifecycleEvent {
+  action: string;
+  at: string;
+  by: string;
+  note?: string;
+  details?: Record<string, string | number | boolean | null>;
 }
 
-// Raw ORM shape returned by the backend is loosely typed; pages transform it
-// defensively into their own view models.
+/** vendor_contracts row as the backend returns it. */
+export interface VendorContractRecord {
+  id: string;
+  contractNumber: string;
+  title: string;
+  description?: string | null;
+  contractType: BackendContractType;
+  status: BackendContractStatus;
+  vendorId: string;
+  vendorName: string;
+  vendorCode?: string | null;
+  startDate: string;
+  endDate: string;
+  effectiveDate?: string | null;
+  terminationDate?: string | null;
+  terminationReason?: string | null;
+  totalValue?: number | string | null;
+  currency?: string;
+  paymentTerms?: string | null;
+  department?: string | null;
+  autoRenewal?: boolean;
+  renewalNoticeDays?: number;
+  renewalTerms?: string | null;
+  utilizationPercentage?: number | string;
+  priceRevisionHistory?: unknown[] | null;
+  lifecycleHistory?: ContractLifecycleEvent[] | null;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  approvalNotes?: string | null;
+  createdBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CreateContractPayload {
+  title: string;
+  description?: string;
+  contractType?: BackendContractType;
+  vendorId: string;
+  vendorName: string;
+  vendorCode?: string;
+  startDate: string;
+  endDate: string;
+  totalValue?: number;
+  currency?: string;
+  paymentTerms?: string;
+  department?: string;
+  autoRenewal?: boolean;
+  renewalNoticeDays?: number;
+  renewalTerms?: string;
+}
+
+export type UpdateContractPayload = Partial<CreateContractPayload>;
+
+export interface RenewContractPayload {
+  newEndDate: string;
+  newStartDate?: string;
+  newValue?: number;
+  renewalType?: 'automatic' | 'negotiated' | 'same_terms';
+  notes?: string;
+}
+
+export interface AmendContractPayload {
+  amendmentType: 'value' | 'terms' | 'dates' | 'scope' | 'other';
+  description: string;
+  effectiveDate?: string;
+  newValue?: number;
+  newEndDate?: string;
+  paymentTerms?: string;
+}
+
+export interface TerminateContractPayload {
+  reason: string;
+  terminationDate?: string;
+  terminationType?: 'mutual' | 'breach' | 'convenience' | 'expiration';
+  penaltyAmount?: number;
+}
+
+/** Map a UI contract type (purchase, lease, nda...) onto the backend's. */
+export function toBackendContractType(type?: string): BackendContractType {
+  switch (type) {
+    case 'service':
+      return 'service';
+    case 'maintenance':
+      return 'maintenance';
+    case 'rate':
+    case 'quantity':
+    case 'value':
+      return type;
+    default:
+      return 'framework';
+  }
+}
+
+async function call<T>(request: Promise<{ data: T }>): Promise<T> {
+  try {
+    return (await request).data;
+  } catch (err: unknown) {
+    const e = err as { response?: { data?: { message?: string | string[] } }; message?: string };
+    const msg = e.response?.data?.message;
+    throw new Error(Array.isArray(msg) ? msg.join(', ') : msg || e.message || 'Request failed');
+  }
+}
+
 export const procurementContractService = {
-  // GET /procurement/contracts -> VendorContract[]
-  async getContracts(): Promise<any[]> {
-    const data = await request<any>('/procurement/contracts');
-    return Array.isArray(data) ? data : (data?.data ?? []);
+  async getContracts(): Promise<VendorContractRecord[]> {
+    const data = await call<VendorContractRecord[] | { data: VendorContractRecord[] }>(
+      apiClient.get('/procurement/contracts'),
+    );
+    return Array.isArray(data) ? data : data?.data ?? [];
   },
 
-  // POST /procurement/contracts
-  async createContract(payload: Record<string, unknown>): Promise<any> {
-    return request<any>('/procurement/contracts', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  getContract(id: string): Promise<VendorContractRecord> {
+    return call(apiClient.get(`/procurement/contracts/${id}`));
   },
 
-  // PUT /procurement/contracts/:id
-  async updateContract(id: string, payload: Record<string, unknown>): Promise<any> {
-    return request<any>(`/procurement/contracts/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    });
+  getExpiring(days = 30): Promise<VendorContractRecord[]> {
+    return call(apiClient.get(`/procurement/contracts/expiring?days=${days}`));
   },
 
-  // DELETE /procurement/contracts/:id (hard delete)
+  createContract(payload: CreateContractPayload): Promise<VendorContractRecord> {
+    return call(apiClient.post('/procurement/contracts', payload));
+  },
+
+  /** Drafts only; live contracts change through amend / renew / terminate. */
+  updateContract(id: string, payload: UpdateContractPayload): Promise<VendorContractRecord> {
+    return call(apiClient.put(`/procurement/contracts/${id}`, payload));
+  },
+
+  /** Drafts only. */
   async deleteContract(id: string): Promise<void> {
-    await request<void>(`/procurement/contracts/${id}`, { method: 'DELETE' });
+    await call(apiClient.delete(`/procurement/contracts/${id}`));
   },
 
-  // POST /procurement/contracts/:id/submit
-  async submitContract(id: string): Promise<any> {
-    return request<any>(`/procurement/contracts/${id}/submit`, { method: 'POST' });
+  submitContract(id: string): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/submit`, {}));
   },
 
-  // POST /procurement/contracts/:id/approve
-  async approveContract(id: string): Promise<any> {
-    return request<any>(`/procurement/contracts/${id}/approve`, { method: 'POST' });
+  approveContract(id: string, notes?: string): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/approve`, notes ? { notes } : {}));
   },
 
-  // POST /procurement/contracts/:id/terminate
-  async terminateContract(id: string, payload: Record<string, unknown> = {}): Promise<any> {
-    return request<any>(`/procurement/contracts/${id}/terminate`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  rejectContract(id: string, reason: string): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/reject`, { reason }));
   },
 
-  // POST /procurement/contracts/:id/renew
-  async renewContract(id: string, payload: Record<string, unknown> = {}): Promise<any> {
-    return request<any>(`/procurement/contracts/${id}/renew`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
+  amendContract(id: string, payload: AmendContractPayload): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/amend`, payload));
+  },
+
+  terminateContract(id: string, payload: TerminateContractPayload): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/terminate`, payload));
+  },
+
+  renewContract(id: string, payload: RenewContractPayload): Promise<VendorContractRecord> {
+    return call(apiClient.post(`/procurement/contracts/${id}/renew`, payload));
   },
 };
