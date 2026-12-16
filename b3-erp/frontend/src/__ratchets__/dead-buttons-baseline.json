@@ -599,8 +599,6 @@
   "components/procurement/RFQRFPManagement.tsx": 1,
   "components/procurement/SpendAnalysis.tsx": 2,
   "components/procurement/StrategicSourcing.tsx": 8,
-  "components/procurement/SupplierDiversity.tsx": 2,
-  "components/procurement/SupplierRelationshipManagement.tsx": 5,
   "components/procurement/SupplierScorecard.tsx": 2,
   "components/procurement/VendorComparisonMatrix.tsx": 2,
   "components/production/AggregatePlanningModals.tsx": 1,

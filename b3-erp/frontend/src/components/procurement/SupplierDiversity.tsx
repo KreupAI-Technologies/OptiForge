@@ -13,6 +13,12 @@ import {
   Percent, DollarSign, Package, Clock, Filter, Search, Eye, Send
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
+import {
+  ENGAGEMENT_TYPE_LABEL,
+  SupplierEngagement,
+  supplierEngagementService,
+} from '@/services/supplier-engagement.service';
 import {
   LineChart, Line, BarChart, Bar, PieChart as RePieChart, Pie,
   Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -49,6 +55,13 @@ export interface DiverseSupplier {
 
 const SupplierDiversity: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
+  const [upcomingEvents, setUpcomingEvents] = useState<SupplierEngagement[]>([]);
+  useEffect(() => {
+    supplierEngagementService
+      .list({ type: 'event,training', status: 'scheduled' })
+      .then((rows) => setUpcomingEvents([...rows].sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate)).slice(0, 5)))
+      .catch(() => setUpcomingEvents([]));
+  }, []);
   const [selectedSupplier, setSelectedSupplier] = useState<string | null>(null);
 
   // Modal open states
@@ -933,30 +946,28 @@ const SupplierDiversity: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-lg shadow p-3">
-            <h4 className="font-semibold mb-2">Upcoming Events</h4>
+            <div className="flex items-center justify-between mb-2">
+              <h4 className="font-semibold">Upcoming Events</h4>
+              <Link href="/procurement/supplier-relationship" className="text-xs text-blue-600 hover:underline">
+                Plan an event →
+              </Link>
+            </div>
             <div className="space-y-3">
-              <div className="flex items-start p-3 border border-gray-200 rounded-lg">
-                <Clock className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Supplier Networking Event</p>
-                  <p className="text-xs text-gray-500 mt-1">December 15, 2025 • 2:00 PM - 5:00 PM</p>
-                  <p className="text-xs text-gray-600 mt-1">Connect diverse suppliers with procurement opportunities</p>
+              {upcomingEvents.length === 0 && (
+                <p className="text-sm text-gray-500">No supplier events or trainings scheduled.</p>
+              )}
+              {upcomingEvents.map((ev) => (
+                <div key={ev.id} className="flex items-start p-3 border border-gray-200 rounded-lg">
+                  <Clock className="h-5 w-5 text-blue-500 mr-3 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium">{ev.subject}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {ev.scheduledDate} · {ENGAGEMENT_TYPE_LABEL[ev.type]} · {ev.supplierName || 'All suppliers'}
+                    </p>
+                    {ev.agenda && <p className="text-xs text-gray-600 mt-1">{ev.agenda}</p>}
+                  </div>
                 </div>
-                <button className="px-3 py-1 bg-blue-50 text-blue-700 text-xs rounded hover:bg-blue-100">
-                  Register
-                </button>
-              </div>
-              <div className="flex items-start p-3 border border-gray-200 rounded-lg">
-                <Clock className="h-5 w-5 text-purple-500 mr-3 mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">Certification Workshop</p>
-                  <p className="text-xs text-gray-500 mt-1">January 10, 2026 • 10:00 AM - 12:00 PM</p>
-                  <p className="text-xs text-gray-600 mt-1">Learn about certification process and requirements</p>
-                </div>
-                <button className="px-3 py-1 bg-purple-50 text-purple-700 text-xs rounded hover:bg-purple-100">
-                  Register
-                </button>
-              </div>
+              ))}
             </div>
           </div>
         </div>

@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { vendorService } from '@/services/VendorService'
+import {
+  ENGAGEMENT_TYPE_LABEL,
+  EngagementType,
+  SCORED_ENGAGEMENTS,
+  SupplierEngagement,
+  engagementError,
+  supplierEngagementService,
+} from '@/services/supplier-engagement.service'
 import {
   Users,
   Building2,
@@ -118,7 +127,7 @@ export default function SupplierRelationshipManagement() {
         if (!cancelled && list.length) {
           setSuppliers(list.map((v: any, idx: number): Supplier => ({
             id: v.id ?? v.vendorCode ?? `SUP${idx + 1}`,
-            name: v.vendorName ?? v.name ?? '—',
+            name: v.legalName ?? v.vendorName ?? v.name ?? '—',
             category: v.category ?? '—',
             status: statusMap[String(v.status ?? '').toUpperCase()] ?? 'active',
             tier: v.isApproved ? 'approved' : 'probation',
@@ -180,1230 +189,115 @@ export default function SupplierRelationshipManagement() {
     { aspect: 'Responsiveness', score: 90 }
   ]
 
-  const engagementActivities = [
-    { date: '2024-02-15', type: 'meeting', supplier: 'Global Tech Solutions', subject: 'Quarterly Business Review', status: 'completed' },
-    { date: '2024-02-18', type: 'audit', supplier: 'Premier Manufacturing Co', subject: 'Quality Audit', status: 'scheduled' },
-    { date: '2024-02-20', type: 'training', supplier: 'Express Logistics Ltd', subject: 'System Integration Training', status: 'scheduled' },
-    { date: '2024-02-22', type: 'review', supplier: 'Quality Components Inc', subject: 'Performance Review', status: 'pending' }
-  ]
+  const [engagements, setEngagements] = useState<SupplierEngagement[]>([])
+  const loadEngagements = React.useCallback(async () => {
+    try {
+      setEngagements(await supplierEngagementService.list())
+    } catch {
+      setEngagements([])
+    }
+  }, [])
+  useEffect(() => {
+    void loadEngagements()
+  }, [loadEngagements])
+  const engagementActivities = [...engagements]
+    .filter((e) => e.status === 'scheduled')
+    .sort((x, y) => x.scheduledDate.localeCompare(y.scheduledDate))
+    .concat(engagements.filter((e) => e.status !== 'scheduled').slice(0, 5))
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
-  // Handler 1: Schedule QBR (Quarterly Business Review)
-  const handleScheduleQBR = () => {
-    alert(`📅 Schedule Quarterly Business Review
+  // ---- engagements: schedule / log / complete / action items ----
+  const [scheduleForm, setScheduleForm] = useState<{
+    open: boolean; type: EngagementType; supplierId: string; subject: string; scheduledDate: string; attendees: string; agenda: string;
+  }>({ open: false, type: 'qbr', supplierId: '', subject: '', scheduledDate: '', attendees: '', agenda: '' })
+  const [openEng, setOpenEng] = useState<SupplierEngagement | null>(null)
+  const [showActionItems, setShowActionItems] = useState(false)
+  const [engBusy, setEngBusy] = useState(false)
+  const [engError, setEngError] = useState<string | null>(null)
+  const [completeForm, setCompleteForm] = useState({ outcome: '', score: '', cancelReason: '', itemText: '', itemOwner: '', itemDue: '' })
 
-QBR SCHEDULING WIZARD:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  const openSchedule = (type: EngagementType, supplier?: Supplier | null) => {
+    setEngError(null)
+    setScheduleForm({
+      open: true,
+      type,
+      supplierId: supplier?.id ?? selectedSupplier?.id ?? '',
+      subject: ENGAGEMENT_TYPE_LABEL[type],
+      scheduledDate: new Date().toISOString().slice(0, 10),
+      attendees: '',
+      agenda: '',
+    })
+  }
 
-STEP 1: SELECT SUPPLIER
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Strategic Suppliers (QBR Required):
-✓ Global Tech Solutions - Last QBR: Q1 2024
-✓ Premier Manufacturing Co - Last QBR: Q1 2024
-⚠️  Express Logistics Ltd - OVERDUE (Due: Q4 2023)
-✓ Quality Components Inc - Last QBR: Q4 2023
+  const openEngagement = (e: SupplierEngagement) => {
+    setEngError(null)
+    setCompleteForm({ outcome: e.outcome ?? '', score: e.score != null ? String(e.score) : '', cancelReason: '', itemText: '', itemOwner: '', itemDue: '' })
+    setOpenEng(e)
+  }
 
-STEP 2: QBR AGENDA TEMPLATE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Standard QBR Agenda Items:
-1. Executive Summary & Relationship Overview (15 min)
-2. Performance Metrics Review (30 min)
-   • Quality: Defect rates, returns, compliance
-   • Delivery: On-time delivery, lead times
-   • Cost: Pricing trends, savings opportunities
-   • Service: Responsiveness, issue resolution
+  const saveSchedule = async () => {
+    const supplier = suppliers.find((x) => x.id === scheduleForm.supplierId)
+    if (!scheduleForm.subject.trim() || !scheduleForm.scheduledDate) {
+      setEngError('Subject and date are required.')
+      return
+    }
+    setEngBusy(true)
+    setEngError(null)
+    try {
+      const created = await supplierEngagementService.create({
+        type: scheduleForm.type,
+        subject: scheduleForm.subject.trim(),
+        scheduledDate: scheduleForm.scheduledDate,
+        supplierId: supplier?.id,
+        supplierName: supplier?.name,
+        attendees: scheduleForm.attendees.split(',').map((a) => a.trim()).filter(Boolean),
+        agenda: scheduleForm.agenda.trim() || undefined,
+      })
+      setScheduleForm((f) => ({ ...f, open: false }))
+      await loadEngagements()
+      openEngagement(created)
+    } catch (err) {
+      setEngError(engagementError(err, 'Failed to schedule'))
+    } finally {
+      setEngBusy(false)
+    }
+  }
 
-3. Strategic Initiatives & Innovation (20 min)
-   • Joint development projects
-   • Process improvements
-   • Technology integration
-   • Sustainability programs
+  const engAction = async (fn: () => Promise<SupplierEngagement>) => {
+    setEngBusy(true)
+    setEngError(null)
+    try {
+      const updated = await fn()
+      setEngagements((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))
+      openEngagement(updated)
+    } catch (err) {
+      setEngError(engagementError(err, 'The update failed'))
+    } finally {
+      setEngBusy(false)
+    }
+  }
 
-4. Risk Assessment & Mitigation (15 min)
-   • Supply chain risks
-   • Financial health
-   • Geopolitical factors
-   • Capacity constraints
+  const toggleItem = async (e: SupplierEngagement, itemId: string, done: boolean) => {
+    try {
+      const updated = await supplierEngagementService.setActionItem(e.id, itemId, done)
+      setEngagements((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))
+      if (openEng?.id === updated.id) setOpenEng(updated)
+    } catch (err) {
+      setEngError(engagementError(err, 'Failed to update the action item'))
+    }
+  }
 
-5. Action Items & Next Steps (10 min)
-   • Outstanding issues
-   • Improvement plans
-   • Contract renewals
-   • Next QBR date
-
-STEP 3: MEETING LOGISTICS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-📅 Proposed Dates:
-   • March 15, 2024 @ 2:00 PM EST
-   • March 18, 2024 @ 10:00 AM EST
-   • March 22, 2024 @ 1:00 PM EST
-
-🏢 Meeting Format:
-   ☑️ In-Person (Recommended for Strategic)
-   ☐ Virtual (Video Conference)
-   ☐ Hybrid
-
-👥 Required Attendees:
-Internal Team:
-   • VP of Procurement
-   • Category Manager
-   • Quality Assurance Manager
-   • Contract Specialist
-
-Supplier Team:
-   • Account Executive
-   • Operations Manager
-   • Quality Director
-   • Technical Support Lead
-
-STEP 4: PRE-QBR PREPARATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Documents to Prepare:
-✓ Performance scorecard (last 90 days)
-✓ Spend analysis by category
-✓ Quality metrics and trends
-✓ Delivery performance report
-✓ Open issues tracker
-✓ Innovation pipeline review
-✓ Risk assessment summary
-✓ Contract renewal timeline
-
-Supplier Preparation Request:
-✓ Business update presentation
-✓ Capacity planning forecast
-✓ Innovation roadmap
-✓ Quality improvement initiatives
-✓ Cost reduction opportunities
-
-STEP 5: POST-QBR ACTIONS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Automatic Actions:
-✓ Meeting minutes distribution (within 24 hours)
-✓ Action item tracking in system
-✓ Performance improvement plan updates
-✓ Next QBR auto-scheduled (90 days)
-✓ Stakeholder summary report
-
-QBR SCHEDULING CONFIRMATION:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Supplier: Global Tech Solutions
-Date: March 15, 2024 @ 2:00 PM EST
-Location: Conference Room A / Zoom Link
-Duration: 90 minutes
-Attendees: 8 confirmed
-
-✅ Calendar invites sent to all participants
-✅ Pre-read materials will be shared 3 days before
-✅ Zoom link generated and included in invite
-✅ Conference room reserved
-✅ Catering arranged for in-person attendees
-
-📧 Confirmation email sent to all stakeholders
-⏰ Reminder notifications scheduled (7 days, 3 days, 1 day before)
-📊 Performance dashboard prepared and accessible
-
-QBR scheduled successfully!
-Next Action: Prepare pre-read materials by March 12, 2024`);
-  };
-
-  // Handler 2: Log Meetings
-  const handleLogMeetings = () => {
-    alert(`📝 Log Supplier Meeting
-
-MEETING LOGGING SYSTEM:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-MEETING DETAILS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Meeting Type:
-☐ Quarterly Business Review
-☑️ Performance Review
-☐ Issue Resolution
-☐ Contract Negotiation
-☐ Innovation Workshop
-☐ Quality Audit
-☐ Informal Check-in
-☐ Site Visit
-
-Supplier: Global Tech Solutions
-Date: ${new Date().toLocaleDateString()}
-Time: 2:00 PM - 3:30 PM (90 minutes)
-Location: Virtual (Zoom)
-Meeting ID: MTG-2024-0245
-
-ATTENDEES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Internal Participants (5):
-✓ Sarah Johnson - Category Manager (Lead)
-✓ Michael Chen - Procurement Director
-✓ Emily Davis - Quality Manager
-✓ Robert Wilson - Contract Specialist
-✓ Lisa Anderson - Operations Coordinator
-
-Supplier Participants (4):
-✓ John Smith - Account Executive
-✓ David Brown - Operations Manager
-✓ Jennifer Lee - Quality Director
-✓ Mark Thompson - Technical Lead
-
-MEETING AGENDA:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. ✅ Review Previous Action Items (10 min)
-2. ✅ Performance Metrics Discussion (25 min)
-3. ✅ Quality Issues Resolution (15 min)
-4. ✅ Innovation Opportunities (20 min)
-5. ✅ Contract Renewal Discussion (15 min)
-6. ✅ Action Items & Next Steps (5 min)
-
-KEY DISCUSSION POINTS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Performance Review:
-• Quality acceptance rate: 97.2% (Target: 98%)
-  - Discussed root causes of defects
-  - Supplier committed to process improvements
-  - Target: Achieve 98.5% by Q2 2024
-
-• On-time delivery: 96.5% (Target: 95%) ✅
-  - Excellent performance maintained
-  - Supplier expanded capacity by 15%
-  - No issues anticipated for next quarter
-
-• Cost savings achieved: $125,000 YTD
-  - Process optimization initiatives successful
-  - Additional opportunities identified: $50K potential
-  - Joint cost reduction team to be formed
-
-Quality Issues Discussed:
-• Issue #QA-2024-012: Component tolerance variations
-  - Root cause: Supplier equipment calibration
-  - Corrective action: Weekly calibration schedule implemented
-  - Status: Resolved, monitoring for 30 days
-
-• Issue #QA-2024-018: Packaging damage during transit
-  - Root cause: Inadequate packaging materials
-  - Corrective action: New packaging spec approved
-  - Timeline: Implementation by March 1, 2024
-
-Innovation & Collaboration:
-• Joint R&D project proposal: AI-based demand forecasting
-  - Investment required: $75,000 (split 50/50)
-  - Expected ROI: 15% reduction in inventory costs
-  - Decision: Approved, kickoff scheduled March 20
-
-• Technology integration: EDI system enhancement
-  - Real-time inventory visibility
-  - Automated order processing
-  - Target completion: Q2 2024
-
-Contract Renewal:
-• Current contract expires: June 30, 2024
-• Renewal discussions to begin: April 1, 2024
-• Key terms to negotiate:
-  - Volume commitments and pricing
-  - SLA improvements (target 24-hour response)
-  - Innovation partnership framework
-  - Sustainability targets
-
-DECISIONS MADE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. ✅ Approved AI forecasting pilot project
-2. ✅ Committed to joint quality improvement team
-3. ✅ Scheduled contract renewal kickoff meeting
-4. ✅ Agreed to monthly performance reviews (vs quarterly)
-5. ✅ Established innovation steering committee
-
-ACTION ITEMS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Our Team:
-1. Sarah Johnson - Draft AI project charter (Due: Feb 28)
-2. Emily Davis - Schedule quality team meetings (Due: Feb 25)
-3. Robert Wilson - Prepare contract renewal timeline (Due: March 5)
-4. Michael Chen - Approve innovation budget (Due: Feb 23)
-
-Supplier Team:
-1. John Smith - Submit cost reduction proposals (Due: March 1)
-2. Jennifer Lee - Provide quality improvement plan (Due: Feb 27)
-3. David Brown - Complete packaging spec changes (Due: March 1)
-4. Mark Thompson - EDI integration project plan (Due: March 10)
-
-MEETING OUTCOMES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Overall Rating: ⭐⭐⭐⭐⭐ (5/5)
-Relationship Status: Strong
-Risk Level: Low
-Collaboration Score: 95%
-
-Next Meeting Scheduled:
-Type: Monthly Performance Review
-Date: March 22, 2024 @ 2:00 PM
-Location: Virtual
-
-MEETING ARTIFACTS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✓ Meeting recording saved to SharePoint
-✓ Minutes distributed to all attendees
-✓ Action items added to tracking system
-✓ Performance scorecard updated
-✓ Calendar holds sent for next meetings
-✓ Supplier relationship dashboard updated
-
-✅ Meeting logged successfully!
-📧 Meeting summary emailed to all participants
-📊 Action items visible in dashboard
-🔔 Automated reminders set for all deliverables
-
-Last updated: ${new Date().toLocaleString()}`);
-  };
-
-  // Handler 3: Track Action Items
+  // Header actions
+  const handleScheduleQBR = () => openSchedule('qbr')
+  const handleLogMeetings = () => openSchedule('meeting')
   const handleTrackActionItems = () => {
-    alert(`📋 Supplier Action Item Tracking
-
-ACTION ITEM DASHBOARD:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-SUMMARY STATISTICS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total Active Action Items: 24
-✅ Completed: 156 (YTD)
-⏰ Due This Week: 8
-🔴 Overdue: 3
-⚠️  At Risk: 5
-📊 On-Time Completion Rate: 87.5%
-
-CRITICAL & OVERDUE ITEMS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-🔴 OVERDUE (3 items):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Item #AI-2024-089
-   Supplier: Premier Manufacturing Co
-   Owner: David Chen (Supplier Quality Manager)
-   Task: Submit corrective action plan for defect reduction
-   Due Date: Feb 10, 2024 (6 days overdue)
-   Priority: HIGH
-   Impact: Quality improvement initiative delayed
-   Escalation: Sent to supplier VP Operations
-   Status: Follow-up call scheduled for today
-
-2. Item #AI-2024-104
-   Supplier: Express Logistics Ltd
-   Owner: Mike Chen (Supplier Account Rep)
-   Task: Provide Q1 2024 capacity planning forecast
-   Due Date: Feb 12, 2024 (4 days overdue)
-   Priority: MEDIUM
-   Impact: Production planning at risk
-   Escalation: 2nd reminder sent
-   Status: Supplier committed to delivery by EOD today
-
-3. Item #AI-2024-112
-   Supplier: Quality Components Inc
-   Owner: Lisa Wong (Supplier Operations)
-   Task: Complete EDI integration testing
-   Due Date: Feb 15, 2024 (1 day overdue)
-   Priority: LOW
-   Impact: Minor - automation efficiency delayed
-   Escalation: None yet
-   Status: Awaiting IT resource allocation
-
-⚠️  AT RISK (5 items):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Item #AI-2024-125
-   Supplier: Global Tech Solutions
-   Task: AI forecasting pilot - project charter
-   Owner: John Smith
-   Due: Feb 28, 2024 (12 days remaining)
-   Status: Draft in progress
-   Risk: Resource constraints identified
-   Mitigation: Additional PM support assigned
-
-2. Item #AI-2024-130
-   Supplier: Premier Manufacturing Co
-   Task: ISO 9001 recertification documentation
-   Owner: Sarah Johnson (Supplier Quality Dir)
-   Due: Feb 29, 2024 (13 days remaining)
-   Status: 60% complete
-   Risk: Audit schedule conflicts
-   Mitigation: Extended deadline requested
-
-3. Item #AI-2024-135
-   Supplier: Express Logistics Ltd
-   Task: New packaging specification implementation
-   Owner: Mike Chen
-   Due: March 1, 2024 (14 days remaining)
-   Status: Materials ordered, delivery delayed
-   Risk: Supply chain disruption
-   Mitigation: Backup supplier identified
-
-4. Item #AI-2024-142
-   Supplier: Quality Components Inc
-   Task: Cost reduction proposal submission
-   Owner: Lisa Wong
-   Due: March 5, 2024 (18 days remaining)
-   Status: Analysis phase
-   Risk: Insufficient data for business case
-   Mitigation: Joint workshop scheduled
-
-5. Item #AI-2024-148
-   Supplier: Global Tech Solutions
-   Task: Contract renewal terms negotiation prep
-   Owner: Robert Wilson (Our team)
-   Due: March 10, 2024 (23 days remaining)
-   Status: Initial draft prepared
-   Risk: Legal review bottleneck
-   Mitigation: Legal team prioritizing review
-
-✅ DUE THIS WEEK (8 items):
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Feb 19 (2 days):
-• Quality improvement plan - Premier Mfg (On track)
-• Monthly performance report - Express Logistics (On track)
-
-Feb 21 (4 days):
-• Innovation proposal review - Global Tech (On track)
-• Capacity forecast update - Quality Components (On track)
-
-Feb 23 (6 days):
-• Budget approval for AI project - Our team (On track)
-• Supplier diversity certification - Premier Mfg (On track)
-
-Feb 24 (7 days):
-• Site visit preparation - Express Logistics (On track)
-• Contract amendment review - Quality Components (On track)
-
-ACTION ITEMS BY SUPPLIER:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Global Tech Solutions:
-• Total Active: 6 items
-• Overdue: 0
-• At Risk: 2
-• On-Time Rate: 92%
-• Avg Days to Complete: 12 days
-
-Premier Manufacturing Co:
-• Total Active: 8 items
-• Overdue: 1 ⚠️
-• At Risk: 2
-• On-Time Rate: 78% ⚠️
-• Avg Days to Complete: 18 days
-
-Express Logistics Ltd:
-• Total Active: 5 items
-• Overdue: 1 ⚠️
-• At Risk: 1
-• On-Time Rate: 85%
-• Avg Days to Complete: 14 days
-
-Quality Components Inc:
-• Total Active: 5 items
-• Overdue: 1 ⚠️
-• At Risk: 1
-• On-Time Rate: 82%
-• Avg Days to Complete: 16 days
-
-PERFORMANCE TRENDS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Last 30 Days:
-• Items Created: 32
-• Items Completed: 28
-• Items Overdue: 5
-• Avg Completion Time: 14.5 days
-• On-Time Rate: 87.5%
-
-Last 90 Days:
-• Items Created: 98
-• Items Completed: 85
-• Items Overdue: 12
-• Avg Completion Time: 15.2 days
-• On-Time Rate: 86.7%
-
-AUTOMATED ACTIONS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✓ Daily email digest sent to all owners
-✓ Overdue items escalated to managers
-✓ Weekly status reports generated
-✓ At-risk items flagged 5 days before due date
-✓ Completion notifications sent to stakeholders
-✓ Performance scorecards updated in real-time
-
-TRACKING SYSTEM FEATURES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-✅ Real-time status updates
-✅ Automated reminder notifications
-✅ Escalation workflows
-✅ Performance analytics
-✅ Mobile app integration
-✅ Supplier portal access
-✅ Document attachment support
-✅ Comment/discussion threads
-✅ Audit trail logging
-
-NEXT ACTIONS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Follow up on 3 overdue items today
-2. Review at-risk items with category managers
-3. Schedule check-in calls with underperforming suppliers
-4. Update action item templates based on feedback
-5. Conduct monthly action item retrospective
-
-✅ Action item tracking dashboard updated
-📊 Performance metrics refreshed
-🔔 Notifications sent for overdue items
-📧 Weekly summary report scheduled for Friday
-
-Last synchronized: ${new Date().toLocaleString()}`);
-  };
-
-  // Handler 4: Measure Satisfaction
-  const handleMeasureSatisfaction = () => {
-    alert(`📊 Supplier Satisfaction Measurement
-
-SATISFACTION SURVEY SYSTEM:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-OVERALL SATISFACTION SCORE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Current Quarter: 4.3/5.0 (86%)
-Previous Quarter: 4.1/5.0 (82%)
-Trend: ↑ +4% Improvement ✅
-Industry Benchmark: 4.0/5.0
-Our Performance: Above Average ⭐
-
-SATISFACTION BREAKDOWN BY CATEGORY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Communication & Responsiveness:
-Score: 4.5/5.0 (90%) ⭐⭐⭐⭐⭐
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Email response time: 4.6/5.0
-• Phone availability: 4.4/5.0
-• Meeting effectiveness: 4.7/5.0
-• Clarity of requirements: 4.3/5.0
-
-Strengths:
-✓ Fast response to inquiries
-✓ Proactive communication on issues
-✓ Clear escalation processes
-✓ Regular business reviews
-
-Areas for Improvement:
-⚠️  More advance notice for forecast changes
-⚠️  Better coordination across internal teams
-
-Payment & Financial:
-Score: 4.2/5.0 (84%) ⭐⭐⭐⭐
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Payment timeliness: 4.6/5.0 ✅
-• Invoice processing: 3.8/5.0 ⚠️
-• Pricing transparency: 4.3/5.0
-• Contract terms fairness: 4.2/5.0
-
-Strengths:
-✓ Consistent on-time payments
-✓ Fair pricing negotiations
-✓ Transparent cost structures
-
-Areas for Improvement:
-⚠️  Reduce invoice disputes (current: 12%)
-⚠️  Faster payment approval process
-⚠️  Better visibility into payment status
-
-Quality & Technical Requirements:
-Score: 4.1/5.0 (82%) ⭐⭐⭐⭐
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Specification clarity: 4.0/5.0
-• Technical support: 4.3/5.0
-• Quality standards: 4.2/5.0
-• Testing requirements: 3.9/5.0 ⚠️
-
-Strengths:
-✓ Clear quality standards
-✓ Responsive technical team
-✓ Collaborative problem-solving
-
-Areas for Improvement:
-⚠️  More detailed specifications upfront
-⚠️  Streamline testing/approval processes
-⚠️  Better documentation of requirements
-
-Forecasting & Planning:
-Score: 3.9/5.0 (78%) ⭐⭐⭐
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Forecast accuracy: 3.7/5.0 ⚠️
-• Lead time consistency: 4.0/5.0
-• Demand visibility: 3.8/5.0 ⚠️
-• Capacity planning: 4.1/5.0
-
-Strengths:
-✓ Reasonable lead time expectations
-✓ Flexibility for urgent needs
-
-Areas for Improvement:
-⚠️  Improve forecast accuracy (currently 72%)
-⚠️  Provide longer-term visibility (6+ months)
-⚠️  More collaborative planning sessions
-⚠️  Better communication of demand changes
-
-Partnership & Collaboration:
-Score: 4.4/5.0 (88%) ⭐⭐⭐⭐⭐
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-• Innovation collaboration: 4.5/5.0
-• Joint problem solving: 4.6/5.0
-• Strategic alignment: 4.3/5.0
-• Long-term commitment: 4.2/5.0
-
-Strengths:
-✓ Strong collaborative culture
-✓ Open to innovation initiatives
-✓ Fair treatment as partners
-✓ Transparent communication
-
-Areas for Improvement:
-⚠️  More joint innovation projects
-⚠️  Longer contract commitments for strategic suppliers
-
-SATISFACTION BY SUPPLIER TIER:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Strategic Tier:
-• Average Score: 4.6/5.0 (92%)
-• Response Rate: 100%
-• Key Strength: Partnership approach
-• Focus Area: Innovation collaboration
-
-Preferred Tier:
-• Average Score: 4.3/5.0 (86%)
-• Response Rate: 95%
-• Key Strength: Fair treatment
-• Focus Area: Growth opportunities
-
-Approved Tier:
-• Average Score: 3.8/5.0 (76%)
-• Response Rate: 78%
-• Key Strength: Clear processes
-• Focus Area: Communication consistency
-
-SURVEY METHODOLOGY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Survey Frequency: Quarterly
-Response Rate: 89% (133/150 suppliers)
-Survey Method: Online + Phone interviews
-Survey Duration: 10-15 minutes
-Incentive: Quarterly business review summary
-
-Question Categories:
-• Communication (8 questions)
-• Financial/Payment (6 questions)
-• Quality/Technical (7 questions)
-• Forecasting/Planning (6 questions)
-• Partnership (5 questions)
-• Open-ended feedback (3 questions)
-
-SUPPLIER FEEDBACK HIGHLIGHTS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Top Positive Comments:
-1. "Best customer to work with - fair, transparent, responsive"
-   - Global Tech Solutions
-
-2. "Payment always on time, good communication"
-   - Premier Manufacturing Co
-
-3. "Open to innovation and collaboration"
-   - Express Logistics Ltd
-
-4. "Clear quality standards and expectations"
-   - Quality Components Inc
-
-Top Improvement Suggestions:
-1. "More advance notice on forecast changes (30+ days)"
-   - 45% of suppliers
-
-2. "Faster invoice approval and payment processing"
-   - 38% of suppliers
-
-3. "Better coordination between procurement and operations"
-   - 32% of suppliers
-
-4. "More detailed technical specifications upfront"
-   - 28% of suppliers
-
-ACTION PLAN BASED ON FEEDBACK:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Immediate Actions (Next 30 Days):
-1. Implement 45-day rolling forecast requirement
-2. Streamline invoice approval workflow
-3. Create cross-functional alignment meetings
-4. Enhance specification templates
-
-Short-term (90 Days):
-1. Deploy supplier portal for payment visibility
-2. Conduct specification writing training
-3. Establish monthly forecast review process
-4. Create supplier feedback response protocol
-
-Long-term (6-12 Months):
-1. Implement AI-based demand forecasting
-2. Achieve 85% forecast accuracy
-3. Reduce invoice cycle time to 15 days
-4. Launch innovation partnership program
-
-COMPETITIVE ANALYSIS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Our Score: 4.3/5.0 (86%)
-Competitor A: 3.8/5.0 (76%)
-Competitor B: 4.0/5.0 (80%)
-Competitor C: 4.2/5.0 (84%)
-Industry Leader: 4.5/5.0 (90%)
-
-Our Position: #2 in industry
-Gap to Leader: -0.2 points
-Improvement Target: 4.5/5.0 by Q4 2024
-
-✅ Satisfaction survey results analyzed
-📊 Improvement action plan created
-🎯 Targets set for next quarter
-📧 Summary report sent to leadership
-🔄 Next survey scheduled: April 1, 2024
-
-Last updated: ${new Date().toLocaleString()}`);
-  };
-
-  // Handler 5: Conduct Performance Review
-  const handlePerformanceReview = () => {
-    alert(`📈 Supplier Performance Review
-
-COMPREHENSIVE PERFORMANCE ASSESSMENT:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-SUPPLIER: Global Tech Solutions
-Review Period: Q4 2023 (Oct 1 - Dec 31, 2023)
-Review Type: Quarterly Business Review
-Reviewer: Sarah Johnson, Category Manager
-Review Date: ${new Date().toLocaleDateString()}
-
-EXECUTIVE SUMMARY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Overall Rating: ⭐⭐⭐⭐⭐ (92/100)
-Performance Status: EXCEEDS EXPECTATIONS
-Tier Classification: STRATEGIC
-Recommendation: CONTINUE & EXPAND PARTNERSHIP
-
-Key Highlights:
-✅ Exceeded all quality targets
-✅ Outstanding on-time delivery (98.5%)
-✅ Successful innovation collaboration
-✅ Strong cost management and savings
-✅ Excellent communication and responsiveness
-
-Areas of Excellence:
-1. Quality performance consistently above 95%
-2. Zero critical safety incidents
-3. Proactive issue resolution
-4. Innovation partnership contributions
-
-DETAILED PERFORMANCE METRICS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. QUALITY PERFORMANCE (Weight: 30%)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Score: 94/100 ⭐⭐⭐⭐⭐
-
-Quality Acceptance Rate:
-• Target: ≥ 95%
-• Actual: 97.5%
-• Score: 100/100 ✅
-
-Defect Rate:
-• Target: ≤ 2%
-• Actual: 1.2%
-• Score: 95/100 ✅
-
-Return Rate:
-• Target: ≤ 1%
-• Actual: 0.8%
-• Score: 92/100 ✅
-
-Customer Complaints:
-• Target: ≤ 5 per quarter
-• Actual: 2
-• Score: 96/100 ✅
-
-Corrective Actions:
-• Open CARs: 1 (low priority)
-• Closed On-Time: 100%
-• Score: 90/100 ✅
-
-Quality Trend: ↑ Improving
-Previous Quarter: 96.2%
-Improvement: +1.3%
-
-2. DELIVERY PERFORMANCE (Weight: 25%)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Score: 96/100 ⭐⭐⭐⭐⭐
-
-On-Time Delivery:
-• Target: ≥ 95%
-• Actual: 98.5%
-• Score: 100/100 ✅
-
-Lead Time Performance:
-• Target: ≤ 30 days
-• Actual: 26 days avg
-• Score: 93/100 ✅
-
-Order Fill Rate:
-• Target: ≥ 98%
-• Actual: 99.2%
-• Score: 98/100 ✅
-
-Expedite Requests:
-• Total: 3 (all fulfilled)
-• Success Rate: 100%
-• Score: 90/100 ✅
-
-Delivery Trend: → Stable
-Previous Quarter: 98.2%
-Change: +0.3%
-
-3. COST & VALUE (Weight: 20%)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Score: 88/100 ⭐⭐⭐⭐
-
-Competitive Pricing:
-• Market Position: Top 25%
-• Score: 85/100 ✅
-
-Cost Savings Delivered:
-• Target: $50,000/quarter
-• Actual: $68,000
-• Score: 95/100 ✅
-
-Price Stability:
-• Variance: +1.2% (within tolerance)
-• Score: 90/100 ✅
-
-Invoice Accuracy:
-• Target: ≥ 99%
-• Actual: 98.5%
-• Score: 82/100 ⚠️
-
-Total Cost of Ownership:
-• Competitive position: Good
-• Score: 88/100 ✅
-
-Cost Trend: → Stable
-Year-over-year: +2.5% (inflation-adjusted)
-
-4. RESPONSIVENESS & SERVICE (Weight: 15%)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Score: 95/100 ⭐⭐⭐⭐⭐
-
-Response Time:
-• Target: ≤ 24 hours
-• Actual: 8 hours avg
-• Score: 100/100 ✅
-
-Issue Resolution:
-• Avg Resolution Time: 3.5 days
-• Target: ≤ 5 days
-• Score: 95/100 ✅
-
-Communication Quality:
-• Survey Score: 4.6/5.0
-• Score: 92/100 ✅
-
-Account Management:
-• Proactive updates: Excellent
-• Score: 95/100 ✅
-
-Service Trend: ↑ Improving
-Customer satisfaction up 8%
-
-5. INNOVATION & COLLABORATION (Weight: 10%)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Score: 90/100 ⭐⭐⭐⭐⭐
-
-Innovation Initiatives:
-• Joint projects: 2 active
-• Ideas submitted: 8
-• Ideas implemented: 3
-• Score: 92/100 ✅
-
-Technology Adoption:
-• EDI integration: Completed
-• Supplier portal: Active user
-• Score: 90/100 ✅
-
-Sustainability:
-• Carbon reporting: Complete
-• Green initiatives: 4 active
-• Score: 88/100 ✅
-
-Innovation Trend: ↑ Strong growth
-Partnership maturity increasing
-
-WEIGHTED OVERALL SCORE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Quality (30%): 94 × 0.30 = 28.2
-Delivery (25%): 96 × 0.25 = 24.0
-Cost (20%): 88 × 0.20 = 17.6
-Service (15%): 95 × 0.15 = 14.3
-Innovation (10%): 90 × 0.10 = 9.0
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-TOTAL SCORE: 93.1/100 ⭐⭐⭐⭐⭐
-
-PERFORMANCE RATING SCALE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-90-100: Exceeds Expectations ⭐⭐⭐⭐⭐
-80-89: Meets Expectations ⭐⭐⭐⭐
-70-79: Needs Improvement ⭐⭐⭐
-60-69: Unsatisfactory ⭐⭐
-<60: Critical Performance Issues ⭐
-
-STRENGTHS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Exceptional quality consistency (97.5% acceptance)
-2. Outstanding delivery reliability (98.5% on-time)
-3. Proactive communication and issue resolution
-4. Strong innovation partnership mentality
-5. Competitive pricing with value-added services
-6. Excellent customer service and responsiveness
-
-IMPROVEMENT OPPORTUNITIES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Invoice accuracy (currently 98.5%, target 99%)
-   • Root cause: Manual data entry errors
-   • Action: Implement automated invoice generation
-   • Timeline: Q1 2024
-
-2. Cost competitiveness in certain categories
-   • Action: Joint cost reduction workshops
-   • Target: Additional $25K savings in Q1
-   • Timeline: Ongoing
-
-3. Expand innovation pipeline
-   • Action: Quarterly innovation review meetings
-   • Target: 5 new ideas per quarter
-   • Timeline: Starting Q1 2024
-
-RISK ASSESSMENT:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Overall Risk Level: LOW ✅
-
-Supply Continuity: LOW
-Financial Health: STRONG
-Quality Risk: LOW
-Capacity Risk: LOW
-Geopolitical Risk: MEDIUM (monitor)
-
-RECOMMENDATIONS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. ✅ MAINTAIN Strategic Tier classification
-2. ✅ EXPAND partnership scope
-3. ✅ INCREASE contract value by 15%
-4. ✅ EXTEND contract term to 3 years
-5. ✅ NOMINATE for Supplier Excellence Award
-
-NEXT ACTIONS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-1. Schedule contract renewal discussion (March 2024)
-2. Plan joint innovation workshop (February 2024)
-3. Conduct site visit to supplier facility (April 2024)
-4. Review and approve volume increase (January 2024)
-5. Present findings to executive stakeholders
-
-✅ Performance review completed
-📊 Scorecard updated in system
-📧 Report shared with stakeholder team
-📅 Next review scheduled: April 15, 2024
-🏆 Supplier notified of excellent performance
-
-Generated: ${new Date().toLocaleString()}
-Approved by: Sarah Johnson, Category Manager`);
-  };
-
-  // Handler 6: Manage Supplier Development
-  const handleSupplierDevelopment = () => {
-    alert(`🎓 Supplier Development Program
-
-SUPPLIER DEVELOPMENT INITIATIVES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-PROGRAM OVERVIEW:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Total Suppliers in Program: 18
-Active Development Plans: 12
-Completed Programs (YTD): 8
-Success Rate: 87.5%
-Total Investment: $245,000
-ROI Achieved: 340% ($832,000 value created)
-
-DEVELOPMENT CATEGORIES:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-1. Quality Improvement Programs (6 active)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: Six Sigma Green Belt Training
-Supplier: Premier Manufacturing Co
-Status: In Progress (Month 4 of 6)
-Investment: $25,000
-Objectives:
-• Reduce defect rate from 3.2% to <2%
-• Implement statistical process control
-• Train 5 quality engineers
-
-Progress:
-✓ Module 1-3 completed (50%)
-✓ 2 projects identified
-⏳ First project kickoff scheduled
-Target Completion: April 2024
-
-Expected Benefits:
-• $125,000 annual cost savings
-• 40% reduction in quality issues
-• Improved process capability
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: ISO 9001:2015 Certification Support
-Supplier: Quality Components Inc
-Status: In Progress (Month 2 of 8)
-Investment: $35,000
-Objectives:
-• Achieve ISO 9001:2015 certification
-• Establish quality management system
-• Improve documentation practices
-
-Progress:
-✓ Gap analysis completed
-✓ Quality manual drafted
-⏳ Internal audit training scheduled
-Target Completion: June 2024
-
-Expected Benefits:
-• Improved quality consistency
-• Better supplier tier classification
-• Expanded business opportunities
-
-2. Operational Excellence (4 active)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: Lean Manufacturing Implementation
-Supplier: Express Logistics Ltd
-Status: Planning Phase
-Investment: $45,000
-Objectives:
-• Reduce lead times by 20%
-• Improve warehouse efficiency
-• Eliminate waste in processes
-
-Planned Activities:
-• Value stream mapping workshop (Feb)
-• 5S implementation (Mar-Apr)
-• Kaizen events (May-Jun)
-Target Completion: July 2024
-
-Expected Benefits:
-• $180,000 annual savings
-• 15% capacity increase
-• Improved delivery performance
-
-3. Technology & Digital Transformation (3 active)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: EDI/API Integration
-Supplier: Global Tech Solutions
-Status: Implementation (80% complete)
-Investment: $30,000
-Objectives:
-• Real-time inventory visibility
-• Automated order processing
-• Electronic invoicing
-
-Progress:
-✓ System design completed
-✓ Development 90% complete
-✓ Testing in progress
-⏳ Production rollout: March 1
-Target Completion: March 2024
-
-Expected Benefits:
-• 50% reduction in order processing time
-• Eliminate data entry errors
-• $75,000 annual efficiency savings
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: Supplier Portal Training
-Supplier: All Strategic Suppliers
-Status: Ongoing
-Investment: $15,000
-Objectives:
-• 100% portal adoption
-• Self-service capabilities
-• Real-time collaboration
-
-Progress:
-✓ 15/18 suppliers trained
-✓ 85% active usage rate
-⏳ Advanced features training scheduled
-Target: 95% adoption by Q2 2024
-
-4. Financial & Business Development (2 active)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: Cost Reduction Workshop Series
-Supplier: Multiple (6 suppliers)
-Status: Series 2 of 4
-Investment: $20,000
-Objectives:
-• Identify joint cost savings
-• Value engineering opportunities
-• Process optimization
-
-Completed Workshops:
-✓ Workshop 1: Material optimization
-✓ Workshop 2: Logistics efficiency
-⏳ Workshop 3: Design for manufacturing (Mar)
-⏳ Workshop 4: Automation opportunities (Apr)
-
-Results to Date:
-• 23 cost reduction ideas identified
-• $185,000 potential annual savings
-• 8 projects approved for implementation
-
-5. Sustainability & ESG (3 active)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Program: Carbon Footprint Reduction
-Supplier: Premier Manufacturing Co
-Status: Assessment Phase
-Investment: $25,000
-Objectives:
-• Measure Scope 1, 2, 3 emissions
-• Develop reduction roadmap
-• Implement green initiatives
-
-Planned Activities:
-• Carbon audit (Feb-Mar)
-• Reduction plan development (Apr)
-• Initiative implementation (May-Dec)
-Target: 15% reduction by end 2024
-
-DEVELOPMENT METHODOLOGY:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Phase 1: Assessment (Weeks 1-2)
-• Current state analysis
-• Gap identification
-• Opportunity assessment
-• Business case development
-
-Phase 2: Planning (Weeks 3-4)
-• Development plan creation
-• Resource allocation
-• Timeline and milestones
-• Success metrics definition
-
-Phase 3: Implementation (Months 2-6)
-• Training and workshops
-• Process improvements
-• Technology deployment
-• Change management
-
-Phase 4: Validation (Month 7)
-• Results measurement
-• ROI calculation
-• Lessons learned
-• Continuous improvement
-
-Phase 5: Sustainment (Ongoing)
-• Performance monitoring
-• Best practice sharing
-• Advanced training
-• Program expansion
-
-INVESTMENT FRAMEWORK:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Funding Sources:
-• Procurement development budget: 60%
-• Supplier co-investment: 30%
-• Shared savings: 10%
-
-Approval Criteria:
-• Minimum ROI: 200%
-• Payback period: <18 months
-• Strategic alignment: High
-• Risk level: Low-Medium
-
-Investment Tiers:
-• Tier 1 (<$10K): Category Manager approval
-• Tier 2 ($10K-$50K): Director approval
-• Tier 3 (>$50K): VP approval + business case
-
-SUCCESS METRICS:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Quality Improvements:
-• Defect rate reduction: 35% average
-• Customer complaints: -45%
-• Quality cost reduction: $285K
-
-Operational Improvements:
-• Lead time reduction: 18% average
-• On-time delivery: +12%
-• Capacity increase: 22%
-
-Financial Results:
-• Total cost savings: $832,000
-• Efficiency gains: $425,000
-• Revenue growth enabled: $1.2M
-
-Relationship Improvements:
-• Supplier satisfaction: +15%
-• Partnership strength: +25%
-• Innovation collaboration: +40%
-
-PROGRAM RECOGNITION:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Supplier Development Awards:
-🏆 Most Improved Supplier 2023
-   Winner: Quality Components Inc
-   Achievement: 25-point performance increase
-
-🏆 Innovation Partnership Award
-   Winner: Global Tech Solutions
-   Achievement: 3 joint development projects
-
-🏆 Sustainability Leadership
-   Winner: Premier Manufacturing Co
-   Achievement: 20% carbon reduction
-
-NEXT PROGRAM CYCLE:
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Planning Period: Q1 2024
-New Programs: 6 planned
-Budget: $180,000
-Focus Areas:
-• Digital transformation
-• Sustainability
-• Innovation capability
-• Supply chain resilience
-
-✅ Development programs on track
-📊 Results exceeding targets
-🎯 High supplier engagement
-💰 Strong ROI performance
-🏆 Recognition program successful
-
-Last updated: ${new Date().toLocaleString()}`);
-  };
+    setEngError(null)
+    setShowActionItems(true)
+  }
+  const handleMeasureSatisfaction = () => openSchedule('survey')
+  const handlePerformanceReview = () => openSchedule('review')
+  const handleSupplierDevelopment = () => openSchedule('development')
 
   return (
     <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
@@ -1625,7 +519,7 @@ Last updated: ${new Date().toLocaleString()}`);
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-gray-900">Financial Risk Detected</h4>
                 <p className="text-xs text-gray-600 mt-1">Quality Components Inc - Credit score dropped 15 points</p>
-                <button className="text-xs text-red-600 hover:text-red-700 font-medium mt-1">Review Details →</button>
+                <Link href="/procurement/risk-management" className="text-xs text-red-600 hover:text-red-700 font-medium mt-1 inline-block">Review Details →</Link>
               </div>
             </div>
 
@@ -1634,7 +528,7 @@ Last updated: ${new Date().toLocaleString()}`);
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-gray-900">Delivery Performance Drop</h4>
                 <p className="text-xs text-gray-600 mt-1">Express Logistics - On-time delivery fell to 82% (target: 95%)</p>
-                <button className="text-xs text-amber-600 hover:text-amber-700 font-medium mt-1">View Metrics →</button>
+                <Link href="/procurement/vendor-performance" className="text-xs text-amber-600 hover:text-amber-700 font-medium mt-1 inline-block">View Metrics →</Link>
               </div>
             </div>
 
@@ -1643,7 +537,7 @@ Last updated: ${new Date().toLocaleString()}`);
               <div className="flex-1">
                 <h4 className="text-sm font-semibold text-gray-900">Excellence Achievement</h4>
                 <p className="text-xs text-gray-600 mt-1">Global Tech Solutions - 6 months of perfect performance</p>
-                <button className="text-xs text-green-600 hover:text-green-700 font-medium mt-1">Send Recognition →</button>
+                <Link href="/procurement/collaboration" className="text-xs text-green-600 hover:text-green-700 font-medium mt-1 inline-block">Send Recognition →</Link>
               </div>
             </div>
           </div>
@@ -1854,8 +748,11 @@ Last updated: ${new Date().toLocaleString()}`);
                   <h3 className="text-lg font-semibold text-gray-900">Upcoming Engagement Activities</h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {engagementActivities.map((activity, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                  {engagementActivities.length === 0 && (
+                    <p className="text-sm text-gray-500">No engagements yet. Use Schedule QBR or Log Meeting to add one.</p>
+                  )}
+                  {engagementActivities.map((activity) => (
+                    <button key={activity.id} onClick={() => openEngagement(activity)} className="w-full text-left flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                       <div className="flex items-center gap-2">
                         <div className={`p-2 rounded-lg ${
                           activity.type === 'meeting' ? 'bg-blue-100 text-blue-600' :
@@ -1863,18 +760,18 @@ Last updated: ${new Date().toLocaleString()}`);
                           activity.type === 'training' ? 'bg-green-100 text-green-600' :
                           'bg-purple-100 text-purple-600'
                         }`}>
-                          {activity.type === 'meeting' && <MessageSquare className="w-5 h-5" />}
+                          {['meeting', 'qbr'].includes(activity.type) && <MessageSquare className="w-5 h-5" />}
                           {activity.type === 'audit' && <Shield className="w-5 h-5" />}
-                          {activity.type === 'training' && <Award className="w-5 h-5" />}
-                          {activity.type === 'review' && <Star className="w-5 h-5" />}
+                          {['training', 'development', 'event'].includes(activity.type) && <Award className="w-5 h-5" />}
+                          {['review', 'survey'].includes(activity.type) && <Star className="w-5 h-5" />}
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">{activity.subject}</div>
-                          <div className="text-sm text-gray-600">{activity.supplier}</div>
+                          <div className="text-sm text-gray-600">{ENGAGEMENT_TYPE_LABEL[activity.type]} · {activity.supplierName || 'All suppliers'}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm font-medium text-gray-900">{activity.date}</div>
+                        <div className="text-sm font-medium text-gray-900">{activity.scheduledDate}</div>
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                           activity.status === 'completed' ? 'bg-green-100 text-green-700' :
                           activity.status === 'scheduled' ? 'bg-blue-100 text-blue-700' :
@@ -1883,7 +780,7 @@ Last updated: ${new Date().toLocaleString()}`);
                           {activity.status}
                         </span>
                       </div>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -1976,11 +873,11 @@ Last updated: ${new Date().toLocaleString()}`);
                     </div>
 
                     <div className="flex items-center gap-2 pt-3 border-t border-gray-200">
-                      <button className="flex-1 px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center justify-center gap-1">
+                      <Link href={`/procurement/vendors/${supplier.id}`} className="flex-1 px-3 py-1 bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center justify-center gap-1">
                         <Eye className="w-4 h-4" />
                         View
-                      </button>
-                      <button className="flex-1 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center justify-center gap-1">
+                      </Link>
+                      <button onClick={() => openSchedule('meeting', supplier)} className="flex-1 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center justify-center gap-1">
                         <MessageSquare className="w-4 h-4" />
                         Engage
                       </button>
@@ -1992,6 +889,150 @@ Last updated: ${new Date().toLocaleString()}`);
           )}
         </div>
       </div>
+      {/* Schedule / log an engagement */}
+      {scheduleForm.open && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setScheduleForm((f) => ({ ...f, open: false }))}>
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-xl p-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold">Schedule {ENGAGEMENT_TYPE_LABEL[scheduleForm.type]}</h3>
+            {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
+            <select className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.type} onChange={(e) => setScheduleForm({ ...scheduleForm, type: e.target.value as EngagementType })}>
+              {(Object.keys(ENGAGEMENT_TYPE_LABEL) as EngagementType[]).map((t) => <option key={t} value={t}>{ENGAGEMENT_TYPE_LABEL[t]}</option>)}
+            </select>
+            <select className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.supplierId} onChange={(e) => setScheduleForm({ ...scheduleForm, supplierId: e.target.value })}>
+              <option value="">{scheduleForm.type === 'event' ? 'All suppliers' : 'Supplier *'}</option>
+              {suppliers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select>
+            <input className="w-full px-3 py-2 border rounded-lg" placeholder="Subject *" value={scheduleForm.subject} onChange={(e) => setScheduleForm({ ...scheduleForm, subject: e.target.value })} />
+            <input type="date" className="w-full px-3 py-2 border rounded-lg" value={scheduleForm.scheduledDate} onChange={(e) => setScheduleForm({ ...scheduleForm, scheduledDate: e.target.value })} />
+            <input className="w-full px-3 py-2 border rounded-lg" placeholder="Attendees (comma separated)" value={scheduleForm.attendees} onChange={(e) => setScheduleForm({ ...scheduleForm, attendees: e.target.value })} />
+            <textarea rows={3} className="w-full px-3 py-2 border rounded-lg" placeholder="Agenda" value={scheduleForm.agenda} onChange={(e) => setScheduleForm({ ...scheduleForm, agenda: e.target.value })} />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setScheduleForm((f) => ({ ...f, open: false }))} className="px-4 py-2 border rounded-lg">Cancel</button>
+              <button onClick={saveSchedule} disabled={engBusy} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">{engBusy ? 'Saving…' : 'Schedule'}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Engagement detail */}
+      {openEng && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setOpenEng(null)}>
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold">{openEng.subject}</h3>
+            {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
+            <div className="grid grid-cols-2 gap-2 text-sm">
+              <div><span className="text-gray-500">Type:</span> {ENGAGEMENT_TYPE_LABEL[openEng.type]}</div>
+              <div><span className="text-gray-500">Supplier:</span> {openEng.supplierName || 'All suppliers'}</div>
+              <div><span className="text-gray-500">Date:</span> {openEng.scheduledDate}</div>
+              <div><span className="text-gray-500">Status:</span> {openEng.status}</div>
+              <div className="col-span-2"><span className="text-gray-500">Attendees:</span> {openEng.attendees.join(', ') || '—'}</div>
+              {openEng.agenda && <div className="col-span-2 whitespace-pre-line"><span className="text-gray-500">Agenda:</span> {openEng.agenda}</div>}
+              {openEng.outcome && <div className="col-span-2 whitespace-pre-line"><span className="text-gray-500">Outcome:</span> {openEng.outcome}</div>}
+              {openEng.score != null && <div><span className="text-gray-500">Score:</span> {openEng.score}</div>}
+              {openEng.cancelReason && <div className="col-span-2"><span className="text-gray-500">Cancelled:</span> {openEng.cancelReason}</div>}
+            </div>
+            <div className="border-t pt-2">
+              <h4 className="font-medium mb-1">Action items</h4>
+              {openEng.actionItems.length === 0 && <p className="text-sm text-gray-500">None yet.</p>}
+              {openEng.actionItems.map((a) => (
+                <label key={a.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={a.done} onChange={(e) => toggleItem(openEng, a.id, e.target.checked)} />
+                  <span className={a.done ? 'line-through text-gray-500' : ''}>{a.text}</span>
+                  <span className="text-xs text-gray-500">{a.owner ?? ''} {a.dueDate ? `· due ${a.dueDate}` : ''}</span>
+                </label>
+              ))}
+              {openEng.status !== 'cancelled' && (
+                <div className="grid grid-cols-4 gap-2 mt-2">
+                  <input className="col-span-2 px-2 py-1 border rounded text-sm" placeholder="New action item" value={completeForm.itemText} onChange={(e) => setCompleteForm({ ...completeForm, itemText: e.target.value })} />
+                  <input className="px-2 py-1 border rounded text-sm" placeholder="Owner" value={completeForm.itemOwner} onChange={(e) => setCompleteForm({ ...completeForm, itemOwner: e.target.value })} />
+                  <input type="date" className="px-2 py-1 border rounded text-sm" value={completeForm.itemDue} onChange={(e) => setCompleteForm({ ...completeForm, itemDue: e.target.value })} />
+                  <button
+                    disabled={engBusy || !completeForm.itemText.trim()}
+                    onClick={() =>
+                      engAction(() =>
+                        supplierEngagementService.addActionItem(openEng.id, {
+                          text: completeForm.itemText.trim(),
+                          owner: completeForm.itemOwner.trim() || undefined,
+                          dueDate: completeForm.itemDue || undefined,
+                        }),
+                      )
+                    }
+                    className="col-span-4 px-3 py-1 border rounded text-sm hover:bg-gray-50 disabled:opacity-50"
+                  >
+                    Add Action Item
+                  </button>
+                </div>
+              )}
+            </div>
+            {openEng.status === 'scheduled' && (
+              <div className="border-t pt-2 space-y-2">
+                <textarea rows={2} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Outcome / minutes (needed to complete)" value={completeForm.outcome} onChange={(e) => setCompleteForm({ ...completeForm, outcome: e.target.value })} />
+                {SCORED_ENGAGEMENTS.includes(openEng.type) && (
+                  <input type="number" min={0} max={100} className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Score 0-100 (needed)" value={completeForm.score} onChange={(e) => setCompleteForm({ ...completeForm, score: e.target.value })} />
+                )}
+                <input className="w-full px-3 py-2 border rounded-lg text-sm" placeholder="Reason (to cancel)" value={completeForm.cancelReason} onChange={(e) => setCompleteForm({ ...completeForm, cancelReason: e.target.value })} />
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setOpenEng(null)} className="px-4 py-2 border rounded-lg">Close</button>
+              {openEng.status === 'scheduled' && (
+                <>
+                  <button
+                    disabled={engBusy || !completeForm.cancelReason.trim()}
+                    onClick={() => engAction(() => supplierEngagementService.cancel(openEng.id, completeForm.cancelReason.trim()))}
+                    className="px-4 py-2 bg-gray-600 text-white rounded-lg disabled:opacity-50"
+                  >
+                    Cancel Engagement
+                  </button>
+                  <button
+                    disabled={engBusy}
+                    onClick={() =>
+                      engAction(() =>
+                        supplierEngagementService.complete(openEng.id, {
+                          outcome: completeForm.outcome,
+                          score: completeForm.score === '' ? undefined : Number(completeForm.score),
+                        }),
+                      )
+                    }
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg disabled:opacity-50"
+                  >
+                    Mark Completed
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Open action items across engagements */}
+      {showActionItems && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShowActionItems(false)}>
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <h3 className="text-lg font-semibold">Supplier Action Items</h3>
+            {engError && <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">{engError}</div>}
+            {engagements.flatMap((e) => e.actionItems.map((a) => ({ e, a }))).length === 0 && (
+              <p className="text-sm text-gray-500">No action items. Add them on an engagement.</p>
+            )}
+            {engagements.flatMap((e) => e.actionItems.map((a) => ({ e, a })))
+              .sort((x, y) => Number(x.a.done) - Number(y.a.done))
+              .map(({ e, a }) => (
+                <label key={a.id} className="flex items-start gap-2 text-sm border-b pb-2">
+                  <input type="checkbox" className="mt-1" checked={a.done} onChange={(ev) => toggleItem(e, a.id, ev.target.checked)} />
+                  <span className="flex-1">
+                    <span className={a.done ? 'line-through text-gray-500' : 'font-medium'}>{a.text}</span>
+                    <span className="block text-xs text-gray-500">
+                      {e.supplierName || 'All suppliers'} · {e.subject} {a.owner ? `· ${a.owner}` : ''} {a.dueDate ? `· due ${a.dueDate}` : ''}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            <div className="flex justify-end">
+              <button onClick={() => setShowActionItems(false)} className="px-4 py-2 border rounded-lg">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
