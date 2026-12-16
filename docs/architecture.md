@@ -1,5 +1,7 @@
 # OptiForge Architecture (Phase 5 frozen version)
 
+> **Superseded (2026-12-16).** The Django platform backend was retired and NestJS (`b3-erp/backend`) is the only backend: see [ADR-0005](./adr/0005-retire-django-backend.md). This page is kept for history.
+
 Issue #47 deliverable. This document is the single architecture reference
 for v1. It supersedes the Phase 1 tracer-bullet README section.
 

@@ -1,5 +1,7 @@
 # ManufacturingOS — Dual-Backend Architecture (live system diagram)
 
+> **Superseded (2026-12-16).** The Django platform backend was retired and NestJS (`b3-erp/backend`) is the only backend: see [ADR-0005](./adr/0005-retire-django-backend.md). This page is kept for history.
+
 This document is the canonical picture of *how the running system fits together today*, as accepted (proposed) in [ADR-0004](./adr/0004-dual-backend-django-and-nestjs.md). It complements [`architecture.md`](./architecture.md), which describes the **OptiForge layered architecture** inside the Django backend.
 
 ## High-level diagram

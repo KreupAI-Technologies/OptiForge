@@ -2,27 +2,23 @@
 
 **A layered multi-industry manufacturing ERP.** OptiForge is structured as five layers — Platform → Core → Modes → Compliance → Industry Packs — with a strict core/pack seam: every layer depends only on layers below it, and industry-specific logic lives exclusively in packs. B3 MACBIS kitchen equipment is the first customer and the KitchenEquipment pack is the only industry pack shipping in v1.
 
-This repo holds the monorepo. The running system has **two backends**:
+This repo holds the monorepo:
 
-- **OptiForge (Django + DRF + PostgreSQL 15)** at [`/backend/`](backend/) — platform services (tenancy, identity, audit, extensions, events, workflow, notifications, reporting, documents, integration, api_gateway, observability, localisation), plus the OptiForge layered Core/Modes/Compliance/Packs stack. Celery + RabbitMQ + Redis for background work.
-- **b3-erp (NestJS 10 + TypeORM)** at [`/b3-erp/backend/`](b3-erp/backend/) — 29 domain services (HR, CRM, Sales, Procurement, Inventory, Finance, Production, Logistics, Project-mgmt, Quality, Approvals, …).
+- **Backend (NestJS 10 + TypeORM + PostgreSQL)** at [`/b3-erp/backend/`](b3-erp/backend/) — the only backend: multi-company tenancy, identity (JWT + MFA), access control, audit trail, workflow, background jobs, and every business module (HR, CRM, Sales, CPQ, Procurement, Inventory, Finance, Production, Logistics, Projects, Quality, After-sales, ...).
+- **Frontend (Next.js 15 + React 19 + TypeScript + shadcn)** at [`/b3-erp/frontend/`](b3-erp/frontend/) — the UI, which calls the backend through `NEXT_PUBLIC_API_URL`.
 
-The feature-complete frontend is **[`/b3-erp/frontend/`](b3-erp/frontend/)** (Next.js 14 + TypeScript + shadcn, 1,719 pages). It routes to both backends via two base URLs (`NEXT_PUBLIC_PLATFORM_API_URL`, `NEXT_PUBLIC_DOMAIN_API_URL`). See [ADR-0004](docs/adr/0004-dual-backend-django-and-nestjs.md) and [`docs/architecture-dual-backend.md`](docs/architecture-dual-backend.md) for the full ownership split and live-system diagram.
+An earlier Django platform backend was retired in [ADR-0005](docs/adr/0005-retire-django-backend.md); it is kept on the `archive/django-backend` branch.
 
 ---
 
 ## For a new developer: read these, in order
 
-1. [`docs/architecture-dual-backend.md`](./docs/architecture-dual-backend.md) — live-system diagram, which backend owns what, routing rules. **Start here.**
-2. [`docs/adr/0004-dual-backend-django-and-nestjs.md`](./docs/adr/0004-dual-backend-django-and-nestjs.md) — why two backends, what decisions are settled, what's still open.
+1. [`CLAUDE.md`](./CLAUDE.md) — stack, directories and where new code goes.
+2. [`docs/adr/README.md`](./docs/adr/README.md) — decisions log, ADR-0005 first. Read before making an architectural choice; add an ADR before committing one.
 3. [`docs/README.md`](./docs/README.md) — index of all project documentation.
-4. [`docs/brainstorms/2026-04-23-optiforge-layered-multi-industry.md`](./docs/brainstorms/2026-04-23-optiforge-layered-multi-industry.md) — why the OptiForge architecture is layered, what was rejected, open questions resolved.
-5. [`docs/prds/optiforge-layered-multi-industry-architecture.md`](./docs/prds/optiforge-layered-multi-industry-architecture.md) — the Product Requirements Document. The source of truth every issue references.
-6. [`docs/plans/optiforge-layered-multi-industry-architecture.md`](./docs/plans/optiforge-layered-multi-industry-architecture.md) — the phased build plan.
-7. [`docs/adr/README.md`](./docs/adr/README.md) — decisions log. Read before making an architectural choice; add an ADR before committing one.
-8. [`docs/runbooks/phase-1-kickoff-checklist.md`](./docs/runbooks/phase-1-kickoff-checklist.md) — what must be decided and done before anyone picks up issue P1-01.
+4. [`docs/ci.md`](./docs/ci.md) — the test pipeline and required checks.
 
-The GitHub issues (labelled `phase:1`..`phase:5`) are the unit of work. Issues reference the PRD and plan; the PRD and plan reference the brainstorm. Nothing references code paths or file locations because those go stale.
+The brainstorm, PRD and plan for the layered multi-industry design (in `docs/brainstorms`, `docs/prds`, `docs/plans`) describe the original Django-based design and are kept as history.
 
 ---
 
@@ -49,72 +45,31 @@ Cross-layer import violations are strictly forbidden and enforced by CI linters.
 
 ## Getting started
 
-Preferred path: docker-compose brings up both backends + frontend + Postgres + Redis + RabbitMQ in the right topology.
+Preferred path: docker-compose brings up Postgres, Redis, the backend and the frontend.
 
 ```bash
-# Clone
 git clone https://github.com/KreupAI-Technologies/OptiForge.git
-cd ManufacturingOS
+cd OptiForge
 
-# Configure env
-cp .env.example .env          # edit as needed
-
-# Full stack
+cp .env.example .env          # set the NESTJS_* secrets (openssl rand -hex 32)
 docker-compose up -d
 
 # Frontend:  http://localhost:3000
-# Django:    http://localhost:8000/api/v1
-# NestJS:    http://localhost:3001
+# Backend:   http://localhost:3001/api/v1  (health: /api/v1/health)
 ```
 
-### Run the whole stack from the repo root (no Docker)
-
-A root `package.json` orchestrates all three services with `concurrently`:
+### Without Docker
 
 ```bash
-# One-time install (root + both backends + frontend deps)
-npm run install:all
-# (Django deps: cd backend && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt)
+npm run install:all   # root + backend + frontend dependencies
+npm run dev           # backend (3001) + frontend (3000)
 
-# Start all three: Django (8000) + NestJS (3001) + Next.js (3000)
-npm run dev
-
-# Node-only (skip Django) — just NestJS + frontend
-npm run dev:node
-
-# Or a single service
-npm run dev:platform   # Django  — port 8000
-npm run dev:domain     # NestJS  — port 3001
-npm run dev:web        # Next.js — port 3000
+# or one at a time
+npm run dev:domain    # backend  — port 3001
+npm run dev:web       # frontend — port 3000
 ```
 
-`npm run build` builds the NestJS + Next.js projects. `npm run db:manual` /
-`db:manual:status` proxy the domain backend's Neon manual-migration scripts.
-The Django `dev:platform` script uses the existing `backend/.venv` interpreter.
-
-To run components fully by hand:
-
-```bash
-# Django backend (OptiForge platform) — port 8000
-cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env         # then set DATABASE_* to the shared Neon creds
-                             # (same cluster as b3-erp/backend/.env, per ADR-0004)
-                             # without this, Django defaults to test/test@localhost and fails
-python manage.py migrate
-python manage.py runserver
-
-# NestJS backend (b3-erp domain services) — port 3001
-cd b3-erp/backend
-npm ci
-npm run start:dev
-
-# Frontend — port 3000
-cd b3-erp/frontend
-npm ci
-npm run dev
-```
+The backend reads its settings from `b3-erp/backend/.env` (see `b3-erp/backend/.env.example`): database, JWT secrets, Redis. With `DB_MIGRATIONS_RUN=true` it applies its migrations at start.
 
 ---
 

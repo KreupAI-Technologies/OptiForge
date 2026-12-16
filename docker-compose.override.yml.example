@@ -4,18 +4,10 @@
 #
 # Typical uses:
 #   - mount source for hot reload
-#   - expose debug ports (Django runserver, Node inspector)
+#   - expose debug ports (Node inspector)
 #   - swap production CMD for a dev CMD
 
 services:
-  django-backend:
-    command: python manage.py runserver 0.0.0.0:8000
-    environment:
-      DJANGO_DEBUG: "True"
-    volumes:
-      - ./backend:/app
-    # Keep the exposed host port on 8000 (already in base file).
-
   nestjs-backend:
     # For hot reload, run the dev server and bind-mount source.
     command: npm run start:dev

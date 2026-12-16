@@ -1,6 +1,6 @@
 # ADR-0004: Dual-backend architecture — OptiForge (Django) + b3-erp (NestJS)
 
-*Status: Accepted — domain functionality consolidated on NestJS (updated 2026-07-04; see addendum)*
+*Status: Superseded by [ADR-0005](./0005-retire-django-backend.md) (2026-12-16). Previously: Accepted — domain functionality consolidated on NestJS (2026-07-04 addendum)*
 *Date: 2026-04-24*
 *Deciders: Bosco*
 
