@@ -20,6 +20,19 @@ import { PostingKey } from '../../finance/posting/posting-keys';
 import { TransactionType } from '../../finance/entities/general-ledger.entity';
 import { ChartOfAccounts } from '../../finance/entities/chart-of-accounts.entity';
 import { DEFAULT_CHART_OF_ACCOUNTS } from '../../finance/data/default-chart-of-accounts.data';
+import { PrismaService } from '../../prisma/prisma.service';
+import { LoanService } from './loan.service';
+import { AdvanceService } from './advance.service';
+
+/** Loan EMIs and advance instalments due in the payroll month, per employee. */
+interface DueRecovery {
+  kind: 'loan' | 'advance';
+  id: string;
+  reference: string;
+  amount: number;
+  principal: number;
+  interest: number;
+}
 
 const actor = () => TenantContext.current()?.username ?? 'system';
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
@@ -39,6 +52,8 @@ export const PAYROLL_ACCOUNT_CODES = {
   esiPayable: '2160',
   salaryPayable: '2210',
   ptPayable: '2170',
+  employeeAdvances: '1330', // loans and salary advances to employees
+  interestIncome: '7010', // interest on employee loans
 } as const;
 
 /** Statutory rates (India) used when computing a slip. */
@@ -135,7 +150,56 @@ export class PayrollService {
     private readonly employeeRepository: Repository<Employee>,
     private readonly dataSource: DataSource,
     @Optional() private readonly ledger?: LedgerPostingService,
+    @Optional() private readonly prisma?: PrismaService,
+    @Optional() private readonly loans?: LoanService,
+    @Optional() private readonly advances?: AdvanceService,
   ) {}
+
+  /** EMIs and advance instalments falling due between start and end, keyed by employee id. */
+  private async dueRecoveries(start: Date, end: Date): Promise<Map<string, DueRecovery[]>> {
+    const out = new Map<string, DueRecovery[]>();
+    if (!this.prisma) return out;
+    const add = (employeeId: string, r: DueRecovery) => out.set(employeeId, [...(out.get(employeeId) ?? []), r]);
+    const emis = await this.prisma.loanRepayment.findMany({
+      where: {
+        status: 'Pending',
+        dueDate: { gte: start, lte: end },
+        loan: { status: { in: ['Disbursed', 'Active'] } },
+      },
+      include: { loan: true },
+      orderBy: { dueDate: 'asc' },
+    });
+    for (const e of emis) {
+      add(e.loan.employeeId, {
+        kind: 'loan',
+        id: e.id,
+        reference: `${e.loan.loanNumber} EMI ${e.emiNumber}`,
+        amount: round2(e.emiAmount),
+        principal: round2(e.principalAmount),
+        interest: round2(e.emiAmount - e.principalAmount),
+      });
+    }
+    const instalments = await this.prisma.advanceRecovery.findMany({
+      where: {
+        status: 'Pending',
+        dueDate: { gte: start, lte: end },
+        advance: { status: { in: ['Disbursed', 'Repaying'] } },
+      },
+      include: { advance: true },
+      orderBy: { dueDate: 'asc' },
+    });
+    for (const r of instalments) {
+      add(r.advance.employeeId, {
+        kind: 'advance',
+        id: r.id,
+        reference: `${r.advance.advanceNumber} instalment ${r.installmentNumber}`,
+        amount: round2(r.amount),
+        principal: round2(r.amount),
+        interest: 0,
+      });
+    }
+    return out;
+  }
 
   async create(createDto: any): Promise<any> {
     const month = Number(createDto.month);
@@ -218,6 +282,9 @@ export class PayrollService {
       throw new BadRequestException('Only draft payrolls can be processed');
     }
 
+    const end = new Date(`${String(payroll.endDate).slice(0, 10)}T23:59:59.999Z`);
+    const recoveries = await this.dueRecoveries(new Date(`${String(payroll.startDate).slice(0, 10)}T00:00:00.000Z`), end);
+
     return await this.dataSource.transaction(async (manager) => {
       const where: any = { status: In(PAYABLE_STATUSES) };
       let employees = await manager.find(Employee, { where });
@@ -240,9 +307,20 @@ export class PayrollService {
         (await manager.find(Designation)).map((d: any) => [d.id, d.title ?? d.name] as [string, string]),
       );
 
-      const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0 };
+      const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0, recovered: 0 };
       for (const e of employees) {
         const f = computeSlip(Number(e.grossSalary), Number(e.basicSalary ?? 0));
+        // Recover what is due, as long as the net pay stays positive; the rest waits.
+        const taken: DueRecovery[] = [];
+        let net = f.net;
+        for (const r of recoveries.get(e.id) ?? []) {
+          if (r.amount <= net) {
+            taken.push(r);
+            net = round2(net - r.amount);
+          }
+        }
+        const loanTotal = round2(taken.filter((r) => r.kind === 'loan').reduce((t, r) => t + r.amount, 0));
+        const advanceTotal = round2(taken.filter((r) => r.kind === 'advance').reduce((t, r) => t + r.amount, 0));
         const slip = manager.create(SalarySlip, {
           slipNumber: await this.generateSlipNumber(manager),
           payrollId: payroll.id,
@@ -276,9 +354,14 @@ export class PayrollService {
             { component: 'ESI', amount: f.esiEmployee },
             { component: 'Professional Tax', amount: f.professionalTax },
             { component: 'TDS', amount: f.tds },
+            { component: 'Loan EMI', amount: loanTotal },
+            { component: 'Salary advance recovery', amount: advanceTotal },
           ].filter((d) => d.amount > 0),
-          totalDeductions: f.totalDeductions,
-          netSalary: f.net,
+          totalDeductions: round2(f.totalDeductions + loanTotal + advanceTotal),
+          netSalary: net,
+          loan: loanTotal,
+          advance: advanceTotal,
+          metadata: taken.length ? { recoveries: taken } : null,
           pfEmployeeContribution: f.pfEmployee,
           pfEmployerContribution: f.pfEmployer,
           esiEmployeeContribution: f.esiEmployee,
@@ -292,8 +375,9 @@ export class PayrollService {
         await manager.save(SalarySlip, slip);
         totals.gross += f.gross;
         totals.basic += f.basic;
-        totals.deductions += f.totalDeductions;
-        totals.net += f.net;
+        totals.deductions += f.totalDeductions + loanTotal + advanceTotal;
+        totals.net += net;
+        totals.recovered += loanTotal + advanceTotal;
         totals.employer += f.pfEmployer + f.esiEmployer;
         totals.pf += f.pfEmployee;
         totals.esi += f.esiEmployee;
@@ -315,6 +399,7 @@ export class PayrollService {
         esi: round2(totals.esi),
         professionalTax: round2(totals.pt),
         tds: round2(totals.tds),
+        loansAndAdvances: round2(totals.recovered),
         skippedWithoutSalary: unpaid.map((e) => e.employeeCode),
       } as any;
       payroll.status = PayrollStatus.PROCESSED;
@@ -412,7 +497,10 @@ export class PayrollService {
       const pt = sum((s) => s.professionalTax);
       const tds = sum((s) => s.tds);
       const net = sum((s) => s.netSalary);
-      const other = round2(gross + employer - pf - esi - pt - tds - net);
+      const taken = slips.flatMap((s) => ((s.metadata as any)?.recoveries ?? []) as DueRecovery[]);
+      const recoveredPrincipal = round2(taken.reduce((t, r) => t + r.principal, 0));
+      const recoveredInterest = round2(taken.reduce((t, r) => t + r.interest, 0));
+      const other = round2(gross + employer - pf - esi - pt - tds - net - recoveredPrincipal - recoveredInterest);
       const acct = (code: string) => this.account(manager, code);
       const ref = payroll.payrollNumber;
       const journal = await this.ledger!.post(manager, {
@@ -430,6 +518,12 @@ export class PayrollService {
           { accountId: await acct(PAYROLL_ACCOUNT_CODES.esiPayable), credit: esi, description: 'ESI payable' },
           { accountId: await acct(PAYROLL_ACCOUNT_CODES.ptPayable), credit: pt, description: 'Professional tax payable' },
           { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS on salaries payable' },
+          ...(recoveredPrincipal
+            ? [{ accountId: await acct(PAYROLL_ACCOUNT_CODES.employeeAdvances), credit: recoveredPrincipal, description: 'Loans and advances recovered' }]
+            : []),
+          ...(recoveredInterest
+            ? [{ accountId: await acct(PAYROLL_ACCOUNT_CODES.interestIncome), credit: recoveredInterest, description: 'Interest on employee loans' }]
+            : []),
           { accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryPayable), credit: round2(net + other), description: 'Net salaries payable' },
         ],
       });
@@ -450,7 +544,7 @@ export class PayrollService {
     }
     if (!paymentRef?.trim()) throw new BadRequestException('Give the payment reference');
     if (!this.ledger) throw new BadRequestException('Finance posting is not available');
-    return this.dataSource.transaction(async (manager) => {
+    const saved: Payroll = await this.dataSource.transaction(async (manager) => {
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
       const net = round2(slips.reduce((t, s) => t + Number(s.netSalary || 0), 0));
       const journal = await this.ledger!.post(manager, {
@@ -489,6 +583,28 @@ export class PayrollService {
       payroll.bankTransactionId = bankTransactionId || journal.journalNumber;
       return manager.save(Payroll, payroll);
     });
+    await this.settleRecoveries(saved);
+    return saved;
+  }
+
+  /** Mark the EMIs and advance instalments withheld by a paid payroll as deducted. */
+  private async settleRecoveries(payroll: Payroll): Promise<void> {
+    const slips = await this.salarySlipRepository.find({ where: { payrollId: payroll.id } });
+    const failed: string[] = [];
+    for (const slip of slips) {
+      for (const r of ((slip.metadata as any)?.recoveries ?? []) as DueRecovery[]) {
+        try {
+          if (r.kind === 'loan') await this.loans?.processEMIDeduction(r.id, slip.id);
+          else await this.advances?.processRecovery(r.id, slip.id);
+        } catch (e) {
+          failed.push(`${r.reference}: ${(e as Error).message}`);
+        }
+      }
+    }
+    if (failed.length) {
+      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: failed };
+      await this.repository.save(payroll);
+    }
   }
 
   async generatePayAdvice(id: string): Promise<any> {

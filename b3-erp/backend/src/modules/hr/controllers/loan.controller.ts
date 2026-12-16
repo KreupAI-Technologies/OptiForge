@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   Controller,
   Get,
@@ -112,6 +113,20 @@ export class LoanController {
     });
   }
 
+  // Before ':id', which would otherwise swallow this path.
+  @Get('pending-emis')
+  @ApiOperation({ summary: 'Get pending EMIs for a month' })
+  @ApiQuery({ name: 'companyId', required: true })
+  @ApiQuery({ name: 'month', required: true })
+  @ApiQuery({ name: 'year', required: true })
+  @ApiResponse({ status: HttpStatus.OK })
+  async getPendingEMIs(
+    @Query('companyId') companyId: string,
+    @Query('month') month: number,
+    @Query('year') year: number,
+  ) {
+    return this.loanService.getPendingEMIs(companyId, month, year);
+  }
   @Get(':id')
   @ApiOperation({ summary: 'Get loan by ID' })
   @ApiParam({ name: 'id' })
@@ -132,7 +147,7 @@ export class LoanController {
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: EmployeeLoanResponseDto })
   async approveLoan(@Param('id') id: string, @Body() dto: ApproveLoanDto) {
-    return this.loanService.approveLoan(id, dto.approvedBy, dto.approvedAmount);
+    return this.loanService.approveLoan(id, TenantContext.current()?.username ?? 'system', dto.approvedAmount);
   }
 
   @Post(':id/reject')
@@ -182,17 +197,5 @@ export class LoanController {
     return this.loanService.getLoanSummary(companyId);
   }
 
-  @Get('pending-emis')
-  @ApiOperation({ summary: 'Get pending EMIs for a month' })
-  @ApiQuery({ name: 'companyId', required: true })
-  @ApiQuery({ name: 'month', required: true })
-  @ApiQuery({ name: 'year', required: true })
-  @ApiResponse({ status: HttpStatus.OK })
-  async getPendingEMIs(
-    @Query('companyId') companyId: string,
-    @Query('month') month: number,
-    @Query('year') year: number,
-  ) {
-    return this.loanService.getPendingEMIs(companyId, month, year);
-  }
+
 }
