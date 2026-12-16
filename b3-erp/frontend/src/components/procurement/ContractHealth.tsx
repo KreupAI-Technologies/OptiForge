@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
     FileText,
     AlertTriangle,
@@ -14,6 +15,7 @@ import {
 import { vendorService, VendorContract } from '@/services/VendorService'
 
 export function ContractHealth() {
+    const router = useRouter()
     const [expiringContracts, setExpiringContracts] = useState<VendorContract[]>([])
     const [stats, setStats] = useState<any>(null)
     const [loading, setLoading] = useState(true)
@@ -74,7 +76,10 @@ export function ContractHealth() {
                                         <Clock className="h-3 w-3" />
                                         {Math.ceil((new Date(contract.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))} Days left
                                     </div>
-                                    <button className="text-xs text-blue-600 hover:underline font-medium mt-1 flex items-center gap-1 ml-auto">
+                                    <button
+                                        onClick={() => router.push('/procurement/contracts')}
+                                        className="text-xs text-blue-600 hover:underline font-medium mt-1 flex items-center gap-1 ml-auto"
+                                    >
                                         Initiate Renewal <RefreshCw className="h-3 w-3" />
                                     </button>
                                 </div>
@@ -116,7 +121,9 @@ export function ContractHealth() {
                         </div>
                     </div>
 
-                    <button className="w-full py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 hover:bg-black transition-colors">
+                    <button
+                        onClick={() => router.push('/procurement/contracts')}
+                        className="w-full py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold flex items-center justify-center gap-2 hover:bg-black transition-colors">
                         View Repository <ExternalLink className="h-4 w-4" />
                     </button>
                 </div>

@@ -10,6 +10,15 @@ export enum ContractStatus {
     RENEWED = 'renewed',
 }
 
+/** One step in a contract's life: submitted, approved, amended, renewed, terminated, expired. */
+export interface ContractLifecycleEvent {
+    action: 'created' | 'submitted' | 'approved' | 'rejected' | 'amended' | 'renewed' | 'terminated' | 'expired';
+    at: string;
+    by: string;
+    note?: string;
+    details?: Record<string, string | number | boolean | null>;
+}
+
 export enum ContractType {
     FRAMEWORK = 'framework',
     RATE = 'rate',
@@ -124,6 +133,16 @@ export class VendorContract {
 
     @Column({ type: 'text', nullable: true })
     approvalNotes: string;
+
+    // Lifecycle (GAP-23)
+    @Column({ type: 'json', nullable: true })
+    lifecycleHistory: ContractLifecycleEvent[] | null;
+
+    @Column({ type: 'text', nullable: true })
+    terminationReason: string | null;
+
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    department: string | null;
 
     // Metadata
     @Column({ nullable: true, length: 100 })
