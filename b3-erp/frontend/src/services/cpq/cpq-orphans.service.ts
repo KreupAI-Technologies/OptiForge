@@ -1,73 +1,22 @@
-// CPQ orphan-page services.
-//
-// These endpoints return raw JSON arrays from the NestJS backend (no
-// { success, data } envelope), so we fetch them directly against the API base
-// URL rather than through the shared apiClient wrapper.
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-
-// Company scoping header. Falls back to a demo id so pages render in dev.
-function companyHeaders(): Record<string, string> {
-  let companyId = 'demo-company';
-  if (typeof window !== 'undefined') {
-    companyId =
-      localStorage.getItem('companyId') ||
-      localStorage.getItem('x-company-id') ||
-      companyId;
-  }
-  return {
-    'Content-Type': 'application/json',
-    'x-company-id': companyId,
-  };
-}
+// CPQ orphan-page services over the shared apiClient (auth cookie; the
+// backend derives the tenant from the session). Endpoints return bare JSON.
+// Failures throw an Error with the server's message: no silent fallbacks.
+import { apiClient, call } from './http';
 
 async function getJson<T>(path: string): Promise<T[]> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'GET',
-      credentials: 'include',
-      headers: companyHeaders(),
-    });
-    if (!res.ok) return [];
-    const body = await res.json();
-    // Support both raw arrays and { data: [] } envelopes defensively.
-    if (Array.isArray(body)) return body as T[];
-    if (body && Array.isArray(body.data)) return body.data as T[];
-    return [];
-  } catch {
-    return [];
-  }
+  const body = await call<unknown>(() => apiClient.get(path), `Could not load ${path}`);
+  if (Array.isArray(body)) return body as T[];
+  const data = (body as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as T[]) : [];
 }
 
-async function patchJson<T>(path: string, body: unknown): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: companyHeaders(),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`PATCH ${path} failed: ${res.status}`);
-    return (await res.json()) as T;
-  } catch (error) {
-    console.error(`Error patching ${path}:`, error);
-    return null;
-  }
+function patchJson<T>(path: string, body: unknown): Promise<T> {
+  return call<T>(() => apiClient.patch(path, body), `Could not update ${path}`);
 }
 
 async function deleteJson(path: string): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: companyHeaders(),
-    });
-    return res.ok;
-  } catch (error) {
-    console.error(`Error deleting ${path}:`, error);
-    return false;
-  }
+  await call<unknown>(() => apiClient.delete(path), `Could not delete ${path}`);
+  return true;
 }
 
 // ==================== Config Rules (products/rules) ====================
@@ -115,6 +64,14 @@ export interface CPQCompatibilityEntry {
 export const cpqCompatibilityService = {
   findAll: () =>
     getJson<CPQCompatibilityEntry>('/cpq/compatibility-entries'),
+  /** CRUD adapter for the maintenance screen. */
+  list: () => getJson<CPQCompatibilityEntry>('/cpq/compatibility-entries'),
+  create: (data: Partial<CPQCompatibilityEntry>) => postJson<CPQCompatibilityEntry>('/cpq/compatibility-entries', data),
+  update: (id: string, data: Partial<CPQCompatibilityEntry>) =>
+    patchJson<CPQCompatibilityEntry>(`/cpq/compatibility-entries/${id}`, data),
+  remove: async (id: string) => {
+    await deleteJson(`/cpq/compatibility-entries/${id}`);
+  },
 };
 
 // ==================== Cross-sell (guided-selling/cross-sell) ============
@@ -146,20 +103,8 @@ export interface CPQCrossSellRule {
   updatedAt: string;
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: companyHeaders(),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
-    return (await res.json()) as T;
-  } catch (error) {
-    console.error(`Error posting ${path}:`, error);
-    throw error instanceof Error ? error : new Error(`POST ${path} failed`);
-  }
+function postJson<T>(path: string, body: unknown): Promise<T> {
+  return call<T>(() => apiClient.post(path, body), `Could not save ${path}`);
 }
 
 export const cpqCrossSellService = {
@@ -352,7 +297,51 @@ export const cpqNotificationSettingService = {
     const q = settingType ? `?settingType=${settingType}` : '';
     return getJson<CPQNotificationSettingRow>(`/cpq/notification-settings${q}`);
   },
+  create: (data: Partial<CPQNotificationSettingRow>) =>
+    postJson<CPQNotificationSettingRow>('/cpq/notification-settings', data),
+  update: (id: string, data: Partial<CPQNotificationSettingRow>) =>
+    patchJson<CPQNotificationSettingRow>(`/cpq/notification-settings/${id}`, data),
+  remove: async (id: string) => {
+    await deleteJson(`/cpq/notification-settings/${id}`);
+  },
+  /** Sends an email template with sample values to the signed-in user. */
+  sendTest: (id: string) => postJson<{ sentTo: string; title: string }>(`/cpq/notification-settings/${id}/test`, {}),
 };
+
+/**
+ * CRUD adapter over one kind of notification setting row: the row's
+ * `config` keys are flattened into the record and `enabled` reads as isActive.
+ */
+export function notificationRows(settingType: CPQNotificationSettingRow['settingType'], configKeys: string[]) {
+  type Flat = CPQNotificationSettingRow & { isActive: boolean } & Record<string, unknown>;
+  const toFlat = (r: CPQNotificationSettingRow): Flat => ({ ...(r.config ?? {}), ...r, isActive: r.enabled !== false });
+  const toRow = (d: Partial<Flat>): Partial<CPQNotificationSettingRow> => {
+    const config: Record<string, unknown> = {};
+    configKeys.forEach((k) => {
+      if (k in d) config[k] = d[k];
+    });
+    const row: Partial<CPQNotificationSettingRow> = { settingType };
+    if ('name' in d) row.name = d.name ?? null;
+    if ('subject' in d) row.subject = d.subject ?? null;
+    if ('isActive' in d) row.enabled = !!d.isActive;
+    if (Object.keys(config).length) row.config = config;
+    return row;
+  };
+  return {
+    list: async () => (await cpqNotificationSettingService.findAll(settingType)).map(toFlat),
+    create: async (d: Partial<Flat>) => toFlat(await cpqNotificationSettingService.create(toRow(d))),
+    update: async (id: string, d: Partial<Flat>) => {
+      // A partial update (e.g. the active toggle) must not wipe the config.
+      const patch = toRow(d);
+      if (patch.config) {
+        const current = (await cpqNotificationSettingService.findAll(settingType)).find((r) => r.id === id);
+        patch.config = { ...(current?.config ?? {}), ...patch.config };
+      }
+      return toFlat(await cpqNotificationSettingService.update(id, patch));
+    },
+    remove: (id: string) => cpqNotificationSettingService.remove(id),
+  };
+}
 
 // -------- Permission roles (settings/permissions) -----------------------
 

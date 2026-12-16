@@ -11,6 +11,7 @@ import {
   ProductOption,
 } from '../entities/product-configuration.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ProductConfigurationService {
@@ -39,7 +40,8 @@ export class ProductConfigurationService {
     const product = this.productRepository.create({
       ...data,
       companyId,
-    });
+      createdBy: TenantContext.current()?.username ?? null,
+    } as Partial<CPQProduct>);
     return this.productRepository.save(product);
   }
 
@@ -117,9 +119,9 @@ export class ProductConfigurationService {
     return this.optionRepository.save(option);
   }
 
-  async findProductOptions(productId: string): Promise<ProductOption[]> {
+  async findProductOptions(companyId: string, productId: string): Promise<ProductOption[]> {
     return this.optionRepository.find({
-      where: { productId },
+      where: { companyId, productId },
       order: { optionGroupName: 'ASC', sortOrder: 'ASC' },
     });
   }
@@ -158,13 +160,16 @@ export class ProductConfigurationService {
     const bundle = this.bundleRepository.create({
       ...data,
       companyId,
-    });
+      createdBy: TenantContext.current()?.username ?? null,
+    } as Partial<ProductBundle>);
     const savedBundle = await this.bundleRepository.save(bundle);
 
     if (items && items.length > 0) {
-      const bundleItems = items.map((item) =>
+      const bundleItems = items.map(({ id: _id, ...item }, i) =>
         this.bundleItemRepository.create({
           ...item,
+          sortOrder: item.sortOrder ?? i,
+          companyId,
           bundleId: savedBundle.id,
         }),
       );
@@ -200,7 +205,8 @@ export class ProductConfigurationService {
     return bundle;
   }
 
-  async findBundleItems(bundleId: string): Promise<BundleItem[]> {
+  async findBundleItems(companyId: string, bundleId: string): Promise<BundleItem[]> {
+    await this.findBundleById(companyId, bundleId);
     return this.bundleItemRepository.find({
       where: { bundleId },
       relations: ['product'],
@@ -219,13 +225,18 @@ export class ProductConfigurationService {
   }
 
   async updateBundleItems(
+    companyId: string,
     bundleId: string,
     items: Partial<BundleItem>[],
   ): Promise<BundleItem[]> {
+    // The bundle must belong to the caller's company before its items change.
+    await this.findBundleById(companyId, bundleId);
     await this.bundleItemRepository.delete({ bundleId });
-    const newItems = items.map((item) =>
+    const newItems = (Array.isArray(items) ? items : []).map(({ id: _id, bundleId: _b, ...item }, i) =>
       this.bundleItemRepository.create({
         ...item,
+        sortOrder: item.sortOrder ?? i,
+        companyId,
         bundleId,
       }),
     );
@@ -244,7 +255,7 @@ export class ProductConfigurationService {
     items: { productId: string; quantity: number; unitPrice: number; subtotal: number }[];
   }> {
     const bundle = await this.findBundleById(companyId, bundleId);
-    const items = await this.findBundleItems(bundleId);
+    const items = await this.findBundleItems(companyId, bundleId);
 
     let baseTotal = 0;
     const itemDetails = items.map((item) => {
@@ -395,12 +406,18 @@ export class ProductConfigurationService {
     companyId: string,
     data: Partial<ProductConfiguration>,
   ): Promise<ProductConfiguration> {
+    const product = await this.findProductById(companyId, String(data.productId ?? ''));
     const configNumber = await this.generateConfigurationNumber(companyId);
+    const { status: _s, validationErrors: _v, basePrice: _b, optionsTotal: _o, totalPrice: _t, ...rest } = data;
     const configuration = this.configurationRepository.create({
-      ...data,
+      ...rest,
       companyId,
+      currency: product.currency || data.currency,
+      selectedOptions: data.selectedOptions ?? [],
       configurationNumber: configNumber,
-    });
+      status: 'draft',
+      createdBy: TenantContext.current()?.username ?? null,
+    } as Partial<ProductConfiguration>);
     return this.configurationRepository.save(configuration);
   }
 
@@ -430,6 +447,21 @@ export class ProductConfigurationService {
 
     const errors: { field: string; message: string }[] = [];
 
+    // Every required option group needs a selection.
+    const options = await this.findProductOptions(companyId, config.productId);
+    const chosen = new Set((config.selectedOptions ?? []).map((o) => o.optionId));
+    const requiredGroups = new Set(options.filter((o) => o.isRequired && o.isActive !== false).map((o) => o.optionGroupName));
+    for (const group of requiredGroups) {
+      if (!options.some((o) => o.optionGroupName === group && chosen.has(o.id))) {
+        errors.push({ field: group, message: `${group} is required` });
+      }
+    }
+    for (const sel of config.selectedOptions ?? []) {
+      if (!options.some((o) => o.id === sel.optionId)) {
+        errors.push({ field: sel.optionName || sel.optionId, message: 'Option is not offered for this product' });
+      }
+    }
+
     for (const rule of rules) {
       if (rule.ruleType === 'validation') {
         const isValid = this.evaluateRule(rule, config);
@@ -456,12 +488,18 @@ export class ProductConfigurationService {
     const config = await this.findConfigurationById(companyId, configurationId);
     const product = await this.findProductById(companyId, config.productId);
 
+    // Adjustments come from the option catalogue, never from the request.
+    const base = Number(product.basePrice) || 0;
+    const options = await this.findProductOptions(companyId, config.productId);
     let optionsTotal = 0;
-    if (config.selectedOptions) {
-      for (const option of config.selectedOptions) {
-        optionsTotal += Number(option.priceAdjustment) || 0;
-      }
-    }
+    config.selectedOptions = (config.selectedOptions ?? []).map((sel) => {
+      const opt = options.find((o) => o.id === sel.optionId);
+      const raw = Number(opt?.priceAdjustment) || 0;
+      const qty = opt?.selectionType === 'number' ? Math.max(0, Number(sel.value) || 0) : 1;
+      const adjustment = (opt?.priceAdjustmentType === 'percentage' ? (base * raw) / 100 : raw) * qty;
+      optionsTotal += adjustment;
+      return { ...sel, optionName: opt ? `${opt.optionGroupName}: ${opt.optionName}` : sel.optionName, priceAdjustment: Math.round(adjustment * 100) / 100 };
+    });
 
     config.basePrice = Number(product.basePrice);
     config.optionsTotal = optionsTotal;
@@ -476,7 +514,10 @@ export class ProductConfigurationService {
     data: Partial<ProductConfiguration>,
   ): Promise<ProductConfiguration> {
     const config = await this.findConfigurationById(companyId, id);
-    Object.assign(config, data);
+    const { status: _s, validationErrors: _v, basePrice: _b, optionsTotal: _o, totalPrice: _t, configurationNumber: _n, ...rest } = data;
+    Object.assign(config, rest);
+    // A changed selection must be validated and priced again.
+    if (rest.selectedOptions) config.status = 'draft';
     return this.configurationRepository.save(config);
   }
 

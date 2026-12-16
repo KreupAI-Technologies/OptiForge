@@ -21,7 +21,6 @@ import {
   CPQPricingVersion as ApiPricingVersion,
   CPQApprovalMatrixRule as ApiApprovalRule,
   CPQMarginGuardrail as ApiMarginGuardrail,
-  CPQGuidedSellingQuestion as ApiGuidedSellingQuestion,
   CPQDocumentTemplate as ApiDocumentTemplate,
   CPQGeneratedDocument as ApiGeneratedDocument,
 } from '@/services/cpq/cpq-advanced.service';
@@ -29,29 +28,21 @@ import { PricingRulesEngine, PricingRule } from '@/components/cpq/PricingRulesEn
 import { CreateRuleModal, EditRuleModal, TestRuleModal } from '@/components/cpq/PricingRuleModals';
 import { PricingVersionControl, PricingVersion } from '@/components/cpq/PricingVersionControl';
 import { CreateVersionModal, ViewVersionModal, CompareVersionsModal } from '@/components/cpq/PricingVersionModals';
-import { GuidedSellingWizard, WizardStep, Question, ProductRecommendation, Answer } from '@/components/cpq/GuidedSellingWizard';
-import { RecommendationsModal } from '@/components/cpq/GuidedSellingModals';
-import { ApprovalMatrix, ApprovalThreshold, ApprovalRequest } from '@/components/cpq/ApprovalMatrix';
+import { ApprovalMatrix, ApprovalThreshold } from '@/components/cpq/ApprovalMatrix';
 import { CreateThresholdModal, EditThresholdModal, ViewRequestModal } from '@/components/cpq/ApprovalModals';
 import { DocumentGenerator, DocumentTemplate, GeneratedDocument } from '@/components/cpq/DocumentGenerator';
 import { CreateTemplateModal, GenerateDocumentModal, ViewDocumentModal, PreviewTemplateModal } from '@/components/cpq/DocumentModals';
-import { ESignatureIntegration, SignatureDocument } from '@/components/cpq/ESignatureIntegration';
-import { UploadDocumentModal, ViewDocumentDetailModal, ViewAuditTrailModal } from '@/components/cpq/ESignatureModals';
+import Link from 'next/link';
 import { MarginAnalysis, QuoteMarginAnalysis, MarginGuardrail } from '@/components/cpq/MarginAnalysis';
-import { GuardrailModal, ViewQuoteDetailModal, OptimizeMarginModal } from '@/components/cpq/MarginAnalysisModals';
+import { GuardrailModal, ViewQuoteDetailModal } from '@/components/cpq/MarginAnalysisModals';
 import { exportToCsv } from '@/lib/export';
 
 // Live APIs: pricing-rules (/cpq/pricing/rules), version-control
-// (/cpq/advanced/pricing-versions), approval matrix
-// (/cpq/advanced/approval-matrix), guided-selling
-// (/cpq/advanced/guided-selling), and margin-guardrails
-// (/cpq/advanced/margin-guardrails).
-// The Document Generator tab is live: templates (/cpq/advanced/documents/templates),
-// generated documents (/cpq/advanced/documents, /cpq/advanced/documents/generate)
-// and file export (/cpq/advanced/documents/:id/export).
-// The remaining collections (approval requests, e-signature documents, and quote
-// margin analyses) have no backend entity in this cluster yet — they render empty
-// until those endpoints exist.
+// (/cpq/advanced/pricing-versions, activate/archive), approval matrix
+// (/cpq/advanced/approval-matrix), margin-guardrails
+// (/cpq/advanced/margin-guardrails) and the document generator
+// (/cpq/advanced/documents*). Guided selling and e-signature link to the pages
+// that own them; approval requests are decided in the CPQ approval inbox.
 
 // ---- Pricing-rule mapping between the backend PricingRule entity and the
 // PricingRulesEngine component model ----
@@ -59,23 +50,27 @@ import { exportToCsv } from '@/lib/export';
 const ruleTypeToApi = (t: PricingRule['type']): ApiPricingRule['ruleType'] => {
   switch (t) {
     case 'discount':
-      return 'discount';
+      return 'markdown';
     case 'markup':
       return 'markup';
+    case 'price_override':
+      return 'fixed_price';
     case 'volume':
-      return 'volume';
+      return 'tiered';
     default:
-      return 'promotional';
+      return 'formula';
   }
 };
 
 const apiToRuleType = (t: ApiPricingRule['ruleType']): PricingRule['type'] => {
   switch (t) {
-    case 'discount':
+    case 'markdown':
       return 'discount';
     case 'markup':
       return 'markup';
-    case 'volume':
+    case 'fixed_price':
+      return 'price_override';
+    case 'tiered':
       return 'volume';
     default:
       return 'bundle';
@@ -84,60 +79,53 @@ const apiToRuleType = (t: ApiPricingRule['ruleType']): PricingRule['type'] => {
 
 const apiRuleToComponent = (r: ApiPricingRule): PricingRule => ({
   id: r.id,
-  name: r.ruleName,
-  description: r.formulaExpression,
+  name: r.name,
+  description: r.description ?? r.formula ?? undefined,
   type: apiToRuleType(r.ruleType),
   priority: Number(r.priority) || 1,
   status: r.isActive ? 'active' : 'inactive',
   conditions: (r.conditions ?? []).map((c, i) => ({
     id: `c${i}`,
     field: c.field,
-    operator: (c.operator === 'not_equals' || c.operator === 'not_in'
-      ? 'equals'
-      : c.operator) as PricingRule['conditions'][number]['operator'],
+    operator: (['equals', 'greater_than', 'less_than', 'between', 'in', 'contains'].includes(c.operator)
+      ? c.operator
+      : 'equals') as PricingRule['conditions'][number]['operator'],
     value: c.value,
   })),
   actions: [
     {
       type:
-        r.adjustmentType === 'fixed'
-          ? 'add_amount'
-          : r.adjustmentType === 'formula'
-            ? 'multiply'
-            : 'add_discount',
-      value: Number(r.adjustmentValue) || 0,
+        r.ruleType === 'fixed_price'
+          ? 'set_price'
+          : r.valueType === 'fixed'
+            ? 'add_amount'
+            : r.ruleType === 'formula'
+              ? 'multiply'
+              : 'add_discount',
+      value: Number(r.value) || 0,
       applyTo: 'total',
     },
   ],
-  validFrom: r.validFrom,
-  validTo: r.validTo,
+  validFrom: r.effectiveFrom ?? undefined,
+  validTo: r.effectiveUntil ?? undefined,
   createdBy: '',
-  createdAt: r.createdAt,
-  lastModified: r.updatedAt,
+  createdAt: r.createdAt ?? '',
+  lastModified: r.updatedAt ?? '',
 });
 
 const componentRuleToApiPayload = (r: Partial<PricingRule>): Partial<ApiPricingRule> => {
   const action = r.actions?.[0];
-  const adjustmentType: ApiPricingRule['adjustmentType'] =
-    action?.type === 'add_amount' || action?.type === 'set_price'
-      ? 'fixed'
-      : action?.type === 'multiply'
-        ? 'formula'
-        : 'percentage';
   return {
-    ruleName: r.name ?? '',
+    name: r.name ?? '',
+    description: r.description ?? null,
     ruleType: ruleTypeToApi(r.type ?? 'discount'),
+    applyTo: 'global',
     priority: r.priority ?? 1,
-    conditions: (r.conditions ?? []).map((c) => ({
-      field: c.field,
-      operator: c.operator as ApiPricingRule['conditions'][number]['operator'],
-      value: c.value,
-    })),
-    adjustmentType,
-    adjustmentValue: Number(action?.value) || 0,
-    formulaExpression: r.description,
-    validFrom: r.validFrom,
-    validTo: r.validTo,
+    conditions: (r.conditions ?? []).map((c) => ({ field: c.field, operator: c.operator, value: c.value })),
+    valueType: action?.type === 'add_amount' || action?.type === 'set_price' ? 'fixed' : 'percentage',
+    value: Number(action?.value) || 0,
+    effectiveFrom: r.validFrom || null,
+    effectiveUntil: r.validTo || null,
     isActive: r.status === 'active',
   };
 };
@@ -175,7 +163,6 @@ const componentVersionToApiPayload = (
   totalItems: v.totalItems ?? 0,
   avgPriceChange: v.avgPriceChange ?? 0,
   notes: v.notes,
-  createdBy: v.createdBy,
   scheduledFor: v.scheduledFor,
 });
 
@@ -229,55 +216,27 @@ const componentGuardrailToApiPayload = (
   description: g.description,
 });
 
-// ---- Guided Selling mappers (live /cpq/advanced/guided-selling) ----
-// Backend questions map onto the wizard's Question shape; every persisted
-// question becomes a single-step wizard question.
-const apiQuestionToWizardQuestion = (q: ApiGuidedSellingQuestion): Question => ({
-  id: q.id,
-  title: q.title,
-  description: q.description,
-  type:
-    q.questionType === 'multiple'
-      ? 'multiple'
-      : q.questionType === 'number'
-        ? 'number'
-        : q.questionType === 'boolean'
-          ? 'boolean'
-          : q.questionType === 'range'
-            ? 'range'
-            : q.questionType === 'text'
-              ? 'text'
-              : 'single',
-  required: q.required,
-  options: (q.options ?? []).map((o, i) => ({
-    id: `${q.id}-opt-${i}`,
-    label: o.label,
-    value: o.value,
-    recommended: o.recommended,
-  })),
-  helpText: q.helpText,
-});
-
 // ---- Document Generator mappers (live /cpq/advanced/documents*) ----
 const apiTemplateToComponent = (t: ApiDocumentTemplate): DocumentTemplate => ({
   id: t.id,
   name: t.name,
   description: t.description || '',
   type: (t.documentType as DocumentTemplate['type']) || 'quote',
-  status: (t.status as DocumentTemplate['status']) || 'draft',
+  status: t.isActive === false ? 'archived' : 'active',
   fields: [],
-  sections: (t.sections ?? []).map((s, i) => ({
-    id: s.id || `section-${i}`,
-    title: s.title,
-    content: s.content,
-    order: s.order ?? i,
-    editable: s.editable ?? true,
+  content: t.content ?? '',
+  sections: (t.sections ?? []).map((sec, i) => ({
+    id: `section-${i}`,
+    title: sec.title,
+    content: sec.body,
+    order: i,
+    editable: true,
   })),
-  createdBy: t.createdBy || '',
+  createdBy: '',
   createdAt: t.createdAt,
   lastModified: t.updatedAt,
-  usageCount: Number(t.usageCount) || 0,
-  version: t.version || '1.0',
+  usageCount: 0,
+  version: '',
 });
 
 const apiDocumentToComponent = (d: ApiGeneratedDocument): GeneratedDocument => ({
@@ -297,6 +256,25 @@ const apiDocumentToComponent = (d: ApiGeneratedDocument): GeneratedDocument => (
   createdAt: d.createdAt,
   expiresAt: d.expiresAt,
 });
+
+function LinkPanel({ intro, links }: { intro: string; links: { href: string; label: string; text: string }[] }) {
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-4">
+      <p className="mb-3 text-sm text-gray-600">{intro}</p>
+      <div className="grid gap-2 md:grid-cols-3">
+        {links.map((l) => (
+          <Link key={l.href} href={l.href} className="flex items-start justify-between gap-2 rounded-lg border border-gray-200 p-3 hover:border-blue-400 hover:bg-blue-50">
+            <span>
+              <span className="block font-medium text-gray-900">{l.label}</span>
+              <span className="block text-xs text-gray-500">{l.text}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-gray-400" />
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function CPQAdvancedFeaturesPage() {
   const [activeTab, setActiveTab] = useState<string>('pricing-rules');
@@ -387,40 +365,12 @@ export default function CPQAdvancedFeaturesPage() {
   const [selectedVersion, setSelectedVersion] = useState<PricingVersion | null>(null);
   const [compareVersions, setCompareVersions] = useState<{ v1: PricingVersion | null; v2: PricingVersion | null }>({ v1: null, v2: null });
 
-  // Guided Selling State
-  const [isRecommendationsModalOpen, setIsRecommendationsModalOpen] = useState(false);
-  const [wizardAnswers, setWizardAnswers] = useState<Answer[]>([]);
-  const [recommendations, setRecommendations] = useState<ProductRecommendation[]>([]);
-  // Persisted guided-selling questions (live /cpq/advanced/guided-selling).
-  const [guidedQuestions, setGuidedQuestions] = useState<Question[]>([]);
-  const [guidedLoading, setGuidedLoading] = useState(true);
-  const [guidedError, setGuidedError] = useState<string | null>(null);
-
-  const loadGuidedQuestions = async () => {
-    setGuidedLoading(true);
-    setGuidedError(null);
-    try {
-      const apiQuestions = await cpqAdvancedService.findAllGuidedSellingQuestions();
-      setGuidedQuestions((apiQuestions ?? []).map(apiQuestionToWizardQuestion));
-    } catch (err) {
-      setGuidedError(err instanceof Error ? err.message : 'Failed to load guided-selling questions');
-      setGuidedQuestions([]);
-    } finally {
-      setGuidedLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadGuidedQuestions();
-  }, []);
-
   // Approval Workflows State
   // Thresholds (the approval matrix) are loaded from /cpq/advanced/approval-matrix.
-  // Approval requests remain sample data (no request backend in this cluster).
+  // Approval requests themselves live in the CPQ approval inbox (/cpq/workflow/approvals).
   const [thresholds, setThresholds] = useState<ApprovalThreshold[]>([]);
   const [thresholdsLoading, setThresholdsLoading] = useState(true);
   const [thresholdsError, setThresholdsError] = useState<string | null>(null);
-  const [approvalRequests, setApprovalRequests] = useState<ApprovalRequest[]>([]);
 
   const loadThresholds = async () => {
     setThresholdsLoading(true);
@@ -441,9 +391,7 @@ export default function CPQAdvancedFeaturesPage() {
   }, []);
   const [isCreateThresholdModalOpen, setIsCreateThresholdModalOpen] = useState(false);
   const [isEditThresholdModalOpen, setIsEditThresholdModalOpen] = useState(false);
-  const [isViewRequestModalOpen, setIsViewRequestModalOpen] = useState(false);
   const [selectedThreshold, setSelectedThreshold] = useState<ApprovalThreshold | null>(null);
-  const [selectedRequest, setSelectedRequest] = useState<ApprovalRequest | null>(null);
 
   // Document Generation State (loaded from /cpq/advanced/documents*)
   const [templates, setTemplates] = useState<DocumentTemplate[]>([]);
@@ -481,13 +429,6 @@ export default function CPQAdvancedFeaturesPage() {
     loadDocuments();
   }, []);
 
-  // E-Signature State
-  const [signatureDocs, setSignatureDocs] = useState<SignatureDocument[]>([]);
-  const [isUploadDocModalOpen, setIsUploadDocModalOpen] = useState(false);
-  const [isViewDocDetailModalOpen, setIsViewDocDetailModalOpen] = useState(false);
-  const [isViewAuditTrailModalOpen, setIsViewAuditTrailModalOpen] = useState(false);
-  const [selectedSignatureDoc, setSelectedSignatureDoc] = useState<SignatureDocument | null>(null);
-
   // Margin Analysis State
   const [quotes, setQuotes] = useState<QuoteMarginAnalysis[]>([]);
   // Guardrails are loaded from /cpq/advanced/margin-guardrails.
@@ -514,7 +455,6 @@ export default function CPQAdvancedFeaturesPage() {
   }, []);
   const [isGuardrailModalOpen, setIsGuardrailModalOpen] = useState(false);
   const [isViewQuoteModalOpen, setIsViewQuoteModalOpen] = useState(false);
-  const [isOptimizeMarginModalOpen, setIsOptimizeMarginModalOpen] = useState(false);
   const [selectedGuardrail, setSelectedGuardrail] = useState<MarginGuardrail | null>(null);
   const [selectedQuote, setSelectedQuote] = useState<QuoteMarginAnalysis | null>(null);
   const targetMargin = 30;
@@ -575,7 +515,7 @@ export default function CPQAdvancedFeaturesPage() {
     try {
       await cpqPricingService.createRule({
         ...componentRuleToApiPayload(rule),
-        ruleName: `${rule.name} (Copy)`,
+        name: `${rule.name} (Copy)`,
         isActive: false,
       });
       await loadRules();
@@ -612,47 +552,33 @@ export default function CPQAdvancedFeaturesPage() {
   const handleSaveNewVersion = async (newVersion: Partial<PricingVersion>) => {
     setVersionsError(null);
     try {
-      await cpqAdvancedService.createPricingVersion(
-        componentVersionToApiPayload({
-          ...newVersion,
-          createdBy: newVersion.createdBy || 'Current User',
-        }),
-      );
+      await cpqAdvancedService.createPricingVersion(componentVersionToApiPayload(newVersion));
       await loadVersions();
     } catch (err) {
       setVersionsError(err instanceof Error ? err.message : 'Failed to create pricing version');
     }
   };
 
-  const handleActivateVersion = (versionId: string) => {
-    if (confirm('Activate this version? This will make it the current active version.')) {
-      setVersions(versions.map(v => {
-        if (v.id === versionId) {
-          return {
-            ...v,
-            status: 'active' as const,
-            activatedAt: new Date().toISOString(),
-            lastModified: new Date().toISOString()
-          };
-        }
-        // Deactivate current active version
-        if (v.status === 'active') {
-          return { ...v, status: 'superseded' as const };
-        }
-        return v;
-      }));
-      setCurrentVersion(versionId);
+  const handleActivateVersion = async (versionId: string) => {
+    if (!confirm('Activate this version? The current active version will be superseded.')) return;
+    setVersionsError(null);
+    try {
+      await cpqAdvancedService.activatePricingVersion(versionId);
+      await loadVersions();
+    } catch (err) {
+      setVersionsError(err instanceof Error ? err.message : 'Failed to activate the version');
     }
   };
 
-  const handleArchiveVersion = (versionId: string) => {
+  const handleArchiveVersion = async (versionId: string) => {
     const version = versions.find(v => v.id === versionId);
-    if (version && confirm(`Archive version "${version.version}"?`)) {
-      setVersions(versions.map(v =>
-        v.id === versionId
-          ? { ...v, status: 'archived' as const, lastModified: new Date().toISOString() }
-          : v
-      ));
+    if (!version || !confirm(`Archive version "${version.version}"?`)) return;
+    setVersionsError(null);
+    try {
+      await cpqAdvancedService.archivePricingVersion(versionId);
+      await loadVersions();
+    } catch (err) {
+      setVersionsError(err instanceof Error ? err.message : 'Failed to archive the version');
     }
   };
 
@@ -673,31 +599,25 @@ export default function CPQAdvancedFeaturesPage() {
     }
   };
 
-  const handleDuplicateVersion = (versionId: string) => {
+  const handleDuplicateVersion = async (versionId: string) => {
     const version = versions.find(v => v.id === versionId);
-    if (version) {
-      const duplicatedVersion: PricingVersion = {
+    if (!version) return;
+    setVersionsError(null);
+    try {
+      await cpqAdvancedService.createPricingVersion(componentVersionToApiPayload({
         ...version,
-        id: `version-${Date.now()}`,
         version: `${version.version}-copy`,
         name: `${version.name} (Copy)`,
         status: 'draft',
-        createdAt: new Date().toISOString(),
-        lastModified: new Date().toISOString(),
-        activatedAt: undefined,
-        approvedBy: undefined,
-        approvedAt: undefined
-      };
-      setVersions([duplicatedVersion, ...versions]);
+      }));
+      await loadVersions();
+    } catch (err) {
+      setVersionsError(err instanceof Error ? err.message : 'Failed to duplicate the version');
     }
   };
 
-  const handleRollbackVersion = (versionId: string) => {
-    const version = versions.find(v => v.id === versionId);
-    if (version && confirm(`Rollback to version "${version.version}"? This will reactivate this version.`)) {
-      handleActivateVersion(versionId);
-    }
-  };
+  // Rolling back is re-activating an earlier version.
+  const handleRollbackVersion = (versionId: string) => handleActivateVersion(versionId);
 
   const handleExportVersion = (versionId: string) => {
     const version = versions.find(v => v.id === versionId);
@@ -711,26 +631,6 @@ export default function CPQAdvancedFeaturesPage() {
       a.click();
       URL.revokeObjectURL(url);
     }
-  };
-
-  // Guided Selling Handlers
-  const handleWizardComplete = (answers: Answer[], productRecommendations: ProductRecommendation[]) => {
-    setWizardAnswers(answers);
-    setRecommendations(productRecommendations);
-    setIsRecommendationsModalOpen(true);
-  };
-
-  const handleWizardCancel = () => {
-    if (confirm('Are you sure you want to cancel? All your answers will be lost.')) {
-      // Reset wizard state if needed
-      setWizardAnswers([]);
-      setRecommendations([]);
-    }
-  };
-
-  const handleSelectRecommendation = (recommendation: ProductRecommendation) => {
-    console.log('Selected recommendation:', recommendation);
-    // In a real app, this would add to cart or create a quote
   };
 
   // Approval Workflows Handlers
@@ -756,139 +656,86 @@ export default function CPQAdvancedFeaturesPage() {
     }
   };
 
-  const handleSaveEditedThreshold = (updatedThreshold: ApprovalThreshold) => {
-    setThresholds(thresholds.map(t => t.id === updatedThreshold.id ? updatedThreshold : t));
+  const handleSaveEditedThreshold = async (updatedThreshold: ApprovalThreshold) => {
+    setThresholdsError(null);
+    try {
+      await cpqAdvancedService.updateApprovalRule(updatedThreshold.id, thresholdToApiPayload(updatedThreshold));
+      await loadThresholds();
+    } catch (err) {
+      setThresholdsError(err instanceof Error ? err.message : 'Failed to save approval rule');
+    }
   };
 
-  const handleDeleteThreshold = (thresholdId: string) => {
+  const handleDeleteThreshold = async (thresholdId: string) => {
     const threshold = thresholds.find(t => t.id === thresholdId);
-    if (threshold && confirm(`Delete threshold "${threshold.name}"?`)) {
-      setThresholds(thresholds.filter(t => t.id !== thresholdId));
-    }
-  };
-
-  const handleApprove = (requestId: string, comments?: string) => {
-    setApprovalRequests(approvalRequests.map(request => {
-      if (request.id === requestId) {
-        const updatedApprovers = request.approvers.map(approver => {
-          if (approver.role === 'director' && approver.status === 'pending') {
-            return {
-              ...approver,
-              status: 'approved' as const,
-              respondedAt: new Date().toISOString(),
-              comments: comments || 'Approved'
-            };
-          }
-          return approver;
-        });
-
-        // Check if all approvers have approved
-        const allApproved = updatedApprovers.every(a => a.status === 'approved');
-
-        return {
-          ...request,
-          approvers: updatedApprovers,
-          status: allApproved ? 'approved' as const : request.status
-        };
-      }
-      return request;
-    }));
-  };
-
-  const handleReject = (requestId: string, comments: string) => {
-    setApprovalRequests(approvalRequests.map(request => {
-      if (request.id === requestId) {
-        const updatedApprovers = request.approvers.map(approver => {
-          if (approver.role === 'director' && approver.status === 'pending') {
-            return {
-              ...approver,
-              status: 'rejected' as const,
-              respondedAt: new Date().toISOString(),
-              comments
-            };
-          }
-          return approver;
-        });
-
-        return {
-          ...request,
-          approvers: updatedApprovers,
-          status: 'rejected' as const
-        };
-      }
-      return request;
-    }));
-  };
-
-  const handleEscalate = (requestId: string) => {
-    if (confirm('Escalate this approval request to the next level?')) {
-      setApprovalRequests(approvalRequests.map(request =>
-        request.id === requestId
-          ? { ...request, status: 'escalated' as const, escalatedAt: new Date().toISOString() }
-          : request
-      ));
-    }
-  };
-
-  const handleViewRequest = (requestId: string) => {
-    const request = approvalRequests.find(r => r.id === requestId);
-    if (request) {
-      setSelectedRequest(request);
-      setIsViewRequestModalOpen(true);
+    if (!threshold || !confirm(`Delete threshold "${threshold.name}"?`)) return;
+    setThresholdsError(null);
+    try {
+      await cpqAdvancedService.deleteApprovalRule(thresholdId);
+      await loadThresholds();
+    } catch (err) {
+      setThresholdsError(err instanceof Error ? err.message : 'Failed to delete approval rule');
     }
   };
 
   // Document Generation Handlers
   const handleCreateTemplate = () => {
+    setSelectedTemplate(null);
     setIsCreateTemplateModalOpen(true);
   };
 
-  const handleSaveNewTemplate = async (newTemplate: Partial<DocumentTemplate>) => {
+  const templatePayload = (t: Partial<DocumentTemplate>) => ({
+    name: t.name || '',
+    description: t.description,
+    documentType: t.type || 'quote',
+    content: t.content,
+    isActive: t.status !== 'archived',
+    sections: (t.sections ?? []).map((sec) => ({ title: sec.title, body: sec.content })),
+  });
+
+  const runTemplateAction = async (action: () => Promise<unknown>, failure: string) => {
     setDocumentsActionError(null);
     try {
-      await cpqAdvancedService.createDocumentTemplate({
-        name: newTemplate.name || '',
-        description: newTemplate.description,
-        documentType: newTemplate.type || 'quote',
-        sections: (newTemplate.sections ?? []).map((s) => ({
-          id: s.id,
-          title: s.title,
-          content: s.content,
-          order: s.order,
-          editable: s.editable,
-        })),
-      });
+      await action();
       await loadDocuments();
     } catch (err) {
-      setDocumentsActionError(err instanceof Error ? err.message : 'Failed to create template');
+      setDocumentsActionError(err instanceof Error ? err.message : failure);
     }
   };
 
+  const handleSaveNewTemplate = (newTemplate: Partial<DocumentTemplate>) =>
+    selectedTemplate && isCreateTemplateModalOpen
+      ? runTemplateAction(
+          () => cpqAdvancedService.updateDocumentTemplate(selectedTemplate.id, templatePayload(newTemplate)),
+          'Failed to save template',
+        )
+      : runTemplateAction(
+          () => cpqAdvancedService.createDocumentTemplate(templatePayload(newTemplate)),
+          'Failed to create template',
+        );
+
   const handleEditTemplate = (templateId: string) => {
-    console.log('Edit template:', templateId);
-    // In production, this would open an edit modal
+    const template = templates.find(t => t.id === templateId);
+    if (template) {
+      setSelectedTemplate(template);
+      setIsCreateTemplateModalOpen(true);
+    }
   };
 
   const handleDeleteTemplate = (templateId: string) => {
     const template = templates.find(t => t.id === templateId);
     if (template && confirm(`Delete template "${template.name}"?`)) {
-      setTemplates(templates.filter(t => t.id !== templateId));
+      runTemplateAction(() => cpqAdvancedService.deleteDocumentTemplate(templateId), 'Failed to delete template');
     }
   };
 
   const handleDuplicateTemplate = (templateId: string) => {
     const template = templates.find(t => t.id === templateId);
     if (template) {
-      const duplicated: DocumentTemplate = {
-        ...template,
-        id: `template-${Date.now()}`,
-        name: `${template.name} (Copy)`,
-        status: 'draft',
-        createdAt: new Date().toISOString(),
-        lastModified: new Date().toISOString(),
-        usageCount: 0
-      };
-      setTemplates([...templates, duplicated]);
+      runTemplateAction(
+        () => cpqAdvancedService.createDocumentTemplate(templatePayload({ ...template, name: `${template.name} (Copy)` })),
+        'Failed to duplicate template',
+      );
     }
   };
 
@@ -915,7 +762,6 @@ export default function CPQAdvancedFeaturesPage() {
           expiresInDays: data.expiresInDays,
           templateName: data.templateName,
         },
-        generatedBy: 'Current User',
       });
       await loadDocuments();
     } catch (err) {
@@ -941,12 +787,8 @@ export default function CPQAdvancedFeaturesPage() {
   };
 
   const handleSendDocument = (documentId: string) => {
-    if (confirm('Send this document to the customer?')) {
-      setDocuments(documents.map(d =>
-        d.id === documentId
-          ? { ...d, status: 'sent' as const, sentAt: new Date().toISOString() }
-          : d
-      ));
+    if (confirm('Mark this document as sent to the customer?')) {
+      runTemplateAction(() => cpqAdvancedService.markDocumentSent(documentId), 'Failed to update the document');
     }
   };
 
@@ -955,164 +797,6 @@ export default function CPQAdvancedFeaturesPage() {
     if (template) {
       setSelectedTemplate(template);
       setIsPreviewTemplateModalOpen(true);
-    }
-  };
-
-  // E-Signature Handlers
-  const handleUploadSignatureDocument = () => {
-    setIsUploadDocModalOpen(true);
-  };
-
-  const handleSaveUploadedDocument = (data: any) => {
-    const newDoc: SignatureDocument = {
-      id: `esig-${Date.now()}`,
-      title: data.title,
-      description: data.description,
-      status: 'draft',
-      documentType: data.documentType,
-      fileUrl: `/documents/${data.fileName}`,
-      fileName: data.fileName,
-      fileSize: data.fileSize,
-      signers: data.signers,
-      createdBy: 'Current User',
-      createdAt: new Date().toISOString(),
-      expiresAt: data.expiresAt,
-      remindersSent: 0,
-      securityOptions: data.securityOptions,
-      auditTrail: [
-        {
-          timestamp: new Date().toISOString(),
-          actor: 'Current User',
-          action: 'Document Created',
-          details: `Created document: ${data.title}`,
-        },
-      ],
-      customMessage: data.customMessage,
-      brandingEnabled: data.brandingEnabled,
-    };
-    setSignatureDocs([newDoc, ...signatureDocs]);
-  };
-
-  const handleSendSignatureDocument = (documentId: string) => {
-    if (confirm('Send this document for signature?')) {
-      setSignatureDocs(signatureDocs.map(doc => {
-        if (doc.id === documentId) {
-          const now = new Date().toISOString();
-          return {
-            ...doc,
-            status: 'sent' as const,
-            sentAt: now,
-            signers: doc.signers.map(s => ({ ...s, status: 'sent' as const, sentAt: now })),
-            auditTrail: [
-              ...doc.auditTrail,
-              {
-                timestamp: now,
-                actor: 'Current User',
-                action: 'Document Sent',
-                details: `Sent to ${doc.signers.length} signer(s)`,
-              },
-            ],
-          };
-        }
-        return doc;
-      }));
-    }
-  };
-
-  const handleVoidSignatureDocument = (documentId: string, reason: string) => {
-    setSignatureDocs(signatureDocs.map(doc => {
-      if (doc.id === documentId) {
-        const now = new Date().toISOString();
-        return {
-          ...doc,
-          status: 'voided' as const,
-          voidedAt: now,
-          voidReason: reason,
-          auditTrail: [
-            ...doc.auditTrail,
-            {
-              timestamp: now,
-              actor: 'Current User',
-              action: 'Document Voided',
-              details: reason,
-            },
-          ],
-        };
-      }
-      return doc;
-    }));
-  };
-
-  const handleResendSignatureDocument = (documentId: string) => {
-    if (confirm('Resend this document to all pending signers?')) {
-      setSignatureDocs(signatureDocs.map(doc => {
-        if (doc.id === documentId) {
-          return {
-            ...doc,
-            auditTrail: [
-              ...doc.auditTrail,
-              {
-                timestamp: new Date().toISOString(),
-                actor: 'Current User',
-                action: 'Document Resent',
-                details: 'Resent to pending signers',
-              },
-            ],
-          };
-        }
-        return doc;
-      }));
-    }
-  };
-
-  const handleSendSignatureReminder = (documentId: string, signerId: string) => {
-    const doc = signatureDocs.find(d => d.id === documentId);
-    const signer = doc?.signers.find(s => s.id === signerId);
-
-    if (doc && signer && confirm(`Send reminder to ${signer.name}?`)) {
-      setSignatureDocs(signatureDocs.map(d => {
-        if (d.id === documentId) {
-          return {
-            ...d,
-            remindersSent: d.remindersSent + 1,
-            lastReminderAt: new Date().toISOString(),
-            auditTrail: [
-              ...d.auditTrail,
-              {
-                timestamp: new Date().toISOString(),
-                actor: 'Current User',
-                action: 'Reminder Sent',
-                details: `Reminder sent to ${signer.name}`,
-              },
-            ],
-          };
-        }
-        return d;
-      }));
-    }
-  };
-
-  const handleDownloadSignedDocument = (documentId: string) => {
-    const doc = signatureDocs.find(d => d.id === documentId);
-    if (doc && doc.status === 'signed') {
-      console.log('Downloading signed document:', doc.title);
-      alert(`Downloading signed document: ${doc.title}.pdf`);
-    }
-  };
-
-  const handleViewSignatureDocument = (documentId: string) => {
-    const doc = signatureDocs.find(d => d.id === documentId);
-    if (doc) {
-      setSelectedSignatureDoc(doc);
-      setIsViewDocDetailModalOpen(true);
-    }
-  };
-
-  const handleViewAuditTrail = (documentId: string) => {
-    const doc = signatureDocs.find(d => d.id === documentId);
-    if (doc) {
-      setSelectedSignatureDoc(doc);
-      setIsViewAuditTrailModalOpen(true);
     }
   };
 
@@ -1132,26 +816,28 @@ export default function CPQAdvancedFeaturesPage() {
 
   const handleSaveGuardrail = async (data: MarginGuardrail) => {
     setGuardrailsError(null);
-    if (selectedGuardrail) {
-      // Editing is optimistic — no update endpoint in this cluster yet.
-      setGuardrails(guardrails.map(g => g.id === data.id ? data : g));
-      return;
-    }
     try {
-      await cpqAdvancedService.createMarginGuardrail(
-        componentGuardrailToApiPayload(data),
-      );
+      if (selectedGuardrail) {
+        await cpqAdvancedService.updateMarginGuardrail(selectedGuardrail.id, componentGuardrailToApiPayload(data));
+      } else {
+        await cpqAdvancedService.createMarginGuardrail(componentGuardrailToApiPayload(data));
+      }
       await loadGuardrails();
     } catch (err) {
       setGuardrailsError(err instanceof Error ? err.message : 'Failed to save margin guardrail');
     }
   };
 
-  const handleToggleGuardrail = (guardrailId: string) => {
-    // Optimistic toggle — persisted on next create/reload.
-    setGuardrails(guardrails.map(g =>
-      g.id === guardrailId ? { ...g, enabled: !g.enabled } : g
-    ));
+  const handleToggleGuardrail = async (guardrailId: string) => {
+    const guardrail = guardrails.find(g => g.id === guardrailId);
+    if (!guardrail) return;
+    setGuardrailsError(null);
+    try {
+      await cpqAdvancedService.updateMarginGuardrail(guardrailId, { enabled: !guardrail.enabled });
+      await loadGuardrails();
+    } catch (err) {
+      setGuardrailsError(err instanceof Error ? err.message : 'Failed to update margin guardrail');
+    }
   };
 
   const handleViewQuote = (quoteId: string) => {
@@ -1160,68 +846,6 @@ export default function CPQAdvancedFeaturesPage() {
       setSelectedQuote(quote);
       setIsViewQuoteModalOpen(true);
     }
-  };
-
-  const handleOptimizeMargin = (quoteId: string) => {
-    const quote = quotes.find(q => q.id === quoteId);
-    if (quote) {
-      setSelectedQuote(quote);
-      setIsOptimizeMarginModalOpen(true);
-    }
-  };
-
-  const handleApplyOptimization = (quoteId: string, optimizations: any[]) => {
-    setQuotes(quotes.map(quote => {
-      if (quote.id === quoteId) {
-        const updatedProducts = quote.products.map(product => {
-          const opt = optimizations.find(o => o.productId === product.id);
-          if (opt) {
-            const newSellingPrice = opt.recommendedPrice;
-            const newMarginAmount = newSellingPrice - product.cost;
-            const newMarginPercent = (newMarginAmount / newSellingPrice) * 100;
-            const newTotalRevenue = newSellingPrice * product.quantity;
-            const newTotalCost = product.cost * product.quantity;
-            const newTotalMargin = newTotalRevenue - newTotalCost;
-
-            return {
-              ...product,
-              sellingPrice: newSellingPrice,
-              marginAmount: newMarginAmount,
-              marginPercent: newMarginPercent,
-              totalRevenue: newTotalRevenue,
-              totalMargin: newTotalMargin,
-              discountPercent: ((product.basePrice - newSellingPrice) / product.basePrice) * 100,
-              discountAmount: product.basePrice - newSellingPrice,
-              status: newMarginPercent >= targetMargin + 10 ? 'excellent' as const :
-                      newMarginPercent >= targetMargin ? 'healthy' as const :
-                      newMarginPercent >= targetMargin - 5 ? 'warning' as const :
-                      'critical' as const,
-            };
-          }
-          return product;
-        });
-
-        const newTotalRevenue = updatedProducts.reduce((sum, p) => sum + p.totalRevenue, 0);
-        const newTotalCost = updatedProducts.reduce((sum, p) => sum + p.totalCost, 0);
-        const newTotalMargin = newTotalRevenue - newTotalCost;
-        const newMarginPercent = (newTotalMargin / newTotalRevenue) * 100;
-
-        return {
-          ...quote,
-          products: updatedProducts,
-          totalRevenue: newTotalRevenue,
-          totalCost: newTotalCost,
-          totalMargin: newTotalMargin,
-          marginPercent: newMarginPercent,
-          status: newMarginPercent >= targetMargin + 10 ? 'excellent' as const :
-                  newMarginPercent >= targetMargin ? 'healthy' as const :
-                  newMarginPercent >= targetMargin - 5 ? 'warning' as const :
-                  'critical' as const,
-          lastModified: new Date().toISOString(),
-        };
-      }
-      return quote;
-    }));
   };
 
   const handleExportAnalysis = () => {
@@ -1509,53 +1133,14 @@ export default function CPQAdvancedFeaturesPage() {
         )}
 
         {activeTab === 'guided-selling' && (
-          <>
-            {guidedLoading && (
-              <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-                Loading guided-selling questions…
-              </div>
-            )}
-            {guidedError && !guidedLoading && (
-              <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {guidedError}
-              </div>
-            )}
-            {!guidedLoading && !guidedError && guidedQuestions.length === 0 ? (
-              <div className="rounded-lg border border-gray-200 bg-white p-8 text-center text-sm text-gray-500">
-                No guided-selling questions configured yet.
-              </div>
-            ) : (
-              <GuidedSellingWizard
-                steps={
-                  guidedQuestions.length > 0
-                    ? [
-                        {
-                          id: 'guided-selling-live',
-                          title: 'Product Discovery',
-                          description:
-                            'Answer the qualifying questions to receive tailored recommendations.',
-                          icon: Wand2,
-                          status: 'active',
-                          questions: guidedQuestions,
-                        },
-                      ]
-                    : []
-                }
-                onComplete={handleWizardComplete}
-                onCancel={handleWizardCancel}
-                showRecommendations={true}
-              />
-            )}
-
-            <RecommendationsModal
-              isOpen={isRecommendationsModalOpen}
-              onClose={() => setIsRecommendationsModalOpen(false)}
-              recommendations={recommendations}
-              answers={wizardAnswers}
-              onSelectRecommendation={handleSelectRecommendation}
-            />
-          </>
+          <LinkPanel
+            intro="Guided selling runs on the questionnaires, recommendation rules and the product configurator; the answers there drive real recommendations and draft quotes."
+            links={[
+              { href: '/cpq/guided-selling/questionnaire', label: 'Needs questionnaire', text: 'Run a questionnaire and score the answers' },
+              { href: '/cpq/guided-selling/recommendations', label: 'Recommendation rules', text: 'What to recommend for which answers' },
+              { href: '/cpq/products/configurator', label: 'Product configurator', text: 'Configure, price and turn into a quote' },
+            ]}
+          />
         )}
 
         {activeTab === 'approvals' && (
@@ -1573,16 +1158,16 @@ export default function CPQAdvancedFeaturesPage() {
             )}
             <ApprovalMatrix
               thresholds={thresholds}
-              approvalRequests={approvalRequests}
+              approvalRequests={[]}
               currentUserRole="director"
               onCreateThreshold={handleCreateThreshold}
               onEditThreshold={handleEditThreshold}
               onDeleteThreshold={handleDeleteThreshold}
-              onApprove={handleApprove}
-              onReject={handleReject}
-              onEscalate={handleEscalate}
-              onViewRequest={handleViewRequest}
             />
+            <p className="mt-2 text-sm text-gray-600">
+              Requests raised against these thresholds are decided in the{' '}
+              <Link href="/cpq/workflow/approvals" className="text-blue-600 hover:underline">approval inbox</Link>.
+            </p>
 
             <CreateThresholdModal
               isOpen={isCreateThresholdModalOpen}
@@ -1600,17 +1185,6 @@ export default function CPQAdvancedFeaturesPage() {
               threshold={selectedThreshold}
             />
 
-            <ViewRequestModal
-              isOpen={isViewRequestModalOpen}
-              onClose={() => {
-                setIsViewRequestModalOpen(false);
-                setSelectedRequest(null);
-              }}
-              request={selectedRequest}
-              currentUserRole="director"
-              onApprove={handleApprove}
-              onReject={handleReject}
-            />
           </>
         )}
 
@@ -1648,8 +1222,12 @@ export default function CPQAdvancedFeaturesPage() {
 
             <CreateTemplateModal
               isOpen={isCreateTemplateModalOpen}
-              onClose={() => setIsCreateTemplateModalOpen(false)}
+              onClose={() => {
+                setIsCreateTemplateModalOpen(false);
+                setSelectedTemplate(null);
+              }}
               onSave={handleSaveNewTemplate}
+              initial={selectedTemplate}
             />
 
             <GenerateDocumentModal
@@ -1685,45 +1263,14 @@ export default function CPQAdvancedFeaturesPage() {
         )}
 
         {activeTab === 'e-signature' && (
-          <>
-            <ESignatureIntegration
-              documents={signatureDocs}
-              onSendDocument={handleSendSignatureDocument}
-              onVoidDocument={handleVoidSignatureDocument}
-              onResendDocument={handleResendSignatureDocument}
-              onSendReminder={handleSendSignatureReminder}
-              onDownloadDocument={handleDownloadSignedDocument}
-              onViewDocument={handleViewSignatureDocument}
-              onViewAuditTrail={handleViewAuditTrail}
-              onUploadDocument={handleUploadSignatureDocument}
-            />
-
-            <UploadDocumentModal
-              isOpen={isUploadDocModalOpen}
-              onClose={() => setIsUploadDocModalOpen(false)}
-              onUpload={handleSaveUploadedDocument}
-            />
-
-            <ViewDocumentDetailModal
-              isOpen={isViewDocDetailModalOpen}
-              onClose={() => {
-                setIsViewDocDetailModalOpen(false);
-                setSelectedSignatureDoc(null);
-              }}
-              document={selectedSignatureDoc}
-              onDownload={handleDownloadSignedDocument}
-              onSend={handleSendSignatureDocument}
-            />
-
-            <ViewAuditTrailModal
-              isOpen={isViewAuditTrailModalOpen}
-              onClose={() => {
-                setIsViewAuditTrailModalOpen(false);
-                setSelectedSignatureDoc(null);
-              }}
-              document={selectedSignatureDoc}
-            />
-          </>
+          <LinkPanel
+            intro="Signatures are captured on the proposal and the contract themselves, so the signed state, signer and audit trail stay with the record."
+            links={[
+              { href: '/cpq/proposals/signatures', label: 'Proposal signatures', text: 'Send, track and record proposal sign-off' },
+              { href: '/cpq/contracts/execution', label: 'Contract execution', text: 'Countersign and execute contracts' },
+              { href: '/cpq/workflow/approvals', label: 'Approval inbox', text: 'Pending approvals before signature' },
+            ]}
+          />
         )}
 
         {activeTab === 'margin-analysis' && (
@@ -1747,7 +1294,6 @@ export default function CPQAdvancedFeaturesPage() {
               onToggleGuardrail={handleToggleGuardrail}
               onCreateGuardrail={handleCreateGuardrail}
               onViewQuote={handleViewQuote}
-              onOptimizeMargin={handleOptimizeMargin}
               onExportAnalysis={handleExportAnalysis}
             />
 
@@ -1771,16 +1317,6 @@ export default function CPQAdvancedFeaturesPage() {
               targetMargin={targetMargin}
             />
 
-            <OptimizeMarginModal
-              isOpen={isOptimizeMarginModalOpen}
-              onClose={() => {
-                setIsOptimizeMarginModalOpen(false);
-                setSelectedQuote(null);
-              }}
-              quote={selectedQuote}
-              targetMargin={targetMargin}
-              onApplyOptimization={handleApplyOptimization}
-            />
           </>
         )}
       </div>

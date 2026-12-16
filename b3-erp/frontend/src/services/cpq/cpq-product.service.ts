@@ -1,239 +1,111 @@
-import { apiClient } from '../api/client';
+import { apiClient, apiError } from './http';
+
+const wrap = <T>(p: Promise<T>, msg: string): Promise<T> =>
+  p.catch((e) => {
+    throw apiError(e, msg);
+  });
 
 // ==================== TypeScript Interfaces ====================
 
-export type ProductStatus = 'active' | 'inactive' | 'discontinued';
-
+/** Mirrors backend entities/product-configuration.entity.ts CPQProduct. */
 export interface CPQProduct {
   id: string;
   companyId: string;
   sku: string;
   name: string;
-  description?: string;
+  description?: string | null;
   category: string;
-  subcategory?: string;
+  subCategory?: string | null;
   basePrice: number;
   currency: string;
-  status: ProductStatus;
+  unit?: string | null;
   isConfigurable: boolean;
-  hasOptions: boolean;
-  minQuantity: number;
-  maxQuantity?: number;
-  leadTimeDays: number;
-  imageUrl?: string;
-  specifications?: Record<string, unknown>;
-  tags?: string[];
+  isActive: boolean;
+  images?: { url: string; isPrimary: boolean; altText: string }[] | null;
+  specifications?: { name: string; value: string; unit?: string }[] | null;
+  attributes?: Record<string, unknown> | null;
+  weight?: number | null;
+  manufacturerId?: string | null;
+  manufacturerPartNumber?: string | null;
+  leadTimeDays?: number | null;
+  createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
+/** Mirrors backend ProductOption (cpq_product_options). */
 export interface ProductOption {
   id: string;
   companyId: string;
   productId: string;
   optionGroupName: string;
   optionName: string;
-  optionType: 'single_select' | 'multi_select' | 'text' | 'number' | 'boolean';
+  description?: string | null;
+  selectionType: 'single' | 'multiple' | 'dropdown' | 'text' | 'number';
   isRequired: boolean;
-  priceImpact: number;
-  priceImpactType: 'fixed' | 'percentage';
-  displayOrder: number;
-  values?: { value: string; label: string; priceAdjustment?: number }[];
+  priceAdjustment: number;
+  priceAdjustmentType: 'fixed' | 'percentage';
+  sortOrder: number;
   isActive: boolean;
+  validationRules?: Record<string, unknown> | null;
 }
 
+/** Mirrors backend ProductBundle (cpq_product_bundles). */
 export interface ProductBundle {
   id: string;
   companyId: string;
-  bundleSku: string;
-  bundleName: string;
-  description?: string;
-  bundleType: 'fixed' | 'configurable';
+  bundleCode: string;
+  name: string;
+  description?: string | null;
+  bundleType: 'fixed' | 'configurable' | 'dynamic';
   basePrice: number;
   discountPercentage: number;
-  finalPrice: number;
+  currency: string;
   isActive: boolean;
-  validFrom?: string;
-  validTo?: string;
-  items: BundleItem[];
+  validFrom?: string | null;
+  validUntil?: string | null;
 }
 
 export interface BundleItem {
   id: string;
   bundleId: string;
   productId: string;
-  productName?: string;
+  product?: CPQProduct;
   quantity: number;
+  minQuantity?: number | null;
+  maxQuantity?: number | null;
   isOptional: boolean;
-  priceOverride?: number;
-  displayOrder: number;
+  allowQuantityChange?: boolean;
+  itemDiscountPercentage?: number | null;
+  sortOrder: number;
 }
 
-export interface ConfigurationRule {
-  id: string;
-  companyId: string;
-  ruleName: string;
-  ruleType: 'requires' | 'excludes' | 'recommends' | 'price_adjustment';
-  priority: number;
-  conditions: Record<string, unknown>;
-  actions: Record<string, unknown>;
-  isActive: boolean;
+export interface SelectedOption {
+  optionId: string;
+  optionName: string;
+  value: unknown;
+  priceAdjustment: number;
 }
 
+/** Mirrors backend ProductConfiguration (cpq_product_configurations). */
 export interface ProductConfiguration {
   id: string;
   companyId: string;
+  configurationNumber: string;
+  name?: string | null;
   productId: string;
-  configurationName: string;
-  selectedOptions: Record<string, unknown>;
-  calculatedPrice: number;
-  isValid: boolean;
-  validationErrors?: string[];
-  createdBy: string;
+  customerId?: string | null;
+  quoteId?: string | null;
+  selectedOptions: SelectedOption[];
+  basePrice: number;
+  optionsTotal: number;
+  totalPrice: number;
+  currency: string;
+  status: 'draft' | 'valid' | 'invalid' | 'expired';
+  validationErrors?: { field: string; message: string }[] | null;
+  createdBy?: string | null;
   createdAt: string;
 }
-
-// ==================== Mock Data ====================
-
-const MOCK_PRODUCTS: CPQProduct[] = [
-  {
-    id: 'prod-001',
-    companyId: 'company-001',
-    sku: 'CNC-MILL-5X',
-    name: '5-Axis CNC Milling Machine',
-    description: 'High-precision 5-axis CNC milling machine for complex geometries',
-    category: 'CNC Machines',
-    subcategory: 'Milling',
-    basePrice: 250000,
-    currency: 'USD',
-    status: 'active',
-    isConfigurable: true,
-    hasOptions: true,
-    minQuantity: 1,
-    maxQuantity: 10,
-    leadTimeDays: 90,
-    specifications: { spindleSpeed: '15000 RPM', travelX: '800mm', travelY: '600mm' },
-    tags: ['CNC', 'Milling', 'Precision'],
-    createdAt: '2025-01-01T00:00:00Z',
-    updatedAt: '2025-01-15T00:00:00Z',
-  },
-  {
-    id: 'prod-002',
-    companyId: 'company-001',
-    sku: 'LATHE-CNC-PRO',
-    name: 'CNC Lathe Professional',
-    description: 'Professional grade CNC lathe for precision turning',
-    category: 'CNC Machines',
-    subcategory: 'Lathe',
-    basePrice: 85000,
-    currency: 'USD',
-    status: 'active',
-    isConfigurable: true,
-    hasOptions: true,
-    minQuantity: 1,
-    leadTimeDays: 45,
-    specifications: { swingOver: '400mm', spindleBore: '65mm' },
-    tags: ['CNC', 'Lathe', 'Turning'],
-    createdAt: '2025-01-05T00:00:00Z',
-    updatedAt: '2025-01-10T00:00:00Z',
-  },
-  {
-    id: 'prod-003',
-    companyId: 'company-001',
-    sku: 'ROBOT-WELD-6DOF',
-    name: '6-DOF Industrial Welding Robot',
-    description: 'Six degree of freedom robotic welding system',
-    category: 'Robotics',
-    subcategory: 'Welding',
-    basePrice: 175000,
-    currency: 'USD',
-    status: 'active',
-    isConfigurable: true,
-    hasOptions: true,
-    minQuantity: 1,
-    leadTimeDays: 60,
-    specifications: { reach: '2000mm', payload: '25kg', repeatability: '0.05mm' },
-    tags: ['Robot', 'Welding', 'Automation'],
-    createdAt: '2025-01-08T00:00:00Z',
-    updatedAt: '2025-01-12T00:00:00Z',
-  },
-];
-
-const MOCK_OPTIONS: ProductOption[] = [
-  {
-    id: 'opt-001',
-    companyId: 'company-001',
-    productId: 'prod-001',
-    optionGroupName: 'Spindle Configuration',
-    optionName: 'Spindle Speed',
-    optionType: 'single_select',
-    isRequired: true,
-    priceImpact: 0,
-    priceImpactType: 'fixed',
-    displayOrder: 1,
-    values: [
-      { value: '15000', label: '15,000 RPM (Standard)', priceAdjustment: 0 },
-      { value: '20000', label: '20,000 RPM (High Speed)', priceAdjustment: 15000 },
-      { value: '24000', label: '24,000 RPM (Ultra High Speed)', priceAdjustment: 35000 },
-    ],
-    isActive: true,
-  },
-  {
-    id: 'opt-002',
-    companyId: 'company-001',
-    productId: 'prod-001',
-    optionGroupName: 'Control System',
-    optionName: 'CNC Controller',
-    optionType: 'single_select',
-    isRequired: true,
-    priceImpact: 0,
-    priceImpactType: 'fixed',
-    displayOrder: 2,
-    values: [
-      { value: 'fanuc', label: 'FANUC 31i-B5', priceAdjustment: 0 },
-      { value: 'siemens', label: 'Siemens 840D sl', priceAdjustment: 8000 },
-      { value: 'heidenhain', label: 'Heidenhain TNC 640', priceAdjustment: 12000 },
-    ],
-    isActive: true,
-  },
-  {
-    id: 'opt-003',
-    companyId: 'company-001',
-    productId: 'prod-001',
-    optionGroupName: 'Accessories',
-    optionName: 'Tool Changer',
-    optionType: 'single_select',
-    isRequired: false,
-    priceImpact: 0,
-    priceImpactType: 'fixed',
-    displayOrder: 3,
-    values: [
-      { value: '24', label: '24-Tool Carousel', priceAdjustment: 0 },
-      { value: '40', label: '40-Tool Magazine', priceAdjustment: 12000 },
-      { value: '60', label: '60-Tool Magazine', priceAdjustment: 22000 },
-    ],
-    isActive: true,
-  },
-];
-
-const MOCK_BUNDLES: ProductBundle[] = [
-  {
-    id: 'bundle-001',
-    companyId: 'company-001',
-    bundleSku: 'MACHINING-CENTER-COMPLETE',
-    bundleName: 'Complete Machining Center Package',
-    description: 'Full machining center with CNC mill, tooling, and training',
-    bundleType: 'fixed',
-    basePrice: 295000,
-    discountPercentage: 8,
-    finalPrice: 271400,
-    isActive: true,
-    validFrom: '2025-01-01',
-    items: [
-      { id: 'bi-001', bundleId: 'bundle-001', productId: 'prod-001', quantity: 1, isOptional: false, displayOrder: 1 },
-    ],
-  },
-];
 
 // ==================== Service Class ====================
 
@@ -242,204 +114,156 @@ class CPQProductService {
 
   // Products
   async createProduct(data: Partial<CPQProduct>): Promise<CPQProduct> {
-    try {
-      const response = await apiClient.post<CPQProduct>(this.baseUrl, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error creating product, using mock data:', error);
-      const newProduct: CPQProduct = {
-        id: `prod-${Date.now()}`,
-        companyId: 'company-001',
-        sku: data.sku || `SKU-${Date.now()}`,
-        name: data.name || 'New Product',
-        category: data.category || 'General',
-        basePrice: data.basePrice || 0,
-        currency: data.currency || 'USD',
-        status: 'active',
-        isConfigurable: data.isConfigurable || false,
-        hasOptions: data.hasOptions || false,
-        minQuantity: data.minQuantity || 1,
-        leadTimeDays: data.leadTimeDays || 30,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        ...data,
-      } as CPQProduct;
-      MOCK_PRODUCTS.push(newProduct);
-      return newProduct;
-    }
+    const response = await apiClient.post<CPQProduct>(this.baseUrl, data);
+    return response.data;
   }
 
   async findAllProducts(filters?: {
     category?: string;
-    status?: ProductStatus;
+    isActive?: boolean;
     isConfigurable?: boolean;
+    search?: string;
   }): Promise<CPQProduct[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.category) params.append('category', filters.category);
-      if (filters?.status) params.append('status', filters.status);
-      if (filters?.isConfigurable !== undefined) params.append('isConfigurable', String(filters.isConfigurable));
-      const response = await apiClient.get<CPQProduct[]>(`${this.baseUrl}?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching products, using mock data:', error);
-      let result = [...MOCK_PRODUCTS];
-      if (filters?.category) result = result.filter((p) => p.category === filters.category);
-      if (filters?.status) result = result.filter((p) => p.status === filters.status);
-      if (filters?.isConfigurable !== undefined) result = result.filter((p) => p.isConfigurable === filters.isConfigurable);
-      return result;
-    }
+    const params = new URLSearchParams();
+    if (filters?.category) params.append('category', filters.category);
+    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
+    if (filters?.search) params.append('search', filters.search);
+    if (filters?.isConfigurable !== undefined) params.append('isConfigurable', String(filters.isConfigurable));
+    const response = await apiClient.get<CPQProduct[]>(`${this.baseUrl}?${params.toString()}`);
+    return response.data;
   }
 
   async findProductById(id: string): Promise<CPQProduct> {
-    try {
-      const response = await apiClient.get<CPQProduct>(`${this.baseUrl}/${id}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching product, using mock data:', error);
-      const product = MOCK_PRODUCTS.find((p) => p.id === id);
-      if (!product) throw new Error(`Product with ID ${id} not found`);
-      return product;
-    }
+    const response = await apiClient.get<CPQProduct>(`${this.baseUrl}/${id}`);
+    return response.data;
   }
 
   async updateProduct(id: string, data: Partial<CPQProduct>): Promise<CPQProduct> {
-    try {
-      const response = await apiClient.patch<CPQProduct>(`${this.baseUrl}/${id}`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error updating product, using mock data:', error);
-      const index = MOCK_PRODUCTS.findIndex((p) => p.id === id);
-      if (index === -1) throw new Error(`Product with ID ${id} not found`);
-      MOCK_PRODUCTS[index] = { ...MOCK_PRODUCTS[index], ...data, updatedAt: new Date().toISOString() };
-      return MOCK_PRODUCTS[index];
-    }
+    const response = await apiClient.patch<CPQProduct>(`${this.baseUrl}/${id}`, data);
+    return response.data;
   }
 
   async deleteProduct(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`${this.baseUrl}/${id}`);
-    } catch (error) {
-      console.error('API Error deleting product, using mock data:', error);
-      const index = MOCK_PRODUCTS.findIndex((p) => p.id === id);
-      if (index !== -1) MOCK_PRODUCTS.splice(index, 1);
-    }
+    await apiClient.delete(`${this.baseUrl}/${id}`);
   }
+
+  /** CRUD adapter for the generic maintenance screen. */
+  readonly products = {
+    list: () => wrap(this.findAllProducts(), 'Could not load products'),
+    create: (data: Partial<CPQProduct>) => wrap(this.createProduct(data), 'Could not create the product'),
+    update: (id: string, data: Partial<CPQProduct>) => wrap(this.updateProduct(id, data), 'Could not update the product'),
+    remove: (id: string) => wrap(this.deleteProduct(id), 'Could not delete the product'),
+  };
 
   // Options
-  async findProductOptions(productId: string): Promise<ProductOption[]> {
-    try {
-      const response = await apiClient.get<ProductOption[]>(`${this.baseUrl}/${productId}/options`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching options, using mock data:', error);
-      return MOCK_OPTIONS.filter((o) => o.productId === productId);
-    }
+  findProductOptions(productId: string): Promise<ProductOption[]> {
+    return wrap(apiClient.get<ProductOption[]>(`${this.baseUrl}/${productId}/options`).then((r) => r.data), 'Could not load options');
   }
 
-  async createOption(productId: string, data: Partial<ProductOption>): Promise<ProductOption> {
-    try {
-      const response = await apiClient.post<ProductOption>(`${this.baseUrl}/${productId}/options`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error creating option, using mock data:', error);
-      const newOption: ProductOption = {
-        id: `opt-${Date.now()}`,
-        companyId: 'company-001',
-        productId,
-        optionGroupName: data.optionGroupName || 'New Group',
-        optionName: data.optionName || 'New Option',
-        optionType: data.optionType || 'single_select',
-        isRequired: data.isRequired || false,
-        priceImpact: data.priceImpact || 0,
-        priceImpactType: data.priceImpactType || 'fixed',
-        displayOrder: data.displayOrder || MOCK_OPTIONS.length + 1,
-        isActive: true,
-        ...data,
-      } as ProductOption;
-      MOCK_OPTIONS.push(newOption);
-      return newOption;
-    }
+  createOption(productId: string, data: Partial<ProductOption>): Promise<ProductOption> {
+    return wrap(apiClient.post<ProductOption>(`${this.baseUrl}/${productId}/options`, data).then((r) => r.data), 'Could not create the option');
+  }
+
+  updateOption(id: string, data: Partial<ProductOption>): Promise<ProductOption> {
+    return wrap(apiClient.patch<ProductOption>(`${this.baseUrl}/options/${id}`, data).then((r) => r.data), 'Could not update the option');
+  }
+
+  deleteOption(id: string): Promise<void> {
+    return wrap(apiClient.delete(`${this.baseUrl}/options/${id}`).then(() => undefined), 'Could not delete the option');
   }
 
   // Bundles
-  async findAllBundles(filters?: { isActive?: boolean }): Promise<ProductBundle[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-      const response = await apiClient.get<ProductBundle[]>(`/cpq/bundles?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching bundles, using mock data:', error);
-      let result = [...MOCK_BUNDLES];
-      if (filters?.isActive !== undefined) result = result.filter((b) => b.isActive === filters.isActive);
-      return result;
-    }
+  findAllBundles(filters?: { isActive?: boolean }): Promise<ProductBundle[]> {
+    return wrap(
+      apiClient.get<ProductBundle[]>(`${this.baseUrl}/bundles`, { params: filters }).then((r) => r.data),
+      'Could not load bundles',
+    );
   }
 
-  async findBundleById(id: string): Promise<ProductBundle> {
-    try {
-      const response = await apiClient.get<ProductBundle>(`/cpq/bundles/${id}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching bundle, using mock data:', error);
-      const bundle = MOCK_BUNDLES.find((b) => b.id === id);
-      if (!bundle) throw new Error(`Bundle with ID ${id} not found`);
-      return bundle;
-    }
+  findBundleItems(id: string): Promise<BundleItem[]> {
+    return wrap(apiClient.get<BundleItem[]>(`${this.baseUrl}/bundles/${id}/items`).then((r) => r.data), 'Could not load bundle items');
   }
 
-  async calculateBundlePrice(bundleId: string): Promise<{ basePrice: number; discount: number; finalPrice: number }> {
-    try {
-      const response = await apiClient.get<{ basePrice: number; discount: number; finalPrice: number }>(
-        `/cpq/bundles/${bundleId}/calculate-price`
+  /** CRUD adapter for the bundle screen: items travel with the bundle. */
+  readonly bundles = {
+    list: () => this.findAllBundles(),
+    create: (data: Partial<ProductBundle> & { items?: Partial<BundleItem>[] }) => {
+      const { items, ...bundle } = data;
+      return wrap(
+        apiClient.post<ProductBundle>(`${this.baseUrl}/bundles`, { bundle, items: items ?? [] }).then((r) => r.data),
+        'Could not create the bundle',
       );
-      return response.data;
-    } catch (error) {
-      console.error('API Error calculating bundle price, using mock data:', error);
-      const bundle = MOCK_BUNDLES.find((b) => b.id === bundleId);
-      if (!bundle) throw new Error(`Bundle with ID ${bundleId} not found`);
-      return {
-        basePrice: bundle.basePrice,
-        discount: bundle.basePrice * (bundle.discountPercentage / 100),
-        finalPrice: bundle.finalPrice,
-      };
-    }
+    },
+    update: async (id: string, data: Partial<ProductBundle> & { items?: Partial<BundleItem>[] }) => {
+      const { items, ...bundle } = data;
+      const saved = await wrap(
+        apiClient.patch<ProductBundle>(`${this.baseUrl}/bundles/${id}`, bundle).then((r) => r.data),
+        'Could not update the bundle',
+      );
+      if (items) {
+        await wrap(apiClient.patch(`${this.baseUrl}/bundles/${id}/items`, items), 'Could not update the bundle items');
+      }
+      return saved;
+    },
+    remove: (id: string) =>
+      wrap(apiClient.delete(`${this.baseUrl}/bundles/${id}`).then(() => undefined), 'Could not delete the bundle'),
+  };
+
+  bundlePrice(id: string): Promise<{ baseTotal: number; discountAmount: number; finalPrice: number }> {
+    return wrap(
+      apiClient.get<{ baseTotal: number; discountAmount: number; finalPrice: number }>(`${this.baseUrl}/bundles/${id}/price`).then((r) => r.data),
+      'Could not price the bundle',
+    );
   }
 
-  // Configurations
-  async validateConfiguration(
-    productId: string,
-    selectedOptions: Record<string, unknown>
-  ): Promise<{ isValid: boolean; errors: string[]; warnings: string[] }> {
-    try {
-      const response = await apiClient.post<{ isValid: boolean; errors: string[]; warnings: string[] }>(
-        `${this.baseUrl}/${productId}/validate-configuration`,
-        { selectedOptions }
-      );
-      return response.data;
-    } catch (error) {
-      console.error('API Error validating configuration, using mock data:', error);
-      return { isValid: true, errors: [], warnings: [] };
-    }
+  /** CRUD adapter for one product's options. */
+  optionsOf(productId: string) {
+    return {
+      list: () => this.findProductOptions(productId),
+      create: (data: Partial<ProductOption>) => this.createOption(productId, data),
+      update: (id: string, data: Partial<ProductOption>) => this.updateOption(id, data),
+      remove: (id: string) => this.deleteOption(id),
+    };
   }
 
-  async calculateConfigurationPrice(
-    productId: string,
-    selectedOptions: Record<string, unknown>
-  ): Promise<{ basePrice: number; optionsPrice: number; totalPrice: number }> {
-    try {
-      const response = await apiClient.post<{ basePrice: number; optionsPrice: number; totalPrice: number }>(
-        `${this.baseUrl}/${productId}/calculate-price`,
-        { selectedOptions }
-      );
-      return response.data;
-    } catch (error) {
-      console.error('API Error calculating price, using mock data:', error);
-      const product = MOCK_PRODUCTS.find((p) => p.id === productId);
-      if (!product) throw new Error(`Product with ID ${productId} not found`);
-      return { basePrice: product.basePrice, optionsPrice: 0, totalPrice: product.basePrice };
-    }
+  findBundleById(id: string): Promise<ProductBundle> {
+    return wrap(apiClient.get<ProductBundle>(`${this.baseUrl}/bundles/${id}`).then((r) => r.data), 'Could not load the bundle');
+  }
+
+  // Configurations: create, then validate and price on the server.
+  createConfiguration(data: {
+    productId: string;
+    name?: string;
+    customerId?: string;
+    selectedOptions: SelectedOption[];
+  }): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.post<ProductConfiguration>(`${this.baseUrl}/configurations`, data).then((r) => r.data),
+      'Could not save the configuration',
+    );
+  }
+
+  updateConfiguration(id: string, data: Partial<ProductConfiguration>): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.patch<ProductConfiguration>(`${this.baseUrl}/configurations/${id}`, data).then((r) => r.data),
+      'Could not update the configuration',
+    );
+  }
+
+  validateConfiguration(id: string): Promise<{ isValid: boolean; errors: { field: string; message: string }[] }> {
+    return wrap(
+      apiClient
+        .post<{ isValid: boolean; errors: { field: string; message: string }[] }>(`${this.baseUrl}/configurations/${id}/validate`)
+        .then((r) => r.data),
+      'Could not validate the configuration',
+    );
+  }
+
+  calculateConfigurationPrice(id: string): Promise<ProductConfiguration> {
+    return wrap(
+      apiClient.post<ProductConfiguration>(`${this.baseUrl}/configurations/${id}/calculate-price`).then((r) => r.data),
+      'Could not price the configuration',
+    );
   }
 }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { MoreThanOrEqual, Repository } from 'typeorm';
 import { Quote, QuoteStatus } from '../entities/quote.entity';
 
 /**
@@ -26,6 +26,23 @@ const MONTH_LABELS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
+const RANGE_DAYS: Record<string, number> = {
+  'last-7-days': 7,
+  'last-30-days': 30,
+  'last-90-days': 90,
+  'last-6-months': 182,
+  'last-year': 365,
+};
+
+/** Start of a dashboard time window ('last-30-days' ...); undefined = all time. */
+export function rangeStart(range?: string, now = new Date()): Date | undefined {
+  const days = range ? RANGE_DAYS[range] : undefined;
+  if (!days) return undefined;
+  const d = new Date(now);
+  d.setDate(d.getDate() - days);
+  return d;
+}
+
 @Injectable()
 export class CPQAnalyticsDashboardsService {
   constructor(
@@ -33,9 +50,13 @@ export class CPQAnalyticsDashboardsService {
     private readonly quoteRepository: Repository<Quote>,
   ) {}
 
-  private async loadQuotes(companyId: string): Promise<Quote[]> {
+  /** The company's quotes created inside the window (all when no range). */
+  private async loadQuotes(companyId: string, range?: string): Promise<Quote[]> {
     if (!companyId) return [];
-    return this.quoteRepository.find({ where: { companyId } });
+    const since = rangeStart(range);
+    return this.quoteRepository.find({
+      where: since ? { companyId, createdAt: MoreThanOrEqual(since) } : { companyId },
+    });
   }
 
   private isWon(q: Quote): boolean {
@@ -64,7 +85,7 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Win Rate dashboard -----
-  async getWinRateDashboard(companyId: string): Promise<{
+  async getWinRateDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       overallWinRate: number;
       dealsWon: number;
@@ -77,7 +98,7 @@ export class CPQAnalyticsDashboardsService {
     dealSizeWinRate: { range: string; won: number; lost: number; winRate: number }[];
     regionWinRate: { region: string; won: number; lost: number; winRate: number; deals: number }[];
   }> {
-    const quotes = await this.loadQuotes(companyId);
+    const quotes = await this.loadQuotes(companyId, range);
     const won = quotes.filter((q) => this.isWon(q));
     const lost = quotes.filter((q) => this.isLost(q));
     const decided = won.length + lost.length;
@@ -185,7 +206,7 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Quotes dashboard -----
-  async getQuotesDashboard(companyId: string): Promise<{
+  async getQuotesDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       totalQuotes: number;
       totalValue: number;
@@ -195,8 +216,10 @@ export class CPQAnalyticsDashboardsService {
     volumeTrend: { month: string; count: number; value: number }[];
     statusDistribution: { status: string; count: number }[];
     avgQuoteValue: { month: string; value: number }[];
+    topPerformers: { name: string; quotes: number; converted: number; conversionRate: number; value: number }[];
+    turnaroundTime: { range: string; count: number; percentage: number }[];
   }> {
-    const quotes = await this.loadQuotes(companyId);
+    const quotes = await this.loadQuotes(companyId, range);
     const total = quotes.length;
     const totalValue = quotes.reduce((s, q) => s + this.num(q.totalAmount), 0);
     const won = quotes.filter((q) => this.isWon(q)).length;
@@ -229,6 +252,52 @@ export class CPQAnalyticsDashboardsService {
       .map(([status, count]) => ({ status, count }))
       .sort((a, b) => b.count - a.count);
 
+    // Leaderboard by the quote's owner (assignee, else creator).
+    const reps = new Map<string, { quotes: number; converted: number; value: number }>();
+    for (const q of quotes) {
+      const name = q.assignedTo || q.createdBy;
+      if (!name) continue;
+      const r = reps.get(name) ?? { quotes: 0, converted: 0, value: 0 };
+      r.quotes += 1;
+      if (this.isWon(q)) {
+        r.converted += 1;
+        r.value += this.num(q.totalAmount);
+      }
+      reps.set(name, r);
+    }
+    const topPerformers = Array.from(reps.entries())
+      .map(([name, r]) => ({
+        name,
+        quotes: r.quotes,
+        converted: r.converted,
+        conversionRate: r.quotes ? this.round((r.converted / r.quotes) * 100) : 0,
+        value: this.round(r.value, 0),
+      }))
+      .sort((a, b) => b.value - a.value || b.converted - a.converted)
+      .slice(0, 10);
+
+    // Turnaround: hours from creation to being sent to the customer.
+    const buckets = [
+      { range: '< 2 hours', max: 2 },
+      { range: '2-8 hours', max: 8 },
+      { range: '8-24 hours', max: 24 },
+      { range: '1-3 days', max: 72 },
+      { range: '> 3 days', max: Infinity },
+    ].map((b) => ({ ...b, count: 0 }));
+    let sent = 0;
+    for (const q of quotes) {
+      if (!q.sentAt || !q.createdAt) continue;
+      const hours = (new Date(q.sentAt).getTime() - new Date(q.createdAt).getTime()) / 3_600_000;
+      if (!Number.isFinite(hours) || hours < 0) continue;
+      sent += 1;
+      buckets.find((b) => hours < b.max)!.count += 1;
+    }
+    const turnaroundTime = buckets.map((b) => ({
+      range: b.range,
+      count: b.count,
+      percentage: sent ? this.round((b.count / sent) * 100) : 0,
+    }));
+
     return {
       metrics: {
         totalQuotes: total,
@@ -239,11 +308,13 @@ export class CPQAnalyticsDashboardsService {
       volumeTrend,
       statusDistribution,
       avgQuoteValue: avgQuoteValueByMonth,
+      topPerformers,
+      turnaroundTime,
     };
   }
 
   // ----- Discounts dashboard -----
-  async getDiscountsDashboard(companyId: string): Promise<{
+  async getDiscountsDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       avgDiscountPercentage: number;
       totalDiscountAmount: number;
@@ -253,7 +324,7 @@ export class CPQAnalyticsDashboardsService {
     discountDistribution: { range: string; count: number; percentage: number }[];
     marginImpact: { month: string; avgMargin: number }[];
   }> {
-    const quotes = await this.loadQuotes(companyId);
+    const quotes = await this.loadQuotes(companyId, range);
     const total = quotes.length;
     const totalDiscountAmount = quotes.reduce(
       (s, q) => s + this.num(q.totalDiscount),
@@ -314,7 +385,7 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Sales cycle dashboard -----
-  async getSalesCycleDashboard(companyId: string): Promise<{
+  async getSalesCycleDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       avgCycleDays: number;
       avgApprovalDays: number;
@@ -325,7 +396,7 @@ export class CPQAnalyticsDashboardsService {
     conversionFunnel: { stage: string; count: number }[];
     cycleBySize: { range: string; avgDays: number }[];
   }> {
-    const quotes = await this.loadQuotes(companyId);
+    const quotes = await this.loadQuotes(companyId, range);
     const total = quotes.length;
 
     const daysBetween = (a?: Date | string, b?: Date | string): number | null => {
@@ -421,7 +492,7 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Pricing dashboard -----
-  async getPricingDashboard(companyId: string): Promise<{
+  async getPricingDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       avgDiscountPercentage: number;
       avgMarginPercentage: number;
@@ -432,7 +503,7 @@ export class CPQAnalyticsDashboardsService {
     marginTrend: { month: string; avgMargin: number }[];
     discountVsDealSize: { range: string; avgDiscount: number; count: number }[];
   }> {
-    const quotes = await this.loadQuotes(companyId);
+    const quotes = await this.loadQuotes(companyId, range);
     const total = quotes.length;
     const won = quotes.filter((q) => this.isWon(q));
 
@@ -502,7 +573,7 @@ export class CPQAnalyticsDashboardsService {
   }
 
   // ----- Products dashboard (aggregates over quote items) -----
-  async getProductsDashboard(companyId: string): Promise<{
+  async getProductsDashboard(companyId: string, range?: string): Promise<{
     metrics: {
       totalLineItems: number;
       distinctProducts: number;
@@ -522,11 +593,14 @@ export class CPQAnalyticsDashboardsService {
         topProducts: [],
       };
     }
-    // Join quote items to quotes of this company.
-    const rows = await this.quoteRepository
+    // Join quote items to quotes of this company (inside the window).
+    const since = rangeStart(range);
+    const query = this.quoteRepository
       .createQueryBuilder('q')
       .innerJoin('cpq_quote_items', 'item', 'item."quoteId" = q.id')
-      .where('q.companyId = :companyId', { companyId })
+      .where('q.companyId = :companyId', { companyId });
+    if (since) query.andWhere('q.createdAt >= :since', { since });
+    const rows = await query
       .select('item."productId"', 'productId')
       .addSelect('MAX(item.name)', 'name')
       .addSelect('COUNT(*)', 'timesQuoted')

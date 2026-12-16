@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Package,
   TrendingUp,
@@ -14,7 +15,7 @@ import {
   Download,
   Filter
 } from 'lucide-react'
-import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
+import { cpqAnalyticsLiveService, type ProductsDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
   LineChart,
   Line,
@@ -58,6 +59,7 @@ export default function CPQAnalyticsProductsPage() {
   const [crossSell, setCrossSell] = useState<CrossSellRow[]>([])
   const [profitability, setProfitability] = useState<ProfitabilityRow[]>([])
   const [topProducts, setTopProducts] = useState<TopProductRow[]>([])
+  const [metrics, setMetrics] = useState<ProductsDashboardLive['metrics'] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -67,7 +69,8 @@ export default function CPQAnalyticsProductsPage() {
       setIsLoading(true)
       setLoadError(null)
       try {
-        const dash = await cpqAnalyticsLiveService.getProductsDashboard()
+        const dash = await cpqAnalyticsLiveService.getProductsDashboard(timeRange)
+        if (!cancelled) setMetrics(dash.metrics ?? null)
         const rows = dash.topProducts ?? []
         const totalRevenue = dash.metrics?.totalRevenue || rows.reduce((s, r) => s + Number(r.totalRevenue || 0), 0)
 
@@ -123,8 +126,21 @@ export default function CPQAnalyticsProductsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [timeRange])
 
+
+  const inr = (v?: number) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
+  const exportDashboard = () =>
+    exportDashboardCsv(`cpq-products-analytics-${timeRange}`, {
+      productMix,
+      productTrend,
+      bundles,
+      configTrends,
+      crossSell,
+      profitability,
+      topProducts,
+    })
   return (
     <div className="w-full h-full px-4 py-2">
       {/* Header Actions */}
@@ -144,11 +160,7 @@ export default function CPQAnalyticsProductsPage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -162,50 +174,15 @@ export default function CPQAnalyticsProductsPage() {
         <div className="mb-3 text-sm text-red-600">{loadError}</div>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-blue-600">Total Product Revenue</p>
-            <DollarSign className="h-8 w-8 text-blue-600" />
-          </div>
-          <p className="text-3xl font-bold text-blue-900">₹14.3Cr</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-green-600" />
-            <span className="text-green-600 font-semibold">18.5%</span>
-            <span className="text-blue-700">vs last period</span>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-purple-600">Product Categories</p>
-            <Package className="h-8 w-8 text-purple-600" />
-          </div>
-          <p className="text-3xl font-bold text-purple-900">6</p>
-          <p className="text-xs text-purple-700 mt-2">506 total deals</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-green-600">Bundle Adoption</p>
-            <GitMerge className="h-8 w-8 text-green-600" />
-          </div>
-          <p className="text-3xl font-bold text-green-900">58.5%</p>
-          <p className="text-xs text-green-700 mt-2">468 bundled deals</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-orange-600">Avg Product Margin</p>
-            <TrendingUp className="h-8 w-8 text-orange-600" />
-          </div>
-          <p className="text-3xl font-bold text-orange-900">27.2%</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <span className="text-orange-700">Across all categories</span>
-          </div>
-        </div>
-      </div>
+      {/* Key Metrics (from the dashboard API) */}
+      <KpiRow
+        items={[
+            { label: 'Quoted revenue', value: inr(metrics?.totalRevenue) },
+            { label: 'Distinct products quoted', value: metrics?.distinctProducts ?? 0 },
+            { label: 'Quote lines', value: metrics?.totalLineItems ?? 0 },
+            { label: 'Top product', value: topProducts[0]?.name ?? '—' },
+          ]}
+      />
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
@@ -494,62 +471,6 @@ export default function CPQAnalyticsProductsPage() {
         </div>
       </div>
 
-      {/* Key Insights */}
-      <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-md border border-blue-200 p-3">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h3 className="text-lg font-bold text-blue-900">Product Strategy Insights</h3>
-            <p className="text-sm text-blue-700">Actionable recommendations</p>
-          </div>
-          <Target className="h-6 w-6 text-blue-600" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Kitchen Dominance</p>
-                <p className="text-xs text-gray-600">39.4% revenue share with 28.5% margins. Core strength to leverage.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <GitMerge className="h-5 w-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Bundle Success</p>
-                <p className="text-xs text-gray-600">58.5% adoption rate. Complete Kitchen Package leads with 62% conversion.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <ShoppingCart className="h-5 w-5 text-orange-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Cross-Sell Opportunity</p>
-                <p className="text-xs text-gray-600">Kitchen→Wardrobe at 45% success. Focus on post-sale engagement.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-blue-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <Target className="h-5 w-5 text-yellow-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Feature Upsells</p>
-                <p className="text-xs text-gray-600">Smart Storage has 95% avg upsell despite 42% adoption. Promote more.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

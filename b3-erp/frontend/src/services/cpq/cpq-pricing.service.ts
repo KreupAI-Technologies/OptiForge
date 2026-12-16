@@ -1,447 +1,252 @@
-import { apiClient } from '../api/client';
+/**
+ * CPQ pricing engine client: `/cpq/pricing/*` on the NestJS backend.
+ * Types mirror the TypeORM entities in
+ * backend/src/modules/cpq/entities/pricing-*.entity.ts. No mock fallbacks:
+ * a failed request throws an Error carrying the server's message.
+ */
+import { apiClient, call } from './http';
 
-// ==================== TypeScript Interfaces ====================
+// ==================== Types (entity-accurate) ====================
 
-export interface PricingRule {
-  id: string;
-  companyId: string;
-  ruleName: string;
-  ruleType: 'base_price' | 'discount' | 'markup' | 'volume' | 'customer_specific' | 'promotional';
-  priority: number;
-  conditions: {
-    field: string;
-    operator: 'equals' | 'not_equals' | 'greater_than' | 'less_than' | 'in' | 'not_in';
-    value: unknown;
-  }[];
-  adjustmentType: 'percentage' | 'fixed' | 'formula';
-  adjustmentValue: number;
-  formulaExpression?: string;
-  applicableProducts?: string[];
-  applicableCategories?: string[];
-  applicableCustomerTiers?: string[];
-  validFrom?: string;
-  validTo?: string;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+export type PricingRuleType = 'markup' | 'markdown' | 'fixed_price' | 'formula' | 'tiered';
+export type PricingApplyTo = 'product' | 'category' | 'customer' | 'channel' | 'global';
+
+export interface PricingCondition {
+  field: string;
+  operator: string;
+  value: unknown;
 }
 
-export interface VolumeDiscount {
+interface Audited {
   id: string;
   companyId: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PricingRule extends Audited {
   name: string;
-  productId?: string;
-  categoryId?: string;
-  tiers: {
-    minQuantity: number;
-    maxQuantity?: number;
-    discountPercentage: number;
-  }[];
-  isStackable: boolean;
+  description?: string | null;
+  ruleType: PricingRuleType;
+  applyTo: PricingApplyTo;
+  targetId?: string | null;
+  conditions?: PricingCondition[] | null;
+  value: number;
+  valueType: 'fixed' | 'percentage';
+  formula?: string | null;
+  priority: number;
   isActive: boolean;
-  validFrom?: string;
-  validTo?: string;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
 }
 
-export interface CustomerPricing {
-  id: string;
-  companyId: string;
-  customerId: string;
-  customerName?: string;
-  pricingType: 'discount' | 'special_price' | 'tier';
+export interface VolumeTier {
+  minQuantity: number;
+  maxQuantity?: number;
   discountPercentage?: number;
-  specialPrices?: { productId: string; price: number }[];
-  pricingTier?: string;
-  contractReference?: string;
-  validFrom?: string;
-  validTo?: string;
-  isActive: boolean;
+  discountAmount?: number;
+  unitPrice?: number;
 }
 
-export interface ContractPricing {
-  id: string;
-  companyId: string;
+export interface VolumeDiscount extends Audited {
+  name: string;
+  description?: string | null;
+  discountBasis: 'quantity' | 'value' | 'weight';
+  productId?: string | null;
+  productCategory?: string | null;
+  tiers: VolumeTier[];
+  isCumulative: boolean;
+  isActive: boolean;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+}
+
+export interface CustomerPricing extends Audited {
+  customerId: string;
+  customerName?: string | null;
+  productId?: string | null;
+  productCategory?: string | null;
+  pricingType: 'fixed_price' | 'discount_percentage' | 'cost_plus';
+  value: number;
+  currency: string;
+  priority: number;
+  isActive: boolean;
+  effectiveFrom?: string | null;
+  effectiveUntil?: string | null;
+  notes?: string | null;
+}
+
+export interface ContractPricing extends Audited {
   contractId: string;
   contractNumber: string;
   customerId: string;
-  customerName?: string;
-  discountPercentage: number;
-  priceList?: { productId: string; contractPrice: number }[];
-  minimumOrderValue?: number;
-  validFrom: string;
-  validTo: string;
+  productId?: string | null;
+  productCategory?: string | null;
+  contractPrice?: number | null;
+  discountPercentage?: number | null;
+  currency: string;
+  minQuantity?: number | null;
+  maxQuantity?: number | null;
+  committedVolume?: number | null;
+  utilizedVolume?: number | null;
+  startDate: string;
+  endDate: string;
   isActive: boolean;
 }
 
-export interface PromotionalPricing {
-  id: string;
-  companyId: string;
-  promotionName: string;
-  promotionCode?: string;
-  promotionType: 'percentage_off' | 'fixed_amount_off' | 'buy_x_get_y' | 'bundle_discount';
+export interface BuyXGetY {
+  buyQuantity: number;
+  getQuantity: number;
+  getProductId?: string;
+  discountOnGet: number;
+}
+
+export interface PromotionalPricing extends Audited {
+  promoCode: string;
+  name: string;
+  description?: string | null;
+  promotionType: 'percentage' | 'fixed_amount' | 'buy_x_get_y' | 'bundle_discount';
   discountValue: number;
-  applicableProducts?: string[];
-  applicableCategories?: string[];
-  minimumPurchase?: number;
-  maximumDiscount?: number;
-  usageLimit?: number;
-  usageCount: number;
-  validFrom: string;
-  validTo: string;
+  productId?: string | null;
+  productCategory?: string | null;
+  bundleId?: string | null;
+  buyXGetY?: BuyXGetY | null;
+  minimumOrderValue?: number | null;
+  minimumQuantity?: number | null;
+  maxUsageCount?: number | null;
+  currentUsageCount: number;
+  maxUsagePerCustomer?: number | null;
+  eligibleCustomerIds?: string[] | null;
+  eligibleChannels?: string[] | null;
+  startDate: string;
+  endDate: string;
   isActive: boolean;
+  isStackable: boolean;
+}
+
+export interface DynamicRuleStep {
+  condition: string;
+  operator: string;
+  value: unknown;
+  adjustment: number;
+  adjustmentType: 'percentage' | 'fixed';
+}
+
+export interface DynamicPricingRule extends Audited {
+  name: string;
+  description?: string | null;
+  pricingStrategy: 'demand_based' | 'time_based' | 'inventory_based' | 'competitor_based' | 'custom';
+  productId?: string | null;
+  productCategory?: string | null;
+  rules: DynamicRuleStep[];
+  minPriceFloor?: number | null;
+  maxPriceCeiling?: number | null;
+  updateFrequencyMinutes?: number | null;
+  isActive: boolean;
+  lastExecutedAt?: string | null;
 }
 
 export interface PriceCalculationResult {
-  productId: string;
-  basePrice: number;
-  quantity: number;
-  appliedRules: { ruleId: string; ruleName: string; adjustment: number }[];
-  volumeDiscount: number;
-  customerDiscount: number;
-  promotionalDiscount: number;
-  contractPrice?: number;
-  subtotal: number;
+  listPrice: number;
+  unitPrice: number;
+  extendedPrice: number;
+  discounts: { type: string; amount: number; description: string }[];
   totalDiscount: number;
-  finalPrice: number;
-  currency: string;
 }
 
-// ==================== Mock Data ====================
+export interface PromoValidation {
+  isValid: boolean;
+  promotion?: PromotionalPricing;
+  error?: string;
+}
 
-const MOCK_PRICING_RULES: PricingRule[] = [
-  {
-    id: 'rule-001',
-    companyId: 'company-001',
-    ruleName: 'Premium Customer Discount',
-    ruleType: 'discount',
-    priority: 1,
-    conditions: [{ field: 'customerTier', operator: 'equals', value: 'premium' }],
-    adjustmentType: 'percentage',
-    adjustmentValue: 10,
-    applicableCustomerTiers: ['premium'],
-    isActive: true,
-    createdAt: '2025-01-01T00:00:00Z',
-    updatedAt: '2025-01-01T00:00:00Z',
-  },
-  {
-    id: 'rule-002',
-    companyId: 'company-001',
-    ruleName: 'High Volume Bonus',
-    ruleType: 'volume',
-    priority: 2,
-    conditions: [{ field: 'quantity', operator: 'greater_than', value: 5 }],
-    adjustmentType: 'percentage',
-    adjustmentValue: 5,
-    isActive: true,
-    createdAt: '2025-01-01T00:00:00Z',
-    updatedAt: '2025-01-01T00:00:00Z',
-  },
-];
+type Filters = Record<string, string | number | boolean | undefined>;
 
-const MOCK_VOLUME_DISCOUNTS: VolumeDiscount[] = [
-  {
-    id: 'vol-001',
-    companyId: 'company-001',
-    name: 'Standard Volume Tiers',
-    tiers: [
-      { minQuantity: 1, maxQuantity: 2, discountPercentage: 0 },
-      { minQuantity: 3, maxQuantity: 5, discountPercentage: 5 },
-      { minQuantity: 6, maxQuantity: 10, discountPercentage: 10 },
-      { minQuantity: 11, discountPercentage: 15 },
-    ],
-    isStackable: false,
-    isActive: true,
-    validFrom: '2025-01-01',
-  },
-];
+function qs(filters?: Filters): string {
+  const p = new URLSearchParams();
+  Object.entries(filters ?? {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== '') p.append(k, String(v));
+  });
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
 
-const MOCK_CUSTOMER_PRICING: CustomerPricing[] = [
-  {
-    id: 'cp-001',
-    companyId: 'company-001',
-    customerId: 'cust-001',
-    customerName: 'Acme Manufacturing',
-    pricingType: 'tier',
-    pricingTier: 'platinum',
-    discountPercentage: 12,
-    isActive: true,
-    validFrom: '2025-01-01',
-  },
-  {
-    id: 'cp-002',
-    companyId: 'company-001',
-    customerId: 'cust-002',
-    customerName: 'Global Industries',
-    pricingType: 'discount',
-    discountPercentage: 8,
-    isActive: true,
-    validFrom: '2025-01-01',
-  },
-];
+/** One CRUD resource under /cpq/pricing. */
+function resource<T>(path: string, label: string) {
+  const url = `/cpq/pricing/${path}`;
+  return {
+    list: (filters?: Filters) => call<T[]>(() => apiClient.get(`${url}${qs(filters)}`), `Could not load ${label}`),
+    create: (data: Partial<T>) => call<T>(() => apiClient.post(url, data), `Could not create ${label}`),
+    update: (id: string, data: Partial<T>) =>
+      call<T>(() => apiClient.patch(`${url}/${id}`, data), `Could not update ${label}`),
+    remove: (id: string) => call<void>(() => apiClient.delete(`${url}/${id}`), `Could not delete ${label}`),
+  };
+}
 
-const MOCK_PROMOTIONS: PromotionalPricing[] = [
-  {
-    id: 'promo-001',
-    companyId: 'company-001',
-    promotionName: 'Q1 2025 Sale',
-    promotionCode: 'Q1SALE25',
-    promotionType: 'percentage_off',
-    discountValue: 10,
-    minimumPurchase: 50000,
-    maximumDiscount: 25000,
-    usageLimit: 100,
-    usageCount: 23,
-    validFrom: '2025-01-01',
-    validTo: '2025-03-31',
-    isActive: true,
-  },
-];
-
-// ==================== Service Class ====================
+// ==================== Service ====================
 
 class CPQPricingService {
-  private baseUrl = '/cpq/pricing';
+  readonly rules = resource<PricingRule>('rules', 'pricing rule');
+  readonly volumeDiscounts = resource<VolumeDiscount>('volume-discounts', 'volume discount');
+  readonly customerPricing = resource<CustomerPricing>('customer-pricing', 'customer pricing');
+  readonly contractPricing = resource<ContractPricing>('contract-pricing', 'contract pricing');
+  readonly promotions = resource<PromotionalPricing>('promotions', 'promotion');
+  readonly dynamic = resource<DynamicPricingRule>('dynamic', 'dynamic pricing rule');
 
-  // Pricing Rules
-  async findAllRules(filters?: { ruleType?: string; isActive?: boolean }): Promise<PricingRule[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.ruleType) params.append('ruleType', filters.ruleType);
-      if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-      const response = await apiClient.get<PricingRule[]>(`${this.baseUrl}/rules?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching rules, using mock data:', error);
-      let result = [...MOCK_PRICING_RULES];
-      if (filters?.ruleType) result = result.filter((r) => r.ruleType === filters.ruleType);
-      if (filters?.isActive !== undefined) result = result.filter((r) => r.isActive === filters.isActive);
-      return result;
-    }
+  // Pricing rules
+  findAllRules(filters?: { ruleType?: string; applyTo?: string; isActive?: boolean }) {
+    return this.rules.list(filters);
+  }
+  createRule(data: Partial<PricingRule>) {
+    return this.rules.create(data);
+  }
+  updateRule(id: string, data: Partial<PricingRule>) {
+    return this.rules.update(id, data);
+  }
+  deleteRule(id: string) {
+    return this.rules.remove(id);
   }
 
-  async createRule(data: Partial<PricingRule>): Promise<PricingRule> {
-    try {
-      const response = await apiClient.post<PricingRule>(`${this.baseUrl}/rules`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error creating rule, using mock data:', error);
-      const newRule: PricingRule = {
-        id: `rule-${Date.now()}`,
-        companyId: 'company-001',
-        ruleName: data.ruleName || 'New Rule',
-        ruleType: data.ruleType || 'discount',
-        priority: data.priority || 1,
-        conditions: data.conditions || [],
-        adjustmentType: data.adjustmentType || 'percentage',
-        adjustmentValue: data.adjustmentValue || 0,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        ...data,
-      } as PricingRule;
-      MOCK_PRICING_RULES.push(newRule);
-      return newRule;
-    }
+  // Volume discounts
+  findAllVolumeDiscounts(filters?: { productId?: string; isActive?: boolean }) {
+    return this.volumeDiscounts.list(filters);
+  }
+  createVolumeDiscount(data: Partial<VolumeDiscount>) {
+    return this.volumeDiscounts.create(data);
   }
 
-  async updateRule(id: string, data: Partial<PricingRule>): Promise<PricingRule> {
-    try {
-      const response = await apiClient.patch<PricingRule>(`${this.baseUrl}/rules/${id}`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error updating rule, using mock data:', error);
-      const index = MOCK_PRICING_RULES.findIndex((r) => r.id === id);
-      if (index === -1) throw new Error(`Rule with ID ${id} not found`);
-      MOCK_PRICING_RULES[index] = { ...MOCK_PRICING_RULES[index], ...data, updatedAt: new Date().toISOString() };
-      return MOCK_PRICING_RULES[index];
-    }
+  // Customer pricing (no customerId: every row of the company)
+  findAllCustomerPricing(filters?: { customerId?: string; productId?: string }) {
+    return this.customerPricing.list(filters);
   }
 
-  async deleteRule(id: string): Promise<void> {
-    try {
-      await apiClient.delete(`${this.baseUrl}/rules/${id}`);
-    } catch (error) {
-      console.error('API Error deleting rule, using mock data:', error);
-      const index = MOCK_PRICING_RULES.findIndex((r) => r.id === id);
-      if (index !== -1) MOCK_PRICING_RULES.splice(index, 1);
-    }
-  }
-
-  // Volume Discounts
-  async findAllVolumeDiscounts(filters?: { productId?: string; isActive?: boolean }): Promise<VolumeDiscount[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.productId) params.append('productId', filters.productId);
-      if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-      const response = await apiClient.get<VolumeDiscount[]>(`${this.baseUrl}/volume-discounts?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching volume discounts, using mock data:', error);
-      return [...MOCK_VOLUME_DISCOUNTS];
-    }
-  }
-
-  async createVolumeDiscount(data: Partial<VolumeDiscount>): Promise<VolumeDiscount> {
-    try {
-      const response = await apiClient.post<VolumeDiscount>(`${this.baseUrl}/volume-discounts`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error creating volume discount, using mock data:', error);
-      const newDiscount: VolumeDiscount = {
-        id: `vol-${Date.now()}`,
-        companyId: 'company-001',
-        name: data.name || 'New Volume Discount',
-        tiers: data.tiers || [],
-        isStackable: data.isStackable || false,
-        isActive: true,
-        ...data,
-      } as VolumeDiscount;
-      MOCK_VOLUME_DISCOUNTS.push(newDiscount);
-      return newDiscount;
-    }
-  }
-
-  // Customer Pricing
-  async findAllCustomerPricing(filters?: { customerId?: string; isActive?: boolean }): Promise<CustomerPricing[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.customerId) params.append('customerId', filters.customerId);
-      if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-      const response = await apiClient.get<CustomerPricing[]>(`${this.baseUrl}/customer-pricing?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching customer pricing, using mock data:', error);
-      let result = [...MOCK_CUSTOMER_PRICING];
-      if (filters?.customerId) result = result.filter((cp) => cp.customerId === filters.customerId);
-      if (filters?.isActive !== undefined) result = result.filter((cp) => cp.isActive === filters.isActive);
-      return result;
-    }
-  }
-
-  async getCustomerPricing(customerId: string): Promise<CustomerPricing | null> {
-    try {
-      const response = await apiClient.get<CustomerPricing>(`${this.baseUrl}/customer-pricing/${customerId}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching customer pricing, using mock data:', error);
-      return MOCK_CUSTOMER_PRICING.find((cp) => cp.customerId === customerId) || null;
-    }
-  }
-
-  async setCustomerPricing(customerId: string, data: Partial<CustomerPricing>): Promise<CustomerPricing> {
-    try {
-      const response = await apiClient.post<CustomerPricing>(`${this.baseUrl}/customer-pricing/${customerId}`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error setting customer pricing, using mock data:', error);
-      const existing = MOCK_CUSTOMER_PRICING.find((cp) => cp.customerId === customerId);
-      if (existing) {
-        Object.assign(existing, data);
-        return existing;
-      }
-      const newPricing: CustomerPricing = {
-        id: `cp-${Date.now()}`,
-        companyId: 'company-001',
-        customerId,
-        pricingType: data.pricingType || 'discount',
-        isActive: true,
-        ...data,
-      } as CustomerPricing;
-      MOCK_CUSTOMER_PRICING.push(newPricing);
-      return newPricing;
-    }
-  }
-
-  // Contract Pricing
-  async findAllContractPricing(filters?: {
-    customerId?: string;
-    contractId?: string;
-    isActive?: boolean;
-  }): Promise<ContractPricing[]> {
-    const params = new URLSearchParams();
-    if (filters?.customerId) params.append('customerId', filters.customerId);
-    if (filters?.contractId) params.append('contractId', filters.contractId);
-    if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-    const response = await apiClient.get<ContractPricing[]>(
-      `${this.baseUrl}/contract-pricing?${params.toString()}`,
-    );
-    return response.data;
+  // Contract pricing
+  findAllContractPricing(filters?: { customerId?: string; contractId?: string; isActive?: boolean }) {
+    return this.contractPricing.list(filters);
   }
 
   // Promotions
-  async findAllPromotions(filters?: { isActive?: boolean }): Promise<PromotionalPricing[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.isActive !== undefined) params.append('isActive', String(filters.isActive));
-      const response = await apiClient.get<PromotionalPricing[]>(`${this.baseUrl}/promotions?${params.toString()}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching promotions, using mock data:', error);
-      let result = [...MOCK_PROMOTIONS];
-      if (filters?.isActive !== undefined) result = result.filter((p) => p.isActive === filters.isActive);
-      return result;
-    }
+  findAllPromotions(filters?: { isActive?: boolean }) {
+    return this.promotions.list(filters);
+  }
+  validatePromoCode(promoCode: string, customerId?: string, orderValue?: number) {
+    return call<PromoValidation>(
+      () => apiClient.post('/cpq/pricing/promotions/validate', { promoCode, customerId, orderValue }),
+      'Could not validate the promo code',
+    );
   }
 
-  async validatePromoCode(code: string): Promise<{ isValid: boolean; promotion?: PromotionalPricing; message?: string }> {
-    try {
-      const response = await apiClient.post<{ isValid: boolean; promotion?: PromotionalPricing; message?: string }>(
-        `${this.baseUrl}/promotions/validate`,
-        { code }
-      );
-      return response.data;
-    } catch (error) {
-      console.error('API Error validating promo code, using mock data:', error);
-      const promo = MOCK_PROMOTIONS.find((p) => p.promotionCode === code && p.isActive);
-      if (promo) {
-        return { isValid: true, promotion: promo };
-      }
-      return { isValid: false, message: 'Invalid promotion code' };
-    }
+  // Dynamic pricing
+  findAllDynamicRules(filters?: { pricingStrategy?: string; isActive?: boolean }) {
+    return this.dynamic.list(filters);
   }
 
-  // Price Calculation
-  async calculatePrice(params: {
-    productId: string;
-    quantity: number;
-    customerId?: string;
-    promoCode?: string;
-    selectedOptions?: Record<string, unknown>;
-  }): Promise<PriceCalculationResult> {
-    try {
-      const response = await apiClient.post<PriceCalculationResult>(`${this.baseUrl}/calculate`, params);
-      return response.data;
-    } catch (error) {
-      console.error('API Error calculating price, using mock data:', error);
-      // Simple mock calculation
-      const basePrice = 100000;
-      const quantity = params.quantity || 1;
-      const subtotal = basePrice * quantity;
-      let volumeDiscount = 0;
-      if (quantity >= 6) volumeDiscount = subtotal * 0.1;
-      else if (quantity >= 3) volumeDiscount = subtotal * 0.05;
-
-      let customerDiscount = 0;
-      if (params.customerId) {
-        const cp = MOCK_CUSTOMER_PRICING.find((c) => c.customerId === params.customerId);
-        if (cp?.discountPercentage) customerDiscount = subtotal * (cp.discountPercentage / 100);
-      }
-
-      const totalDiscount = volumeDiscount + customerDiscount;
-      return {
-        productId: params.productId,
-        basePrice,
-        quantity,
-        appliedRules: [],
-        volumeDiscount,
-        customerDiscount,
-        promotionalDiscount: 0,
-        subtotal,
-        totalDiscount,
-        finalPrice: subtotal - totalDiscount,
-        currency: 'USD',
-      };
-    }
+  /** Runs the backend price waterfall (contract, customer, volume, rules). */
+  calculatePrice(params: { productId: string; basePrice: number; quantity: number; customerId?: string }) {
+    return call<PriceCalculationResult>(
+      () => apiClient.post('/cpq/pricing/calculate', params),
+      'Could not calculate the price',
+    );
   }
 }
 

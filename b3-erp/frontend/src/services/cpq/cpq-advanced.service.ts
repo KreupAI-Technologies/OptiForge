@@ -1,4 +1,4 @@
-import { apiClient } from '../api/client';
+import { apiClient, apiError } from './http';
 
 // ==================== Pricing Version Control ====================
 
@@ -96,11 +96,8 @@ export interface CPQMarginGuardrail {
 // ==================== Document Generator ====================
 
 export interface CPQDocumentTemplateSection {
-  id?: string;
   title: string;
-  content: string;
-  order?: number;
-  editable?: boolean;
+  body: string;
 }
 
 export interface CPQDocumentTemplate {
@@ -111,12 +108,18 @@ export interface CPQDocumentTemplate {
   documentType: string;
   content?: string;
   sections?: CPQDocumentTemplateSection[];
-  status?: string;
-  usageCount?: number;
-  version?: string;
-  createdBy?: string;
+  isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CPQDocumentTemplateInput {
+  name: string;
+  description?: string;
+  documentType: string;
+  content?: string;
+  sections?: CPQDocumentTemplateSection[];
+  isActive?: boolean;
 }
 
 export interface CPQGeneratedDocument {
@@ -137,11 +140,7 @@ export interface CPQGeneratedDocument {
   updatedAt: string;
 }
 
-// Blob-download helpers for document export (mirrors reports-management.service).
-const DOCUMENTS_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const DOCUMENTS_COMPANY_ID =
-  process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'company-001';
+// Blob-download helpers for document export.
 
 function documentFilenameFromDisposition(
   header: string | null,
@@ -237,6 +236,30 @@ class CPQAdvancedService {
     return response.data;
   }
 
+  async activatePricingVersion(id: string): Promise<CPQPricingVersion> {
+    const response = await apiClient.post<CPQPricingVersion>(`${this.pricingVersionsUrl}/${id}/activate`, {});
+    return response.data;
+  }
+
+  async archivePricingVersion(id: string): Promise<CPQPricingVersion> {
+    const response = await apiClient.post<CPQPricingVersion>(`${this.pricingVersionsUrl}/${id}/archive`, {});
+    return response.data;
+  }
+
+  async updateApprovalRule(id: string, data: Partial<CPQApprovalMatrixRule>): Promise<CPQApprovalMatrixRule> {
+    const response = await apiClient.patch<CPQApprovalMatrixRule>(`${this.approvalMatrixUrl}/${id}`, data);
+    return response.data;
+  }
+
+  async deleteApprovalRule(id: string): Promise<void> {
+    await apiClient.delete(`${this.approvalMatrixUrl}/${id}`);
+  }
+
+  async updateMarginGuardrail(id: string, data: Partial<CPQMarginGuardrail>): Promise<CPQMarginGuardrail> {
+    const response = await apiClient.patch<CPQMarginGuardrail>(`${this.marginGuardrailsUrl}/${id}`, data);
+    return response.data;
+  }
+
   // ==================== Document Generator ====================
 
   async findAllDocumentTemplates(): Promise<CPQDocumentTemplate[]> {
@@ -246,16 +269,32 @@ class CPQAdvancedService {
     return Array.isArray(response.data) ? response.data : [];
   }
 
-  async createDocumentTemplate(data: {
-    name: string;
-    description?: string;
-    documentType: string;
-    content?: string;
-    sections?: CPQDocumentTemplateSection[];
-  }): Promise<CPQDocumentTemplate> {
+  async createDocumentTemplate(data: CPQDocumentTemplateInput): Promise<CPQDocumentTemplate> {
     const response = await apiClient.post<CPQDocumentTemplate>(
       this.documentTemplatesUrl,
       data,
+    );
+    return response.data;
+  }
+
+  async updateDocumentTemplate(id: string, data: Partial<CPQDocumentTemplateInput>): Promise<CPQDocumentTemplate> {
+    const response = await apiClient.patch<CPQDocumentTemplate>(
+      `${this.documentTemplatesUrl}/${id}`,
+      data,
+    );
+    return response.data;
+  }
+
+  /** Refused (409) while generated documents still refer to the template. */
+  async deleteDocumentTemplate(id: string): Promise<void> {
+    await apiClient.delete(`${this.documentTemplatesUrl}/${id}`);
+  }
+
+  /** generated -> sent; anything else is refused by the server. */
+  async markDocumentSent(id: string): Promise<CPQGeneratedDocument> {
+    const response = await apiClient.post<CPQGeneratedDocument>(
+      `${this.documentsUrl}/${id}/mark-sent`,
+      {},
     );
     return response.data;
   }
@@ -282,7 +321,6 @@ class CPQAdvancedService {
     customerName?: string;
     content?: string;
     variables?: Record<string, unknown>;
-    generatedBy?: string;
   }): Promise<CPQGeneratedDocument> {
     const response = await apiClient.post<CPQGeneratedDocument>(
       `${this.documentsUrl}/generate`,
@@ -300,20 +338,18 @@ class CPQAdvancedService {
     id: string,
     format: 'pdf' | 'excel' | 'csv' = 'pdf',
   ): Promise<void> {
-    const res = await fetch(
-      `${DOCUMENTS_API_BASE_URL}${this.documentsUrl}/${id}/export?format=${format}`,
-      {
-        method: 'GET',
-        credentials: 'include',
-        headers: { 'x-company-id': DOCUMENTS_COMPANY_ID },
-      },
-    );
-    if (!res.ok) {
-      throw new Error(`Document download failed (${res.status})`);
+    let res;
+    try {
+      res = await apiClient.get<Blob>(`${this.documentsUrl}/${id}/export`, {
+        params: { format },
+        responseType: 'blob',
+      });
+    } catch (err) {
+      throw apiError(err, 'Document download failed');
     }
-    const blob = await res.blob();
+    const blob = res.data;
     const filename = documentFilenameFromDisposition(
-      res.headers.get('content-disposition'),
+      (res.headers['content-disposition'] as string | undefined) ?? null,
       `document-${id}.${format === 'excel' ? 'xlsx' : format}`,
     );
     triggerDocumentBlobDownload(blob, filename);

@@ -1,487 +1,215 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import {
-  FileText,
-  Search,
-  Filter,
-  Download,
-  Plus,
-  Eye,
-  Edit,
-  Copy,
-  Star,
-  ToggleLeft,
-  ToggleRight,
-  Layers,
-  TrendingUp,
-  AlertCircle
-} from 'lucide-react'
-import { cpqProposalService } from '@/services/cpq'
-import {
-  TemplateModal,
-  ViewTemplateModal,
-  UseTemplateModal,
-  CopyTemplateModal,
-  ProposalTemplate as TemplateType
-} from '@/components/cpq/ProposalTemplateModals'
+import { FileText, Search, Download, Plus, Eye, Edit, Copy, Star, ToggleLeft, ToggleRight, Layers, TrendingUp, Trash2, X } from 'lucide-react'
+import { cpqProposalService, ProposalTemplate } from '@/services/cpq/cpq-proposal.service'
+import { errorText } from '@/services/cpq/http'
+import { exportToCsv } from '@/lib/export'
+import { Notice, NoticeState, Shell, ConfirmDialog, inputCls, day } from '@/components/cpq/CpqUi'
 
-interface ProposalTemplate {
-  id: string
-  name: string
-  description: string
-  category: string
-  sections: number
-  pages: number
-  lastUsed: string
-  usageCount: number
-  successRate: number
-  avgDealSize: number
-  isFavorite: boolean
-  status: 'active' | 'draft' | 'archived'
-  thumbnail: string
-  createdBy: string
-  createdDate: string
-}
+type Section = NonNullable<ProposalTemplate['sections']>[number]
+type Dialog = null | { kind: 'edit'; template: Partial<ProposalTemplate> } | { kind: 'preview' | 'delete'; template: ProposalTemplate }
 
 export default function CPQProposalsTemplatesPage() {
   const router = useRouter()
-
   const [templates, setTemplates] = useState<ProposalTemplate[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [notice, setNotice] = useState<NoticeState>(null)
+  const [category, setCategory] = useState<string>('')
+  const [defaultsOnly, setDefaultsOnly] = useState(false)
+  const [search, setSearch] = useState('')
+  const [dialog, setDialog] = useState<Dialog>(null)
 
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      setIsLoading(true)
-      setLoadError(null)
-      try {
-        // Backend returns the ProposalTemplate ORM shape (templateName/description/
-        // category/sections[]/isActive/usageCount/createdAt); map it to this page's
-        // template model. Analytics/presentation fields (pages, successRate,
-        // avgDealSize, thumbnail, createdBy) are not part of the record.
-        const raw = (await cpqProposalService.findAllTemplates()) as any[]
-        const toDate = (v: unknown): string =>
-          v ? new Date(v as string).toISOString().split('T')[0] : ''
-        const mapped: ProposalTemplate[] = (raw ?? []).map((t) => ({
-          id: t.id ?? '',
-          name: t.templateName ?? '',
-          description: t.description ?? '',
-          category: t.category ?? '',
-          sections: Array.isArray(t.sections) ? t.sections.length : Number(t.sections ?? 0),
-          pages: Number(t.pages ?? 0),
-          lastUsed: toDate(t.updatedAt ?? t.createdAt),
-          usageCount: Number(t.usageCount ?? 0),
-          successRate: Number(t.successRate ?? 0),
-          avgDealSize: Number(t.avgDealSize ?? 0),
-          isFavorite: Boolean(t.isFavorite ?? false),
-          status: t.isActive === false ? 'archived' : 'active',
-          thumbnail: t.thumbnail ?? '',
-          createdBy: t.createdBy ?? '',
-          createdDate: toDate(t.createdAt),
-        }))
-        if (!cancelled) setTemplates(mapped)
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load proposal templates')
-          setTemplates([])
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false)
-      }
-    }
-    load()
-    return () => {
-      cancelled = true
+  const load = useCallback(async () => {
+    setLoading(true)
+    try {
+      setTemplates(await cpqProposalService.findAllTemplates())
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err, 'Could not load proposal templates') })
+    } finally {
+      setLoading(false)
     }
   }, [])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const getCategoryColor = (category: string) => {
-    const colors: any = {
-      Premium: 'bg-purple-100 text-purple-700 border-purple-200',
-      Luxury: 'bg-blue-100 text-blue-700 border-blue-200',
-      Standard: 'bg-green-100 text-green-700 border-green-200',
-      Economy: 'bg-orange-100 text-orange-700 border-orange-200',
-      'Layout-Specific': 'bg-pink-100 text-pink-700 border-pink-200',
-      Custom: 'bg-indigo-100 text-indigo-700 border-indigo-200',
-      Renovation: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-      Quick: 'bg-gray-100 text-gray-700 border-gray-200'
+  const categories = useMemo(() => [...new Set(templates.map((t) => t.category).filter(Boolean) as string[])].sort(), [templates])
+  const term = search.trim().toLowerCase()
+  const shown = templates.filter(
+    (t) =>
+      (!category || t.category === category) &&
+      (!defaultsOnly || t.isDefault) &&
+      (!term || [t.name, t.description, t.category].some((v) => v?.toLowerCase().includes(term))),
+  )
+
+  const toggleActive = async (t: ProposalTemplate) => {
+    try {
+      await cpqProposalService.updateTemplate(t.id, { isActive: !t.isActive })
+      setNotice({ kind: 'ok', text: `${t.name} ${t.isActive ? 'deactivated' : 'activated'}` })
+      await load()
+    } catch (err) {
+      setNotice({ kind: 'error', text: errorText(err) })
     }
-    return colors[category] || colors.Standard
-  }
-
-  const getStatusColor = (status: string) => {
-    const colors: any = {
-      active: 'bg-green-100 text-green-700 border-green-200',
-      draft: 'bg-orange-100 text-orange-700 border-orange-200',
-      archived: 'bg-gray-100 text-gray-700 border-gray-200'
-    }
-    return colors[status] || colors.active
-  }
-
-  const totalTemplates = templates.length
-  const activeTemplates = templates.filter(t => t.status === 'active').length
-  const favoriteTemplates = templates.filter(t => t.isFavorite).length
-  const totalUsage = templates.reduce((sum, t) => sum + t.usageCount, 0)
-  const avgSuccessRate = (templates.reduce((sum, t) => sum + t.successRate, 0) / templates.length).toFixed(1)
-
-  // Modal states
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [isViewOpen, setIsViewOpen] = useState(false)
-  const [isUseOpen, setIsUseOpen] = useState(false)
-  const [isCopyOpen, setIsCopyOpen] = useState(false)
-  const [selectedTemplate, setSelectedTemplate] = useState<ProposalTemplate | null>(null)
-
-  // Convert local template to TemplateType
-  const convertToTemplateType = (template: ProposalTemplate): TemplateType => ({
-    id: template.id,
-    templateCode: template.id,
-    templateName: template.name,
-    category: template.category,
-    description: template.description,
-    sections: template.sections,
-    pages: template.pages,
-    usageCount: template.usageCount,
-    successRate: template.successRate,
-    avgDealSize: template.avgDealSize,
-    avgClosureTime: 15,
-    lastUsed: template.lastUsed,
-    createdBy: template.createdBy,
-    createdDate: template.createdDate,
-    tags: [template.category, 'kitchen'],
-    status: template.status
-  })
-
-  // Modal handlers
-  const handleCreateTemplate = (template: TemplateType) => {
-    console.log('Creating template:', template)
-  }
-
-  const handleUseTemplate = (data: any) => {
-    console.log('Using template:', data)
-    router.push('/cpq/proposals/builder')
-  }
-
-  const handleCopyTemplate = (data: any) => {
-    console.log('Copying template:', data)
-  }
-
-  const handleView = (template: ProposalTemplate) => {
-    setSelectedTemplate(template)
-    setIsViewOpen(true)
-  }
-
-  const handleEdit = (template: ProposalTemplate) => {
-    setSelectedTemplate(template)
-    setIsCreateOpen(true)
-  }
-
-  const handleUse = (template: ProposalTemplate) => {
-    setSelectedTemplate(template)
-    setIsUseOpen(true)
-  }
-
-  const handleCopy = (template: ProposalTemplate) => {
-    setSelectedTemplate(template)
-    setIsCopyOpen(true)
   }
 
   return (
     <div className="w-full h-full px-4 py-2">
-      {isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">
-          <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-          Loading proposal templates…
-        </div>
-      )}
-      {loadError && !isLoading && (
-        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4" />
-          {loadError}
-        </div>
-      )}
-      {!isLoading && !loadError && templates.length === 0 && (
-        <div className="mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-          No proposal templates found.
-        </div>
-      )}
-      {/* Action Buttons */}
-      <div className="mb-3 flex justify-end">
-        <div className="flex items-center gap-3">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Download className="h-4 w-4" />
-            Export
-          </button>
-          <button
-            onClick={() => {
-              setSelectedTemplate(null)
-              setIsCreateOpen(true)
-            }}
-            className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2"
-          >
-            <Plus className="h-4 w-4" />
-            Create Template
-          </button>
-        </div>
-      </div>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-blue-600">Total Templates</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{totalTemplates}</p>
-              <p className="text-xs text-blue-700 mt-1">Available</p>
-            </div>
-            <FileText className="h-10 w-10 text-blue-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Active</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{activeTemplates}</p>
-              <p className="text-xs text-green-700 mt-1">In use</p>
-            </div>
-            <ToggleRight className="h-10 w-10 text-green-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-purple-600">Favorites</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{favoriteTemplates}</p>
-              <p className="text-xs text-purple-700 mt-1">Most used</p>
-            </div>
-            <Star className="h-10 w-10 text-purple-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-orange-600">Total Usage</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{totalUsage}</p>
-              <p className="text-xs text-orange-700 mt-1">Proposals created</p>
-            </div>
-            <TrendingUp className="h-10 w-10 text-orange-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-pink-50 to-pink-100 rounded-lg p-5 border border-pink-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-pink-600">Avg Success Rate</p>
-              <p className="text-2xl font-bold text-pink-900 mt-1">{avgSuccessRate}%</p>
-              <p className="text-xs text-pink-700 mt-1">Win rate</p>
-            </div>
-            <Layers className="h-10 w-10 text-pink-600" />
-          </div>
-        </div>
-      </div>
-
-      {/* Category Filters */}
-      <div className="mb-3 flex gap-3 overflow-x-auto pb-2">
-        <button className="px-4 py-2 bg-blue-100 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-200 text-sm font-medium whitespace-nowrap">
-          All Templates ({totalTemplates})
+      <Notice notice={notice} onClose={() => setNotice(null)} />
+      <div className="mb-3 flex justify-end gap-3">
+        <button
+          onClick={() => exportToCsv('proposal-templates', shown.map((t) => ({ name: t.name, category: t.category ?? '', sections: t.sections?.length ?? 0, usage: t.usageCount, default: t.isDefault, active: t.isActive, updated: t.updatedAt })))}
+          disabled={!shown.length}
+          className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50"
+        >
+          <Download className="h-4 w-4" /> Export
         </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Premium
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Standard
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Economy
-        </button>
-        <button className="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm whitespace-nowrap">
-          Favorites ({favoriteTemplates})
+        <button onClick={() => setDialog({ kind: 'edit', template: { isActive: true, sections: [] } })} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <Plus className="h-4 w-4" /> Create Template
         </button>
       </div>
 
-      {/* Search Bar */}
-      <div className="mb-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search templates by name, category, or description..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3">
+        <Stat label="Templates" value={templates.length} icon={<FileText className="h-8 w-8 text-blue-600" />} />
+        <Stat label="Active" value={templates.filter((t) => t.isActive).length} icon={<Layers className="h-8 w-8 text-green-600" />} />
+        <Stat label="Proposals built" value={templates.reduce((s, t) => s + Number(t.usageCount || 0), 0)} icon={<TrendingUp className="h-8 w-8 text-purple-600" />} />
+      </div>
+
+      <div className="mb-3 flex flex-wrap gap-2">
+        <Tab active={!category && !defaultsOnly} onClick={() => { setCategory(''); setDefaultsOnly(false) }}>All Templates ({templates.length})</Tab>
+        {categories.map((c) => (
+          <Tab key={c} active={category === c} onClick={() => setCategory(c)}>{c} ({templates.filter((t) => t.category === c).length})</Tab>
+        ))}
+        <Tab active={defaultsOnly} onClick={() => setDefaultsOnly((v) => !v)}>Default ({templates.filter((t) => t.isDefault).length})</Tab>
+        <div className="relative ml-auto w-full md:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search templates…" className="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-lg text-sm" />
         </div>
       </div>
 
-      {/* Templates Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
-        {templates.map((template) => (
-          <div
-            key={template.id}
-            className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
-          >
-            {/* Template Thumbnail */}
-            <div className="h-32 bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center relative">
-              <FileText className="h-16 w-16 text-blue-600 opacity-50" />
-              {template.isFavorite && (
-                <div className="absolute top-2 right-2">
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
-                </div>
-              )}
+      {loading && <p className="text-sm text-gray-500">Loading templates…</p>}
+      {!loading && !shown.length && <p className="rounded-lg border bg-gray-50 p-4 text-sm text-gray-600">No proposal templates found.</p>}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {shown.map((t) => (
+          <div key={t.id} className={`bg-white rounded-lg border border-gray-200 p-4 ${t.isActive ? '' : 'opacity-60'}`}>
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-semibold text-gray-900">{t.name}</h3>
+                <p className="text-xs text-gray-500">{t.category || 'Uncategorised'}{t.isDefault ? ' · default' : ''}</p>
+              </div>
+              {t.isDefault && <Star className="h-4 w-4 text-yellow-500 fill-yellow-400" />}
             </div>
-
-            {/* Template Info */}
-            <div className="p-4">
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex-1">
-                  <h3 className="text-sm font-semibold text-gray-900 line-clamp-1">{template.name}</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">{template.id}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 mb-3">
-                <span className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getCategoryColor(template.category)}`}>
-                  {template.category}
-                </span>
-                <span className={`px-2 py-0.5 text-xs font-semibold rounded-full border ${getStatusColor(template.status)}`}>
-                  {template.status}
-                </span>
-              </div>
-
-              <p className="text-xs text-gray-600 mb-3 line-clamp-2">{template.description}</p>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-2 mb-3 text-xs">
-                <div className="bg-gray-50 rounded p-2">
-                  <p className="text-gray-500">Sections</p>
-                  <p className="font-semibold text-gray-900">{template.sections}</p>
-                </div>
-                <div className="bg-gray-50 rounded p-2">
-                  <p className="text-gray-500">Pages</p>
-                  <p className="font-semibold text-gray-900">{template.pages}</p>
-                </div>
-                <div className="bg-gray-50 rounded p-2">
-                  <p className="text-gray-500">Usage</p>
-                  <p className="font-semibold text-gray-900">{template.usageCount}</p>
-                </div>
-                <div className="bg-gray-50 rounded p-2">
-                  <p className="text-gray-500">Win Rate</p>
-                  <p className="font-semibold text-green-600">{template.successRate}%</p>
-                </div>
-              </div>
-
-              <div className="mb-3 text-xs">
-                <div className="flex items-center justify-between text-gray-600">
-                  <span>Avg Deal Size:</span>
-                  <span className="font-semibold text-blue-600">₹{(template.avgDealSize / 100000).toFixed(2)}L</span>
-                </div>
-                <div className="flex items-center justify-between text-gray-600 mt-1">
-                  <span>Last used:</span>
-                  <span>{new Date(template.lastUsed).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleUse(template)}
-                  className="flex-1 px-3 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center justify-center gap-1"
-                >
-                  <Plus className="h-3 w-3" />
-                  Use Template
-                </button>
-                <button
-                  onClick={() => handleView(template)}
-                  className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                  aria-label="View"
-                >
-                  <Eye className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => handleEdit(template)}
-                  className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                  aria-label="Edit"
-                >
-                  <Edit className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => handleCopy(template)}
-                  className="p-2 text-gray-600 hover:bg-gray-50 rounded-lg border border-gray-200"
-                  aria-label="Copy"
-                >
-                  <Copy className="h-4 w-4" />
-                </button>
-              </div>
+            {t.description && <p className="mt-2 text-sm text-gray-600 line-clamp-2">{t.description}</p>}
+            <p className="mt-2 text-xs text-gray-500">{t.sections?.length ?? 0} sections · used {t.usageCount}× · updated {day(t.updatedAt)}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={() => router.push(`/cpq/proposals/builder?templateId=${t.id}`)} disabled={!t.isActive} className="px-3 py-1.5 text-sm rounded-lg bg-blue-600 text-white disabled:opacity-50">Use Template</button>
+              <button onClick={() => setDialog({ kind: 'preview', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Preview" title="Preview"><Eye className="h-4 w-4" /></button>
+              <button onClick={() => setDialog({ kind: 'edit', template: t })} className="p-1.5 rounded-lg border border-gray-300" aria-label="Edit" title="Edit"><Edit className="h-4 w-4" /></button>
+              <button onClick={() => setDialog({ kind: 'edit', template: { name: `${t.name} (copy)`, description: t.description, category: t.category, sections: t.sections, defaultCoverLetter: t.defaultCoverLetter, defaultFooter: t.defaultFooter, isActive: true } })}
+                className="p-1.5 rounded-lg border border-gray-300" aria-label="Duplicate" title="Duplicate"><Copy className="h-4 w-4" /></button>
+              <button onClick={() => toggleActive(t)} className="p-1.5 rounded-lg border border-gray-300" aria-label={t.isActive ? 'Deactivate' : 'Activate'} title={t.isActive ? 'Deactivate' : 'Activate'}>
+                {t.isActive ? <ToggleRight className="h-4 w-4 text-green-600" /> : <ToggleLeft className="h-4 w-4" />}
+              </button>
+              <button onClick={() => setDialog({ kind: 'delete', template: t })} className="p-1.5 rounded-lg border border-red-200 text-red-600" aria-label="Delete" title="Delete"><Trash2 className="h-4 w-4" /></button>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Template Info */}
-      <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-        <h3 className="text-sm font-semibold text-blue-900 mb-2">Proposal Template Benefits:</h3>
-        <ul className="text-xs text-blue-700 space-y-1">
-          <li><strong>Consistency:</strong> Maintain professional branding and formatting across all proposals</li>
-          <li><strong>Speed:</strong> Create proposals 10x faster using pre-built templates</li>
-          <li><strong>Success Rate:</strong> Track which templates perform best and replicate winning patterns</li>
-          <li><strong>Customization:</strong> Templates are fully customizable while maintaining structure</li>
-        </ul>
+      {dialog?.kind === 'edit' && <TemplateDialog template={dialog.template} onClose={() => setDialog(null)} onSaved={async (m) => { setNotice({ kind: 'ok', text: m }); await load() }} />}
+      {dialog?.kind === 'preview' && (
+        <Shell title={dialog.template.name} subtitle={dialog.template.category} onClose={() => setDialog(null)} busy={false} error={null} submitLabel="Close" onSubmit={() => setDialog(null)} wide>
+          {dialog.template.defaultCoverLetter && <p className="text-sm text-gray-700 whitespace-pre-line">{dialog.template.defaultCoverLetter}</p>}
+          {(dialog.template.sections ?? []).sort((a, b) => a.order - b.order).map((s) => (
+            <div key={s.sectionId}>
+              <p className="font-medium">{s.order}. {s.title}{s.isRequired ? ' (required)' : ''}</p>
+              <p className="text-sm text-gray-700 whitespace-pre-line">{s.defaultContent}</p>
+            </div>
+          ))}
+        </Shell>
+      )}
+      {dialog?.kind === 'delete' && (
+        <ConfirmDialog title={`Delete ${dialog.template.name}`} message="The template will be deleted. Templates already used by proposals can only be deactivated." confirmLabel="Delete"
+          onClose={() => setDialog(null)}
+          onConfirm={async () => { await cpqProposalService.deleteTemplate(dialog.template.id); setNotice({ kind: 'ok', text: 'Template deleted' }); await load() }} />
+      )}
+    </div>
+  )
+}
+
+function TemplateDialog({ template, onClose, onSaved }: { template: Partial<ProposalTemplate>; onClose: () => void; onSaved: (m: string) => void }) {
+  const [form, setForm] = useState(template)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const sections: Section[] = form.sections ?? []
+  const setSections = (next: Section[]) => setForm({ ...form, sections: next.map((s, i) => ({ ...s, order: i + 1 })) })
+  return (
+    <Shell title={template.id ? `Edit ${template.name}` : 'New proposal template'} onClose={onClose} busy={busy} error={error} submitLabel="Save" wide
+      onSubmit={async () => {
+        if (!form.name?.trim()) return setError('Name is required')
+        setBusy(true)
+        setError(null)
+        const body: Partial<ProposalTemplate> = {
+          name: form.name.trim(), description: form.description, category: form.category?.trim() || undefined,
+          isActive: form.isActive ?? true, isDefault: form.isDefault ?? false, sections,
+          defaultCoverLetter: form.defaultCoverLetter, defaultFooter: form.defaultFooter,
+        }
+        try {
+          if (template.id) await cpqProposalService.updateTemplate(template.id, body)
+          else await cpqProposalService.createTemplate(body)
+          onClose()
+          onSaved(template.id ? 'Template saved' : 'Template created')
+        } catch (err) {
+          setError(errorText(err))
+        } finally {
+          setBusy(false)
+        }
+      }}>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block text-sm font-medium text-gray-700">Name<input className={inputCls} value={form.name ?? ''} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label className="block text-sm font-medium text-gray-700">Category<input className={inputCls} value={form.category ?? ''} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="e.g. Premium, Standard" /></label>
       </div>
+      <label className="block text-sm font-medium text-gray-700">Description<textarea rows={2} className={inputCls} value={form.description ?? ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+      <label className="block text-sm font-medium text-gray-700">Default cover letter<textarea rows={3} className={inputCls} value={form.defaultCoverLetter ?? ''} onChange={(e) => setForm({ ...form, defaultCoverLetter: e.target.value })} /></label>
+      <div className="flex gap-4 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" checked={form.isDefault ?? false} onChange={(e) => setForm({ ...form, isDefault: e.target.checked })} /> Default template</label>
+        <label className="flex items-center gap-2"><input type="checkbox" checked={form.isActive ?? true} onChange={(e) => setForm({ ...form, isActive: e.target.checked })} /> Active</label>
+      </div>
+      <div>
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-medium text-gray-700">Sections</p>
+          <button type="button" className="text-sm text-blue-600 flex items-center gap-1"
+            onClick={() => setSections([...sections, { sectionId: `sec-${Date.now()}`, title: '', defaultContent: '', order: sections.length + 1, isRequired: false, isEditable: true }])}>
+            <Plus className="h-4 w-4" /> Add section
+          </button>
+        </div>
+        {sections.map((s, i) => (
+          <div key={s.sectionId} className="mt-2 rounded-lg border p-2 space-y-1">
+            <div className="flex gap-2 items-center">
+              <input className="flex-1 border rounded px-2 py-1 text-sm" placeholder="Title" value={s.title} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+              <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={s.isRequired} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, isRequired: e.target.checked } : x)))} /> required</label>
+              <button type="button" aria-label="Remove section" className="text-red-600" onClick={() => setSections(sections.filter((_, j) => j !== i))}><X className="h-4 w-4" /></button>
+            </div>
+            <textarea rows={3} className="w-full border rounded px-2 py-1 text-sm" placeholder="Default content" value={s.defaultContent} onChange={(e) => setSections(sections.map((x, j) => (j === i ? { ...x, defaultContent: e.target.value } : x)))} />
+          </div>
+        ))}
+      </div>
+    </Shell>
+  )
+}
 
-      {/* Modals */}
-      {isCreateOpen && (
-        <TemplateModal
-          isOpen={isCreateOpen}
-          onClose={() => {
-            setIsCreateOpen(false)
-            setSelectedTemplate(null)
-          }}
-          onSave={handleCreateTemplate}
-          template={selectedTemplate ? convertToTemplateType(selectedTemplate) : null}
-        />
-      )}
+function Tab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className={`px-3 py-1.5 rounded-lg border text-sm ${active ? 'bg-blue-100 border-blue-200 text-blue-700' : 'bg-white border-gray-300 hover:bg-gray-50'}`}>{children}</button>
+  )
+}
 
-      {isViewOpen && selectedTemplate && (
-        <ViewTemplateModal
-          isOpen={isViewOpen}
-          onClose={() => {
-            setIsViewOpen(false)
-            setSelectedTemplate(null)
-          }}
-          template={convertToTemplateType(selectedTemplate)}
-        />
-      )}
-
-      {isUseOpen && selectedTemplate && (
-        <UseTemplateModal
-          isOpen={isUseOpen}
-          onClose={() => {
-            setIsUseOpen(false)
-            setSelectedTemplate(null)
-          }}
-          onUse={handleUseTemplate}
-          template={convertToTemplateType(selectedTemplate)}
-        />
-      )}
-
-      {isCopyOpen && selectedTemplate && (
-        <CopyTemplateModal
-          isOpen={isCopyOpen}
-          onClose={() => {
-            setIsCopyOpen(false)
-            setSelectedTemplate(null)
-          }}
-          onCopy={handleCopyTemplate}
-          template={convertToTemplateType(selectedTemplate)}
-        />
-      )}
+function Stat({ label, value, icon }: { label: string; value: number; icon: React.ReactNode }) {
+  return (
+    <div className="bg-white rounded-lg p-4 border border-gray-200 flex items-center justify-between">
+      <div><p className="text-sm text-gray-600">{label}</p><p className="text-2xl font-bold text-gray-900">{value}</p></div>
+      {icon}
     </div>
   )
 }

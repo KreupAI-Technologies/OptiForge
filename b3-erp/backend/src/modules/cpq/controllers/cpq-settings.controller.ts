@@ -17,7 +17,7 @@ import {
   CPQSettings,
   CPQUserPermission,
 } from '../entities/cpq-settings.entity';
-import { CPQSettingsService } from '../services/cpq-settings.service';
+import { CPQSettingsService, redactIntegration } from '../services/cpq-settings.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('cpq/settings')
@@ -121,14 +121,6 @@ export class CPQSettingsController {
     });
   }
 
-  @Get('workflows/:id')
-  findWorkflowById(
-    @Headers('x-company-id') companyId: string,
-    @Param('id') id: string,
-  ): Promise<CPQApprovalWorkflow> {
-    return this.cpqSettingsService.findWorkflowById(companyId, id);
-  }
-
   @Get('workflows/applicable')
   getApplicableWorkflow(
     @Headers('x-company-id') companyId: string,
@@ -143,6 +135,14 @@ export class CPQSettingsController {
       amount ? parseFloat(amount) : undefined,
       discountPercentage ? parseFloat(discountPercentage) : undefined,
     );
+  }
+
+  @Get('workflows/:id')
+  findWorkflowById(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQApprovalWorkflow> {
+    return this.cpqSettingsService.findWorkflowById(companyId, id);
   }
 
   @Patch('workflows/:id')
@@ -253,7 +253,7 @@ export class CPQSettingsController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(CPQIntegration)) data: Partial<CPQIntegration>,
   ): Promise<CPQIntegration> {
-    return this.cpqSettingsService.createIntegration(companyId, data);
+    return this.cpqSettingsService.createIntegration(companyId, data).then(redactIntegration);
   }
 
   @Get('integrations')
@@ -262,10 +262,12 @@ export class CPQSettingsController {
     @Query('integrationType') integrationType?: string,
     @Query('isActive') isActive?: string,
   ): Promise<CPQIntegration[]> {
-    return this.cpqSettingsService.findAllIntegrations(companyId, {
-      integrationType,
-      isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined,
-    });
+    return this.cpqSettingsService
+      .findAllIntegrations(companyId, {
+        integrationType,
+        isActive: isActive === 'true' ? true : isActive === 'false' ? false : undefined,
+      })
+      .then((rows) => rows.map(redactIntegration));
   }
 
   @Get('integrations/:id')
@@ -273,7 +275,7 @@ export class CPQSettingsController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<CPQIntegration> {
-    return this.cpqSettingsService.findIntegrationById(companyId, id);
+    return this.cpqSettingsService.findIntegrationById(companyId, id).then(redactIntegration);
   }
 
   @Patch('integrations/:id')
@@ -282,7 +284,7 @@ export class CPQSettingsController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(CPQIntegration)) data: Partial<CPQIntegration>,
   ): Promise<CPQIntegration> {
-    return this.cpqSettingsService.updateIntegration(companyId, id, data);
+    return this.cpqSettingsService.updateIntegration(companyId, id, data).then(redactIntegration);
   }
 
   @Delete('integrations/:id')
@@ -297,7 +299,7 @@ export class CPQSettingsController {
   testIntegration(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-  ): Promise<{ success: boolean; message: string }> {
+  ): Promise<{ success: boolean; message: string; httpStatus?: number }> {
     return this.cpqSettingsService.testIntegration(companyId, id);
   }
 

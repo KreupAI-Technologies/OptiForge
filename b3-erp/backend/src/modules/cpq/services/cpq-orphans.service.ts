@@ -85,6 +85,17 @@ export class CPQCompatibilityEntryService {
     return this.repo.save(this.repo.create({ ...data, companyId }));
   }
 
+  async update(
+    companyId: string,
+    id: string,
+    data: Partial<CPQCompatibilityEntry>,
+  ): Promise<CPQCompatibilityEntry> {
+    const item = await this.repo.findOne({ where: { id, companyId } });
+    if (!item) throw new NotFoundException(`Compatibility entry ${id} not found`);
+    const { id: _id, companyId: _c, createdAt: _a, ...rest } = data;
+    return this.repo.save(Object.assign(item, rest));
+  }
+
   async remove(companyId: string, id: string): Promise<void> {
     const item = await this.repo.findOne({ where: { id, companyId } });
     if (!item) throw new NotFoundException(`Compatibility entry ${id} not found`);

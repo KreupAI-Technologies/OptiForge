@@ -139,7 +139,7 @@ export class PricingEngineController {
   @Get('customer-pricing')
   findCustomerPricing(
     @Headers('x-company-id') companyId: string,
-    @Query('customerId') customerId: string,
+    @Query('customerId') customerId?: string,
     @Query('productId') productId?: string,
   ): Promise<CustomerPricing[]> {
     return this.pricingEngineService.findCustomerPricing(

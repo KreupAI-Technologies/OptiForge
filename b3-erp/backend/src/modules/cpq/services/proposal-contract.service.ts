@@ -1,6 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import { In, Repository, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 import {
   ContentLibraryItem,
   Contract,
@@ -12,6 +18,14 @@ import {
   ProposalTemplate,
 } from '../entities/proposal-contract.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { CPQSettings } from '../entities/cpq-settings.entity';
+import { CPQApprovalItem } from '../entities/cpq-approval-item.entity';
+import { closeApprovalItems, openApprovalItem } from './approval-inbox';
+import { numberFormat } from './cpq-numbering';
+
+const actor = (): string => TenantContext.current()?.username ?? 'system';
 
 @Injectable()
 export class ProposalContractService {
@@ -28,6 +42,12 @@ export class ProposalContractService {
     private contractTemplateRepository: Repository<ContractTemplate>,
     @InjectRepository(ContractClause)
     private clauseRepository: Repository<ContractClause>,
+    @Optional()
+    @InjectRepository(CPQSettings)
+    private settingsRepository?: Repository<CPQSettings>,
+    @Optional()
+    @InjectRepository(CPQApprovalItem)
+    private approvalItems?: Repository<CPQApprovalItem>,
   ) {}
 
   // Proposals
@@ -40,6 +60,8 @@ export class ProposalContractService {
       ...data,
       companyId,
       proposalNumber,
+      status: ProposalStatus.DRAFT,
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
       proposalDate: data.proposalDate || new Date(),
     });
     return this.proposalRepository.save(proposal);
@@ -97,54 +119,97 @@ export class ProposalContractService {
     data: Partial<Proposal>,
   ): Promise<Proposal> {
     const proposal = await this.findProposalById(companyId, id);
-    Object.assign(proposal, data);
+    if (proposal.status !== ProposalStatus.DRAFT) {
+      throw new BadRequestException(`Proposal ${proposal.proposalNumber} is ${proposal.status}; only drafts can be edited`);
+    }
+    const {
+      status: _s, proposalNumber: _n, companyId: _c, approvedBy: _a, approvedAt: _aa,
+      sentAt: _sa, sentBy: _sb, signedAt: _si, signedBy: _sg, createdBy: _cb, ...editable
+    } = data;
+    Object.assign(proposal, editable);
     return this.proposalRepository.save(proposal);
   }
 
   async deleteProposal(companyId: string, id: string): Promise<void> {
     const proposal = await this.findProposalById(companyId, id);
+    if (proposal.status !== ProposalStatus.DRAFT) {
+      throw new BadRequestException('Only draft proposals can be deleted');
+    }
     await this.proposalRepository.remove(proposal);
   }
 
-  // Proposal Workflow
-  async submitProposalForApproval(
-    companyId: string,
-    id: string,
-  ): Promise<Proposal> {
-    const proposal = await this.findProposalById(companyId, id);
-    proposal.status = ProposalStatus.IN_REVIEW;
-    return this.proposalRepository.save(proposal);
+  // Proposal workflow: Draft -> In Review -> Approved (or back to Draft when
+  // turned down) -> Sent -> Viewed -> Accepted | Rejected. Each step is one
+  // UPDATE guarded on the expected status; the actor comes from the session.
+  async submitProposalForApproval(companyId: string, id: string): Promise<Proposal> {
+    const p = await this.findProposalById(companyId, id);
+    const moved = await this.moveProposal(companyId, p, [ProposalStatus.DRAFT], ProposalStatus.IN_REVIEW, 'submit');
+    await openApprovalItem(this.approvalItems, companyId, {
+      category: 'proposal',
+      reference: p.proposalNumber,
+      recordId: p.id,
+      title: p.name,
+      customerName: p.customerName,
+      value: Number(p.totalValue) || 0,
+    });
+    return moved;
   }
 
-  async approveProposal(
-    companyId: string,
-    id: string,
-    approvedBy: string,
-  ): Promise<Proposal> {
-    const proposal = await this.findProposalById(companyId, id);
-    proposal.status = ProposalStatus.APPROVED;
-    proposal.approvedBy = approvedBy;
-    proposal.approvedAt = new Date();
-    return this.proposalRepository.save(proposal);
+  async approveProposal(companyId: string, id: string): Promise<Proposal> {
+    const p = await this.findProposalById(companyId, id);
+    assertNotOwnRecord(p as unknown as Record<string, unknown>);
+    const moved = await this.moveProposal(companyId, p, [ProposalStatus.IN_REVIEW], ProposalStatus.APPROVED, 'approve', {
+      approvedBy: actor(),
+      approvedAt: new Date(),
+    });
+    await closeApprovalItems(this.approvalItems, companyId, ['proposal'], p.proposalNumber, 'approved');
+    return moved;
   }
 
-  async sendProposal(
-    companyId: string,
-    id: string,
-    sentBy: string,
-  ): Promise<Proposal> {
-    const proposal = await this.findProposalById(companyId, id);
-    proposal.status = ProposalStatus.SENT;
-    proposal.sentAt = new Date();
-    proposal.sentBy = sentBy;
-    return this.proposalRepository.save(proposal);
+  /** Sends the proposal back to its author as a draft, with the reason. */
+  async returnProposal(companyId: string, id: string, reason: string): Promise<Proposal> {
+    if (!reason?.trim()) throw new BadRequestException('Give the reason for returning it');
+    const p = await this.findProposalById(companyId, id);
+    assertNotOwnRecord(p as unknown as Record<string, unknown>);
+    const moved = await this.moveProposal(companyId, p, [ProposalStatus.IN_REVIEW], ProposalStatus.DRAFT, 'return', {
+      customerFeedback: `Returned for changes: ${reason.trim()}`,
+    });
+    await closeApprovalItems(this.approvalItems, companyId, ['proposal'], p.proposalNumber, 'rejected');
+    return moved;
+  }
+
+  async sendProposal(companyId: string, id: string): Promise<Proposal> {
+    const p = await this.findProposalById(companyId, id);
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
+    const from = settings?.requireProposalApproval
+      ? [ProposalStatus.APPROVED]
+      : [ProposalStatus.DRAFT, ProposalStatus.APPROVED];
+    if (!from.includes(p.status)) {
+      throw new BadRequestException(
+        p.status === ProposalStatus.DRAFT
+          ? `Proposal ${p.proposalNumber} needs approval before it is sent`
+          : `Proposal ${p.proposalNumber} is ${p.status}; you cannot send it now`,
+      );
+    }
+    const sentAt = new Date();
+    return this.moveProposal(companyId, p, from, ProposalStatus.SENT, 'send', {
+      sentAt,
+      sentBy: actor(),
+      expirationDate:
+        p.expirationDate ??
+        new Date(sentAt.getTime() + (Number(p.validityDays) || 30) * 86_400_000),
+    });
   }
 
   async recordProposalView(companyId: string, id: string): Promise<void> {
+    const p = await this.findProposalById(companyId, id);
+    if (![ProposalStatus.SENT, ProposalStatus.VIEWED].includes(p.status)) {
+      throw new BadRequestException(`Proposal ${p.proposalNumber} has not been sent`);
+    }
     await this.proposalRepository.update(
-      { id, companyId },
+      { id, companyId, status: In([ProposalStatus.SENT, ProposalStatus.VIEWED]) },
       {
-        viewCount: () => 'viewCount + 1',
+        viewCount: () => '"viewCount" + 1',
         lastViewedAt: new Date(),
         status: ProposalStatus.VIEWED,
       },
@@ -157,11 +222,50 @@ export class ProposalContractService {
     accepted: boolean,
     feedback?: string,
   ): Promise<Proposal> {
-    const proposal = await this.findProposalById(companyId, id);
-    proposal.status = accepted ? ProposalStatus.ACCEPTED : ProposalStatus.REJECTED;
-    proposal.customerResponseAt = new Date();
-    if (feedback !== undefined) proposal.customerFeedback = feedback;
-    return this.proposalRepository.save(proposal);
+    if (!accepted && !feedback?.trim()) throw new BadRequestException('Record why the customer declined');
+    const p = await this.findProposalById(companyId, id);
+    return this.moveProposal(
+      companyId,
+      p,
+      [ProposalStatus.SENT, ProposalStatus.VIEWED],
+      accepted ? ProposalStatus.ACCEPTED : ProposalStatus.REJECTED,
+      accepted ? 'accept' : 'decline',
+      { customerResponseAt: new Date(), ...(feedback?.trim() ? { customerFeedback: feedback.trim() } : {}) },
+    );
+  }
+
+  /** The customer signed an accepted (or sent) proposal that requires a signature. */
+  async signProposal(companyId: string, id: string, signedBy: string): Promise<Proposal> {
+    if (!signedBy?.trim()) throw new BadRequestException('Give who signed');
+    const p = await this.findProposalById(companyId, id);
+    if (p.signedAt) throw new BadRequestException(`Proposal ${p.proposalNumber} is already signed`);
+    return this.moveProposal(
+      companyId,
+      p,
+      [ProposalStatus.SENT, ProposalStatus.VIEWED, ProposalStatus.ACCEPTED],
+      ProposalStatus.ACCEPTED,
+      'sign',
+      { signedAt: new Date(), signedBy: signedBy.trim(), customerResponseAt: p.customerResponseAt ?? new Date() },
+    );
+  }
+
+  private async moveProposal(
+    companyId: string,
+    p: Proposal,
+    from: ProposalStatus[],
+    to: ProposalStatus,
+    action: string,
+    patch: Partial<Proposal> = {},
+  ): Promise<Proposal> {
+    if (!from.includes(p.status)) {
+      throw new BadRequestException(`Proposal ${p.proposalNumber} is ${p.status}; you cannot ${action} it now`);
+    }
+    const moved = await this.proposalRepository.update(
+      { id: p.id, companyId, status: In(from) },
+      { ...patch, status: to } as never,
+    );
+    if (!moved.affected) throw new ConflictException(`Proposal ${p.proposalNumber} changed meanwhile; reload`);
+    return this.findProposalById(companyId, p.id);
   }
 
   // Proposal Templates
@@ -202,6 +306,31 @@ export class ProposalContractService {
     return query.getMany();
   }
 
+  async updateProposalTemplate(
+    companyId: string,
+    id: string,
+    data: Partial<ProposalTemplate>,
+  ): Promise<ProposalTemplate> {
+    const template = await this.proposalTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    if (data.isDefault && !template.isDefault) {
+      await this.proposalTemplateRepository.update({ companyId, isDefault: true }, { isDefault: false });
+    }
+    const { id: _i, companyId: _c, usageCount: _u, createdBy: _cb, ...editable } = data;
+    Object.assign(template, editable);
+    return this.proposalTemplateRepository.save(template);
+  }
+
+  async deleteProposalTemplate(companyId: string, id: string): Promise<void> {
+    const template = await this.proposalTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    const used = await this.proposalRepository.count({ where: { companyId, templateId: id } });
+    if (used) {
+      throw new BadRequestException(`${used} proposal(s) were built from this template; deactivate it instead`);
+    }
+    await this.proposalTemplateRepository.remove(template);
+  }
+
   async createProposalFromTemplate(
     companyId: string,
     templateId: string,
@@ -216,13 +345,13 @@ export class ProposalContractService {
 
     await this.proposalTemplateRepository.update(
       { id: templateId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
 
     return this.createProposal(companyId, {
       ...data,
       templateId,
-      sections: template.sections.map((s) => ({
+      sections: (template.sections ?? []).map((s) => ({
         sectionId: s.sectionId,
         title: s.title,
         content: s.defaultContent,
@@ -289,6 +418,15 @@ export class ProposalContractService {
     return this.contentLibraryRepository.save(item);
   }
 
+  async useContentLibraryItem(companyId: string, id: string): Promise<ContentLibraryItem> {
+    const moved = await this.contentLibraryRepository.update(
+      { id, companyId },
+      { usageCount: () => '"usageCount" + 1' },
+    );
+    if (!moved.affected) throw new NotFoundException(`Content item with ID ${id} not found`);
+    return this.contentLibraryRepository.findOneOrFail({ where: { id, companyId } });
+  }
+
   async deleteContentLibraryItem(companyId: string, id: string): Promise<void> {
     const item = await this.contentLibraryRepository.findOne({
       where: { id, companyId },
@@ -309,6 +447,8 @@ export class ProposalContractService {
       ...data,
       companyId,
       contractNumber,
+      status: ContractStatus.DRAFT,
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
     });
     return this.contractRepository.save(contract);
   }
@@ -369,43 +509,80 @@ export class ProposalContractService {
     data: Partial<Contract>,
   ): Promise<Contract> {
     const contract = await this.findContractById(companyId, id);
-    Object.assign(contract, data);
+    if (contract.status !== ContractStatus.DRAFT) {
+      throw new BadRequestException(`Contract ${contract.contractNumber} is ${contract.status}; only drafts can be edited`);
+    }
+    const {
+      status: _s, contractNumber: _n, companyId: _c, approvedBy: _a, approvedAt: _aa,
+      approvalNotes: _an, createdBy: _cb, ...editable
+    } = data;
+    Object.assign(contract, editable);
     return this.contractRepository.save(contract);
   }
 
   async deleteContract(companyId: string, id: string): Promise<void> {
     const contract = await this.findContractById(companyId, id);
+    if (contract.status !== ContractStatus.DRAFT) {
+      throw new BadRequestException('Only draft contracts can be deleted');
+    }
     await this.contractRepository.remove(contract);
   }
 
-  // Contract Workflow
-  async submitContractForApproval(
-    companyId: string,
-    id: string,
-  ): Promise<Contract> {
-    const contract = await this.findContractById(companyId, id);
-    contract.status = ContractStatus.PENDING_APPROVAL;
-    return this.contractRepository.save(contract);
+  // Contract workflow: Draft -> Pending Approval -> Approved (or back to
+  // Draft) -> Sent for Signature -> Partially / Fully Signed -> Active ->
+  // Terminated | Renewed (a new draft). Guarded on the expected status.
+  async submitContractForApproval(companyId: string, id: string): Promise<Contract> {
+    const c = await this.findContractById(companyId, id);
+    if (!c.startDate || !c.endDate) throw new BadRequestException('Set the start and end dates first');
+    const moved = await this.moveContract(companyId, c, [ContractStatus.DRAFT], ContractStatus.PENDING_APPROVAL, 'submit');
+    await openApprovalItem(this.approvalItems, companyId, {
+      category: 'contract',
+      reference: c.contractNumber,
+      recordId: c.id,
+      title: c.name,
+      customerName: c.customerName,
+      value: Number(c.totalValue) || 0,
+      priority: c.contractType === 'master_agreement' ? 'high' : 'medium',
+    });
+    return moved;
   }
 
-  async approveContract(
-    companyId: string,
-    id: string,
-    approvedBy: string,
-    notes?: string,
-  ): Promise<Contract> {
-    const contract = await this.findContractById(companyId, id);
-    contract.status = ContractStatus.APPROVED;
-    contract.approvedBy = approvedBy;
-    contract.approvedAt = new Date();
-    if (notes !== undefined) contract.approvalNotes = notes;
-    return this.contractRepository.save(contract);
+  async approveContract(companyId: string, id: string, notes?: string): Promise<Contract> {
+    const c = await this.findContractById(companyId, id);
+    assertNotOwnRecord(c as unknown as Record<string, unknown>);
+    const moved = await this.moveContract(companyId, c, [ContractStatus.PENDING_APPROVAL], ContractStatus.APPROVED, 'approve', {
+      approvedBy: actor(),
+      approvedAt: new Date(),
+      ...(notes?.trim() ? { approvalNotes: notes.trim() } : {}),
+    });
+    await closeApprovalItems(this.approvalItems, companyId, ['contract', 'legal', 'executive'], c.contractNumber, 'approved');
+    return moved;
+  }
+
+  async rejectContract(companyId: string, id: string, reason: string): Promise<Contract> {
+    if (!reason?.trim()) throw new BadRequestException('Give the reason for rejecting');
+    const c = await this.findContractById(companyId, id);
+    assertNotOwnRecord(c as unknown as Record<string, unknown>);
+    const moved = await this.moveContract(companyId, c, [ContractStatus.PENDING_APPROVAL], ContractStatus.DRAFT, 'reject', {
+      approvalNotes: `Rejected: ${reason.trim()}`,
+    });
+    await closeApprovalItems(this.approvalItems, companyId, ['contract', 'legal', 'executive'], c.contractNumber, 'rejected');
+    return moved;
   }
 
   async sendContractForSignature(companyId: string, id: string): Promise<Contract> {
-    const contract = await this.findContractById(companyId, id);
-    contract.status = ContractStatus.SENT;
-    return this.contractRepository.save(contract);
+    const c = await this.findContractById(companyId, id);
+    if (!c.signatories?.length) throw new BadRequestException('Add at least one signatory first');
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
+    const from = settings?.requireContractApproval === false
+      ? [ContractStatus.DRAFT, ContractStatus.APPROVED]
+      : [ContractStatus.APPROVED];
+    if (!from.includes(c.status) && c.status === ContractStatus.DRAFT) {
+      throw new BadRequestException(`Contract ${c.contractNumber} needs approval before it is sent for signature`);
+    }
+    return this.moveContract(companyId, c, from, ContractStatus.SENT, 'send for signature', {
+      signatories: c.signatories.map((s) => ({ ...s, signatureStatus: 'pending' as const, signedAt: undefined, signatureData: undefined })),
+    });
   }
 
   async recordSignature(
@@ -413,36 +590,83 @@ export class ProposalContractService {
     id: string,
     signatoryEmail: string,
     signatureData: string,
+    declined = false,
   ): Promise<Contract> {
-    const contract = await this.findContractById(companyId, id);
-
-    if (contract.signatories) {
-      const signatoryIndex = contract.signatories.findIndex(
-        (s) => s.email === signatoryEmail,
-      );
-      if (signatoryIndex >= 0) {
-        contract.signatories[signatoryIndex].signedAt = new Date();
-        contract.signatories[signatoryIndex].signatureData = signatureData;
-        contract.signatories[signatoryIndex].signatureStatus = 'signed';
-      }
-
-      const allSigned = contract.signatories.every(
-        (s) => s.signatureStatus === 'signed',
-      );
-      if (allSigned) {
-        contract.status = ContractStatus.FULLY_SIGNED;
-      } else {
-        contract.status = ContractStatus.PARTIALLY_SIGNED;
-      }
+    const c = await this.findContractById(companyId, id);
+    const from = [ContractStatus.SENT, ContractStatus.PARTIALLY_SIGNED];
+    if (!from.includes(c.status)) {
+      throw new BadRequestException(`Contract ${c.contractNumber} is ${c.status}; it is not out for signature`);
     }
+    const idx = (c.signatories ?? []).findIndex(
+      (s) => s.email?.toLowerCase() === signatoryEmail?.trim().toLowerCase(),
+    );
+    if (idx < 0) throw new BadRequestException(`${signatoryEmail} is not a signatory of ${c.contractNumber}`);
+    if (c.signatories[idx].signatureStatus !== 'pending') {
+      throw new BadRequestException(`${signatoryEmail} has already ${c.signatories[idx].signatureStatus}`);
+    }
+    const signatories = c.signatories.map((s, i) =>
+      i === idx
+        ? { ...s, signedAt: new Date(), signatureData, signatureStatus: (declined ? 'declined' : 'signed') as 'declined' | 'signed' }
+        : s,
+    );
+    const allSigned = signatories.every((s) => s.signatureStatus === 'signed');
+    // A decline sends it back to draft for renegotiation.
+    const to = declined
+      ? ContractStatus.DRAFT
+      : allSigned
+        ? ContractStatus.FULLY_SIGNED
+        : ContractStatus.PARTIALLY_SIGNED;
+    return this.moveContract(companyId, c, [c.status], to, 'sign', {
+      signatories,
+      ...(declined ? { approvalNotes: `Signature declined by ${signatoryEmail}` } : {}),
+    });
+  }
 
-    return this.contractRepository.save(contract);
+  /** Appends a library clause to a draft contract and counts the use. */
+  async addClauseToContract(companyId: string, id: string, clauseId: string): Promise<Contract> {
+    const c = await this.findContractById(companyId, id);
+    if (c.status !== ContractStatus.DRAFT) {
+      throw new BadRequestException(`Contract ${c.contractNumber} is ${c.status}; clauses can only be added to drafts`);
+    }
+    const clause = await this.clauseRepository.findOne({ where: { id: clauseId, companyId } });
+    if (!clause) throw new NotFoundException(`Clause with ID ${clauseId} not found`);
+    if (!clause.isActive) throw new BadRequestException(`Clause "${clause.name}" is inactive`);
+    const clauses = c.clauses ?? [];
+    if (clauses.some((x) => x.clauseId === clauseId)) {
+      throw new BadRequestException(`"${clause.name}" is already in ${c.contractNumber}`);
+    }
+    const moved = await this.contractRepository.update(
+      { id, companyId, status: ContractStatus.DRAFT },
+      {
+        clauses: [
+          ...clauses,
+          {
+            clauseId,
+            title: clause.name,
+            content: clause.content,
+            order: clauses.length + 1,
+            isModified: false,
+            isRequired: clause.clauseType === 'legal_required',
+          },
+        ],
+      } as never,
+    );
+    if (!moved.affected) throw new ConflictException(`Contract ${c.contractNumber} changed meanwhile; reload`);
+    await this.clauseRepository.update({ id: clauseId, companyId }, { usageCount: () => '"usageCount" + 1' });
+    return this.findContractById(companyId, id);
   }
 
   async activateContract(companyId: string, id: string): Promise<Contract> {
-    const contract = await this.findContractById(companyId, id);
-    contract.status = ContractStatus.ACTIVE;
-    return this.contractRepository.save(contract);
+    const c = await this.findContractById(companyId, id);
+    return this.moveContract(companyId, c, [ContractStatus.FULLY_SIGNED], ContractStatus.ACTIVE, 'activate');
+  }
+
+  async terminateContract(companyId: string, id: string, reason: string): Promise<Contract> {
+    if (!reason?.trim()) throw new BadRequestException('Give the reason for terminating');
+    const c = await this.findContractById(companyId, id);
+    return this.moveContract(companyId, c, [ContractStatus.ACTIVE], ContractStatus.TERMINATED, 'terminate', {
+      approvalNotes: [c.approvalNotes, `Terminated by ${actor()}: ${reason.trim()}`].filter(Boolean).join('\n'),
+    });
   }
 
   async getExpiringContracts(
@@ -463,20 +687,25 @@ export class ProposalContractService {
     });
   }
 
-  async renewContract(
-    companyId: string,
-    id: string,
-    newEndDate: Date,
-    createdBy: string,
-  ): Promise<Contract> {
+  async renewContract(companyId: string, id: string, newEndDate: Date): Promise<Contract> {
     const original = await this.findContractById(companyId, id);
-
-    // Update original contract status
-    original.status = ContractStatus.RENEWED;
-    await this.contractRepository.save(original);
-
-    // Create renewal
-    const { id: _, contractNumber, version, ...contractData } = original;
+    if (!(newEndDate instanceof Date) || isNaN(newEndDate.getTime())) {
+      throw new BadRequestException('Give the new end date');
+    }
+    if (original.endDate && newEndDate <= new Date(original.endDate)) {
+      throw new BadRequestException('The new end date must be after the current end date');
+    }
+    await this.moveContract(
+      companyId,
+      original,
+      [ContractStatus.ACTIVE, ContractStatus.EXPIRED],
+      ContractStatus.RENEWED,
+      'renew',
+    );
+    const {
+      id: _, contractNumber: _n, version, status: _s, approvedBy: _a, approvedAt: _aa,
+      approvalNotes: _an, createdAt: _c, updatedAt: _u, createdBy: _cb, ...contractData
+    } = original;
     return this.createContract(companyId, {
       ...contractData,
       parentContractId: id,
@@ -485,8 +714,32 @@ export class ProposalContractService {
       endDate: newEndDate,
       status: ContractStatus.DRAFT,
       contractType: 'renewal',
-      createdBy,
+      signatories: (original.signatories ?? []).map((s) => ({
+        ...s,
+        signatureStatus: 'pending' as const,
+        signedAt: undefined,
+        signatureData: undefined,
+      })),
     });
+  }
+
+  private async moveContract(
+    companyId: string,
+    c: Contract,
+    from: ContractStatus[],
+    to: ContractStatus,
+    action: string,
+    patch: Partial<Contract> = {},
+  ): Promise<Contract> {
+    if (!from.includes(c.status)) {
+      throw new BadRequestException(`Contract ${c.contractNumber} is ${c.status}; you cannot ${action} it now`);
+    }
+    const moved = await this.contractRepository.update(
+      { id: c.id, companyId, status: In(from) },
+      { ...patch, status: to } as never,
+    );
+    if (!moved.affected) throw new ConflictException(`Contract ${c.contractNumber} changed meanwhile; reload`);
+    return this.findContractById(companyId, c.id);
   }
 
   // Contract Templates
@@ -529,6 +782,34 @@ export class ProposalContractService {
     return query.getMany();
   }
 
+  async updateContractTemplate(
+    companyId: string,
+    id: string,
+    data: Partial<ContractTemplate>,
+  ): Promise<ContractTemplate> {
+    const template = await this.contractTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    if (data.isDefault && !template.isDefault) {
+      await this.contractTemplateRepository.update(
+        { companyId, contractType: data.contractType ?? template.contractType, isDefault: true },
+        { isDefault: false },
+      );
+    }
+    const { id: _i, companyId: _c, usageCount: _u, createdBy: _cb, ...editable } = data;
+    Object.assign(template, editable);
+    return this.contractTemplateRepository.save(template);
+  }
+
+  async deleteContractTemplate(companyId: string, id: string): Promise<void> {
+    const template = await this.contractTemplateRepository.findOne({ where: { id, companyId } });
+    if (!template) throw new NotFoundException(`Template with ID ${id} not found`);
+    const used = await this.contractRepository.count({ where: { companyId, templateId: id } });
+    if (used) {
+      throw new BadRequestException(`${used} contract(s) were built from this template; deactivate it instead`);
+    }
+    await this.contractTemplateRepository.remove(template);
+  }
+
   async createContractFromTemplate(
     companyId: string,
     templateId: string,
@@ -543,7 +824,7 @@ export class ProposalContractService {
 
     await this.contractTemplateRepository.update(
       { id: templateId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
 
     const startDate = data.startDate || new Date();
@@ -556,7 +837,7 @@ export class ProposalContractService {
       ...data,
       templateId,
       contractType: template.contractType,
-      clauses: template.clauses.map((c) => ({
+      clauses: (template.clauses ?? []).map((c) => ({
         ...c,
         isModified: false,
       })),
@@ -629,22 +910,18 @@ export class ProposalContractService {
 
   // Helpers
   private async generateProposalNumber(companyId: string): Promise<string> {
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
     return nextDocumentNumber(this.proposalRepository, 'proposalNumber', {
       companyId,
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `PR-${year}-${String(next).padStart(5, '0')}`;
-      },
+      format: numberFormat(settings?.numberingSchemes, 'proposal', settings?.proposalNumberPrefix),
     });
   }
 
   private async generateContractNumber(companyId: string): Promise<string> {
+    const settings = await this.settingsRepository?.findOne({ where: { companyId } });
     return nextDocumentNumber(this.contractRepository, 'contractNumber', {
       companyId,
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `CT-${year}-${String(next).padStart(5, '0')}`;
-      },
+      format: numberFormat(settings?.numberingSchemes, 'contract', settings?.contractNumberPrefix),
     });
   }
 }

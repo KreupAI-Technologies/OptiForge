@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { exportDashboardCsv } from '@/components/cpq/CpqUi'
 import {
   TrendingUp,
   TrendingDown,
@@ -12,7 +13,6 @@ import {
   Users,
   Calendar,
   Download,
-  Filter,
   ArrowUpRight,
   ArrowDownRight,
   Loader2,
@@ -52,7 +52,7 @@ export default function CPQAnalyticsQuotesPage() {
     setLoading(true)
     setError(null)
     cpqAnalyticsService
-      .getQuotesDashboard()
+      .getQuotesDashboard(timeRange)
       .then((res) => {
         if (active) setData(res)
       })
@@ -99,31 +99,45 @@ export default function CPQAnalyticsQuotesPage() {
   const hasData =
     volumeTrend.length > 0 || statusDistribution.length > 0 || metrics.totalQuotes > 0
 
-  // NOTE: sales-rep leaderboard, turnaround-time and category-conversion below are
-  // illustrative — the cpq_quotes table does not carry rep/turnaround/category data.
-  const topPerformers = [
-    { name: 'Vikram Desai', quotes: 48, converted: 28, conversionRate: 58.3, value: 12.5 },
-    { name: 'Priya Sharma', quotes: 52, converted: 26, conversionRate: 50.0, value: 11.8 },
-    { name: 'Suresh Rao', quotes: 45, converted: 22, conversionRate: 48.9, value: 9.6 },
-    { name: 'Neha Singh', quotes: 38, converted: 19, conversionRate: 50.0, value: 8.2 },
-    { name: 'Amit Verma', quotes: 35, converted: 15, conversionRate: 42.9, value: 6.4 }
+  // Leaderboard (quote owner) and turnaround (created -> sent) from the API.
+  const topPerformers = Array.isArray(data?.topPerformers) ? data!.topPerformers : []
+  const turnaroundTime = Array.isArray(data?.turnaroundTime) ? data!.turnaroundTime : []
+  const sentCount = turnaroundTime.reduce((s, t) => s + t.count, 0)
+  const within8h = turnaroundTime.filter((t) => t.range === '< 2 hours' || t.range === '2-8 hours').reduce((s, t) => s + t.count, 0)
+  const slowest = turnaroundTime.filter((t) => t.range === '1-3 days' || t.range === '> 3 days').reduce((s, t) => s + t.count, 0)
+  const lastTwo = volumeTrend.slice(-2)
+  const volumeChange =
+    lastTwo.length === 2 && lastTwo[0].quotes > 0 ? Math.round(((lastTwo[1].quotes - lastTwo[0].quotes) / lastTwo[0].quotes) * 1000) / 10 : null
+  const insights: { title: string; text: string }[] = [
+    {
+      title: 'Quote volume',
+      text:
+        volumeChange === null
+          ? `${metrics.totalQuotes} quotes in the period, ${metrics.conversionRate}% converted.`
+          : `Quote count ${volumeChange >= 0 ? 'up' : 'down'} ${Math.abs(volumeChange)}% on the previous month; ${metrics.conversionRate}% converted overall.`,
+    },
+    {
+      title: 'Turnaround',
+      text: sentCount
+        ? `${Math.round((within8h / sentCount) * 100)}% of sent quotes went out within 8 hours; ${slowest} took more than a day.`
+        : 'No quotes have been sent to customers in this period yet.',
+    },
+    {
+      title: 'Top performer',
+      text: topPerformers[0]
+        ? `${topPerformers[0].name}: ${topPerformers[0].converted} of ${topPerformers[0].quotes} quotes converted (${topPerformers[0].conversionRate}%).`
+        : 'No converted quotes yet.',
+    },
   ]
 
-  // Quote turnaround time
-  const turnaroundTime = [
-    { range: '< 2 hours', count: 85, percentage: 32 },
-    { range: '2-4 hours', count: 112, percentage: 42 },
-    { range: '4-8 hours', count: 48, percentage: 18 },
-    { range: '> 8 hours', count: 22, percentage: 8 }
-  ]
-
-  // Conversion rate by product category
-  const categoryConversion = [
-    { category: 'Modular Kitchens', quotes: 125, converted: 65, rate: 52 },
-    { category: 'Wardrobes', quotes: 78, converted: 32, rate: 41 },
-    { category: 'Living Room', quotes: 42, converted: 18, rate: 43 },
-    { category: 'Office Furniture', quotes: 22, converted: 7, rate: 32 }
-  ]
+  const exportDashboard = () =>
+    exportDashboardCsv(`cpq-quote-analytics-${timeRange}`, {
+      'Volume trend': volumeTrend,
+      'Status distribution': statusDistribution,
+      'Average quote value': avgQuoteValue,
+      'Top performers': topPerformers,
+      'Turnaround time': turnaroundTime,
+    })
 
   if (loading) {
     return (
@@ -165,11 +179,7 @@ export default function CPQAnalyticsQuotesPage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -183,12 +193,16 @@ export default function CPQAnalyticsQuotesPage() {
             <p className="text-sm font-medium text-blue-600">Total Quotes</p>
             <FileText className="h-8 w-8 text-blue-600" />
           </div>
-          <p className="text-3xl font-bold text-blue-900">267</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-green-600" />
-            <span className="text-green-600 font-semibold">14.5%</span>
-            <span className="text-blue-700">vs last period</span>
-          </div>
+          <p className="text-3xl font-bold text-blue-900">{metrics.totalQuotes}</p>
+          {volumeChange !== null && (
+            <div className="flex items-center gap-1 mt-2 text-sm">
+              <span className={volumeChange >= 0 ? 'text-green-600 font-semibold' : 'text-red-600 font-semibold'}>
+                {volumeChange >= 0 ? '+' : ''}
+                {volumeChange}%
+              </span>
+              <span className="text-blue-700">vs previous month</span>
+            </div>
+          )}
         </div>
 
         <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
@@ -196,9 +210,9 @@ export default function CPQAnalyticsQuotesPage() {
             <p className="text-sm font-medium text-green-600">Converted</p>
             <CheckCircle className="h-8 w-8 text-green-600" />
           </div>
-          <p className="text-3xl font-bold text-green-900">112</p>
+          <p className="text-3xl font-bold text-green-900">{Math.round((metrics.totalQuotes * metrics.conversionRate) / 100)}</p>
           <div className="flex items-center gap-1 mt-2 text-sm">
-            <span className="text-green-700 font-semibold">42% conversion rate</span>
+            <span className="text-green-700 font-semibold">{metrics.conversionRate}% conversion rate</span>
           </div>
         </div>
 
@@ -207,12 +221,7 @@ export default function CPQAnalyticsQuotesPage() {
             <p className="text-sm font-medium text-purple-600">Total Value</p>
             <DollarSign className="h-8 w-8 text-purple-600" />
           </div>
-          <p className="text-3xl font-bold text-purple-900">₹9.8Cr</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-green-600" />
-            <span className="text-green-600 font-semibold">19.2%</span>
-            <span className="text-purple-700">vs last period</span>
-          </div>
+          <p className="text-3xl font-bold text-purple-900">{fmtMoney(metrics.totalValue)}</p>
         </div>
 
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
@@ -220,12 +229,7 @@ export default function CPQAnalyticsQuotesPage() {
             <p className="text-sm font-medium text-orange-600">Avg Quote Value</p>
             <TrendingUp className="h-8 w-8 text-orange-600" />
           </div>
-          <p className="text-3xl font-bold text-orange-900">₹4.2L</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-green-600" />
-            <span className="text-green-600 font-semibold">5.0%</span>
-            <span className="text-orange-700">vs last period</span>
-          </div>
+          <p className="text-3xl font-bold text-orange-900">{fmtMoney(metrics.avgQuoteValue)}</p>
         </div>
       </div>
 
@@ -323,27 +327,6 @@ export default function CPQAnalyticsQuotesPage() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-
-        {/* Conversion Rate by Category */}
-        <div className="bg-white rounded-lg shadow-md border border-gray-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <h3 className="text-lg font-bold text-gray-900">Conversion by Product Category</h3>
-              <p className="text-sm text-gray-600">Quote conversion rates by category</p>
-            </div>
-            <TrendingUp className="h-6 w-6 text-orange-600" />
-          </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={categoryConversion} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis type="number" />
-              <YAxis dataKey="category" type="category" width={120} />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="rate" fill="#f59e0b" name="Conversion Rate %" />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
       </div>
 
       {/* Top Performers */}
@@ -371,7 +354,7 @@ export default function CPQAnalyticsQuotesPage() {
               {topPerformers.map((rep, idx) => (
                 <ClickableTableRow
                   key={idx}
-                  onClick={() => router.push(`/cpq/quotes?salesRep=${encodeURIComponent(rep.name)}`)}
+                  onClick={() => router.push(`/cpq/quotes?search=${encodeURIComponent(rep.name)}`)}
                   className="border-b border-gray-100 hover:bg-gray-50"
                 >
                   <td className="py-3 px-4">
@@ -397,7 +380,7 @@ export default function CPQAnalyticsQuotesPage() {
                     </span>
                   </td>
                   <td className="py-3 px-4 text-right">
-                    <span className="text-purple-600 font-bold">₹{rep.value}Cr</span>
+                    <span className="text-purple-600 font-bold">{fmtMoney(rep.value)}</span>
                   </td>
                 </ClickableTableRow>
               ))}
@@ -412,7 +395,7 @@ export default function CPQAnalyticsQuotesPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-lg font-bold text-gray-900">Quote Turnaround Time</h3>
-              <p className="text-sm text-gray-600">Time from request to quote delivery</p>
+              <p className="text-sm text-gray-600">Time from quote creation to sending it to the customer</p>
             </div>
             <Clock className="h-6 w-6 text-blue-600" />
           </div>
@@ -437,7 +420,13 @@ export default function CPQAnalyticsQuotesPage() {
           </div>
           <div className="mt-4 pt-4 border-t border-gray-200">
             <p className="text-xs text-gray-600">
-              <strong className="text-green-600">74% of quotes</strong> are delivered within 4 hours
+              {sentCount ? (
+                <>
+                  <strong className="text-green-600">{Math.round((within8h / sentCount) * 100)}% of sent quotes</strong> went out within 8 hours
+                </>
+              ) : (
+                'No quotes sent in this period'
+              )}
             </p>
           </div>
         </div>
@@ -447,44 +436,17 @@ export default function CPQAnalyticsQuotesPage() {
           <div className="flex items-center justify-between mb-2">
             <div>
               <h3 className="text-lg font-bold text-purple-900">Key Insights</h3>
-              <p className="text-sm text-purple-700">Actionable recommendations</p>
+              <p className="text-sm text-purple-700">Computed from the quotes in this period</p>
             </div>
             <TrendingUp className="h-6 w-6 text-purple-600" />
           </div>
           <div className="space-y-2">
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <ArrowUpRight className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Strong Growth Trajectory</p>
-                  <p className="text-xs text-gray-600">Quote volume up 14.5% with improving conversion rates. Modular Kitchens showing 52% conversion.</p>
-                </div>
+            {insights.map((i) => (
+              <div key={i.title} className="bg-white rounded-lg p-3 border border-purple-200">
+                <p className="text-sm font-semibold text-gray-900 mb-1">{i.title}</p>
+                <p className="text-xs text-gray-600">{i.text}</p>
               </div>
-            </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-yellow-100 rounded-lg">
-                  <Clock className="h-5 w-5 text-yellow-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Improve Turnaround Time</p>
-                  <p className="text-xs text-gray-600">8% of quotes take over 8 hours. Focus on faster response for Office Furniture segment.</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white rounded-lg p-3 border border-purple-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Top Performer Analysis</p>
-                  <p className="text-xs text-gray-600">Vikram Desai leads with 58.3% conversion. Share best practices across team.</p>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>

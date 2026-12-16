@@ -187,17 +187,27 @@ export class PricingEngineService {
     return this.customerPricingRepository.save(pricing);
   }
 
+  /**
+   * With a customer: the active rows that price that customer (resolution
+   * order). Without one: every row of the company, for the maintenance list.
+   */
   async findCustomerPricing(
     companyId: string,
-    customerId: string,
+    customerId?: string,
     productId?: string,
   ): Promise<CustomerPricing[]> {
     const query = this.customerPricingRepository
       .createQueryBuilder('pricing')
-      .where('pricing.companyId = :companyId', { companyId })
-      .andWhere('pricing.customerId = :customerId', { customerId })
-      .andWhere('pricing.isActive = :isActive', { isActive: true })
-      .orderBy('pricing.priority', 'ASC');
+      .where('pricing.companyId = :companyId', { companyId });
+
+    if (customerId) {
+      query
+        .andWhere('pricing.customerId = :customerId', { customerId })
+        .andWhere('pricing.isActive = :isActive', { isActive: true })
+        .orderBy('pricing.priority', 'ASC');
+    } else {
+      query.orderBy('pricing.customerName', 'ASC').addOrderBy('pricing.priority', 'ASC');
+    }
 
     if (productId) {
       query.andWhere('(pricing.productId = :productId OR pricing.productId IS NULL)', {
@@ -387,7 +397,7 @@ export class PricingEngineService {
   async applyPromoCode(companyId: string, promoCode: string): Promise<void> {
     await this.promotionalPricingRepository.update(
       { companyId, promoCode },
-      { currentUsageCount: () => 'currentUsageCount + 1' },
+      { currentUsageCount: () => '"currentUsageCount" + 1' },
     );
   }
 

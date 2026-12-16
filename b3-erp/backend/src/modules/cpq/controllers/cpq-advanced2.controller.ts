@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Patch, Post } from '@nestjs/common';
 import {
   CPQGuidedSellingQuestion,
   CPQMarginGuardrail,
@@ -52,5 +52,14 @@ export class CPQMarginGuardrailController {
     @Body(new EntityBodyPipe(CPQMarginGuardrail)) data: Partial<CPQMarginGuardrail>,
   ): Promise<CPQMarginGuardrail> {
     return this.marginGuardrailService.create(companyId, data);
+  }
+
+  @Patch(':id')
+  update(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CPQMarginGuardrail)) data: Partial<CPQMarginGuardrail>,
+  ): Promise<CPQMarginGuardrail> {
+    return this.marginGuardrailService.update(companyId, id, data);
   }
 }

@@ -68,6 +68,8 @@ export interface DocumentTemplate {
     order: number;
     editable: boolean;
   }[];
+  /** Free-form body with {{placeholder}} tokens. */
+  content?: string;
   headerLogo?: string;
   footerText?: string;
   createdBy: string;

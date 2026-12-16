@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -32,7 +33,8 @@ export class GuidedSellingService {
     const playbook = this.playbookRepository.create({
       ...data,
       companyId,
-    });
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
+    } as Partial<SalesPlaybook>);
     return this.playbookRepository.save(playbook);
   }
 
@@ -92,7 +94,7 @@ export class GuidedSellingService {
   async recordPlaybookUsage(companyId: string, id: string): Promise<void> {
     await this.playbookRepository.update(
       { id, companyId },
-      { usageCount: () => 'usageCount + 1' },
+      { usageCount: () => '"usageCount" + 1' },
     );
   }
 
@@ -104,7 +106,8 @@ export class GuidedSellingService {
     const rule = this.recommendationRepository.create({
       ...data,
       companyId,
-    });
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
+    } as Partial<RecommendationRule>);
     return this.recommendationRepository.save(rule);
   }
 
@@ -211,7 +214,8 @@ export class GuidedSellingService {
     const questionnaire = this.questionnaireRepository.create({
       ...data,
       companyId,
-    });
+      createdBy: TenantContext.current()?.username ?? data.createdBy,
+    } as Partial<SalesQuestionnaire>);
     return this.questionnaireRepository.save(questionnaire);
   }
 
@@ -285,21 +289,14 @@ export class GuidedSellingService {
       data.questionnaireId!,
     );
 
-    // Calculate score if scoring rules exist
+    // Score: the chosen options' scores (each choice of a multiple-choice answer counts).
     let totalScore = 0;
-    if (questionnaire.scoringRules && data.responses) {
-      for (const response of data.responses) {
-        const question = questionnaire.questions.find(
-          (q) => q.questionId === response.questionId,
-        );
-        if (question?.options) {
-          const selectedOption = question.options.find(
-            (o) => o.value === response.answer,
-          );
-          if (selectedOption?.score) {
-            totalScore += selectedOption.score;
-          }
-        }
+    for (const response of data.responses ?? []) {
+      const question = (questionnaire.questions ?? []).find((q) => q.questionId === response.questionId);
+      if (!question?.options) continue;
+      const chosen = Array.isArray(response.answer) ? response.answer : [response.answer];
+      for (const value of chosen) {
+        totalScore += Number(question.options.find((o) => o.value === value)?.score) || 0;
       }
     }
 
@@ -338,6 +335,7 @@ export class GuidedSellingService {
     const responseEntity = this.responseRepository.create({
       ...data,
       companyId,
+      completedBy: TenantContext.current()?.username ?? data.completedBy,
       totalScore,
       recommendedProducts,
       recommendedBundles,
@@ -347,8 +345,8 @@ export class GuidedSellingService {
 
     // Update questionnaire completion count
     await this.questionnaireRepository.update(
-      { id: data.questionnaireId },
-      { completionCount: () => 'completionCount + 1' },
+      { id: data.questionnaireId, companyId },
+      { completionCount: () => '"completionCount" + 1' },
     );
 
     return savedResponse;

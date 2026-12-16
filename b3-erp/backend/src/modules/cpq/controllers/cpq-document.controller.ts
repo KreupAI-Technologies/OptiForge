@@ -1,5 +1,7 @@
 import {
   Body,
+  Delete,
+  Patch,
   Controller,
   Get,
   Headers,
@@ -40,6 +42,23 @@ export class CPQDocumentController {
     return this.documentService.createTemplate(companyId, data);
   }
 
+  @Patch('templates/:id')
+  updateTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CPQDocumentTemplate)) data: Partial<CPQDocumentTemplate>,
+  ): Promise<CPQDocumentTemplate> {
+    return this.documentService.updateTemplate(companyId, id, data);
+  }
+
+  @Delete('templates/:id')
+  deleteTemplate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.documentService.deleteTemplate(companyId, id);
+  }
+
   // ---- Generated documents ----
 
   @Get()
@@ -61,7 +80,6 @@ export class CPQDocumentController {
       customerName?: string;
       content?: string;
       variables?: Record<string, unknown>;
-      generatedBy?: string;
     },
   ): Promise<CPQGeneratedDocument> {
     return this.documentService.generate(companyId, data);
@@ -73,6 +91,14 @@ export class CPQDocumentController {
     @Param('id') id: string,
   ): Promise<CPQGeneratedDocument> {
     return this.documentService.findDocument(companyId, id);
+  }
+
+  @Post(':id/mark-sent')
+  markSent(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQGeneratedDocument> {
+    return this.documentService.markSent(companyId, id);
   }
 
   // PDF / Excel / CSV download for a generated document.

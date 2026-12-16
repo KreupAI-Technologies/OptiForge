@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Percent,
   TrendingUp,
@@ -12,11 +13,10 @@ import {
   Clock,
   AlertTriangle,
   Download,
-  Filter,
   ArrowUpRight,
   ArrowDownRight
 } from 'lucide-react'
-import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
+import { cpqAnalyticsLiveService, type DiscountsDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
   LineChart,
   Line,
@@ -60,6 +60,7 @@ export default function CPQAnalyticsDiscountsPage() {
   const [marginImpact, setMarginImpact] = useState<MarginImpactRow[]>([])
   const [discountEffectiveness, setDiscountEffectiveness] = useState<DiscountEffRow[]>([])
   const [discountByProduct, setDiscountByProduct] = useState<DiscountByProductRow[]>([])
+  const [metrics, setMetrics] = useState<DiscountsDashboardLive['metrics'] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -69,7 +70,8 @@ export default function CPQAnalyticsDiscountsPage() {
       setIsLoading(true)
       setLoadError(null)
       try {
-        const dash = await cpqAnalyticsLiveService.getDiscountsDashboard()
+        const dash = await cpqAnalyticsLiveService.getDiscountsDashboard(timeRange)
+        if (!cancelled) setMetrics(dash.metrics ?? null)
 
         const trend: DiscountTrendRow[] = (dash.discountTrend ?? []).map((t) => ({
           month: t.month,
@@ -113,8 +115,21 @@ export default function CPQAnalyticsDiscountsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [timeRange])
 
+
+  const inr = (v?: number) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
+  const exportDashboard = () =>
+    exportDashboardCsv(`cpq-discounts-analytics-${timeRange}`, {
+      discountTrend,
+      discountDistribution,
+      discountByCustomer,
+      approvalPatterns,
+      marginImpact,
+      discountEffectiveness,
+      discountByProduct,
+    })
   return (
     <div className="w-full h-full px-4 py-2">
       {/* Header Actions */}
@@ -134,11 +149,7 @@ export default function CPQAnalyticsDiscountsPage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -152,52 +163,15 @@ export default function CPQAnalyticsDiscountsPage() {
         <div className="mb-3 text-sm text-red-600">{loadError}</div>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-purple-600">Avg Discount Rate</p>
-            <Percent className="h-8 w-8 text-purple-600" />
-          </div>
-          <p className="text-3xl font-bold text-purple-900">14.5%</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-red-600" />
-            <span className="text-red-600 font-semibold">0.7%</span>
-            <span className="text-purple-700">vs last period</span>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-blue-600">Total Discount Value</p>
-            <DollarSign className="h-8 w-8 text-blue-600" />
-          </div>
-          <p className="text-3xl font-bold text-blue-900">₹5.3Cr</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowUpRight className="h-4 w-4 text-red-600" />
-            <span className="text-red-600 font-semibold">26.2%</span>
-            <span className="text-blue-700">vs last period</span>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-green-600">Deals With Discount</p>
-            <Users className="h-8 w-8 text-green-600" />
-          </div>
-          <p className="text-3xl font-bold text-green-900">172</p>
-          <p className="text-xs text-green-700 mt-2">64.4% of all deals</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-orange-600">Avg Margin Impact</p>
-            <TrendingDown className="h-8 w-8 text-orange-600" />
-          </div>
-          <p className="text-3xl font-bold text-orange-900">-5.5%</p>
-          <p className="text-xs text-orange-700 mt-2">From 32% to 26.5%</p>
-        </div>
-      </div>
+      {/* Key Metrics (from the dashboard API) */}
+      <KpiRow
+        items={[
+            { label: 'Average discount', value: `${metrics?.avgDiscountPercentage ?? 0}%` },
+            { label: 'Total discount given', value: inr(metrics?.totalDiscountAmount) },
+            { label: 'Quotes with a discount', value: metrics?.quotesWithDiscount ?? 0 },
+            { label: 'Discount bands', value: discountDistribution.length },
+          ]}
+      />
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
@@ -482,62 +456,6 @@ export default function CPQAnalyticsDiscountsPage() {
         </div>
       </div>
 
-      {/* Key Insights */}
-      <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg shadow-md border border-purple-200 p-3">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <h3 className="text-lg font-bold text-purple-900">Discount Strategy Insights</h3>
-            <p className="text-sm text-purple-700">Actionable recommendations</p>
-          </div>
-          <AlertTriangle className="h-6 w-6 text-purple-600" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-          <div className="bg-white rounded-lg p-3 border border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <CheckCircle className="h-5 w-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Zero Discount Success</p>
-                <p className="text-xs text-gray-600">35.6% deals with no discount. 58% win rate shows strong value proposition.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-red-100 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-red-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Strategic Partner Risk</p>
-                <p className="text-xs text-gray-600">18.2% avg discount reducing margins to 20.8%. Review partnership value.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-yellow-100 rounded-lg">
-                <TrendingDown className="h-5 w-5 text-yellow-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">Diminishing Returns</p>
-                <p className="text-xs text-gray-600">Discounts {'>'}15% show 38% win rate. Not effective for conversion improvement.</p>
-              </div>
-            </div>
-          </div>
-          <div className="bg-white rounded-lg p-3 border border-purple-200">
-            <div className="flex items-start gap-3">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Users className="h-5 w-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-gray-900 mb-1">VIP Efficiency</p>
-                <p className="text-xs text-gray-600">8.5% avg discount with 30.2% margins. Best customer segment performance.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   )
 }

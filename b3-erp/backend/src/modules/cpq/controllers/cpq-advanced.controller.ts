@@ -1,8 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
+  Param,
+  Patch,
   Post,
 } from '@nestjs/common';
 import {
@@ -36,6 +39,22 @@ export class CPQPricingVersionController {
   ): Promise<CPQPricingVersion> {
     return this.pricingVersionService.create(companyId, data);
   }
+
+  @Post(':id/activate')
+  activate(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQPricingVersion> {
+    return this.pricingVersionService.activate(companyId, id);
+  }
+
+  @Post(':id/archive')
+  archive(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<CPQPricingVersion> {
+    return this.pricingVersionService.archive(companyId, id);
+  }
 }
 
 // Approval-matrix tab of cpq/advanced-features.
@@ -58,5 +77,22 @@ export class CPQApprovalMatrixController {
     @Body(new EntityBodyPipe(CPQApprovalMatrixRule)) data: Partial<CPQApprovalMatrixRule>,
   ): Promise<CPQApprovalMatrixRule> {
     return this.approvalMatrixService.create(companyId, data);
+  }
+
+  @Patch(':id')
+  update(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+    @Body(new EntityBodyPipe(CPQApprovalMatrixRule)) data: Partial<CPQApprovalMatrixRule>,
+  ): Promise<CPQApprovalMatrixRule> {
+    return this.approvalMatrixService.update(companyId, id, data);
+  }
+
+  @Delete(':id')
+  remove(
+    @Headers('x-company-id') companyId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    return this.approvalMatrixService.remove(companyId, id);
   }
 }
