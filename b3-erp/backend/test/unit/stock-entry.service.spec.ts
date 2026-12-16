@@ -46,6 +46,8 @@ describe('StockEntryService', () => {
         }).compile();
 
         service = module.get<StockEntryService>(StockEntryService);
+        // Numbering reads the highest number under an advisory lock.
+        prisma.$queryRawUnsafe = jest.fn().mockResolvedValue([{ max: null }]);
         InventoryFactory.resetCounters();
     });
 
@@ -73,13 +75,22 @@ describe('StockEntryService', () => {
         });
     });
 
+    /** $queryRaw answers by statement: the entry lock, advisory locks, then balances. */
+    const rawAnswers = (entryId: string, balances: any[]) =>
+        prisma.$queryRaw.mockImplementation((strings: TemplateStringsArray) => {
+            const sql = strings.join('?');
+            if (sql.includes('"stock_entries"')) return Promise.resolve([{ id: entryId }]);
+            if (sql.includes('pg_advisory_xact_lock')) return Promise.resolve([]);
+            return Promise.resolve(balances);
+        });
+
     describe('post', () => {
         it('should process receipt and update stock balance', async () => {
             const line = InventoryFactory.createStockEntryLine({ toLocationId: 'wh-1' });
-            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false });
+            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false, status: 'SUBMITTED' as any });
 
             prisma.stockEntry.findUnique.mockResolvedValue(entry as any);
-            prisma.$queryRaw.mockResolvedValue([]); // No existing balance
+            rawAnswers(entry.id, []); // No existing balance
             prisma.stockBalance.create.mockResolvedValue({});
             valuationService.calculateNewRate.mockResolvedValue({ valuationRate: 5, stockValue: 50 });
             prisma.stockEntry.update.mockResolvedValue({ ...entry, isPosted: true, lines: [line] });
@@ -97,11 +108,11 @@ describe('StockEntryService', () => {
 
         it('should throw BadRequestException for insufficient stock on issue', async () => {
             const line = InventoryFactory.createStockEntryLine({ fromLocationId: 'wh-1', quantity: 100 });
-            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false });
+            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false, status: 'SUBMITTED' as any });
 
             prisma.stockEntry.findUnique.mockResolvedValue(entry as any);
             const balance = InventoryFactory.createStockBalance({ availableQuantity: 10 });
-            prisma.$queryRaw.mockResolvedValue([balance]);
+            rawAnswers(entry.id, [balance]);
 
             await expect(service.post(entry.id)).rejects.toThrow(BadRequestException);
             await expect(service.post(entry.id)).rejects.toThrow('Insufficient stock');
@@ -109,11 +120,11 @@ describe('StockEntryService', () => {
 
         it('should process issue correctly when stock is available', async () => {
             const line = InventoryFactory.createStockEntryLine({ fromLocationId: 'wh-1', quantity: 5 });
-            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false });
+            const entry = InventoryFactory.createStockEntry({ lines: [line], isPosted: false, status: 'SUBMITTED' as any });
 
             prisma.stockEntry.findUnique.mockResolvedValue(entry as any);
             const balance = InventoryFactory.createStockBalance({ availableQuantity: 20, valuationRate: 10 });
-            prisma.$queryRaw.mockResolvedValue([balance]);
+            rawAnswers(entry.id, [balance]);
             valuationService.calculateIssueValue.mockResolvedValue({ averageRate: 10, totalValue: 50 });
             prisma.stockBalance.update.mockResolvedValue({});
             prisma.stockEntry.update.mockResolvedValue({ ...entry, isPosted: true, lines: [line] });
@@ -131,6 +142,7 @@ describe('StockEntryService', () => {
         it('should throw BadRequestException if already posted', async () => {
             const entry = InventoryFactory.createStockEntry({ isPosted: true });
             prisma.stockEntry.findUnique.mockResolvedValue(entry as any);
+            rawAnswers(entry.id, []);
 
             await expect(service.post(entry.id)).rejects.toThrow(BadRequestException);
         });

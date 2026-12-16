@@ -1,17 +1,10 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { StockValuationService } from './stock-valuation.service';
 import { StockBalanceService } from './stock-balance.service';
 import { AuditLogger } from '../../../common/logging/audit-logger.service';
-import {
-  CreateStockEntryDto,
-  UpdateStockEntryDto,
-  StockEntryResponseDto,
-} from '../dto';
+import { nextSequentialNumberPrisma, PrismaRawClient } from '../../../common/numbering';
+import { CreateStockEntryDto, UpdateStockEntryDto, StockEntryResponseDto } from '../dto';
 import {
   StockEntryType,
   StockEntryStatus,
@@ -25,19 +18,20 @@ export class StockEntryService {
     private readonly stockValuationService: StockValuationService,
     private readonly stockBalanceService: StockBalanceService,
     private readonly auditLogger: AuditLogger,
-  ) { }
+  ) {}
 
   async create(createDto: CreateStockEntryDto): Promise<StockEntryResponseDto> {
     return await this.prisma.$transaction(async (tx) => {
-      const entryNumber = await this.generateEntryNumber(createDto.entryType);
       const entryTypeName = this.toEnumName(StockEntryType, createDto.entryType);
+      const entryNumber = await this.generateEntryNumber(tx, entryTypeName);
       const movementDirection = this.getMovementDirection(entryTypeName);
 
       // Calculate total value
-      const totalValue = createDto.lines.reduce(
-        (sum, line) => sum + (Number(line.quantity) * (Number(line.rate) || 0)),
-        0,
-      ) + (Number(createDto.additionalCosts) || 0);
+      const totalValue =
+        createDto.lines.reduce(
+          (sum, line) => sum + Number(line.quantity) * (Number(line.rate) || 0),
+          0,
+        ) + (Number(createDto.additionalCosts) || 0);
 
       const stockEntry = await tx.stockEntry.create({
         data: {
@@ -94,10 +88,7 @@ export class StockEntryService {
     }
 
     if (filters?.warehouseId) {
-      where.OR = [
-        { fromWarehouseId: filters.warehouseId },
-        { toWarehouseId: filters.warehouseId },
-      ];
+      where.OR = [{ fromWarehouseId: filters.warehouseId }, { toWarehouseId: filters.warehouseId }];
     }
 
     if (filters?.startDate) {
@@ -151,20 +142,20 @@ export class StockEntryService {
     return this.mapToResponseDto(entry);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateStockEntryDto,
-  ): Promise<StockEntryResponseDto> {
+  /** Edits and deletes are allowed only while the entry is a draft. */
+  private async requireDraft(id: string, action: string) {
     const entry = await this.prisma.stockEntry.findUnique({ where: { id } });
-
     if (!entry) {
       throw new NotFoundException(`Stock entry with ID ${id} not found`);
     }
-
-    if (entry.isPosted) {
-      throw new BadRequestException('Cannot update posted stock entry');
+    if (entry.status !== ('DRAFT' as any) || entry.isPosted) {
+      throw new BadRequestException(`Only a draft stock entry can be ${action}`);
     }
+    return entry;
+  }
 
+  async update(id: string, updateDto: UpdateStockEntryDto): Promise<StockEntryResponseDto> {
+    await this.requireDraft(id, 'changed');
     const updated = await this.prisma.stockEntry.update({
       where: { id },
       data: updateDto as any,
@@ -174,149 +165,179 @@ export class StockEntryService {
   }
 
   async remove(id: string): Promise<void> {
-    const entry = await this.prisma.stockEntry.findUnique({ where: { id } });
-
-    if (!entry) {
-      throw new NotFoundException(`Stock entry with ID ${id} not found`);
-    }
-
-    if (entry.isPosted) {
-      throw new BadRequestException('Cannot delete posted stock entry');
-    }
-
+    await this.requireDraft(id, 'deleted');
     await this.prisma.stockEntry.delete({
       where: { id },
     });
   }
 
-  async submit(id: string): Promise<StockEntryResponseDto> {
-    const updated = await this.prisma.stockEntry.update({
-      where: { id },
-      data: { status: 'SUBMITTED' as any },
-      include: { lines: true },
+  /**
+   * Moves an entry from one status to the next only if it is still in one of
+   * the expected statuses (a single conditional UPDATE, so two clicks or two
+   * users can't both win).
+   */
+  private async transition(id: string, from: string[], to: string, action: string) {
+    const { count } = await this.prisma.stockEntry.updateMany({
+      where: { id, status: { in: from as any[] }, isPosted: false },
+      data: { status: to as any },
     });
-    return this.mapToResponseDto(updated);
+    if (count === 0) {
+      const entry = await this.prisma.stockEntry.findUnique({ where: { id } });
+      if (!entry) {
+        throw new NotFoundException(`Stock entry with ID ${id} not found`);
+      }
+      throw new BadRequestException(
+        `Stock entry ${entry.entryNumber} is ${this.toDisplay(StockEntryStatus, entry.status)} and cannot be ${action}`,
+      );
+    }
+    return this.findOne(id);
   }
 
+  async submit(id: string): Promise<StockEntryResponseDto> {
+    return this.transition(id, ['DRAFT'], 'SUBMITTED', 'submitted');
+  }
+
+  /**
+   * Posts a submitted entry to stock: receipts add to the destination
+   * balance at the blended rate, issues take from the source balance at its
+   * current rate and are refused when stock is short. Everything happens in
+   * one transaction with the entry and each balance row locked, so a double
+   * post or two concurrent issues can't drive stock below zero.
+   */
   async post(id: string): Promise<StockEntryResponseDto> {
-    const entry = await this.prisma.stockEntry.findUnique({
-      where: { id },
-      include: { lines: true },
-    });
-
-    if (!entry) {
-      throw new NotFoundException(`Stock entry with ID ${id} not found`);
-    }
-
-    if (entry.isPosted) {
-      throw new BadRequestException('Stock entry already posted');
-    }
-
     return await this.prisma.$transaction(async (tx) => {
-      for (const line of entry.lines) {
-        // 1. Process IN movement (Receipt)
-        if (line.toLocationId) {
-          const warehouseId = line.toLocationId.split(':')[0];
+      const locked: Array<{ id: string }> = await tx.$queryRaw`
+        SELECT "id" FROM "stock_entries" WHERE "id" = ${id} FOR UPDATE
+      `;
+      const entry = locked.length
+        ? await tx.stockEntry.findUnique({ where: { id }, include: { lines: true } })
+        : null;
+      if (!entry) {
+        throw new NotFoundException(`Stock entry with ID ${id} not found`);
+      }
+      if (entry.isPosted) {
+        throw new BadRequestException('Stock entry already posted');
+      }
+      if (entry.status !== ('SUBMITTED' as any)) {
+        throw new BadRequestException(
+          `Stock entry ${entry.entryNumber} must be submitted before posting (it is ${this.toDisplay(StockEntryStatus, entry.status)})`,
+        );
+      }
 
-          // Pessimistic Locking
-          let balances: any[] = await tx.$queryRaw`
-            SELECT * FROM "stock_balances" 
-            WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId} 
-            FOR UPDATE
-          `;
+      // Lock balances in a fixed order so two entries touching the same items
+      // can't deadlock.
+      const moves = entry.lines.flatMap((line) => [
+        ...(line.fromLocationId
+          ? [{ line, warehouseId: line.fromLocationId.split(':')[0], dir: 'OUT' as const }]
+          : []),
+        ...(line.toLocationId
+          ? [{ line, warehouseId: line.toLocationId.split(':')[0], dir: 'IN' as const }]
+          : []),
+      ]);
+      const keys = [...new Set(moves.map((m) => `${m.line.itemId}:${m.warehouseId}`))].sort();
+      for (const key of keys) {
+        // Serialises creating the first balance row for an item/warehouse too.
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${'stock_balance:' + key}))::text`;
+      }
 
-          let balance: any;
-          if (balances.length === 0) {
-            balance = await tx.stockBalance.create({
-              data: {
-                itemId: line.itemId,
-                itemCode: line.itemCode,
-                itemName: line.itemName,
-                warehouseId,
-                warehouseName: '', // Should fetch if needed
-                availableQuantity: 0,
-                totalQuantity: 0,
-                freeQuantity: 0,
-                valuationRate: 0,
-                uom: line.uom,
-                stockValue: 0,
-                lastUpdatedTime: new Date(),
-              } as any,
-            });
-          } else {
-            balance = balances[0];
-          }
-
-          const method = (balance.valuationMethod) || 'Weighted Average';
-          const { valuationRate, stockValue } = await this.stockValuationService.calculateNewRate(
-            line.itemId,
-            warehouseId,
-            method,
-            Number(line.quantity),
-            Number(line.rate),
-            balance
+      // Issues first, so a transfer within one warehouse is checked against
+      // the stock that is there before it moves.
+      for (const { line, warehouseId } of moves.filter((m) => m.dir === 'OUT')) {
+        const balances: any[] = await tx.$queryRaw`
+          SELECT * FROM "stock_balances"
+          WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+          ORDER BY "id"
+          FOR UPDATE
+        `;
+        const balance = balances[0];
+        if (!balance || Number(balance.availableQuantity) < Number(line.quantity)) {
+          throw new BadRequestException(
+            `Insufficient stock for item ${line.itemCode} in warehouse ${warehouseId}`,
           );
-
-          await tx.stockBalance.update({
-            where: { id: balance.id },
-            data: {
-              availableQuantity: Number(balance.availableQuantity) + Number(line.quantity),
-              totalQuantity: Number(balance.totalQuantity) + Number(line.quantity),
-              freeQuantity: Number(balance.freeQuantity) + Number(line.quantity),
-              valuationRate: valuationRate,
-              stockValue: stockValue,
-              lastReceiptDate: new Date(),
-              lastUpdatedTime: new Date(),
-            },
-          });
         }
+        const method = balance.valuationMethod || 'Weighted Average';
+        const rate =
+          method === 'Weighted Average'
+            ? Number(balance.valuationRate)
+            : (
+                await this.stockValuationService.calculateIssueValue(
+                  line.itemId,
+                  warehouseId,
+                  Number(line.quantity),
+                  method,
+                  tx,
+                )
+              ).averageRate;
 
-        // 2. Process OUT movement (Issue)
-        if (line.fromLocationId) {
-          const warehouseId = line.fromLocationId.split(':')[0];
+        await tx.stockEntryLine.update({
+          where: { id: line.id },
+          data: { rate, amount: rate * Number(line.quantity) },
+        });
+        (line as any).rate = rate;
 
-          // Pessimistic Locking
-          const balances: any[] = await tx.$queryRaw`
-            SELECT * FROM "stock_balances" 
-            WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId} 
-            FOR UPDATE
-          `;
+        const newAvailable = Number(balance.availableQuantity) - Number(line.quantity);
+        await tx.stockBalance.update({
+          where: { id: balance.id },
+          data: {
+            availableQuantity: newAvailable,
+            totalQuantity: Number(balance.totalQuantity) - Number(line.quantity),
+            freeQuantity: Number(balance.freeQuantity) - Number(line.quantity),
+            stockValue: newAvailable * Number(balance.valuationRate),
+            lastIssueDate: new Date(),
+            lastUpdatedTime: new Date(),
+          },
+        });
+      }
 
-          if (balances.length === 0 || Number(balances[0].availableQuantity) < Number(line.quantity)) {
-            throw new BadRequestException(`Insufficient stock for item ${line.itemCode} in warehouse ${warehouseId}`);
-          }
-
-          const balance = balances[0];
-          const method = (balance.valuationMethod) || 'Weighted Average';
-          const { averageRate } = await this.stockValuationService.calculateIssueValue(
-            line.itemId,
-            warehouseId,
-            Number(line.quantity),
-            method
-          );
-
-          // Update the line's rate to reflect the valuation at time of issue
-          await tx.stockEntryLine.update({
-            where: { id: line.id },
+      for (const { line, warehouseId } of moves.filter((m) => m.dir === 'IN')) {
+        const balances: any[] = await tx.$queryRaw`
+          SELECT * FROM "stock_balances"
+          WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}
+          ORDER BY "id"
+          FOR UPDATE
+        `;
+        const balance =
+          balances[0] ??
+          (await tx.stockBalance.create({
             data: {
-              rate: averageRate,
-              amount: averageRate * Number(line.quantity),
-            },
-          });
-
-          const newAvailable = Number(balance.availableQuantity) - Number(line.quantity);
-          await tx.stockBalance.update({
-            where: { id: balance.id },
-            data: {
-              availableQuantity: newAvailable,
-              totalQuantity: Number(balance.totalQuantity) - Number(line.quantity),
-              freeQuantity: Number(balance.freeQuantity) - Number(line.quantity),
-              stockValue: newAvailable * Number(balance.valuationRate),
-              lastIssueDate: new Date(),
+              itemId: line.itemId,
+              itemCode: line.itemCode,
+              itemName: line.itemName,
+              warehouseId,
+              warehouseName: '',
+              availableQuantity: 0,
+              totalQuantity: 0,
+              freeQuantity: 0,
+              valuationRate: 0,
+              uom: line.uom,
+              stockValue: 0,
               lastUpdatedTime: new Date(),
-            },
-          });
-        }
+            } as any,
+          }));
+
+        const method = balance.valuationMethod || 'Weighted Average';
+        const { valuationRate, stockValue } = await this.stockValuationService.calculateNewRate(
+          line.itemId,
+          warehouseId,
+          method,
+          Number(line.quantity),
+          Number(line.rate),
+          balance,
+          tx,
+        );
+
+        await tx.stockBalance.update({
+          where: { id: balance.id },
+          data: {
+            availableQuantity: Number(balance.availableQuantity) + Number(line.quantity),
+            totalQuantity: Number(balance.totalQuantity) + Number(line.quantity),
+            freeQuantity: Number(balance.freeQuantity) + Number(line.quantity),
+            valuationRate,
+            stockValue,
+            lastReceiptDate: new Date(),
+            lastUpdatedTime: new Date(),
+          },
+        });
       }
 
       const posted = await tx.stockEntry.update({
@@ -341,37 +362,34 @@ export class StockEntryService {
     });
   }
 
+  /**
+   * Cancels an entry that has not been posted. A posted entry has moved
+   * stock: reverse it with a return or adjustment entry instead.
+   */
   async cancel(id: string): Promise<StockEntryResponseDto> {
-    const updated = await this.prisma.stockEntry.update({
-      where: { id },
-      data: { status: 'CANCELLED' as any },
-      include: { lines: true },
-    });
-    return this.mapToResponseDto(updated);
+    return this.transition(id, ['DRAFT', 'SUBMITTED'], 'CANCELLED', 'cancelled');
   }
 
-  private async generateEntryNumber(entryType: string): Promise<string> {
-    const prefix = this.getEntryPrefix(entryType);
-    const year = new Date().getFullYear();
-    const count = await this.prisma.stockEntry.count();
-    return `${prefix}-${year}-${String(count + 1).padStart(6, '0')}`;
+  private async generateEntryNumber(tx: PrismaRawClient, entryType: string): Promise<string> {
+    const prefix = `${this.getEntryPrefix(entryType)}-${new Date().getFullYear()}-`;
+    return nextSequentialNumberPrisma(tx, 'stock_entries', 'entryNumber', { prefix, width: 6 });
   }
 
   private getEntryPrefix(entryType: string): string {
     const prefixMap: Record<string, string> = {
-      'MATERIAL_RECEIPT': 'MR',
-      'MATERIAL_ISSUE': 'MI',
-      'MATERIAL_TRANSFER': 'MT',
-      'PURCHASE_RECEIPT': 'PR',
-      'PURCHASE_RETURN': 'PRN',
-      'SALES_ISSUE': 'SI',
-      'SALES_RETURN': 'SRN',
-      'PRODUCTION_RECEIPT': 'PD',
-      'PRODUCTION_ISSUE': 'PI',
-      'OPENING_STOCK': 'OS',
-      'REPACK': 'RPK',
-      'SCRAP': 'SCP',
-      'STOCK_RECONCILIATION': 'SR',
+      MATERIAL_RECEIPT: 'MR',
+      MATERIAL_ISSUE: 'MI',
+      MATERIAL_TRANSFER: 'MT',
+      PURCHASE_RECEIPT: 'PR',
+      PURCHASE_RETURN: 'PRN',
+      SALES_ISSUE: 'SI',
+      SALES_RETURN: 'SRN',
+      PRODUCTION_RECEIPT: 'PD',
+      PRODUCTION_ISSUE: 'PI',
+      OPENING_STOCK: 'OS',
+      REPACK: 'RPK',
+      SCRAP: 'SCP',
+      STOCK_RECONCILIATION: 'SR',
     };
     return prefixMap[entryType] || 'SE';
   }
@@ -410,10 +428,7 @@ export class StockEntryService {
     } as any;
   }
 
-  private toEnumName(
-    enumObj: Record<string, string>,
-    display: string,
-  ): string {
+  private toEnumName(enumObj: Record<string, string>, display: string): string {
     const hit = Object.entries(enumObj).find(([, value]) => value === display);
     return hit ? hit[0] : display;
   }

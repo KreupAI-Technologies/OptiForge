@@ -1,0 +1,91 @@
+import 'reflect-metadata';
+import * as fs from 'fs';
+import * as path from 'path';
+import { getMetadataArgsStorage } from 'typeorm';
+
+/**
+ * Ratchets for company isolation (GAP-12). They don't prove isolation by
+ * themselves; they stop new code from quietly going around it:
+ *
+ * 1. Raw SQL skips both tenant filters (TypeORM and Prisma). Every file that
+ *    runs raw SQL is listed here after review; a new one fails until someone
+ *    checks it filters by company (or touches no company data) and adds it.
+ * 2. A TypeORM table without a companyId column is shared by every company.
+ *    The tables that still lack one are recorded in
+ *    tables-without-company.json (being worked down in GAP-32). A new table
+ *    must have companyId, and a table that gains one must leave the list.
+ */
+const SRC = path.resolve(__dirname, '../../../../src');
+
+const walk = (dir: string): string[] =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return /migrations$/.test(p) ? [] : walk(p);
+    return e.name.endsWith('.ts') && !e.name.endsWith('.spec.ts') ? [p] : [];
+  });
+const rel = (p: string) => path.relative(SRC, p).split(path.sep).join('/');
+
+const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawUnsafe)\s*[<(`]/;
+
+/** Reviewed: what each file's raw SQL does about company isolation. */
+const REVIEWED_RAW_SQL: Record<string, string> = {
+  'common/numbering/next-sequential-number.ts':
+    'advisory lock + MAX of a document number; no rows returned',
+  'common/numbering/next-sequential-number-prisma.ts': 'same, for Prisma transactions',
+  'common/persistence/document-store.ts': 'row lock by primary key inside a scoped repository',
+  'modules/after-sales-service/services/after-sales-management.service.ts': 'filters by company_id',
+  'modules/after-sales-service/services/parts-movement.service.ts': 'document numbering only',
+  'modules/collaboration/services/collaboration.service.ts': 'filters by companyId',
+  'modules/inventory/services/stock-balance.service.ts': 'row locks by item and warehouse ids',
+  'modules/inventory/services/stock-entry.service.ts': 'row and advisory locks by ids',
+  'modules/logistics/services/consolidation.service.ts': 'document numbering only',
+  'modules/portal/services/portal-document.service.ts': 'filters by companyId',
+  'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
+  'modules/production/services/simulation-scenario.service.ts':
+    'work_orders has no companyId yet: company filter added with GAP-32',
+};
+
+describe('company isolation ratchets', () => {
+  it('only reviewed files run raw SQL', () => {
+    const found = walk(SRC)
+      .filter((f) => RAW_SQL.test(fs.readFileSync(f, 'utf8')))
+      .map(rel)
+      .sort();
+    const unreviewed = found.filter((f) => !(f in REVIEWED_RAW_SQL));
+    const stale = Object.keys(REVIEWED_RAW_SQL).filter((f) => !found.includes(f));
+    expect({ unreviewed, stale }).toEqual({ unreviewed: [], stale: [] });
+  });
+
+  it('no new TypeORM table without a companyId column', () => {
+    for (const f of walk(SRC).filter((x) => x.endsWith('.entity.ts'))) {
+      require(f);
+    }
+    const storage = getMetadataArgsStorage();
+    const hasCompany = (target: Function) => {
+      for (let t: any = target; t && t !== Function.prototype; t = Object.getPrototypeOf(t)) {
+        if (storage.columns.some((c) => c.target === t && c.propertyName === 'companyId'))
+          return true;
+      }
+      return false;
+    };
+    const missing = [
+      ...new Set(
+        storage.tables
+          .filter(
+            (t) =>
+              t.type === 'regular' &&
+              typeof t.target === 'function' &&
+              !hasCompany(t.target as Function),
+          )
+          .map((t) => t.name ?? (t.target as Function).name),
+      ),
+    ].sort();
+    const known: string[] = JSON.parse(
+      fs.readFileSync(path.join(__dirname, 'tables-without-company.json'), 'utf8'),
+    );
+    expect({
+      newTablesWithoutCompany: missing.filter((t) => !known.includes(t)),
+      nowHaveCompanyRemoveFromList: known.filter((t) => !missing.includes(t)),
+    }).toEqual({ newTablesWithoutCompany: [], nowHaveCompanyRemoveFromList: [] });
+  });
+});
