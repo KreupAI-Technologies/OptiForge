@@ -405,6 +405,28 @@ export class LogisticsService {
     return request<any[]>(`/logistics/carrier-contracts${qs ? `?${qs}` : ''}`);
   }
 
+  /** Carriers a contract can be made with. */
+  static async getCarriers(): Promise<Array<{ id: string; code: string; name: string; type: string; status: string }>> {
+    return request(`/logistics/carrier-contracts/carriers`);
+  }
+
+  static async getConsolidationPendingOrders(): Promise<any[]> {
+    return request<any[]>(`/logistics/consolidation/pending-orders`);
+  }
+
+  /** Put shipments on one multi-drop trip with a vehicle and driver. */
+  static async consolidate(data: {
+    shipmentIds: string[];
+    vehicleId: string;
+    driverId: string;
+    plannedStartTime: string;
+    plannedDistance?: number;
+    estimatedDurationMinutes?: number;
+    notes?: string;
+  }): Promise<any> {
+    return request<any>(`/logistics/consolidation/consolidate`, { method: 'POST', body: JSON.stringify(data) });
+  }
+
   static async getCrossDockOperations(filters?: {
     status?: string;
     priority?: string;

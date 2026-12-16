@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Anchor, Plus, Search, Edit2, Trash2, MapPin, Globe, Eye, X, Download, Filter, CheckCircle2, Ship, Plane } from 'lucide-react';
 import { logisticsService, PortDto } from '@/services/logistics.service';
+import { RecordFormDialog, type FieldDef, type FormValues } from './RecordDialogs';
 
 interface Port {
   id: string;
@@ -18,111 +19,17 @@ interface Port {
   status: 'Active' | 'Inactive' | 'Under Maintenance';
 }
 
-const mockPorts: Port[] = [
-  {
-    id: '1',
-    code: 'PORT-001',
-    name: 'JNPT - Jawaharlal Nehru Port',
-    portCode: 'INNSA',
-    type: 'Seaport',
-    country: 'India',
-    state: 'Maharashtra',
-    city: 'Mumbai',
-    facilities: ['Container', 'Bulk', 'RoRo', 'Liquid'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '2',
-    code: 'PORT-002',
-    name: 'Chennai Port',
-    portCode: 'INMAA',
-    type: 'Seaport',
-    country: 'India',
-    state: 'Tamil Nadu',
-    city: 'Chennai',
-    facilities: ['Container', 'Bulk', 'General Cargo'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '3',
-    code: 'PORT-003',
-    name: 'Indira Gandhi International Airport',
-    portCode: 'DEL',
-    type: 'Airport',
-    country: 'India',
-    state: 'Delhi',
-    city: 'New Delhi',
-    facilities: ['Air Cargo', 'Express', 'Perishables'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '4',
-    code: 'PORT-004',
-    name: 'Mundra Port',
-    portCode: 'INMUN',
-    type: 'Seaport',
-    country: 'India',
-    state: 'Gujarat',
-    city: 'Mundra',
-    facilities: ['Container', 'Bulk', 'Coal', 'Liquid'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '5',
-    code: 'PORT-005',
-    name: 'Kempegowda International Airport',
-    portCode: 'BLR',
-    type: 'Airport',
-    country: 'India',
-    state: 'Karnataka',
-    city: 'Bangalore',
-    facilities: ['Air Cargo', 'Express'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '6',
-    code: 'PORT-006',
-    name: 'Kolkata Port',
-    portCode: 'INCCU',
-    type: 'Seaport',
-    country: 'India',
-    state: 'West Bengal',
-    city: 'Kolkata',
-    facilities: ['Container', 'General Cargo'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '7',
-    code: 'PORT-007',
-    name: 'ICD Tughlakabad',
-    portCode: 'INTUG',
-    type: 'Dry Port',
-    country: 'India',
-    state: 'Delhi',
-    city: 'New Delhi',
-    facilities: ['Container', 'Rail'],
-    customsAvailable: true,
-    status: 'Active'
-  },
-  {
-    id: '8',
-    code: 'PORT-008',
-    name: 'Visakhapatnam Port',
-    portCode: 'INVTZ',
-    type: 'Seaport',
-    country: 'India',
-    state: 'Andhra Pradesh',
-    city: 'Visakhapatnam',
-    facilities: ['Container', 'Bulk', 'Iron Ore'],
-    customsAvailable: true,
-    status: 'Active'
-  }
+const PORT_FIELDS: FieldDef[] = [
+  { name: 'code', label: 'Code', required: true },
+  { name: 'name', label: 'Name', required: true },
+  { name: 'portCode', label: 'UN/LOCODE' },
+  { name: 'type', label: 'Type', type: 'select', required: true, options: ['Seaport', 'Airport', 'Dry Port', 'Inland Port'] },
+  { name: 'country', label: 'Country', required: true },
+  { name: 'state', label: 'State' },
+  { name: 'city', label: 'City', required: true },
+  { name: 'status', label: 'Status', type: 'select', options: ['Active', 'Inactive', 'Under Maintenance'] },
+  { name: 'facilities', label: 'Facilities (comma separated)', wide: true, placeholder: 'Container Terminal, CFS, Cold Storage' },
+  { name: 'customsAvailable', label: 'Customs available', type: 'checkbox' },
 ];
 
 const statusColors = {
@@ -138,6 +45,7 @@ export default function PortMaster() {
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editing, setEditing] = useState<Port | null>(null);
   const [selectedPort, setSelectedPort] = useState<Port | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [ports, setPorts] = useState<Port[]>([]);
@@ -437,6 +345,7 @@ export default function PortMaster() {
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
+                        onClick={() => setEditing(port)}
                         className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                         title="Edit"
                       >
@@ -535,29 +444,24 @@ export default function PortMaster() {
         </div>
       )}
 
-      {/* Add Modal Placeholder */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-3 z-50">
-          <div className="bg-white rounded-lg max-w-2xl w-full shadow-2xl">
-            <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-2 flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-white">Add New Port</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-white hover:text-gray-200 transition-colors">
-                <X className="h-6 w-6" />
-              </button>
-            </div>
-            <div className="p-6">
-              <p className="text-center text-gray-600">Form implementation coming soon...</p>
-              <div className="mt-4 flex justify-end">
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {(showAddModal || editing) && (
+        <RecordFormDialog
+          title={editing ? `Edit Port · ${editing.name}` : 'Add New Port'}
+          fields={PORT_FIELDS}
+          initial={editing ? ({ ...editing, facilities: editing.facilities.join(', ') }) : undefined}
+          submitLabel={editing ? 'Save changes' : 'Create'}
+          onSubmit={async (values: FormValues) => {
+            const body: Record<string, any> = { ...values, facilities: String(values.facilities ?? '').split(',').map((f) => f.trim()).filter(Boolean) };
+            if (editing) await logisticsService.updatePort(editing.id, body);
+            else await logisticsService.createPort(body);
+            setToast({ message: `${String(values.name)} saved`, type: 'success' });
+            loadPorts();
+          }}
+          onClose={() => {
+            setShowAddModal(false);
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );

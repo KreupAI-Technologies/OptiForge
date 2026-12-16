@@ -23,30 +23,84 @@ import {
     AlertCircle
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
-
-// Mock Contract Data
-const contractStats = {
-    totalContracts: 18,
-    active: 12,
-    expiringSoon: 3,
-    expired: 2,
-    pendingRenewal: 1,
-    totalValue: 2450000
-};
+import {
+    RecordDetailsDialog,
+    RecordFormDialog,
+    errorMessage,
+    type FieldDef,
+    type FormValues,
+} from '@/components/logistics/RecordDialogs';
 
 interface CarrierContract {
     id: string;
+    contractNo: string;
+    name: string;
+    carrierId: string;
     carrier: string;
     type: string;
     startDate: string;
     endDate: string;
     value: number;
-    status: string;
-    routes: string[];
+    status: 'draft' | 'pending_approval' | 'active' | 'expired' | 'terminated';
+    expiring: boolean;
+    reviewDue: boolean;
+    daysToExpiry: number;
     sla: string;
-    rateType: string;
-    baseRate: number;
+    autoRenew: boolean;
     renewalStatus: string;
+    [key: string]: unknown;
+}
+
+const STATUS_LABEL: Record<string, string> = {
+    draft: 'Draft',
+    pending_approval: 'Pending Approval',
+    active: 'Active',
+    expired: 'Expired',
+    terminated: 'Terminated',
+};
+
+const CONTRACT_FIELDS: FieldDef[] = [
+    {
+        name: 'carrierId',
+        label: 'Carrier',
+        type: 'select',
+        required: true,
+        optionsFrom: async () =>
+            (await LogisticsService.getCarriers()).map((c) => ({ value: c.id, label: `${c.code} · ${c.name}` })),
+    },
+    { name: 'contractName', label: 'Contract name', required: true },
+    { name: 'contractType', label: 'Type', type: 'select', required: true, options: [
+        { value: 'annual', label: 'Annual' },
+        { value: 'spot', label: 'Spot' },
+        { value: 'project', label: 'Project' },
+    ] },
+    { name: 'startDate', label: 'Start date', type: 'date', required: true },
+    { name: 'endDate', label: 'End date', type: 'date', required: true },
+    { name: 'minimumGuarantee', label: 'Contract value (minimum guarantee)', type: 'number' },
+    { name: 'volumeCommitment', label: 'Volume commitment', type: 'number' },
+    { name: 'volumeUnit', label: 'Volume unit', placeholder: 'shipments / tonnes' },
+    { name: 'paymentTerms', label: 'Payment terms' },
+    { name: 'creditDays', label: 'Credit days', type: 'number' },
+    { name: 'liabilityLimit', label: 'Liability limit', type: 'number' },
+    { name: 'sla', label: 'SLA', wide: true, placeholder: 'e.g. 98% on time, claims settled in 30 days' },
+    { name: 'penaltyClause', label: 'Penalty clause', type: 'textarea', wide: true },
+    { name: 'specialTerms', label: 'Special terms', type: 'textarea', wide: true },
+    { name: 'autoRenew', label: 'Auto-renew', type: 'checkbox' },
+];
+
+/** Actions a contract offers in its current status. */
+function actionsFor(c: CarrierContract): Array<{ key: string; label: string }> {
+    switch (c.status) {
+        case 'draft': return [{ key: 'edit', label: 'Edit' }, { key: 'submit', label: 'Submit for approval' }];
+        case 'pending_approval': return [
+            { key: 'approve', label: 'Approve' },
+            { key: 'reject', label: 'Send back to draft' },
+            { key: 'terminate', label: 'Withdraw' },
+        ];
+        case 'active': return [{ key: 'renew', label: 'Draft renewal' }, { key: 'terminate', label: 'Terminate' }];
+        case 'expired': return [{ key: 'renew', label: 'Draft renewal' }];
+        default: return [];
+    }
 }
 
 export default function CarrierContractsPage() {
@@ -54,41 +108,77 @@ export default function CarrierContractsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [contracts, setContracts] = useState<CarrierContract[]>([]);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [form, setForm] = useState<{ record?: CarrierContract } | null>(null);
+    const [viewing, setViewing] = useState<CarrierContract | null>(null);
+    const [menuFor, setMenuFor] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         (async () => {
             try {
                 const res = await LogisticsService.getCarrierContracts();
-                const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
                 if (cancelled) return;
-                setContracts((list as any[]).map((r, i) => ({
-                    id: String(r.contractNo ?? r.id ?? i),
-                    carrier: r.carrier ?? '',
-                    type: r.type ?? '',
-                    startDate: r.startDate ?? '',
-                    endDate: r.endDate ?? '',
-                    value: Number(r.value ?? 0),
-                    status: r.status ?? 'Active',
-                    routes: Array.isArray(r.routes) ? r.routes : (r.routes ? [r.routes] : []),
-                    sla: r.sla ?? '',
-                    rateType: r.rateType ?? '',
-                    baseRate: Number(r.baseRate ?? 0),
-                    renewalStatus: r.renewalStatus ?? '',
-                })));
+                setContracts((Array.isArray(res) ? res : []) as CarrierContract[]);
+                setLoadError(null);
             } catch (e) {
                 if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load contracts');
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'Active': return 'bg-green-50 text-green-600 border-green-200';
-            case 'Expiring Soon': return 'bg-yellow-50 text-yellow-600 border-yellow-200';
-            case 'Expired': return 'bg-red-50 text-red-600 border-red-200';
-            case 'Pending': return 'bg-blue-50 text-blue-600 border-blue-200';
+    const reload = () => setReloadKey((k) => k + 1);
+
+    const runAction = async (c: CarrierContract, key: string) => {
+        setMenuFor(null);
+        if (key === 'edit') return setForm({ record: c });
+        let body: unknown;
+        if (key === 'terminate') {
+            const reason = window.prompt(`Reason for ${c.status === 'active' ? 'terminating' : 'withdrawing'} ${c.contractNo}?`);
+            if (!reason?.trim()) return;
+            body = { reason: reason.trim() };
+        }
+        setBusy(true);
+        try {
+            const out = await LogisticsService.recordAction<CarrierContract>('carrier-contracts', c.id, key, body ?? {});
+            setNotice(key === 'renew' ? `Renewal ${out.contractNo} drafted from ${out.startDate} to ${out.endDate}` : `${c.contractNo}: ${STATUS_LABEL[out.status] ?? out.status}`);
+            setViewing(null);
+            reload();
+        } catch (e) {
+            setLoadError(errorMessage(e));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const save = async (values: FormValues) => {
+        if (form?.record) await LogisticsService.updateRecord('carrier-contracts', form.record.id, values);
+        else await LogisticsService.createRecord('carrier-contracts', values);
+        setForm(null);
+        reload();
+    };
+
+    const contractStats = {
+        totalContracts: contracts.length,
+        active: contracts.filter((c) => c.status === 'active').length,
+        expiringSoon: contracts.filter((c) => c.expiring).length,
+        expired: contracts.filter((c) => c.status === 'expired').length,
+        pendingRenewal: contracts.filter((c) => c.status === 'draft' || c.status === 'pending_approval').length,
+        totalValue: contracts.filter((c) => c.status === 'active').reduce((sum, c) => sum + c.value, 0),
+    };
+    const expiringNames = contracts.filter((c) => c.expiring).map((c) => c.carrier);
+    const reviewDue = contracts.filter((c) => c.reviewDue).length;
+
+    const getStatusColor = (c: CarrierContract) => {
+        if (c.expiring) return 'bg-yellow-50 text-yellow-600 border-yellow-200';
+        switch (c.status) {
+            case 'active': return 'bg-green-50 text-green-600 border-green-200';
+            case 'expired': return 'bg-red-50 text-red-600 border-red-200';
+            case 'terminated': return 'bg-gray-100 text-gray-500 border-gray-200';
+            case 'pending_approval': return 'bg-blue-50 text-blue-600 border-blue-200';
             default: return 'bg-gray-50 text-gray-600 border-gray-200';
         }
     };
@@ -104,11 +194,15 @@ export default function CarrierContractsPage() {
         }
     };
 
+    const q = searchQuery.trim().toLowerCase();
     const filteredContracts = contracts.filter(contract => {
+        if (q && ![contract.contractNo, contract.carrier, contract.name].some((v) => String(v ?? '').toLowerCase().includes(q))) return false;
         if (filter === 'all') return true;
-        if (filter === 'active') return contract.status === 'Active';
-        if (filter === 'expiring') return contract.status === 'Expiring Soon';
-        if (filter === 'expired') return contract.status === 'Expired';
+        if (filter === 'active') return contract.status === 'active';
+        if (filter === 'expiring') return contract.expiring;
+        if (filter === 'expired') return contract.status === 'expired';
+        if (filter === 'pending') return contract.status === 'draft' || contract.status === 'pending_approval';
+        if (filter === 'review') return contract.reviewDue;
         return true;
     });
 
@@ -129,7 +223,7 @@ export default function CarrierContractsPage() {
                     <button onClick={() => exportToCsv('carrier-contracts', filteredContracts)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
                         <Download className="w-4 h-4" /> Export
                     </button>
-                    <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+                    <button onClick={() => setForm({})} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
                         <Plus className="w-4 h-4" /> New Contract
                     </button>
                 </div>
@@ -188,7 +282,7 @@ export default function CarrierContractsPage() {
                 <div className="bg-white p-3 rounded-xl border border-blue-100 shadow-sm">
                     <div className="flex justify-between items-start">
                         <div>
-                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Pending Renewal</p>
+                            <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">Draft / Pending</p>
                             <p className="text-2xl font-black text-blue-600 mt-1 italic tracking-tighter">{contractStats.pendingRenewal}</p>
                         </div>
                         <div className="p-2 bg-blue-50 rounded-lg text-blue-600">
@@ -202,7 +296,7 @@ export default function CarrierContractsPage() {
                         <div>
                             <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest">Total Value</p>
                             <p className="text-xl font-black text-white mt-1 italic tracking-tighter">
-                                ${(contractStats.totalValue / 1000000).toFixed(2)}M
+                                ₹{(contractStats.totalValue / 1000000).toFixed(2)}M
                             </p>
                         </div>
                         <div className="p-2 bg-gray-800 rounded-lg text-green-500">
@@ -217,12 +311,18 @@ export default function CarrierContractsPage() {
                     {loadError}
                 </div>
             )}
+            {notice && (
+                <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm flex justify-between">
+                    <span>{notice}</span>
+                    <button onClick={() => setNotice(null)} className="text-green-700">×</button>
+                </div>
+            )}
 
             {/* Filters & Search */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-3">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                        {['all', 'active', 'expiring', 'expired'].map((f) => (
+                        {['all', 'active', 'expiring', 'expired', 'pending', 'review'].map((f) => (
                             <button
                                 key={f}
                                 onClick={() => setFilter(f)}
@@ -231,7 +331,7 @@ export default function CarrierContractsPage() {
                                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                                     }`}
                             >
-                                {f}
+                                {f === 'review' ? 'review due' : f}
                             </button>
                         ))}
                     </div>
@@ -260,17 +360,17 @@ export default function CarrierContractsPage() {
                                 <th className="px-3 py-2">Duration</th>
                                 <th className="px-3 py-2 text-center">Value</th>
                                 <th className="px-3 py-2 text-center">SLA</th>
-                                <th className="px-3 py-2 text-center">Rate</th>
+                                <th className="px-3 py-2 text-center">Term</th>
                                 <th className="px-3 py-2 text-center">Status</th>
                                 <th className="px-3 py-2 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
                             {filteredContracts.map((contract) => (
-                                <tr key={contract.id} className="hover:bg-gray-50 transition-colors group cursor-pointer">
+                                <tr key={contract.id} onClick={() => setViewing(contract)} className="hover:bg-gray-50 transition-colors group cursor-pointer">
                                     <td className="px-3 py-2">
                                         <span className="font-black text-gray-900 group-hover:text-orange-600 transition-colors">
-                                            {contract.id}
+                                            {contract.contractNo}
                                         </span>
                                     </td>
                                     <td className="px-3 py-2">
@@ -280,7 +380,7 @@ export default function CarrierContractsPage() {
                                             </div>
                                             <div>
                                                 <span className="font-bold text-gray-900">{contract.carrier}</span>
-                                                <p className="text-[10px] text-gray-400">{contract.routes.length} routes</p>
+                                                <p className="text-[10px] text-gray-400">{contract.name}</p>
                                             </div>
                                         </div>
                                     </td>
@@ -296,7 +396,7 @@ export default function CarrierContractsPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 text-center">
-                                        <span className="font-bold text-gray-900">${contract.value.toLocaleString()}</span>
+                                        <span className="font-bold text-gray-900">₹{contract.value.toLocaleString()}</span>
                                     </td>
                                     <td className="px-3 py-2 text-center">
                                         <span className="text-[10px] font-black text-blue-600">{contract.sla}</span>
@@ -304,15 +404,15 @@ export default function CarrierContractsPage() {
                                     <td className="px-3 py-2 text-center">
                                         <div className="text-[10px]">
                                             <p className="font-bold text-gray-900">
-                                                {contract.baseRate > 0 ? `$${contract.baseRate}` : 'Quote'}
+                                                {contract.status === 'active' ? `${contract.daysToExpiry} days left` : '—'}
                                             </p>
-                                            <p className="text-gray-400">{contract.rateType}</p>
+                                            <p className="text-gray-400">{contract.reviewDue ? 'Rate review due' : ''}</p>
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 text-center">
                                         <div>
-                                            <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getStatusColor(contract.status)}`}>
-                                                {contract.status}
+                                            <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase border ${getStatusColor(contract)}`}>
+                                                {contract.expiring ? 'Expiring Soon' : STATUS_LABEL[contract.status] ?? contract.status}
                                             </span>
                                             <p className={`text-[9px] mt-1 font-bold ${getRenewalColor(contract.renewalStatus)}`}>
                                                 {contract.renewalStatus}
@@ -320,20 +420,36 @@ export default function CarrierContractsPage() {
                                         </div>
                                     </td>
                                     <td className="px-3 py-2 text-right">
-                                        <div className="flex items-center gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
+                                        <div className="relative flex items-center gap-2 justify-end" onClick={(e) => e.stopPropagation()}>
+                                            <button onClick={() => setViewing(contract)} title="View" className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
                                                 <Eye className="w-3 h-3" />
                                             </button>
-                                            <button className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
-                                                <Edit className="w-3 h-3" />
-                                            </button>
-                                            <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
-                                                <MoreVertical className="w-3 h-3" />
-                                            </button>
+                                            {contract.status === 'draft' && (
+                                                <button onClick={() => setForm({ record: contract })} title="Edit draft" className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
+                                                    <Edit className="w-3 h-3" />
+                                                </button>
+                                            )}
+                                            {actionsFor(contract).length > 0 && (
+                                                <button onClick={() => setMenuFor(menuFor === contract.id ? null : contract.id)} title="Actions" className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
+                                                    <MoreVertical className="w-3 h-3" />
+                                                </button>
+                                            )}
+                                            {menuFor === contract.id && (
+                                                <div className="absolute right-0 top-8 z-10 w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1 text-left">
+                                                    {actionsFor(contract).map((a) => (
+                                                        <button key={a.key} disabled={busy} onClick={() => runAction(contract, a.key)} className="block w-full text-left px-3 py-1.5 text-xs hover:bg-gray-50 disabled:opacity-50">
+                                                            {a.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
                             ))}
+                            {filteredContracts.length === 0 && (
+                                <tr><td colSpan={9} className="px-3 py-8 text-center text-gray-400 text-xs">No contracts match.</td></tr>
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -348,9 +464,11 @@ export default function CarrierContractsPage() {
                     <div>
                         <h4 className="text-xs font-black text-yellow-800 uppercase tracking-widest mb-1">Expiring Soon</h4>
                         <p className="text-[11px] text-yellow-700">
-                            Gulf Express and Northern Logistics contracts expire within 90 days. Review and initiate renewal process.
+                            {expiringNames.length
+                                ? `${expiringNames.join(', ')} ${expiringNames.length === 1 ? 'contract expires' : 'contracts expire'} within 90 days. Review and draft renewals.`
+                                : 'No active contract expires within 90 days.'}
                         </p>
-                        <button className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
+                        <button onClick={() => setFilter('expiring')} className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
                             Review Contracts <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
@@ -363,14 +481,41 @@ export default function CarrierContractsPage() {
                     <div>
                         <h4 className="text-xs font-black text-blue-800 uppercase tracking-widest mb-1">Rate Review Due</h4>
                         <p className="text-[11px] text-blue-700">
-                            Annual rate review is due for 3 contracts. Schedule meetings with carriers to negotiate terms.
+                            {reviewDue
+                                ? `Annual rate review is due for ${reviewDue} active contract${reviewDue === 1 ? '' : 's'} (in force for a year or more).`
+                                : 'No active contract is due its annual rate review.'}
                         </p>
-                        <button className="mt-2 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
-                            Schedule Reviews <ChevronRight className="w-3 h-3" />
+                        <button onClick={() => setFilter('review')} className="mt-2 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                            Show Review Due <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
                 </div>
             </div>
+
+            {form && (
+                <RecordFormDialog
+                    title={form.record ? `Edit ${form.record.contractNo}` : 'New carrier contract'}
+                    subtitle="Contracts start as drafts and come into force once approved."
+                    fields={CONTRACT_FIELDS}
+                    initial={form.record ? { ...form.record, contractName: form.record.name, contractType: form.record.type, minimumGuarantee: form.record.value } : { contractType: 'annual' }}
+                    submitLabel={form.record ? 'Save changes' : 'Create draft'}
+                    onSubmit={save}
+                    onClose={() => setForm(null)}
+                />
+            )}
+            {viewing && (
+                <RecordDetailsDialog
+                    title={`${viewing.contractNo} · ${viewing.carrier}`}
+                    record={{ ...viewing, status: STATUS_LABEL[viewing.status] ?? viewing.status }}
+                    hide={['id', 'carrierId', 'companyId', 'expiring', 'reviewDue']}
+                    onClose={() => setViewing(null)}
+                    actions={actionsFor(viewing).map((a) => (
+                        <button key={a.key} disabled={busy} onClick={() => runAction(viewing, a.key)} className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50">
+                            {a.label}
+                        </button>
+                    ))}
+                />
+            )}
         </div>
     );
 }

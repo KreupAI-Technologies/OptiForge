@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
+import { gpsTrackingService, LogisticsShipment } from '@/services/gps-tracking.service';
+import { SignatureCanvas } from '@/components/logistics/SignaturePad';
 
 interface ProjectInfo {
     id: string;
@@ -51,11 +53,19 @@ interface DeliveryItem {
     id: string;
     packageId: string;
     description: string;
+    unit: string;
     quantity: number;
-    received: boolean;
-    condition: 'Good' | 'Damaged' | 'Missing';
+    receivedQty: number;
+    damagedQty: number;
     notes: string;
+    photos: File[];
 }
+
+const conditionOf = (i: DeliveryItem): 'Good' | 'Damaged' | 'Missing' | 'Short' =>
+    i.damagedQty > 0 ? 'Damaged' : i.receivedQty === 0 ? 'Missing' : i.receivedQty < i.quantity ? 'Short' : 'Good';
+
+/** Shipments that are on the road and can be received. */
+const RECEIVABLE = ['Dispatched', 'In Transit', 'Out for Delivery'];
 
 export default function DeliveryConfirmationPage() {
     const router = useRouter();
@@ -69,16 +79,72 @@ export default function DeliveryConfirmationPage() {
     const [isLoadingProjects, setIsLoadingProjects] = useState(true);
 
     // Page data state
-    const [deliveryItems, setDeliveryItems] = useState<DeliveryItem[]>([
-        { id: '1', packageId: 'PKG-001', description: 'Main Cabinet Units', quantity: 10, received: true, condition: 'Good', notes: '' },
-        { id: '2', packageId: 'PKG-002', description: 'Side Panels', quantity: 5, received: true, condition: 'Good', notes: '' },
-        { id: '3', packageId: 'PKG-003', description: 'Accessories Kit', quantity: 3, received: false, condition: 'Missing', notes: 'Not received at site' },
-    ]);
+    const [shipments, setShipments] = useState<LogisticsShipment[]>([]);
+    const [shipmentId, setShipmentId] = useState<string>('');
+    const [deliveryItems, setDeliveryItems] = useState<DeliveryItem[]>([]);
+    const [receivedBy, setReceivedBy] = useState('');
+    const [designation, setDesignation] = useState('');
+    const [sitePhotos, setSitePhotos] = useState<File[]>([]);
+    const sig = useRef<HTMLCanvasElement | null>(null);
+    const photoInput = useRef<HTMLInputElement | null>(null);
+    const itemPhotoInput = useRef<HTMLInputElement | null>(null);
+    const [photoFor, setPhotoFor] = useState<string | null>(null);
 
     const [deliveryConfirmed, setDeliveryConfirmed] = useState(false);
     const [signatureUploaded, setSignatureUploaded] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+
+    // The project's shipments; the first one on the road is picked.
+    useEffect(() => {
+        if (!selectedProject) return;
+        let cancelled = false;
+        setShipments([]);
+        setShipmentId('');
+        setDeliveryItems([]);
+        setDeliveryConfirmed(false);
+        setReceivedBy(selectedProject.clientName === 'Unknown Client' ? '' : selectedProject.clientName);
+        gpsTrackingService
+            .shipments({ projectId: selectedProject.id })
+            .then((rows) => {
+                if (cancelled) return;
+                const list = Array.isArray(rows) ? rows : [];
+                setShipments(list);
+                const open = list.find((x) => RECEIVABLE.includes(x.status));
+                setShipmentId(open?.id ?? '');
+            })
+            .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Failed to load shipments'));
+        return () => { cancelled = true; };
+    }, [selectedProject]);
+
+    // Lines of the chosen shipment, counted as fully received until changed.
+    useEffect(() => {
+        if (!shipmentId) return;
+        let cancelled = false;
+        gpsTrackingService
+            .shipment(shipmentId)
+            .then((sh: any) => {
+                if (cancelled) return;
+                setDeliveryItems(((sh?.items ?? []) as any[]).map((it) => {
+                    const qty = Number(it.shippedQuantity) || Number(it.orderedQuantity) || 0;
+                    return {
+                        id: String(it.id),
+                        packageId: it.itemCode ?? '',
+                        description: it.itemName ?? it.itemDescription ?? '',
+                        unit: it.unit ?? '',
+                        quantity: qty,
+                        receivedQty: qty,
+                        damagedQty: 0,
+                        notes: '',
+                        photos: [],
+                    };
+                }));
+            })
+            .catch((e) => !cancelled && setError(e instanceof Error ? e.message : 'Failed to load shipment lines'));
+        return () => { cancelled = true; };
+    }, [shipmentId]);
+
+    const shipment = shipments.find((x) => x.id === shipmentId) ?? null;
 
     useEffect(() => {
         loadProjects();
@@ -126,72 +192,88 @@ export default function DeliveryConfirmationPage() {
         p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
     );
 
-    const handleToggleReceived = (id: string) => {
-        setDeliveryItems(deliveryItems.map(item =>
-            item.id === id ? {
-                ...item,
-                received: !item.received,
-                condition: !item.received ? 'Good' : 'Missing'
-            } : item
-        ));
+    const setQty = (id: string, field: 'receivedQty' | 'damagedQty', value: number) => {
+        setDeliveryItems((items) => items.map((item) => {
+            if (item.id !== id) return item;
+            const v = Math.max(0, Number.isFinite(value) ? value : 0);
+            const next = { ...item, [field]: v };
+            // Received in good condition plus damaged can never exceed what was shipped.
+            if (next.receivedQty + next.damagedQty > next.quantity) {
+                if (field === 'receivedQty') next.damagedQty = Math.max(0, next.quantity - v);
+                else next.receivedQty = Math.max(0, next.quantity - v);
+            }
+            return next;
+        }));
     };
 
-    const handleConditionChange = (id: string, condition: DeliveryItem['condition']) => {
-        setDeliveryItems(deliveryItems.map(item =>
-            item.id === id ? { ...item, condition } : item
-        ));
+    const addItemPhotos = (files: FileList | null) => {
+        if (!files?.length || !photoFor) return;
+        const picked = Array.from(files);
+        setDeliveryItems((items) => items.map((i) => (i.id === photoFor ? { ...i, photos: [...i.photos, ...picked] } : i)));
+        setPhotoFor(null);
     };
 
-    const handleUploadSignature = () => {
-        setSignatureUploaded(true);
-        toast({
-            title: 'Signature Uploaded',
-            description: 'Customer signature has been captured',
-        });
+    const clearSignature = () => {
+        const c = sig.current;
+        c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
+        setSignatureUploaded(false);
     };
 
     const handleConfirmDelivery = async () => {
-        if (!selectedProject || submitting) return;
+        if (!selectedProject || !shipment || submitting) return;
+        if (!receivedBy.trim()) {
+            toast({ title: 'Enter who received the goods', variant: 'destructive' });
+            return;
+        }
         setSubmitting(true);
         try {
-            const coordination = await resolveCoordination(selectedProject);
-            const receivedCount = deliveryItems.filter(i => i.received).length;
-            const damaged = deliveryItems.filter(i => i.condition === 'Damaged').length;
-            const missing = deliveryItems.filter(i => i.condition === 'Missing').length;
-
-            // Resolve the shipment linked to this project's work order and mark
-            // it delivered (reuses the shipments deliver logic on the backend).
-            // Non-fatal if no shipment is linked — the coordination is still updated.
-            let shipmentDelivered = false;
-            try {
-                await LogisticsService.deliverByProject({
-                    woNumber: selectedProject.projectCode || selectedProject.id,
-                    deliveryDetails: {
-                        deliveredToName: selectedProject.clientName,
-                        remarks: `POD confirmed. Received ${receivedCount}/${deliveryItems.length} package(s); ${damaged} damaged, ${missing} missing.`,
-                    },
-                });
-                shipmentDelivered = true;
-            } catch {
-                // No shipment linked to this work order — proceed with coordination update only.
+            let signatureAttachmentId: string | undefined;
+            if (signatureUploaded && sig.current) {
+                const blob = await new Promise<Blob | null>((r) => sig.current!.toBlob(r, 'image/png'));
+                if (blob) {
+                    const file = new File([blob], `signature-${shipment.shipmentNumber}.png`, { type: 'image/png' });
+                    signatureAttachmentId = (await gpsTrackingService.uploadPodFile(shipment.id, file)).id;
+                }
             }
-
-            await LogisticsService.updateDeliveryCoordination(coordination.id, {
-                status: 'Ready',
+            const photoAttachmentIds: string[] = [];
+            for (const f of sitePhotos) photoAttachmentIds.push((await gpsTrackingService.uploadPodFile(shipment.id, f)).id);
+            for (const item of deliveryItems) {
+                for (const f of item.photos) {
+                    const named = new File([f], `${item.packageId}-${f.name}`, { type: f.type });
+                    photoAttachmentIds.push((await gpsTrackingService.uploadPodFile(shipment.id, named)).id);
+                }
+            }
+            const short = deliveryItems.filter((i) => conditionOf(i) !== 'Good');
+            const saved = await gpsTrackingService.recordPod(shipment.id, {
+                receivedByName: receivedBy.trim(),
+                receivedByDesignation: designation.trim() || undefined,
+                signatureAttachmentId,
+                photoAttachmentIds,
+                remarks: short.length
+                    ? `Exceptions: ${short.map((i) => `${i.packageId} ${conditionOf(i).toLowerCase()}`).join(', ')}`
+                    : 'All lines received in good condition',
+                lines: deliveryItems.map((i) => ({
+                    shipmentItemId: i.id,
+                    deliveredQuantity: i.receivedQty,
+                    damagedQuantity: i.damagedQty,
+                    notes: i.notes || undefined,
+                })),
             });
+            const coordination = await resolveCoordination(selectedProject);
+            await LogisticsService.updateDeliveryCoordination(coordination.id, { status: 'Ready' });
+            setShipments((list) => list.map((x) => (x.id === saved.id ? { ...x, status: saved.status } : x)));
             setDeliveryConfirmed(true);
             toast({
-                title: 'Delivery Confirmed',
-                description: shipmentDelivered
-                    ? 'Shipment marked delivered and unloading sign-off completed'
-                    : 'Delivery receipt and unloading sign-off completed',
+                title: saved.status === 'Delivered' ? 'Delivery Confirmed' : 'Partial delivery recorded',
+                description: saved.status === 'Delivered'
+                    ? `${shipment.shipmentNumber} delivered and signed for`
+                    : `${shipment.shipmentNumber}: short or damaged lines raised as a delivery exception`,
                 variant: 'success',
             });
-        } catch (err) {
-            console.error('Error confirming delivery:', err);
+        } catch (err: any) {
             toast({
                 title: 'Failed to Confirm Delivery',
-                description: err instanceof Error ? err.message : 'Could not record delivery confirmation',
+                description: err?.response?.data?.message || (err instanceof Error ? err.message : 'Could not record delivery confirmation'),
                 variant: 'destructive',
             });
         } finally {
@@ -199,9 +281,11 @@ export default function DeliveryConfirmationPage() {
         }
     };
 
-    const getConditionBadge = (condition: DeliveryItem['condition']) => {
+    const getConditionBadge = (item: DeliveryItem) => {
+        const condition = conditionOf(item);
         const styles = {
             'Good': 'bg-green-100 text-green-800 hover:bg-green-100',
+            'Short': 'bg-yellow-100 text-yellow-800 hover:bg-yellow-100',
             'Damaged': 'bg-red-100 text-red-800 hover:bg-red-100',
             'Missing': 'bg-gray-100 text-gray-800 hover:bg-gray-100'
         };
@@ -308,6 +392,10 @@ export default function DeliveryConfirmationPage() {
                 </div>
             </div>
 
+            {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm">{error}</div>
+            )}
+
             {/* Delivery Summary */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <Card>
@@ -324,7 +412,7 @@ export default function DeliveryConfirmationPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-green-600">
-                            {deliveryItems.filter(i => i.received).length}
+                            {deliveryItems.filter(i => i.receivedQty > 0).length}
                         </div>
                     </CardContent>
                 </Card>
@@ -334,21 +422,49 @@ export default function DeliveryConfirmationPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-red-600">
-                            {deliveryItems.filter(i => i.condition === 'Damaged').length}
+                            {deliveryItems.filter(i => i.damagedQty > 0).length}
                         </div>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium text-muted-foreground">Missing</CardTitle>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Short / Missing</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold text-gray-600">
-                            {deliveryItems.filter(i => i.condition === 'Missing').length}
+                            {deliveryItems.filter(i => conditionOf(i) === 'Missing' || conditionOf(i) === 'Short').length}
                         </div>
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Shipment */}
+            <Card>
+                <CardHeader>
+                    <CardTitle>Shipment</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-sm">
+                    {shipments.length === 0 ? (
+                        <p className="text-muted-foreground">No shipment is linked to this project yet. Create and dispatch one from Logistics → Shipments.</p>
+                    ) : (
+                        <select
+                            value={shipmentId}
+                            onChange={(e) => { setShipmentId(e.target.value); setDeliveryConfirmed(false); }}
+                            className="border rounded px-3 py-2 w-full md:w-auto"
+                        >
+                            <option value="">Select a shipment…</option>
+                            {shipments.map((x) => (
+                                <option key={x.id} value={x.id}>
+                                    {x.shipmentNumber} · {x.status} · {x.destinationName}
+                                </option>
+                            ))}
+                        </select>
+                    )}
+                    {shipment && !RECEIVABLE.includes(shipment.status) && !deliveryConfirmed && (
+                        <p className="text-amber-700">This shipment is {shipment.status}; only a dispatched shipment can be received.</p>
+                    )}
+                </CardContent>
+            </Card>
 
             {/* Package Checklist */}
             <Card>
@@ -360,49 +476,53 @@ export default function DeliveryConfirmationPage() {
                         <table className="w-full text-sm text-left">
                             <thead className="bg-muted/50 text-muted-foreground">
                                 <tr>
-                                    <th className="p-4 font-medium">Package ID</th>
+                                    <th className="p-4 font-medium">Item</th>
                                     <th className="p-4 font-medium">Description</th>
-                                    <th className="p-4 font-medium">Qty</th>
-                                    <th className="p-4 font-medium">Received</th>
+                                    <th className="p-4 font-medium">Shipped</th>
+                                    <th className="p-4 font-medium">Received (good)</th>
+                                    <th className="p-4 font-medium">Damaged</th>
                                     <th className="p-4 font-medium">Condition</th>
-                                    <th className="p-4 font-medium text-right">Actions</th>
+                                    <th className="p-4 font-medium">Notes</th>
+                                    <th className="p-4 font-medium text-right">Photos</th>
                                 </tr>
                             </thead>
                             <tbody>
+                                {deliveryItems.length === 0 && (
+                                    <tr><td colSpan={8} className="p-4 text-center text-muted-foreground">No lines on this shipment.</td></tr>
+                                )}
                                 {deliveryItems.map((item) => (
                                     <tr key={item.id} className="border-t hover:bg-muted/50">
                                         <td className="p-4 font-medium">{item.packageId}</td>
                                         <td className="p-4">{item.description}</td>
-                                        <td className="p-4">{item.quantity}</td>
+                                        <td className="p-4">{item.quantity} {item.unit}</td>
                                         <td className="p-4">
-                                            <input
-                                                type="checkbox"
-                                                checked={item.received}
-                                                onChange={() => handleToggleReceived(item.id)}
-                                                className="h-4 w-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500"
-                                            />
+                                            <input type="number" min={0} max={item.quantity} value={item.receivedQty}
+                                                onChange={(e) => setQty(item.id, 'receivedQty', Number(e.target.value))}
+                                                className="w-20 text-sm border rounded px-2 py-1" />
                                         </td>
                                         <td className="p-4">
-                                            <select
-                                                value={item.condition}
-                                                onChange={(e) => handleConditionChange(item.id, e.target.value as DeliveryItem['condition'])}
-                                                disabled={!item.received}
-                                                className="text-sm border rounded px-2 py-1"
-                                            >
-                                                <option value="Good">Good</option>
-                                                <option value="Damaged">Damaged</option>
-                                                <option value="Missing">Missing</option>
-                                            </select>
+                                            <input type="number" min={0} max={item.quantity} value={item.damagedQty}
+                                                onChange={(e) => setQty(item.id, 'damagedQty', Number(e.target.value))}
+                                                className="w-20 text-sm border rounded px-2 py-1" />
+                                        </td>
+                                        <td className="p-4">{getConditionBadge(item)}</td>
+                                        <td className="p-4">
+                                            <input value={item.notes} placeholder="e.g. crate dented"
+                                                onChange={(e) => setDeliveryItems((items) => items.map((i) => (i.id === item.id ? { ...i, notes: e.target.value } : i)))}
+                                                className="w-40 text-sm border rounded px-2 py-1" />
                                         </td>
                                         <td className="p-4 text-right">
-                                            <Button size="sm" variant="ghost">
+                                            <Button size="sm" variant="ghost" onClick={() => { setPhotoFor(item.id); itemPhotoInput.current?.click(); }}>
                                                 <Camera className="h-4 w-4" />
+                                                {item.photos.length > 0 && <span className="ml-1 text-xs">{item.photos.length}</span>}
                                             </Button>
                                         </td>
                                     </tr>
                                 ))}
                             </tbody>
                         </table>
+                        <input ref={itemPhotoInput} type="file" accept="image/*" capture="environment" multiple className="hidden"
+                            onChange={(e) => { addItemPhotos(e.target.files); e.target.value = ''; }} />
                     </div>
                 </CardContent>
             </Card>
@@ -413,33 +533,41 @@ export default function DeliveryConfirmationPage() {
                     <CardTitle>Proof of Delivery (POD)</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        <label className="text-sm">
+                            <span className="block font-medium mb-1">Received by *</span>
+                            <input value={receivedBy} onChange={(e) => setReceivedBy(e.target.value)} className="w-full border rounded px-3 py-2" />
+                        </label>
+                        <label className="text-sm">
+                            <span className="block font-medium mb-1">Designation</span>
+                            <input value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full border rounded px-3 py-2" />
+                        </label>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         <div className="space-y-2">
-                            <div className="text-sm font-medium">Customer Signature</div>
-                            <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                                {signatureUploaded ? (
-                                    <div className="text-green-600 flex items-center justify-center gap-2">
-                                        <CheckCircle2 className="h-5 w-5" />
-                                        Signature Captured
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <Button onClick={handleUploadSignature}>
-                                            <FileText className="mr-2 h-4 w-4" />
-                                            Capture Signature
-                                        </Button>
-                                    </div>
-                                )}
+                            <div className="text-sm font-medium flex justify-between items-center">
+                                <span>Customer Signature{shipment?.requiresSignature ? ' *' : ''}</span>
+                                <Button size="sm" variant="ghost" onClick={clearSignature}>Clear</Button>
                             </div>
+                            <SignatureCanvas ref={sig} onChange={(dirty) => dirty && !signatureUploaded && setSignatureUploaded(true)} />
+                            {signatureUploaded && (
+                                <div className="text-green-600 flex items-center gap-2 text-sm">
+                                    <CheckCircle2 className="h-4 w-4" /> Signature captured
+                                </div>
+                            )}
                         </div>
                         <div className="space-y-2">
                             <div className="text-sm font-medium">Delivery Photos</div>
                             <div className="border-2 border-dashed rounded-lg p-8 text-center">
-                                <Button variant="outline">
+                                <Button variant="outline" onClick={() => photoInput.current?.click()}>
                                     <Camera className="mr-2 h-4 w-4" />
                                     Upload Photos
                                 </Button>
-                                <p className="text-xs text-muted-foreground mt-2">Site photos for documentation</p>
+                                <input ref={photoInput} type="file" accept="image/*" multiple className="hidden"
+                                    onChange={(e) => { const f = e.target.files; if (f?.length) setSitePhotos((p) => [...p, ...Array.from(f)]); e.target.value = ''; }} />
+                                <p className="text-xs text-muted-foreground mt-2">
+                                    {sitePhotos.length ? `${sitePhotos.length} photo(s): ${sitePhotos.map((f) => f.name).join(', ')}` : 'Site photos for documentation'}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -451,7 +579,10 @@ export default function DeliveryConfirmationPage() {
                 {!deliveryConfirmed ? (
                     <Button
                         onClick={handleConfirmDelivery}
-                        disabled={!signatureUploaded || deliveryItems.filter(i => i.received).length === 0 || submitting}
+                        disabled={
+                            !shipment || !RECEIVABLE.includes(shipment.status) || !receivedBy.trim() ||
+                            (shipment.requiresSignature && !signatureUploaded) || deliveryItems.length === 0 || submitting
+                        }
                         size="lg"
                     >
                         {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
@@ -462,7 +593,9 @@ export default function DeliveryConfirmationPage() {
                         <CardContent className="pt-6 flex items-center justify-between">
                             <div className="flex items-center gap-2 text-green-600">
                                 <CheckCircle2 className="h-5 w-5" />
-                                <span className="font-medium">Delivery confirmed successfully</span>
+                                <span className="font-medium">
+                                    {shipment?.status === 'Partially Delivered' ? 'Partial delivery recorded; exceptions raised' : 'Delivery confirmed successfully'}
+                                </span>
                             </div>
                             <Button onClick={() => router.push('/logistics/site-notification')}>
                                 Notify Installation Team <ArrowRight className="ml-2 h-4 w-4" />

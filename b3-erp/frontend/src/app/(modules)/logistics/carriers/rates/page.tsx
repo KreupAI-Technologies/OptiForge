@@ -3,6 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
+import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDialogs';
+
+const RATE_FIELDS: FieldDef[] = [
+  { name: 'serviceType', label: 'Service', type: 'select', options: ['express', 'standard', 'economy', 'freight'] },
+  { name: 'baseRate', label: 'Base rate', type: 'number', required: true },
+  { name: 'perKgRate', label: 'Rate per kg', type: 'number' },
+  { name: 'fuelSurcharge', label: 'Fuel surcharge %', type: 'number' },
+  { name: 'minWeight', label: 'Min weight (kg)', type: 'number' },
+  { name: 'maxWeight', label: 'Max weight (kg)', type: 'number' },
+  { name: 'effectiveFrom', label: 'Effective from', type: 'date', required: true },
+  { name: 'effectiveTo', label: 'Effective to', type: 'date' },
+  { name: 'isActive', label: 'Active', type: 'checkbox' },
+];
 import { ArrowLeft, Search, DollarSign, TrendingUp, TrendingDown, Package, Truck, MapPin, Calculator, Filter, Edit } from 'lucide-react';
 
 interface CarrierRate {
@@ -36,6 +49,8 @@ export default function CarrierRatesPage() {
 
   const [carrierRates, setCarrierRates] = useState<CarrierRate[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<CarrierRate | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,7 +85,7 @@ export default function CarrierRatesPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const rateStats = {
     totalRates: carrierRates.length,
@@ -325,7 +340,7 @@ export default function CarrierRatesPage() {
                     )}
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                    <button onClick={() => setEditing(rate)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                       <Edit className="w-4 h-4 text-gray-600" />
                       <span className="text-gray-700">Edit</span>
                     </button>
@@ -366,6 +381,21 @@ export default function CarrierRatesPage() {
           </div>
         </div>
       </div>
+      {editing && (
+        <RecordFormDialog
+          title={`Edit rate · ${editing.carrier}`}
+          subtitle="A changed rate needs approving again before it is used for freight quotes."
+          fields={RATE_FIELDS}
+          initial={editing as unknown as Record<string, unknown>}
+          submitLabel="Save rate"
+          onSubmit={async (values) => {
+            await LogisticsService.updateRecord('carrier-rates', editing.id, values);
+            setEditing(null);
+            setReloadKey((k) => k + 1);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }

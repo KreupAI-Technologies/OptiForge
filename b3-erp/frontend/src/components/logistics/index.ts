@@ -15,9 +15,3 @@ export type {
   VehicleTelemetry,
 } from './LiveTelematicsTracking';
 
-// Type exports from ExceptionHandling
-export type {
-  ExceptionType,
-  ExceptionSeverity,
-  Exception,
-} from './ExceptionHandling';

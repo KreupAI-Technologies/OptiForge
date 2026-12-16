@@ -2,7 +2,6 @@ import { BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { TenantContext } from '../../../src/common/tenancy';
 import {
-  carrierContractOut,
   carrierRateOut,
   packagingTypeIn,
   packagingTypeOut,
@@ -10,6 +9,7 @@ import {
   portOut,
   requireCompany,
 } from '../../../src/modules/logistics/mappers/logistics-masters.mapper';
+import { contractView } from '../../../src/modules/logistics/services/carrier-contract.service';
 
 describe('logistics master mappers', () => {
   it('maps the port screen shape onto the Port model and back', () => {
@@ -135,23 +135,34 @@ describe('logistics master mappers', () => {
       isActive: true,
     });
     expect(
-      carrierContractOut({
-        id: 'c',
-        contractCode: 'C1',
-        contractName: 'Annual',
-        carrier,
-        contractType: 'annual',
-        autoRenew: true,
-        status: 'active',
-        minimumGuarantee: null,
-        slaTerms: null,
-      } as any),
+      contractView(
+        {
+          id: 'c',
+          contractCode: 'C1',
+          contractName: 'Annual',
+          carrier,
+          contractType: 'annual',
+          autoRenew: true,
+          status: 'active',
+          minimumGuarantee: null,
+          slaTerms: { text: '98% on time' },
+          startDate: new Date('2026-01-01T00:00:00Z'),
+          endDate: new Date('2027-01-31T00:00:00Z'),
+          approvedAt: null,
+        } as any,
+        new Date('2026-12-16T00:00:00Z'),
+      ),
     ).toMatchObject({
       contractNo: 'C1',
       carrier: 'BlueDart',
       type: 'annual',
       renewalStatus: 'Auto-Renew',
       value: 0,
+      sla: '98% on time',
+      startDate: '2026-01-01',
+      expiring: true,
+      daysToExpiry: 46,
+      reviewDue: false,
     });
   });
 

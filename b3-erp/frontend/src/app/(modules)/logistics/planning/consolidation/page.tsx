@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
+import { ConsolidateDialog } from '@/components/logistics/ConsolidateDialog';
 import {
   Layers,
   Plus,
@@ -46,6 +47,8 @@ interface ConsolidationOpportunity {
   createdBy: string;
   lastModified: string;
   remarks: string;
+  shipmentIds: string[];
+  vehicleId?: string;
 }
 
 function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
@@ -80,6 +83,8 @@ function mapSuggestion(s: any, i: number): ConsolidationOpportunity {
     createdBy: 'system',
     lastModified: today,
     remarks: [s.reason, ...(s.warnings || [])].filter(Boolean).join('. '),
+    shipmentIds: (s.orders || []).map((o: any) => String(o.id)),
+    vehicleId: s.vehicle?.id,
   };
 }
 
@@ -89,6 +94,10 @@ export default function ConsolidationPlanningPage() {
   const [selectedDestination, setSelectedDestination] = useState('all');
 
   const [opportunities, setOpportunities] = useState<ConsolidationOpportunity[]>([]);
+  const [creating, setCreating] = useState<{ ids: string[]; vehicleId?: string } | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     (async () => {
@@ -100,7 +109,7 @@ export default function ConsolidationPlanningPage() {
         setOpportunities([]);
       }
     })();
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -135,7 +144,7 @@ export default function ConsolidationPlanningPage() {
   const totalOpportunities = opportunities.length;
   const activeOpportunities = opportunities.filter(o => o.status === 'identified' || o.status === 'planned' || o.status === 'confirmed').length;
   const totalPotentialSavings = opportunities.filter(o => o.status !== 'rejected' && o.status !== 'consolidated').reduce((sum, o) => sum + o.potentialSavings, 0);
-  const avgUtilization = (opportunities.reduce((sum, o) => sum + o.utilizationPercentage, 0) / totalOpportunities).toFixed(1);
+  const avgUtilization = totalOpportunities ? (opportunities.reduce((sum, o) => sum + o.utilizationPercentage, 0) / totalOpportunities).toFixed(1) : '0.0';
 
   const filteredOpportunities = opportunities.filter(opportunity => {
     const matchesSearch = opportunity.consolidationId.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -159,12 +168,18 @@ export default function ConsolidationPlanningPage() {
           <p className="text-gray-600 mt-1">Identify and plan shipment consolidation opportunities</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center space-x-2">
+          <button onClick={() => setCreating({ ids: [] })} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Create Consolidation</span>
           </button>
         </div>
       </div>
+      {notice && (
+        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-2 rounded-lg text-sm flex justify-between">
+          <span>{notice}</span>
+          <button onClick={() => setNotice(null)}>×</button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -266,7 +281,8 @@ export default function ConsolidationPlanningPage() {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredOpportunities.map((opportunity) => (
-                <tr key={opportunity.id} className="hover:bg-gray-50">
+                <React.Fragment key={opportunity.id}>
+                <tr className="hover:bg-gray-50">
                   <td className="px-3 py-2">
                     <div className="font-medium text-gray-900">{opportunity.consolidationId}</div>
                     <div className="text-sm text-gray-600">{opportunity.opportunityName}</div>
@@ -344,17 +360,34 @@ export default function ConsolidationPlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setExpanded(expanded === opportunity.consolidationId ? null : opportunity.consolidationId)} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">View</span>
+                        <span className="text-gray-700">{expanded === opportunity.consolidationId ? 'Hide' : 'View'}</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Edit</span>
+                      <button onClick={() => setCreating({ ids: opportunity.shipmentIds, vehicleId: opportunity.vehicleId })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-teal-600 text-teal-700 rounded-lg hover:bg-teal-50 text-sm">
+                        <Edit2 className="w-4 h-4" />
+                        <span>Consolidate</span>
                       </button>
                     </div>
                   </td>
                 </tr>
+                {expanded === opportunity.consolidationId && (
+                  <tr className="bg-gray-50">
+                    <td colSpan={9} className="px-3 py-2 text-sm">
+                      <div className="font-medium text-gray-700 mb-1">Shipments</div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                        {opportunity.shipmentDetails.map((d) => (
+                          <div key={d.shipmentId} className="bg-white border rounded px-2 py-1 flex justify-between">
+                            <span>{d.shipmentId}</span>
+                            <span className="text-gray-500">{d.weight.toLocaleString()} kg · {d.priority}</span>
+                          </div>
+                        ))}
+                      </div>
+                      {opportunity.remarks && <p className="text-xs text-gray-500 mt-2">{opportunity.remarks}</p>}
+                    </td>
+                  </tr>
+                )}
+                </React.Fragment>
               ))}
             </tbody>
           </table>
@@ -414,6 +447,18 @@ export default function ConsolidationPlanningPage() {
           </div>
         </div>
       </div>
+      {creating && (
+        <ConsolidateDialog
+          preselected={creating.ids}
+          vehicleId={creating.vehicleId}
+          onClose={() => setCreating(null)}
+          onDone={(trip) => {
+            setCreating(null);
+            setNotice(`Trip ${trip.tripNumber} created with ${trip.totalOrders} shipments`);
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
     </div>
   );
 }

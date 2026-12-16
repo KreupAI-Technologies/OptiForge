@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
+import { RecordDialogHost, errorMessage, type DialogState } from '@/components/logistics/RecordDialogs';
+import { TRIP_FIELDS } from '@/components/logistics/record-fields';
 import {
   Send,
   Plus,
@@ -20,6 +22,9 @@ import {
 
 interface DispatchDetails {
   id: number;
+  tripId: string;
+  rawStatus: string;
+  raw: Record<string, unknown>;
   dispatchId: string;
   loadId: string;
   vehicleNumber: string;
@@ -53,44 +58,108 @@ export default function DispatchManagementPage() {
 
   const [dispatches, setDispatches] = useState<DispatchDetails[]>([]);
 
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  // A dispatch is a trip: planned -> scheduled (released) -> in progress (dispatched) -> completed.
   useEffect(() => {
     const loadDispatches = async () => {
       try {
-        const rows = await LogisticsService.getDispatchBoard();
-        const mapped: DispatchDetails[] = (rows || []).map((row: any, index: number) => ({
-          id: typeof row.id === 'number' ? row.id : index + 1,
-          dispatchId: row.dispatchId ?? row.dispatchNumber ?? String(row.id ?? ''),
-          loadId: row.loadId ?? row.loadPlanId ?? '',
-          vehicleNumber: row.vehicleNumber ?? row.vehicleId ?? '',
-          driverName: row.driverName ?? row.driverId ?? '',
-          driverPhone: row.driverPhone ?? '',
-          origin: row.origin ?? '',
-          destination: row.destination ?? '',
-          routeCode: row.routeCode ?? '',
-          distance: row.distance ?? 0,
-          estimatedTime: row.estimatedTime ?? 0,
-          scheduledDeparture: row.scheduledDeparture ?? row.dispatchDate ?? '',
-          actualDeparture: row.actualDeparture ?? null,
-          estimatedArrival: row.estimatedArrival ?? '',
-          actualArrival: row.actualArrival ?? null,
-          shipments: row.shipments ?? 0,
-          totalWeight: row.totalWeight ?? 0,
-          priority: row.priority ?? 'normal',
-          status: row.status ?? 'scheduled',
-          currentLocation: row.currentLocation ?? '',
-          completionPercentage: row.completionPercentage ?? 0,
-          dispatchedBy: row.dispatchedBy ?? '',
-          remarks: row.remarks ?? '',
-          fuelCost: row.fuelCost ?? 0,
-          tollCost: row.tollCost ?? 0,
-        }));
+        const [rows, vehicles, drivers] = await Promise.all([
+          LogisticsService.getTrips(),
+          LogisticsService.getVehicles().catch(() => []),
+          LogisticsService.getDrivers().catch(() => []),
+        ]);
+        const vehicleBy = new Map((vehicles || []).map((v: any) => [String(v.id), v]));
+        const driverBy = new Map((drivers || []).map((d: any) => [String(d.id), d]));
+        const statusOf = (r: any): DispatchDetails['status'] => {
+          switch (r.status) {
+            case 'In Progress': return 'in-transit';
+            case 'Completed': return 'arrived';
+            case 'Cancelled': return 'cancelled';
+            case 'Delayed': return 'delayed';
+            default: return 'scheduled';
+          }
+        };
+        const mapped: DispatchDetails[] = (rows || []).map((row: any, index: number) => {
+          const v: any = vehicleBy.get(String(row.vehicleId)) ?? {};
+          const d: any = driverBy.get(String(row.driverId)) ?? {};
+          const plannedEnd = row.plannedEndTime ?? '';
+          const late = row.status === 'In Progress' && plannedEnd && new Date(plannedEnd) < new Date();
+          return {
+            id: index + 1,
+            tripId: String(row.id),
+            rawStatus: String(row.status ?? ''),
+            raw: row,
+            dispatchId: row.tripNumber ?? String(row.id ?? ''),
+            loadId: row.referenceNumber ?? '',
+            vehicleNumber: v.registrationNumber ?? v.vehicleCode ?? '',
+            driverName: d.fullName ?? [d.firstName, d.lastName].filter(Boolean).join(' '),
+            driverPhone: d.mobileNumber ?? '',
+            origin: row.originName ?? '',
+            destination: row.destinationName ?? '',
+            routeCode: row.tripType ?? '',
+            distance: Number(row.plannedDistance ?? 0),
+            estimatedTime: Math.round(Number(row.estimatedDurationMinutes ?? 0) / 6) / 10,
+            scheduledDeparture: row.plannedStartTime ?? '',
+            actualDeparture: row.actualStartTime ?? null,
+            estimatedArrival: plannedEnd,
+            actualArrival: row.actualEndTime ?? null,
+            shipments: Number(row.numberOfShipments ?? 0),
+            totalWeight: Number(row.loadWeight ?? 0),
+            priority: 'normal',
+            status: late ? 'delayed' : statusOf(row),
+            currentLocation: row.lastLocationUpdateAt
+              ? `${Number(row.currentLatitude).toFixed(3)}, ${Number(row.currentLongitude).toFixed(3)}`
+              : row.status === 'Completed' ? row.destinationName ?? '' : row.originName ?? '',
+            completionPercentage: Number(row.completionPercentage ?? (row.status === 'Completed' ? 100 : 0)),
+            dispatchedBy: row.createdBy ?? '',
+            remarks: row.notes ?? '',
+            fuelCost: Number(row.fuelCost ?? 0),
+            tollCost: Number(row.tollCharges ?? 0),
+          };
+        });
         setDispatches(mapped);
       } catch (error) {
+        setMessage({ ok: false, text: errorMessage(error) });
         setDispatches([]);
       }
     };
     loadDispatches();
-  }, []);
+  }, [reloadKey]);
+
+  /** The next step a dispatch can take, by its trip status. */
+  const nextStep = (d: DispatchDetails): { action: string; label: string } | null => {
+    switch (d.rawStatus) {
+      case 'Planned':
+      case 'On Hold': return { action: 'schedule', label: 'Release' };
+      case 'Scheduled': return { action: 'start', label: 'Dispatch' };
+      case 'In Progress':
+      case 'Delayed': return { action: 'complete', label: 'Mark arrived' };
+      default: return null;
+    }
+  };
+
+  const act = async (d: DispatchDetails, action: string) => {
+    let body: unknown;
+    if (action === 'cancel') {
+      const reason = window.prompt(`Reason for cancelling ${d.dispatchId}?`);
+      if (!reason?.trim()) return;
+      body = { reason: reason.trim() };
+    }
+    setBusyId(d.tripId);
+    try {
+      await LogisticsService.recordAction('trips', d.tripId, action, body ?? {});
+      setMessage({ ok: true, text: `${d.dispatchId}: ${action === 'start' ? 'dispatched' : action === 'schedule' ? 'released for dispatch' : action === 'complete' ? 'arrived' : 'cancelled'}` });
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setMessage({ ok: false, text: errorMessage(e) });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -155,12 +224,18 @@ export default function DispatchManagementPage() {
           <p className="text-gray-600 mt-1">Track and manage vehicle dispatches and deliveries</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Create Dispatch</span>
           </button>
         </div>
       </div>
+      {message && (
+        <div className={`px-4 py-2 rounded-lg text-sm flex justify-between border ${message.ok ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+          <span>{message.text}</span>
+          <button onClick={() => setMessage(null)}>×</button>
+        </div>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -333,14 +408,27 @@ export default function DispatchManagementPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: dispatch.raw })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <Edit2 className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Edit</span>
-                      </button>
+                      {(dispatch.rawStatus === 'Planned' || dispatch.rawStatus === 'On Hold') && (
+                        <button onClick={() => setDialog({ mode: 'edit', record: dispatch.raw })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <Edit2 className="w-4 h-4 text-gray-600" />
+                          <span className="text-gray-700">Edit</span>
+                        </button>
+                      )}
+                      {nextStep(dispatch) && (
+                        <button disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, nextStep(dispatch)!.action)} className="inline-flex items-center gap-1.5 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm disabled:opacity-50">
+                          <Send className="w-4 h-4" />
+                          <span>{nextStep(dispatch)!.label}</span>
+                        </button>
+                      )}
+                      {['Planned', 'On Hold', 'Scheduled'].includes(dispatch.rawStatus) && (
+                        <button disabled={busyId === dispatch.tripId} onClick={() => act(dispatch, 'cancel')} title="Cancel dispatch" className="inline-flex items-center px-2 py-2 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 text-sm disabled:opacity-50">
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -403,6 +491,14 @@ export default function DispatchManagementPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="trips"
+        noun="Dispatch"
+        fields={TRIP_FIELDS}
+      />
     </div>
   );
 }

@@ -64,6 +64,7 @@ import {
   FuelRecordService,
 } from './services';
 import { ConsolidationService } from './services/consolidation.service';
+import { CarrierContractService } from './services/carrier-contract.service';
 import { GatePassService } from './services/gate-pass.service';
 import { LogisticsManagementService } from './services/logistics-management.service';
 import { LogisticsManagementController } from './controllers/logistics-management.controller';
@@ -119,6 +120,7 @@ import { CrossDockOperation, DockDoor, YardVehicle } from './entities/warehouse-
     GpsTrackingController,
   ],
   providers: [
+    CarrierContractService,
     ShipmentService,
     DeliveryNoteService,
     VehicleService,

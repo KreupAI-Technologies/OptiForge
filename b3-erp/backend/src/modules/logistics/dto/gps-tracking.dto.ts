@@ -147,6 +147,31 @@ export class EscalateExceptionDto {
   note?: string;
 }
 
+/** What arrived of one shipment line, as counted at the site. */
+export class PodLineDto {
+  @ApiProperty({ description: 'Shipment item id' })
+  @IsString()
+  @IsNotEmpty()
+  shipmentItemId: string;
+
+  @ApiProperty({ description: 'Quantity received in good condition' })
+  @IsNumber()
+  @Min(0)
+  deliveredQuantity: number;
+
+  @ApiPropertyOptional({ description: 'Quantity received damaged' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  damagedQuantity?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+}
+
 export class ProofOfDeliveryDto {
   @ApiProperty()
   @IsString()
@@ -192,4 +217,12 @@ export class ProofOfDeliveryDto {
   @IsString()
   @MaxLength(2000)
   remarks?: string;
+
+  @ApiPropertyOptional({ type: [PodLineDto], description: 'Per-line count; a short or damaged line makes the delivery partial' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => PodLineDto)
+  lines?: PodLineDto[];
 }

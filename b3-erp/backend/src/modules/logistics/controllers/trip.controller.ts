@@ -91,6 +91,17 @@ export class TripController {
     return this.tripService.remove(id);
   }
 
+  @Post(':id/schedule')
+  @ApiOperation({ summary: 'Release a planned trip for dispatch' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: TripResponseDto,
+  })
+  async schedule(@Param('id') id: string): Promise<TripResponseDto> {
+    return this.tripService.scheduleTrip(id);
+  }
+
   @Post(':id/start')
   @ApiOperation({ summary: 'Start trip' })
   @ApiParam({ name: 'id' })
