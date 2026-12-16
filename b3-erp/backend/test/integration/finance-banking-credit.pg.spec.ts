@@ -34,6 +34,8 @@ import { BankReconciliationService } from '../../src/modules/finance/services/ba
 import { CreditControlService } from '../../src/modules/finance/services/credit-control.service';
 import { FinancialPeriodService } from '../../src/modules/finance/services/financial-period.service';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
+import { ProfitCenterService } from '../../src/modules/finance/services/profit-center.service';
+import { CostCenter } from '../../src/modules/finance/entities/cost-accounting.entity';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
 
 /**
@@ -463,5 +465,50 @@ describePg('Finance banking, periods and credit control', () => {
     await expect(as(() => invoices.approve(third.id))).rejects.toThrow(/on credit hold/);
     const released = await as(() => credit.release(limit.id, 'Paid by RTGS'));
     expect(released).toMatchObject({ onHold: false, position: 'good', outstanding: 1100 });
+  });
+
+  it('reports profit-center results from the posted ledger, children rolled up', async () => {
+    const cogs = await account('5101', 'Cost of goods sold', AccountType.EXPENSE, AccountSubType.COST_OF_GOODS_SOLD);
+    const sales = await account('4101', 'Sales', AccountType.INCOME, AccountSubType.OPERATING_INCOME);
+    const pc = await as(() =>
+      ds.getRepository(CostCenter).save({ costCenterCode: 'PC-OVENS', costCenterName: 'Ovens', isProfitCenter: true } as any),
+    );
+    await as(() =>
+      ds.getRepository(CostCenter).save({ costCenterCode: 'CC-OVEN-SVC', costCenterName: 'Oven service', parentCostCenterId: pc.id } as any),
+    );
+    const journal = async (n: string, lines: Array<[string, number, number, string | null]>) =>
+      as(async () => {
+        const je = await ds.getRepository(JournalEntry).save({
+          journalNumber: n,
+          periodId: july.id,
+          journalDate: `${Y}-07-10` as any,
+          postingDate: `${Y}-07-10` as any,
+          description: n,
+          status: JournalStatus.APPROVED,
+          totalDebit: lines.reduce((s, l) => s + l[1], 0),
+          totalCredit: lines.reduce((s, l) => s + l[2], 0),
+        } as Partial<JournalEntry>);
+        await ds.getRepository(JournalEntryLine).save(
+          lines.map(([accountId, debitAmount, creditAmount, costCenter], i) => ({
+            journalEntryId: je.id, lineNumber: i + 1, accountId, debitAmount, creditAmount, costCenter, description: n,
+          }) as any),
+        );
+        await ds.transaction((m) => journals.postWithin(m, je, 'alice'));
+      });
+    await journal('JE-PC-1', [[bankGl.id, 10000, 0, null], [sales.id, 0, 10000, 'PC-OVENS']]);
+    await journal('JE-PC-2', [[cogs.id, 6000, 0, 'PC-OVENS'], [bankGl.id, 0, 6000, null]]);
+    await journal('JE-PC-3', [[chargesGl.id, 1000, 0, 'CC-OVEN-SVC'], [bankGl.id, 0, 1000, null]]);
+    const [row] = await as(() => new ProfitCenterService(ds).performance(`${Y}-07-01`, `${Y}-07-31`));
+    expect(row).toMatchObject({
+      code: 'PC-OVENS',
+      costCenters: ['CC-OVEN-SVC'],
+      revenue: 10000,
+      directCosts: 6000,
+      grossProfit: 4000,
+      grossMargin: 40,
+      operatingCosts: 1000,
+      netProfit: 3000,
+      netMargin: 30,
+    });
   });
 });

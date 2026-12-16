@@ -118,6 +118,7 @@ import { CreditControlService } from './services/credit-control.service';
 import { CreditControlController } from './controllers/credit-control.controller';
 import { CreditLimitRequest } from './entities/credit-limit-request.entity';
 import { FinancialPeriodService } from './services/financial-period.service';
+import { ProfitCenterService } from './services/profit-center.service';
 import { FinancialPeriodController } from './controllers/financial-period.controller';
 import { BankAccountController } from './controllers/bank-account.controller';
 import { BankReconciliationController } from './controllers/bank-reconciliation.controller';
@@ -312,6 +313,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     BankAccountService,
     CreditControlService,
     FinancialPeriodService,
+    ProfitCenterService,
     FinancialPeriodSeederService,
     TaxConfigSeederService,
     CostCenterSeederService,

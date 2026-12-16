@@ -1,7 +1,8 @@
-import { Body, Controller, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { FinancialPeriodService } from '../services/financial-period.service';
+import { ProfitCenterService } from '../services/profit-center.service';
 
 class PeriodNoteDto {
   @IsString()
@@ -17,11 +18,20 @@ class ReopenPeriodDto {
   reason: string;
 }
 
-/** Period control: close, lock, reopen; generating and closing financial years. */
+/** Period control (close, lock, reopen, financial years) and profit-center results. */
 @ApiTags('Finance - Periods')
 @Controller('finance')
 export class FinancialPeriodController {
-  constructor(private readonly periods: FinancialPeriodService) {}
+  constructor(
+    private readonly periods: FinancialPeriodService,
+    private readonly profitCenters: ProfitCenterService,
+  ) {}
+
+  @Get('profit-centers/performance')
+  @ApiOperation({ summary: 'Revenue, direct and operating costs and profit per profit center, from the posted ledger' })
+  profitCenterPerformance(@Query('from') from?: string, @Query('to') to?: string) {
+    return this.profitCenters.performance(from, to);
+  }
 
   @Post('financial-periods/:id/close')
   @ApiOperation({ summary: 'Close a period: postings dated in it are refused from then on' })
