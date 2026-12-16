@@ -19,6 +19,10 @@ import {
   Users
 } from 'lucide-react';
 import { procurementRFQService } from '@/services/procurement-rfq.service';
+import apiClient from '@/lib/api-client';
+import { Shell } from '@/components/sales/DialogShell';
+
+const PAGE_SIZE = 10;
 
 interface RFQ {
   id: string;
@@ -37,6 +41,10 @@ interface RFQ {
 const STATUS_MAP: Record<string, RFQ['status']> = {
   Draft: 'draft',
   Sent: 'issued',
+  'In Progress': 'issued',
+  'Quotes Received': 'responses_received',
+  Evaluated: 'under_evaluation',
+  Closed: 'closed',
   'Responses Received': 'responses_received',
   'Under Evaluation': 'under_evaluation',
   Awarded: 'awarded',
@@ -60,6 +68,15 @@ export default function RFQListPage() {
   const [rfqs, setRfqs] = useState<RFQ[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [closingFrom, setClosingFrom] = useState('');
+  const [closingTo, setClosingTo] = useState('');
+  const [page, setPage] = useState(1);
+  const [reload, setReload] = useState(0);
+  const [deleting, setDeleting] = useState<RFQ | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -68,17 +85,20 @@ export default function RFQListPage() {
       setLoadError(null);
       try {
         const result = await procurementRFQService.getAllRFQs();
-        const raw = Array.isArray(result?.data) ? result.data : [];
+        // The API answers with a bare list; the mock service wraps it in { data }.
+        const raw: any[] = Array.isArray(result) ? result : Array.isArray(result?.data) ? result.data : [];
         const mapped: RFQ[] = raw.map((r: any) => ({
           id: String(r.id ?? ''),
           rfqNumber: r.rfqNumber ?? '',
           title: r.title ?? '',
           category: r.department ?? r.category ?? '—',
-          issueDate: (r.createdDate ?? r.createdAt ?? '').slice(0, 10),
-          closingDate: (r.responseDeadline ?? '').slice(0, 10),
+          issueDate: String(r.rfqDate ?? r.createdDate ?? r.createdAt ?? '').slice(0, 10),
+          closingDate: String(r.submissionDeadline ?? r.responseDeadline ?? '').slice(0, 10),
           status: STATUS_MAP[r.status] ?? 'draft',
-          vendorCount: Array.isArray(r.invitedVendors) ? r.invitedVendors.length : 0,
-          responseCount: Array.isArray(r.quotes) ? r.quotes.length : 0,
+          vendorCount: Array.isArray(r.invitedVendors)
+            ? r.invitedVendors.length
+            : Number(r.quotationsReceived ?? 0) + Number(r.quotationsPending ?? 0),
+          responseCount: Array.isArray(r.quotes) ? r.quotes.length : Number(r.quotationsReceived ?? 0),
           itemCount: Array.isArray(r.items) ? r.items.length : 0,
         }));
         if (!cancelled) setRfqs(mapped);
@@ -95,14 +115,51 @@ export default function RFQListPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const filteredRFQs = rfqs.filter(rfq => {
     const matchesSearch = rfq.rfqNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
       rfq.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || rfq.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesCategory = categoryFilter === 'all' || rfq.category === categoryFilter;
+    const matchesFrom = !closingFrom || (rfq.closingDate !== '' && rfq.closingDate >= closingFrom);
+    const matchesTo = !closingTo || (rfq.closingDate !== '' && rfq.closingDate <= closingTo);
+    return matchesSearch && matchesStatus && matchesCategory && matchesFrom && matchesTo;
   });
+  const categories = Array.from(new Set(rfqs.map((r) => r.category))).sort();
+  const pageCount = Math.max(1, Math.ceil(filteredRFQs.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = filteredRFQs.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const extraFilters = (categoryFilter !== 'all' ? 1 : 0) + (closingFrom ? 1 : 0) + (closingTo ? 1 : 0);
+
+  const exportCsv = () => {
+    const header = ['RFQ Number', 'Title', 'Category', 'Issue Date', 'Closing Date', 'Status', 'Vendors', 'Responses', 'Items'];
+    const cell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [header, ...filteredRFQs.map((r) => [r.rfqNumber, r.title, r.category, r.issueDate, r.closingDate, statusConfig[r.status].label, r.vendorCount, r.responseCount, r.itemCount])]
+      .map((row) => row.map(cell).join(','));
+    const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rfqs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleting) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await apiClient.delete(`/procurement/rfqs/${deleting.id}`);
+      setDeleting(null);
+      setReload((n) => n + 1);
+    } catch (err: any) {
+      const m = err?.response?.data?.message ?? err?.message;
+      setDeleteError(Array.isArray(m) ? m.join('; ') : m || 'Delete failed');
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
 
   const stats = {
     total: rfqs.length,
@@ -189,14 +246,14 @@ export default function RFQListPage() {
               type="text"
               placeholder="Search RFQs by number or title..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             />
           </div>
           <div className="flex gap-2">
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
               className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent"
             >
               <option value="all">All Status</option>
@@ -207,11 +264,18 @@ export default function RFQListPage() {
               <option value="awarded">Awarded</option>
               <option value="closed">Closed</option>
             </select>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button
+              onClick={() => setShowFilters((v) => !v)}
+              className={`flex items-center gap-2 px-4 py-2 border rounded-lg hover:bg-gray-50 ${showFilters || extraFilters ? 'bg-amber-50 border-amber-300' : 'bg-white border-gray-300'}`}
+            >
               <Filter className="h-4 w-4" />
-              More Filters
+              More Filters{extraFilters ? ` (${extraFilters})` : ''}
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button
+              onClick={exportCsv}
+              disabled={filteredRFQs.length === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>
@@ -225,6 +289,32 @@ export default function RFQListPage() {
           </div>
         </div>
       </div>
+
+      {showFilters && (
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3 grid grid-cols-1 md:grid-cols-4 gap-2 items-end text-sm">
+          <label className="flex flex-col gap-1">
+            Category
+            <select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg">
+              <option value="all">All categories</option>
+              {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            Closing from
+            <input type="date" value={closingFrom} onChange={(e) => { setClosingFrom(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg" />
+          </label>
+          <label className="flex flex-col gap-1">
+            Closing to
+            <input type="date" value={closingTo} onChange={(e) => { setClosingTo(e.target.value); setPage(1); }} className="px-3 py-2 border border-gray-300 rounded-lg" />
+          </label>
+          <button
+            onClick={() => { setCategoryFilter('all'); setClosingFrom(''); setClosingTo(''); setPage(1); }}
+            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
 
       {/* RFQ Table */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -241,7 +331,7 @@ export default function RFQListPage() {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {filteredRFQs.map((rfq) => {
+              {pageRows.map((rfq) => {
                 const statusInfo = statusConfig[rfq.status];
                 const StatusIcon = statusInfo.icon;
                 const daysUntilClosing = Math.ceil((new Date(rfq.closingDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
@@ -276,7 +366,7 @@ export default function RFQListPage() {
                       <div className="text-sm">
                         <div className="text-gray-900 font-medium">{rfq.responseCount}/{rfq.vendorCount} vendors</div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {((rfq.responseCount / rfq.vendorCount) * 100).toFixed(0)}% response rate
+                          {rfq.vendorCount ? ((rfq.responseCount / rfq.vendorCount) * 100).toFixed(0) : 0}% response rate
                         </div>
                       </div>
                     </td>
@@ -300,7 +390,12 @@ export default function RFQListPage() {
                         >
                           <Edit className="h-4 w-4" />
                         </Link>
-                        <button className="text-red-600 hover:text-red-900">
+                        <button
+                          onClick={() => { setDeleteError(null); setDeleting(rfq); }}
+                          disabled={rfq.status !== 'draft'}
+                          title={rfq.status === 'draft' ? 'Delete draft RFQ' : 'Only draft RFQs can be deleted'}
+                          className="text-red-600 hover:text-red-900 disabled:opacity-30 disabled:cursor-not-allowed"
+                        >
                           <Trash2 className="h-4 w-4" />
                         </button>
                       </div>
@@ -315,19 +410,42 @@ export default function RFQListPage() {
         {/* Pagination */}
         <div className="bg-gray-50 px-3 py-2 border-t border-gray-200 flex items-center justify-between">
           <div className="text-sm text-gray-700">
-            Showing <span className="font-medium">1</span> to <span className="font-medium">{filteredRFQs.length}</span> of{' '}
-            <span className="font-medium">{rfqs.length}</span> results
+            Showing <span className="font-medium">{filteredRFQs.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}</span> to{' '}
+            <span className="font-medium">{(currentPage - 1) * PAGE_SIZE + pageRows.length}</span> of{' '}
+            <span className="font-medium">{filteredRFQs.length}</span> results
           </div>
           <div className="flex gap-2">
-            <button className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <button
+              onClick={() => setPage(currentPage - 1)}
+              disabled={currentPage <= 1}
+              className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
               Previous
             </button>
-            <button className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <span className="px-2 py-1 text-sm text-gray-600">Page {currentPage} of {pageCount}</span>
+            <button
+              onClick={() => setPage(currentPage + 1)}
+              disabled={currentPage >= pageCount}
+              className="px-3 py-1 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
               Next
             </button>
           </div>
         </div>
       </div>
+      {deleting && (
+        <Shell
+          title={`Delete ${deleting.rfqNumber}?`}
+          subtitle={deleting.title}
+          onClose={() => setDeleting(null)}
+          onSubmit={confirmDelete}
+          submitLabel="Delete"
+          busy={deleteBusy}
+          error={deleteError}
+        >
+          <p className="text-sm text-gray-600">The draft RFQ and its line items are removed. This cannot be undone.</p>
+        </Shell>
+      )}
     </div>
   );
 }
