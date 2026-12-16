@@ -14,6 +14,13 @@ export default function ReportsAdvancedFeaturesPage() {
   const [kpiLoading, setKpiLoading] = useState(true);
   const [kpiError, setKpiError] = useState<string | null>(null);
 
+  // Deep link to a tab, e.g. /reports/advanced-features?tab=export
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab') as TabId | null;
+    const valid: TabId[] = ['self-service', 'drill-through', 'data-models', 'ml-forecasting', 'export', 'role-based', 'kpi-alerts'];
+    if (tab && valid.includes(tab)) setActiveTab(tab);
+  }, []);
+
   useEffect(() => {
     let active = true;
     setKpiLoading(true);

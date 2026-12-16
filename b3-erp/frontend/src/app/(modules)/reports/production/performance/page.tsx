@@ -8,6 +8,7 @@ import { Download, Activity, Zap, BarChart3 } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ProductionPerformanceData {
     oee: number;
@@ -18,15 +19,11 @@ interface ProductionPerformanceData {
 }
 
 const DEFAULT_DATA: ProductionPerformanceData = {
-    oee: 84.5,
-    availability: 92.0,
-    performance: 88.5,
-    quality: 96.0,
-    topWorkCenters: [
-        { id: 'WC-001', name: 'CNC Machining', oee: 88 },
-        { id: 'WC-002', name: 'Assembly Line 1', oee: 82 },
-        { id: 'WC-003', name: 'Paint Shop', oee: 75 },
-    ],
+    oee: 0,
+    availability: 0,
+    performance: 0,
+    quality: 0,
+    topWorkCenters: [],
 };
 
 export default function ProductionPerformanceReport() {
@@ -69,11 +66,11 @@ export default function ProductionPerformanceReport() {
                     <h1 className="text-3xl font-bold mb-2">Production Performance</h1>
                     <p className="text-gray-600">OEE and efficiency metrics - Click cards to drill down</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Production Performance', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

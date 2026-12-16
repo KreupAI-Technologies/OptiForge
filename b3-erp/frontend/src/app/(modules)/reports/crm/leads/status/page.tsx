@@ -3,6 +3,7 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { fetchDomainList } from '@/services/reports-data.service';
+import { exportReport } from '@/lib/report-export';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -57,6 +58,9 @@ function LeadsByStatusContent() {
     }, []);
 
     const filteredLeads = status === 'All Statuses' || status === 'All' ? leads : leads.filter(l => l.status === status);
+    const [search, setSearch] = useState('');
+    const shown = filteredLeads.filter((r) => !search || JSON.stringify(r).toLowerCase().includes(search.toLowerCase()));
+    const choices = Array.from(new Set(leads.map((r: any) => String(r.status ?? '')).filter(Boolean))).sort();
 
     const getStatusStyles = (stat: string) => {
         switch (stat.toLowerCase()) {
@@ -104,10 +108,16 @@ function LeadsByStatusContent() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
-                            Filter Lifecycle
-                        </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                        <select
+                            aria-label="Filter Lifecycle"
+                            value={choices.includes(status) ? status : ''}
+                            onChange={(e) => router.replace(e.target.value ? `?status=${encodeURIComponent(e.target.value)}` : '?')}
+                            className="rounded-md border border-gray-200 bg-white px-3 py-2 text-[10px] font-black uppercase tracking-widest"
+                        >
+                            <option value="">All</option>
+                            {choices.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Leads by Status', shown)}>
                             <Download className="mr-2 h-4 w-4" /> Export Slice
                         </Button>
                     </div>
@@ -169,6 +179,8 @@ function LeadsByStatusContent() {
                                 <input
                                     type="text"
                                     placeholder="Search stage..."
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
                                     className="pl-8 pr-4 py-1.5 border border-gray-100 rounded-lg text-[10px] focus:ring-1 focus:ring-orange-500"
                                 />
                             </div>
@@ -187,7 +199,7 @@ function LeadsByStatusContent() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100">
-                                    {filteredLeads.map((lead) => (
+                                    {shown.map((lead) => (
                                         <tr
                                             key={lead.id}
                                             className="hover:bg-gray-50/50 transition-colors cursor-pointer group"
@@ -214,9 +226,9 @@ function LeadsByStatusContent() {
                                                 <p className="text-sm font-black text-gray-900 italic tracking-tight">${lead.value.toLocaleString()}</p>
                                             </td>
                                             <td className="px-3 py-2 text-right">
-                                                <button className="p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-2 group-hover:translate-x-0">
+                                                <span className="inline-flex p-2 opacity-0 group-hover:opacity-100 bg-white shadow-sm border border-gray-100 rounded-lg transition-all translate-x-2 group-hover:translate-x-0">
                                                     <ChevronRight className="w-4 h-4 text-gray-400" />
-                                                </button>
+                                                </span>
                                             </td>
                                         </tr>
                                     ))}

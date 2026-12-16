@@ -18,6 +18,7 @@ import {
     DollarSign
 } from 'lucide-react';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface CustomerGrowthData {
     totalCustomers: number;
@@ -29,12 +30,12 @@ interface CustomerGrowthData {
 }
 
 const DEFAULT_DATA: CustomerGrowthData = {
-    totalCustomers: 1250,
-    newCustomers: 45,
-    churnRate: 2.5,
-    ltv: 15000,
-    retentionRate: 97.5,
-    growthRate: 12.4
+    totalCustomers: 0,
+    newCustomers: 0,
+    churnRate: 0,
+    ltv: 0,
+    retentionRate: 0,
+    growthRate: 0
 };
 
 export default function CustomerGrowthReport() {
@@ -87,10 +88,8 @@ export default function CustomerGrowthReport() {
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Button variant="outline" className="font-black uppercase text-[10px] tracking-widest border-gray-200">
-                            <Calendar className="mr-2 h-4 w-4" /> This Year
-                        </Button>
-                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest">
+                        <span className="inline-flex items-center rounded-md border border-gray-200 px-3 py-2 font-black uppercase text-[10px] tracking-widest border-gray-200"><Calendar className="mr-2 h-4 w-4" /> New = last 90 days</span>
+                        <Button className="bg-orange-600 hover:bg-orange-700 text-white shadow-md font-black uppercase text-[10px] tracking-widest" onClick={() => exportReport('Customer Growth', data)}>
                             <Download className="mr-2 h-4 w-4" /> Export Report
                         </Button>
                     </div>
@@ -100,7 +99,7 @@ export default function CustomerGrowthReport() {
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
                 {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-                {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+                {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
                 {/* KPI Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <Card
@@ -221,7 +220,7 @@ export default function CustomerGrowthReport() {
                     <Card className="overflow-hidden">
                         <CardHeader className="bg-white border-b border-gray-100 flex flex-row items-center justify-between py-4">
                             <CardTitle className="text-sm font-black uppercase tracking-widest text-gray-900">Customer Segments</CardTitle>
-                            <Button variant="ghost" size="sm">
+                            <Button variant="ghost" size="sm" title="Customer segments" onClick={() => router.push('/crm/customers/segments')}>
                                 <ArrowUpRight className="w-4 h-4" />
                             </Button>
                         </CardHeader>
@@ -255,8 +254,8 @@ export default function CustomerGrowthReport() {
                         <p className="text-gray-400 text-sm mt-2 max-w-lg">
                             Based on current acquisition rates and improved LTV, revenue from current customer base is expected to double in 3.5 years.
                         </p>
-                        <Button className="mt-6 bg-white text-gray-900 hover:bg-gray-100 font-black uppercase text-[10px] tracking-widest">
-                            View Strategy Panel
+                        <Button onClick={() => router.push('/reports/crm/customers/acquisition')} className="mt-6 bg-white text-gray-900 hover:bg-gray-100 font-black uppercase text-[10px] tracking-widest">
+                            View Acquisition Detail
                         </Button>
                     </div>
                     <div className="absolute right-0 bottom-0 top-0 w-1/3 bg-gradient-to-l from-orange-600/20 to-transparent pointer-events-none"></div>

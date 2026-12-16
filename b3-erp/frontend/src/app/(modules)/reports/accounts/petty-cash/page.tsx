@@ -9,6 +9,7 @@ import { Download, Wallet, TrendingUp, DollarSign } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface PettyCashData {
     openingBalance: number;
@@ -21,23 +22,13 @@ interface PettyCashData {
 }
 
 const DEFAULT_DATA: PettyCashData = {
-    openingBalance: 5000,
-    totalDisbursed: 3250,
-    totalReplenished: 3000,
-    closingBalance: 4750,
-    transactionCount: 42,
-    byCategory: [
-        { id: 'CAT-001', category: 'Office Supplies', amount: 850, count: 12 },
-        { id: 'CAT-002', category: 'Travel', amount: 1200, count: 8 },
-        { id: 'CAT-003', category: 'Misc Expenses', amount: 650, count: 14 },
-        { id: 'CAT-004', category: 'Pantry', amount: 550, count: 8 },
-    ],
-    recentTransactions: [
-        { id: 'TXN-001', date: '2025-01-22', description: 'Office supplies - Stationery', amount: 125, custodian: 'Admin Dept' },
-        { id: 'TXN-002', date: '2025-01-20', description: 'Taxi fare - Client meeting', amount: 45, custodian: 'Sales Dept' },
-        { id: 'TXN-003', date: '2025-01-18', description: 'Pantry items', amount: 85, custodian: 'Admin Dept' },
-        { id: 'TXN-004', date: '2025-01-15', description: 'Courier charges', amount: 35, custodian: 'Logistics' },
-    ],
+    openingBalance: 0,
+    totalDisbursed: 0,
+    totalReplenished: 0,
+    closingBalance: 0,
+    transactionCount: 0,
+    byCategory: [],
+    recentTransactions: [],
 };
 
 export default function PettyCashReport() {
@@ -88,12 +79,12 @@ export default function PettyCashReport() {
                         <option value="this-month">This Month</option>
                         <option value="last-month">Last Month</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Petty Cash Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

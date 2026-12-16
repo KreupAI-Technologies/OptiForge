@@ -9,6 +9,7 @@ import { Download, FileText, Users, DollarSign, Clock } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ExpenseClaimsData {
     totalClaims: number;
@@ -21,28 +22,13 @@ interface ExpenseClaimsData {
 }
 
 const DEFAULT_DATA: ExpenseClaimsData = {
-    totalClaims: 124,
-    totalAmount: 284500,
-    pendingClaims: 18,
-    avgProcessingTime: 3.5,
-    byStatus: [
-        { status: 'Submitted', count: 18, amount: 45000 },
-        { status: 'Approved', count: 12, amount: 32000 },
-        { status: 'Paid', count: 86, amount: 198500 },
-        { status: 'Rejected', count: 8, amount: 9000 },
-    ],
-    byCategory: [
-        { id: 'CAT-001', category: 'Travel', amount: 125000, count: 45 },
-        { id: 'CAT-002', category: 'Meals', amount: 58000, count: 38 },
-        { id: 'CAT-003', category: 'Accommodation', amount: 72000, count: 24 },
-        { id: 'CAT-004', category: 'Office Supplies', amount: 18500, count: 12 },
-        { id: 'CAT-005', category: 'Other', amount: 11000, count: 5 },
-    ],
-    topClaimants: [
-        { id: 'EMP-001', name: 'John Doe', dept: 'Sales', claims: 12, amount: 28500 },
-        { id: 'EMP-002', name: 'Jane Smith', dept: 'Sales', claims: 10, amount: 24000 },
-        { id: 'EMP-003', name: 'Mike Johnson', dept: 'Engineering', claims: 8, amount: 18500 },
-    ],
+    totalClaims: 0,
+    totalAmount: 0,
+    pendingClaims: 0,
+    avgProcessingTime: 0,
+    byStatus: [],
+    byCategory: [],
+    topClaimants: [],
 };
 
 export default function ExpenseClaimsReport() {
@@ -93,12 +79,12 @@ export default function ExpenseClaimsReport() {
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Expense Claims Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

@@ -19,12 +19,12 @@ interface CashFlowData {
 }
 
 const DEFAULT_DATA: CashFlowData = {
-    operatingCashFlow: 450000,
-    investingCashFlow: -120000,
-    financingCashFlow: -50000,
-    netCashFlow: 280000,
-    beginningCash: 1200000,
-    endingCash: 1480000,
+    operatingCashFlow: 0,
+    investingCashFlow: 0,
+    financingCashFlow: 0,
+    netCashFlow: 0,
+    beginningCash: 0,
+    endingCash: 0,
 };
 
 export default function CashFlowReport() {
@@ -71,7 +71,7 @@ export default function CashFlowReport() {
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             {/* Summary KPIs */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">

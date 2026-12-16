@@ -18,21 +18,11 @@ interface ARAgingData {
 }
 
 const DEFAULT_DATA: ARAgingData = {
-    totalAR: 2100000,
-    overdueAmount: 450000,
-    dso: 42,
-    agingBuckets: [
-        { bucket: 'Current (0-30 days)', amount: 1200000, count: 145 },
-        { bucket: '31-60 days', amount: 450000, count: 42 },
-        { bucket: '61-90 days', amount: 280000, count: 28 },
-        { bucket: '90+ days (Overdue)', amount: 170000, count: 18 },
-    ],
-    topDebtors: [
-        { customer: 'Restaurant Group Inc', current: 125000, overdue: 0, total: 125000, days: 25 },
-        { customer: 'Manufacturing Co', current: 98000, overdue: 45000, total: 143000, days: 85 },
-        { customer: 'Food Processing Ltd', current: 82000, overdue: 0, total: 82000, days: 18 },
-        { customer: 'Hotel Chain Corp', current: 0, overdue: 65000, total: 65000, days: 105 },
-    ],
+    totalAR: 0,
+    overdueAmount: 0,
+    dso: 0,
+    agingBuckets: [],
+    topDebtors: [],
 };
 
 export default function ARAgingReport() {
@@ -78,7 +68,7 @@ export default function ARAgingReport() {
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <Card><CardHeader className="flex flex-row items-center justify-between pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total AR</CardTitle><DollarSign className="h-4 w-4 text-blue-600" /></CardHeader><CardContent><div className="text-2xl font-bold text-blue-600">${(data.totalAR / 1000000).toFixed(2)}M</div></CardContent></Card>

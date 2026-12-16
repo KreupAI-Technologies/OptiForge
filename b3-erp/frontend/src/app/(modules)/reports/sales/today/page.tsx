@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, TrendingUp, Loader2, AlertCircle } from 'lucide-react';
 import { fetchReportRows } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface SalesRow {
   orderNumber?: string;
@@ -47,7 +48,7 @@ export default function TodaysSalesReport() {
           <h1 className="text-3xl font-bold mb-2">Today&apos;s Sales</h1>
           <p className="text-gray-600">Orders and revenue booked today</p>
         </div>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => exportReport("Today's Sales", rows)}>
           <Download className="mr-2 h-4 w-4" />
           Export
         </Button>

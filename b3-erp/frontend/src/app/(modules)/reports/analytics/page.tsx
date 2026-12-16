@@ -96,7 +96,13 @@ interface ProductionMetric {
   downtime: number;
 }
 
+interface LiveMetric {
+  value: number;
+  change: number;
+}
+
 interface AnalyticsOverview {
+  metrics?: Partial<Record<'revenue' | 'orders' | 'production' | 'customers' | 'efficiency' | 'fulfillment', LiveMetric>>;
   timeSeriesData?: TimeSeriesData[];
   categoryData?: CategoryData[];
   performanceData?: PerformanceData[];
@@ -104,53 +110,15 @@ interface AnalyticsOverview {
   productionMetrics?: ProductionMetric[];
 }
 
-const DEFAULT_TIME_SERIES: TimeSeriesData[] = [
-  { date: '2024-01', revenue: 185000, orders: 520, production: 3200, inventory: 12500 },
-  { date: '2024-02', revenue: 198000, orders: 580, production: 3450, inventory: 12800 },
-  { date: '2024-03', revenue: 215000, orders: 640, production: 3800, inventory: 13200 },
-  { date: '2024-04', revenue: 225000, orders: 690, production: 4100, inventory: 13500 },
-  { date: '2024-05', revenue: 238000, orders: 720, production: 4250, inventory: 13800 },
-  { date: '2024-06', revenue: 252000, orders: 780, production: 4500, inventory: 14100 },
-  { date: '2024-07', revenue: 268000, orders: 820, production: 4750, inventory: 14400 },
-  { date: '2024-08', revenue: 285000, orders: 890, production: 5100, inventory: 14700 },
-  { date: '2024-09', revenue: 295000, orders: 920, production: 5250, inventory: 15000 },
-  { date: '2024-10', revenue: 312000, orders: 980, production: 5500, inventory: 15300 },
-];
+const DEFAULT_TIME_SERIES: TimeSeriesData[] = [];
 
-const DEFAULT_CATEGORY: CategoryData[] = [
-  { name: 'Electronics', value: 35, color: '#3b82f6' },
-  { name: 'Machinery', value: 25, color: '#8b5cf6' },
-  { name: 'Components', value: 20, color: '#10b981' },
-  { name: 'Raw Materials', value: 12, color: '#f59e0b' },
-  { name: 'Others', value: 8, color: '#6b7280' },
-];
+const DEFAULT_CATEGORY: CategoryData[] = [];
 
-const DEFAULT_PERFORMANCE: PerformanceData[] = [
-  { category: 'Production', current: 92, target: 95, previous: 88 },
-  { category: 'Quality', current: 96, target: 98, previous: 94 },
-  { category: 'Delivery', current: 88, target: 90, previous: 85 },
-  { category: 'Cost Control', current: 94, target: 92, previous: 91 },
-  { category: 'Safety', current: 98, target: 100, previous: 97 },
-  { category: 'Innovation', current: 85, target: 88, previous: 82 },
-];
+const DEFAULT_PERFORMANCE: PerformanceData[] = [];
 
-const DEFAULT_REGIONAL: RegionalData[] = [
-  { region: 'North America', sales: 450000, growth: 12.5 },
-  { region: 'Europe', sales: 380000, growth: 8.3 },
-  { region: 'Asia Pacific', sales: 520000, growth: 18.7 },
-  { region: 'Latin America', sales: 180000, growth: 6.2 },
-  { region: 'Middle East', sales: 145000, growth: 15.1 },
-  { region: 'Africa', sales: 95000, growth: 9.8 },
-];
+const DEFAULT_REGIONAL: RegionalData[] = [];
 
-const DEFAULT_PRODUCTION_METRICS: ProductionMetric[] = [
-  { time: '00:00', efficiency: 85, output: 420, downtime: 5 },
-  { time: '04:00', efficiency: 88, output: 450, downtime: 3 },
-  { time: '08:00', efficiency: 92, output: 520, downtime: 2 },
-  { time: '12:00', efficiency: 95, output: 580, downtime: 1 },
-  { time: '16:00', efficiency: 93, output: 560, downtime: 2 },
-  { time: '20:00', efficiency: 89, output: 490, downtime: 4 },
-];
+const DEFAULT_PRODUCTION_METRICS: ProductionMetric[] = [];
 
 export default function AnalyticsPage() {
   const [selectedPeriod, setSelectedPeriod] = useState('30d');
@@ -159,6 +127,13 @@ export default function AnalyticsPage() {
   const [activeChart, setActiveChart] = useState('overview');
   const [refreshKey, setRefreshKey] = useState(0);
   const [overview, setOverview] = useState<AnalyticsOverview>({});
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [trendSeries, setTrendSeries] = useState<'revenue' | 'orders'>('revenue');
+  const m = (k: keyof NonNullable<AnalyticsOverview['metrics']>) => overview.metrics?.[k] ?? { value: 0, change: 0 };
+  const trend = (k: keyof NonNullable<AnalyticsOverview['metrics']>) => ({
+    change: Math.abs(m(k).change),
+    changeType: (m(k).change < 0 ? 'decrease' : 'increase') as 'increase' | 'decrease',
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -167,9 +142,10 @@ export default function AnalyticsPage() {
       try {
         const payload = await fetchReportDataset<AnalyticsOverview>('analytics.overview');
         if (cancelled) return;
+        setLoadError(null);
         if (payload) setOverview(payload);
-      } catch {
-        // keep built-in defaults on error
+      } catch (e) {
+        if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Could not load analytics');
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -181,9 +157,8 @@ export default function AnalyticsPage() {
     {
       id: 'revenue',
       title: 'Total Revenue',
-      value: '$2,456,789',
-      change: 12.5,
-      changeType: 'increase',
+      value: m('revenue').value.toLocaleString(undefined, { maximumFractionDigits: 0 }),
+      ...trend('revenue'),
       icon: <DollarSign className="w-6 h-6" />,
       color: 'bg-green-500',
       href: '/reports/finance/revenue-analysis',
@@ -191,9 +166,8 @@ export default function AnalyticsPage() {
     {
       id: 'orders',
       title: 'Total Orders',
-      value: '8,542',
-      change: 8.2,
-      changeType: 'increase',
+      value: m('orders').value.toLocaleString(),
+      ...trend('orders'),
       icon: <ShoppingCart className="w-6 h-6" />,
       color: 'bg-blue-500',
       href: '/reports/sales/orders/status',
@@ -201,9 +175,8 @@ export default function AnalyticsPage() {
     {
       id: 'production',
       title: 'Production Output',
-      value: '45,678',
-      change: -3.1,
-      changeType: 'decrease',
+      value: m('production').value.toLocaleString(),
+      ...trend('production'),
       icon: <Package className="w-6 h-6" />,
       color: 'bg-purple-500',
       href: '/reports/production/performance',
@@ -211,9 +184,8 @@ export default function AnalyticsPage() {
     {
       id: 'customers',
       title: 'Active Customers',
-      value: '3,247',
-      change: 15.8,
-      changeType: 'increase',
+      value: m('customers').value.toLocaleString(),
+      ...trend('customers'),
       icon: <Users className="w-6 h-6" />,
       color: 'bg-orange-500',
       href: '/reports/crm/customers/acquisition',
@@ -221,9 +193,8 @@ export default function AnalyticsPage() {
     {
       id: 'efficiency',
       title: 'Efficiency Rate',
-      value: '94.2%',
-      change: 2.3,
-      changeType: 'increase',
+      value: `${m('efficiency').value}%`,
+      ...trend('efficiency'),
       icon: <Zap className="w-6 h-6" />,
       color: 'bg-yellow-500',
       href: '/reports/production/performance',
@@ -231,9 +202,8 @@ export default function AnalyticsPage() {
     {
       id: 'fulfillment',
       title: 'Order Fulfillment',
-      value: '96.8%',
-      change: 1.5,
-      changeType: 'increase',
+      value: `${m('fulfillment').value}%`,
+      ...trend('fulfillment'),
       icon: <CheckCircle className="w-6 h-6" />,
       color: 'bg-teal-500',
       href: '/reports/sales/orders/status',
@@ -307,6 +277,8 @@ export default function AnalyticsPage() {
               </button>
             </div>
           </div>
+
+          {loadError && <p className="mb-2 text-sm text-red-600">Could not load live figures — {loadError}</p>}
 
           {/* Filters */}
           <div className="flex flex-wrap gap-2">
@@ -387,12 +359,17 @@ export default function AnalyticsPage() {
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-xl font-bold text-gray-900">Revenue & Orders Trend</h2>
             <div className="flex gap-2">
-              <button className="px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded-lg">
-                Revenue
-              </button>
-              <button className="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200">
-                Orders
-              </button>
+              {(['revenue', 'orders'] as const).map((k) => (
+                <button
+                  key={k}
+                  onClick={() => setTrendSeries(k)}
+                  className={trendSeries === k
+                    ? 'px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded-lg'
+                    : 'px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200'}
+                >
+                  {k === 'revenue' ? 'Revenue' : 'Orders'}
+                </button>
+              ))}
             </div>
           </div>
           <ResponsiveContainer width="100%" height={300}>
@@ -403,21 +380,24 @@ export default function AnalyticsPage() {
               <YAxis yAxisId="right" orientation="right" />
               <Tooltip />
               <Legend />
-              <Area
-                yAxisId="left"
-                type="monotone"
-                dataKey="revenue"
-                fill="#3b82f6"
-                stroke="#2563eb"
-                fillOpacity={0.6}
-              />
-              <Line
-                yAxisId="right"
-                type="monotone"
-                dataKey="orders"
-                stroke="#10b981"
-                strokeWidth={2}
-              />
+              {trendSeries === 'revenue' ? (
+                <Area
+                  yAxisId="left"
+                  type="monotone"
+                  dataKey="revenue"
+                  fill="#3b82f6"
+                  stroke="#2563eb"
+                  fillOpacity={0.6}
+                />
+              ) : (
+                <Line
+                  yAxisId="right"
+                  type="monotone"
+                  dataKey="orders"
+                  stroke="#10b981"
+                  strokeWidth={2}
+                />
+              )}
             </ComposedChart>
           </ResponsiveContainer>
         </div>

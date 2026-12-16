@@ -8,6 +8,7 @@ import { Download, DollarSign, Users, TrendingUp } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface PayrollData {
     totalPayroll: number;
@@ -20,25 +21,13 @@ interface PayrollData {
 }
 
 const DEFAULT_DATA: PayrollData = {
-    totalPayroll: 1850000,
-    totalEmployees: 245,
-    avgSalary: 7551,
-    totalDeductions: 285000,
-    netPayroll: 1565000,
-    byDepartment: [
-        { dept: 'Production', employees: 85, gross: 520000, deductions: 78000, net: 442000 },
-        { dept: 'Engineering', employees: 42, gross: 485000, deductions: 72750, net: 412250 },
-        { dept: 'Sales', employees: 38, gross: 420000, deductions: 63000, net: 357000 },
-        { dept: 'Admin', employees: 28, gross: 185000, deductions: 27750, net: 157250 },
-        { dept: 'Quality', employees: 24, gross: 145000, deductions: 21750, net: 123250 },
-        { dept: 'Logistics', employees: 28, gross: 95000, deductions: 14250, net: 80750 },
-    ],
-    deductionBreakdown: [
-        { type: 'Income Tax', amount: 185000 },
-        { type: 'Social Security', amount: 55500 },
-        { type: 'Health Insurance', amount: 32500 },
-        { type: 'Pension', amount: 12000 },
-    ],
+    totalPayroll: 0,
+    totalEmployees: 0,
+    avgSalary: 0,
+    totalDeductions: 0,
+    netPayroll: 0,
+    byDepartment: [],
+    deductionBreakdown: [],
 };
 
 export default function PayrollReport() {
@@ -82,11 +71,11 @@ export default function PayrollReport() {
                     <h1 className="text-3xl font-bold mb-2">Payroll Report</h1>
                     <p className="text-gray-600">Employee compensation analysis</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Payroll Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

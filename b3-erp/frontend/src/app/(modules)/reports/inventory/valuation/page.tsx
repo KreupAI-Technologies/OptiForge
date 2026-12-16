@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, PieChart, TrendingUp } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface InventoryValuationData {
     totalValue: number;
@@ -16,10 +17,10 @@ interface InventoryValuationData {
 }
 
 const DEFAULT_DATA: InventoryValuationData = {
-    totalValue: 8500000,
-    rawMaterials: 2500000,
-    wip: 1800000,
-    finishedGoods: 3200000,
+    totalValue: 0,
+    rawMaterials: 0,
+    wip: 0,
+    finishedGoods: 0,
 };
 
 export default function InventoryValuationReport() {
@@ -60,11 +61,11 @@ export default function InventoryValuationReport() {
                     <h1 className="text-3xl font-bold mb-2">Inventory Valuation</h1>
                     <p className="text-gray-600">Asset value analysis by category</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Inventory Valuation', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

@@ -8,6 +8,7 @@ import { Download, TrendingUp, Users, Award, AlertCircle } from 'lucide-react';
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface PerformanceData {
     avgRating: number;
@@ -19,19 +20,12 @@ interface PerformanceData {
 }
 
 const DEFAULT_DATA: PerformanceData = {
-    avgRating: 4.2,
-    totalEmployees: 245,
-    highPerformers: 45,
-    lowPerformers: 12,
-    reviewsDue: 8,
-    byDepartment: [
-        { dept: 'Production', employees: 85, avgRating: 4.1, high: 15, low: 5 },
-        { dept: 'Engineering', employees: 42, avgRating: 4.5, high: 12, low: 1 },
-        { dept: 'Sales', employees: 38, avgRating: 4.3, high: 10, low: 2 },
-        { dept: 'Admin', employees: 28, avgRating: 4.0, high: 4, low: 2 },
-        { dept: 'Quality', employees: 24, avgRating: 4.2, high: 3, low: 1 },
-        { dept: 'Logistics', employees: 28, avgRating: 3.9, high: 1, low: 1 },
-    ],
+    avgRating: 0,
+    totalEmployees: 0,
+    highPerformers: 0,
+    lowPerformers: 0,
+    reviewsDue: 0,
+    byDepartment: [],
 };
 
 export default function PerformanceReport() {
@@ -74,11 +68,11 @@ export default function PerformanceReport() {
                     <h1 className="text-3xl font-bold mb-2">Performance Metrics</h1>
                     <p className="text-gray-600">Employee performance evaluation analysis</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Performance Metrics', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md://grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

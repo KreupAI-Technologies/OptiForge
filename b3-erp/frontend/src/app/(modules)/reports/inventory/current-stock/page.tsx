@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Download, Package, Loader2, AlertCircle } from 'lucide-react';
 import { fetchReportRows } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface StockRow {
   sku?: string;
@@ -51,7 +52,7 @@ export default function CurrentStockReport() {
           <h1 className="text-3xl font-bold mb-2">Current Stock</h1>
           <p className="text-gray-600">Live stock levels across warehouses</p>
         </div>
-        <Button variant="outline">
+        <Button variant="outline" onClick={() => exportReport('Current Stock', rows)}>
           <Download className="mr-2 h-4 w-4" />
           Export
         </Button>

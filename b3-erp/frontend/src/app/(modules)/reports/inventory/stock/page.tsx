@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Download, MapPin, Package, AlertTriangle } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface StockAvailabilityData {
     totalItems: number;
@@ -16,10 +17,10 @@ interface StockAvailabilityData {
 }
 
 const DEFAULT_DATA: StockAvailabilityData = {
-    totalItems: 1250,
-    lowStock: 45,
-    outOfStock: 12,
-    totalValue: 8500000,
+    totalItems: 0,
+    lowStock: 0,
+    outOfStock: 0,
+    totalValue: 0,
 };
 
 export default function StockAvailabilityReport() {
@@ -60,11 +61,11 @@ export default function StockAvailabilityReport() {
                     <h1 className="text-3xl font-bold mb-2">Stock Availability</h1>
                     <p className="text-gray-600">Track stock levels and shortages</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Stock Availability', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

@@ -9,6 +9,7 @@ import { Download, AlertTriangle, ClipboardCheck, CheckCircle } from 'lucide-rea
 import ClickableKPICard from '@/components/reports/ClickableKPICard';
 import ClickableTableRow from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface NCRCAPAData {
     openNCRs: number;
@@ -20,20 +21,12 @@ interface NCRCAPAData {
 }
 
 const DEFAULT_DATA: NCRCAPAData = {
-    openNCRs: 8,
-    activeCAPAs: 5,
-    closedNCRs: 45,
-    closedCAPAs: 28,
-    ncrs: [
-        { number: 'NCR-2025-008', issue: 'Dimensional variance', severity: 'Major', status: 'Open', age: 5 },
-        { number: 'NCR-2025-007', issue: 'Surface defect', severity: 'Minor', status: 'CAPA Initiated', age: 8 },
-        { number: 'NCR-2025-006', issue: 'Weld quality', severity: 'Critical', status: 'CAPA Initiated', age: 12 },
-    ],
-    capas: [
-        { number: 'CAPA-2025-005', issue: 'Dimensional variance in frames', progress: 75, status: 'In Progress' },
-        { number: 'CAPA-2025-004', issue: 'Coating thickness issue', progress: 60, status: 'In Progress' },
-        { number: 'CAPA-2025-003', issue: 'Welding defects', progress: 90, status: 'Verification' },
-    ],
+    openNCRs: 0,
+    activeCAPAs: 0,
+    closedNCRs: 0,
+    closedCAPAs: 0,
+    ncrs: [],
+    capas: [],
 };
 
 export default function NCRCAPAReport() {
@@ -77,11 +70,11 @@ export default function NCRCAPAReport() {
                     <h1 className="text-3xl font-bold mb-2">NCR & CAPA Detailed Report</h1>
                     <p className="text-gray-600">Non-conformance and corrective actions</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('NCR & CAPA Detailed Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

@@ -1002,6 +1002,15 @@ export const reportsManagementService = new ReportsManagementService();
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
+/**
+ * fetch with the session cookie. The backend scopes every report to the
+ * signed-in user's company; without credentials the call is anonymous and
+ * fails with 401.
+ */
+function apiFetch(input: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(input, { credentials: 'include', ...init });
+}
+
 const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'default';
 
@@ -1016,9 +1025,9 @@ export interface ReportDataset<T = Record<string, unknown>> {
 }
 
 /**
- * Fetch a stored report dataset by key from the reports backend.
- * Returns the `payload` (the page's render data) or null when no dataset has
- * been stored yet — callers should fall back to their built-in defaults.
+ * Fetch a report's figures by key. The backend computes them from the live
+ * module tables of the signed-in user's company (see ReportLiveService);
+ * returns null when the report has no data source.
  */
 export async function fetchReportDataset<T = Record<string, unknown>>(
   reportKey: string,
@@ -1028,7 +1037,7 @@ export async function fetchReportDataset<T = Record<string, unknown>>(
     reportKey,
   )}?companyId=${encodeURIComponent(companyId)}`;
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     headers: { 'Content-Type': 'application/json' },
   });
 
@@ -1062,7 +1071,7 @@ export async function fetchReportRows<T = Record<string, unknown>>(
     reportKey,
   )}/rows?companyId=${encodeURIComponent(companyId)}`;
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     headers: { 'Content-Type': 'application/json' },
   });
 
@@ -1106,7 +1115,7 @@ export async function fetchReportCatalog(
     companyId,
   )}&module=${encodeURIComponent(module)}`;
 
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  const res = await apiFetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     throw new Error(`Failed to load report catalog "${module}" (${res.status})`);
   }
@@ -1147,7 +1156,7 @@ export async function fetchSavedReportItems(
   if (category) params.set('category', category);
   const url = `${API_BASE_URL}/reports/saved-items?${params.toString()}`;
 
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  const res = await apiFetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     throw new Error(`Failed to load saved reports (${res.status})`);
   }
@@ -1160,7 +1169,7 @@ export async function createSavedReportItem(
   data: Partial<ReportSavedItem>,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<ReportSavedItem> {
-  const res = await fetch(`${API_BASE_URL}/reports/saved-items`, {
+  const res = await apiFetch(`${API_BASE_URL}/reports/saved-items`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ companyId, ...data }),
@@ -1177,7 +1186,7 @@ export async function updateSavedReportItem(
   data: Partial<ReportSavedItem>,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<ReportSavedItem> {
-  const res = await fetch(`${API_BASE_URL}/reports/saved-items/${id}`, {
+  const res = await apiFetch(`${API_BASE_URL}/reports/saved-items/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ companyId, ...data }),
@@ -1193,7 +1202,7 @@ export async function deleteSavedReportItem(
   id: string,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<void> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE_URL}/reports/saved-items/${id}?companyId=${encodeURIComponent(companyId)}`,
     { method: 'DELETE', headers: { 'Content-Type': 'application/json' } },
   );
@@ -1228,7 +1237,7 @@ export async function runSavedReportItem(
   id: string,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<RunReportResult> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE_URL}/reports/custom/${id}/run?companyId=${encodeURIComponent(
       companyId,
     )}`,
@@ -1264,7 +1273,7 @@ async function downloadReportFile(
   url: string,
   fallbackName: string,
 ): Promise<void> {
-  const res = await fetch(url, { method: 'GET' });
+  const res = await apiFetch(url, { method: 'GET' });
   if (!res.ok) {
     throw new Error(`Report download failed (${res.status})`);
   }
@@ -1338,7 +1347,7 @@ export async function fetchReportDashboards(
   if (category) params.set('category', category);
   const url = `${API_BASE_URL}/reports/custom-dashboards?${params.toString()}`;
 
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  const res = await apiFetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     throw new Error(`Failed to load dashboards (${res.status})`);
   }
@@ -1395,7 +1404,7 @@ export async function fetchDashboardWidgetData(
   if (dashboardId) params.set('dashboardId', dashboardId);
   const url = `${API_BASE_URL}/reports/custom-dashboards/widget-data?${params.toString()}`;
 
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  const res = await apiFetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     return empty;
   }
@@ -1429,7 +1438,7 @@ export async function fetchReportSchedulesByCompany(
   const url = `${API_BASE_URL}/reports/schedules?companyId=${encodeURIComponent(
     companyId,
   )}`;
-  const res = await fetch(url, { headers: { 'Content-Type': 'application/json' } });
+  const res = await apiFetch(url, { headers: { 'Content-Type': 'application/json' } });
   if (!res.ok) {
     throw new Error(`Failed to load report schedules (${res.status})`);
   }
@@ -1445,7 +1454,7 @@ export async function createReportDashboard(
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<ReportDashboardItem> {
   const url = `${API_BASE_URL}/reports/custom-dashboards`;
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ companyId, ...data }),
@@ -1462,7 +1471,7 @@ export async function updateReportDashboard(
   data: Partial<ReportDashboardItem>,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<ReportDashboardItem> {
-  const res = await fetch(`${API_BASE_URL}/reports/custom-dashboards/${id}`, {
+  const res = await apiFetch(`${API_BASE_URL}/reports/custom-dashboards/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ companyId, ...data }),
@@ -1478,7 +1487,7 @@ export async function deleteReportDashboard(
   id: string,
   companyId: string = DEFAULT_COMPANY_ID,
 ): Promise<void> {
-  const res = await fetch(
+  const res = await apiFetch(
     `${API_BASE_URL}/reports/custom-dashboards/${id}?companyId=${encodeURIComponent(companyId)}`,
     { method: 'DELETE', headers: { 'Content-Type': 'application/json' } },
   );

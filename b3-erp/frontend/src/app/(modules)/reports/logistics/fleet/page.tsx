@@ -9,6 +9,7 @@ import { Download, Truck, Users, DollarSign } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface FleetData {
     totalVehicles: number;
@@ -19,16 +20,11 @@ interface FleetData {
 }
 
 const DEFAULT_DATA: FleetData = {
-    totalVehicles: 24,
-    avgUtilization: 78.5,
-    totalMileage: 125000,
-    maintenanceCost: 45000,
-    vehicles: [
-        { id: 'VEH-001', vehicle: 'Truck - TRK-001', type: 'Delivery Truck', utilization: 92, mileage: 8500, fuel: 2100, status: 'Active' },
-        { id: 'VEH-002', vehicle: 'Van - VAN-003', type: 'Cargo Van', utilization: 85, mileage: 6200, fuel: 1400, status: 'Active' },
-        { id: 'VEH-003', vehicle: 'Truck - TRK-002', type: 'Delivery Truck', utilization: 78, mileage: 7100, fuel: 1850, status: 'Maintenance' },
-        { id: 'VEH-004', vehicle: 'Van - VAN-001', type: 'Cargo Van', utilization: 65, mileage: 4800, fuel: 1100, status: 'Active' },
-    ],
+    totalVehicles: 0,
+    avgUtilization: 0,
+    totalMileage: 0,
+    maintenanceCost: 0,
+    vehicles: [],
 };
 
 export default function FleetUtilizationReport() {
@@ -70,11 +66,11 @@ export default function FleetUtilizationReport() {
                     <h1 className="text-3xl font-bold mb-2">Fleet Utilization Report</h1>
                     <p className="text-gray-600">Vehicle fleet performance tracking</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Fleet Utilization Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

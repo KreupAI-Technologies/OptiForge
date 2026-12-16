@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { fetchSavedReportItems } from '@/services/reports-management.service';
+import { useRouter } from 'next/navigation';
+import { exportSavedReportItem, fetchSavedReportItems } from '@/services/reports-management.service';
 import {
   BarChart3,
   FileText,
@@ -104,13 +105,24 @@ const quickReports = [
 
 export default function ReportsPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [recentReports, setRecentReports] = useState<{ name: string; date: string; user: string; category: string }[]>([]);
+  const router = useRouter();
+  const [recentReports, setRecentReports] = useState<{ id: string; name: string; date: string; user: string; category: string }[]>([]);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const download = async (id: string) => {
+    setDownloadError(null);
+    try {
+      await exportSavedReportItem(id, 'csv');
+    } catch (e) {
+      setDownloadError(e instanceof Error ? e.message : 'Download failed');
+    }
+  };
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const items = await fetchSavedReportItems();
         const mapped = items.map((r) => ({
+          id: r.id,
           name: r.name,
           date: r.lastRunAt ? new Date(r.lastRunAt).toISOString().slice(0, 10) : '',
           user: r.createdByName ?? '',
@@ -143,11 +155,11 @@ export default function ReportsPage() {
               </p>
             </div>
             <div className="flex gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <button onClick={() => router.push('/reports/advanced-features?tab=export')} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
                 <Calendar className="w-4 h-4" />
                 Schedule Report
               </button>
-              <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button onClick={() => router.push('/reports/custom?new=1')} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                 <FileText className="w-4 h-4" />
                 Custom Report
               </button>
@@ -252,8 +264,9 @@ export default function ReportsPage() {
         <div>
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-lg font-semibold text-gray-900">Recently Generated</h2>
-            <button className="text-sm text-blue-600 hover:text-blue-700">View All</button>
+            <button onClick={() => router.push('/reports/custom')} className="text-sm text-blue-600 hover:text-blue-700">View All</button>
           </div>
+          {downloadError && <p className="mb-2 text-sm text-red-600">{downloadError}</p>}
           <div className="bg-white rounded-lg shadow border border-gray-200">
             <div className="divide-y divide-gray-200">
               {recentReports.map((report, index) => (
@@ -282,10 +295,10 @@ export default function ReportsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                    <button title="Open in report builder" onClick={() => router.push('/reports/custom')} className="p-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                       <Eye className="w-4 h-4" />
                     </button>
-                    <button className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
+                    <button title="Download CSV" onClick={() => download(report.id)} className="p-2 text-gray-600 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors">
                       <Download className="w-4 h-4" />
                     </button>
                   </div>

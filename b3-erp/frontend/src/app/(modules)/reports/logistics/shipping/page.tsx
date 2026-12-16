@@ -9,6 +9,7 @@ import { Download, Truck, CheckCircle, Clock, Package } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface ShippingData {
     totalShipments: number;
@@ -20,22 +21,12 @@ interface ShippingData {
 }
 
 const DEFAULT_DATA: ShippingData = {
-    totalShipments: 342,
-    onTimeDelivery: 89.5,
-    avgTransitTime: 3.2,
-    shippingCost: 125000,
-    byStatus: [
-        { status: 'In Transit', count: 45 },
-        { status: 'Delivered', count: 278 },
-        { status: 'Delayed', count: 12 },
-        { status: 'Cancelled', count: 7 },
-    ],
-    byCarrier: [
-        { id: 'CAR-001', carrier: 'Express Logistics', shipments: 142, onTime: 92, avgCost: 380 },
-        { id: 'CAR-002', carrier: 'Fast Freight', shipments: 98, onTime: 88, avgCost: 320 },
-        { id: 'CAR-003', carrier: 'Economy Transport', shipments: 72, onTime: 85, avgCost: 280 },
-        { id: 'CAR-004', carrier: 'Premium Courier', shipments: 30, onTime: 95, avgCost: 520 },
-    ],
+    totalShipments: 0,
+    onTimeDelivery: 0,
+    avgTransitTime: 0,
+    shippingCost: 0,
+    byStatus: [],
+    byCarrier: [],
 };
 
 export default function ShippingPerformanceReport() {
@@ -84,12 +75,12 @@ export default function ShippingPerformanceReport() {
                         <option value="this-month">This Month</option>
                         <option value="this-quarter">This Quarter</option>
                     </select>
-                    <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                    <Button variant="outline" onClick={() => exportReport('Shipping Performance Report', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
                 </div>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
                 <ClickableKPICard

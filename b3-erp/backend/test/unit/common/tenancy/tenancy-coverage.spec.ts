@@ -52,6 +52,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
     "row and advisory locks by item, warehouse and the caller's companyId",
   'modules/logistics/services/consolidation.service.ts': 'document numbering only',
   'modules/portal/services/portal-document.service.ts': 'filters by companyId',
+  'modules/reports/services/report-live.service.ts':
+    "read-only report aggregates, every query filters on the caller's companyId ($1)",
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
   'modules/production/services/simulation-scenario.service.ts':
     "filters work_orders by the caller's companyId",

@@ -8,6 +8,7 @@ import { Download, Star, TrendingUp } from 'lucide-react';
 import { ClickableKPICard } from '@/components/reports/ClickableKPICard';
 import { ClickableTableRow } from '@/components/reports/ClickableTableRow';
 import { fetchReportDataset } from '@/services/reports-management.service';
+import { exportReport } from '@/lib/report-export';
 
 interface VendorPerformanceData {
     avgRating: number;
@@ -17,14 +18,10 @@ interface VendorPerformanceData {
 }
 
 const DEFAULT_DATA: VendorPerformanceData = {
-    avgRating: 4.2,
-    onTimeDelivery: 88,
-    qualityPass: 95,
-    topVendors: [
-        { id: 'VEN-001', name: 'Steel Suppliers Ltd', rating: 4.8, delivery: 95, quality: 98 },
-        { id: 'VEN-002', name: 'Global Components', rating: 4.5, delivery: 92, quality: 96 },
-        { id: 'VEN-003', name: 'Office Depot', rating: 4.2, delivery: 98, quality: 100 },
-    ],
+    avgRating: 0,
+    onTimeDelivery: 0,
+    qualityPass: 0,
+    topVendors: [],
 };
 
 export default function VendorPerformanceReport() {
@@ -65,11 +62,11 @@ export default function VendorPerformanceReport() {
                     <h1 className="text-3xl font-bold mb-2">Vendor Performance</h1>
                     <p className="text-gray-600">Rating and delivery analysis - Click cards to drill down</p>
                 </div>
-                <Button variant="outline"><Download className="mr-2 h-4 w-4" />Export</Button>
+                <Button variant="outline" onClick={() => exportReport('Vendor Performance', data)}><Download className="mr-2 h-4 w-4" />Export</Button>
             </div>
 
             {isLoading && <p className="text-xs text-gray-400 mb-2">Loading latest figures…</p>}
-            {loadError && <p className="text-xs text-amber-600 mb-2">Showing sample data — {loadError}</p>}
+            {loadError && <p className="text-xs text-amber-600 mb-2">Could not load live figures — {loadError}</p>}
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
                 <ClickableKPICard
