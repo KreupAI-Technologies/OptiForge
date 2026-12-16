@@ -265,7 +265,7 @@ export default function CollaborationDashboardPage() {
                 </div>
               ))}
             </div>
-            <button className="w-full mt-4 py-2 text-center text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+            <button onClick={() => setActiveTab('timeline')} className="w-full mt-4 py-2 text-center text-sm text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
               View All Activity →
             </button>
           </div>

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { exportToCsv } from '@/lib/export';
+import { ProductionAdvancedService } from '@/services/production/production-advanced.service';
 import {
   Cog,
   Server,
@@ -8,7 +11,6 @@ import {
   Activity,
   QrCode,
   Settings,
-  Filter,
   Download,
   RefreshCw,
   Plug,
@@ -33,12 +35,15 @@ type ViewMode = 'overview' | 'mes-integration' | 'workflows' | 'health-monitor' 
 // Quick Stats Component
 // ============================================================================
 
-function QuickStats() {
+function QuickStats({ workflows, integrations }: { workflows: any[]; integrations: any[] }) {
+  const online = integrations.filter((i) => i.status === 'active').length;
+  const synced = integrations.reduce((n, i) => n + Number(i.recordsSynced ?? 0), 0);
+  const errors = integrations.reduce((n, i) => n + Number(i.errorCount ?? 0), 0);
   const stats = [
-    { label: 'Systems Online', value: '7/8', trend: '1 critical', color: 'text-amber-600', icon: Server },
-    { label: 'Active Workflows', value: '12', trend: '2 running', color: 'text-blue-600', icon: Workflow },
-    { label: 'Sync Status', value: '98.5%', trend: 'Healthy', color: 'text-green-600', icon: ArrowRightLeft },
-    { label: 'Today\'s Scans', value: '1,247', trend: '+156 last hour', color: 'text-purple-600', icon: QrCode },
+    { label: 'Systems Online', value: `${online}/${integrations.length}`, trend: `${integrations.filter((i) => i.status === 'error').length} in error`, color: 'text-amber-600', icon: Server },
+    { label: 'Active Workflows', value: String(workflows.filter((w) => w.status === 'active').length), trend: `${workflows.length} defined`, color: 'text-blue-600', icon: Workflow },
+    { label: 'Records Synced', value: synced.toLocaleString(), trend: `${errors} sync errors`, color: 'text-green-600', icon: ArrowRightLeft },
+    { label: 'Workflow Runs', value: workflows.reduce((n, w) => n + Number(w.executionCount ?? 0), 0).toLocaleString(), trend: 'all time', color: 'text-purple-600', icon: QrCode },
   ];
 
   return (
@@ -116,7 +121,12 @@ function ViewSelector({
 // ============================================================================
 
 export default function AutomationPage() {
+  const router = useRouter();
   const [currentView, setCurrentView] = useState<ViewMode>('overview');
+  const [mesIntegrations, setMesIntegrations] = useState<any[]>([]);
+  useEffect(() => {
+    ProductionAdvancedService.getMesIntegrations().then(setMesIntegrations).catch(() => setMesIntegrations([]));
+  }, []);
 
   // Live primary data list: automation workflows from the NestJS domain backend.
   const [workflows, setWorkflows] = useState<any[]>([]);
@@ -382,31 +392,31 @@ export default function AutomationPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <select className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm">
-            <option value="all">All Systems</option>
-            <option value="production">Production</option>
-            <option value="quality">Quality</option>
-            <option value="inventory">Inventory</option>
-          </select>
-
-          <Button variant="outline" size="sm">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </Button>
-
-          <Button variant="outline" size="sm">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              exportToCsv('automation-workflows', workflows.map((w: any) => ({
+                code: w.workflowCode,
+                name: w.workflowName ?? w.name,
+                type: w.workflowType,
+                status: w.status,
+                lastExecutionAt: w.lastExecutionAt,
+              })))
+            }
+          >
             <Download className="w-4 h-4 mr-2" />
             Export
           </Button>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => router.push('/production/settings')} aria-label="Production settings">
             <Settings className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <QuickStats />
+      <QuickStats workflows={workflows} integrations={mesIntegrations} />
 
       {/* View Selector */}
       <div className="flex items-center justify-between">

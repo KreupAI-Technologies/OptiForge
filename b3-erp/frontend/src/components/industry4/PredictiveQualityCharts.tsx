@@ -17,6 +17,7 @@ import {
   Info,
   Layers,
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 // ============================================================================
 // Types
@@ -477,7 +478,19 @@ export function PredictiveQualityCharts({
               <option value="14d">Last 14 days</option>
               <option value="30d">Last 30 days</option>
             </select>
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+            <button
+              onClick={() =>
+                exportToCsv('quality-metrics', metrics.map(m => ({
+                  metric: m.name,
+                  unit: m.unit,
+                  current: m.currentValue,
+                  predicted: m.predictedValue,
+                  target: m.target,
+                })))
+              }
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              aria-label="Export quality metrics"
+            >
               <Download className="w-5 h-5" />
             </button>
           </div>

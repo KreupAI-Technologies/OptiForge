@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Brain,
   AlertTriangle,
@@ -9,7 +10,6 @@ import {
   Search,
   Sparkles,
   Settings,
-  Filter,
   Download,
   RefreshCw,
   TrendingUp,
@@ -25,6 +25,11 @@ import { NaturalLanguageQuery } from '@/components/industry4/NaturalLanguageQuer
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { exportToCsv } from '@/lib/export';
+import { NoticeBar, avg, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import { toAnomalies, toInsights, toRecommendations } from '@/components/production/advanced/industry4-mappers';
+import { answerProductionQuery } from '@/components/production/advanced/production-query';
 
 // ============================================================================
 // Types
@@ -36,12 +41,13 @@ type ViewMode = 'overview' | 'ai-insights' | 'anomalies' | 'quality' | 'recommen
 // Quick Stats Component
 // ============================================================================
 
-function QuickStats() {
+function QuickStats({ insights, anomalies, oee, recommendations }: { insights: MLPrediction[]; anomalies: Anomaly[]; oee: number | null; recommendations: Recommendation[] }) {
+  const active = anomalies.filter((a) => !a.autoResolved);
   const stats = [
-    { label: 'AI Predictions', value: '12', trend: 'Today', color: 'text-indigo-600', icon: Brain },
-    { label: 'Active Anomalies', value: '3', trend: '2 critical', color: 'text-red-600', icon: AlertTriangle },
-    { label: 'Quality Score', value: '96.2%', trend: '+1.4%', color: 'text-green-600', icon: Target },
-    { label: 'Recommendations', value: '8', trend: '5 pending', color: 'text-amber-600', icon: Lightbulb },
+    { label: 'AI Insights', value: String(insights.length), trend: `${insights.filter((i) => i.priority === 'high').length} high priority`, color: 'text-indigo-600', icon: Brain },
+    { label: 'Active Anomalies', value: String(active.length), trend: `${active.filter((a) => a.severity === 'critical').length} critical`, color: 'text-red-600', icon: AlertTriangle },
+    { label: 'Average OEE', value: oee == null ? '—' : `${oee.toFixed(1)}%`, trend: 'from OEE records', color: 'text-green-600', icon: Target },
+    { label: 'Recommendations', value: String(recommendations.length), trend: `${recommendations.filter((r) => r.status === 'pending').length} pending`, color: 'text-amber-600', icon: Lightbulb },
   ];
 
   return (
@@ -120,6 +126,7 @@ function ViewSelector({
 // ============================================================================
 
 export default function SmartAnalyticsPage() {
+  const router = useRouter();
   const [currentView, setCurrentView] = useState<ViewMode>('overview');
 
   // Live OEE records (primary data list) — fetched from the NestJS domain backend.
@@ -150,44 +157,67 @@ export default function SmartAnalyticsPage() {
     };
   }, []);
 
+  const aiInsights = useApiList(() => api.getAiInsights());
+  const anomalyRecords = useApiList(() => api.getAnomalies());
+  const insights = useMemo(() => toInsights(aiInsights.items), [aiInsights.items]);
+  const recommendations = useMemo(() => toRecommendations(aiInsights.items), [aiInsights.items]);
+  const anomalies = useMemo(() => toAnomalies(anomalyRecords.items), [anomalyRecords.items]);
+  const [detail, setDetail] = useState<{ title: string; text: string } | null>(null);
+  const { notice, setNotice, run } = useActionRunner(async () => {
+    await Promise.all([aiInsights.reload(), anomalyRecords.reload()]);
+  });
+
   // Event handlers
   const handleInsightClick = (insight: MLPrediction) => {
-    console.log('Insight clicked:', insight);
+    const raw = aiInsights.items.find((r: any) => r.id === insight.id);
+    if (raw?.status === 'new') {
+      run(insight.id, () => api.acknowledgeInsight(insight.id), `Insight "${insight.title}" acknowledged.`);
+    }
   };
 
-  const handleInsightAction = (insightId: string, action: string) => {
-    console.log('Insight action:', insightId, action);
-  };
+  const handleInsightAction = (insightId: string, action: string) =>
+    run(insightId, () => api.actOnInsight(insightId, action), `Recorded action: ${action}.`);
 
   const handleAnomalyClick = (anomaly: Anomaly) => {
-    console.log('Anomaly clicked:', anomaly);
+    setDetail({ title: anomaly.source, text: `${anomaly.description} Value ${anomaly.value} vs expected ${anomaly.expectedValue} (${anomaly.deviationPercent.toFixed(1)}%).` });
   };
 
-  const handleAnomalyAcknowledge = (anomalyId: string) => {
-    console.log('Anomaly acknowledged:', anomalyId);
-  };
+  const handleAnomalyAcknowledge = (anomalyId: string) =>
+    run(anomalyId, () => api.investigateAnomaly(anomalyId), 'Anomaly moved to investigation.');
 
   const handleQualityMetricClick = (metric: QualityMetric) => {
-    console.log('Quality metric clicked:', metric);
+    setDetail({ title: metric.name, text: `Current ${metric.currentValue}${metric.unit}, predicted ${metric.predictedValue}${metric.unit}, target ${metric.target}${metric.unit}.` });
   };
 
-  const handleRecommendationAction = (recommendationId: string, action: string) => {
-    console.log('Recommendation action:', recommendationId, action);
-  };
+  const handleRecommendationAction = (recommendationId: string, action: string) =>
+    /reject|dismiss|ignore/i.test(action)
+      ? run(recommendationId, () => api.dismissInsight(recommendationId), 'Recommendation dismissed.')
+      : run(recommendationId, () => api.actOnInsight(recommendationId, action), `Recorded action: ${action}.`);
 
-  const handleRecommendationFeedback = (recommendationId: string, helpful: boolean) => {
-    console.log('Recommendation feedback:', recommendationId, helpful);
-  };
+  const handleRecommendationFeedback = (recommendationId: string, helpful: boolean) =>
+    run(recommendationId, () => api.insightFeedback(recommendationId, helpful), 'Thanks, feedback saved.');
 
-  const handleQuerySubmit = (query: string) => {
-    console.log('Query submitted:', query);
-  };
+  const handleExport = () =>
+    exportToCsv('ai-insights', aiInsights.items.map((r: any) => ({
+      number: r.insightNumber,
+      type: r.insightType,
+      category: r.category,
+      priority: r.priority,
+      status: r.status,
+      confidence: r.confidenceScore,
+      title: r.title,
+      generatedAt: r.generatedAt,
+    })));
+
+  const oeeAvg = avg(oeeRecords.map((r: any) => r.oee));
 
   const renderContent = () => {
     switch (currentView) {
       case 'ai-insights':
         return (
           <AIInsightsPanel
+            data={insights}
+            onRefresh={aiInsights.reload}
             onInsightClick={handleInsightClick}
             onActionClick={handleInsightAction}
             refreshInterval={30000}
@@ -197,6 +227,7 @@ export default function SmartAnalyticsPage() {
       case 'anomalies':
         return (
           <AnomalyDetection
+            data={anomalies}
             onAnomalyClick={handleAnomalyClick}
             onAcknowledge={handleAnomalyAcknowledge}
             refreshInterval={5000}
@@ -215,6 +246,8 @@ export default function SmartAnalyticsPage() {
       case 'recommendations':
         return (
           <SmartRecommendations
+            data={recommendations}
+            onRefresh={aiInsights.reload}
             onRecommendationAction={handleRecommendationAction}
             onFeedback={handleRecommendationFeedback}
           />
@@ -223,7 +256,7 @@ export default function SmartAnalyticsPage() {
       case 'ask-ai':
         return (
           <NaturalLanguageQuery
-            onQuerySubmit={handleQuerySubmit}
+            answer={answerProductionQuery}
             placeholder="Ask anything about your production data..."
           />
         );
@@ -306,18 +339,21 @@ export default function SmartAnalyticsPage() {
 
             {/* Natural Language Query - Featured */}
             <NaturalLanguageQuery
-              onQuerySubmit={handleQuerySubmit}
+              answer={answerProductionQuery}
               placeholder="Ask AI: Show me defect trends, OEE analysis, maintenance needs..."
             />
 
             {/* AI Insights and Anomalies */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               <AIInsightsPanel
+                data={insights}
+                onRefresh={aiInsights.reload}
                 onInsightClick={handleInsightClick}
                 onActionClick={handleInsightAction}
                 refreshInterval={60000}
               />
               <AnomalyDetection
+            data={anomalies}
                 onAnomalyClick={handleAnomalyClick}
                 onAcknowledge={handleAnomalyAcknowledge}
                 refreshInterval={10000}
@@ -333,6 +369,8 @@ export default function SmartAnalyticsPage() {
 
             {/* Recommendations */}
             <SmartRecommendations
+            data={recommendations}
+            onRefresh={aiInsights.reload}
               onRecommendationAction={handleRecommendationAction}
               onFeedback={handleRecommendationFeedback}
             />
@@ -358,40 +396,41 @@ export default function SmartAnalyticsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <select className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm">
-            <option value="all">All Production Lines</option>
-            <option value="line-1">Production Line 1</option>
-            <option value="line-2">Production Line 2</option>
-            <option value="line-3">Production Line 3</option>
-          </select>
-
-          <Button variant="outline" size="sm">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </Button>
-
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="w-4 h-4 mr-2" />
             Export
           </Button>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => router.push('/production/analytics')} aria-label="Production analytics">
             <Settings className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <QuickStats />
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+
+      <QuickStats insights={insights} anomalies={anomalies} oee={oeeAvg} recommendations={recommendations} />
+
+      {detail && (
+        <Card>
+          <CardContent className="pt-4 flex items-start justify-between gap-2">
+            <div>
+              <p className="font-semibold text-gray-900 dark:text-white">{detail.title}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300">{detail.text}</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => setDetail(null)}>Close</Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* View Selector */}
       <div className="flex items-center justify-between">
         <ViewSelector currentView={currentView} onViewChange={setCurrentView} />
 
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <RefreshCw className="w-4 h-4 animate-spin" />
-          <span>AI models updating</span>
-        </div>
+        <Button variant="outline" size="sm" onClick={() => { aiInsights.reload(); anomalyRecords.reload(); }}>
+          <RefreshCw className="w-4 h-4 mr-2" /> Refresh
+        </Button>
       </div>
 
       {/* Main Content */}

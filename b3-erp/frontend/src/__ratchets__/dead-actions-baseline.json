@@ -14,10 +14,6 @@
   "app/(modules)/finance/accounting/add/page.tsx": 1,
   "app/(modules)/inventory/warehouse/locations/page.tsx": 1,
   "app/(modules)/inventory/warehouse/zones/page.tsx": 1,
-  "app/(modules)/production/digital-twin/page.tsx": 8,
-  "app/(modules)/production/real-time-monitoring/page.tsx": 5,
-  "app/(modules)/production/smart-analytics/page.tsx": 8,
-  "app/(modules)/production/supply-chain/page.tsx": 9,
   "app/(modules)/project-management/analytics/page.tsx": 7,
   "app/(modules)/project-management/change-orders/page.tsx": 7,
   "app/(modules)/project-management/issues/page.tsx": 1,
@@ -30,7 +26,5 @@
   "components/cpq/PlaybookModals.tsx": 1,
   "components/cpq/QuestionnaireModals.tsx": 1,
   "components/cpq/RecommendationModals.tsx": 2,
-  "components/industry4/BarcodeScanner.tsx": 1,
-  "components/industry4/MESIntegrationDashboard.tsx": 1,
   "components/procurement/ContractManagement.tsx": 5
 }

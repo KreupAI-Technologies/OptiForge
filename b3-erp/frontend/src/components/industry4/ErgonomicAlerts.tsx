@@ -306,7 +306,7 @@ export function ErgonomicAlerts({
             >
               End Break Early
             </button>
-            <button className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors">
+            <button onClick={() => setBreakTimer(prev => prev + 5 * 60)} className="px-3 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-xl transition-colors">
               +5 min
             </button>
           </div>

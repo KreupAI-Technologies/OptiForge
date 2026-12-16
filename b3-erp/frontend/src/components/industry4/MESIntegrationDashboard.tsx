@@ -12,11 +12,9 @@ import {
   Database,
   Activity,
   Zap,
-  Settings,
   Play,
   Pause,
   RotateCcw,
-  ChevronRight,
   ArrowUp,
   ArrowDown,
   Filter,
@@ -596,10 +594,6 @@ function SyncEventsLog({
             <Activity className="w-4 h-4" />
             Recent Sync Events
           </CardTitle>
-          <Button variant="ghost" size="sm">
-            View All
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -677,7 +671,6 @@ export function MESIntegrationDashboard({
   }, []);
 
   const handleSync = (entityId: string) => {
-    console.log('Triggering sync for:', entityId);
     onSyncTrigger?.(entityId);
   };
 
@@ -706,10 +699,6 @@ export function MESIntegrationDashboard({
                 <RefreshCw className="w-4 h-4 animate-spin" />
                 <span>Last updated: {lastRefresh.toLocaleTimeString()}</span>
               </div>
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                Configure
-              </Button>
             </div>
           </div>
         </CardHeader>

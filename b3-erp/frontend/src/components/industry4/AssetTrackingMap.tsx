@@ -72,6 +72,8 @@ export interface AssetTrackingMapProps {
   onAssetClick?: (asset: TrackedAsset) => void;
   onZoneClick?: (zone: Zone) => void;
   refreshInterval?: number;
+  /** Real tracked assets (e.g. from /production/asset-trackers). When given, nothing is simulated. */
+  data?: TrackedAsset[];
 }
 
 // ============================================================================
@@ -477,6 +479,7 @@ export function AssetTrackingMap({
   onAssetClick,
   onZoneClick,
   refreshInterval = 3000,
+  data,
 }: AssetTrackingMapProps) {
   const [assets, setAssets] = useState<TrackedAsset[]>([]);
   const [zones, setZones] = useState<Zone[]>([]);
@@ -549,12 +552,13 @@ export function AssetTrackingMap({
 
   // Initialize assets
   useEffect(() => {
-    setAssets(generateAssets());
+    setAssets(data ?? generateAssets());
     setIsLoading(false);
-  }, [generateAssets]);
+  }, [generateAssets, data]);
 
   // Simulate asset movement
   useEffect(() => {
+    if (data) return undefined;
     const interval = setInterval(() => {
       setAssets(prev => prev.map(asset => {
         if (asset.status === 'in-transit' || Math.random() > 0.9) {
@@ -580,7 +584,7 @@ export function AssetTrackingMap({
     }, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [refreshInterval]);
+  }, [refreshInterval, data]);
 
   // Filter assets
   const filteredAssets = assets.filter(asset => {

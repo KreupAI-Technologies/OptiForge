@@ -54,11 +54,14 @@ export default function ResilienceDashboardPage() {
 
   const [stats, setStats] = useState<ResilienceStats>(DEFAULT_STATS);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setLoadError(null);
+      setLastUpdated(new Date());
       try {
         const [risk, capacity, bcp, scenario] = await Promise.all([
           resilienceService.getRiskSummary(COMPANY_ID).catch(() => null),
@@ -110,7 +113,7 @@ export default function ResilienceDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   const tabs: { id: ResilienceTab; label: string; icon: string }[] = [
     { id: 'overview', label: 'Overview', icon: '📊' },
@@ -375,8 +378,8 @@ export default function ResilienceDashboardPage() {
             <p className="text-gray-600 mt-1">Monitor and manage supply chain resilience, capacity flexibility, and business continuity</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-gray-500">Last updated: {new Date().toLocaleTimeString()}</span>
-            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
+            <span className="text-sm text-gray-500">Last updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span>
+            <button onClick={() => setRefreshKey((k) => k + 1)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>

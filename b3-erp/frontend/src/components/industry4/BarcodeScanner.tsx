@@ -637,7 +637,6 @@ export function BarcodeScanner({
   }, [mode, isSoundOn, isVibrationOn, onScan]);
 
   const handleAction = (action: string) => {
-    console.log('Action:', action, lastResult?.wipStatus);
     if (lastResult?.wipStatus) {
       onStatusUpdate?.(lastResult.wipStatus, action);
     }

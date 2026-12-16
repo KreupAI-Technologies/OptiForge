@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Box,
   Heart,
@@ -8,12 +9,11 @@ import {
   MapPin,
   Activity,
   Settings,
-  Filter,
   Download,
+  Wrench,
   RefreshCw,
   Layers,
   Cpu,
-  Zap,
 } from 'lucide-react';
 import { FactoryFloor3D, FloorMachine, FloorZone } from '@/components/industry4/FactoryFloor3D';
 import { EquipmentHealthCards, Equipment, MaintenancePrediction } from '@/components/industry4/EquipmentHealthCards';
@@ -21,7 +21,10 @@ import { ProductionSimulation, SimulationScenario, SimulationResults } from '@/c
 import { AssetTrackingMap, TrackedAsset, Zone } from '@/components/industry4/AssetTrackingMap';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
+import { exportToCsv } from '@/lib/export';
+import { LoadState, NoticeBar, StatusBadge, avg, fmtDate, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import { toEquipment, toFloor, toTrackedAssets } from '@/components/production/advanced/industry4-mappers';
 
 // ============================================================================
 // Types
@@ -30,15 +33,17 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 type ViewMode = 'overview' | 'factory-floor' | 'equipment-health' | 'simulation' | 'asset-tracking';
 
 // ============================================================================
-// Quick Stats Component
+// Quick Stats Component (live counts from the backend)
 // ============================================================================
 
-function QuickStats() {
+function QuickStats({ twins, equipment, assets, scenarios }: { twins: any[]; equipment: Equipment[]; assets: TrackedAsset[]; scenarios: any[] }) {
+  const avgHealth = avg(equipment.map((e) => e.healthScore));
+  const connected = twins.filter((t) => String(t.status) === 'connected').length;
   const stats = [
-    { label: 'Factory Health', value: '94%', trend: '+1.2%', color: 'text-green-600', icon: Heart },
-    { label: 'Active Equipment', value: '45/52', trend: '87%', color: 'text-blue-600', icon: Cpu },
-    { label: 'Tracked Assets', value: '1,247', trend: '+24', color: 'text-purple-600', icon: MapPin },
-    { label: 'Simulation Runs', value: '12', trend: 'Today', color: 'text-orange-600', icon: Activity },
+    { label: 'Equipment Health', value: avgHealth == null ? '—' : `${Math.round(avgHealth)}%`, trend: `${equipment.length} assessed`, color: 'text-green-600', icon: Heart },
+    { label: 'Connected Twins', value: `${connected}/${twins.length}`, trend: 'digital twins', color: 'text-blue-600', icon: Cpu },
+    { label: 'Tracked Assets', value: String(assets.length), trend: `${assets.filter((a) => a.status === 'in-transit').length} in transit`, color: 'text-purple-600', icon: MapPin },
+    { label: 'Simulation Scenarios', value: String(scenarios.length), trend: `${scenarios.filter((x) => x.status === 'completed').length} completed`, color: 'text-orange-600', icon: Activity },
   ];
 
   return (
@@ -116,76 +121,156 @@ function ViewSelector({
 // ============================================================================
 
 export default function DigitalTwinPage() {
+  const router = useRouter();
   const [currentView, setCurrentView] = useState<ViewMode>('overview');
-  const [selectedFloor, setSelectedFloor] = useState('floor-1');
+  const [selected, setSelected] = useState<{ title: string; fields: [string, React.ReactNode][]; maintenance?: { code: string; name: string } } | null>(null);
 
-  // Live primary data list — GET /production/digital-twins (NestJS domain backend)
-  const [twins, setTwins] = useState<any[]>([]);
-  const [twinsLoading, setTwinsLoading] = useState(true);
-  const [twinsError, setTwinsError] = useState<string | null>(null);
+  // Live data from the NestJS production module.
+  const twins = useApiList(() => api.getDigitalTwins());
+  const workCenters = useApiList(() => api.getWorkCenters());
+  const workOrders = useApiList(() => api.getWorkOrders());
+  const health = useApiList(() => api.getEquipmentHealth());
+  const trackers = useApiList(() => api.getAssetTrackers());
+  const scenarios = useApiList(() => api.getSimulationScenarios());
+  const { notice, setNotice, busy, run } = useActionRunner(async () => {
+    await Promise.all([twins.reload(), scenarios.reload()]);
+  });
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setTwinsLoading(true);
-      setTwinsError(null);
-      try {
-        const raw = await ProductionOrphanService.getDigitalTwins();
-        if (!cancelled) setTwins(Array.isArray(raw) ? raw : []);
-      } catch (err) {
-        if (!cancelled) {
-          setTwinsError(err instanceof Error ? err.message : 'Failed to load digital twins');
-          setTwins([]);
-        }
-      } finally {
-        if (!cancelled) setTwinsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const floor = useMemo(() => toFloor(workCenters.items, workOrders.items, health.items), [workCenters.items, workOrders.items, health.items]);
+  const equipment = useMemo(() => toEquipment(health.items), [health.items]);
+  const assets = useMemo(() => toTrackedAssets(trackers.items), [trackers.items]);
+
+  const raiseMaintenance = (code: string, name: string, description: string, requestType = 'corrective') =>
+    run(
+      `mr-${code}`,
+      () =>
+        api.createMaintenanceRequest({
+          equipmentCode: code,
+          equipmentName: name,
+          requestType,
+          priority: 'medium',
+          status: 'pending',
+          requestDate: new Date().toISOString().slice(0, 10),
+          description,
+        }),
+      `Maintenance request raised for ${name}.`,
+    );
 
   // Event handlers
   const handleMachineClick = (machine: FloorMachine) => {
-    console.log('Machine clicked:', machine);
+    const wc = workCenters.items.find((w: any) => w.id === machine.id);
+    setSelected({
+      title: machine.name,
+      fields: [
+        ['Type', machine.type],
+        ['Status', <StatusBadge key="s" status={machine.status} />],
+        ['Efficiency', `${Math.round(machine.efficiency)}%`],
+        ['Current job', machine.currentJob ?? '—'],
+        ['Location', [wc?.building, wc?.floor, wc?.area].filter(Boolean).join(' / ') || '—'],
+      ],
+      maintenance: { code: wc?.workCenterCode ?? machine.id, name: machine.name },
+    });
   };
 
   const handleZoneClick = (zone: FloorZone) => {
-    console.log('Zone clicked:', zone);
+    const inZone = floor.machines.filter((m) => m.x >= zone.x && m.x <= zone.x + zone.width && m.y >= zone.y && m.y <= zone.y + zone.height);
+    setSelected({
+      title: zone.name,
+      fields: [
+        ['Work centres', inZone.length],
+        ['Running', inZone.filter((m) => m.status === 'running').length],
+        ['Needing attention', inZone.filter((m) => ['warning', 'error', 'maintenance'].includes(m.status)).map((m) => m.name).join(', ') || 'none'],
+      ],
+    });
   };
 
   const handleEquipmentClick = (equipment: Equipment) => {
-    console.log('Equipment clicked:', equipment);
+    setSelected({
+      title: equipment.name,
+      fields: [
+        ['Health score', `${equipment.healthScore}`],
+        ['Status', <StatusBadge key="s" status={equipment.status} />],
+        ['Runtime', `${equipment.totalRuntime} h`],
+        ['MTBF', `${equipment.meanTimeBetweenFailures} h`],
+        ['Next maintenance', equipment.nextScheduledMaintenance.toLocaleDateString()],
+      ],
+      maintenance: { code: equipment.id, name: equipment.name },
+    });
   };
 
   const handleMaintenanceSchedule = (equipmentId: string, prediction: MaintenancePrediction) => {
-    console.log('Schedule maintenance:', equipmentId, prediction);
+    const eq = equipment.find((e) => e.id === equipmentId);
+    raiseMaintenance(
+      equipmentId,
+      eq?.name ?? equipmentId,
+      `Predicted ${prediction.component} failure by ${prediction.predictedFailure.toLocaleDateString()} (${prediction.confidence}% confidence). ${prediction.recommendation}`,
+      'preventive',
+    );
   };
 
-  const handleScenarioSave = (scenario: SimulationScenario) => {
-    console.log('Scenario saved:', scenario);
-  };
+  const handleScenarioSave = (scenario: SimulationScenario) =>
+    run(
+      'save-scenario',
+      () =>
+        api.createSimulationScenario({
+          scenarioNumber: `SIM-${Date.now()}`,
+          name: scenario.name,
+          description: scenario.description,
+          simulationType: 'what_if',
+          status: scenario.results ? 'completed' : 'draft',
+          timeHorizonDays: scenario.parameters.leadTime || 30,
+          inputParameters: { ...scenario.parameters },
+          simulationResults: scenario.results
+            ? {
+                kpis: {
+                  throughput: scenario.results.totalOutput,
+                  utilization: scenario.results.utilizationRate,
+                  totalCost: scenario.results.totalCost,
+                },
+                bottlenecks: scenario.results.bottlenecks,
+                recommendations: scenario.results.recommendations,
+              }
+            : null,
+        }),
+      `Scenario "${scenario.name}" saved.`,
+    );
 
-  const handleSimulationExport = (results: SimulationResults) => {
-    console.log('Export results:', results);
-  };
+  const handleSimulationExport = (results: SimulationResults) =>
+    exportToCsv(`simulation-${new Date().toISOString().slice(0, 10)}`, results.timeline);
 
   const handleAssetClick = (asset: TrackedAsset) => {
-    console.log('Asset clicked:', asset);
+    setSelected({
+      title: asset.name,
+      fields: [
+        ['Tracking', `${asset.trackingMethod.toUpperCase()} ${asset.trackingId}`],
+        ['Status', <StatusBadge key="s" status={asset.status} />],
+        ['Zone', asset.location.zone],
+        ['Work order', asset.workOrder ?? '—'],
+        ['Last update', asset.lastUpdate.toLocaleString()],
+      ],
+    });
   };
 
   const handleTrackingZoneClick = (zone: Zone) => {
-    console.log('Tracking zone clicked:', zone);
+    const inZone = assets.filter((a) => a.location.zone === zone.name);
+    setSelected({ title: zone.name, fields: [['Assets', inZone.length], ['Names', inZone.map((a) => a.name).join(', ') || 'none']] });
   };
+
+  const handleExport = () =>
+    exportToCsv('digital-twins', twins.items, [
+      { key: 'name', label: 'Name' },
+      { key: 'twinType', label: 'Type' },
+      { key: 'status', label: 'Status' },
+      { key: 'lastSyncAt', label: 'Last sync' },
+    ]);
 
   const renderContent = () => {
     switch (currentView) {
       case 'factory-floor':
         return (
           <FactoryFloor3D
-            floorId={selectedFloor}
+            machines={floor.machines}
+            zones={floor.zones}
             onMachineClick={handleMachineClick}
             onZoneClick={handleZoneClick}
           />
@@ -194,6 +279,7 @@ export default function DigitalTwinPage() {
       case 'equipment-health':
         return (
           <EquipmentHealthCards
+            data={equipment}
             onEquipmentClick={handleEquipmentClick}
             onMaintenanceSchedule={handleMaintenanceSchedule}
           />
@@ -210,6 +296,7 @@ export default function DigitalTwinPage() {
       case 'asset-tracking':
         return (
           <AssetTrackingMap
+            data={assets}
             onAssetClick={handleAssetClick}
             onZoneClick={handleTrackingZoneClick}
             refreshInterval={3000}
@@ -228,27 +315,8 @@ export default function DigitalTwinPage() {
                   Live Digital Twins
                 </h3>
 
-                {twinsLoading && (
-                  <div className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300">
-                    <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
-                    Loading digital twins…
-                  </div>
-                )}
-
-                {twinsError && !twinsLoading && (
-                  <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                    <Zap className="h-4 w-4" />
-                    {twinsError}
-                  </div>
-                )}
-
-                {!twinsLoading && !twinsError && twins.length === 0 && (
-                  <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400">
-                    No digital twins
-                  </div>
-                )}
-
-                {!twinsLoading && !twinsError && twins.length > 0 && (
+                <LoadState loading={twins.loading} error={twins.error} empty={!twins.items.length} emptyText="No digital twins" />
+                {!twins.loading && twins.items.length > 0 && (
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
@@ -256,22 +324,21 @@ export default function DigitalTwinPage() {
                           <th className="px-3 py-2 font-medium">Name</th>
                           <th className="px-3 py-2 font-medium">Type</th>
                           <th className="px-3 py-2 font-medium">Status</th>
+                          <th className="px-3 py-2 font-medium">Last sync</th>
+                          <th className="px-3 py-2" />
                         </tr>
                       </thead>
                       <tbody>
-                        {twins.map((t: any, index: number) => (
-                          <tr
-                            key={t.id ?? index}
-                            className="border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                          >
-                            <td className="px-3 py-2 font-medium text-gray-900 dark:text-white">
-                              {t.name ?? t.twinName ?? t.id ?? '—'}
-                            </td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
-                              {t.twinType ?? t.type ?? '—'}
-                            </td>
-                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">
-                              {t.status ?? '—'}
+                        {twins.items.map((t: any, index: number) => (
+                          <tr key={t.id ?? index} className="border-b border-gray-100 dark:border-gray-800">
+                            <td className="px-3 py-2 font-medium text-gray-900 dark:text-white">{t.name ?? t.twinName ?? t.id}</td>
+                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{t.twinType ?? t.type ?? '—'}</td>
+                            <td className="px-3 py-2"><StatusBadge status={t.status} /></td>
+                            <td className="px-3 py-2 text-gray-700 dark:text-gray-300">{fmtDate(t.lastSyncAt)}</td>
+                            <td className="px-3 py-2 text-right">
+                              <Button variant="outline" size="sm" disabled={busy === t.id} onClick={() => run(t.id, () => api.syncDigitalTwin(t.id), `${t.name} synced with its physical asset.`)}>
+                                <RefreshCw className="w-3 h-3 mr-1" /> Sync
+                              </Button>
                             </td>
                           </tr>
                         ))}
@@ -290,7 +357,8 @@ export default function DigitalTwinPage() {
                   3D Factory Floor
                 </h3>
                 <FactoryFloor3D
-                  floorId={selectedFloor}
+                  machines={floor.machines}
+                  zones={floor.zones}
                   onMachineClick={handleMachineClick}
                   onZoneClick={handleZoneClick}
                 />
@@ -301,6 +369,7 @@ export default function DigitalTwinPage() {
                   Equipment Health
                 </h3>
                 <EquipmentHealthCards
+            data={equipment}
                   onEquipmentClick={handleEquipmentClick}
                   onMaintenanceSchedule={handleMaintenanceSchedule}
                 />
@@ -326,6 +395,7 @@ export default function DigitalTwinPage() {
                 Asset Tracking
               </h3>
               <AssetTrackingMap
+            data={assets}
                 onAssetClick={handleAssetClick}
                 onZoneClick={handleTrackingZoneClick}
                 refreshInterval={5000}
@@ -353,45 +423,72 @@ export default function DigitalTwinPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Floor Selector */}
-          <select
-            value={selectedFloor}
-            onChange={(e) => setSelectedFloor(e.target.value)}
-            className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-sm"
-          >
-            <option value="floor-1">Factory Floor 1</option>
-            <option value="floor-2">Factory Floor 2</option>
-            <option value="floor-3">Warehouse</option>
-            <option value="all">All Locations</option>
-          </select>
-
-          <Button variant="outline" size="sm">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </Button>
-
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="w-4 h-4 mr-2" />
             Export
           </Button>
 
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" onClick={() => router.push('/production/settings')} aria-label="Production settings">
             <Settings className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
       {/* Quick Stats */}
-      <QuickStats />
+      <NoticeBar notice={notice} onClose={() => setNotice(null)} />
+
+      <QuickStats twins={twins.items} equipment={equipment} assets={assets} scenarios={scenarios.items} />
+
+      {selected && (
+        <Card>
+          <CardContent className="pt-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{selected.title}</h3>
+                <dl className="mt-2 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
+                  {selected.fields.map(([k, v]) => (
+                    <div key={k}>
+                      <dt className="text-xs text-gray-500">{k}</dt>
+                      <dd className="text-gray-900 dark:text-gray-100">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+              <div className="flex gap-2">
+                {selected.maintenance && (
+                  <Button
+                    size="sm"
+                    disabled={busy === `mr-${selected.maintenance.code}`}
+                    onClick={() => raiseMaintenance(selected.maintenance!.code, selected.maintenance!.name, `Raised from the digital twin view for ${selected.maintenance!.name}.`)}
+                  >
+                    <Wrench className="w-4 h-4 mr-2" /> Raise maintenance request
+                  </Button>
+                )}
+                <Button variant="outline" size="sm" onClick={() => setSelected(null)}>Close</Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* View Selector */}
       <div className="flex items-center justify-between">
         <ViewSelector currentView={currentView} onViewChange={setCurrentView} />
 
-        <div className="flex items-center gap-2 text-sm text-gray-500">
-          <RefreshCw className="w-4 h-4 animate-spin" />
-          <span>Synced with physical assets</span>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            twins.reload();
+            workCenters.reload();
+            workOrders.reload();
+            health.reload();
+            trackers.reload();
+            scenarios.reload();
+          }}
+        >
+          <RefreshCw className="w-4 h-4 mr-2" /> Refresh
+        </Button>
       </div>
 
       {/* Main Content */}

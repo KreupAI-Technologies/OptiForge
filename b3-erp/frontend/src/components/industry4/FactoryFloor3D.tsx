@@ -56,6 +56,9 @@ export interface FactoryFloor3DProps {
   floorId?: string;
   onMachineClick?: (machine: FloorMachine) => void;
   onZoneClick?: (zone: FloorZone) => void;
+  /** Real machines (e.g. work centres). When given, the floor shows these and nothing is simulated. */
+  machines?: FloorMachine[];
+  zones?: FloorZone[];
 }
 
 // ============================================================================
@@ -282,6 +285,8 @@ export function FactoryFloor3D({
   floorId = 'floor-1',
   onMachineClick,
   onZoneClick,
+  machines: machinesProp,
+  zones: zonesProp,
 }: FactoryFloor3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -321,12 +326,13 @@ export function FactoryFloor3D({
       { id: 'm11', name: 'Packaging', type: 'Packaging', x: 75, y: 65, width: 15, height: 10, rotation: 0, status: 'running', efficiency: 91, currentJob: 'WO-4527' },
     ];
 
-    setZones(initialZones);
-    setMachines(initialMachines);
-  }, []);
+    setZones(machinesProp ? zonesProp ?? [] : initialZones);
+    setMachines(machinesProp ?? initialMachines);
+  }, [machinesProp, zonesProp]);
 
   // Simulate status updates
   useEffect(() => {
+    if (machinesProp) return undefined;
     const interval = setInterval(() => {
       setMachines(prev => prev.map(m => {
         if (Math.random() > 0.9) {
@@ -342,7 +348,7 @@ export function FactoryFloor3D({
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [machinesProp]);
 
   // Handle zoom
   const handleZoom = useCallback((delta: number) => {

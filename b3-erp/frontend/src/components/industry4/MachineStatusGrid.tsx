@@ -12,7 +12,6 @@ import {
   Thermometer,
   Clock,
   TrendingUp,
-  MoreVertical,
   RefreshCw,
 } from 'lucide-react';
 
@@ -44,6 +43,10 @@ export interface MachineStatusGridProps {
   refreshInterval?: number;
   onMachineClick?: (machine: Machine) => void;
   onAlertClick?: (machineId: string, alert: string) => void;
+  /** Real machines. When given, nothing is simulated. */
+  data?: Machine[];
+  /** Reloads machines from the source. */
+  onRefresh?: () => void;
 }
 
 // ============================================================================
@@ -266,6 +269,8 @@ export function MachineStatusGrid({
   refreshInterval = 3000,
   onMachineClick,
   onAlertClick,
+  data,
+  onRefresh,
 }: MachineStatusGridProps) {
   const [machines, setMachines] = useState<Machine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -322,16 +327,17 @@ export function MachineStatusGrid({
   // Fetch/update machine data
   useEffect(() => {
     const fetchData = () => {
-      setMachines(generateMachineData());
+      setMachines(data ?? generateMachineData());
       setLastUpdate(new Date());
       setIsLoading(false);
     };
 
     fetchData();
+    if (data) return undefined;
     const interval = setInterval(fetchData, refreshInterval);
 
     return () => clearInterval(interval);
-  }, [generateMachineData, refreshInterval]);
+  }, [generateMachineData, refreshInterval, data]);
 
   // Filter machines
   const filteredMachines = machines.filter(m =>
@@ -374,8 +380,16 @@ export function MachineStatusGrid({
             <span className="text-xs text-indigo-200">
               Updated: {lastUpdate.toLocaleTimeString()}
             </span>
-            <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
-              <MoreVertical className="w-5 h-5" />
+            <button
+              onClick={() => {
+                if (onRefresh) onRefresh();
+                else setMachines(generateMachineData());
+                setLastUpdate(new Date());
+              }}
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              aria-label="Refresh machines"
+            >
+              <RefreshCw className="w-5 h-5" />
             </button>
           </div>
         </div>

@@ -21,8 +21,6 @@ import {
   Gauge,
   TrendingUp,
   TrendingDown,
-  ChevronRight,
-  Settings,
   Bell,
   History,
 } from 'lucide-react';
@@ -642,10 +640,6 @@ function EventsTimeline({ events }: { events: HealthEvent[] }) {
             <History className="w-4 h-4" />
             Recent Events
           </CardTitle>
-          <Button variant="ghost" size="sm">
-            View All
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -749,9 +743,6 @@ export function IntegrationHealthMonitor({
                 <RefreshCw className="w-4 h-4 animate-spin" />
                 <span>Updated: {lastRefresh.toLocaleTimeString()}</span>
               </div>
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4" />
-              </Button>
             </div>
           </div>
         </CardHeader>
