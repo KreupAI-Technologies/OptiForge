@@ -29,6 +29,7 @@ import {
     Pie
 } from 'recharts';
 import { workCenterService } from '@/services/work-center.service';
+import { exportToCsv } from '@/lib/export';
 
 export default function WorkCenterAnalyticsPage() {
     const router = useRouter();
@@ -69,6 +70,12 @@ export default function WorkCenterAnalyticsPage() {
         labor: analytics.shiftComparison[key].laborHours,
     }));
 
+    const handleExport = () =>
+        exportToCsv(`work-center-${id}-${period}`, [
+            ...hourData.map((h) => ({ section: 'total', name: h.name, machineHours: h.name === 'Machine Hours' ? h.value : '', laborHours: h.name === 'Labor Hours' ? h.value : '' })),
+            ...shiftData.map((s) => ({ section: 'shift', name: s.name, machineHours: s.machine, laborHours: s.labor })),
+        ]);
+
     return (
         <div className="min-h-screen bg-gray-50 px-4 py-4">
             {/* Header */}
@@ -99,7 +106,7 @@ export default function WorkCenterAnalyticsPage() {
                             </button>
                         ))}
                     </div>
-                    <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-bold flex items-center gap-2 hover:bg-gray-50 shadow-sm transition-all active:scale-95">
+                    <button onClick={handleExport} className="px-4 py-2 bg-white border border-gray-300 rounded-lg text-gray-700 text-sm font-bold flex items-center gap-2 hover:bg-gray-50 shadow-sm transition-all active:scale-95">
                         <Download className="w-4 h-4" />
                         Export
                     </button>

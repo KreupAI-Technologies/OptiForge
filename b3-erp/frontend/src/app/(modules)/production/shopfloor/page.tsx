@@ -91,6 +91,7 @@ export default function ShopfloorTerminalPage() {
 
   // Login State
   const [employeeId, setEmployeeId] = useState('');
+  const [showHelp, setShowHelp] = useState(false);
   const [pin, setPin] = useState('');
   const [selectedWorkCenter, setSelectedWorkCenter] = useState('');
   const [selectedShift, setSelectedShift] = useState('');
@@ -781,10 +782,21 @@ export default function ShopfloorTerminalPage() {
 
           {/* Help */}
           <div className="mt-8 text-center">
-            <button className="flex items-center space-x-2 text-blue-600 hover:text-blue-700">
+            <button
+              onClick={() => setShowHelp((v) => !v)}
+              className="inline-flex items-center space-x-2 text-blue-600 hover:text-blue-700"
+              aria-expanded={showHelp}
+            >
               <HelpCircle className="w-6 h-6" />
               <span className="text-lg">Need Help?</span>
             </button>
+            {showHelp && (
+              <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-left text-base text-gray-700 space-y-1">
+                <p>Sign in with the employee ID on your badge and the PIN set by HR.</p>
+                <p>Forgotten your PIN or locked out? Ask your shift supervisor or HR to reset it.</p>
+                <p>The terminal works only for employees assigned to this production floor.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

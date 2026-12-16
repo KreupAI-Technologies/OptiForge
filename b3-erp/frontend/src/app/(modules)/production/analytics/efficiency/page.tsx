@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   TrendingUp,
   TrendingDown,
@@ -14,7 +14,17 @@ import {
   RefreshCw
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { ProductionOrphanService } from '@/services/production/production-orphan.service'
+import {
+  productionMesService,
+  rollupOee,
+  monthKey,
+  monthLabel,
+  equipmentKey,
+  OeeRecord,
+  ProductivityMetric,
+  WorkCenterSummary,
+} from '@/services/production/production-mes.service'
+import { exportToCsv } from '@/lib/export'
 
 interface EfficiencyMetrics {
   overallEfficiency: number
@@ -63,253 +73,154 @@ interface ResourceUtilization {
 export default function EfficiencyAnalytics() {
   const router = useRouter()
 
-  const [metrics, setMetrics] = useState<EfficiencyMetrics>({
-    overallEfficiency: 84.5,
-    equipmentEfficiency: 86.2,
-    laborEfficiency: 82.8,
-    materialEfficiency: 89.1,
-    energyEfficiency: 78.3,
-    utilizationRate: 87.4,
-    targetEfficiency: 90.0,
-    improvementRate: 5.2
-  })
+  const TARGET = 90
+  const [oee, setOee] = useState<OeeRecord[]>([])
+  const [productivity, setProductivity] = useState<ProductivityMetric[]>([])
+  const [centers, setCenters] = useState<WorkCenterSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  // Wire top-level metrics to real OEE records; keep hardcoded values as fallback
-  // defaults so the rich UI still renders when the DB is empty. Monthly/department/
-  // resource breakdown tables have no clean endpoint and stay on reference data.
-  useEffect(() => {
-    let cancelled = false
-    const avg = (nums: number[]) =>
-      nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : undefined
-    ;(async () => {
-      try {
-        const res = await ProductionOrphanService.getOeeRecords()
-        const rows: any[] = Array.isArray(res) ? res : (res as any)?.data ?? []
-        if (cancelled || rows.length === 0) return
-
-        const oeeVals = rows
-          .map((r) => Number(r?.oee ?? r?.oeePercentage))
-          .filter((n) => Number.isFinite(n))
-        const availVals = rows
-          .map((r) => Number(r?.availability ?? r?.availabilityRate))
-          .filter((n) => Number.isFinite(n))
-        const perfVals = rows
-          .map((r) => Number(r?.performance ?? r?.performanceRate))
-          .filter((n) => Number.isFinite(n))
-
-        const overall = avg(oeeVals)         // overall efficiency <- OEE
-        const equipment = avg(perfVals)      // equipment efficiency <- performance
-        const utilization = avg(availVals)   // utilization rate <- availability
-
-        setMetrics((prev) => ({
-          ...prev,
-          ...(overall !== undefined ? { overallEfficiency: Number(overall.toFixed(1)) } : {}),
-          ...(equipment !== undefined ? { equipmentEfficiency: Number(equipment.toFixed(1)) } : {}),
-          ...(utilization !== undefined ? { utilizationRate: Number(utilization.toFixed(1)) } : {}),
-        }))
-      } catch {
-        // Never crash on []/null — keep fallback defaults.
-      }
-    })()
-    return () => {
-      cancelled = true
+  // Efficiency from OEE records (equipment) and productivity metrics (labour, yield)
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const [o, p, c] = await Promise.all([
+        productionMesService.listOeeRecords(),
+        productionMesService.listProductivityMetrics(),
+        productionMesService.listWorkCenters().catch(() => [] as WorkCenterSummary[]),
+      ])
+      setOee(o)
+      setProductivity(p)
+      setCenters(c)
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load efficiency data')
+    } finally {
+      setLoading(false)
     }
   }, [])
 
-  const [monthlyData] = useState<MonthlyEfficiency[]>([
-    {
-      month: 'July 2025',
-      overallEfficiency: 81.2,
-      equipmentEfficiency: 83.5,
-      laborEfficiency: 79.8,
-      materialEfficiency: 86.3,
-      trend: 'stable'
-    },
-    {
-      month: 'August 2025',
-      overallEfficiency: 82.8,
-      equipmentEfficiency: 84.9,
-      laborEfficiency: 81.2,
-      materialEfficiency: 87.6,
-      trend: 'up'
-    },
-    {
-      month: 'September 2025',
-      overallEfficiency: 83.6,
-      equipmentEfficiency: 85.4,
-      laborEfficiency: 81.9,
-      materialEfficiency: 88.2,
-      trend: 'up'
-    },
-    {
-      month: 'October 2025',
-      overallEfficiency: 84.5,
-      equipmentEfficiency: 86.2,
-      laborEfficiency: 82.8,
-      materialEfficiency: 89.1,
-      trend: 'up'
-    }
-  ])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const [departmentData] = useState<DepartmentEfficiency[]>([
-    {
-      id: 'DEPT-001',
-      department: 'Kitchen Sink Production',
-      efficiency: 88.5,
-      target: 90.0,
-      laborHours: 2340,
-      outputUnits: 1245,
-      variance: -1.5,
-      trend: 'improving',
-      bottlenecks: ['Material delays', 'Setup time']
-    },
-    {
-      id: 'DEPT-002',
-      department: 'Faucet Assembly',
-      efficiency: 85.2,
-      target: 88.0,
-      laborHours: 1890,
-      outputUnits: 2890,
-      variance: -2.8,
-      trend: 'stable',
-      bottlenecks: ['Quality checks', 'Component shortage']
-    },
-    {
-      id: 'DEPT-003',
-      department: 'Cookware Manufacturing',
-      efficiency: 82.1,
-      target: 85.0,
-      laborHours: 3120,
-      outputUnits: 4560,
-      variance: -2.9,
-      trend: 'declining',
-      bottlenecks: ['Equipment downtime', 'Skill gap']
-    },
-    {
-      id: 'DEPT-004',
-      department: 'Cabinet Production',
-      efficiency: 79.8,
-      target: 85.0,
-      laborHours: 2780,
-      outputUnits: 890,
-      variance: -5.2,
-      trend: 'declining',
-      bottlenecks: ['Complex processes', 'Material waste']
-    },
-    {
-      id: 'DEPT-005',
-      department: 'Appliance Assembly',
-      efficiency: 86.9,
-      target: 90.0,
-      laborHours: 2450,
-      outputUnits: 1340,
-      variance: -3.1,
-      trend: 'improving',
-      bottlenecks: ['Testing time', 'Documentation']
-    },
-    {
-      id: 'DEPT-006',
-      department: 'Quality Control',
-      efficiency: 91.3,
-      target: 92.0,
-      laborHours: 1560,
-      outputUnits: 8920,
-      variance: -0.7,
-      trend: 'stable',
-      bottlenecks: ['Sample size limits']
-    },
-    {
-      id: 'DEPT-007',
-      department: 'Packaging & Dispatch',
-      efficiency: 89.7,
-      target: 90.0,
-      laborHours: 1230,
-      outputUnits: 6780,
-      variance: -0.3,
-      trend: 'improving',
-      bottlenecks: ['Peak hour delays']
-    }
-  ])
+  const average = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : 0)
+  const yields = (rows: ProductivityMetric[]) => rows.map((r) => r.firstPassYield).filter((n): n is number => n !== null)
 
-  const [resourceData] = useState<ResourceUtilization[]>([
-    {
-      id: 'RES-001',
-      resourceName: 'CNC Cutting Machine #1',
-      type: 'equipment',
-      plannedCapacity: 168,
-      actualUtilization: 145.2,
-      idleTime: 22.8,
-      efficiency: 86.4,
-      costPerHour: 2800,
-      totalCost: 406560
-    },
-    {
-      id: 'RES-002',
-      resourceName: 'Welding Station #2',
-      type: 'equipment',
-      plannedCapacity: 168,
-      actualUtilization: 152.3,
-      idleTime: 15.7,
-      efficiency: 90.7,
-      costPerHour: 1900,
-      totalCost: 289370
-    },
-    {
-      id: 'RES-003',
-      resourceName: 'Assembly Line A',
-      type: 'equipment',
-      plannedCapacity: 168,
-      actualUtilization: 138.6,
-      idleTime: 29.4,
-      efficiency: 82.5,
-      costPerHour: 3200,
-      totalCost: 443520
-    },
-    {
-      id: 'RES-004',
-      resourceName: 'Production Team A (12 workers)',
-      type: 'labor',
-      plannedCapacity: 2016,
-      actualUtilization: 1845.2,
-      idleTime: 170.8,
-      efficiency: 91.5,
-      costPerHour: 450,
-      totalCost: 830340
-    },
-    {
-      id: 'RES-005',
-      resourceName: 'Production Team B (10 workers)',
-      type: 'labor',
-      plannedCapacity: 1680,
-      actualUtilization: 1478.4,
-      idleTime: 201.6,
-      efficiency: 88.0,
-      costPerHour: 450,
-      totalCost: 665280
-    },
-    {
-      id: 'RES-006',
-      resourceName: 'Stainless Steel Stock',
-      type: 'material',
-      plannedCapacity: 15000,
-      actualUtilization: 13450,
-      idleTime: 1550,
-      efficiency: 89.7,
-      costPerHour: 850,
-      totalCost: 11432500
-    },
-    {
-      id: 'RES-007',
-      resourceName: 'Brass Components',
-      type: 'material',
-      plannedCapacity: 8500,
-      actualUtilization: 7890,
-      idleTime: 610,
-      efficiency: 92.8,
-      costPerHour: 1200,
-      totalCost: 9468000
+  const metrics: EfficiencyMetrics = useMemo(() => {
+    const overall = average(oee.map((r) => r.oee))
+    const months = rollupOee(oee, monthKey).sort((a, b) => a.key.localeCompare(b.key))
+    const last = months[months.length - 1]
+    const prev = months[months.length - 2]
+    return {
+      overallEfficiency: overall,
+      equipmentEfficiency: average(oee.map((r) => r.performance)),
+      laborEfficiency: average(productivity.map((r) => r.efficiencyPercentage)),
+      materialEfficiency: average(yields(productivity)),
+      energyEfficiency: 0,
+      utilizationRate: average(oee.map((r) => r.availability)),
+      targetEfficiency: TARGET,
+      improvementRate: last && prev ? Math.round((last.oee - prev.oee) * 10) / 10 : 0,
     }
-  ])
+  }, [oee, productivity])
+
+  const monthlyData: MonthlyEfficiency[] = useMemo(() => {
+    const prodByMonth = new Map<string, ProductivityMetric[]>()
+    productivity.forEach((r) => {
+      const k = monthKey({ recordDate: r.metricDate })
+      if (k) prodByMonth.set(k, [...(prodByMonth.get(k) ?? []), r])
+    })
+    const oeeByMonth = new Map(rollupOee(oee, monthKey).map((g) => [g.key, g]))
+    const keys = Array.from(new Set([...Array.from(oeeByMonth.keys()), ...Array.from(prodByMonth.keys())])).sort()
+    return keys.map((k, i) => {
+      const g = oeeByMonth.get(k)
+      const p = prodByMonth.get(k) ?? []
+      const prevG = i > 0 ? oeeByMonth.get(keys[i - 1]) : undefined
+      const delta = g && prevG ? g.oee - prevG.oee : 0
+      return {
+        month: monthLabel(k),
+        overallEfficiency: g?.oee ?? 0,
+        equipmentEfficiency: g?.performance ?? 0,
+        laborEfficiency: average(p.map((r) => r.efficiencyPercentage)),
+        materialEfficiency: average(yields(p)),
+        trend: delta > 1 ? 'up' : delta < -1 ? 'down' : 'stable',
+      }
+    })
+  }, [oee, productivity])
+
+  const centerName = useCallback(
+    (id: string | null) => {
+      const wc = centers.find((c) => c.id === id)
+      return wc ? wc.workCenterName || wc.workCenterCode : id || 'Unassigned'
+    },
+    [centers],
+  )
+
+  const departmentData: DepartmentEfficiency[] = useMemo(() => {
+    const groups = new Map<string, ProductivityMetric[]>()
+    productivity.forEach((r) => {
+      const k = r.workCenterId || 'unassigned'
+      groups.set(k, [...(groups.get(k) ?? []), r])
+    })
+    return Array.from(groups.entries()).map(([k, rows]) => {
+      const sorted = [...rows].sort((a, b) => String(a.metricDate).localeCompare(String(b.metricDate)))
+      const half = Math.floor(sorted.length / 2)
+      const delta = half ? average(sorted.slice(half).map((r) => r.efficiencyPercentage)) - average(sorted.slice(0, half).map((r) => r.efficiencyPercentage)) : 0
+      const eff = average(rows.map((r) => r.efficiencyPercentage))
+      const nonProductive = rows.reduce((s, r) => s + r.nonProductiveHours, 0)
+      const hours = rows.reduce((s, r) => s + r.actualHours, 0)
+      return {
+        id: k,
+        department: centerName(k === 'unassigned' ? null : k),
+        efficiency: eff,
+        target: TARGET,
+        laborHours: Math.round(hours * 10) / 10,
+        outputUnits: rows.reduce((s, r) => s + r.actualOutput, 0),
+        variance: Math.round((eff - TARGET) * 10) / 10,
+        trend: delta > 1 ? 'improving' : delta < -1 ? 'declining' : 'stable',
+        bottlenecks: hours > 0 && nonProductive / hours > 0.1 ? [`${Math.round(nonProductive)} h non-productive`] : ['None recorded'],
+      }
+    })
+  }, [productivity, centerName])
+
+  const resourceData: ResourceUtilization[] = useMemo(() => {
+    const equipment = rollupOee(oee, equipmentKey).map((g) => ({
+      id: `eq-${g.key}`,
+      resourceName: g.label,
+      type: 'equipment' as const,
+      plannedCapacity: Math.round((g.plannedTime / 60) * 10) / 10,
+      actualUtilization: Math.round((g.operatingTime / 60) * 10) / 10,
+      idleTime: Math.round((g.downtime / 60) * 10) / 10,
+      efficiency: g.oee,
+      costPerHour: 0,
+      totalCost: 0,
+    }))
+    const labour = departmentData.map((d) => {
+      const rows = productivity.filter((r) => (r.workCenterId || 'unassigned') === d.id)
+      const planned = rows.reduce((s, r) => s + r.plannedHours, 0)
+      const actual = rows.reduce((s, r) => s + r.actualHours, 0)
+      const cost = rows.reduce((s, r) => s + r.laborCost, 0)
+      return {
+        id: `lab-${d.id}`,
+        resourceName: `${d.department} labour`,
+        type: 'labor' as const,
+        plannedCapacity: Math.round(planned * 10) / 10,
+        actualUtilization: Math.round(actual * 10) / 10,
+        idleTime: Math.round(rows.reduce((s, r) => s + r.nonProductiveHours, 0) * 10) / 10,
+        efficiency: d.efficiency,
+        costPerHour: actual ? Math.round(cost / actual) : 0,
+        totalCost: Math.round(cost),
+      }
+    })
+    return [...equipment, ...labour]
+  }, [oee, productivity, departmentData])
+
+  const handleExport = () =>
+    exportToCsv(`efficiency-${new Date().toISOString().slice(0, 10)}`, [
+      ...monthlyData.map((m) => ({ section: 'month', name: m.month, efficiency: m.overallEfficiency, equipment: m.equipmentEfficiency, labour: m.laborEfficiency, yield: m.materialEfficiency })),
+      ...departmentData.map((d) => ({ section: 'work center', name: d.department, efficiency: d.efficiency, equipment: '', labour: d.efficiency, yield: '' })),
+      ...resourceData.map((r) => ({ section: r.type, name: r.resourceName, efficiency: r.efficiency, equipment: r.actualUtilization, labour: r.plannedCapacity, yield: r.idleTime })),
+    ])
 
   const getEfficiencyColor = (efficiency: number, target: number) => {
     const percentage = (efficiency / target) * 100
@@ -370,16 +281,23 @@ export default function EfficiencyAnalytics() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" />
+          <button onClick={load} disabled={loading} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-60">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button onClick={handleExport} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">Export Report</span>
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+      )}
+      {!loading && !loadError && !oee.length && !productivity.length && (
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600">No OEE records or productivity metrics recorded yet.</div>
+      )}
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
@@ -581,7 +499,7 @@ export default function EfficiencyAnalytics() {
                       </span>
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right font-medium">
-                      ₹{resource.totalCost.toLocaleString()}
+                      {resource.totalCost ? `₹${resource.totalCost.toLocaleString()}` : '—'}
                     </td>
                   </tr>
                 ))}

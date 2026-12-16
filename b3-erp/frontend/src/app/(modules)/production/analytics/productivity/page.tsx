@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import {
   TrendingUp,
   TrendingDown,
@@ -14,7 +14,15 @@ import {
   Factory
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { ProductionOrphanService } from '@/services/production/production-orphan.service'
+import {
+  productionMesService,
+  monthKey,
+  monthLabel,
+  ProductivityMetric,
+  ShopFloorEntry,
+  WorkCenterSummary,
+} from '@/services/production/production-mes.service'
+import { exportToCsv } from '@/lib/export'
 
 interface ProductivityMetrics {
   overallProductivity: number
@@ -67,302 +75,156 @@ interface WorkerProductivity {
 export default function ProductivityAnalytics() {
   const router = useRouter()
 
-  const [metrics, setMetrics] = useState<ProductivityMetrics>({
-    overallProductivity: 127.5,
-    laborProductivity: 8.4,
-    machineProductivity: 15.2,
-    valueAddedPerHour: 12500,
-    unitsPerLaborHour: 8.4,
-    revenuePerEmployee: 4250000,
-    outputGrowth: 12.3,
-    productivityIndex: 118.7
-  })
+  const [rows, setRows] = useState<ProductivityMetric[]>([])
+  const [entries, setEntries] = useState<ShopFloorEntry[]>([])
+  const [centers, setCenters] = useState<WorkCenterSummary[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  // Wire top-level metrics to real productivity-metric rows; keep hardcoded values
-  // as fallback defaults so the UI still renders on an empty DB. Monthly/productLine/
-  // worker breakdown tables have no clean endpoint and stay on reference data.
-  useEffect(() => {
-    let cancelled = false
-    const avg = (nums: number[]) =>
-      nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : undefined
-    const pick = (rows: any[], keys: string[]) =>
-      avg(
-        rows
-          .map((r) => {
-            const k = keys.find((key) => r?.[key] != null)
-            return k ? Number(r[k]) : NaN
-          })
-          .filter((n) => Number.isFinite(n))
-      )
-    ;(async () => {
-      try {
-        const res = await ProductionOrphanService.getProductivityMetrics()
-        const rows: any[] = Array.isArray(res) ? res : (res as any)?.data ?? []
-        if (cancelled || rows.length === 0) return
-
-        const productivity = pick(rows, ['productivity', 'productivityRate', 'productivityIndex'])
-        const labor = pick(rows, ['laborProductivity', 'unitsPerLaborHour', 'output'])
-        const machine = pick(rows, ['machineProductivity', 'unitsPerMachineHour'])
-        const utilization = pick(rows, ['utilization', 'utilizationRate'])
-        const growth = pick(rows, ['outputGrowth', 'growth'])
-
-        setMetrics((prev) => ({
-          ...prev,
-          ...(productivity !== undefined ? { productivityIndex: Number(productivity.toFixed(1)) } : {}),
-          ...(labor !== undefined
-            ? { laborProductivity: Number(labor.toFixed(1)), unitsPerLaborHour: Number(labor.toFixed(1)) }
-            : {}),
-          ...(machine !== undefined ? { machineProductivity: Number(machine.toFixed(1)) } : {}),
-          ...(utilization !== undefined ? { overallProductivity: Number(utilization.toFixed(1)) } : {}),
-          ...(growth !== undefined ? { outputGrowth: Number(growth.toFixed(1)) } : {}),
-        }))
-      } catch {
-        // Never crash on []/null — keep fallback defaults.
-      }
-    })()
-    return () => {
-      cancelled = true
+  // Productivity metrics per work center, and operator output from shop-floor bookings
+  const load = useCallback(async () => {
+    setLoading(true)
+    setLoadError(null)
+    try {
+      const [p, e, c] = await Promise.all([
+        productionMesService.listProductivityMetrics(),
+        productionMesService.listShopFloor().catch(() => [] as ShopFloorEntry[]),
+        productionMesService.listWorkCenters().catch(() => [] as WorkCenterSummary[]),
+      ])
+      setRows(p)
+      setEntries(e)
+      setCenters(c)
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load productivity data')
+    } finally {
+      setLoading(false)
     }
   }, [])
 
-  const [monthlyData] = useState<MonthlyProductivity[]>([
-    {
-      month: 'July 2025',
-      totalOutput: 18450,
-      laborHours: 2340,
-      machineHours: 1456,
-      productivity: 7.9,
-      revenue: 156800000,
-      costPerUnit: 7200
-    },
-    {
-      month: 'August 2025',
-      totalOutput: 19230,
-      laborHours: 2380,
-      machineHours: 1489,
-      productivity: 8.1,
-      revenue: 168400000,
-      costPerUnit: 7050
-    },
-    {
-      month: 'September 2025',
-      totalOutput: 19890,
-      laborHours: 2410,
-      machineHours: 1512,
-      productivity: 8.3,
-      revenue: 175600000,
-      costPerUnit: 6980
-    },
-    {
-      month: 'October 2025',
-      totalOutput: 20540,
-      laborHours: 2450,
-      machineHours: 1534,
-      productivity: 8.4,
-      revenue: 182300000,
-      costPerUnit: 6890
-    }
-  ])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const [productLineData] = useState<ProductLineProductivity[]>([
-    {
-      id: 'PL-001',
-      productLine: 'Stainless Steel Kitchen Sinks',
-      category: 'Sinks',
-      unitsProduced: 4560,
-      laborHours: 520,
-      machineHours: 342,
-      unitsPerHour: 8.8,
-      targetUnitsPerHour: 8.5,
-      variance: 3.5,
-      revenue: 45600000,
-      costOfProduction: 28800000,
-      profitMargin: 36.8
-    },
-    {
-      id: 'PL-002',
-      productLine: 'Premium Kitchen Faucets',
-      category: 'Faucets',
-      unitsProduced: 6780,
-      laborHours: 780,
-      machineHours: 512,
-      unitsPerHour: 8.7,
-      targetUnitsPerHour: 9.0,
-      variance: -3.3,
-      revenue: 67800000,
-      costOfProduction: 42300000,
-      profitMargin: 37.6
-    },
-    {
-      id: 'PL-003',
-      productLine: 'Non-Stick Cookware Sets',
-      category: 'Cookware',
-      unitsProduced: 3240,
-      laborHours: 420,
-      machineHours: 289,
-      unitsPerHour: 7.7,
-      targetUnitsPerHour: 8.0,
-      variance: -3.8,
-      revenue: 32400000,
-      costOfProduction: 21800000,
-      profitMargin: 32.7
-    },
-    {
-      id: 'PL-004',
-      productLine: 'Modular Kitchen Cabinets',
-      category: 'Cabinets',
-      unitsProduced: 1890,
-      laborHours: 340,
-      machineHours: 256,
-      unitsPerHour: 5.6,
-      targetUnitsPerHour: 6.0,
-      variance: -6.7,
-      revenue: 94500000,
-      costOfProduction: 62400000,
-      profitMargin: 34.0
-    },
-    {
-      id: 'PL-005',
-      productLine: 'Smart Kitchen Appliances',
-      category: 'Appliances',
-      unitsProduced: 2340,
-      laborHours: 290,
-      machineHours: 198,
-      unitsPerHour: 8.1,
-      targetUnitsPerHour: 7.5,
-      variance: 8.0,
-      revenue: 117000000,
-      costOfProduction: 72800000,
-      profitMargin: 37.8
-    },
-    {
-      id: 'PL-006',
-      productLine: 'Kitchen Storage Systems',
-      category: 'Accessories',
-      unitsProduced: 5670,
-      laborHours: 620,
-      machineHours: 412,
-      unitsPerHour: 9.1,
-      targetUnitsPerHour: 8.5,
-      variance: 7.1,
-      revenue: 28350000,
-      costOfProduction: 18200000,
-      profitMargin: 35.8
-    }
-  ])
+  const r1 = (n: number) => Math.round(n * 10) / 10
+  const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
 
-  const [workerData] = useState<WorkerProductivity[]>([
-    {
-      id: 'WKR-001',
-      workerName: 'Rajesh Kumar',
-      shift: 'Morning',
-      hoursWorked: 184,
-      unitsProduced: 1845,
-      productivityRate: 10.0,
-      qualityScore: 98.5,
-      targetRate: 9.0,
-      performanceRating: 'excellent'
-    },
-    {
-      id: 'WKR-002',
-      workerName: 'Priya Singh',
-      shift: 'Morning',
-      hoursWorked: 184,
-      unitsProduced: 1756,
-      productivityRate: 9.5,
-      qualityScore: 97.2,
-      targetRate: 9.0,
-      performanceRating: 'excellent'
-    },
-    {
-      id: 'WKR-003',
-      workerName: 'Amit Patel',
-      shift: 'Afternoon',
-      hoursWorked: 176,
-      unitsProduced: 1584,
-      productivityRate: 9.0,
-      qualityScore: 95.8,
-      targetRate: 9.0,
-      performanceRating: 'good'
-    },
-    {
-      id: 'WKR-004',
-      workerName: 'Sneha Reddy',
-      shift: 'Morning',
-      hoursWorked: 184,
-      unitsProduced: 1656,
-      productivityRate: 9.0,
-      qualityScore: 96.4,
-      targetRate: 9.0,
-      performanceRating: 'good'
-    },
-    {
-      id: 'WKR-005',
-      workerName: 'Vikram Sharma',
-      shift: 'Afternoon',
-      hoursWorked: 176,
-      unitsProduced: 1496,
-      productivityRate: 8.5,
-      qualityScore: 94.1,
-      targetRate: 9.0,
-      performanceRating: 'good'
-    },
-    {
-      id: 'WKR-006',
-      workerName: 'Anjali Desai',
-      shift: 'Night',
-      hoursWorked: 168,
-      unitsProduced: 1344,
-      productivityRate: 8.0,
-      qualityScore: 92.6,
-      targetRate: 9.0,
-      performanceRating: 'average'
-    },
-    {
-      id: 'WKR-007',
-      workerName: 'Arjun Menon',
-      shift: 'Morning',
-      hoursWorked: 184,
-      unitsProduced: 1472,
-      productivityRate: 8.0,
-      qualityScore: 93.2,
-      targetRate: 9.0,
-      performanceRating: 'average'
-    },
-    {
-      id: 'WKR-008',
-      workerName: 'Deepika Verma',
-      shift: 'Afternoon',
-      hoursWorked: 176,
-      unitsProduced: 1320,
-      productivityRate: 7.5,
-      qualityScore: 90.8,
-      targetRate: 9.0,
-      performanceRating: 'average'
-    },
-    {
-      id: 'WKR-009',
-      workerName: 'Karthik Rao',
-      shift: 'Night',
-      hoursWorked: 168,
-      unitsProduced: 1176,
-      productivityRate: 7.0,
-      qualityScore: 88.5,
-      targetRate: 9.0,
-      performanceRating: 'below-average'
-    },
-    {
-      id: 'WKR-010',
-      workerName: 'Pooja Nair',
-      shift: 'Morning',
-      hoursWorked: 184,
-      unitsProduced: 1564,
-      productivityRate: 8.5,
-      qualityScore: 94.7,
-      targetRate: 9.0,
-      performanceRating: 'good'
+  const monthlyData: MonthlyProductivity[] = useMemo(() => {
+    const groups = new Map<string, ProductivityMetric[]>()
+    rows.forEach((r) => {
+      const k = monthKey({ recordDate: r.metricDate })
+      if (k) groups.set(k, [...(groups.get(k) ?? []), r])
+    })
+    return Array.from(groups.keys())
+      .sort()
+      .map((k) => {
+        const g = groups.get(k)!
+        const output = sum(g.map((r) => r.actualOutput))
+        const labour = sum(g.map((r) => r.actualHours))
+        const cost = sum(g.map((r) => r.laborCost + r.materialCost))
+        return {
+          month: monthLabel(k),
+          totalOutput: output,
+          laborHours: r1(labour),
+          machineHours: r1(sum(g.map((r) => r.productiveHours))),
+          productivity: labour ? r1(output / labour) : 0,
+          revenue: cost,
+          costPerUnit: output ? Math.round(cost / output) : 0,
+        }
+      })
+  }, [rows])
+
+  const metrics: ProductivityMetrics = useMemo(() => {
+    const output = sum(rows.map((r) => r.actualOutput))
+    const planned = sum(rows.map((r) => r.plannedOutput))
+    const labour = sum(rows.map((r) => r.actualHours))
+    const machine = sum(rows.map((r) => r.productiveHours))
+    const cost = sum(rows.map((r) => r.laborCost + r.materialCost))
+    const last = monthlyData[monthlyData.length - 1]
+    const prev = monthlyData[monthlyData.length - 2]
+    return {
+      overallProductivity: planned ? r1((output / planned) * 100) : 0,
+      laborProductivity: labour ? r1(output / labour) : 0,
+      machineProductivity: machine ? r1(output / machine) : 0,
+      valueAddedPerHour: labour ? Math.round(cost / labour) : 0,
+      unitsPerLaborHour: labour ? r1(output / labour) : 0,
+      revenuePerEmployee: 0,
+      outputGrowth: last && prev && prev.totalOutput ? r1(((last.totalOutput - prev.totalOutput) / prev.totalOutput) * 100) : 0,
+      productivityIndex: planned ? r1((output / planned) * 100) : 0,
     }
-  ])
+  }, [rows, monthlyData])
+
+  const productLineData: ProductLineProductivity[] = useMemo(() => {
+    const groups = new Map<string, ProductivityMetric[]>()
+    rows.forEach((r) => {
+      const k = r.workCenterId || 'unassigned'
+      groups.set(k, [...(groups.get(k) ?? []), r])
+    })
+    return Array.from(groups.entries()).map(([k, g]) => {
+      const wc = centers.find((c) => c.id === k)
+      const units = sum(g.map((r) => r.actualOutput))
+      const plannedUnits = sum(g.map((r) => r.plannedOutput))
+      const labour = sum(g.map((r) => r.actualHours))
+      const plannedHours = sum(g.map((r) => r.plannedHours))
+      const rate = labour ? r1(units / labour) : 0
+      const target = plannedHours ? r1(plannedUnits / plannedHours) : 0
+      return {
+        id: k,
+        productLine: wc ? wc.workCenterName || wc.workCenterCode : k === 'unassigned' ? 'Unassigned' : k,
+        category: wc?.workCenterType || '',
+        unitsProduced: units,
+        laborHours: r1(labour),
+        machineHours: r1(sum(g.map((r) => r.productiveHours))),
+        unitsPerHour: rate,
+        targetUnitsPerHour: target,
+        variance: target ? r1(((rate - target) / target) * 100) : 0,
+        revenue: sum(g.map((r) => r.materialCost)),
+        costOfProduction: sum(g.map((r) => r.laborCost)),
+        profitMargin: r1(sum(g.map((r) => r.utilizationPercentage)) / g.length),
+      }
+    })
+  }, [rows, centers])
+
+  const workerData: WorkerProductivity[] = useMemo(() => {
+    const groups = new Map<string, ShopFloorEntry[]>()
+    entries
+      .filter((e) => e.operatorName && e.status === 'Completed')
+      .forEach((e) => groups.set(e.operatorName!, [...(groups.get(e.operatorName!) ?? []), e]))
+    const list = Array.from(groups.entries()).map(([name, g]) => {
+      const hours = sum(g.map((e) => e.durationMinutes)) / 60
+      const units = sum(g.map((e) => e.completedQuantity))
+      const accepted = sum(g.map((e) => e.acceptedQuantity))
+      return {
+        id: name,
+        workerName: name,
+        shift: (g[0] as any).shift || '—',
+        hoursWorked: r1(hours),
+        unitsProduced: units,
+        productivityRate: hours ? r1(units / hours) : 0,
+        qualityScore: units ? r1((accepted / units) * 100) : 0,
+        targetRate: 0,
+        performanceRating: 'average' as WorkerProductivity['performanceRating'],
+      }
+    })
+    const avgRate = list.length ? r1(sum(list.map((w) => w.productivityRate)) / list.length) : 0
+    return list
+      .map((w) => {
+        const ratio = avgRate ? w.productivityRate / avgRate : 1
+        return {
+          ...w,
+          targetRate: avgRate,
+          performanceRating: (ratio >= 1.15 ? 'excellent' : ratio >= 1 ? 'good' : ratio >= 0.85 ? 'average' : 'below-average') as WorkerProductivity['performanceRating'],
+        }
+      })
+      .sort((a, b) => b.productivityRate - a.productivityRate)
+      .slice(0, 15)
+  }, [entries])
+
+  const handleExport = () =>
+    exportToCsv(`productivity-${new Date().toISOString().slice(0, 10)}`, [
+      ...monthlyData.map((m) => ({ section: 'month', name: m.month, units: m.totalOutput, hours: m.laborHours, rate: m.productivity, cost: m.revenue })),
+      ...productLineData.map((l) => ({ section: 'work center', name: l.productLine, units: l.unitsProduced, hours: l.laborHours, rate: l.unitsPerHour, cost: l.costOfProduction + l.revenue })),
+      ...workerData.map((w) => ({ section: 'operator', name: w.workerName, units: w.unitsProduced, hours: w.hoursWorked, rate: w.productivityRate, cost: '' })),
+    ])
 
   const getPerformanceColor = (rating: string) => {
     switch (rating) {
@@ -403,16 +265,23 @@ export default function ProductivityAnalytics() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <RefreshCw className="h-4 w-4" />
+          <button onClick={load} disabled={loading} className="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2 disabled:opacity-60">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button onClick={handleExport} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             <span className="hidden sm:inline">Export Report</span>
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{loadError}</div>
+      )}
+      {!loading && !loadError && !rows.length && (
+        <div className="mb-3 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-600">No productivity metrics recorded yet.</div>
+      )}
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
@@ -455,7 +324,7 @@ export default function ProductivityAnalytics() {
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Value Added/Hour</p>
+              <p className="text-sm font-medium text-orange-600">Cost per Labour Hour</p>
               <p className="text-2xl font-bold text-orange-900 mt-1">₹{(metrics.valueAddedPerHour / 1000).toFixed(1)}K</p>
               <p className="text-xs text-orange-700 mt-1">per productive hour</p>
             </div>
@@ -480,7 +349,7 @@ export default function ProductivityAnalytics() {
                   <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Labor Hours</th>
                   <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Machine Hours</th>
                   <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Productivity</th>
-                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Revenue</th>
+                  <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Production Cost</th>
                   <th className="text-right py-3 px-4 text-sm font-semibold text-gray-700">Cost/Unit</th>
                 </tr>
               </thead>
@@ -502,7 +371,7 @@ export default function ProductivityAnalytics() {
                       <span className="text-xs text-gray-600"> units/hr</span>
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
-                      ₹{(month.revenue / 10000000).toFixed(2)}Cr
+                      ₹{month.revenue.toLocaleString()}
                     </td>
                     <td className="py-4 px-4 text-sm text-gray-900 text-right">
                       ₹{month.costPerUnit.toLocaleString()}
@@ -518,8 +387,8 @@ export default function ProductivityAnalytics() {
       {/* Product Line Productivity */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-3">
         <div className="p-6 border-b border-gray-200">
-          <h2 className="text-lg font-semibold text-gray-900">Product Line Productivity</h2>
-          <p className="text-sm text-gray-600 mt-1">Compare productivity across different product lines</p>
+          <h2 className="text-lg font-semibold text-gray-900">Work Center Productivity</h2>
+          <p className="text-sm text-gray-600 mt-1">Units per labour hour against plan, by work center</p>
         </div>
         <div className="p-6">
           <div className="space-y-2">
@@ -556,22 +425,22 @@ export default function ProductivityAnalytics() {
                               ? 'bg-yellow-500'
                               : 'bg-red-500'
                         }`}
-                      style={{ width: `${Math.min((line.unitsPerHour / line.targetUnitsPerHour) * 100, 100)}%` }}
+                      style={{ width: `${line.targetUnitsPerHour ? Math.min((line.unitsPerHour / line.targetUnitsPerHour) * 100, 100) : 0}%` }}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div>
-                    <p className="text-xs text-gray-600">Revenue</p>
-                    <p className="font-semibold text-gray-900">₹{(line.revenue / 10000000).toFixed(2)}Cr</p>
+                    <p className="text-xs text-gray-600">Material Cost</p>
+                    <p className="font-semibold text-gray-900">₹{line.revenue.toLocaleString()}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-gray-600">Production Cost</p>
-                    <p className="font-semibold text-gray-900">₹{(line.costOfProduction / 10000000).toFixed(2)}Cr</p>
+                    <p className="text-xs text-gray-600">Labour Cost</p>
+                    <p className="font-semibold text-gray-900">₹{line.costOfProduction.toLocaleString()}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-gray-600">Profit Margin</p>
+                    <p className="text-xs text-gray-600">Utilization</p>
                     <p className="font-semibold text-green-600">{line.profitMargin}%</p>
                   </div>
                 </div>

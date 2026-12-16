@@ -715,12 +715,6 @@ export function ScenarioComparisonModal({ isOpen, onClose, currentPlan }: Scenar
             >
               Close
             </button>
-            <button
-              className="px-6 py-2 text-white bg-purple-600 rounded-lg hover:bg-purple-700 flex items-center gap-2"
-            >
-              <Save className="h-4 w-4" />
-              Apply Selected Scenario
-            </button>
           </div>
         </div>
       </div>

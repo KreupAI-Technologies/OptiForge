@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { ProductionOrphanService } from '@/services/production/production-orphan.service'
 import {
   X,
   Download,
@@ -791,36 +792,27 @@ export function ExportRCAReportModal({
   const [isGenerating, setIsGenerating] = useState(false)
   const [notice, setNotice] = useState('')
 
-  const rcaInvestigations = [
-    {
-      id: 'RCA-001',
-      equipment: 'CNC Mill 001',
-      issue: 'Spindle bearing failure',
-      status: 'Completed',
-      date: '2025-10-15',
-    },
-    {
-      id: 'RCA-002',
-      equipment: 'Press 003',
-      issue: 'Hydraulic system leak',
-      status: 'Completed',
-      date: '2025-10-20',
-    },
-    {
-      id: 'RCA-003',
-      equipment: 'Assembly Line A',
-      issue: 'Conveyor belt misalignment',
-      status: 'In Progress',
-      date: '2025-10-25',
-    },
-    {
-      id: 'RCA-004',
-      equipment: 'Grinder 004',
-      issue: 'Motor overheating',
-      status: 'Completed',
-      date: '2025-10-28',
-    },
-  ]
+  // RCA investigations recorded in production/root-cause-analyses
+  const [rcaInvestigations, setRcaInvestigations] = useState<{ id: string; equipment: string; issue: string; status: string; date: string }[]>([])
+  useEffect(() => {
+    if (!isOpen) return
+    let cancelled = false
+    ProductionOrphanService.getRootCauseAnalyses()
+      .then((rows: any[]) => {
+        if (cancelled) return
+        setRcaInvestigations(
+          (Array.isArray(rows) ? rows : []).map((r) => ({
+            id: r.rcaNumber || r.id,
+            equipment: r.downtimeRecord?.machineName || r.downtimeRecord?.workCenterName || '—',
+            issue: r.title || r.problemStatement || '—',
+            status: String(r.status ?? '').replace(/_/g, ' ').replace(/^./, (c: string) => c.toUpperCase()),
+            date: r.analysisDate ? String(r.analysisDate).slice(0, 10) : '',
+          })),
+        )
+      })
+      .catch(() => { if (!cancelled) setRcaInvestigations([]) })
+    return () => { cancelled = true }
+  }, [isOpen])
 
   const reportSections = [
     {

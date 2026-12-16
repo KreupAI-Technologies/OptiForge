@@ -60,6 +60,16 @@ export class ShopFloorControlController {
     return this.shopFloorControlService.startOperation(id);
   }
 
+  @Post(':id/pause-operation')
+  @ApiOperation({ summary: 'Pause a running operation' })
+  @ApiParam({ name: 'id' })
+  async pauseOperation(
+    @Param('id') id: string,
+    @Body('reason') reason?: string,
+  ): Promise<ShopFloorControlResponseDto> {
+    return this.shopFloorControlService.pauseOperation(id, reason);
+  }
+
   @Post(':id/complete-operation')
   @ApiOperation({ summary: 'Complete operation' })
   @ApiParam({ name: 'id' })

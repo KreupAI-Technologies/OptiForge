@@ -84,15 +84,46 @@ export class ShopFloorControlService {
   }
 
   // Special operations
+  /** Starts a pending entry, or resumes a paused one (keeping its original start time). */
   async startOperation(id: string): Promise<ShopFloorControlResponseDto> {
     const entry = await this.shopFloorRepository.findOne({ where: { id } });
 
     if (!entry) {
       throw new NotFoundException(`Shop Floor Control entry with ID ${id} not found`);
     }
+    if (entry.status === ShopFloorStatus.IN_PROGRESS) {
+      throw new BadRequestException(`${entry.entryNumber} is already running`);
+    }
+    if (entry.status === ShopFloorStatus.COMPLETED || entry.status === ShopFloorStatus.CANCELLED) {
+      throw new BadRequestException(`${entry.entryNumber} is ${entry.status.toLowerCase()} and cannot be started`);
+    }
 
+    const resuming = entry.status === ShopFloorStatus.PAUSED;
     entry.status = ShopFloorStatus.IN_PROGRESS;
-    entry.startTime = new Date();
+    if (!resuming || !entry.startTime) {
+      entry.startTime = new Date();
+    }
+
+    const updatedEntry = await this.shopFloorRepository.save(entry);
+    return this.mapToResponseDto(updatedEntry);
+  }
+
+  /** Pauses a running entry; progress so far is kept. */
+  async pauseOperation(id: string, reason?: string): Promise<ShopFloorControlResponseDto> {
+    const entry = await this.shopFloorRepository.findOne({ where: { id } });
+
+    if (!entry) {
+      throw new NotFoundException(`Shop Floor Control entry with ID ${id} not found`);
+    }
+    if (entry.status !== ShopFloorStatus.IN_PROGRESS) {
+      throw new BadRequestException(`Only a running entry can be paused; ${entry.entryNumber} is ${entry.status}`);
+    }
+
+    entry.status = ShopFloorStatus.PAUSED;
+    if (reason?.trim()) {
+      const note = `Paused ${new Date().toISOString()}: ${reason.trim()}`;
+      entry.remarks = entry.remarks ? `${entry.remarks}\n${note}` : note;
+    }
 
     const updatedEntry = await this.shopFloorRepository.save(entry);
     return this.mapToResponseDto(updatedEntry);
@@ -104,10 +135,17 @@ export class ShopFloorControlService {
     if (!entry) {
       throw new NotFoundException(`Shop Floor Control entry with ID ${id} not found`);
     }
+    if (entry.status === ShopFloorStatus.COMPLETED || entry.status === ShopFloorStatus.CANCELLED) {
+      throw new BadRequestException(`${entry.entryNumber} is already ${entry.status.toLowerCase()}`);
+    }
+    const qty = completedQty === undefined || completedQty === null ? Number(entry.completedQuantity) : Number(completedQty);
+    if (!Number.isFinite(qty) || qty < 0) {
+      throw new BadRequestException('completedQuantity must be a non-negative number');
+    }
 
     entry.status = ShopFloorStatus.COMPLETED;
     entry.endTime = new Date();
-    entry.completedQuantity = completedQty;
+    entry.completedQuantity = qty;
 
     // Calculate duration
     if (entry.startTime && entry.endTime) {
@@ -116,8 +154,8 @@ export class ShopFloorControlService {
     }
 
     // Calculate efficiency
-    if (entry.standardTimeMinutes > 0) {
-      entry.efficiencyPercentage = (entry.standardTimeMinutes / entry.durationMinutes) * 100;
+    if (Number(entry.standardTimeMinutes) > 0 && entry.durationMinutes > 0) {
+      entry.efficiencyPercentage = Math.min(999.99, Math.round((Number(entry.standardTimeMinutes) / entry.durationMinutes) * 10000) / 100);
     }
 
     const updatedEntry = await this.shopFloorRepository.save(entry);
@@ -161,6 +199,8 @@ export class ShopFloorControlService {
       operationCode: entry.operationCode,
       workCenterId: entry.workCenterId,
       workCenterCode: entry.workCenterCode,
+      workCenterName: entry.workCenterName,
+      operationName: entry.operationName,
       operatorId: entry.operatorId,
       operatorName: entry.operatorName,
       startTime: entry.startTime,
