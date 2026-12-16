@@ -123,20 +123,6 @@ export class WorkOrderController {
     return this.workOrderService.cancel(id, signedInUser(cancelledBy), reason);
   }
 
-  @Post(':id/hold')
-  @ApiOperation({ summary: 'Put a released or in-progress work order on hold' })
-  @ApiParam({ name: 'id' })
-  async hold(@Param('id') id: string, @Body('reason') reason?: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.hold(id, signedInUser(), reason);
-  }
-
-  @Post(':id/resume')
-  @ApiOperation({ summary: 'Resume a work order that is on hold' })
-  @ApiParam({ name: 'id' })
-  async resume(@Param('id') id: string): Promise<WorkOrderResponseDto> {
-    return this.workOrderService.resume(id, signedInUser());
-  }
-
   @Put(':id/progress')
   @ApiOperation({ summary: 'Update production progress' })
   @ApiParam({ name: 'id' })

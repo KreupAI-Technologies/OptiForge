@@ -156,7 +156,7 @@ export type WorkOrderAction =
 export const ACTIONS_BY_STATUS: Record<WorkOrderBackendStatus, WorkOrderAction[]> = {
   Draft: ['submit', 'cancel', 'delete'],
   Submitted: ['release', 'cancel'],
-  Released: ['start', 'hold', 'cancel'],
+  Released: ['start', 'cancel'],
   'In Progress': ['progress', 'hold', 'complete', 'cancel'],
   'On Hold': ['resume', 'cancel'],
   Completed: ['close'],

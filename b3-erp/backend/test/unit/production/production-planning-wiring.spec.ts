@@ -5,8 +5,6 @@ import {
 } from '../../../src/modules/production/services/mrp-engine';
 import { resequence } from '../../../src/modules/production/services/schedule-sequencing';
 import { DieToolAssetService } from '../../../src/modules/production/services/die-tool-asset.service';
-import { WorkOrderService } from '../../../src/modules/production/services/work-order.service';
-import { WorkOrderStatus } from '../../../src/modules/production/entities/work-order.entity';
 
 describe('GAP-23 production planning wiring', () => {
   describe('computeMaterialRequirements', () => {
@@ -112,38 +110,6 @@ describe('GAP-23 production planning wiring', () => {
       const svc = make({ id: '1', assetCode: 'D-1', status: 'Issued', lifeUsed: 0, maxLife: 100 });
       const out = await svc.returnTool('1', { cyclesUsed: 5, condition: 'damaged' });
       expect(out.status).toBe('Maintenance');
-    });
-  });
-
-  describe('WorkOrderService hold / resume', () => {
-    const make = (wo: any) => {
-      const repo: any = {
-        findOne: jest.fn().mockResolvedValue(wo),
-        save: jest.fn().mockImplementation(async (e) => e),
-      };
-      const svc = Object.create(WorkOrderService.prototype) as WorkOrderService;
-      (svc as any).workOrderRepository = repo;
-      return svc;
-    };
-
-    it('puts an in-progress order on hold and resumes it to in progress', async () => {
-      const wo: any = { id: 'w', status: WorkOrderStatus.IN_PROGRESS, actualStartDate: new Date(), notes: null };
-      const svc = make(wo);
-      const held = await svc.hold('w', 'sam', 'no material');
-      expect(held.status).toBe(WorkOrderStatus.ON_HOLD);
-      expect(wo.notes).toContain('no material');
-      const resumed = await svc.resume('w', 'sam');
-      expect(resumed.status).toBe(WorkOrderStatus.IN_PROGRESS);
-    });
-
-    it('resumes a never-started order back to released', async () => {
-      const svc = make({ id: 'w', status: WorkOrderStatus.ON_HOLD, actualStartDate: null });
-      expect((await svc.resume('w', 'sam')).status).toBe(WorkOrderStatus.RELEASED);
-    });
-
-    it('refuses to hold a draft', async () => {
-      const svc = make({ id: 'w', status: WorkOrderStatus.DRAFT });
-      await expect(svc.hold('w', 'sam')).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 });
