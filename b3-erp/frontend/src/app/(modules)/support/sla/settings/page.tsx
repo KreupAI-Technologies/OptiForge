@@ -194,6 +194,41 @@ export default function SLASettings() {
     }
   }
 
+  const setCfg = (id: string, patch: Partial<SLAConfig>) => {
+    setSlaConfigs((cs) => cs.map((c) => (c.id === id ? { ...c, ...patch } : c)))
+    setUnsavedChanges(true)
+  }
+  const setRule = (id: string, patch: Partial<EscalationRule>) => {
+    setEscalationRules((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)))
+    setUnsavedChanges(true)
+  }
+  const missingPriorities = (['P0', 'P1', 'P2', 'P3'] as const).filter((p) => !slaConfigs.some((c) => c.priority === p))
+  const addPriorityLevel = () => {
+    const p = missingPriorities[0]
+    if (!p) return
+    const base = DEFAULT_SLA_CONFIGS.find((c) => c.priority === p)!
+    setSlaConfigs((cs) =>
+      [...cs, { ...base, id: `${p}-${Date.now()}` }].sort((a, b) => a.priority.localeCompare(b.priority)),
+    )
+    setUnsavedChanges(true)
+  }
+  const removePriorityLevel = (id: string) => {
+    setSlaConfigs((cs) => cs.filter((c) => c.id !== id))
+    setUnsavedChanges(true)
+  }
+  const addRule = () => {
+    const level = escalationRules.reduce((m, r) => Math.max(m, Number(r.level) || 0), 0) + 1
+    setEscalationRules((rs) => [
+      ...rs,
+      { id: `rule-${Date.now()}`, level, timeThreshold: Math.min(100, 50 + 25 * (level - 1)), unit: 'minutes', escalateTo: 'Manager', notifyChannels: ['Email'], active: true },
+    ])
+    setUnsavedChanges(true)
+  }
+  const removeRule = (id: string) => {
+    setEscalationRules((rs) => rs.filter((r) => r.id !== id))
+    setUnsavedChanges(true)
+  }
+
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'P0': return 'bg-red-500 text-white'
@@ -307,7 +342,12 @@ export default function SLASettings() {
           <div className="p-6 space-y-3">
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-semibold text-gray-900">Priority-based SLA Targets</h2>
-              <button className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+              <button
+                onClick={addPriorityLevel}
+                disabled={!missingPriorities.length}
+                title={missingPriorities.length ? `Add ${missingPriorities[0]} back with default targets` : 'All four priority levels are configured'}
+                className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
+              >
                 <Plus className="h-4 w-4" />
                 Add Priority Level
               </button>
@@ -325,7 +365,11 @@ export default function SLASettings() {
                         {config.priority === 'P0' ? 'Critical' : config.priority === 'P1' ? 'High' : config.priority === 'P2' ? 'Medium' : 'Low'} Priority
                       </span>
                     </div>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                    <button
+                      onClick={() => removePriorityLevel(config.id)}
+                      title="Tickets of this priority fall back to the default targets"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
+                    >
                       <Trash2 className="h-4 w-4" />
                       <span>Delete</span>
                     </button>
@@ -377,10 +421,12 @@ export default function SLASettings() {
                         <input
                           type="number"
                           value={config.resolutionTime}
+                          onChange={(e) => setCfg(config.id, { resolutionTime: Number(e.target.value) || 0 })}
                           className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
                         <select
                           value={config.resolutionUnit}
+                          onChange={(e) => setCfg(config.id, { resolutionUnit: e.target.value as SLAConfig['resolutionUnit'] })}
                           className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         >
                           <option value="minutes">Minutes</option>
@@ -401,6 +447,7 @@ export default function SLASettings() {
                           <input
                             type="number"
                             value={config.escalationLevel1}
+                            onChange={(e) => setCfg(config.id, { escalationLevel1: Number(e.target.value) || 0 })}
                             className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                           />
                           <span className="text-xs text-gray-500">%</span>
@@ -410,6 +457,7 @@ export default function SLASettings() {
                           <input
                             type="number"
                             value={config.escalationLevel2}
+                            onChange={(e) => setCfg(config.id, { escalationLevel2: Number(e.target.value) || 0 })}
                             className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                           />
                           <span className="text-xs text-gray-500">%</span>
@@ -419,6 +467,7 @@ export default function SLASettings() {
                           <input
                             type="number"
                             value={config.escalationLevel3}
+                            onChange={(e) => setCfg(config.id, { escalationLevel3: Number(e.target.value) || 0 })}
                             className="flex-1 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
                           />
                           <span className="text-xs text-gray-500">%</span>
@@ -434,6 +483,7 @@ export default function SLASettings() {
                         <input
                           type="checkbox"
                           checked={config.businessHoursOnly}
+                          onChange={(e) => setCfg(config.id, { businessHoursOnly: e.target.checked })}
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span className="text-sm text-gray-700">Business hours only</span>
@@ -442,6 +492,7 @@ export default function SLASettings() {
                         <input
                           type="checkbox"
                           checked={config.autoAssign}
+                          onChange={(e) => setCfg(config.id, { autoAssign: e.target.checked })}
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span className="text-sm text-gray-700">Auto-assign tickets</span>
@@ -450,6 +501,7 @@ export default function SLASettings() {
                         <input
                           type="checkbox"
                           checked={config.notifyOnBreach}
+                          onChange={(e) => setCfg(config.id, { notifyOnBreach: e.target.checked })}
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span className="text-sm text-gray-700">Notify on SLA breach</span>
@@ -496,6 +548,10 @@ export default function SLASettings() {
                         <input
                           type="time"
                           value={day.startTime}
+                          onChange={(e) => {
+                            setBusinessHours((bh) => bh.map((d) => (d.day === day.day ? { ...d, startTime: e.target.value } : d)))
+                            setUnsavedChanges(true)
+                          }}
                           disabled={!day.enabled}
                           className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400"
                         />
@@ -504,6 +560,10 @@ export default function SLASettings() {
                       <input
                         type="time"
                         value={day.endTime}
+                        onChange={(e) => {
+                          setBusinessHours((bh) => bh.map((d) => (d.day === day.day ? { ...d, endTime: e.target.value } : d)))
+                          setUnsavedChanges(true)
+                        }}
                         disabled={!day.enabled}
                         className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-400"
                       />
@@ -537,9 +597,9 @@ export default function SLASettings() {
             <div className="flex justify-between items-center">
               <div>
                 <h2 className="text-lg font-semibold text-gray-900 mb-1">Escalation Rules</h2>
-                <p className="text-sm text-gray-600">Configure automatic escalation based on time thresholds</p>
+                <p className="text-sm text-gray-600">Who a ticket goes to at each level. Tickets escalate when they use the level&apos;s share of the resolution time set per priority on the SLA Configuration tab (run from Support → SLA → Run SLA checks).</p>
               </div>
-              <button className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+              <button onClick={addRule} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Add Rule
               </button>
@@ -557,12 +617,16 @@ export default function SLASettings() {
                         <input
                           type="checkbox"
                           checked={rule.active}
+                          onChange={(e) => setRule(rule.id, { active: e.target.checked })}
                           className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
                         <span className="text-sm text-gray-700">Active</span>
                       </label>
                     </div>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                    <button
+                      onClick={() => removeRule(rule.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-red-600 hover:text-red-700 border border-red-300 rounded-lg hover:bg-red-50 text-sm"
+                    >
                       <Trash2 className="h-4 w-4" />
                       <span>Delete</span>
                     </button>
@@ -577,10 +641,12 @@ export default function SLASettings() {
                         <input
                           type="number"
                           value={rule.timeThreshold}
+                          onChange={(e) => setRule(rule.id, { timeThreshold: Number(e.target.value) || 0 })}
                           className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         />
                         <select
                           value={rule.unit}
+                          onChange={(e) => setRule(rule.id, { unit: e.target.value as EscalationRule['unit'] })}
                           className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                         >
                           <option value="minutes">Minutes</option>
@@ -593,7 +659,11 @@ export default function SLASettings() {
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Escalate To
                       </label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                      <select
+                        value={rule.escalateTo}
+                        onChange={(e) => setRule(rule.id, { escalateTo: e.target.value })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      >
                         <option value="Team Lead">Team Lead</option>
                         <option value="Manager">Manager</option>
                         <option value="Director">Director</option>
@@ -611,6 +681,7 @@ export default function SLASettings() {
                             <input
                               type="checkbox"
                               checked={rule.notifyChannels.includes(channel)}
+                              onChange={(e) => setRule(rule.id, { notifyChannels: e.target.checked ? [...rule.notifyChannels, channel] : rule.notifyChannels.filter((c) => c !== channel) })}
                               className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                             />
                             <span className="text-sm text-gray-700">{channel}</span>

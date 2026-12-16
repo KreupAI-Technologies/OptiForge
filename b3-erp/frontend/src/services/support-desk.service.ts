@@ -154,6 +154,67 @@ export interface SlaDashboardData {
   usingDefaults: boolean;
 }
 
+export interface CategoryStats {
+  id: string;
+  name: string;
+  description: string | null;
+  color: string | null;
+  categoryCode: string | null;
+  defaultPriority: TicketPriority;
+  defaultTeam: string | null;
+  defaultAgentId: string | null;
+  defaultAgentName: string | null;
+  tickets: number;
+  open: number;
+  breached: number;
+  averageResolutionMinutes: number | null;
+}
+
+export interface CategoryInput {
+  name: string;
+  description?: string;
+  color?: string;
+  defaultPriority: TicketPriority;
+  defaultTeam?: string | null;
+  defaultAgentId?: string | null;
+}
+
+export interface AgentStats {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  role: string | null;
+  team: string | null;
+  status: string;
+  location: string | null;
+  shift: string | null;
+  joinDate: string | null;
+  skills: string[] | null;
+  openTickets: number;
+  overdueTickets: number;
+  resolvedToday: number;
+  resolvedThisMonth: number;
+  averageResolutionMinutes: number | null;
+  averageFirstResponseMinutes: number | null;
+  csat: number | null;
+  slaCompliance: number | null;
+}
+
+export interface AgentInput {
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  role?: string | null;
+  team?: string | null;
+  status: string;
+  location?: string | null;
+  shift?: string | null;
+  joinDate?: string | null;
+}
+
+export const AGENT_STATUSES = ['Available', 'Busy', 'Away', 'Offline'];
+
 export interface Agent {
   id: string;
   name: string;
@@ -206,6 +267,22 @@ export const supportDesk = {
     const res = await call<any>(() => apiClient.get(`${base}/team/agents`), 'Could not load agents');
     return Array.isArray(res) ? res : res?.data ?? [];
   },
+  agentStats: () => call<AgentStats[]>(() => apiClient.get(`${base}/agent-stats`), 'Could not load agents'),
+  saveAgent: (id: string | null, body: AgentInput) =>
+    call<AgentStats>(
+      () => (id ? apiClient.put(`${base}/team/agents/${id}`, body) : apiClient.post(`${base}/team/agents`, body)),
+      'Could not save the agent',
+    ),
+  deleteAgent: (id: string) => call<unknown>(() => apiClient.delete(`${base}/team/agents/${id}`), 'Could not delete the agent'),
+  categoryStats: () =>
+    call<CategoryStats[]>(() => apiClient.get(`${base}/ticket-category-stats`), 'Could not load categories'),
+  saveCategory: (id: string | null, body: CategoryInput) =>
+    call<CategoryStats>(
+      () => (id ? apiClient.put(`${base}/tickets/categories/${id}`, body) : apiClient.post(`${base}/tickets/categories`, body)),
+      'Could not save the category',
+    ),
+  deleteCategory: (id: string) =>
+    call<unknown>(() => apiClient.delete(`${base}/tickets/categories/${id}`), 'Could not delete the category'),
   categories: async (): Promise<Array<{ id: string; name: string }>> => {
     const res = await call<any>(() => apiClient.get(`${base}/tickets/categories`), 'Could not load categories');
     return Array.isArray(res) ? res : res?.data ?? [];

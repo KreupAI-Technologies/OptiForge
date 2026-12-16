@@ -5,6 +5,7 @@ import { nextDocumentNumberPrisma } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SupportAgent } from '../entities/support-agent.entity';
+import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 import { SLATrackingService } from './sla-tracking.service';
 
 const actor = () => TenantContext.current()?.username ?? 'system';
@@ -58,6 +59,7 @@ export class SupportDeskService {
     private readonly prisma: PrismaService,
     private readonly sla: SLATrackingService,
     @InjectRepository(SupportAgent) private readonly agents: Repository<SupportAgent>,
+    @InjectRepository(SupportTicketCategory) private readonly categories: Repository<SupportTicketCategory>,
   ) {}
 
   async list(f: TicketFilters = {}) {
@@ -107,7 +109,7 @@ export class SupportDeskService {
     let priority = input.priority;
     let category: any = null;
     if (input.categoryId) {
-      category = await this.prisma.ticketCategory.findFirst({ where: { id: input.categoryId } });
+      category = await this.categories.findOne({ where: { id: input.categoryId } });
       if (!category) throw new BadRequestException('Category not found');
       priority = priority ?? category.defaultPriority;
     }
@@ -404,6 +406,79 @@ export class SupportDeskService {
       targets: settings.configs,
       usingDefaults: !settings.saved,
     };
+  }
+
+  /** Each agent's live load and results from their tickets. */
+  async agentStats(now = new Date()) {
+    const [agents, tickets] = await Promise.all([
+      this.agents.find({ order: { name: 'ASC' } }),
+      this.prisma.supportTicket.findMany({
+        where: { isActive: true, assignedAgentId: { not: null } },
+        select: {
+          assignedAgentId: true,
+          status: true,
+          createdAt: true,
+          firstResponseAt: true,
+          resolvedAt: true,
+          resolutionDue: true,
+          resolutionBreached: true,
+          firstResponseBreached: true,
+          csatScore: true,
+        },
+      }),
+    ]);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const today = now.toDateString();
+    const avg = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
+    return agents.map((a) => {
+      const rows = tickets.filter((t) => t.assignedAgentId === a.id);
+      const resolved = rows.filter((t) => t.resolvedAt);
+      const responded = rows.filter((t) => t.firstResponseAt);
+      const rated = rows.filter((t) => t.csatScore != null);
+      return {
+        ...a,
+        openTickets: rows.filter((t) => OPEN.includes(t.status as TicketStatus)).length,
+        overdueTickets: rows.filter(
+          (t) => OPEN.includes(t.status as TicketStatus) && (t.resolutionBreached || (t.resolutionDue && now > new Date(t.resolutionDue))),
+        ).length,
+        resolvedToday: resolved.filter((t) => new Date(t.resolvedAt!).toDateString() === today).length,
+        resolvedThisMonth: resolved.filter((t) => new Date(t.resolvedAt!) >= monthStart).length,
+        averageResolutionMinutes: avg(resolved.map((t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000)),
+        averageFirstResponseMinutes: avg(
+          responded.map((t) => (new Date(t.firstResponseAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000),
+        ),
+        csat: rated.length ? Math.round((rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length) * 10) / 10 : null,
+        slaCompliance: resolved.length
+          ? Math.round((resolved.filter((t) => !t.resolutionBreached && !t.firstResponseBreached).length / resolved.length) * 100)
+          : null,
+      };
+    });
+  }
+
+  /** Ticket counts, open load, breaches and resolution time per category. */
+  async categoryStats() {
+    const [cats, tickets] = await Promise.all([
+      this.categories.find({ order: { name: 'ASC' } }),
+      this.prisma.supportTicket.findMany({
+        where: { isActive: true },
+        select: { categoryId: true, status: true, createdAt: true, resolvedAt: true, resolutionBreached: true, firstResponseBreached: true },
+      }),
+    ]);
+    const agentIds = cats.map((c) => c.defaultAgentId).filter((x): x is string => !!x);
+    const agents = agentIds.length ? await this.agents.findByIds(agentIds) : [];
+    return cats.map((c) => {
+      const rows = tickets.filter((t) => t.categoryId === c.id);
+      const done = rows.filter((t) => t.resolvedAt);
+      const mins = done.map((t) => (new Date(t.resolvedAt!).getTime() - new Date(t.createdAt).getTime()) / 60_000);
+      return {
+        ...c,
+        defaultAgentName: agents.find((a) => a.id === c.defaultAgentId)?.name ?? null,
+        tickets: rows.length,
+        open: rows.filter((t) => OPEN.includes(t.status as TicketStatus)).length,
+        breached: rows.filter((t) => t.resolutionBreached || t.firstResponseBreached).length,
+        averageResolutionMinutes: mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null,
+      };
+    });
   }
 
   // ─── internals ─────────────────────────────────────────────────────────────
