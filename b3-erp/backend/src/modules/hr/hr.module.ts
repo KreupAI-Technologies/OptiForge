@@ -385,7 +385,6 @@ import { DesignationSeederService } from './services/designation-seeder.service'
 import { EmployeeSeederService } from './services/employee-seeder.service';
 import { HolidaySeederService } from './services/holiday-seeder.service';
 import { LeaveTypeSeederService } from './services/leave-type-seeder.service';
-import { OffboardingService } from './services/offboarding.service';
 import { OnboardingService } from './services/onboarding.service';
 import { PayrollSeederService } from './services/payroll-seeder.service';
 import { ProbationService } from './services/probation.service';
@@ -430,11 +429,13 @@ import { TrainingReportService } from './services/training-report.service';
 import { PrismaModule } from '../prisma/prisma.module';
 
 import { RecruitmentModule } from './recruitment/recruitment.module';
+import { ExitModule } from './exits/exit.module';
 
 @Module({
   imports: [
     PrismaModule,
     RecruitmentModule,
+    ExitModule,
     TypeOrmModule.forFeature([
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,
@@ -833,7 +834,6 @@ import { RecruitmentModule } from './recruitment/recruitment.module';
     OnboardingService,
     OvertimeSettingsService,
     ProbationService,
-    OffboardingService,
     SkillCategoryService,
     SkillService,
     ProficiencyLevelService,
@@ -881,7 +881,6 @@ import { RecruitmentModule } from './recruitment/recruitment.module';
     OnboardingService,
     OvertimeSettingsService,
     ProbationService,
-    OffboardingService,
     SkillCategoryService,
     SkillService,
     ProficiencyLevelService,
