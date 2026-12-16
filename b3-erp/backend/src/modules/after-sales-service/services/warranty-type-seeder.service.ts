@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WarrantyTypeEntity, WarrantyTypeStatus, WarrantyCoverageType } from '../entities/warranty-type.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class WarrantyTypeSeederService implements OnModuleInit {
+export class WarrantyTypeSeederService {
   private readonly logger = new Logger(WarrantyTypeSeederService.name);
 
   constructor(
@@ -12,9 +14,7 @@ export class WarrantyTypeSeederService implements OnModuleInit {
     private readonly warrantyTypeRepository: Repository<WarrantyTypeEntity>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedWarrantyTypes();
   }
 

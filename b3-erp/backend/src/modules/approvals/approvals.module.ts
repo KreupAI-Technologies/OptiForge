@@ -1,4 +1,4 @@
-import { Module, OnModuleInit } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
     ApprovalChain,
@@ -32,19 +32,4 @@ import { NotificationsModule } from '../notifications/notifications.module';
     providers: [ApprovalChainService, ApprovalWorkflowService, ApprovalChainSeederService],
     exports: [ApprovalChainService, ApprovalWorkflowService, ApprovalChainSeederService],
 })
-export class ApprovalsModule implements OnModuleInit {
-    constructor(private readonly chainService: ApprovalChainService) { }
-
-    /**
-     * Initialize default approval chains on module startup
-     */
-    async onModuleInit() {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
-        try {
-            await this.chainService.initializeDefaultChains();
-        } catch (error) {
-            console.error('Failed to initialize approval chains:', error);
-        }
-    }
-}
+export class ApprovalsModule {}

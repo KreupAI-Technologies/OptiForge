@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CabinetMarkingTask } from '../entities/cabinet-marking-task.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class CabinetMarkingSeederService implements OnModuleInit {
+export class CabinetMarkingSeederService {
   private readonly logger = new Logger(CabinetMarkingSeederService.name);
 
   constructor(
@@ -12,9 +14,7 @@ export class CabinetMarkingSeederService implements OnModuleInit {
     private readonly repo: Repository<CabinetMarkingTask>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     try {
       const count = await this.repo.count();
       if (count > 0) return;

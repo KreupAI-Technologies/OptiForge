@@ -42,8 +42,8 @@ services:
       # Real deployments keep separation of duties on (the default).
       - key: ALLOW_SELF_APPROVAL
         value: "true"
-      # DB is already populated; boot-time seeders re-run Prisma against tables
-      # that don't exist and crash boot once a company row exists. Keep them off.
+      # DB is already populated. Company defaults are created when a company is
+      # added; the boot pass that tops up every company stays off here.
       - key: SEED_ON_BOOT
         value: "false"
       # TypeORM uses DATABASE_URL with TLS and verifies Neon's certificate (public CA)

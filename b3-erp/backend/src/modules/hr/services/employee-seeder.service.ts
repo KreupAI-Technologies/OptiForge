@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -12,6 +12,7 @@ import {
 import { Department } from '../entities/department.entity';
 import { Designation } from '../entities/designation.entity';
 import { Shift } from '../entities/shift.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface DemoEmployeeData {
   firstName: string;
@@ -25,8 +26,9 @@ interface DemoEmployeeData {
   basicSalary: number;
 }
 
+@CompanySeeder('demo', 50)
 @Injectable()
-export class EmployeeSeederService implements OnModuleInit {
+export class EmployeeSeederService {
   private readonly logger = new Logger(EmployeeSeederService.name);
 
   constructor(
@@ -40,11 +42,9 @@ export class EmployeeSeederService implements OnModuleInit {
     private readonly shiftRepository: Repository<Shift>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
-    // Delay to ensure departments, designations, and shifts are seeded first
-    setTimeout(() => this.seedEmployees(), 4000);
+  async seedCompany(): Promise<void> {
+    // Departments, designations and shifts are reference seeders, which run first.
+    await this.seedEmployees();
   }
 
   async seedEmployees(): Promise<void> {

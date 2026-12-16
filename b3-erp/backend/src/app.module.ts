@@ -13,6 +13,7 @@ import { AccessLogMiddleware } from './common/middleware/access-log.middleware';
 import { AuditSubscriber, AuditTrailModule, installAuditQueryHooks } from './common/audit';
 import { CorrelationIdMiddleware } from './common/middleware/correlation-id.middleware';
 import { PersistenceModule } from './common/persistence/persistence.module';
+import { SeedingModule } from './common/seeding/seeding.module';
 import { RequestIntegrityInterceptor } from './common/request-integrity';
 import { installTenantQueryFilter, TenantInterceptor, TenantSubscriber } from './common/tenancy';
 import { SegregationOfDutiesSubscriber } from './common/approvals/segregation-of-duties.subscriber';
@@ -120,6 +121,7 @@ installAuditQueryHooks();
       inject: [ConfigService],
     }),
     PersistenceModule,
+    SeedingModule,
 
     // Bull Queue
     BullModule.forRootAsync({

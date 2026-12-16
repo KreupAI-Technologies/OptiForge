@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project, ProjectStatus, ProjectPriority } from '../../project/entities/project.entity';
@@ -6,9 +6,11 @@ import { Invoice, InvoiceType, InvoiceStatus } from '../../finance/entities/invo
 import { PurchaseOrder, POStatus } from '../../procurement/entities/purchase-order.entity';
 import { TimeLog } from '../entities/time-log.entity';
 import { ProjectFinancialsService } from './project-financials.service';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class ProjectFinanceSeederService implements OnModuleInit {
+export class ProjectFinanceSeederService {
     constructor(
         @InjectRepository(Project)
         private projectRepository: Repository<Project>,
@@ -21,9 +23,7 @@ export class ProjectFinanceSeederService implements OnModuleInit {
         private financialsService: ProjectFinancialsService,
     ) { }
 
-    async onModuleInit() {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    async seedCompany(): Promise<void> {
         await this.seedFinanceData();
     }
 

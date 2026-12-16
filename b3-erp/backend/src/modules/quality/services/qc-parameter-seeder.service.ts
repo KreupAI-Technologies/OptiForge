@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { QCParameter, ParameterType, ParameterDataType, ParameterCriticality } from '../entities/qc-parameter.entity';
 import { QCTemplate } from '../entities/qc-template.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface ParameterDefinition {
   parameterCode: string;
@@ -21,8 +22,9 @@ interface ParameterDefinition {
   testMethod?: string;
 }
 
+@CompanySeeder('reference', 30)
 @Injectable()
-export class QCParameterSeederService implements OnModuleInit {
+export class QCParameterSeederService {
   private readonly logger = new Logger(QCParameterSeederService.name);
 
   // Master parameter definitions that can be added to templates
@@ -171,9 +173,7 @@ export class QCParameterSeederService implements OnModuleInit {
     private readonly qcTemplateRepository: Repository<QCTemplate>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedParametersForTemplates();
   }
 

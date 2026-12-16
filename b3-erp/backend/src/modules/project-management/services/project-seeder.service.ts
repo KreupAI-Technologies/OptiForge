@@ -1,12 +1,14 @@
 
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project, ProjectStatus, ProjectPriority } from '../../project/entities/project.entity';
 import { ProjectAttachment, AttachmentCategory } from '../../project/entities/project-attachment.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 60)
 @Injectable()
-export class ProjectSeederService implements OnModuleInit {
+export class ProjectSeederService {
     constructor(
         @InjectRepository(Project)
         private projectRepository: Repository<Project>,
@@ -14,9 +16,7 @@ export class ProjectSeederService implements OnModuleInit {
         private attachmentRepository: Repository<ProjectAttachment>,
     ) { }
 
-    async onModuleInit() {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    async seedCompany(): Promise<void> {
         await this.seedProjects();
     }
 

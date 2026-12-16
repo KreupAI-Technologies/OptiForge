@@ -1,24 +1,20 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CompanySeeder, seedCompanyId } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class SupportSeederService implements OnModuleInit {
+export class SupportSeederService {
     private readonly logger = new Logger(SupportSeederService.name);
 
     constructor(private readonly prisma: PrismaService) {}
 
-    async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    async seedCompany(): Promise<void> {
         await this.seedSupportData();
     }
 
     async seedSupportData(): Promise<void> {
-        const company = await this.prisma.company.findFirst();
-        if (!company) {
-            this.logger.warn('No company found. Skipping support seeding.');
-            return;
-        }
+        const company = { id: seedCompanyId() };
 
         await this.seedChannels(company.id);
         await this.seedRoutingRules(company.id);

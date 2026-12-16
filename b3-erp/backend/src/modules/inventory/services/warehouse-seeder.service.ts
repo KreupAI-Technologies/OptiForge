@@ -1,18 +1,18 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { WarehouseType, WarehouseStatus } from '../entities/warehouse.entity';
+import { CompanySeeder, seedCompanyId } from '../../../common/seeding';
 
+@CompanySeeder('demo', 40)
 @Injectable()
-export class WarehouseSeederService implements OnModuleInit {
+export class WarehouseSeederService {
   private readonly logger = new Logger(WarehouseSeederService.name);
 
   constructor(
     private readonly prisma: PrismaService,
   ) { }
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedWarehouses();
   }
 
@@ -42,7 +42,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['Loading Dock', 'Forklift', 'CCTV', 'Fire Safety'],
         createdBy: 'system',
-        companyId: 'SYSTEM', // Added missing required fields
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-RM',
@@ -66,7 +66,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['Loading Dock', 'Forklift', 'CCTV'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-FG',
@@ -90,7 +90,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['Loading Dock', 'Forklift', 'CCTV', 'Climate Control'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-WIP',
@@ -114,7 +114,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['Forklift', 'CCTV'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-QC',
@@ -138,7 +138,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['Climate Control', 'CCTV', 'Lab Access'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-REJ',
@@ -162,7 +162,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['CCTV', 'Safety Equipment'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
       {
         warehouseCode: 'WH-SPARE',
@@ -186,7 +186,7 @@ export class WarehouseSeederService implements OnModuleInit {
         currentUtilization: 0,
         facilities: ['CCTV', 'Tool Room'],
         createdBy: 'system',
-        companyId: 'SYSTEM',
+        companyId: seedCompanyId(),
       },
     ];
 

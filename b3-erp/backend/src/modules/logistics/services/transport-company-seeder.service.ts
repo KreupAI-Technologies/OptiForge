@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -7,6 +7,7 @@ import {
   TransportCompanyStatus,
   ServiceType,
 } from '../entities/transport-company.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface TransportCompanySeedData {
   companyCode: string;
@@ -16,8 +17,9 @@ interface TransportCompanySeedData {
   description?: string;
 }
 
+@CompanySeeder('demo', 40)
 @Injectable()
-export class TransportCompanySeederService implements OnModuleInit {
+export class TransportCompanySeederService {
   private readonly logger = new Logger(TransportCompanySeederService.name);
 
   private readonly transportCompanies: TransportCompanySeedData[] = [
@@ -77,9 +79,7 @@ export class TransportCompanySeederService implements OnModuleInit {
     private readonly transportCompanyRepository: Repository<TransportCompany>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seed();
   }
 

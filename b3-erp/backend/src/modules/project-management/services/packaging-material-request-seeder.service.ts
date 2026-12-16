@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PackagingMaterialRequest } from '../entities/packaging-material-request.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class PackagingMaterialRequestSeederService implements OnModuleInit {
+export class PackagingMaterialRequestSeederService {
   private readonly logger = new Logger(PackagingMaterialRequestSeederService.name);
 
   constructor(
@@ -12,9 +14,7 @@ export class PackagingMaterialRequestSeederService implements OnModuleInit {
     private readonly repo: Repository<PackagingMaterialRequest>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     try {
       const count = await this.repo.count();
       if (count > 0) {
@@ -23,7 +23,6 @@ export class PackagingMaterialRequestSeederService implements OnModuleInit {
 
       const demo: Partial<PackagingMaterialRequest>[] = [
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           materialId: 'PKG-CRATE-001',
           materialName: 'Heavy-Duty Wooden Crate (Large)',
@@ -36,7 +35,6 @@ export class PackagingMaterialRequestSeederService implements OnModuleInit {
           notes: 'Out of stock — required for large equipment crating.',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           materialId: 'PKG-WRAP-002',
           materialName: 'Industrial Stretch Wrap Roll',
@@ -49,7 +47,6 @@ export class PackagingMaterialRequestSeederService implements OnModuleInit {
           notes: 'Low stock replenishment for wrapping station.',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           materialId: 'PKG-PROT-003',
           materialName: 'Corner Edge Protectors',
@@ -62,7 +59,6 @@ export class PackagingMaterialRequestSeederService implements OnModuleInit {
           notes: 'Protection for stainless-steel panels in transit.',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           materialId: 'PKG-BRAND-004',
           materialName: 'Branded Shipping Labels',

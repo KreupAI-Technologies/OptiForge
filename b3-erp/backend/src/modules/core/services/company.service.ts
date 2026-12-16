@@ -1,18 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like } from 'typeorm';
 import { Company } from '../entities/company.entity';
+import { CompanyProvisioningService } from '../../../common/seeding/company-provisioning.service';
 
 @Injectable()
 export class CompanyService {
     constructor(
         @InjectRepository(Company)
         private readonly companyRepository: Repository<Company>,
+        @Optional() private readonly provisioning?: CompanyProvisioningService,
     ) { }
 
+    /** Creates the company and gives it its own default data (chart of accounts, taxes, statuses...). */
     async create(createCompanyDto: any): Promise<Company> {
-        const company = this.companyRepository.create(createCompanyDto as object); // Force object context? Or just Company
-        return this.companyRepository.save(company);
+        const company = await this.companyRepository.save(
+            this.companyRepository.create(createCompanyDto as object),
+        ) as unknown as Company;
+        await this.provisioning?.provision(company.id);
+        return company;
     }
 
     async findAll(query: any = {}): Promise<Company[]> {

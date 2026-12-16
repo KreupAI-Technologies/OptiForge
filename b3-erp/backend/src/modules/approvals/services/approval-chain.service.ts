@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ApprovalChain, ApprovalLevel } from '../entities';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 5)
 @Injectable()
 export class ApprovalChainService {
     constructor(
@@ -118,6 +120,11 @@ export class ApprovalChainService {
             relations: ['levels'],
             order: { createdAt: 'DESC' },
         });
+    }
+
+    /** Default approval chains for a new company (see CompanyProvisioningService). */
+    seedCompany(): Promise<void> {
+        return this.initializeDefaultChains();
     }
 
     /**

@@ -1,15 +1,17 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ApprovalChain, ApprovalLevel } from '../entities';
+import { CompanySeeder } from '../../../common/seeding';
 
 /**
  * Seeder service for approval chain templates
  * Seeds predefined approval chains for Sales Orders, Purchase Orders, Leave, and Expense Claims
  * Following INR currency thresholds
  */
+@CompanySeeder('reference', 10)
 @Injectable()
-export class ApprovalChainSeederService implements OnModuleInit {
+export class ApprovalChainSeederService {
   private readonly logger = new Logger(ApprovalChainSeederService.name);
 
   constructor(
@@ -19,9 +21,7 @@ export class ApprovalChainSeederService implements OnModuleInit {
     private readonly levelRepository: Repository<ApprovalLevel>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedAll();
   }
 

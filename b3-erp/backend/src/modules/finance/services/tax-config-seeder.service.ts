@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TaxMaster, TaxType, TaxCategory } from '../entities/tax.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface TaxSeed {
   taxCode: string;
@@ -265,8 +266,9 @@ const ALL_TAXES: TaxSeed[] = [
   ...TDS_TAXES,
 ];
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class TaxConfigSeederService implements OnModuleInit {
+export class TaxConfigSeederService {
   private readonly logger = new Logger(TaxConfigSeederService.name);
 
   constructor(
@@ -278,9 +280,7 @@ export class TaxConfigSeederService implements OnModuleInit {
    * Automatically seeds tax configurations on module initialization
    * This is idempotent - only creates records that don't exist
    */
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     this.logger.log('TaxConfigSeederService initializing...');
     try {
       const existingCount = await this.taxMasterRepository.count();

@@ -31,7 +31,9 @@ const RAW_SQL = /\.(query|\$queryRaw|\$queryRawUnsafe|\$executeRaw|\$executeRawU
 const REVIEWED_RAW_SQL: Record<string, string> = {
   'common/numbering/next-sequential-number.ts':
     'advisory lock + MAX of a document number; no rows returned',
-  'common/numbering/next-sequential-number-prisma.ts': 'same, for Prisma transactions',
+  'common/numbering/next-sequential-number-prisma.ts': 'same, for Prisma transactions, per company',
+  'common/seeding/company-provisioning.service.ts':
+    'lists active companies (core_companies is global)',
   'common/persistence/document-store.ts': 'row lock by primary key inside a scoped repository',
   'modules/after-sales-service/services/after-sales-management.service.ts': 'filters by company_id',
   'modules/after-sales-service/services/parts-movement.service.ts': 'document numbering only',
@@ -41,7 +43,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/logistics/services/consolidation.service.ts': 'document numbering only',
   'modules/portal/services/portal-document.service.ts': 'filters by companyId',
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
-  'modules/production/services/simulation-scenario.service.ts': "filters work_orders by the caller's companyId",
+  'modules/production/services/simulation-scenario.service.ts':
+    "filters work_orders by the caller's companyId",
 };
 
 describe('company isolation ratchets', () => {

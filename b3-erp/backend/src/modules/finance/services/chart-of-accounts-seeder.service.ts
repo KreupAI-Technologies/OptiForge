@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
@@ -6,9 +6,11 @@ import {
   DEFAULT_CHART_OF_ACCOUNTS,
   DefaultAccount,
 } from '../data/default-chart-of-accounts.data';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class ChartOfAccountsSeederService implements OnModuleInit {
+export class ChartOfAccountsSeederService {
   private readonly logger = new Logger(ChartOfAccountsSeederService.name);
 
   constructor(
@@ -20,9 +22,7 @@ export class ChartOfAccountsSeederService implements OnModuleInit {
    * Automatically seeds chart of accounts on module initialization
    * This is idempotent - only creates accounts if none exist
    */
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     this.logger.log('ChartOfAccountsSeederService initializing...');
     try {
       const existingCount = await this.chartOfAccountsRepository.count();

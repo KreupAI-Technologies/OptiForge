@@ -1,10 +1,12 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ComplianceRequirement } from '../entities/compliance-requirement.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class ComplianceRequirementService implements OnModuleInit {
+export class ComplianceRequirementService {
   constructor(
     @InjectRepository(ComplianceRequirement)
     private readonly repository: Repository<ComplianceRequirement>,
@@ -12,9 +14,7 @@ export class ComplianceRequirementService implements OnModuleInit {
 
   // Seed a small demo catalog on first boot when the table is empty so the
   // compliance page has data immediately. Fixed rows keep this idempotent.
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     try {
       const count = await this.repository.count();
       if (count > 0) return;

@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CostCenter } from '../entities/cost-accounting.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface CostCenterSeed {
   costCenterCode: string;
@@ -103,8 +104,9 @@ const DEFAULT_COST_CENTERS: CostCenterSeed[] = [
   },
 ];
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class CostCenterSeederService implements OnModuleInit {
+export class CostCenterSeederService {
   private readonly logger = new Logger(CostCenterSeederService.name);
 
   constructor(
@@ -116,9 +118,7 @@ export class CostCenterSeederService implements OnModuleInit {
    * Automatically seeds cost centers on module initialization
    * This is idempotent - only creates records that don't exist
    */
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     this.logger.log('CostCenterSeederService initializing...');
     try {
       const existingCount = await this.costCenterRepository.count();
