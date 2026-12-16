@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService, PmCommissioningRecord } from '@/services/ProjectManagementService';
+import { exportToCsv } from '@/lib/export';
 import { Plus, Search, Eye, Edit, Wrench, CheckCircle, XCircle, Clock, Calendar, MapPin, Download, Filter, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 
 interface Commissioning {
@@ -189,7 +190,29 @@ export default function CommissioningPage() {
           <option value="failed">Failed</option>
           <option value="rescheduled">Rescheduled</option>
         </select>
-        <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+        <button
+          onClick={() =>
+            exportToCsv(`commissioning-${new Date().toISOString().slice(0, 10)}`, filteredCommissioning, [
+              { key: 'projectCode', label: 'Project Code' },
+              { key: 'projectName', label: 'Project' },
+              { key: 'siteLocation', label: 'Site' },
+              { key: 'commissioningDate', label: 'Commissioning Date' },
+              { key: 'commissioningEngineer', label: 'Engineer' },
+              { key: 'status', label: 'Status' },
+              { key: 'testsPassed', label: 'Tests Passed' },
+              { key: 'totalTests', label: 'Total Tests' },
+              { key: 'commissionedEquipment', label: 'Equipment Commissioned' },
+              { key: 'equipmentCount', label: 'Equipment Count' },
+              { key: 'issuesFound', label: 'Issues Found' },
+              { key: 'resolvedIssues', label: 'Issues Resolved' },
+              { key: 'clientRepresentative', label: 'Client Representative' },
+              { key: 'documentStatus', label: 'Documents' },
+              { key: 'handoverDate', label: 'Handover Date' },
+            ])
+          }
+          disabled={filteredCommissioning.length === 0}
+          className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+        >
           <Download className="h-5 w-5" />
           <span>Export</span>
         </button>

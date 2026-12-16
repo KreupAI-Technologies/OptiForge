@@ -7,9 +7,11 @@ import { SiteIssueEntity } from '../entities/site-issue.entity';
 import { ProjectTask } from '../entities/project-task.entity';
 import { Project, ProjectStatus } from '../../project/entities/project.entity';
 import { Invoice, InvoiceStatus } from '../../finance/entities/invoice.entity';
+import { ToolDeployment, ToolDeploymentStatus } from '../entities/tool-deployment.entity';
+import { HandoverChecklistStep, HandoverStepStatus } from '../entities/handover-checklist-step.entity';
 
 export interface ClosureOpenItem {
-    key: 'installation' | 'snags' | 'tasks' | 'billing';
+    key: 'installation' | 'snags' | 'tasks' | 'billing' | 'tools';
     label: string;
     open: number;
 }
@@ -38,22 +40,30 @@ export class ProjectClosureService {
         private taskRepository: Repository<ProjectTask>,
         @InjectRepository(Invoice)
         private invoiceRepository: Repository<Invoice>,
+        @InjectRepository(ToolDeployment)
+        private toolRepository?: Repository<ToolDeployment>,
+        @InjectRepository(HandoverChecklistStep)
+        private stepRepository?: Repository<HandoverChecklistStep>,
     ) { }
 
     async openItems(projectId: string): Promise<ClosureOpenItem[]> {
-        const [installation, snags, tasks, unpaid] = await Promise.all([
+        const [installation, snags, tasks, unpaid, toolsOnSite] = await Promise.all([
             this.installationRepository.count({ where: { projectId, status: Not(InstallationStatus.DONE) } }),
             this.siteIssueRepository.count({ where: { projectId, status: Not(In(CLOSED_ISSUE)) } }),
             this.taskRepository.count({ where: { projectId, status: Not(In(CLOSED_TASK)) } }),
             this.invoiceRepository.count({
                 where: { projectId, status: Not(In(NOT_BILLED)), balanceAmount: MoreThan(0) },
             }),
+            this.toolRepository
+                ? this.toolRepository.count({ where: { projectId, status: ToolDeploymentStatus.ISSUED } })
+                : Promise.resolve(0),
         ]);
         return [
             { key: 'installation', label: 'Installation tasks not done', open: installation },
             { key: 'snags', label: 'Open site issues / snags', open: snags },
             { key: 'tasks', label: 'Open project tasks', open: tasks },
             { key: 'billing', label: 'Invoices with a balance due', open: unpaid },
+            { key: 'tools', label: 'Tools still on site', open: toolsOnSite },
         ];
     }
 
@@ -117,7 +127,35 @@ export class ProjectClosureService {
             if (!project.endDate) project.endDate = new Date();
             await this.projectRepository.save(project);
         }
+        await this.completeSteps(
+            cert.projectId,
+            ['Final Approval Obtained', 'Client Signature Captured', 'Project Closed'],
+            `Signed by ${cert.clientSignatory} (${cert.signatoryTitle})`,
+        );
         return saved;
+    }
+
+    /** Internal closure review after sign-off: rating and lessons learned on the signed certificate. */
+    async recordClosureFeedback(projectId: string, data: { rating?: number; feedback?: string }): Promise<HandoverCertificate> {
+        const cert = await this.getCertificate(projectId);
+        if (!cert || cert.status !== HandoverStatus.SIGNED) {
+            throw new BadRequestException('The client must sign the handover certificate before the project is closed.');
+        }
+        if (data.rating !== undefined) cert.closureRating = data.rating;
+        if (data.feedback !== undefined) cert.closureFeedback = data.feedback;
+        return this.certificateRepository.save(cert);
+    }
+
+    private async completeSteps(projectId: string, titles: string[], notes: string) {
+        if (!this.stepRepository) return;
+        const steps = await this.stepRepository.find({ where: { projectId, title: In(titles) } });
+        for (const step of steps) {
+            if (step.status === HandoverStepStatus.COMPLETED) continue;
+            step.status = HandoverStepStatus.COMPLETED;
+            step.completedAt = new Date();
+            step.notes = step.notes || notes;
+            await this.stepRepository.save(step);
+        }
     }
 
     async getCertificate(projectId: string): Promise<HandoverCertificate | null> {

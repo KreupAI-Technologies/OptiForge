@@ -45,18 +45,42 @@ function TeamAssignmentPageContent() {
     const [projectSearch, setProjectSearch] = useState('');
     const [isLoadingProjects, setIsLoadingProjects] = useState(true);
 
-    const [installers, setInstallers] = useState<Installer[]>([
-        { id: '1', name: 'Rajesh Kumar', role: 'Lead', skills: ['Carpentry', 'Plumbing'], status: 'Available' },
-        { id: '2', name: 'Suresh Babu', role: 'Technician', skills: ['Electrical', 'Assembly'], status: 'Available' },
-        { id: '3', name: 'Mohan S', role: 'Helper', skills: ['Material Handling'], status: 'Available' },
-    ]);
+    const [installers, setInstallers] = useState<Installer[]>([]);
+    const [isLoadingInstallers, setIsLoadingInstallers] = useState(true);
+    const [installerSearch, setInstallerSearch] = useState('');
+    const [leadId, setLeadId] = useState<string | null>(null);
 
     const [assignedTeam, setAssignedTeam] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         loadProjects();
+        loadInstallers();
     }, []);
+
+    /** Installers are active employees from HR. */
+    const loadInstallers = async () => {
+        setIsLoadingInstallers(true);
+        try {
+            const rows = await projectManagementService.getHrEmployeesRaw();
+            setInstallers(
+                (Array.isArray(rows) ? rows : [])
+                    .filter((e: any) => !['inactive', 'terminated', 'resigned', 'relieved'].includes(String(e.status ?? '').toLowerCase()))
+                    .map((e: any) => ({
+                        id: String(e.id),
+                        name: e.fullName || [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode || 'Employee',
+                        role: e.designation?.name ?? e.designationName ?? e.employeeCode ?? 'Technician',
+                        skills: [e.department?.name ?? e.departmentName, e.workLocation].filter(Boolean),
+                        status: 'Available' as const,
+                    })),
+            );
+        } catch (error) {
+            console.error('Error loading installers:', error);
+            setInstallers([]);
+        } finally {
+            setIsLoadingInstallers(false);
+        }
+    };
 
     useEffect(() => {
         if (!selectedProject) {
@@ -68,8 +92,10 @@ function TeamAssignmentPageContent() {
                 const existing = await projectManagementService.getInstallationTeam(selectedProject.id);
                 const ids = (existing || [])
                     .map((m: any) => String(m.installerId ?? ''))
-                    .filter((id: string) => installers.some(i => i.id === id));
+                    .filter(Boolean);
                 setAssignedTeam(ids);
+                const lead = (existing || []).find((m: any) => String(m.role ?? '').toLowerCase() === 'lead');
+                setLeadId(lead ? String(lead.installerId) : null);
             } catch (error) {
                 console.error('Error loading existing team:', error);
             }
@@ -116,6 +142,7 @@ function TeamAssignmentPageContent() {
         setAssignedTeam(prev =>
             prev.includes(id) ? prev.filter(m => m !== id) : [...prev, id]
         );
+        if (leadId === id) setLeadId(null);
     };
 
     const handleConfirmAssignment = async () => {
@@ -127,8 +154,8 @@ function TeamAssignmentPageContent() {
                 .map(i => ({
                     installerId: i.id,
                     installerName: i.name,
-                    role: i.role.toLowerCase(),
-                    skills: i.skills,
+                    role: i.id === (leadId ?? assignedTeam[0]) ? 'lead' : 'member',
+                    skills: [i.role, ...i.skills],
                 }));
             await projectManagementService.assignInstallationTeam(selectedProject.id, { members });
             toast({
@@ -201,7 +228,12 @@ function TeamAssignmentPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -244,10 +276,33 @@ function TeamAssignmentPageContent() {
             <Card>
                 <CardHeader>
                     <CardTitle>Available Installers</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                        Click to add to the crew; the star marks the team lead (defaults to the first selected).
+                    </p>
+                    <input
+                        type="text"
+                        placeholder="Search employees..."
+                        value={installerSearch}
+                        onChange={(e) => setInstallerSearch(e.target.value)}
+                        className="mt-2 w-full px-3 py-2 border rounded-lg text-sm"
+                    />
                 </CardHeader>
                 <CardContent>
                     <div className="space-y-3">
-                        {installers.map((installer) => (
+                        {isLoadingInstallers && (
+                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Loader2 className="h-4 w-4 animate-spin" /> Loading employees...
+                            </div>
+                        )}
+                        {!isLoadingInstallers && installers.length === 0 && (
+                            <div className="text-sm text-muted-foreground">No active employees found in HR.</div>
+                        )}
+                        {installers
+                            .filter((i) => {
+                                const q = installerSearch.trim().toLowerCase();
+                                return !q || i.name.toLowerCase().includes(q) || i.role.toLowerCase().includes(q) || assignedTeam.includes(i.id);
+                            })
+                            .map((installer) => (
                             <div
                                 key={installer.id}
                                 className={`p-4 rounded-lg border cursor-pointer hover:bg-muted/50 ${assignedTeam.includes(installer.id) ? 'border-orange-600 bg-orange-50' : ''}`}
@@ -263,7 +318,17 @@ function TeamAssignmentPageContent() {
                                             <div className="text-sm text-muted-foreground">{installer.role}</div>
                                         </div>
                                     </div>
-                                    <div className="flex gap-2">
+                                    <div className="flex gap-2 items-center">
+                                        {assignedTeam.includes(installer.id) && (
+                                            <button
+                                                type="button"
+                                                aria-label="Make team lead"
+                                                onClick={(e) => { e.stopPropagation(); setLeadId(installer.id); }}
+                                                className={`text-lg leading-none ${installer.id === (leadId ?? assignedTeam[0]) ? 'text-orange-500' : 'text-gray-300 hover:text-orange-400'}`}
+                                            >
+                                                ★
+                                            </button>
+                                        )}
                                         {installer.skills.map(skill => (
                                             <Badge key={skill} variant="secondary">{skill}</Badge>
                                         ))}

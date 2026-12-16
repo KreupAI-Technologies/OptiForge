@@ -90,6 +90,12 @@ export class SignHandoverDto {
   @IsString()
   @MaxLength(255)
   title: string;
+
+  /** Drawn signature from the client approval page (data URL); accepted, not stored yet. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500000)
+  signatureData?: string;
 }
 
 export class AddNestingAssetDto {

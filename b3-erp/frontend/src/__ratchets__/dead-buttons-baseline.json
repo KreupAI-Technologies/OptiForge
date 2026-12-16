@@ -115,7 +115,6 @@
   "app/(modules)/project-management/tasks/page.tsx": 3,
   "app/(modules)/project-management/templates/page.tsx": 1,
   "app/(modules)/project-management/view/[id]/page.tsx": 1,
-  "app/(modules)/projects/commissioning/page.tsx": 1,
   "app/(modules)/projects/page.tsx": 3,
   "app/(modules)/projects/planning/page.tsx": 1,
   "app/(modules)/support/analytics/csat/page.tsx": 2,

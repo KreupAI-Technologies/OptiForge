@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { Shell } from '@/components/sales/DialogShell';
 import {
     CheckCircle,
     Camera,
@@ -55,6 +56,12 @@ function ClientHandoverPageContent() {
     const [closureError, setClosureError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [updatingStepId, setUpdatingStepId] = useState<string | null>(null);
+    const [gate, setGate] = useState<any | null>(null);
+    const [certificate, setCertificate] = useState<any | null>(null);
+    const [signOpen, setSignOpen] = useState(false);
+    const [signForm, setSignForm] = useState({ signatory: '', title: '' });
+    const [signBusy, setSignBusy] = useState(false);
+    const [signError, setSignError] = useState<string | null>(null);
 
     useEffect(() => {
         loadProjects();
@@ -63,7 +70,10 @@ function ClientHandoverPageContent() {
     useEffect(() => {
         if (selectedProject) {
             loadChecklist(selectedProject);
+            loadHandover(selectedProject.id);
         } else {
+            setGate(null);
+            setCertificate(null);
             setSteps([]);
             setClosureError(null);
         }
@@ -92,6 +102,43 @@ function ClientHandoverPageContent() {
             setSteps([]);
         } finally {
             setIsLoadingClosure(false);
+        }
+    };
+
+    const loadHandover = async (projectId: string) => {
+        try {
+            const [status, cert] = await Promise.all([
+                projectManagementService.getProjectClosureStatus(projectId),
+                projectManagementService.getHandoverCertificate(projectId),
+            ]);
+            setGate(status);
+            setCertificate(cert);
+        } catch (error) {
+            console.error('Error loading handover status:', error);
+        }
+    };
+
+    const handleSign = async () => {
+        if (!certificate) return;
+        if (signForm.signatory.trim().length < 2 || signForm.title.trim().length < 2) {
+            setSignError('Enter the client signatory name and title.');
+            return;
+        }
+        setSignBusy(true);
+        setSignError(null);
+        try {
+            const signed = await projectManagementService.signHandoverCertificate(certificate.id, {
+                signatory: signForm.signatory.trim(),
+                title: signForm.title.trim(),
+            });
+            setCertificate(signed);
+            setSignOpen(false);
+            toast({ title: 'Handover Signed', description: `Certificate signed by ${signed.clientSignatory}.` });
+            if (selectedProject) await loadChecklist(selectedProject);
+        } catch (error) {
+            setSignError(error instanceof Error && error.message ? error.message : 'Could not record the sign-off.');
+        } finally {
+            setSignBusy(false);
         }
     };
 
@@ -128,19 +175,19 @@ function ClientHandoverPageContent() {
         if (!selectedProject) return;
         setIsSubmitting(true);
         try {
-            await projectManagementService.initiateProjectClosure(selectedProject.id);
+            const cert = await projectManagementService.raiseHandoverCertificate(selectedProject.id);
+            setCertificate(cert);
             toast({
-                title: 'Handover Initiated',
-                description: 'Handover certificate generated. Proceed to project closure.',
+                title: 'Handover Certificate Raised',
+                description: 'Capture the client sign-off to complete the handover.',
             });
-            router.push(`/installation/project-closure?projectId=${selectedProject.id}`);
         } catch (error) {
-            console.error('Error initiating handover:', error);
             toast({
                 variant: 'destructive',
-                title: 'Handover Failed',
-                description: 'Project is not ready for handover, or the request failed. Ensure all snags are cleared and billing is settled.',
+                title: 'Handover Blocked',
+                description: error instanceof Error && error.message ? error.message : 'Project is not ready for handover.',
             });
+            await loadHandover(selectedProject.id);
         } finally {
             setIsSubmitting(false);
         }
@@ -247,7 +294,12 @@ function ClientHandoverPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -279,11 +331,51 @@ function ClientHandoverPageContent() {
                             <Button variant="outline" onClick={handleChangeProject}>
                                 Change Project
                             </Button>
-                            <Button onClick={handleInitiateHandover} disabled={isSubmitting}>
-                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                <Award className="mr-2 h-4 w-4" /> Initiate Handover
-                            </Button>
+                            {!certificate ? (
+                                <Button onClick={handleInitiateHandover} disabled={isSubmitting}>
+                                    {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    <Award className="mr-2 h-4 w-4" /> Initiate Handover
+                                </Button>
+                            ) : certificate.status === 'pending' ? (
+                                <Button onClick={() => { setSignError(null); setSignOpen(true); }}>
+                                    <User className="mr-2 h-4 w-4" /> Capture Client Sign-off
+                                </Button>
+                            ) : (
+                                <Button onClick={() => router.push(`/installation/project-closure?projectId=${selectedProject.id}`)}>
+                                    <Award className="mr-2 h-4 w-4" /> Next: Project Closure
+                                </Button>
+                            )}
                         </div>
+                    </div>
+                </div>
+
+                {/* Handover gate + certificate */}
+                <div className="bg-white rounded-lg border p-3 grid gap-3 md:grid-cols-2">
+                    <div className="space-y-1 text-sm">
+                        <p className="font-semibold text-gray-700">Handover readiness</p>
+                        {gate?.openItems ? (
+                            <>
+                                {gate.openItems.map((item: { key: string; label: string; open: number }) => (
+                                    <p key={item.key} className={item.open ? 'text-red-600' : 'text-green-700'}>
+                                        {item.open ? `${item.open} × ${item.label}` : `${item.label}: none`}
+                                    </p>
+                                ))}
+                            </>
+                        ) : (
+                            <p className="text-gray-500">Loading…</p>
+                        )}
+                    </div>
+                    <div className="space-y-1 text-sm">
+                        <p className="font-semibold text-gray-700">Handover certificate</p>
+                        {!certificate ? (
+                            <p className="text-gray-500">Not raised yet.</p>
+                        ) : certificate.status === 'pending' ? (
+                            <p className="text-yellow-700">Raised {String(certificate.createdAt).slice(0, 10)} · awaiting client sign-off</p>
+                        ) : (
+                            <p className="text-green-700">
+                                Signed by {certificate.clientSignatory} ({certificate.signatoryTitle}) on {String(certificate.signedAt).slice(0, 10)}
+                            </p>
+                        )}
                     </div>
                 </div>
 
@@ -403,6 +495,38 @@ function ClientHandoverPageContent() {
                     </div>
                 )}
             </div>
+
+            {signOpen && certificate && (
+                <Shell
+                    title="Client sign-off"
+                    subtitle="The client representative accepts the installation"
+                    onClose={() => setSignOpen(false)}
+                    onSubmit={handleSign}
+                    submitLabel="Record sign-off"
+                    busy={signBusy}
+                    error={signError}
+                >
+                    <label className="block text-sm text-gray-700">
+                        Client signatory
+                        <input
+                            value={signForm.signatory}
+                            onChange={(e) => setSignForm({ ...signForm, signatory: e.target.value })}
+                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            required
+                        />
+                    </label>
+                    <label className="block text-sm text-gray-700">
+                        Title / role
+                        <input
+                            value={signForm.title}
+                            onChange={(e) => setSignForm({ ...signForm, title: e.target.value })}
+                            placeholder="e.g. Head Chef, Facility Manager"
+                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            required
+                        />
+                    </label>
+                </Shell>
+            )}
         </div>
     );
 }
