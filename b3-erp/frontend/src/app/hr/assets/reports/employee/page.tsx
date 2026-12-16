@@ -1,5 +1,7 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { User, Laptop, Monitor, Smartphone, Package } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
@@ -139,12 +141,17 @@ export default function Page() {
             />
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <button
+              type="button"
+              onClick={() => exportToCsv('asset-employee-report.csv', filteredData.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))))}
+              disabled={!filteredData.length}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm disabled:opacity-50"
+            >
               Export Report
             </button>
           </div>
           <div className="flex items-end">
-            <button className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
+            <button type="button" onClick={() => window.print()} className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
               Print Report
             </button>
           </div>
@@ -230,9 +237,12 @@ export default function Page() {
               <p className="text-sm text-gray-600">
                 <span className="font-medium">Location:</span> {emp.location}
               </p>
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
+              <Link
+                href="/hr/assets/inventory/allocation"
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm"
+              >
+                View Allocations
+              </Link>
             </div>
           </div>
         ))}

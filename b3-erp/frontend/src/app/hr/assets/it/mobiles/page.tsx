@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Smartphone, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 import { AssetManagementService } from '@/services/asset-management.service';
 
 interface MobileAsset {
@@ -26,57 +27,8 @@ interface MobileAsset {
 export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const fallbackMobiles: MobileAsset[] = [
-    {
-      id: '1',
-      assetTag: 'MOB-2024-001',
-      brand: 'Samsung',
-      model: 'Galaxy S21',
-      imei: '352345678901234',
-      simNumber: '9876543210',
-      os: 'Android 13',
-      storage: '128GB',
-      purchaseDate: '2024-01-10',
-      cost: 45000,
-      status: 'allocated',
-      assignedTo: 'Arjun Kapoor',
-      employeeCode: 'EMP890',
-      department: 'Sales',
-      location: 'Delhi Office'
-    },
-    {
-      id: '2',
-      assetTag: 'MOB-2024-002',
-      brand: 'Apple',
-      model: 'iPhone 13',
-      imei: '352387654321098',
-      simNumber: '9123456789',
-      os: 'iOS 16',
-      storage: '128GB',
-      purchaseDate: '2024-02-05',
-      cost: 65000,
-      status: 'allocated',
-      assignedTo: 'Rajesh Kumar',
-      employeeCode: 'EMP345',
-      department: 'Sales',
-      location: 'Mumbai Office'
-    },
-    {
-      id: '3',
-      assetTag: 'MOB-2023-125',
-      brand: 'Samsung',
-      model: 'Galaxy M52',
-      imei: '358912345678901',
-      os: 'Android 12',
-      storage: '64GB',
-      purchaseDate: '2023-08-15',
-      cost: 28000,
-      status: 'available',
-      location: 'IT Store'
-    }
-  ];
 
-  const [mockMobiles, setMockMobiles] = useState<MobileAsset[]>(fallbackMobiles);
+  const [mockMobiles, setMockMobiles] = useState<MobileAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -127,7 +79,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetItems('mobile');
         if (cancelled) return;
-        if (rows.length) {
+        {
           setMockMobiles(
             rows.map((r) => ({
               id: r.id,
@@ -281,16 +233,19 @@ export default function Page() {
               </div>
             )}
 
-            <div className="flex gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
-              {mobile.status === 'available' && (
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                  Allocate
-                </button>
-              )}
-            </div>
+            <AssetCustodyActions
+              item={{ id: mobile.id, status: mobile.status, assignedTo: mobile.assignedTo ?? null }}
+              label={[mobile.assetTag, ((mobile as any).brand ?? ''), ((mobile as any).model ?? '')].filter(Boolean).join(' ')}
+              onChanged={(it) =>
+                setMockMobiles((prev) =>
+                  prev.map((x) =>
+                    x.id === it.id
+                      ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }
+                      : x,
+                  ),
+                )
+              }
+            />
           </div>
         ))}
       </div>

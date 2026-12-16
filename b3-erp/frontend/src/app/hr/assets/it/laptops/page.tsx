@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Laptop, User, Calendar, Package, IndianRupee, CheckCircle, AlertCircle } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 import { AssetManagementService } from '@/services/asset-management.service';
 
 interface LaptopAsset {
@@ -29,96 +30,8 @@ export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedBrand, setSelectedBrand] = useState('all');
 
-  const fallbackLaptops: LaptopAsset[] = [
-    {
-      id: '1',
-      assetTag: 'LAP-2024-001',
-      brand: 'Dell',
-      model: 'Latitude 5420',
-      serialNumber: 'DL5420-2024-001',
-      processor: 'Intel Core i5 11th Gen',
-      ram: '16GB DDR4',
-      storage: '512GB SSD',
-      purchaseDate: '2024-01-15',
-      warranty: '2027-01-15',
-      cost: 65000,
-      status: 'allocated',
-      condition: 'excellent',
-      assignedTo: 'Rajesh Kumar',
-      employeeCode: 'EMP345',
-      department: 'Sales',
-      location: 'Mumbai Office'
-    },
-    {
-      id: '2',
-      assetTag: 'LAP-2024-002',
-      brand: 'HP',
-      model: 'EliteBook 840',
-      serialNumber: 'HP840-2024-002',
-      processor: 'Intel Core i7 11th Gen',
-      ram: '16GB DDR4',
-      storage: '1TB SSD',
-      purchaseDate: '2024-02-10',
-      warranty: '2027-02-10',
-      cost: 85000,
-      status: 'allocated',
-      condition: 'excellent',
-      assignedTo: 'Priya Sharma',
-      employeeCode: 'EMP412',
-      department: 'Marketing',
-      location: 'Delhi Office'
-    },
-    {
-      id: '3',
-      assetTag: 'LAP-2023-125',
-      brand: 'Lenovo',
-      model: 'ThinkPad T14',
-      serialNumber: 'LN-T14-2023-125',
-      processor: 'AMD Ryzen 5',
-      ram: '16GB DDR4',
-      storage: '512GB SSD',
-      purchaseDate: '2023-08-20',
-      warranty: '2026-08-20',
-      cost: 72000,
-      status: 'maintenance',
-      condition: 'good',
-      location: 'Service Center'
-    },
-    {
-      id: '4',
-      assetTag: 'LAP-2024-003',
-      brand: 'Dell',
-      model: 'Latitude 5420',
-      serialNumber: 'DL5420-2024-003',
-      processor: 'Intel Core i5 11th Gen',
-      ram: '16GB DDR4',
-      storage: '512GB SSD',
-      purchaseDate: '2024-03-15',
-      warranty: '2027-03-15',
-      cost: 65000,
-      status: 'available',
-      condition: 'excellent',
-      location: 'IT Store'
-    },
-    {
-      id: '5',
-      assetTag: 'LAP-2022-089',
-      brand: 'HP',
-      model: 'ProBook 450',
-      serialNumber: 'HP450-2022-089',
-      processor: 'Intel Core i5 10th Gen',
-      ram: '8GB DDR4',
-      storage: '256GB SSD',
-      purchaseDate: '2022-06-10',
-      warranty: '2025-06-10',
-      cost: 45000,
-      status: 'retired',
-      condition: 'fair',
-      location: 'Disposal Yard'
-    }
-  ];
 
-  const [mockLaptops, setMockLaptops] = useState<LaptopAsset[]>(fallbackLaptops);
+  const [mockLaptops, setMockLaptops] = useState<LaptopAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -172,7 +85,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetItems('laptop');
         if (cancelled) return;
-        if (rows.length) {
+        {
           setMockLaptops(
             rows.map((r) => ({
               id: r.id,
@@ -380,26 +293,19 @@ export default function Page() {
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
-              {laptop.status === 'available' && (
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                  Allocate
-                </button>
-              )}
-              {laptop.status === 'allocated' && (
-                <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-medium text-sm">
-                  Return
-                </button>
-              )}
-              {laptop.status === 'maintenance' && (
-                <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm">
-                  Mark Repaired
-                </button>
-              )}
-            </div>
+            <AssetCustodyActions
+              item={{ id: laptop.id, status: laptop.status, assignedTo: laptop.assignedTo ?? null }}
+              label={[laptop.assetTag, ((laptop as any).brand ?? ''), ((laptop as any).model ?? '')].filter(Boolean).join(' ')}
+              onChanged={(it) =>
+                setMockLaptops((prev) =>
+                  prev.map((x) =>
+                    x.id === it.id
+                      ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }
+                      : x,
+                  ),
+                )
+              }
+            />
           </div>
         ))}
       </div>

@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Monitor, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
+import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
 import { AssetManagementService } from '@/services/asset-management.service';
 
 interface MonitorAsset {
@@ -26,58 +27,8 @@ interface MonitorAsset {
 export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const fallbackMonitors: MonitorAsset[] = [
-    {
-      id: '1',
-      assetTag: 'MON-2024-001',
-      brand: 'Dell',
-      model: 'P2422H',
-      serialNumber: 'DLP2422-2024-001',
-      size: '24 inch',
-      resolution: '1920x1080 Full HD',
-      panelType: 'IPS',
-      purchaseDate: '2024-01-15',
-      cost: 12000,
-      status: 'allocated',
-      assignedTo: 'Priya Sharma',
-      employeeCode: 'EMP412',
-      department: 'Marketing',
-      location: 'Delhi Office'
-    },
-    {
-      id: '2',
-      assetTag: 'MON-2024-002',
-      brand: 'LG',
-      model: '27UL500',
-      serialNumber: 'LG27-2024-002',
-      size: '27 inch',
-      resolution: '3840x2160 4K UHD',
-      panelType: 'IPS',
-      purchaseDate: '2024-02-10',
-      cost: 28000,
-      status: 'allocated',
-      assignedTo: 'Vikram Singh',
-      employeeCode: 'EMP198',
-      department: 'IT',
-      location: 'Pune Office'
-    },
-    {
-      id: '3',
-      assetTag: 'MON-2023-145',
-      brand: 'HP',
-      model: 'E24 G4',
-      serialNumber: 'HPE24-2023-145',
-      size: '24 inch',
-      resolution: '1920x1080 Full HD',
-      panelType: 'IPS',
-      purchaseDate: '2023-06-20',
-      cost: 11000,
-      status: 'available',
-      location: 'IT Store'
-    }
-  ];
 
-  const [mockMonitors, setMockMonitors] = useState<MonitorAsset[]>(fallbackMonitors);
+  const [mockMonitors, setMockMonitors] = useState<MonitorAsset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -129,7 +80,7 @@ export default function Page() {
       try {
         const rows = await HrAssetsService.getAssetItems('monitor');
         if (cancelled) return;
-        if (rows.length) {
+        {
           setMockMonitors(
             rows.map((r) => ({
               id: r.id,
@@ -283,16 +234,19 @@ export default function Page() {
               </div>
             )}
 
-            <div className="flex gap-2">
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
-              {monitor.status === 'available' && (
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
-                  Allocate
-                </button>
-              )}
-            </div>
+            <AssetCustodyActions
+              item={{ id: monitor.id, status: monitor.status, assignedTo: monitor.assignedTo ?? null }}
+              label={[monitor.assetTag, ((monitor as any).brand ?? ''), ((monitor as any).model ?? '')].filter(Boolean).join(' ')}
+              onChanged={(it) =>
+                setMockMonitors((prev) =>
+                  prev.map((x) =>
+                    x.id === it.id
+                      ? { ...x, status: it.status as any, condition: (it.condition ?? (x as any).condition) as any, assignedTo: it.assignedTo ?? undefined, employeeCode: it.employeeCode ?? undefined }
+                      : x,
+                  ),
+                )
+              }
+            />
           </div>
         ))}
       </div>
