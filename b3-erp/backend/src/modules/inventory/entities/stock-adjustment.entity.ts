@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum AdjustmentType {
   CYCLE_COUNT = 'Cycle Count',
@@ -23,6 +23,7 @@ export enum AdjustmentStatus {
   REJECTED = 'Rejected',
 }
 
+@Unique('UQ_stock_adjustments_company_adjustmentNumber', ['companyId', 'adjustmentNumber'])
 @Entity('stock_adjustments')
 export class StockAdjustment {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -33,7 +34,7 @@ export class StockAdjustment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   adjustmentNumber: string;
 
   @Column({

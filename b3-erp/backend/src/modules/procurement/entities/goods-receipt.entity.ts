@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { GoodsReceiptItem } from './goods-receipt-item.entity';
 
 export enum GRNStatus {
@@ -22,6 +22,7 @@ export enum GRNType {
   FREE_OF_COST = 'Free of Cost',
 }
 
+@Unique('UQ_goods_receipts_company_grnNumber', ['companyId', 'grnNumber'])
 @Entity('goods_receipts')
 export class GoodsReceipt {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -32,7 +33,7 @@ export class GoodsReceipt {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   grnNumber: string;
 
   @Column({ type: 'date' })

@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type DigitalTwinType = 'machine' | 'production_line' | 'work_center' | 'factory';
 export type TwinStatus = 'connected' | 'disconnected' | 'syncing' | 'error';
 
+@Unique('UQ_production_digital_twins_company_code', ['companyId', 'code'])
 @Entity('production_digital_twins')
 export class DigitalTwin {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class DigitalTwin {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

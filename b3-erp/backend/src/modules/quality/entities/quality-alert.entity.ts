@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum AlertType {
   QUALITY_ISSUE = 'Quality Issue',
@@ -35,6 +35,7 @@ export enum AlertStatus {
   DISMISSED = 'Dismissed',
 }
 
+@Unique('UQ_quality_alerts_company_alertNumber', ['companyId', 'alertNumber'])
 @Entity('quality_alerts')
 export class QualityAlert {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -45,7 +46,7 @@ export class QualityAlert {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   alertNumber: string;
 
   @Column({ length: 255 })

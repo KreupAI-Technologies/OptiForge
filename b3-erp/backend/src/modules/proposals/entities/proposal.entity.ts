@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ProposalStatus {
   DRAFT = 'draft',
@@ -18,6 +18,7 @@ export enum ProposalType {
   QUOTATION = 'quotation',
 }
 
+@Unique('UQ_proposals_company_proposalNumber', ['companyId', 'proposalNumber'])
 @Entity('proposals')
 export class Proposal {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -28,7 +29,7 @@ export class Proposal {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   proposalNumber: string;
 
   @Column({ length: 255 })

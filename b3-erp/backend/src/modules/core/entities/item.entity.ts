@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ItemType {
   RAW_MATERIAL = 'Raw Material',
@@ -24,6 +24,7 @@ export enum ValuationMethod {
   STANDARD_COST = 'Standard Cost',
 }
 
+@Unique('UQ_items_company_itemCode', ['companyId', 'itemCode'])
 @Entity('items')
 export class Item {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -34,7 +35,7 @@ export class Item {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   itemCode: string;
 
   @Column({ length: 255 })

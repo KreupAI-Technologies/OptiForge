@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum PreventiveActionStatus {
   DRAFT = 'Draft',
@@ -32,6 +32,7 @@ export enum PreventiveActionType {
   OTHER = 'Other',
 }
 
+@Unique('UQ_preventive_actions_company_paNumber', ['companyId', 'paNumber'])
 @Entity('preventive_actions')
 export class PreventiveAction {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -42,7 +43,7 @@ export class PreventiveAction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   paNumber: string;
 
   @Column({ length: 255 })

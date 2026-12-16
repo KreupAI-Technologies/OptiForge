@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum CorrectiveActionStatus {
   DRAFT = 'Draft',
@@ -21,6 +21,7 @@ export enum CorrectiveActionPriority {
   CRITICAL = 'Critical',
 }
 
+@Unique('UQ_corrective_actions_company_caNumber', ['companyId', 'caNumber'])
 @Entity('corrective_actions')
 export class CorrectiveAction {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -31,7 +32,7 @@ export class CorrectiveAction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   caNumber: string;
 
   @Column({ length: 255 })

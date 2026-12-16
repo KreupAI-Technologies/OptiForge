@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
 
 export enum InvoiceType {
@@ -21,12 +21,13 @@ export enum InvoiceStatus {
   VOID = 'Void',
 }
 
+@Unique('UQ_invoices_company_invoiceNumber', ['companyId', 'invoiceNumber'])
 @Entity('invoices')
 export class Invoice {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   invoiceNumber: string;
 
   @Column({

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Unique } from 'typeorm';
 import { ShipmentItem } from './shipment-item.entity';
 import { DeliveryNote } from './delivery-note.entity';
 import { Trip } from './trip.entity';
@@ -43,6 +43,7 @@ export enum ShipmentPriority {
   URGENT = 'Urgent',
 }
 
+@Unique('UQ_logistics_shipments_company_shipmentNumber', ['companyId', 'shipmentNumber'])
 @Entity('logistics_shipments')
 export class Shipment {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -53,7 +54,7 @@ export class Shipment {
   id: string;
 
   // Shipment Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   shipmentNumber: string;
 
   @Column({ nullable: true, length: 100 })

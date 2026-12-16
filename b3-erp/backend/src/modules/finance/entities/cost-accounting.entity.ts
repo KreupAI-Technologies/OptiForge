@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum CostType {
   STANDARD = 'Standard',
@@ -13,6 +13,7 @@ export enum CostCategory {
   OTHER = 'Other',
 }
 
+@Unique('UQ_cost_centers_company_costCenterCode', ['companyId', 'costCenterCode'])
 @Entity('cost_centers')
 export class CostCenter {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -23,7 +24,7 @@ export class CostCenter {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   costCenterCode: string;
 
   @Column({ length: 255 })
@@ -157,6 +158,7 @@ export class StandardCost {
   updatedAt: Date;
 }
 
+@Unique('UQ_variance_analysis_company_varianceNumber', ['companyId', 'varianceNumber'])
 @Entity('variance_analysis')
 export class VarianceAnalysis {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -167,7 +169,7 @@ export class VarianceAnalysis {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   varianceNumber: string;
 
   @Column()
@@ -265,6 +267,7 @@ export class VarianceAnalysis {
   updatedAt: Date;
 }
 
+@Unique('UQ_wip_accounting_company_wipNumber', ['companyId', 'wipNumber'])
 @Entity('wip_accounting')
 export class WIPAccounting {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -275,7 +278,7 @@ export class WIPAccounting {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   wipNumber: string;
 
   @Column()

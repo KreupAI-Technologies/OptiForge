@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum PaymentTermsStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
 }
 
+@Unique('UQ_sales_payment_terms_company_code', ['companyId', 'code'])
 @Entity('sales_payment_terms')
 export class PaymentTerms {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -15,7 +16,7 @@ export class PaymentTerms {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

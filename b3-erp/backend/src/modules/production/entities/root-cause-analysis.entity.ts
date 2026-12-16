@@ -5,13 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+  JoinColumn, Unique} from 'typeorm';
 import { DowntimeRecord } from './downtime-record.entity';
 
 export type RCAStatus = 'open' | 'in_progress' | 'completed' | 'closed';
 export type RCAMethodology = 'five_whys' | 'fishbone' | 'fmea' | 'fault_tree' | 'pareto';
 
+@Unique('UQ_production_root_cause_analyses_company_rcaNumber', ['companyId', 'rcaNumber'])
 @Entity('production_root_cause_analyses')
 export class RootCauseAnalysis {
   @PrimaryGeneratedColumn('uuid')
@@ -20,7 +20,7 @@ export class RootCauseAnalysis {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'rca_number', unique: true })
+  @Column({ name: 'rca_number'})
   rcaNumber: string;
 
   @Column({ name: 'downtime_record_id', type: 'varchar', nullable: true })

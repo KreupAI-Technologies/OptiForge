@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, Index, Unique } from 'typeorm';
 import { Project } from './project.entity';
 
 export enum ApprovalStatus {
@@ -8,6 +8,7 @@ export enum ApprovalStatus {
     REJECTED = 'REJECTED',
 }
 
+@Unique('UQ_external_approvals_company_magicToken', ['companyId', 'magicToken'])
 @Entity('external_approvals')
 export class ExternalApproval {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -30,7 +31,7 @@ export class ExternalApproval {
     @Column()
     clientEmail: string;
 
-    @Column({ unique: true })
+    @Column({})
     magicToken: string;
 
     @Column({

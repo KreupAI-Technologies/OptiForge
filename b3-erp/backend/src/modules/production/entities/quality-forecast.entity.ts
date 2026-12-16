@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type ForecastType = 'defect_rate' | 'yield' | 'scrap' | 'rework' | 'compliance';
 export type ForecastStatus = 'draft' | 'active' | 'validated' | 'expired';
 export type ForecastAccuracy = 'high' | 'medium' | 'low';
 
+@Unique('UQ_production_quality_forecasts_company_forecastNumber', ['companyId', 'forecastNumber'])
 @Entity('production_quality_forecasts')
 export class QualityForecast {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class QualityForecast {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'forecast_number', unique: true })
+  @Column({ name: 'forecast_number'})
   forecastNumber: string;
 
   @Column()

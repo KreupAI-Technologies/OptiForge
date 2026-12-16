@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum VendorType {
   MANUFACTURER = 'Manufacturer',
@@ -24,6 +24,7 @@ export enum VendorRating {
   NO_RATING = 'No Rating',
 }
 
+@Unique('UQ_vendors_company_vendorCode', ['companyId', 'vendorCode'])
 @Entity('vendors')
 export class Vendor {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -34,7 +35,7 @@ export class Vendor {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   vendorCode: string;
 
   @Column({ length: 255 })

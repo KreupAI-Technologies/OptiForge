@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ProductionEntryType {
   PRODUCTION = 'Production',
@@ -19,6 +19,7 @@ export enum ProductionEntryStatus {
   CANCELLED = 'Cancelled',
 }
 
+@Unique('UQ_production_entries_company_entryNumber', ['companyId', 'entryNumber'])
 @Entity('production_entries')
 export class ProductionEntry {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -29,7 +30,7 @@ export class ProductionEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   entryNumber: string;
 
   @Column({ type: 'enum', enum: ProductionEntryType, default: ProductionEntryType.PRODUCTION })

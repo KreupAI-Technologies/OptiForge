@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type SimulationStatus = 'draft' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type SimulationType = 'what_if' | 'capacity' | 'scheduling' | 'resource' | 'demand';
 
+@Unique('UQ_production_simulation_scenarios_company_scenarioNumber', ['companyId', 'scenarioNumber'])
 @Entity('production_simulation_scenarios')
 export class SimulationScenario {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class SimulationScenario {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'scenario_number', unique: true })
+  @Column({ name: 'scenario_number'})
   scenarioNumber: string;
 
   @Column()

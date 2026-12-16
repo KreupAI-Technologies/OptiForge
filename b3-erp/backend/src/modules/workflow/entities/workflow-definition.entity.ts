@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { WorkflowInstance } from './workflow-instance.entity';
 
 export enum WorkflowType {
@@ -38,6 +38,7 @@ export interface WorkflowStepDefinition {
   conditions?: Record<string, any>;
 }
 
+@Unique('UQ_workflow_definitions_company_name', ['companyId', 'name'])
 @Entity('workflow_definitions')
 export class WorkflowDefinition {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -48,7 +49,7 @@ export class WorkflowDefinition {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   name: string;
 
   @Column({ type: 'varchar', nullable: true })

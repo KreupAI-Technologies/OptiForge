@@ -9,6 +9,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /**
  * Adds "companyId = <current company> OR companyId IS NULL" to the WHERE clause
+ * (updates and deletes by company users leave out the IS NULL part, so shared
+ * rows are read-only to them)
  * of every TypeORM select, update and delete whose main entity has a companyId
  * column, while a request is scoped to a company.
  *
@@ -68,13 +70,18 @@ function tenantCondition(qb: any): string | null {
   const ref = map.aliasNamePrefixingEnabled
     ? `${qb.escape(map.mainAlias.name)}.${qb.escape(column.databaseName)}`
     : qb.escape(column.databaseName);
+  // Shared rows (no company) are readable by everyone but writable only by a
+  // system admin; otherwise one company could change another's reference data.
+  const sharedVisible =
+    map.queryType === 'select' || TenantContext.current()?.isSystemAdmin === true;
   // A company id is a UUID, so it can be written into the SQL as a literal.
   // A named parameter is lost when TypeORM wraps the query (find with relations
   // and take/skip runs it inside a "distinctAlias" subquery built from a clone,
   // without the clone's parameters), which broke login for company users.
+  const shared = sharedVisible ? ` OR ${ref} IS NULL` : '';
   if (UUID_RE.test(companyId)) {
-    return `(${ref} = '${companyId}' OR ${ref} IS NULL)`;
+    return `(${ref} = '${companyId}'${shared})`;
   }
   qb.setParameter(PARAM, companyId);
-  return `(${ref} = :${PARAM} OR ${ref} IS NULL)`;
+  return `(${ref} = :${PARAM}${shared})`;
 }

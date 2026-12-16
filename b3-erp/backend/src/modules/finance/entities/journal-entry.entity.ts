@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index, Unique } from 'typeorm';
 import { FinancialPeriod } from './financial-period.entity';
 import { GeneralLedger } from './general-ledger.entity';
 
@@ -20,6 +20,7 @@ export enum JournalStatus {
   REJECTED = 'Rejected',
 }
 
+@Unique('UQ_journal_entries_company_journalNumber', ['companyId', 'journalNumber'])
 @Entity('journal_entries')
 export class JournalEntry {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -30,7 +31,7 @@ export class JournalEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   journalNumber: string; // e.g., JE-2024-001
 
   @Column({

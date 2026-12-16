@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum CustomerType {
   INDIVIDUAL = 'Individual',
@@ -23,6 +23,7 @@ export enum CreditRating {
   NO_RATING = 'No Rating',
 }
 
+@Unique('UQ_customers_company_customerCode', ['companyId', 'customerCode'])
 @Entity('customers')
 export class Customer {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -33,7 +34,7 @@ export class Customer {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   customerCode: string;
 
   @Column({ length: 255 })

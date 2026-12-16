@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum BOQStatus {
     DRAFT = 'Draft',
@@ -7,6 +7,7 @@ export enum BOQStatus {
     REJECTED = 'Rejected',
 }
 
+@Unique('UQ_estimation_boqs_company_boqNumber', ['companyId', 'boqNumber'])
 @Entity('estimation_boqs')
 export class BOQ {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -17,7 +18,7 @@ export class BOQ {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ unique: true })
+    @Column({})
     boqNumber: string;
 
     @Column()

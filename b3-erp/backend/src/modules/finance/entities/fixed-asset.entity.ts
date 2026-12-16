@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum AssetStatus {
   ACTIVE = 'Active',
@@ -17,6 +17,7 @@ export enum DepreciationMethod {
   SUM_OF_YEARS_DIGITS = 'Sum of Years Digits',
 }
 
+@Unique('UQ_fixed_assets_company_assetCode', ['companyId', 'assetCode'])
 @Entity('fixed_assets')
 export class FixedAsset {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -27,7 +28,7 @@ export class FixedAsset {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   assetCode: string;
 
   @Column({ length: 255 })
@@ -271,6 +272,7 @@ export class AssetDepreciation {
   createdAt: Date;
 }
 
+@Unique('UQ_asset_maintenance_company_maintenanceNumber', ['companyId', 'maintenanceNumber'])
 @Entity('asset_maintenance')
 export class AssetMaintenance {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -288,7 +290,7 @@ export class AssetMaintenance {
   @JoinColumn({ name: 'assetId' })
   asset: FixedAsset;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   maintenanceNumber: string;
 
   @Column({ type: 'date' })

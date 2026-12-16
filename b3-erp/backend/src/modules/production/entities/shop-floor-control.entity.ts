@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ShopFloorActivityType {
   OPERATION_START = 'Operation Start',
@@ -34,6 +34,7 @@ export enum DowntimeCategory {
   OTHER = 'Other',
 }
 
+@Unique('UQ_shop_floor_control_company_entryNumber', ['companyId', 'entryNumber'])
 @Entity('shop_floor_control')
 export class ShopFloorControl {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -44,7 +45,7 @@ export class ShopFloorControl {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   entryNumber: string;
 
   @Column({ type: 'enum', enum: ShopFloorActivityType })

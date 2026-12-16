@@ -1,9 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export type RoutingTemplateStatus = 'active' | 'inactive' | 'draft' | 'archived';
 
 // Net-new orphan settings entity backing /production/routing-templates.
 // Additive only — distinct table, does not touch the existing `routings` table.
+@Unique('UQ_production_routing_templates_company_code', ['companyId', 'code'])
 @Entity('production_routing_templates')
 export class RoutingTemplate {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -14,7 +15,7 @@ export class RoutingTemplate {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

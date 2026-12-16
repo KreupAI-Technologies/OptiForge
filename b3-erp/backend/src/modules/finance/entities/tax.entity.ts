@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum TaxType {
   GST = 'GST',
@@ -20,6 +20,7 @@ export enum TaxCategory {
   COLLECTED_TAX = 'Collected Tax',
 }
 
+@Unique('UQ_tax_masters_company_taxCode', ['companyId', 'taxCode'])
 @Entity('tax_masters')
 export class TaxMaster {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -30,7 +31,7 @@ export class TaxMaster {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   taxCode: string;
 
   @Column({ length: 255 })
@@ -190,6 +191,7 @@ export class GSTTransaction {
   updatedAt: Date;
 }
 
+@Unique('UQ_tds_transactions_company_tdsNumber', ['companyId', 'tdsNumber'])
 @Entity('tds_transactions')
 export class TDSTransaction {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -200,7 +202,7 @@ export class TDSTransaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   tdsNumber: string;
 
   @Column({ type: 'date' })
@@ -307,6 +309,7 @@ export class TDSTransaction {
   updatedAt: Date;
 }
 
+@Unique('UQ_gstr_periods_company_periodCode', ['companyId', 'periodCode'])
 @Entity('gstr_periods')
 export class GSTRPeriod {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -317,7 +320,7 @@ export class GSTRPeriod {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   periodCode: string; // e.g., "GSTR-2024-04"
 
   @Column({ type: 'int' })

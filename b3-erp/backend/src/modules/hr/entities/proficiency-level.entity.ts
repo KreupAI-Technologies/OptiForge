@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ProficiencyLevelStatus {
   ACTIVE = 'Active',
   INACTIVE = 'Inactive',
 }
 
+@Unique('UQ_hr_proficiency_levels_company_code', ['companyId', 'code'])
 @Entity('hr_proficiency_levels')
 export class ProficiencyLevel {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -15,7 +16,7 @@ export class ProficiencyLevel {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

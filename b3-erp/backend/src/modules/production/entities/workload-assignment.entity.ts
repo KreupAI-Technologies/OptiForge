@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type WorkloadAssignmentStatus = 'planned' | 'assigned' | 'in_progress' | 'completed' | 'cancelled';
 export type WorkloadType = 'production' | 'maintenance' | 'quality' | 'setup' | 'cleanup';
 export type BalanceStatus = 'balanced' | 'overloaded' | 'underutilized';
 
+@Unique('UQ_production_workload_assignments_company_assignmentNumber', ['companyId', 'assignmentNumber'])
 @Entity('production_workload_assignments')
 export class WorkloadAssignment {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class WorkloadAssignment {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'assignment_number', unique: true })
+  @Column({ name: 'assignment_number'})
   assignmentNumber: string;
 
   @Column({ name: 'employee_id' })

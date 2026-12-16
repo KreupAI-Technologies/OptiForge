@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum CAPAStatus {
   DRAFT = 'Draft',
@@ -27,6 +27,7 @@ export enum CAPAType {
   COMBINED = 'Combined',
 }
 
+@Unique('UQ_capas_company_capaNumber', ['companyId', 'capaNumber'])
 @Entity('capas')
 export class CAPA {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -37,7 +38,7 @@ export class CAPA {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   capaNumber: string;
 
   @Column({ length: 255 })

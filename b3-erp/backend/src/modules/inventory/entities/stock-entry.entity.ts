@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum StockEntryType {
   MATERIAL_RECEIPT = 'Material Receipt',
@@ -29,6 +29,7 @@ export enum MovementDirection {
   INTERNAL = 'Internal',
 }
 
+@Unique('UQ_stock_entries_company_entryNumber', ['companyId', 'entryNumber'])
 @Entity('stock_entries')
 export class StockEntry {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -39,7 +40,7 @@ export class StockEntry {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   entryNumber: string;
 
   @Column({

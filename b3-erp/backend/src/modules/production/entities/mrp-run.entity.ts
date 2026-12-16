@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type MRPRunStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type MRPRunType = 'regenerative' | 'net_change' | 'selective';
 
+@Unique('UQ_production_mrp_runs_company_runNumber', ['companyId', 'runNumber'])
 @Entity('production_mrp_runs')
 export class MRPRun {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class MRPRun {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'run_number', unique: true })
+  @Column({ name: 'run_number'})
   runNumber: string;
 
   @Column()

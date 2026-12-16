@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum LeaveTypeStatus {
   ACTIVE = 'Active',
@@ -12,6 +12,7 @@ export enum LeaveAccrualType {
   NONE = 'None',
 }
 
+@Unique('UQ_hr_leave_types_company_code', ['companyId', 'code'])
 @Entity('hr_leave_types')
 export class LeaveType {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -22,7 +23,7 @@ export class LeaveType {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

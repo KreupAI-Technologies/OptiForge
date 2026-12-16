@@ -3,14 +3,14 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type InsightType = 'anomaly' | 'prediction' | 'recommendation' | 'alert' | 'trend';
 export type InsightStatus = 'new' | 'acknowledged' | 'acted_upon' | 'dismissed' | 'expired';
 export type InsightPriority = 'critical' | 'high' | 'medium' | 'low';
 export type InsightCategory = 'quality' | 'maintenance' | 'efficiency' | 'cost' | 'safety' | 'capacity';
 
+@Unique('UQ_production_ai_insights_company_insightNumber', ['companyId', 'insightNumber'])
 @Entity('production_ai_insights')
 export class AIInsight {
   @PrimaryGeneratedColumn('uuid')
@@ -19,7 +19,7 @@ export class AIInsight {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'insight_number', unique: true })
+  @Column({ name: 'insight_number'})
   insightNumber: string;
 
   @Column()

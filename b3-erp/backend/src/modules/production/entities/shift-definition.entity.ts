@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export type ShiftDefinitionType = 'day' | 'evening' | 'night';
 export type ShiftDefinitionStatus = 'active' | 'inactive' | 'scheduled';
 
 // Net-new orphan settings entity backing /production/shift-definitions.
 // Additive only — distinct table, does not touch the existing `shifts` table.
+@Unique('UQ_production_shift_definitions_company_code', ['companyId', 'code'])
 @Entity('production_shift_definitions')
 export class ShiftDefinition {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -15,7 +16,7 @@ export class ShiftDefinition {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

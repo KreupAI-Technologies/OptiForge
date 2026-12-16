@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Unique } from 'typeorm';
 import { Employee } from './employee.entity';
 
 export enum ReviewCycle {
@@ -34,6 +34,7 @@ export enum OverallRating {
   UNSATISFACTORY = 'Unsatisfactory',
 }
 
+@Unique('UQ_hr_performance_reviews_company_reviewNumber', ['companyId', 'reviewNumber'])
 @Entity('hr_performance_reviews')
 export class PerformanceReview {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -43,7 +44,7 @@ export class PerformanceReview {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true, unique: true, length: 50 })
+  @Column({ nullable: true,  length: 50 })
   reviewNumber: string;
 
   @Column()

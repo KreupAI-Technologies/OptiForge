@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Unique } from 'typeorm';
 import { Trip } from './trip.entity';
 
 export enum VehicleType {
@@ -39,6 +39,8 @@ export enum FuelType {
   HYBRID = 'Hybrid',
 }
 
+@Unique('UQ_logistics_vehicles_company_vehicleCode', ['companyId', 'vehicleCode'])
+@Unique('UQ_logistics_vehicles_company_registrationNumber', ['companyId', 'registrationNumber'])
 @Entity('logistics_vehicles')
 export class Vehicle {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -49,10 +51,10 @@ export class Vehicle {
   id: string;
 
   // Vehicle Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   vehicleCode: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   registrationNumber: string;
 
   @Column({ nullable: true, length: 100 })

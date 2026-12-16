@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index, Unique } from 'typeorm';
 
 export enum AccountType {
   ASSET = 'Asset',
@@ -40,6 +40,7 @@ export enum BalanceType {
   CREDIT = 'Credit',
 }
 
+@Unique('UQ_chart_of_accounts_company_accountCode', ['companyId', 'accountCode'])
 @Entity('chart_of_accounts')
 export class ChartOfAccounts {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -50,7 +51,7 @@ export class ChartOfAccounts {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 20 })
+  @Column({ length: 20 })
   accountCode: string;
 
   @Column({ length: 255 })

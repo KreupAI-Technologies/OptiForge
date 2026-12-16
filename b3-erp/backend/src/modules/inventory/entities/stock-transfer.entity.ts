@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum TransferType {
   WAREHOUSE_TO_WAREHOUSE = 'Warehouse to Warehouse',
@@ -20,6 +20,7 @@ export enum TransferStatus {
   REJECTED = 'Rejected',
 }
 
+@Unique('UQ_stock_transfers_company_transferNumber', ['companyId', 'transferNumber'])
 @Entity('stock_transfers')
 export class StockTransfer {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -30,7 +31,7 @@ export class StockTransfer {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   transferNumber: string;
 
   @Column({

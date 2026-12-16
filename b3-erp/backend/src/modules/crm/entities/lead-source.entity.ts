@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique } from 'typeorm';
 
 export enum LeadSourceStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
 }
 
+@Unique('UQ_crm_lead_sources_company_code', ['companyId', 'code'])
 @Entity('crm_lead_sources')
 export class LeadSource {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -14,7 +15,7 @@ export class LeadSource {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

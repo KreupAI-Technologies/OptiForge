@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum CycleCountStatus {
   SCHEDULED = 'Scheduled',
@@ -7,6 +7,7 @@ export enum CycleCountStatus {
   CANCELLED = 'Cancelled',
 }
 
+@Unique('UQ_cycle_count_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('cycle_count_plans')
 export class CycleCountPlan {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -17,7 +18,7 @@ export class CycleCountPlan {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   planNumber: string;
 
   @Column({ length: 255 })

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ContractStatus {
     DRAFT = 'draft',
@@ -19,6 +19,7 @@ export enum ContractType {
     MAINTENANCE = 'maintenance',
 }
 
+@Unique('UQ_vendor_contracts_company_contractNumber', ['companyId', 'contractNumber'])
 @Entity('vendor_contracts')
 export class VendorContract {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -29,7 +30,7 @@ export class VendorContract {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ unique: true, length: 50 })
+    @Column({ length: 50 })
     contractNumber: string;
 
     @Column({ length: 255 })

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index, Unique } from 'typeorm';
 import { SkillCategory } from './skill-category.entity';
 import { UserSkill } from './user-skill.entity';
 
@@ -17,6 +17,7 @@ export enum SkillType {
   LANGUAGE = 'Language',
 }
 
+@Unique('UQ_hr_skills_company_code', ['companyId', 'code'])
 @Entity('hr_skills')
 export class Skill {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -27,7 +28,7 @@ export class Skill {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

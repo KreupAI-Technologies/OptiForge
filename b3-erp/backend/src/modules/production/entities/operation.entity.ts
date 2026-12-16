@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum OperationType {
   MACHINING = 'Machining',
@@ -29,6 +29,7 @@ export enum TimeCalculationMethod {
   ACTUAL_AVERAGE = 'Actual Average',
 }
 
+@Unique('UQ_operations_company_operationCode', ['companyId', 'operationCode'])
 @Entity('operations')
 export class Operation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -39,7 +40,7 @@ export class Operation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   operationCode: string;
 
   @Column({ length: 255 })

@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn, Index, Unique } from 'typeorm';
 
+@Unique('UQ_cms_content_categories_company_slug', ['companyId', 'slug'])
 @Entity('cms_content_categories')
 export class ContentCategory {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -13,7 +14,7 @@ export class ContentCategory {
   @Column({ length: 100 })
   name: string;
 
-  @Column({ length: 100, unique: true })
+  @Column({ length: 100})
   slug: string;
 
   @Column({ type: 'text', nullable: true })

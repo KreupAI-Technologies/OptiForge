@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum NCRType {
   PRODUCT = 'Product',
@@ -39,6 +39,7 @@ export enum NCRPriority {
   CRITICAL = 'Critical',
 }
 
+@Unique('UQ_non_conformances_company_ncrNumber', ['companyId', 'ncrNumber'])
 @Entity('non_conformances')
 export class NonConformance {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -49,7 +50,7 @@ export class NonConformance {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   ncrNumber: string;
 
   @Column({ length: 255 })

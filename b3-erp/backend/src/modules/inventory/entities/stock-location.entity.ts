@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { Warehouse } from './warehouse.entity';
 
 export enum LocationType {
@@ -23,6 +23,7 @@ export enum LocationStatus {
   UNDER_MAINTENANCE = 'Under Maintenance',
 }
 
+@Unique('UQ_stock_locations_company_locationCode', ['companyId', 'locationCode'])
 @Entity('stock_locations')
 export class StockLocation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -42,7 +43,7 @@ export class StockLocation {
   @JoinColumn({ name: 'warehouseId' })
   warehouse: Warehouse;
 
-  @Column({ unique: true, length: 100 })
+  @Column({ length: 100 })
   locationCode: string; // e.g., WH01-A-01-05 (Warehouse-Aisle-Rack-Bin)
 
   @Column({ length: 255 })

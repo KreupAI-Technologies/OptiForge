@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum NCRSeverity {
     CRITICAL = 'critical',
@@ -12,6 +12,7 @@ export enum NCRStatus {
     CLOSED = 'closed',
 }
 
+@Unique('UQ_ncrs_company_ncrNumber', ['companyId', 'ncrNumber'])
 @Entity('ncrs')
 export class NCR {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -22,7 +23,7 @@ export class NCR {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ unique: true, length: 50 })
+    @Column({ length: 50 })
     ncrNumber: string;
 
     @Column({ length: 255 })

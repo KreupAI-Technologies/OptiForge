@@ -1,4 +1,4 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum OrderTrackingStatus {
   ORDER_PLACED = 'order_placed',
@@ -64,6 +64,8 @@ export interface PaymentInfo {
   paymentMethod: string;
 }
 
+@Unique('UQ_order_tracking_company_orderId', ['companyId', 'orderId'])
+@Unique('UQ_order_tracking_company_orderNumber', ['companyId', 'orderNumber'])
 @Entity('order_tracking')
 @Index(['orderId'])
 @Index(['orderNumber'])
@@ -78,10 +80,10 @@ export class OrderTracking {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'order_id', unique: true })
+  @Column({ name: 'order_id'})
   orderId: string;
 
-  @Column({ name: 'order_number', unique: true })
+  @Column({ name: 'order_number'})
   orderNumber: string;
 
   @Column({ name: 'customer_id' })

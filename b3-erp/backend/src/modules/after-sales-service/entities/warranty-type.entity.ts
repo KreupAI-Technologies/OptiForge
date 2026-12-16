@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum WarrantyTypeStatus {
   ACTIVE = 'active',
@@ -12,6 +12,7 @@ export enum WarrantyCoverageType {
   ALL = 'all',
 }
 
+@Unique('UQ_after_sales_warranty_types_company_code', ['companyId', 'code'])
 @Entity('after_sales_warranty_types')
 export class WarrantyTypeEntity {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -22,7 +23,7 @@ export class WarrantyTypeEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

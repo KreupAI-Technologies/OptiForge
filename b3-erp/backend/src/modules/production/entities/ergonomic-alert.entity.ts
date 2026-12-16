@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type AlertSeverity = 'critical' | 'high' | 'medium' | 'low' | 'info';
 export type AlertStatus = 'active' | 'acknowledged' | 'resolved' | 'dismissed';
 export type AlertCategory = 'posture' | 'repetition' | 'force' | 'environment' | 'fatigue' | 'safety';
 
+@Unique('UQ_production_ergonomic_alerts_company_alertNumber', ['companyId', 'alertNumber'])
 @Entity('production_ergonomic_alerts')
 export class ErgonomicAlert {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class ErgonomicAlert {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'alert_number', unique: true })
+  @Column({ name: 'alert_number'})
   alertNumber: string;
 
   @Column()

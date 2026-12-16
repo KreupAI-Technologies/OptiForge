@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 import { BOQ } from './boq.entity';
 
 export enum CostEstimateStatus {
@@ -16,6 +16,7 @@ export enum CostEstimateType {
   REVISED = 'Revised',
 }
 
+@Unique('UQ_estimation_cost_estimates_company_estimateNumber', ['companyId', 'estimateNumber'])
 @Entity('estimation_cost_estimates')
 export class CostEstimate {
   @PrimaryGeneratedColumn('uuid')
@@ -24,7 +25,7 @@ export class CostEstimate {
   @Column()
   companyId: string;
 
-  @Column({ unique: true })
+  @Column({})
   estimateNumber: string;
 
   @Column()

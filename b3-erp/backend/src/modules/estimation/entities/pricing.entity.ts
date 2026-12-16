@@ -5,8 +5,7 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 import { CostEstimate } from './cost-estimate.entity';
 
 export enum PricingStatus {
@@ -28,6 +27,7 @@ export enum PricingStrategy {
   PREMIUM = 'Premium',
 }
 
+@Unique('UQ_estimation_pricing_company_pricingNumber', ['companyId', 'pricingNumber'])
 @Entity('estimation_pricing')
 export class Pricing {
   @PrimaryGeneratedColumn('uuid')
@@ -36,7 +36,7 @@ export class Pricing {
   @Column()
   companyId: string;
 
-  @Column({ unique: true })
+  @Column({})
   pricingNumber: string;
 
   @Column()

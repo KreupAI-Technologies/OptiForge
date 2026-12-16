@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type DemandPlanStatus = 'draft' | 'active' | 'approved' | 'archived';
 export type ForecastMethod = 'moving_average' | 'exponential_smoothing' | 'regression' | 'seasonal' | 'manual';
 
+@Unique('UQ_production_demand_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('production_demand_plans')
 export class DemandPlan {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class DemandPlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number', unique: true })
+  @Column({ name: 'plan_number'})
   planNumber: string;
 
   @Column()

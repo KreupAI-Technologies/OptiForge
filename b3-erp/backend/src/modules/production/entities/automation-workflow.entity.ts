@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type WorkflowStatus = 'draft' | 'active' | 'paused' | 'disabled' | 'error';
 export type WorkflowType = 'production' | 'quality' | 'maintenance' | 'inventory' | 'reporting';
 export type TriggerType = 'schedule' | 'event' | 'condition' | 'manual' | 'api';
 
+@Unique('UQ_production_automation_workflows_company_workflowCode', ['companyId', 'workflowCode'])
 @Entity('production_automation_workflows')
 export class AutomationWorkflow {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class AutomationWorkflow {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'workflow_code', unique: true })
+  @Column({ name: 'workflow_code'})
   workflowCode: string;
 
   @Column({ name: 'workflow_name' })

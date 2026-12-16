@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum WorkOrderStatusState {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
 }
 
+@Unique('UQ_work_order_statuses_company_code', ['companyId', 'code'])
 @Entity('work_order_statuses')
 export class WorkOrderStatusEntity {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -15,7 +16,7 @@ export class WorkOrderStatusEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

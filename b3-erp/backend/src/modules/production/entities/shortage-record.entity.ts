@@ -5,13 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+  JoinColumn, Unique} from 'typeorm';
 import { MRPRun } from './mrp-run.entity';
 
 export type ShortageStatus = 'open' | 'resolved' | 'escalated' | 'cancelled';
 export type ShortageSeverity = 'critical' | 'high' | 'medium' | 'low';
 
+@Unique('UQ_production_shortage_records_company_shortageNumber', ['companyId', 'shortageNumber'])
 @Entity('production_shortage_records')
 export class ShortageRecord {
   @PrimaryGeneratedColumn('uuid')
@@ -20,7 +20,7 @@ export class ShortageRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'shortage_number', unique: true })
+  @Column({ name: 'shortage_number'})
   shortageNumber: string;
 
   @Column({ name: 'mrp_run_id', type: 'varchar', nullable: true })

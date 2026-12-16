@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type AssetStatus = 'in_use' | 'idle' | 'maintenance' | 'transit' | 'storage' | 'retired';
 export type AssetType = 'machine' | 'tool' | 'fixture' | 'vehicle' | 'container' | 'equipment';
 
+@Unique('UQ_production_asset_trackers_company_assetCode', ['companyId', 'assetCode'])
 @Entity('production_asset_trackers')
 export class AssetTracker {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class AssetTracker {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'asset_code', unique: true })
+  @Column({ name: 'asset_code'})
   assetCode: string;
 
   @Column({ name: 'asset_name' })

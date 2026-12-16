@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Unique } from 'typeorm';
 import { Trip } from './trip.entity';
 
 export enum DriverStatus {
@@ -19,6 +19,10 @@ export enum LicenseType {
   MCWOG = 'Motorcycle Without Gear (MCWOG)',
 }
 
+@Unique('UQ_logistics_drivers_company_driverCode', ['companyId', 'driverCode'])
+@Unique('UQ_logistics_drivers_company_email', ['companyId', 'email'])
+@Unique('UQ_logistics_drivers_company_mobileNumber', ['companyId', 'mobileNumber'])
+@Unique('UQ_logistics_drivers_company_licenseNumber', ['companyId', 'licenseNumber'])
 @Entity('logistics_drivers')
 export class Driver {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -29,7 +33,7 @@ export class Driver {
   id: string;
 
   // Driver Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   driverCode: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -69,10 +73,10 @@ export class Driver {
   nationality: string;
 
   // Contact Information
-  @Column({ unique: true, length: 100 })
+  @Column({ length: 100 })
   email: string;
 
-  @Column({ unique: true, length: 20 })
+  @Column({ length: 20 })
   mobileNumber: string;
 
   @Column({ length: 20, nullable: true })
@@ -94,7 +98,7 @@ export class Driver {
   country: string;
 
   // License Details
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   licenseNumber: string;
 
   @Column({
