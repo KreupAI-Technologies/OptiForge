@@ -111,10 +111,7 @@ export default function Page() {
   const handleMarkCompleted = async (id: string) => {
     try {
       setCompletingId(id);
-      await HrComplianceDocsService.updateReturn(id, {
-        status: 'filed',
-        filingDate: new Date().toISOString().slice(0, 10),
-      });
+      await HrComplianceDocsService.submitReturn(id, HrComplianceDocsService.askFilingReference());
       setMockDeadlines(prev =>
         prev.map(d => (d.id === id ? { ...d, status: 'completed' } : d)),
       );

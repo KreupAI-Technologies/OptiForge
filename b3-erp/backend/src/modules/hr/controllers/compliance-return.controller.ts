@@ -14,6 +14,9 @@ import { ComplianceReturn } from '../entities/compliance-return.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Set only by the /hr/compliance workflow actions (file a return, act on a violation, complete an audit). */
+const WORKFLOW_OWNED = ['status', 'filingDate'];
+
 @ApiTags('HR - Compliance Returns')
 @Controller('hr/compliance-returns')
 export class ComplianceReturnController {
@@ -53,7 +56,7 @@ export class ComplianceReturnController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(ComplianceReturn)) body: Partial<ComplianceReturn>,
+    @Body(new EntityBodyPipe(ComplianceReturn, { deny: WORKFLOW_OWNED })) body: Partial<ComplianceReturn>,
   ): Promise<ComplianceReturn> {
     return this.service.update(id, body);
   }

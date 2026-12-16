@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Briefcase, Plus, Calendar, FileText, AlertCircle } from 'lucide-react';
+import { openCertificateLetter } from '@/lib/hr-certificate-letter';
 import { HrComplianceDocsService } from '@/services/hr-compliance-docs.service';
 import { DocumentManagementService } from '@/services/document-management.service';
 
@@ -456,7 +457,10 @@ export default function EmploymentCertificatePage() {
 
             <div className="flex gap-2 pt-4 border-t border-gray-200">
               {(request.status === 'delivered' || request.status === 'generated') && (
-                <button className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm">
+                <button
+                  onClick={() => openCertificateLetter('employment', request).catch((e) => setLoadError(e instanceof Error ? e.message : 'Failed to produce the certificate'))}
+                  className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg font-medium text-sm"
+                >
                   Download Certificate
                 </button>
               )}

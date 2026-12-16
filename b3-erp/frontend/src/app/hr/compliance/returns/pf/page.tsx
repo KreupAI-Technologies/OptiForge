@@ -129,7 +129,7 @@ export default function Page() {
   const handleSubmitReturn = async (id: string) => {
     try {
       setSubmittingId(id);
-      const updated = await HrComplianceDocsService.submitReturn(id);
+      const updated = await HrComplianceDocsService.submitReturn(id, HrComplianceDocsService.askFilingReference());
       setPfReturns(prev =>
         prev.map(r =>
           r.id === id

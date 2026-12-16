@@ -1,50 +1,14 @@
 // HR Compliance Service
 // Handles all HR Compliance related API calls and data management
 
-const USE_MOCK_DATA = false;
+import apiClient from '@/lib/api-client';
 
-// ============================================
-// Real domain-backend API (NestJS, port 3001, /api/v1)
-// Backs the HR Compliance sections wired to real endpoints.
-// ============================================
-
-const COMPLIANCE_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
-  'http://localhost:3001/api/v1';
-
-function getComplianceCompanyId(): string {
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = localStorage.getItem('user');
-      if (raw) {
-        const u = JSON.parse(raw);
-        if (u?.companyId) return String(u.companyId);
-      }
-    } catch {
-      /* ignore */
-    }
-  }
-  return process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'test';
-}
-
-async function complianceRequest<T>(path: string, options?: RequestInit): Promise<T> {
-  const companyId = getComplianceCompanyId();
-  const sep = path.includes('?') ? '&' : '?';
-  const url = `${COMPLIANCE_API_BASE_URL}${path}${sep}companyId=${encodeURIComponent(companyId)}`;
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      'x-company-id': companyId,
-      ...options?.headers,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`HR Compliance API error ${response.status}: ${response.statusText}`);
-  }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : []) as T;
+// Real NestJS endpoints (apiClient: the session cookie travels with every call;
+// the backend scopes every query to the signed-in company).
+async function complianceRequest<T>(path: string, options?: { method?: string; body?: string }): Promise<T> {
+  const method = (options?.method ?? 'GET').toLowerCase();
+  const data = options?.body ? JSON.parse(options.body) : undefined;
+  return call<T>(() => apiClient.request({ url: path, method, data }), `HR Compliance request failed (${path})`);
 }
 
 // ---- Record types for the newly-wired sections -----------------------------
@@ -702,978 +666,522 @@ export interface ComplianceDashboard {
 }
 
 // ============================================
-// MOCK DATA
+// BACKEND RECORDS -> VIEW MODELS
 // ============================================
+// The NestJS backend stores statutory compliance in a handful of tables
+// (compliance registers / trackers, returns, licences, policy violations,
+// disciplinary actions, grievances, audits, remediation plans). The views on
+// the HR compliance page are derived from those records here.
 
-const mockComplianceTrackers: ComplianceTracker[] = [
-  {
-    id: '1',
-    trackerCode: 'CMP-001',
-    complianceName: 'Minimum Wages Act Compliance',
-    description: 'Ensure compliance with Minimum Wages Act, 1948',
-    complianceType: 'labor_law',
-    category: 'central_law',
-    jurisdiction: 'central',
-    governingBody: 'Ministry of Labour and Employment',
-    actName: 'Minimum Wages Act, 1948',
-    frequency: 'monthly',
-    status: 'active',
-    complianceStatus: 'compliant',
-    lastComplianceDate: '2024-01-31',
-    nextDueDate: '2024-02-28',
-    riskLevel: 'high',
-    penaltyType: 'fine',
-    penaltyAmount: 50000,
-    responsiblePersonName: 'HR Manager',
-    responsibleDepartment: 'HR',
-  },
-  {
-    id: '2',
-    trackerCode: 'CMP-002',
-    complianceName: 'Payment of Gratuity Act',
-    description: 'Compliance with Payment of Gratuity Act, 1972',
-    complianceType: 'labor_law',
-    category: 'central_law',
-    governingBody: 'Ministry of Labour and Employment',
-    actName: 'Payment of Gratuity Act, 1972',
-    frequency: 'event_based',
-    status: 'active',
-    complianceStatus: 'compliant',
-    riskLevel: 'medium',
-    responsiblePersonName: 'Finance Manager',
-    responsibleDepartment: 'Finance',
-  },
-  {
-    id: '3',
-    trackerCode: 'CMP-003',
-    complianceName: 'Shops and Establishments Act',
-    description: 'State-specific compliance for shops and establishments',
-    complianceType: 'labor_law',
-    category: 'state_law',
-    jurisdiction: 'state',
-    applicableState: 'Maharashtra',
-    actName: 'Maharashtra Shops and Establishments Act',
-    frequency: 'annually',
-    status: 'active',
-    complianceStatus: 'pending',
-    nextDueDate: '2024-03-31',
-    riskLevel: 'high',
-    responsiblePersonName: 'Compliance Officer',
-    responsibleDepartment: 'Legal',
-  },
-];
+type Row = Record<string, any>;
 
-const mockLaborRegisters: LaborRegister[] = [
-  {
-    id: '1',
-    registerCode: 'REG-001',
-    registerName: 'Attendance Register',
-    description: 'Daily attendance register as per Factories Act',
-    registerType: 'attendance',
-    actReference: 'Factories Act, 1948',
-    formNumber: 'Form XII',
-    maintenanceMode: 'electronic',
-    status: 'active',
-    lastEntryDate: '2024-02-10',
-    totalEntries: 5420,
-    maintainedByName: 'HR Assistant',
-  },
-  {
-    id: '2',
-    registerCode: 'REG-002',
-    registerName: 'Wages Register',
-    description: 'Register of wages paid to employees',
-    registerType: 'wages',
-    actReference: 'Payment of Wages Act, 1936',
-    formNumber: 'Form IV',
-    maintenanceMode: 'electronic',
-    status: 'active',
-    lastEntryDate: '2024-01-31',
-    totalEntries: 1200,
-    maintainedByName: 'Payroll Manager',
-  },
-  {
-    id: '3',
-    registerCode: 'REG-003',
-    registerName: 'Overtime Register',
-    description: 'Register of overtime hours worked',
-    registerType: 'overtime',
-    actReference: 'Factories Act, 1948',
-    formNumber: 'Form X',
-    maintenanceMode: 'electronic',
-    status: 'active',
-    lastEntryDate: '2024-02-09',
-    totalEntries: 850,
-    maintainedByName: 'HR Assistant',
-  },
-];
+const todayIso = () => new Date().toISOString().slice(0, 10);
+const day = (v: unknown) => (v ? String(v).slice(0, 10) : '');
+const daysFromToday = (v: unknown) =>
+  v ? Math.round((Date.parse(`${day(v)}T00:00:00Z`) - Date.parse(`${todayIso()}T00:00:00Z`)) / 86_400_000) : null;
+const num = (v: unknown) => (v === null || v === undefined || v === '' ? undefined : Number(v));
+const code = (r: Row) => String(r.id ?? '').slice(0, 8).toUpperCase();
+const norm = (s: unknown) => String(s ?? '').trim().toLowerCase();
 
-const mockStatutoryReturns: StatutoryReturn[] = [
-  {
-    id: '1',
-    returnCode: 'RTN-PF-202401',
-    returnType: 'pf',
-    returnName: 'PF Monthly Return - January 2024',
-    formNumber: 'ECR',
-    periodType: 'monthly',
-    fiscalYear: '2023-24',
-    returnMonth: 1,
-    periodStart: '2024-01-01',
-    periodEnd: '2024-01-31',
-    filingDueDate: '2024-02-15',
-    paymentDueDate: '2024-02-15',
-    actualFilingDate: '2024-02-10',
-    actualPaymentDate: '2024-02-10',
-    employeeContribution: 125000,
-    employerContribution: 145000,
-    adminCharges: 7250,
-    totalAmount: 277250,
-    amountPaid: 277250,
-    totalEmployees: 150,
-    coveredEmployees: 145,
-    status: 'submitted',
-    acknowledgmentNumber: 'ACK-PF-20240210-001',
-    challanNumber: 'TRRN-20240210-001',
-    preparedByName: 'Payroll Manager',
-    submittedByName: 'HR Manager',
-  },
-  {
-    id: '2',
-    returnCode: 'RTN-ESI-202401',
-    returnType: 'esi',
-    returnName: 'ESI Monthly Return - January 2024',
-    formNumber: 'ESIC-6',
-    periodType: 'monthly',
-    fiscalYear: '2023-24',
-    returnMonth: 1,
-    periodStart: '2024-01-01',
-    periodEnd: '2024-01-31',
-    filingDueDate: '2024-02-15',
-    paymentDueDate: '2024-02-15',
-    employeeContribution: 18750,
-    employerContribution: 48750,
-    totalAmount: 67500,
-    amountPaid: 67500,
-    totalEmployees: 150,
-    coveredEmployees: 75,
-    status: 'submitted',
-    acknowledgmentNumber: 'ESI-ACK-202401-001',
-    preparedByName: 'Payroll Manager',
-  },
-  {
-    id: '3',
-    returnCode: 'RTN-TDS-2024Q3',
-    returnType: 'tds',
-    returnName: 'TDS Quarterly Return - Q3 FY2023-24',
-    formNumber: '24Q',
-    periodType: 'quarterly',
-    fiscalYear: '2023-24',
-    returnQuarter: 3,
-    periodStart: '2023-10-01',
-    periodEnd: '2023-12-31',
-    filingDueDate: '2024-01-31',
-    actualFilingDate: '2024-01-28',
-    totalAmount: 450000,
-    amountPaid: 450000,
-    totalEmployees: 150,
-    status: 'acknowledged',
-    acknowledgmentNumber: 'TDS-Q3-2024-ACK',
-    preparedByName: 'Tax Consultant',
-    submittedByName: 'Finance Manager',
-  },
-  {
-    id: '4',
-    returnCode: 'RTN-PT-202401',
-    returnType: 'pt',
-    returnName: 'Professional Tax - January 2024',
-    periodType: 'monthly',
-    fiscalYear: '2023-24',
-    returnMonth: 1,
-    periodStart: '2024-01-01',
-    periodEnd: '2024-01-31',
-    filingDueDate: '2024-02-28',
-    totalAmount: 37500,
-    totalEmployees: 150,
-    status: 'pending',
-    preparedByName: 'Payroll Manager',
-  },
-  {
-    id: '5',
-    returnCode: 'RTN-LWF-2024H1',
-    returnType: 'lwf',
-    returnName: 'Labour Welfare Fund - H1 FY2023-24',
-    periodType: 'half_yearly',
-    fiscalYear: '2023-24',
-    periodStart: '2023-04-01',
-    periodEnd: '2023-09-30',
-    filingDueDate: '2024-01-15',
-    actualFilingDate: '2024-01-12',
-    totalAmount: 15000,
-    amountPaid: 15000,
-    totalEmployees: 150,
-    status: 'submitted',
-    preparedByName: 'HR Assistant',
-  },
-];
+function apiError(err: any, fallback: string): Error {
+  const data = err?.response?.data;
+  const msg = Array.isArray(data?.message) ? data.message.join('; ') : data?.message;
+  return new Error(msg || err?.message || fallback);
+}
 
-const mockLicenses: License[] = [
-  {
-    id: '1',
-    licenseCode: 'LIC-001',
-    licenseName: 'Shop & Establishment Registration',
-    description: 'Registration under Maharashtra Shops and Establishments Act',
-    licenseType: 'shop_establishment',
-    category: 'mandatory',
-    issuingAuthority: 'Municipal Corporation',
-    licenseNumber: 'S&E/2023/12345',
-    registrationNumber: 'MH-MUM-2023-12345',
-    validFrom: '2023-04-01',
-    validTo: '2026-03-31',
-    status: 'active',
-    renewalStatus: 'not_due',
-    licenseFee: 5000,
-    renewalFee: 5000,
-    responsiblePersonName: 'Admin Manager',
-    responsibleDepartment: 'Administration',
-  },
-  {
-    id: '2',
-    licenseCode: 'LIC-002',
-    licenseName: 'PF Registration',
-    description: 'Employees Provident Fund Registration',
-    licenseType: 'pf',
-    category: 'mandatory',
-    issuingAuthority: 'EPFO',
-    registrationNumber: 'MH/MUM/12345/000',
-    validFrom: '2020-01-01',
-    validTo: '2099-12-31',
-    status: 'active',
-    renewalStatus: 'not_applicable',
-    responsiblePersonName: 'HR Manager',
-    responsibleDepartment: 'HR',
-  },
-  {
-    id: '3',
-    licenseCode: 'LIC-003',
-    licenseName: 'ESI Registration',
-    description: 'Employees State Insurance Registration',
-    licenseType: 'esi',
-    category: 'mandatory',
-    issuingAuthority: 'ESIC',
-    registrationNumber: 'ESI/MH/12345',
-    validFrom: '2020-01-01',
-    validTo: '2099-12-31',
-    status: 'active',
-    renewalStatus: 'not_applicable',
-    responsiblePersonName: 'HR Manager',
-    responsibleDepartment: 'HR',
-  },
-  {
-    id: '4',
-    licenseCode: 'LIC-004',
-    licenseName: 'Fire Safety Certificate',
-    description: 'Fire NOC from Fire Department',
-    licenseType: 'fire',
-    category: 'mandatory',
-    issuingAuthority: 'Fire Department',
-    licenseNumber: 'FIRE/2023/5678',
-    validFrom: '2023-06-01',
-    validTo: '2024-05-31',
-    status: 'active',
-    renewalStatus: 'due_soon',
-    licenseFee: 10000,
-    renewalFee: 10000,
-    responsiblePersonName: 'Safety Officer',
-    responsibleDepartment: 'Safety',
-  },
-  {
-    id: '5',
-    licenseCode: 'LIC-005',
-    licenseName: 'Trade License',
-    description: 'Municipal Trade License',
-    licenseType: 'trade',
-    category: 'mandatory',
-    issuingAuthority: 'Municipal Corporation',
-    licenseNumber: 'TL/2024/9876',
-    validFrom: '2024-01-01',
-    validTo: '2024-12-31',
-    status: 'active',
-    renewalStatus: 'not_due',
-    licenseFee: 25000,
-    renewalFee: 25000,
-    responsiblePersonName: 'Admin Manager',
-    responsibleDepartment: 'Administration',
-  },
-];
+async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promise<T> {
+  try {
+    return (await fn()).data;
+  } catch (err) {
+    throw apiError(err, fallback);
+  }
+}
 
-const mockPolicyViolations: PolicyViolation[] = [
-  {
-    id: '1',
-    violationCode: 'VIO-001',
-    employeeId: 'EMP001',
-    employeeName: 'John Smith',
-    employeeCode: 'EMP001',
-    department: 'Sales',
-    policyName: 'Attendance Policy',
-    policyCategory: 'attendance',
-    violationType: 'minor',
-    violationDate: '2024-02-05',
-    reportedDate: '2024-02-06',
-    description: 'Excessive late arrivals - 5 instances in January',
-    reportedByName: 'Department Manager',
+const list = (path: string, params?: Record<string, string | undefined>) =>
+  call<Row[] | { data?: Row[] }>(() => apiClient.get(path, { params }), 'Failed to load').then((r) =>
+    Array.isArray(r) ? r : Array.isArray((r as any)?.data) ? (r as any).data : [],
+  );
+
+function trackerStatus(r: Row): string {
+  const d = daysFromToday(r.nextDue);
+  if (d !== null && d < 0) return 'non_compliant';
+  if (norm(r.status) === 'compliant') return 'compliant';
+  if (norm(r.status) === 'non_compliant' || norm(r.status) === 'overdue') return 'non_compliant';
+  return 'pending';
+}
+
+export function toTracker(r: Row): ComplianceTracker {
+  const d = daysFromToday(r.nextDue);
+  return {
+    id: r.id,
+    trackerCode: r.formNumber || code(r),
+    complianceName: r.registerName || r.requirement || 'Compliance item',
+    description: r.requirement ?? undefined,
+    complianceType: r.act || 'labour_law',
+    category: r.applicability || r.act || 'Labour law',
+    actName: r.act ?? undefined,
+    frequency: r.frequency || 'one-time',
+    dueDate: day(r.nextDue) || undefined,
+    nextDueDate: day(r.nextDue) || undefined,
+    lastComplianceDate: day(r.lastCompleted) || undefined,
+    status: r.status || 'pending',
+    complianceStatus: trackerStatus(r),
+    riskLevel: d === null ? 'low' : d < 0 ? 'critical' : d <= 7 ? 'high' : d <= 30 ? 'medium' : 'low',
+    responsiblePersonName: r.responsibility ?? undefined,
+  };
+}
+
+export function toRegister(r: Row): LaborRegister {
+  return {
+    id: r.id,
+    registerCode: r.formNumber || code(r),
+    registerName: r.registerName || 'Register',
+    description: r.requirement ?? undefined,
+    registerType: r.format || 'register',
+    actReference: r.act ?? undefined,
+    formNumber: r.formNumber ?? undefined,
+    maintenanceMode: r.format || 'manual',
+    status: r.status || 'active',
+    lastEntryDate: day(r.lastCompleted || r.lastUpdated) || undefined,
+    totalEntries: Number(r.totalEntries ?? 0),
+    maintainedByName: r.responsibility ?? undefined,
+  };
+}
+
+const FILED = ['filed', 'filed_late'];
+
+export function returnStatus(r: Row): string {
+  const s = norm(r.status);
+  if (FILED.includes(s)) return s;
+  const d = daysFromToday(r.dueDate);
+  return d !== null && d < 0 ? 'overdue' : s || 'pending';
+}
+
+export function toReturn(r: Row): StatutoryReturn {
+  const t = norm(r.returnType) || 'pf';
+  const total = num(r.totalContribution) ?? num(r.totalDeducted) ?? 0;
+  const paid = num(r.totalPaid);
+  return {
+    id: r.id,
+    returnCode: r.formType || `${t.toUpperCase()}-${code(r)}`,
+    returnType: t,
+    returnName: `${t.toUpperCase()} return`,
+    formNumber: r.formType ?? undefined,
+    periodType: r.quarter ? 'quarterly' : 'monthly',
+    fiscalYear: r.financialYear || '',
+    returnMonth: num(r.returnMonth),
+    returnQuarter: num(String(r.quarter ?? '').replace(/\D/g, '')),
+    periodStart: r.returnPeriod || r.returnMonth || '',
+    periodEnd: r.returnPeriod || r.returnMonth || '',
+    filingDueDate: day(r.dueDate),
+    actualFilingDate: day(r.filingDate) || undefined,
+    employeeContribution: num(r.employeeContribution),
+    employerContribution: num(r.employerContribution),
+    totalAmount: total,
+    amountPaid: paid,
+    amountDue: paid !== undefined ? Math.max(total - paid, 0) : total,
+    totalEmployees: num(r.totalEmployees),
+    coveredEmployees: num(r.coveredEmployees),
+    status: returnStatus(r),
+    acknowledgmentNumber: r.acknowledgmentNumber ?? undefined,
+    challanNumber: r.challanNumber ?? undefined,
+  };
+}
+
+export function licenceRenewalStatus(r: Row): string {
+  if (norm(r.status) === 'renewal_in_progress') return 'in_progress';
+  const d = daysFromToday(r.expiryDate);
+  if (d === null) return 'not_due';
+  if (d < 0) return 'overdue';
+  return d <= 60 ? 'due_soon' : 'not_due';
+}
+
+export function toLicense(r: Row): License {
+  const d = daysFromToday(r.expiryDate);
+  const status = norm(r.status) === 'active' && d !== null && d < 0 ? 'expired' : r.status || 'active';
+  return {
+    id: r.id,
+    licenseCode: r.applicationNumber || code(r),
+    licenseName: r.name || 'Licence',
+    licenseType: r.recordType || 'license',
+    category: r.category || 'general',
+    issuingAuthority: r.authority || '',
+    licenseNumber: r.number ?? undefined,
+    validFrom: day(r.issueDate),
+    validTo: day(r.expiryDate),
+    status,
+    renewalStatus: licenceRenewalStatus(r),
+    renewalFee: num(r.renewalCost),
+    responsiblePersonName: r.assignedTo || r.contactPerson || undefined,
+    responsibleDepartment: r.location ?? undefined,
+  };
+}
+
+export function toViolation(r: Row): PolicyViolation {
+  return {
+    id: r.id,
+    violationCode: code(r),
+    employeeId: r.employeeId || '',
+    employeeName: r.employeeName || '',
+    employeeCode: '',
+    department: r.department ?? undefined,
+    policyName: r.policyName || '',
+    policyCategory: r.category || '',
+    violationType: r.violationType || '',
+    violationDate: day(r.violationDate),
+    reportedDate: day(r.reportedDate || r.createdAt),
+    description: r.description || '',
+    reportedByName: r.reportedBy || '',
     isAnonymous: false,
-    investigationRequired: false,
-    status: 'action_taken',
-    severity: 'low',
-    actionTaken: 'Verbal warning issued',
-  },
-  {
-    id: '2',
-    violationCode: 'VIO-002',
-    employeeId: 'EMP002',
-    employeeName: 'Jane Doe',
-    employeeCode: 'EMP002',
-    department: 'IT',
-    policyName: 'Data Security Policy',
-    policyCategory: 'data_security',
-    violationType: 'moderate',
-    violationDate: '2024-01-28',
-    reportedDate: '2024-01-29',
-    description: 'Sharing login credentials with another employee',
-    reportedByName: 'IT Security Team',
-    isAnonymous: false,
-    investigationRequired: true,
-    investigationStatus: 'completed',
-    status: 'action_taken',
-    severity: 'medium',
-    actionTaken: 'Written warning and mandatory security training',
-  },
-];
+    investigationRequired: norm(r.status) === 'under_investigation',
+    status: r.status || 'open',
+    severity: r.severity || 'minor',
+    actionTaken: r.actionTaken ?? undefined,
+  };
+}
 
-const mockDisciplinaryActions: DisciplinaryAction[] = [
-  {
-    id: '1',
-    actionCode: 'DA-001',
-    employeeId: 'EMP003',
-    employeeName: 'Robert Wilson',
-    employeeCode: 'EMP003',
-    department: 'Operations',
-    reason: 'Repeated policy violations - Attendance',
-    violationType: 'attendance',
-    actionType: 'written_warning',
-    actionSeverity: 'moderate',
-    initiationDate: '2024-02-01',
-    noticeDate: '2024-02-02',
-    showcauseIssued: true,
+export function toDisciplinary(r: Row): DisciplinaryAction {
+  return {
+    id: r.id,
+    actionCode: code(r),
+    employeeId: r.employeeId || '',
+    employeeName: r.employeeName || '',
+    employeeCode: '',
+    department: r.department ?? undefined,
+    reason: r.justification || r.description || '',
+    violationType: r.violationCategory || '',
+    incidentDate: day(r.incidentDate) || undefined,
+    actionType: r.actionType || '',
+    actionSeverity: r.severity || '',
+    initiationDate: day(r.actionDate || r.createdAt),
+    effectiveDate: day(r.suspensionStartDate || r.actionDate) || undefined,
+    showcauseIssued: norm(r.actionType) === 'show_cause',
     hearingConducted: false,
-    decision: 'Warning issued',
-    status: 'completed',
-    appealFiled: false,
-    hrRepName: 'HR Manager',
-  },
-];
+    suspensionDays: num(String(r.suspensionDuration ?? '').replace(/\D/g, '')),
+    status: r.status || 'active',
+    appealFiled: !!r.appealStatus && !['none', ''].includes(norm(r.appealStatus)),
+    hrRepName: r.issuedBy ?? undefined,
+  };
+}
 
-const mockGrievances: Grievance[] = [
-  {
-    id: '1',
-    grievanceCode: 'GRV-001',
-    complainantId: 'EMP004',
-    complainantName: 'Alice Johnson',
-    complainantDepartment: 'Marketing',
-    isAnonymous: false,
-    grievanceType: 'workplace',
-    category: 'individual',
-    severity: 'medium',
-    subject: 'Unfair workload distribution',
-    description: 'Complaint regarding unequal distribution of work within the team',
-    filingDate: '2024-02-05',
-    assignedToName: 'HR Manager',
+export function toGrievance(r: Row): Grievance {
+  const desc = String(r.description ?? '');
+  return {
+    id: r.id,
+    grievanceCode: r.caseNumber || code(r),
+    complainantId: r.employeeId || '',
+    complainantName: r.employeeName || '',
+    complainantDepartment: r.department ?? undefined,
+    isAnonymous: !!r.isAnonymous,
+    grievanceType: r.category || 'general',
+    category: r.category || 'general',
+    severity: r.severity || r.priority || 'medium',
+    subject: desc.length > 70 ? `${desc.slice(0, 67)}...` : desc,
+    description: desc,
+    incidentDate: day(r.incidentDate) || undefined,
+    againstEmployeeName: r.respondentName ?? undefined,
+    againstDepartment: r.respondentDepartment ?? undefined,
+    filingDate: day(r.filedDate || r.createdAt),
+    assignedToName: r.assignedTo ?? undefined,
     investigationRequired: false,
-    status: 'under_review',
-    priority: 'normal',
-  },
-  {
-    id: '2',
-    grievanceCode: 'GRV-002',
-    complainantId: 'EMP005',
-    complainantName: 'Anonymous',
-    isAnonymous: true,
-    grievanceType: 'harassment',
-    category: 'individual',
-    severity: 'high',
-    subject: 'Workplace harassment concern',
-    description: 'Report of verbal harassment by a senior colleague',
-    incidentDate: '2024-01-25',
-    filingDate: '2024-01-26',
-    assignedToName: 'Compliance Officer',
-    investigationRequired: true,
-    investigationStatus: 'in_progress',
-    status: 'investigating',
-    priority: 'high',
-  },
-];
+    status: r.status || 'filed',
+    priority: r.priority || 'medium',
+    resolution: r.resolutionDetails ?? undefined,
+    resolutionDate: day(r.actualResolutionDate) || undefined,
+  };
+}
 
-const mockComplianceAudits: ComplianceAudit[] = [
-  {
-    id: '1',
-    auditCode: 'AUD-001',
-    auditName: 'Annual HR Compliance Audit 2023-24',
-    description: 'Comprehensive annual audit of HR compliance',
-    auditType: 'internal',
-    auditCategory: 'hr_compliance',
-    auditYear: '2023-24',
-    periodStart: '2023-04-01',
-    periodEnd: '2024-03-31',
-    plannedStartDate: '2024-01-15',
-    plannedEndDate: '2024-02-15',
-    actualStartDate: '2024-01-15',
-    auditorName: 'Internal Audit Team',
-    areasAudited: ['Leave Management', 'Payroll', 'Statutory Compliance', 'Policy Compliance'],
-    departments: ['HR', 'Finance', 'Operations'],
-    totalCheckpoints: 50,
-    compliantCount: 42,
-    nonCompliantCount: 5,
-    observationCount: 3,
-    criticalFindings: 1,
-    majorFindings: 2,
-    minorFindings: 5,
-    auditScore: 84,
-    auditRating: 'good',
-    overallCompliance: 'partially_compliant',
-    status: 'in_progress',
-  },
-];
+export function toAudit(r: Row): ComplianceAudit {
+  const findings = Number(r.findings ?? 0);
+  const critical = Number(r.criticalFindings ?? 0);
+  return {
+    id: r.id,
+    auditCode: r.auditId || code(r),
+    auditName: r.title || 'Audit',
+    auditType: r.auditType || 'internal',
+    auditCategory: r.scope || r.auditType || 'compliance',
+    auditYear: day(r.scheduledDate).slice(0, 4),
+    periodStart: day(r.scheduledDate),
+    periodEnd: day(r.completedDate || r.scheduledDate),
+    plannedStartDate: day(r.scheduledDate),
+    plannedEndDate: day(r.scheduledDate),
+    actualEndDate: day(r.completedDate) || undefined,
+    auditorName: r.auditor || '',
+    areasAudited: r.scope ? [r.scope] : [],
+    departments: [],
+    totalCheckpoints: findings,
+    compliantCount: 0,
+    nonCompliantCount: findings,
+    observationCount: 0,
+    criticalFindings: critical,
+    majorFindings: Math.max(findings - critical, 0),
+    minorFindings: 0,
+    auditScore: num(r.complianceScore),
+    status: r.status || 'scheduled',
+    reportDate: day(r.completedDate) || undefined,
+  };
+}
 
-const mockAuditFindings: AuditFinding[] = [
-  {
-    id: '1',
-    findingCode: 'FND-001',
-    auditId: '1',
-    auditName: 'Annual HR Compliance Audit 2023-24',
-    findingTitle: 'PF Contribution Calculation Error',
-    findingDescription: 'Errors found in PF contribution calculation for 3 employees',
+export function toFinding(p: RemediationPlanRecord): AuditFinding {
+  return {
+    id: p.id,
+    findingCode: p.findingCode || p.planCode || p.id.slice(0, 8).toUpperCase(),
+    auditId: p.findingId || '',
+    auditName: p.auditName,
+    findingTitle: p.planTitle || p.description || 'Finding',
+    findingDescription: p.rootCause || p.description || '',
     findingType: 'non_compliance',
-    category: 'process',
-    areaAffected: 'Payroll',
-    departmentAffected: 'Finance',
-    severity: 'major',
-    riskLevel: 'high',
-    rootCause: 'Manual calculation errors in wage components',
-    complianceRequirement: 'EPF Act, 1952',
-    status: 'action_planned',
-    responsiblePersonName: 'Payroll Manager',
-    responsibleDepartment: 'Finance',
-    targetClosureDate: '2024-02-28',
-  },
-  {
-    id: '2',
-    findingCode: 'FND-002',
-    auditId: '1',
-    auditName: 'Annual HR Compliance Audit 2023-24',
-    findingTitle: 'Leave Register Not Updated',
-    findingDescription: 'Leave register not maintained as per statutory requirements',
-    findingType: 'non_compliance',
-    category: 'documentation',
-    areaAffected: 'Leave Management',
-    departmentAffected: 'HR',
-    severity: 'minor',
-    riskLevel: 'medium',
-    status: 'in_progress',
-    responsiblePersonName: 'HR Assistant',
-    responsibleDepartment: 'HR',
-    targetClosureDate: '2024-02-15',
-  },
-];
+    category: 'compliance',
+    severity: p.priority || 'medium',
+    riskLevel: p.priority,
+    status: p.status,
+    responsiblePersonName: p.responsiblePersonName,
+    targetClosureDate: p.targetCompletionDate,
+    actualClosureDate: p.actualCompletionDate,
+  };
+}
 
-const mockComplianceAlerts: ComplianceAlert[] = [
-  {
-    id: '1',
-    alertCode: 'ALT-001',
-    alertType: 'expiry',
-    alertCategory: 'license',
-    severity: 'high',
-    alertTitle: 'Fire Safety Certificate Expiring Soon',
-    alertMessage: 'Fire Safety Certificate will expire in 90 days',
-    referenceType: 'license',
-    referenceName: 'Fire Safety Certificate',
-    triggerDate: '2024-02-11',
-    dueDate: '2024-05-31',
-    daysUntilDue: 110,
-    status: 'active',
-    actionRequired: 'Initiate renewal process',
-  },
-  {
-    id: '2',
-    alertCode: 'ALT-002',
-    alertType: 'deadline',
-    alertCategory: 'return',
-    severity: 'medium',
-    alertTitle: 'Professional Tax Return Due',
-    alertMessage: 'PT return for January 2024 due by Feb 28',
-    referenceType: 'return',
-    referenceName: 'Professional Tax - January 2024',
-    triggerDate: '2024-02-11',
-    dueDate: '2024-02-28',
-    daysUntilDue: 17,
-    status: 'active',
-    actionRequired: 'File PT return',
-  },
-  {
-    id: '3',
-    alertCode: 'ALT-003',
-    alertType: 'audit',
-    alertCategory: 'compliance',
-    severity: 'high',
-    alertTitle: 'Audit Finding Closure Due',
-    alertMessage: 'Critical audit finding FND-001 closure due',
-    referenceType: 'audit',
-    referenceName: 'PF Contribution Calculation Error',
-    triggerDate: '2024-02-11',
-    dueDate: '2024-02-28',
-    daysUntilDue: 17,
-    status: 'active',
-    actionRequired: 'Close audit finding',
-  },
-];
+interface BackendAlert {
+  id: string;
+  kind: string;
+  recordId: string;
+  severity: string;
+  title: string;
+  detail: string;
+  dueDate: string | null;
+  subType?: string;
+}
 
-const mockDiversityMetrics: DiversityMetrics[] = [
-  {
-    id: '1',
-    metricCode: 'DIV-2024Q3',
-    periodType: 'quarterly',
-    periodStart: '2023-10-01',
-    periodEnd: '2023-12-31',
-    fiscalYear: '2023-24',
+const ALERT_ACTION: Record<string, string> = {
+  licence: 'Start or complete the licence renewal',
+  return: 'File the return and record the challan',
+  grievance: 'Resolve the grievance',
+  register: 'Update the register and mark it done',
+  audit: 'Complete the audit and record its findings',
+};
+
+export function toAlert(a: BackendAlert): ComplianceAlert {
+  const d = daysFromToday(a.dueDate);
+  return {
+    id: a.id,
+    alertCode: a.kind.toUpperCase(),
+    alertType: a.kind,
+    alertCategory: a.kind,
+    severity: a.severity,
+    alertTitle: a.title,
+    alertMessage: a.detail,
+    referenceType: a.subType ?? a.kind,
+    referenceName: a.recordId,
+    triggerDate: todayIso(),
+    dueDate: a.dueDate ?? undefined,
+    daysUntilDue: d !== null && d > 0 ? d : undefined,
+    daysOverdue: d !== null && d < 0 ? -d : undefined,
+    status: 'active',
+    actionRequired: ALERT_ACTION[a.kind],
+  };
+}
+
+function ageOn(dob: unknown): number | null {
+  if (!dob) return null;
+  const b = new Date(String(dob));
+  if (Number.isNaN(b.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - b.getFullYear();
+  if (now.getMonth() < b.getMonth() || (now.getMonth() === b.getMonth() && now.getDate() < b.getDate())) age--;
+  return age;
+}
+
+/** Workforce diversity as of today, from the active employee master. */
+export function diversityFromEmployees(employees: Row[]): DiversityMetrics {
+  const active = employees.filter((e) => !['resigned', 'terminated', 'retired', 'inactive'].includes(norm(e.status)));
+  const g = (v: string) => active.filter((e) => norm(e.gender) === v).length;
+  const ages = active.map((e) => ageOn(e.dateOfBirth));
+  const band = (lo: number, hi: number) => ages.filter((a) => a !== null && a >= lo && a <= hi).length;
+  const total = active.length;
+  const female = g('female');
+  const today = todayIso();
+  return {
+    id: `workforce-${today}`,
+    metricCode: 'WORKFORCE',
+    periodType: 'snapshot',
+    periodStart: today,
+    periodEnd: today,
+    fiscalYear: today.slice(0, 4),
     scope: 'company',
-    totalEmployees: 150,
-    maleCount: 95,
-    femaleCount: 53,
-    otherGenderCount: 2,
-    ageUnder25: 20,
-    age25to34: 55,
-    age35to44: 45,
-    age45to54: 22,
-    age55plus: 8,
-    generalCategory: 100,
-    obcCategory: 25,
-    scCategory: 15,
-    stCategory: 5,
-    pwdCategory: 5,
-    genderDiversityPercent: 35.3,
-    pwdPercent: 3.3,
-    avgMaleSalary: 85000,
-    avgFemaleSalary: 82000,
-    payGapPercent: 3.5,
-  },
-];
-
-const mockCalendarEvents: ComplianceCalendarEvent[] = [
-  {
-    id: '1',
-    eventCode: 'EVT-001',
-    eventTitle: 'PF Return Filing',
-    eventDescription: 'Monthly PF return filing deadline',
-    eventType: 'deadline',
-    complianceType: 'statutory',
-    referenceName: 'PF Monthly Return',
-    eventDate: '2024-02-15',
-    priority: 'high',
-    status: 'upcoming',
-    assignedToName: 'Payroll Manager',
-  },
-  {
-    id: '2',
-    eventCode: 'EVT-002',
-    eventTitle: 'ESI Return Filing',
-    eventDescription: 'Monthly ESI return filing deadline',
-    eventType: 'deadline',
-    complianceType: 'statutory',
-    referenceName: 'ESI Monthly Return',
-    eventDate: '2024-02-15',
-    priority: 'high',
-    status: 'upcoming',
-    assignedToName: 'Payroll Manager',
-  },
-  {
-    id: '3',
-    eventCode: 'EVT-003',
-    eventTitle: 'PT Return Filing',
-    eventDescription: 'Professional Tax return filing deadline',
-    eventType: 'deadline',
-    complianceType: 'statutory',
-    referenceName: 'Professional Tax Return',
-    eventDate: '2024-02-28',
-    priority: 'medium',
-    status: 'upcoming',
-    assignedToName: 'Payroll Manager',
-  },
-  {
-    id: '4',
-    eventCode: 'EVT-004',
-    eventTitle: 'Fire Safety License Renewal',
-    eventDescription: 'Fire safety certificate renewal reminder',
-    eventType: 'renewal',
-    complianceType: 'license',
-    referenceName: 'Fire Safety Certificate',
-    eventDate: '2024-03-01',
-    priority: 'high',
-    status: 'upcoming',
-    assignedToName: 'Safety Officer',
-  },
-];
+    totalEmployees: total,
+    maleCount: g('male'),
+    femaleCount: female,
+    otherGenderCount: g('other'),
+    ageUnder25: band(0, 24),
+    age25to34: band(25, 34),
+    age35to44: band(35, 44),
+    age45to54: band(45, 54),
+    age55plus: band(55, 200),
+    generalCategory: 0,
+    obcCategory: 0,
+    scCategory: 0,
+    stCategory: 0,
+    pwdCategory: 0,
+    genderDiversityPercent: total ? (female / total) * 100 : 0,
+  };
+}
 
 // ============================================
 // SERVICE CLASS
 // ============================================
 
 export class HRComplianceService {
-  // Dashboard
+  // ---- views derived from backend records -----------------------------------
+
+  static async getComplianceTrackers(): Promise<ComplianceTracker[]> {
+    return (await list('/hr/compliance-registers', { entryType: 'tracker' })).map(toTracker);
+  }
+
+  static async getLaborRegisters(): Promise<LaborRegister[]> {
+    return (await list('/hr/compliance-registers', { entryType: 'register' })).map(toRegister);
+  }
+
+  static async getStatutoryReturns(): Promise<StatutoryReturn[]> {
+    return (await list('/hr/compliance-returns')).map(toReturn);
+  }
+
+  static async getLicenses(): Promise<License[]> {
+    return (await list('/hr/compliance-licenses', { recordType: 'license' })).map(toLicense);
+  }
+
+  static async getPolicyViolations(): Promise<PolicyViolation[]> {
+    return (await list('/hr/policy-violations')).map(toViolation);
+  }
+
+  static async getDisciplinaryActions(): Promise<DisciplinaryAction[]> {
+    return (await list('/hr/disciplinary-actions')).map(toDisciplinary);
+  }
+
+  static async getGrievances(): Promise<Grievance[]> {
+    return (await list('/hr/grievances', { caseType: 'grievance' })).map(toGrievance);
+  }
+
+  static async getComplianceAudits(): Promise<ComplianceAudit[]> {
+    return (await list('/hr/compliance-audits')).map(toAudit);
+  }
+
+  static async getAuditFindings(): Promise<AuditFinding[]> {
+    return (await HRComplianceService.getRemediationPlans()).map(toFinding);
+  }
+
+  static async getComplianceAlerts(): Promise<ComplianceAlert[]> {
+    const rows = await call<BackendAlert[]>(() => apiClient.get('/hr/compliance/alerts'), 'Failed to load alerts');
+    return (Array.isArray(rows) ? rows : []).map(toAlert);
+  }
+
+  static async getDiversityMetrics(): Promise<DiversityMetrics[]> {
+    return [diversityFromEmployees(await list('/hr/employees'))];
+  }
+
+  /** Upcoming filing / renewal / register dates, soonest first. */
+  static async getComplianceCalendarEvents(): Promise<ComplianceCalendarEvent[]> {
+    const [returns, licences, trackers] = await Promise.all([
+      list('/hr/compliance-returns'),
+      list('/hr/compliance-licenses', { recordType: 'license' }),
+      list('/hr/compliance-registers', { entryType: 'tracker' }),
+    ]);
+    const prio = (d: string) => {
+      const n = daysFromToday(d);
+      return n === null ? 'low' : n < 0 ? 'critical' : n <= 7 ? 'high' : n <= 30 ? 'medium' : 'low';
+    };
+    const events: ComplianceCalendarEvent[] = [];
+    for (const r of returns) {
+      if (!r.dueDate || FILED.includes(norm(r.status))) continue;
+      events.push({ id: `return:${r.id}`, eventCode: String(r.returnType ?? '').toUpperCase(), eventTitle: `${String(r.returnType ?? '').toUpperCase()} return ${r.returnPeriod ?? r.returnMonth ?? ''}`.trim(), eventType: 'filing', complianceType: r.returnType, referenceName: r.establishment ?? undefined, eventDate: day(r.dueDate), priority: prio(r.dueDate), status: returnStatus(r) });
+    }
+    for (const l of licences) {
+      if (!l.expiryDate || norm(l.status) === 'cancelled') continue;
+      const n = daysFromToday(l.expiryDate);
+      if (n !== null && n > 90) continue;
+      events.push({ id: `licence:${l.id}`, eventCode: 'LICENCE', eventTitle: `${l.name ?? 'Licence'} expires`, eventType: 'renewal', referenceName: l.authority ?? undefined, eventDate: day(l.expiryDate), priority: prio(l.expiryDate), status: licenceRenewalStatus(l) });
+    }
+    for (const t of trackers) {
+      if (!t.nextDue) continue;
+      events.push({ id: `tracker:${t.id}`, eventCode: 'COMPLIANCE', eventTitle: t.registerName ?? 'Compliance item', eventType: 'compliance', referenceName: t.act ?? undefined, eventDate: day(t.nextDue), priority: prio(t.nextDue), status: trackerStatus(t), assignedToName: t.responsibility ?? undefined });
+    }
+    return events.sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+  }
+
   static async getDashboard(): Promise<ComplianceDashboard> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return {
-        summary: {
-          totalCompliances: mockComplianceTrackers.length,
-          compliantCount: mockComplianceTrackers.filter(c => c.complianceStatus === 'compliant').length,
-          nonCompliantCount: mockComplianceTrackers.filter(c => c.complianceStatus === 'non_compliant').length,
-          pendingCount: mockComplianceTrackers.filter(c => c.complianceStatus === 'pending').length,
-          complianceRate: 67,
-        },
-        alerts: {
-          activeAlerts: mockComplianceAlerts.filter(a => a.status === 'active').length,
-          licensesExpiringSoon: mockLicenses.filter(l => l.renewalStatus === 'due_soon').length,
-          pendingReturns: mockStatutoryReturns.filter(r => r.status === 'pending').length,
-          openGrievances: mockGrievances.filter(g => !['resolved', 'closed', 'withdrawn'].includes(g.status)).length,
-          openAuditFindings: mockAuditFindings.filter(f => !['closed', 'verified'].includes(f.status)).length,
-        },
-        upcomingDeadlines: mockCalendarEvents.slice(0, 5),
-      };
-    }
-    // API call would go here
-    throw new Error('API not implemented');
+    const [trackers, returns, licences, grievances, findings, alerts, events] = await Promise.all([
+      HRComplianceService.getComplianceTrackers(),
+      HRComplianceService.getStatutoryReturns(),
+      HRComplianceService.getLicenses(),
+      HRComplianceService.getGrievances(),
+      HRComplianceService.getAuditFindings().catch(() => [] as AuditFinding[]),
+      HRComplianceService.getComplianceAlerts(),
+      HRComplianceService.getComplianceCalendarEvents(),
+    ]);
+    const compliant = trackers.filter((t) => t.complianceStatus === 'compliant').length;
+    const nonCompliant = trackers.filter((t) => t.complianceStatus === 'non_compliant').length;
+    return {
+      summary: {
+        totalCompliances: trackers.length,
+        compliantCount: compliant,
+        nonCompliantCount: nonCompliant,
+        pendingCount: trackers.length - compliant - nonCompliant,
+        complianceRate: trackers.length ? Math.round((compliant / trackers.length) * 100) : 0,
+      },
+      alerts: {
+        activeAlerts: alerts.length,
+        licensesExpiringSoon: licences.filter((l) => ['due_soon', 'overdue'].includes(l.renewalStatus ?? '')).length,
+        pendingReturns: returns.filter((r) => !FILED.includes(r.status)).length,
+        openGrievances: grievances.filter((g) => !['resolved', 'closed', 'withdrawn'].includes(g.status)).length,
+        openAuditFindings: findings.filter((f) => !['completed', 'closed', 'verified'].includes(f.status)).length,
+      },
+      upcomingDeadlines: events.filter((e) => (daysFromToday(e.eventDate) ?? 0) >= 0).slice(0, 5),
+    };
   }
 
-  // Compliance Trackers
-  static async getComplianceTrackers(filters?: {
-    complianceType?: string;
-    category?: string;
-    status?: string;
-    riskLevel?: string;
-  }): Promise<ComplianceTracker[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockComplianceTrackers];
-      if (filters?.complianceType) {
-        result = result.filter(c => c.complianceType === filters.complianceType);
-      }
-      if (filters?.status) {
-        result = result.filter(c => c.status === filters.status);
-      }
-      if (filters?.riskLevel) {
-        result = result.filter(c => c.riskLevel === filters.riskLevel);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  // ---- workflow actions (hr/compliance/*) -----------------------------------
+
+  static fileReturn(id: string, body: { filingDate: string; challanNumber?: string; acknowledgmentNumber?: string; totalPaid?: number; remarks?: string }) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/returns/${id}/file`, body), 'Failed to file the return');
   }
 
-  static async getComplianceTrackerById(id: string): Promise<ComplianceTracker | null> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      return mockComplianceTrackers.find(c => c.id === id) || null;
-    }
-    throw new Error('API not implemented');
+  static startLicenceRenewal(id: string, body: { applicationNumber?: string; renewalCost?: number; submissionDeadline?: string; assignedTo?: string }) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/licenses/${id}/renewal`, body), 'Failed to start the renewal');
   }
 
-  // Labor Registers
-  static async getLaborRegisters(filters?: {
-    registerType?: string;
-    status?: string;
-  }): Promise<LaborRegister[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockLaborRegisters];
-      if (filters?.registerType) {
-        result = result.filter(r => r.registerType === filters.registerType);
-      }
-      if (filters?.status) {
-        result = result.filter(r => r.status === filters.status);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  static completeLicenceRenewal(id: string, body: { newExpiryDate: string; number?: string }) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/licenses/${id}/renewed`, body), 'Failed to record the renewal');
   }
 
-  // Compliance Calendar
-  static async getComplianceCalendarEvents(filters?: {
-    startDate?: string;
-    endDate?: string;
-    eventType?: string;
-    status?: string;
-  }): Promise<ComplianceCalendarEvent[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockCalendarEvents];
-      if (filters?.eventType) {
-        result = result.filter(e => e.eventType === filters.eventType);
-      }
-      if (filters?.status) {
-        result = result.filter(e => e.status === filters.status);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  static reportViolation(body: Row) {
+    return call<Row>(() => apiClient.post('/hr/policy-violations', { ...body, status: 'open', reportedDate: todayIso() }), 'Failed to report the violation');
   }
 
-  // Statutory Returns
-  static async getStatutoryReturns(filters?: {
-    returnType?: string;
-    status?: string;
-    fiscalYear?: string;
-  }): Promise<StatutoryReturn[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockStatutoryReturns];
-      if (filters?.returnType) {
-        result = result.filter(r => r.returnType === filters.returnType);
-      }
-      if (filters?.status) {
-        result = result.filter(r => r.status === filters.status);
-      }
-      if (filters?.fiscalYear) {
-        result = result.filter(r => r.fiscalYear === filters.fiscalYear);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  static takeViolationAction(id: string, body: { actionType: string; justification: string; suspensionStartDate?: string; suspensionEndDate?: string }) {
+    return call<{ violation: Row; action: Row }>(() => apiClient.post(`/hr/compliance/violations/${id}/action`, body), 'Failed to record the action');
   }
 
-  static async getStatutoryReturnById(id: string): Promise<StatutoryReturn | null> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      return mockStatutoryReturns.find(r => r.id === id) || null;
-    }
-    throw new Error('API not implemented');
+  static dismissViolation(id: string, resolutionDetails: string) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/violations/${id}/dismiss`, { resolutionDetails }), 'Failed to dismiss the report');
   }
 
-  static async getStatutoryReturnsByType(returnType: string): Promise<StatutoryReturn[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockStatutoryReturns.filter(r => r.returnType === returnType);
-    }
-    throw new Error('API not implemented');
+  static fileGrievance(body: { employeeName: string; employeeId?: string; department?: string; category: string; description: string; priority: string; isAnonymous?: boolean }) {
+    return call<Row>(() => apiClient.post('/hr/compliance/grievances', body), 'Failed to file the grievance');
   }
 
-  // Licenses
-  static async getLicenses(filters?: {
-    licenseType?: string;
-    status?: string;
-    renewalStatus?: string;
-  }): Promise<License[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockLicenses];
-      if (filters?.licenseType) {
-        result = result.filter(l => l.licenseType === filters.licenseType);
-      }
-      if (filters?.status) {
-        result = result.filter(l => l.status === filters.status);
-      }
-      if (filters?.renewalStatus) {
-        result = result.filter(l => l.renewalStatus === filters.renewalStatus);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  static acknowledgeGrievance(id: string, assignedTo: string) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/grievances/${id}/acknowledge`, { assignedTo }), 'Failed to acknowledge');
   }
 
-  static async getLicenseById(id: string): Promise<License | null> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      return mockLicenses.find(l => l.id === id) || null;
-    }
-    throw new Error('API not implemented');
+  static resolveGrievance(id: string, resolutionDetails: string) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/grievances/${id}/resolve`, { resolutionDetails }), 'Failed to resolve');
   }
 
-  // Policy Violations
-  static async getPolicyViolations(filters?: {
-    employeeId?: string;
-    policyCategory?: string;
-    status?: string;
-    severity?: string;
-  }): Promise<PolicyViolation[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockPolicyViolations];
-      if (filters?.policyCategory) {
-        result = result.filter(v => v.policyCategory === filters.policyCategory);
-      }
-      if (filters?.status) {
-        result = result.filter(v => v.status === filters.status);
-      }
-      if (filters?.severity) {
-        result = result.filter(v => v.severity === filters.severity);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
+  static completeRegister(id: string, completedOn: string) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/registers/${id}/complete`, { completedOn }), 'Failed to update');
   }
 
-  // Disciplinary Actions
-  static async getDisciplinaryActions(filters?: {
-    employeeId?: string;
-    actionType?: string;
-    status?: string;
-  }): Promise<DisciplinaryAction[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockDisciplinaryActions];
-      if (filters?.actionType) {
-        result = result.filter(a => a.actionType === filters.actionType);
-      }
-      if (filters?.status) {
-        result = result.filter(a => a.status === filters.status);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
-  }
-
-  // Diversity Metrics
-  static async getDiversityMetrics(filters?: {
-    periodType?: string;
-    fiscalYear?: string;
-    scope?: string;
-  }): Promise<DiversityMetrics[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockDiversityMetrics;
-    }
-    throw new Error('API not implemented');
-  }
-
-  // Grievances
-  static async getGrievances(filters?: {
-    grievanceType?: string;
-    status?: string;
-    severity?: string;
-  }): Promise<Grievance[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockGrievances];
-      if (filters?.grievanceType) {
-        result = result.filter(g => g.grievanceType === filters.grievanceType);
-      }
-      if (filters?.status) {
-        result = result.filter(g => g.status === filters.status);
-      }
-      if (filters?.severity) {
-        result = result.filter(g => g.severity === filters.severity);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
-  }
-
-  static async getGrievanceById(id: string): Promise<Grievance | null> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      return mockGrievances.find(g => g.id === id) || null;
-    }
-    throw new Error('API not implemented');
-  }
-
-  // Compliance Audits
-  static async getComplianceAudits(filters?: {
-    auditType?: string;
-    auditCategory?: string;
-    status?: string;
-    auditYear?: string;
-  }): Promise<ComplianceAudit[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockComplianceAudits];
-      if (filters?.auditType) {
-        result = result.filter(a => a.auditType === filters.auditType);
-      }
-      if (filters?.status) {
-        result = result.filter(a => a.status === filters.status);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
-  }
-
-  static async getComplianceAuditById(id: string): Promise<ComplianceAudit | null> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      return mockComplianceAudits.find(a => a.id === id) || null;
-    }
-    throw new Error('API not implemented');
-  }
-
-  // Audit Findings
-  static async getAuditFindings(filters?: {
-    auditId?: string;
-    severity?: string;
-    status?: string;
-  }): Promise<AuditFinding[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockAuditFindings];
-      if (filters?.auditId) {
-        result = result.filter(f => f.auditId === filters.auditId);
-      }
-      if (filters?.severity) {
-        result = result.filter(f => f.severity === filters.severity);
-      }
-      if (filters?.status) {
-        result = result.filter(f => f.status === filters.status);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
-  }
-
-  // Compliance Alerts
-  static async getComplianceAlerts(filters?: {
-    alertType?: string;
-    alertCategory?: string;
-    status?: string;
-    severity?: string;
-  }): Promise<ComplianceAlert[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      let result = [...mockComplianceAlerts];
-      if (filters?.alertType) {
-        result = result.filter(a => a.alertType === filters.alertType);
-      }
-      if (filters?.alertCategory) {
-        result = result.filter(a => a.alertCategory === filters.alertCategory);
-      }
-      if (filters?.status) {
-        result = result.filter(a => a.status === filters.status);
-      }
-      if (filters?.severity) {
-        result = result.filter(a => a.severity === filters.severity);
-      }
-      return result;
-    }
-    throw new Error('API not implemented');
-  }
-
-  static async acknowledgeAlert(id: string): Promise<boolean> {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 200));
-      const alert = mockComplianceAlerts.find(a => a.id === id);
-      if (alert) {
-        alert.status = 'acknowledged';
-        alert.acknowledgedAt = new Date().toISOString();
-        return true;
-      }
-      return false;
-    }
-    throw new Error('API not implemented');
+  static completeAudit(id: string, body: { findings: number; criticalFindings: number; complianceScore: number; nextAuditDue?: string }) {
+    return call<Row>(() => apiClient.post(`/hr/compliance/audits/${id}/complete`, body), 'Failed to complete the audit');
   }
 
   // ==========================================================================

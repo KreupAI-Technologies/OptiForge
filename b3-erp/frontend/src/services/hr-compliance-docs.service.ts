@@ -4,6 +4,7 @@
 // pattern used by hr-shifts.service.ts.
 
 import { AttachmentsService } from './attachments.service';
+import { HRComplianceService } from './hr-compliance.service';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
@@ -611,12 +612,23 @@ export class HrComplianceDocsService {
     return putJson<ComplianceReturn>(`/hr/compliance-returns/${id}`, { companyId, ...payload });
   }
 
-  static submitReturn(id: string, companyId = 'company-1'): Promise<ComplianceReturn> {
-    return HrComplianceDocsService.updateReturn(
-      id,
-      { status: 'filed', filingDate: new Date().toISOString().slice(0, 10) },
-      companyId,
-    );
+  /**
+   * File a statutory return today through the compliance workflow, which
+   * needs the challan or acknowledgement number from the portal and marks the
+   * return filed_late when it is past its due date.
+   */
+  static async submitReturn(id: string, reference: string): Promise<ComplianceReturn> {
+    return (await HRComplianceService.fileReturn(id, {
+      filingDate: new Date().toISOString().slice(0, 10),
+      challanNumber: reference.trim() || undefined,
+    })) as ComplianceReturn;
+  }
+
+  /** Ask for the portal reference that proves a return was filed. */
+  static askFilingReference(): string {
+    const ref = typeof window !== 'undefined' ? window.prompt('Challan or acknowledgement number from the portal') : null;
+    if (!ref?.trim()) throw new Error('Not filed: enter the challan or acknowledgement number from the portal');
+    return ref.trim();
   }
 
   static updateLicense(

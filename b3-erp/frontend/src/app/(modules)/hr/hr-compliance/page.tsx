@@ -282,6 +282,85 @@ function ModalSelect({
   );
 }
 
+function FilterSelect({
+  value,
+  onChange,
+  options,
+  label = 'All statuses',
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+  label?: string;
+}) {
+  return (
+    <label className="flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm text-gray-300">
+      <Filter className="h-4 w-4" />
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="bg-transparent text-gray-200 focus:outline-none">
+        <option value="" className="bg-gray-800">{label}</option>
+        {options.map((o) => (
+          <option key={o} value={o} className="bg-gray-800">{o.replace(/_/g, ' ')}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+const distinct = (values: (string | undefined)[]) => Array.from(new Set(values.filter((v): v is string => !!v))).sort();
+
+interface ActionField {
+  key: string;
+  label: string;
+  type?: string;
+  placeholder?: string;
+  options?: { value: string; label: string }[];
+}
+
+interface ActionSpec {
+  title: string;
+  fields: ActionField[];
+  initial?: Record<string, string>;
+  submit: (values: Record<string, string>) => Promise<unknown>;
+}
+
+/** A small form that runs one workflow action and shows the backend's message on failure. */
+function ActionModal({ spec, onClose, onDone }: { spec: ActionSpec; onClose: () => void; onDone: () => void }) {
+  const [values, setValues] = useState<Record<string, string>>(() => {
+    const v: Record<string, string> = {};
+    for (const f of spec.fields) v[f.key] = spec.initial?.[f.key] ?? (f.options?.[0]?.value ?? '');
+    return v;
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await spec.submit(values);
+      onDone();
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'The action failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return (
+    <CreateModal title={spec.title} saving={saving} error={error} onClose={onClose} onSave={save}>
+      {spec.fields.map((f) =>
+        f.options ? (
+          <ModalSelect key={f.key} label={f.label} value={values[f.key]} onChange={(v) => setValues({ ...values, [f.key]: v })} options={f.options} />
+        ) : (
+          <ModalField key={f.key} label={f.label} type={f.type} placeholder={f.placeholder} value={values[f.key]} onChange={(v) => setValues({ ...values, [f.key]: v })} />
+        ),
+      )}
+    </CreateModal>
+  );
+}
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const optNum = (v: string) => (v.trim() === '' ? undefined : Number(v));
+
 // ============================================================================
 // Labor Laws Section
 // ============================================================================
@@ -394,6 +473,22 @@ function LaborLawsSection({
     }
   };
 
+  const [statusFilter, setStatusFilter] = useState('');
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const shownTrackers = trackers.filter((t) => !statusFilter || t.complianceStatus === statusFilter);
+  const shownRegisters = registers.filter((r) => !statusFilter || r.status === statusFilter);
+  const shownEvents = calendarEvents.filter((e) => !statusFilter || e.priority === statusFilter);
+  const actionModal = action && (
+    <ActionModal spec={action} onClose={() => setAction(null)} onDone={() => { onReloadTrackers(); onReloadRegisters(); onReloadCalendar(); }} />
+  );
+  const markDone = (id: string, title: string) =>
+    setAction({
+      title: `Mark done: ${title}`,
+      fields: [{ key: 'completedOn', label: 'Completed on *', type: 'date' }],
+      initial: { completedOn: todayStr() },
+      submit: (v) => HRComplianceService.completeRegister(id, v.completedOn),
+    });
+
   const getRiskColor = (risk: string) => {
     switch (risk) {
       case 'critical': return 'bg-red-900 text-red-300';
@@ -420,10 +515,7 @@ function LaborLawsSection({
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Compliance Tracker</h3>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-              <Filter className="h-4 w-4" />
-              Filter
-            </button>
+            <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['compliant', 'pending', 'non_compliant']} />
             <button
               onClick={() => setShowTracker(true)}
               className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
@@ -451,7 +543,8 @@ function LaborLawsSection({
         )}
 
         <div className="space-y-3">
-          {trackers.map((tracker) => (
+          {actionModal}
+          {shownTrackers.map((tracker) => (
             <div key={tracker.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -490,6 +583,13 @@ function LaborLawsSection({
                   <p className="text-xs text-gray-400">Responsible</p>
                   <p className="text-sm text-gray-300">{tracker.responsiblePersonName || 'N/A'}</p>
                 </div>
+              </div>
+
+              <div className="flex gap-2 pt-3 border-t border-gray-700">
+                <button onClick={() => markDone(tracker.id, tracker.complianceName)} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                  <CheckCircle className="h-4 w-4" />
+                  Mark done
+                </button>
               </div>
 
               {tracker.penaltyAmount && (
@@ -551,7 +651,7 @@ function LaborLawsSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-700">
-              {registers.map((reg) => (
+              {shownRegisters.map((reg) => (
                 <tr key={reg.id} className="hover:bg-gray-750">
                   <td className="px-4 py-3">
                     <span className="text-blue-400 font-mono text-sm">{reg.registerCode}</span>
@@ -590,10 +690,7 @@ function LaborLawsSection({
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-white">Compliance Calendar</h3>
         <div className="flex gap-2">
-          <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
+          <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['critical', 'high', 'medium', 'low']} label="All priorities" />
           <button
             onClick={() => setShowEvent(true)}
             className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
@@ -631,13 +728,13 @@ function LaborLawsSection({
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {calendarEvents.map((event) => (
+        {shownEvents.map((event) => (
           <div key={event.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <div className="flex items-start justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-blue-400" />
                 <span className={`px-2 py-0.5 rounded text-xs ${
-                  event.priority === 'high' ? 'bg-red-900 text-red-300' :
+                  event.priority === 'critical' || event.priority === 'high' ? 'bg-red-900 text-red-300' :
                   event.priority === 'medium' ? 'bg-yellow-900 text-yellow-300' :
                   'bg-gray-700 text-gray-300'
                 }`}>
@@ -706,13 +803,38 @@ function StatutoryReturnsSection({
       case 'submitted': return 'bg-green-900 text-green-300';
       case 'acknowledged': return 'bg-green-900 text-green-300';
       case 'verified': return 'bg-blue-900 text-blue-300';
+      case 'filed': return 'bg-green-900 text-green-300';
+      case 'filed_late': return 'bg-orange-900 text-orange-300';
+      case 'overdue': return 'bg-red-900 text-red-300';
       case 'pending': return 'bg-yellow-900 text-yellow-300';
       case 'draft': return 'bg-gray-700 text-gray-300';
       default: return 'bg-gray-700 text-gray-300';
     }
   };
 
-  const filteredReturns = returns.filter(r => r.returnType === subTab);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const filteredReturns = returns.filter(r => r.returnType === subTab && (!statusFilter || r.status === statusFilter));
+  const fileReturn = (ret: StatutoryReturn) =>
+    setAction({
+      title: `File ${ret.returnName} ${ret.periodStart}`.trim(),
+      fields: [
+        { key: 'filingDate', label: 'Filed on *', type: 'date' },
+        { key: 'challanNumber', label: 'Challan / TRRN number' },
+        { key: 'acknowledgmentNumber', label: 'Acknowledgement number' },
+        { key: 'totalPaid', label: 'Amount paid', type: 'number' },
+        { key: 'remarks', label: 'Remarks' },
+      ],
+      initial: { filingDate: todayStr() },
+      submit: (v) => HRComplianceService.fileReturn(ret.id, {
+        filingDate: v.filingDate,
+        challanNumber: v.challanNumber || undefined,
+        acknowledgmentNumber: v.acknowledgmentNumber || undefined,
+        totalPaid: optNum(v.totalPaid),
+        remarks: v.remarks || undefined,
+      }),
+    });
 
   const returnTypeLabels: Record<string, string> = {
     pf: 'PF Returns',
@@ -727,10 +849,7 @@ function StatutoryReturnsSection({
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-white">{returnTypeLabels[subTab]}</h3>
         <div className="flex gap-2">
-          <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
+          <FilterSelect value={statusFilter} onChange={setStatusFilter} options={['pending', 'overdue', 'filed', 'filed_late']} />
           <button
             onClick={() => { setReturnForm((f) => ({ ...f, returnType: subTab })); setShowReturn(true); }}
             className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
@@ -769,6 +888,7 @@ function StatutoryReturnsSection({
       )}
 
       <div className="space-y-4">
+        {action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadReturns} />}
         {filteredReturns.length === 0 ? (
           <div className="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center text-gray-500">
             No {returnTypeLabels[subTab]} found
@@ -825,11 +945,25 @@ function StatutoryReturnsSection({
               )}
 
               <div className="flex gap-2 mt-3 pt-3 border-t border-gray-700">
-                <button className="text-blue-400 hover:text-blue-300 text-sm">View Details</button>
-                {ret.status === 'pending' && (
-                  <button className="text-green-400 hover:text-green-300 text-sm">File Return</button>
+                <button onClick={() => setOpenId(openId === ret.id ? null : ret.id)} className="text-blue-400 hover:text-blue-300 text-sm">
+                  {openId === ret.id ? 'Hide Details' : 'View Details'}
+                </button>
+                {(ret.status === 'pending' || ret.status === 'overdue' || ret.status === 'draft') && (
+                  <button onClick={() => fileReturn(ret)} className="text-green-400 hover:text-green-300 text-sm">File Return</button>
                 )}
               </div>
+              {openId === ret.id && (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 text-sm">
+                  <div><p className="text-xs text-gray-400">Form</p><p className="text-gray-300">{ret.formNumber || '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Financial year</p><p className="text-gray-300">{ret.fiscalYear || '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Due</p><p className="text-gray-300">{ret.filingDueDate || '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Filed</p><p className="text-gray-300">{ret.actualFilingDate || '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Employee share</p><p className="text-gray-300">{ret.employeeContribution?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Employer share</p><p className="text-gray-300">{ret.employerContribution?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Paid</p><p className="text-gray-300">{ret.amountPaid?.toLocaleString() ?? '-'}</p></div>
+                  <div><p className="text-xs text-gray-400">Challan</p><p className="text-gray-300">{ret.challanNumber || '-'}</p></div>
+                </div>
+              )}
             </div>
           ))
         )}
@@ -859,6 +993,36 @@ function LicensesSection({
   onReloadCertificates: () => void;
   onReloadLicenses: () => void;
 }) {
+  const [statusFilter, setStatusFilter] = useState('');
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const shownLicenses = licenses.filter((l) => !statusFilter || l.status === statusFilter);
+  const actionModal = action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadLicenses} />;
+  const startRenewal = (lic: License) =>
+    setAction({
+      title: `Start renewal: ${lic.licenseName}`,
+      fields: [
+        { key: 'applicationNumber', label: 'Application number' },
+        { key: 'submissionDeadline', label: 'Submit by', type: 'date' },
+        { key: 'renewalCost', label: 'Renewal fee', type: 'number' },
+        { key: 'assignedTo', label: 'Handled by' },
+      ],
+      submit: (v) => HRComplianceService.startLicenceRenewal(lic.id, {
+        applicationNumber: v.applicationNumber || undefined,
+        submissionDeadline: v.submissionDeadline || undefined,
+        renewalCost: optNum(v.renewalCost),
+        assignedTo: v.assignedTo || undefined,
+      }),
+    });
+  const completeRenewal = (lic: License) =>
+    setAction({
+      title: `Renewed: ${lic.licenseName}`,
+      fields: [
+        { key: 'newExpiryDate', label: 'New expiry date *', type: 'date' },
+        { key: 'number', label: 'Licence number (if changed)' },
+      ],
+      initial: { number: lic.licenseNumber ?? '' },
+      submit: (v) => HRComplianceService.completeLicenceRenewal(lic.id, { newExpiryDate: v.newExpiryDate, number: v.number || undefined }),
+    });
   const [showLicense, setShowLicense] = useState(false);
   const [licenseSaving, setLicenseSaving] = useState(false);
   const [licenseError, setLicenseError] = useState<string | null>(null);
@@ -903,6 +1067,7 @@ function LicensesSection({
   const getRenewalStatusColor = (status?: string) => {
     switch (status) {
       case 'due_soon': return 'bg-yellow-900 text-yellow-300';
+      case 'in_progress': return 'bg-blue-900 text-blue-300';
       case 'overdue': return 'bg-red-900 text-red-300';
       case 'not_applicable': return 'bg-gray-700 text-gray-300';
       default: return 'bg-green-900 text-green-300';
@@ -915,10 +1080,7 @@ function LicensesSection({
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">License Master</h3>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-              <Filter className="h-4 w-4" />
-              Filter
-            </button>
+            <FilterSelect value={statusFilter} onChange={setStatusFilter} options={distinct(licenses.map((l) => l.status))} />
             <button
               onClick={() => setShowLicense(true)}
               className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
@@ -961,7 +1123,7 @@ function LicensesSection({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-700">
-              {licenses.map((lic) => (
+              {shownLicenses.map((lic) => (
                 <tr key={lic.id} className="hover:bg-gray-750">
                   <td className="px-4 py-3">
                     <span className="text-blue-400 font-mono text-sm">{lic.licenseCode}</span>
@@ -996,14 +1158,16 @@ function LicensesSection({
   }
 
   if (subTab === 'renewal') {
-    const renewableLicenses = licenses.filter(l => l.renewalStatus !== 'not_applicable');
+    const renewableLicenses = licenses.filter(l => l.renewalStatus !== 'not_applicable' && l.status !== 'cancelled');
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Renewal Tracking</h3>
         </div>
 
+        {actionModal}
         <div className="space-y-3">
+          {renewableLicenses.length === 0 && <p className="text-center py-8 text-gray-500">No licences to renew</p>}
           {renewableLicenses.map((lic) => (
             <div key={lic.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
@@ -1038,10 +1202,17 @@ function LicensesSection({
               </div>
 
               <div className="flex gap-2 pt-3 border-t border-gray-700">
-                <button className="flex items-center gap-1 text-blue-400 hover:text-blue-300 text-sm">
-                  <RefreshCw className="h-4 w-4" />
-                  Initiate Renewal
-                </button>
+                {lic.renewalStatus === 'in_progress' ? (
+                  <button onClick={() => completeRenewal(lic)} className="flex items-center gap-1 text-green-400 hover:text-green-300 text-sm">
+                    <CheckCircle className="h-4 w-4" />
+                    Record Renewal
+                  </button>
+                ) : (
+                  <button onClick={() => startRenewal(lic)} className="flex items-center gap-1 text-blue-400 hover:text-blue-300 text-sm">
+                    <RefreshCw className="h-4 w-4" />
+                    Initiate Renewal
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -1146,6 +1317,7 @@ function PolicyComplianceSection({
   ackLoading,
   ackError,
   onReloadAcknowledgments,
+  onReloadViolations,
 }: {
   violations: PolicyViolation[];
   disciplinaryActions: DisciplinaryAction[];
@@ -1154,7 +1326,77 @@ function PolicyComplianceSection({
   ackLoading: boolean;
   ackError: string | null;
   onReloadAcknowledgments: () => void;
+  onReloadViolations: () => void;
 }) {
+  const [statusFilter, setStatusFilter] = useState('');
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const shownViolations = violations.filter((v) => !statusFilter || v.status === statusFilter);
+  const openViolations = violations.filter((v) => ['open', 'under_investigation', 'investigating'].includes(v.status));
+  const actionModal = action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadViolations} />;
+  const ACTIONS = [
+    { value: 'verbal_warning', label: 'Verbal warning' },
+    { value: 'written_warning', label: 'Written warning' },
+    { value: 'final_warning', label: 'Final warning' },
+    { value: 'counselling', label: 'Counselling' },
+    { value: 'suspension', label: 'Suspension' },
+    { value: 'termination', label: 'Termination' },
+  ];
+  const actionFields: ActionField[] = [
+    { key: 'actionType', label: 'Action *', options: ACTIONS },
+    { key: 'justification', label: 'Justification *' },
+    { key: 'suspensionStartDate', label: 'Suspension from (suspension only)', type: 'date' },
+    { key: 'suspensionEndDate', label: 'Suspension to (suspension only)', type: 'date' },
+  ];
+  const actionBody = (v: Record<string, string>) => ({
+    actionType: v.actionType,
+    justification: v.justification,
+    suspensionStartDate: v.suspensionStartDate || undefined,
+    suspensionEndDate: v.suspensionEndDate || undefined,
+  });
+  const reportViolation = () =>
+    setAction({
+      title: 'Report Violation',
+      fields: [
+        { key: 'employeeName', label: 'Employee *' },
+        { key: 'department', label: 'Department' },
+        { key: 'policyName', label: 'Policy *' },
+        { key: 'violationType', label: 'What happened *' },
+        { key: 'severity', label: 'Severity', options: ['minor', 'moderate', 'major', 'critical'].map((x) => ({ value: x, label: x })) },
+        { key: 'violationDate', label: 'Date *', type: 'date' },
+        { key: 'description', label: 'Details' },
+        { key: 'reportedBy', label: 'Reported by' },
+      ],
+      initial: { violationDate: todayStr() },
+      submit: async (v) => {
+        if (!v.employeeName.trim() || !v.policyName.trim() || !v.violationType.trim()) throw new Error('Employee, policy and what happened are required');
+        if (v.violationDate > todayStr()) throw new Error('The violation date cannot be in the future');
+        return HRComplianceService.reportViolation({ ...v, department: v.department || undefined, description: v.description || undefined, reportedBy: v.reportedBy || undefined });
+      },
+    });
+  const takeAction = (vio: PolicyViolation) =>
+    setAction({
+      title: `Action on ${vio.employeeName}: ${vio.policyName}`,
+      fields: actionFields,
+      submit: (v) => HRComplianceService.takeViolationAction(vio.id, actionBody(v)),
+    });
+  const dismiss = (vio: PolicyViolation) =>
+    setAction({
+      title: `Dismiss report on ${vio.employeeName}`,
+      fields: [{ key: 'reason', label: 'Why is it dismissed? *' }],
+      submit: (v) => HRComplianceService.dismissViolation(vio.id, v.reason),
+    });
+  const initiateAction = () =>
+    setAction({
+      title: 'Initiate Disciplinary Action',
+      fields: [
+        { key: 'violationId', label: 'Open violation *', options: openViolations.map((v) => ({ value: v.id, label: `${v.employeeName} - ${v.policyName} (${v.violationDate})` })) },
+        ...actionFields,
+      ],
+      submit: (v) => {
+        if (!v.violationId) throw new Error('Report the violation first; an action is taken on an open violation');
+        return HRComplianceService.takeViolationAction(v.violationId, actionBody(v));
+      },
+    });
   const getSeverityColor = (severity: string) => {
     switch (severity) {
       case 'critical': return 'bg-red-900 text-red-300';
@@ -1251,11 +1493,8 @@ function PolicyComplianceSection({
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Policy Violations</h3>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-              <Filter className="h-4 w-4" />
-              Filter
-            </button>
-            <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+            <FilterSelect value={statusFilter} onChange={setStatusFilter} options={distinct(violations.map((v) => v.status))} />
+            <button onClick={reportViolation} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
               <Plus className="h-4 w-4" />
               Report Violation
             </button>
@@ -1263,7 +1502,9 @@ function PolicyComplianceSection({
         </div>
 
         <div className="space-y-3">
-          {violations.map((violation) => (
+          {actionModal}
+          {shownViolations.length === 0 && <p className="text-center py-8 text-gray-500">No violations reported</p>}
+          {shownViolations.map((violation) => (
             <div key={violation.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -1307,7 +1548,13 @@ function PolicyComplianceSection({
               {violation.actionTaken && (
                 <div className="flex items-center gap-2 text-sm text-green-400 pt-3 border-t border-gray-700">
                   <CheckCircle className="h-4 w-4" />
-                  Action: {violation.actionTaken}
+                  Action: {violation.actionTaken.replace(/_/g, ' ')}
+                </div>
+              )}
+              {['open', 'under_investigation', 'investigating'].includes(violation.status) && (
+                <div className="flex gap-3 pt-3 border-t border-gray-700">
+                  <button onClick={() => takeAction(violation)} className="text-orange-400 hover:text-orange-300 text-sm">Take Action</button>
+                  <button onClick={() => dismiss(violation)} className="text-gray-400 hover:text-gray-300 text-sm">Dismiss</button>
                 </div>
               )}
             </div>
@@ -1322,14 +1569,15 @@ function PolicyComplianceSection({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-white">Disciplinary Actions</h3>
-        {/* TODO(needs-backend): createDisciplinaryAction not exposed on FE services */}
-        <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+        <button onClick={initiateAction} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
           <Plus className="h-4 w-4" />
           Initiate Action
         </button>
       </div>
 
       <div className="space-y-3">
+        {actionModal}
+        {disciplinaryActions.length === 0 && <p className="text-center py-8 text-gray-500">No disciplinary actions</p>}
         {disciplinaryActions.map((action) => (
           <div key={action.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <div className="flex items-start justify-between mb-3">
@@ -1399,6 +1647,7 @@ function EqualOpportunitySection({
   poshLoading,
   poshError,
   onReloadPosh,
+  onReloadGrievances,
 }: {
   diversityMetrics: DiversityMetrics[];
   grievances: Grievance[];
@@ -1407,7 +1656,45 @@ function EqualOpportunitySection({
   poshLoading: boolean;
   poshError: string | null;
   onReloadPosh: () => void;
+  onReloadGrievances: () => void;
 }) {
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const actionModal = action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadGrievances} />;
+  const fileGrievance = () =>
+    setAction({
+      title: 'File Grievance',
+      fields: [
+        { key: 'employeeName', label: 'Employee *' },
+        { key: 'department', label: 'Department' },
+        { key: 'category', label: 'Category *', options: ['workload', 'pay', 'conduct', 'working_conditions', 'discrimination', 'management', 'other'].map((x) => ({ value: x, label: x.replace(/_/g, ' ') })) },
+        { key: 'priority', label: 'Priority', options: ['medium', 'high', 'critical', 'low'].map((x) => ({ value: x, label: x })) },
+        { key: 'description', label: 'Grievance *' },
+        { key: 'isAnonymous', label: 'Keep the name confidential', options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes' }] },
+      ],
+      submit: (v) => {
+        if (!v.employeeName.trim() || !v.description.trim()) throw new Error('Employee and grievance are required');
+        return HRComplianceService.fileGrievance({
+          employeeName: v.employeeName,
+          department: v.department || undefined,
+          category: v.category,
+          priority: v.priority,
+          description: v.description,
+          isAnonymous: v.isAnonymous === 'yes',
+        });
+      },
+    });
+  const acknowledge = (g: Grievance) =>
+    setAction({
+      title: `Acknowledge ${g.grievanceCode}`,
+      fields: [{ key: 'assignedTo', label: 'Investigated by *' }],
+      submit: (v) => HRComplianceService.acknowledgeGrievance(g.id, v.assignedTo),
+    });
+  const resolve = (g: Grievance) =>
+    setAction({
+      title: `Resolve ${g.grievanceCode}`,
+      fields: [{ key: 'resolution', label: 'Resolution *' }],
+      submit: (v) => HRComplianceService.resolveGrievance(g.id, v.resolution),
+    });
   if (subTab === 'diversity') {
     const metrics = diversityMetrics[0];
     if (!metrics) {
@@ -1436,11 +1723,11 @@ function EqualOpportunitySection({
           </div>
           <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <p className="text-sm text-gray-400 mb-1">PWD Inclusion</p>
-            <p className="text-2xl font-bold text-blue-400">{metrics.pwdPercent?.toFixed(1)}%</p>
+            <p className="text-2xl font-bold text-blue-400">{metrics.pwdPercent != null ? `${metrics.pwdPercent.toFixed(1)}%` : "Not recorded"}</p>
           </div>
           <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
             <p className="text-sm text-gray-400 mb-1">Pay Gap</p>
-            <p className="text-2xl font-bold text-yellow-400">{metrics.payGapPercent?.toFixed(1)}%</p>
+            <p className="text-2xl font-bold text-yellow-400">{metrics.payGapPercent != null ? `${metrics.payGapPercent.toFixed(1)}%` : "Not recorded"}</p>
           </div>
         </div>
 
@@ -1513,14 +1800,15 @@ function EqualOpportunitySection({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Grievance Redressal</h3>
-          {/* TODO(needs-backend): createGrievance not exposed on FE services */}
-          <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+          <button onClick={fileGrievance} className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
             <Plus className="h-4 w-4" />
             File Grievance
           </button>
         </div>
 
         <div className="space-y-3">
+          {actionModal}
+          {grievances.length === 0 && <p className="text-center py-8 text-gray-500">No grievances filed</p>}
           {grievances.map((grievance) => (
             <div key={grievance.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
@@ -1528,15 +1816,15 @@ function EqualOpportunitySection({
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-blue-400 font-mono text-sm">{grievance.grievanceCode}</span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
-                      grievance.priority === 'high' ? 'bg-red-900 text-red-300' :
-                      grievance.priority === 'normal' ? 'bg-yellow-900 text-yellow-300' :
+                      grievance.priority === 'high' || grievance.priority === 'critical' ? 'bg-red-900 text-red-300' :
+                      grievance.priority === 'medium' ? 'bg-yellow-900 text-yellow-300' :
                       'bg-gray-700 text-gray-300'
                     }`}>
                       {grievance.priority}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-xs ${
                       grievance.status === 'resolved' ? 'bg-green-900 text-green-300' :
-                      grievance.status === 'investigating' ? 'bg-yellow-900 text-yellow-300' :
+                      grievance.status === 'acknowledged' ? 'bg-yellow-900 text-yellow-300' :
                       grievance.status === 'under_review' ? 'bg-blue-900 text-blue-300' :
                       'bg-gray-700 text-gray-300'
                     }`}>
@@ -1566,6 +1854,19 @@ function EqualOpportunitySection({
                   <p className="text-sm text-gray-300">{grievance.assignedToName || 'Not assigned'}</p>
                 </div>
               </div>
+              {grievance.resolution && (
+                <p className="text-sm text-green-400 pt-3 border-t border-gray-700">Resolved {grievance.resolutionDate}: {grievance.resolution}</p>
+              )}
+              {grievance.status === 'filed' && (
+                <div className="pt-3 border-t border-gray-700">
+                  <button onClick={() => acknowledge(grievance)} className="text-blue-400 hover:text-blue-300 text-sm">Acknowledge</button>
+                </div>
+              )}
+              {['acknowledged', 'in_progress'].includes(grievance.status) && (
+                <div className="pt-3 border-t border-gray-700">
+                  <button onClick={() => resolve(grievance)} className="text-green-400 hover:text-green-300 text-sm">Resolve</button>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -1703,6 +2004,26 @@ function AuditSection({
   onReloadRemediation: () => void;
   onReloadAudits: () => void;
 }) {
+  const [findingFilter, setFindingFilter] = useState('');
+  const [action, setAction] = useState<ActionSpec | null>(null);
+  const shownFindings = findings.filter((f) => !findingFilter || f.status === findingFilter);
+  const completeAudit = (audit: ComplianceAudit) =>
+    setAction({
+      title: `Complete ${audit.auditName}`,
+      fields: [
+        { key: 'findings', label: 'Findings *', type: 'number' },
+        { key: 'criticalFindings', label: 'Of which critical *', type: 'number' },
+        { key: 'complianceScore', label: 'Compliance score % *', type: 'number' },
+        { key: 'nextAuditDue', label: 'Next audit due', type: 'date' },
+      ],
+      initial: { findings: '0', criticalFindings: '0' },
+      submit: (v) => HRComplianceService.completeAudit(audit.id, {
+        findings: Number(v.findings || 0),
+        criticalFindings: Number(v.criticalFindings || 0),
+        complianceScore: Number(v.complianceScore),
+        nextAuditDue: v.nextAuditDue || undefined,
+      }),
+    });
   const [showAudit, setShowAudit] = useState(false);
   const [auditSaving, setAuditSaving] = useState(false);
   const [auditFormError, setAuditFormError] = useState<string | null>(null);
@@ -1779,6 +2100,8 @@ function AuditSection({
         )}
 
         <div className="space-y-4">
+          {action && <ActionModal spec={action} onClose={() => setAction(null)} onDone={onReloadAudits} />}
+          {audits.length === 0 && <p className="text-center py-8 text-gray-500">No audits scheduled</p>}
           {audits.map((audit) => (
             <div key={audit.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
@@ -1832,6 +2155,10 @@ function AuditSection({
                 <span className="text-red-400">{audit.criticalFindings} Critical</span>
                 <span className="text-orange-400">{audit.majorFindings} Major</span>
                 <span className="text-yellow-400">{audit.minorFindings} Minor</span>
+                {audit.auditScore !== undefined && <span className="text-gray-300">Score {audit.auditScore}%</span>}
+                {audit.status !== 'completed' && (
+                  <button onClick={() => completeAudit(audit)} className="ml-auto text-green-400 hover:text-green-300">Complete Audit</button>
+                )}
               </div>
             </div>
           ))}
@@ -1846,15 +2173,13 @@ function AuditSection({
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Audit Findings</h3>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-              <Filter className="h-4 w-4" />
-              Filter
-            </button>
+            <FilterSelect value={findingFilter} onChange={setFindingFilter} options={distinct(findings.map((f) => f.status))} />
           </div>
         </div>
 
         <div className="space-y-3">
-          {findings.map((finding) => (
+          {shownFindings.length === 0 && <p className="text-center py-8 text-gray-500">No findings; findings are tracked as remediation plans</p>}
+          {shownFindings.map((finding) => (
             <div key={finding.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
                 <div>
@@ -2012,6 +2337,7 @@ function ReportsSection({
   statutoryLoading,
   statutoryError,
   onReloadStatutory,
+  onOpenAlert,
 }: {
   dashboard: ComplianceDashboard | null;
   alerts: ComplianceAlert[];
@@ -2020,7 +2346,10 @@ function ReportsSection({
   statutoryLoading: boolean;
   statutoryError: string | null;
   onReloadStatutory: () => void;
+  onOpenAlert: (alert: ComplianceAlert) => void;
 }) {
+  const [severityFilter, setSeverityFilter] = useState('');
+  const shownAlerts = alerts.filter((a) => !severityFilter || a.severity === severityFilter);
   const getSeverityColor = (severity: string) => {
     switch (severity) {
       case 'critical': return 'bg-red-900 text-red-300';
@@ -2041,15 +2370,13 @@ function ReportsSection({
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold text-white">Compliance Alerts</h3>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-              <Filter className="h-4 w-4" />
-              Filter
-            </button>
+            <FilterSelect value={severityFilter} onChange={setSeverityFilter} options={['critical', 'high', 'medium']} label="All severities" />
           </div>
         </div>
 
         <div className="space-y-3">
-          {alerts.map((alert) => (
+          {shownAlerts.length === 0 && <p className="text-center py-8 text-gray-500">Nothing needs attention</p>}
+          {shownAlerts.map((alert) => (
             <div key={alert.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-start gap-3">
@@ -2103,8 +2430,7 @@ function ReportsSection({
 
               {alert.status === 'active' && (
                 <div className="flex gap-2 mt-3 pt-3 border-t border-gray-700">
-                  <button className="text-blue-400 hover:text-blue-300 text-sm">Acknowledge</button>
-                  <button className="text-green-400 hover:text-green-300 text-sm">Mark Resolved</button>
+                  <button onClick={() => onOpenAlert(alert)} className="text-blue-400 hover:text-blue-300 text-sm">Go to {alert.alertType}</button>
                 </div>
               )}
             </div>
@@ -2551,6 +2877,37 @@ export default function HRCompliancePage() {
     }
   };
 
+  const openAlert = (alert: ComplianceAlert) => {
+    switch (alert.alertType) {
+      case 'licence': setMainTab('licenses'); setLicensesSubTab('renewal'); break;
+      case 'return': setMainTab('statutory_returns'); break;
+      case 'grievance': setMainTab('equal_opportunity'); setEqualOpportunitySubTab('grievance'); break;
+      case 'register': setMainTab('labor_laws'); setLaborLawsSubTab('tracker'); break;
+      case 'audit': setMainTab('audit'); setAuditSubTab('audits'); break;
+    }
+  };
+
+  const reloadAll = () => {
+    loadCertificates();
+    loadAcknowledgments();
+    loadPoshComplaints();
+    loadRemediationPlans();
+    loadStatutorySummary();
+    loadDashboard();
+    loadTrackers();
+    loadRegisters();
+    loadCalendarEvents();
+    loadStatutoryReturns();
+    loadLicenses();
+    loadPolicyViolations();
+    loadDisciplinaryActions();
+    loadDiversityMetrics();
+    loadGrievances();
+    loadAudits();
+    loadAuditFindings();
+    loadAlerts();
+  };
+
   const renderContent = () => {
     switch (mainTab) {
       case 'labor_laws':
@@ -2595,6 +2952,7 @@ export default function HRCompliancePage() {
             ackLoading={ackLoading}
             ackError={ackError}
             onReloadAcknowledgments={loadAcknowledgments}
+            onReloadViolations={() => { loadPolicyViolations(); loadDisciplinaryActions(); }}
           />
         );
       case 'equal_opportunity':
@@ -2607,6 +2965,7 @@ export default function HRCompliancePage() {
             poshLoading={poshLoading}
             poshError={poshError}
             onReloadPosh={loadPoshComplaints}
+            onReloadGrievances={loadGrievances}
           />
         );
       case 'audit':
@@ -2632,6 +2991,7 @@ export default function HRCompliancePage() {
             statutoryLoading={statutoryLoading}
             statutoryError={statutoryError}
             onReloadStatutory={loadStatutorySummary}
+            onOpenAlert={openAlert}
           />
         );
       default:
@@ -2649,13 +3009,9 @@ export default function HRCompliancePage() {
             <p className="text-gray-400">Manage labor laws, statutory compliance, licenses, and audits</p>
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600">
-              <Search className="h-4 w-4" />
-              Search
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600">
-              <Settings className="h-4 w-4" />
-              Settings
+            <button onClick={reloadAll} className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600">
+              <RefreshCw className="h-4 w-4" />
+              Refresh
             </button>
           </div>
         </div>

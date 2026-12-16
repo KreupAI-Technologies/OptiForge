@@ -435,6 +435,7 @@ import { JoinerModule } from './onboarding/joiner.module';
 import { AssetCustodyModule } from './assets/asset-custody.module';
 import { TrainingWorkflowModule } from './training/training-workflow.module';
 import { PerformanceWorkflowModule } from './performance/performance-workflow.module';
+import { ComplianceWorkflowModule } from './compliance/compliance-workflow.module';
 
 @Module({
   imports: [
@@ -445,6 +446,7 @@ import { PerformanceWorkflowModule } from './performance/performance-workflow.mo
     AssetCustodyModule,
     TrainingWorkflowModule,
     PerformanceWorkflowModule,
+    ComplianceWorkflowModule,
     // LedgerPostingService: payroll posts its salary and payment journals (GAP-23).
     forwardRef(() => FinanceModule),
     TypeOrmModule.forFeature([
