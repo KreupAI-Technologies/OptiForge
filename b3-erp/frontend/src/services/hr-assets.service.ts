@@ -1,3 +1,4 @@
+import apiClient from '@/lib/api-client';
 // HR Assets Service
 // Handles HR asset-management API calls (NestJS domain backend).
 // Backs the mock-only pages under /hr/assets/*.
@@ -265,10 +266,50 @@ export interface DepartmentAssetReport { department: string; employees: number; 
 export interface CostSummaryReport { category: string; purchaseCost: number; maintenanceCost: number; totalCost: number; monthlyAvg: number; trend: string; }
 export interface AllocationSummaryReport { category: string; total: number; allocated: number; available: number; maintenance: number; utilization: number; }
 
+async function wf<T>(fn: () => Promise<{ data: T }>, fallback: string): Promise<T> {
+  try {
+    return (await fn()).data;
+  } catch (err: any) {
+    const d = err?.response?.data;
+    const msg = Array.isArray(d?.message) ? d.message.join('; ') : d?.message;
+    throw new Error(msg || err?.message || fallback);
+  }
+}
+
 const cid = (companyId: string) =>
   `companyId=${encodeURIComponent(companyId)}`;
 
 export class HrAssetsService {
+  // ---- asset request workflow (hr/asset-request-workflow) -------------------
+  // Approve / reject a request and hand over assets through asset custody, so
+  // only an available, tagged asset can be given to the requester.
+
+  static approveAssetRequest(id: string, remarks?: string): Promise<AssetRequest> {
+    return wf<AssetRequest>(() => apiClient.post(`/hr/asset-request-workflow/${id}/approve`, { remarks: remarks || undefined }), 'Could not approve the request');
+  }
+
+  static rejectAssetRequest(id: string, reason: string): Promise<AssetRequest> {
+    return wf<AssetRequest>(() => apiClient.post(`/hr/asset-request-workflow/${id}/reject`, { reason }), 'Could not reject the request');
+  }
+
+  static fileAssetRequest(body: { requester: string; employeeCode?: string; department?: string; designation?: string; assetCategory: string; assetName?: string; quantity?: number; priority?: string; purpose: string }): Promise<AssetRequest> {
+    return wf<AssetRequest>(() => apiClient.post('/hr/asset-request-workflow', body), 'Could not raise the request');
+  }
+
+  /** Hand over the assets with these tags; returns how many the request now has. */
+  static async fulfilAssetRequestByTags(id: string, tags: string[], expectedReturnDate?: string): Promise<{ request: AssetRequest; handedOver: number }> {
+    const wanted = tags.map((t) => t.trim()).filter(Boolean);
+    if (!wanted.length) throw new Error('Enter the tag of the asset being handed over');
+    const items = await HrAssetsService.getAssetItems();
+    let last: { request: AssetRequest; handedOver: number } | null = null;
+    for (const tag of wanted) {
+      const item = items.find((i) => String(i.assetTag ?? '').toLowerCase() === tag.toLowerCase());
+      if (!item) throw new Error(`No asset is tagged ${tag}`);
+      last = await wf(() => apiClient.post(`/hr/asset-request-workflow/${id}/fulfil`, { assetItemId: item.id, expectedReturnDate: expectedReturnDate || undefined }), `Could not hand over ${tag}`);
+    }
+    return last!;
+  }
+
   static async getAssetItems(
     assetClass?: string,
     companyId = 'company-1',

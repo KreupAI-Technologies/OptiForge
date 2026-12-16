@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BarChart3, TrendingUp, Download, Filter, Calendar, Users, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import DataTable, { Column } from '@/components/DataTable';
+import { exportToCsv } from '@/lib/export';
 import { HrAttendanceService } from '@/services/hr-payroll.service';
 
 interface DepartmentReport {
@@ -177,7 +178,11 @@ export default function AttendanceReportsPage() {
               <Filter className="h-4 w-4" />
               More Filters
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <button
+              onClick={() => exportToCsv(`attendance-by-department-${new Date().toISOString().slice(0, 10)}`, rows)}
+              disabled={rows.length === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>

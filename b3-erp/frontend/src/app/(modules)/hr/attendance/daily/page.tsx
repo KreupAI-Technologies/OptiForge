@@ -15,6 +15,7 @@ import {
     ChevronRight
 } from 'lucide-react';
 import { AttendanceService, AttendanceStatus } from '@/services/attendance.service';
+import { exportToCsv } from '@/lib/export';
 
 const UI_TO_STATUS: Record<string, AttendanceStatus> = {
     Present: AttendanceStatus.PRESENT,
@@ -100,7 +101,7 @@ export default function DailyAttendancePage() {
         (async () => {
             setIsLoading(true); setLoadError(null);
             try {
-                const raw = await AttendanceService.getAttendance();
+                const raw = await AttendanceService.getAttendance({ startDate: `${selectedDate}T00:00:00`, endDate: `${selectedDate}T23:59:59` });
                 const mapped: AttendanceRecord[] = (raw as any[]).map((r) => ({
                     id: String(r?.id ?? ''),
                     employeeId: r?.employeeCode ?? r?.employeeId ?? '',
@@ -119,7 +120,13 @@ export default function DailyAttendancePage() {
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [selectedDate]);
+
+    const shiftDate = (days: number) => {
+        const d = new Date(`${selectedDate}T00:00:00`);
+        d.setDate(d.getDate() + days);
+        setSelectedDate(d.toISOString().split('T')[0]);
+    };
 
     const filteredData = attendanceData.filter(record => {
         const matchesSearch = record.employeeName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -170,7 +177,7 @@ export default function DailyAttendancePage() {
                     </div>
                     <div className="flex items-center gap-3">
                         <div className="flex items-center bg-gray-800 rounded-lg border border-gray-700 p-1">
-                            <button className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
+                            <button onClick={() => shiftDate(-1)} aria-label="Previous day" className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
                                 <ChevronLeft className="w-4 h-4" />
                             </button>
                             <input
@@ -179,7 +186,7 @@ export default function DailyAttendancePage() {
                                 onChange={(e) => setSelectedDate(e.target.value)}
                                 className="bg-transparent border-none text-white focus:ring-0 text-sm px-2"
                             />
-                            <button className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
+                            <button onClick={() => shiftDate(1)} aria-label="Next day" className="p-2 hover:bg-gray-700 rounded-md text-gray-400 hover:text-white">
                                 <ChevronRight className="w-4 h-4" />
                             </button>
                         </div>
@@ -279,7 +286,7 @@ export default function DailyAttendancePage() {
                             <option value="Late">Late</option>
                             <option value="On Leave">On Leave</option>
                         </select>
-                        <button className="p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-300 transition-colors">
+                        <button onClick={() => exportToCsv(`attendance-${selectedDate}`, filteredData)} aria-label="Export attendance" className="p-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-300 transition-colors">
                             <Download className="w-5 h-5" />
                         </button>
                     </div>

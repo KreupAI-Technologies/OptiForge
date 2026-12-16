@@ -61,6 +61,9 @@ export default function BiometricDevicesPage() {
     installedDate: r.createdAt ?? '',
   });
 
+  // Devices push their punches; this re-reads each device's status and last sync.
+  const [reloadKey, setReloadKey] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -75,7 +78,7 @@ export default function BiometricDevicesPage() {
       finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const handleAddDevice = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -325,9 +328,13 @@ export default function BiometricDevicesPage() {
             <Filter className="h-4 w-4" />
             Filters
           </button>
-          <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
-            <RefreshCw className="h-4 w-4" />
-            Sync All
+          <button
+            onClick={() => setReloadKey((k) => k + 1)}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh status
           </button>
           <button
             onClick={() => { setSaveError(null); setShowAddModal(true); }}

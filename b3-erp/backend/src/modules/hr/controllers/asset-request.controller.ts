@@ -14,6 +14,9 @@ import { AssetRequest } from '../entities/asset-request.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Set only by /hr/asset-request-workflow (approve, reject, hand over). */
+const WORKFLOW_OWNED = ['status', 'approver', 'approvalDate', 'fulfillmentDate'];
+
 @ApiTags('HR - Asset Requests')
 @Controller('hr/asset-requests')
 export class AssetRequestController {
@@ -42,7 +45,7 @@ export class AssetRequestController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(AssetRequest)) body: Partial<AssetRequest>,
+    @Body(new EntityBodyPipe(AssetRequest, { deny: WORKFLOW_OWNED })) body: Partial<AssetRequest>,
   ): Promise<AssetRequest> {
     return this.service.update(id, body);
   }
