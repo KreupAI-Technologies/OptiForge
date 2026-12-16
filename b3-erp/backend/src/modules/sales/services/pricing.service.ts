@@ -126,6 +126,7 @@ export class PricingService {
     const out: PricedLine[] = [];
     for (const line of lines) {
       const code = String(line.productCode ?? '').trim();
+      // (customerId may be a customer name: special prices are keyed by name.)
       const quantity = Number(line.quantity);
       const base: PricedLine = { productCode: code, quantity, priced: false };
       const core = code && this.items

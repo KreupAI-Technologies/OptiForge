@@ -22,6 +22,9 @@ import { PricingService } from '../../src/modules/sales/services/pricing.service
 import { SalesAnalyticsService } from '../../src/modules/sales/services/sales-analytics.service';
 import { SalesReportService } from '../../src/modules/sales/services/sales-report.service';
 import { SalesTargetService } from '../../src/modules/sales/services/sales-target.service';
+import { PriceListItemService } from '../../src/modules/sales/services/price-list-item.service';
+import { SpecialPriceService } from '../../src/modules/sales/services/special-price.service';
+import { PromotionService } from '../../src/modules/sales/services/promotion.service';
 
 /**
  * GAP-23 Sales: orders are confirmed (customer PO) and approved (not by their
@@ -286,5 +289,49 @@ describePg('Sales targets, analytics, reports, payment terms and order approval'
     expect(lines[1]).toMatchObject({ priced: true, listPrice: 500, netPrice: 500, discountPercent: 0 });
     expect(lines[2]).toMatchObject({ priced: false });
     expect(lines[2].message).toMatch(/No active list price/);
+  });
+
+  it('moves prices in bulk, recording the change', async () => {
+    const svc = new PriceListItemService(ds.getRepository(PriceListItem));
+    const { updated } = await as(() => svc.bulkUpdate({ percent: 10, category: 'Washing' }));
+    expect(updated).toBe(1);
+    const sink = await as(() => ds.getRepository(PriceListItem).findOneByOrFail({ productCode: 'SINK' }));
+    expect(Number(sink.currentPrice)).toBe(550);
+    expect(Number(sink.priceChangePercent)).toBe(10);
+    await expect(as(() => svc.bulkUpdate({ percent: 0 }))).rejects.toThrow(/non-zero/);
+    await as(() => svc.update(sink.id, { currentPrice: 500 } as any));
+  });
+
+  it('applies a special price only once someone approves it', async () => {
+    const svc = new SpecialPriceService(ds.getRepository(SpecialPrice));
+    const sp = await as(() =>
+      svc.create({ customerName: 'Acme Kitchens', customerType: 'dealer', productCode: 'SINK', standardPrice: 500, specialPrice: 400, approvedBy: 'me', status: 'active' } as any),
+    );
+    expect(sp.status).toBe('pending_approval');
+    expect(sp.approvedBy ?? null).toBeNull();
+    expect(Number(sp.discountPercent)).toBe(20);
+    let [line] = await as(() => pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]));
+    expect(line.netPrice).toBe(500);
+    const ok = await as(() => svc.approve(sp.id), 'manager');
+    expect(ok).toMatchObject({ status: 'active', approvedBy: 'manager' });
+    [line] = await as(() => pricing.priceLines('Acme Kitchens', [{ productCode: 'SINK', quantity: 1 }]));
+    expect(line.netPrice).toBe(400);
+    const repriced = await as(() => svc.update(sp.id, { specialPrice: 380 } as any));
+    expect(repriced.status).toBe('pending_approval');
+    await expect(as(() => svc.create({ customerName: 'X', productCode: 'SINK', standardPrice: 100, specialPrice: 200 } as any))).rejects.toThrow(/above the standard/);
+  });
+
+  it('reports a promotion\'s sales from booked orders in its window', async () => {
+    const promo = await as(() =>
+      ds.getRepository(Promotion).save({
+        name: 'Sink fest', type: 'seasonal', discountType: 'percentage', discountValue: 5, status: 'active',
+        applicableProducts: ['SINK'], startDate: day(-10), endDate: day(10),
+      } as any),
+    );
+    const svc = new PromotionService(ds.getRepository(Promotion), prisma, ds.getRepository(PriceListItem));
+    const perf = await as(() => svc.performance(promo.id));
+    expect(perf.orders).toBe(2);
+    expect(perf.revenue).toBe(2500);
+    expect(perf.products).toEqual([expect.objectContaining({ code: 'SINK', revenue: 2500 })]);
   });
 });

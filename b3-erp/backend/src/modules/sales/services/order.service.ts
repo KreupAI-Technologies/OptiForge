@@ -368,6 +368,12 @@ export class OrderService {
       updatedBy: createOrderDto.updatedBy || 'system',
       ...createOrderDto,
     };
+    // The author is the signed-in user, never what the request body claims.
+    const actor = TenantContext.current()?.username;
+    if (actor) {
+      order.createdBy = actor;
+      order.updatedBy = actor;
+    }
 
     // Calculate totals
     this.calculateOrderTotals(order);
@@ -1008,6 +1014,7 @@ export class OrderService {
       paymentTerms: order.paymentTerms || null,
       paymentStatus: order.paymentStatus,
       deliveryTerms: order.deliveryTerms || null,
+      shippingMethod: order.shippingMethod || null,
       status: order.status,
       poNumber: order.poNumber ?? null,
       notes: order.specialInstructions ?? null,

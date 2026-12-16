@@ -9,6 +9,12 @@ export class PricingController {
 
   @Post('price-lines')
   priceLines(@Body() dto: PriceLinesDto) {
-    return this.pricing.priceLines(dto.customerId ?? '', dto.lines, dto.date ? new Date(dto.date) : new Date());
+    // Special prices are keyed by customer name; the name finds them whichever
+    // customer master the document's customer id comes from.
+    return this.pricing.priceLines(
+      dto.customerName?.trim() || dto.customerId || '',
+      dto.lines,
+      dto.date ? new Date(dto.date) : new Date(),
+    );
   }
 }
