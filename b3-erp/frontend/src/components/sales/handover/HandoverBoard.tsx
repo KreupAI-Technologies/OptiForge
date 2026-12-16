@@ -100,6 +100,26 @@ export default function HandoverBoard({
     }
   };
 
+  const workOrdersHref = (h: Handover) => `/production/work-orders?search=${encodeURIComponent(h.orderNumber ?? '')}`;
+
+  const showWorkOrders = async (h: Handover) => {
+    setBusyId(h.id);
+    setError(null);
+    try {
+      const { created, workOrders } = await salesHandoverService.workOrders(h.id);
+      const list = workOrders.map((w) => w.workOrderNumber).join(', ');
+      setNotice({
+        text: `${created ? 'Created' : 'Production has'} ${workOrders.length} work order${workOrders.length === 1 ? '' : 's'} for ${h.orderNumber}: ${list}.`,
+        href: workOrdersHref(h),
+        link: 'Open in production',
+      });
+    } catch (e) {
+      setError(errText(e, 'Could not load the work orders'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const exportRows = () =>
     exportToCsv(
       `sales-handovers-${new Date().toISOString().slice(0, 10)}`,
@@ -281,6 +301,11 @@ export default function HandoverBoard({
                               Open project
                             </Link>
                           )}
+                          {h.status === 'Accepted' && h.orderNumber && (
+                            <button disabled={busy} onClick={() => showWorkOrders(h)} className={`${btn} bg-gray-100 text-gray-800 hover:bg-gray-200`}>
+                              Work orders
+                            </button>
+                          )}
                           <Link href={`/sales/handover/package?id=${h.id}`} className={`${btn} bg-gray-100 text-gray-800 hover:bg-gray-200`}>
                             {h.status === 'Pending' || h.status === 'Rejected' ? 'Documents' : 'Package'}
                           </Link>
@@ -321,9 +346,9 @@ export default function HandoverBoard({
           onDone={(h) => {
             setDialog(null);
             setNotice({
-              text: `${h.handoverNumber} accepted; project ${h.projectNumber} created.`,
-              href: h.projectId ? `/project-management/${h.projectId}/dashboard` : undefined,
-              link: 'Open project',
+              text: `${h.handoverNumber} accepted; project ${h.projectNumber} created and draft work orders raised in production for ${h.orderNumber}.`,
+              href: workOrdersHref(h),
+              link: 'Open work orders',
             });
             load();
           }}

@@ -167,6 +167,14 @@ class SalesHandoverService {
     return call<Handover>(() => apiClient.post(`/sales/handovers/${id}/accept`, body), 'Failed to accept the handover');
   }
 
+  /** The handover's production work orders; creates them if accepting did not. */
+  workOrders(id: string) {
+    return call<{ created: boolean; workOrders: Array<{ id: string; workOrderNumber: string; itemName: string; plannedQuantity: number; status: string }> }>(
+      () => apiClient.post(`/sales/handovers/${id}/work-orders`),
+      'Failed to load the work orders',
+    );
+  }
+
   reject(id: string, reason: string) {
     return call<Handover>(() => apiClient.post(`/sales/handovers/${id}/reject`, { reason }), 'Failed to reject the handover');
   }

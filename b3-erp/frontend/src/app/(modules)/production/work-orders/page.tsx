@@ -59,6 +59,12 @@ export default function WorkOrdersPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
 
+  // Links from a sales handover open the list filtered to its order (?search=SO-...).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search');
+    if (q) setSearchQuery(q);
+  }, []);
+
   // Work orders from production/work-order.
   useEffect(() => {
     async function fetchWorkOrders() {
@@ -81,7 +87,8 @@ export default function WorkOrdersPage() {
       wo.woNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
       wo.productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       wo.productCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      wo.customer.toLowerCase().includes(searchQuery.toLowerCase());
+      wo.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      wo.salesOrder.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || wo.status === statusFilter;
     const matchesPriority = priorityFilter === 'all' || wo.priority === priorityFilter;
     return matchesSearch && matchesStatus && matchesPriority;
@@ -216,7 +223,7 @@ export default function WorkOrdersPage() {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
           <input
             type="text"
-            placeholder="Search by WO number, product, customer..."
+            placeholder="Search by WO number, product, customer, sales order..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"

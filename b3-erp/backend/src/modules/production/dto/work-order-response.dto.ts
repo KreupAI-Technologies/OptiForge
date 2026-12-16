@@ -107,6 +107,18 @@ export class WorkOrderResponseDto {
   @ApiPropertyOptional()
   customerName?: string;
 
+  @ApiPropertyOptional({ description: 'Sales order the work order was raised for' })
+  salesOrderId?: string;
+
+  @ApiPropertyOptional()
+  salesOrderNumber?: string;
+
+  @ApiPropertyOptional({ description: 'Project created when the sales handover was accepted' })
+  projectId?: string;
+
+  @ApiPropertyOptional()
+  projectCode?: string;
+
   @ApiPropertyOptional()
   notes?: string;
 

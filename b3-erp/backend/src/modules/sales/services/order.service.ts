@@ -777,7 +777,8 @@ export class OrderService {
   async handoverToProduction(
     orderId: string,
     acceptedBy: string,
-    acceptanceRemarks?: string
+    acceptanceRemarks?: string,
+    project?: { projectId?: string; projectCode?: string },
   ): Promise<SalesOrder> {
     const order = await this.findOne(orderId);
 
@@ -811,6 +812,8 @@ export class OrderService {
       customerName: order.customerName,
       items: updatedOrder.items,
       requestedDeliveryDate: order.requestedDeliveryDate,
+      projectId: project?.projectId,
+      projectCode: project?.projectCode,
       userId: acceptedBy,
     });
 

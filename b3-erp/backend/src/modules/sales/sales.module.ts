@@ -57,6 +57,7 @@ import { OrderFulfilmentListener } from './listeners/order-fulfilment.listener';
 import { FinanceModule } from '../finance/finance.module';
 import { InventoryModule } from '../inventory/inventory.module';
 import { ProjectManagementModule } from '../project-management/project-management.module';
+import { ProductionModule } from '../production/production.module';
 import { SalesReturnService } from './services/sales-return.service';
 import { SalesReturnController } from './controllers/sales-return.controller';
 import { PricingController } from './controllers/pricing.controller';
@@ -90,6 +91,7 @@ import { PaymentTermsService } from './services/payment-terms.service';
     forwardRef(() => FinanceModule),
     forwardRef(() => InventoryModule),
     forwardRef(() => ProjectManagementModule),
+    forwardRef(() => ProductionModule),
   ],
   controllers: [
     RFPController,
