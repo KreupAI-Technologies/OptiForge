@@ -5,6 +5,9 @@ import {
   IsDateString,
   IsArray,
   IsOptional,
+  IsNumber,
+  MaxLength,
+  Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ReturnReason } from '../entities/purchase-return.entity';
@@ -87,4 +90,51 @@ export class PurchaseReturnResponseDto {
 
   @ApiProperty()
   createdAt: Date;
+
+  goodsReceiptId?: string;
+  goodsReceiptNumber?: string;
+  vendorId?: string;
+  returnReasonDescription?: string;
+  items?: unknown[];
+  creditNoteNumber?: string;
+  creditNoteAmount?: number;
+}
+
+/** Purchase return lifecycle (GAP-23). */
+export class PurchaseReturnNoteDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+}
+
+export class RejectPurchaseReturnDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reason: string;
+}
+
+export class DispatchPurchaseReturnDto {
+  @IsOptional() @IsDateString() dispatchDate?: string;
+  @IsOptional() @IsString() @MaxLength(50) vehicleNumber?: string;
+  @IsOptional() @IsString() @MaxLength(100) driverName?: string;
+  @IsOptional() @IsString() @MaxLength(255) transporterName?: string;
+  @IsOptional() @IsString() @MaxLength(100) lrNumber?: string;
+  @IsOptional() @IsString() @MaxLength(100) eWayBillNumber?: string;
+}
+
+export class CompletePurchaseReturnDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  creditNoteNumber: string;
+
+  @IsNumber()
+  @Min(0)
+  creditNoteAmount: number;
+
+  @IsOptional()
+  @IsDateString()
+  creditNoteDate?: string;
 }

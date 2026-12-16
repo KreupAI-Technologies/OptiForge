@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { goodsReceiptService } from '@/services/goods-receipt.service'
+import { AttachmentsService, type Attachment } from '@/services/attachments.service'
 import {
   ArrowLeft,
   Save,
@@ -86,7 +87,12 @@ export default function GRNInspectionPage() {
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const [inspectionNotes, setInspectionNotes] = useState('')
   const [overallStatus, setOverallStatus] = useState<'pending' | 'approved' | 'rejected' | 'partial'>('pending')
-  const [attachments, setAttachments] = useState<File[]>([])
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [defectInputs, setDefectInputs] = useState<Record<string, string>>({})
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const draftKey = `grn-inspection-draft:${grnId}`
 
   // Load real GRN + items to inspect
   useEffect(() => {
@@ -120,7 +126,11 @@ export default function GRNInspectionPage() {
               description: it.description ?? '',
               orderedQty: Number(it.orderedQuantity ?? 0),
               receivedQty: Number(it.receivedQuantity ?? 0),
-              acceptedQty: Number(it.acceptedQuantity ?? 0),
+              // Not yet inspected: start from "everything accepted" and let the inspector move quantities to rejected.
+              acceptedQty:
+                Number(it.acceptedQuantity ?? 0) + Number(it.rejectedQuantity ?? 0) === 0
+                  ? Number(it.receivedQuantity ?? 0)
+                  : Number(it.acceptedQuantity ?? 0),
               rejectedQty: Number(it.rejectedQuantity ?? 0),
               unit: it.unit ?? '',
               batchNumber: it.batchNumber ?? undefined,
@@ -136,8 +146,39 @@ export default function GRNInspectionPage() {
               remarks: it.qualityCheckNotes ?? undefined,
             }))
           : []
-        setItems(mappedItems)
-        if (mappedItems[0]) setExpandedItems([mappedItems[0].id])
+        let restored = mappedItems
+        try {
+          const saved = typeof window !== 'undefined' ? window.localStorage.getItem(`grn-inspection-draft:${grnId}`) : null
+          if (saved) {
+            const draft = JSON.parse(saved) as { items?: InspectionItem[]; notes?: string }
+            const byId = new Map((draft.items ?? []).map((d) => [d.id, d]))
+            restored = mappedItems.map((m) => {
+              const d = byId.get(m.id)
+              if (!d) return m
+              const accepted = Math.min(Number(d.acceptedQty) || 0, m.receivedQty)
+              return {
+                ...m,
+                acceptedQty: accepted,
+                rejectedQty: Math.min(Number(d.rejectedQty) || 0, m.receivedQty - accepted),
+                inspectionStatus: d.inspectionStatus ?? m.inspectionStatus,
+                qualityChecks: d.qualityChecks ?? m.qualityChecks,
+                defects: d.defects,
+                remarks: d.remarks ?? m.remarks,
+              }
+            })
+            if (draft.notes) setInspectionNotes(draft.notes)
+          }
+        } catch {
+          /* ignore an unreadable draft */
+        }
+        setItems(restored)
+        if (restored[0]) setExpandedItems([restored[0].id])
+        try {
+          const files = await AttachmentsService.list('goods_receipt', grnId)
+          if (!cancelled) setAttachments(files)
+        } catch {
+          /* attachments are optional on this page */
+        }
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load GRN.')
       } finally {
@@ -280,6 +321,18 @@ export default function GRNInspectionPage() {
     }
   }
 
+  const lineNotes = (it: InspectionItem) => {
+    const failed = Object.entries(it.qualityChecks)
+      .filter(([, v]) => v === 'fail')
+      .map(([k]) => k)
+    const parts = [
+      it.remarks?.trim(),
+      it.defects && it.defects.length ? `Defects: ${it.defects.join('; ')}` : '',
+      failed.length ? `Failed checks: ${failed.join(', ')}` : '',
+    ].filter(Boolean)
+    return parts.join(' | ')
+  }
+
   const buildQualityCheckPayload = () => ({
     items: items.map((it) => ({
       itemId: it.id,
@@ -290,23 +343,42 @@ export default function GRNInspectionPage() {
           : 'Passed') as 'Passed' | 'Failed' | 'Conditional Pass',
       acceptedQuantity: Number(it.acceptedQty ?? 0),
       rejectedQuantity: Number(it.rejectedQty ?? 0),
-      notes: it.remarks || undefined,
+      notes: lineNotes(it).slice(0, 2000) || undefined,
     })),
+    overallNotes: inspectionNotes.trim() || undefined,
   })
 
-  const handleSaveDraft = async () => {
+  /** Inspection is only recorded on the server once complete; drafts stay on this device. */
+  const handleSaveDraft = () => {
+    setActionError(null)
     try {
-      setSubmitting(true)
-      await goodsReceiptService.qualityCheck(grnId, buildQualityCheckPayload())
-      alert('Inspection draft saved.')
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save inspection')
-    } finally {
-      setSubmitting(false)
+      window.localStorage.setItem(draftKey, JSON.stringify({ items, notes: inspectionNotes }))
+      setNotice('Draft saved on this device. Complete the inspection to record it on the GRN.')
+    } catch {
+      setActionError('Could not save the draft in this browser.')
     }
   }
 
+  const validateInspection = (): string | null => {
+    for (const it of items) {
+      if (it.acceptedQty + it.rejectedQty !== it.receivedQty) {
+        return `${it.itemName || it.itemCode}: accepted + rejected must equal the received quantity (${it.receivedQty}).`
+      }
+      if (it.rejectedQty > 0 && !lineNotes(it)) {
+        return `${it.itemName || it.itemCode}: record a defect or remark explaining the rejection.`
+      }
+    }
+    return null
+  }
+
   const handleSubmitInspection = async () => {
+    setActionError(null)
+    setNotice(null)
+    const problem = validateInspection()
+    if (problem) {
+      setActionError(problem)
+      return
+    }
     const totals = calculateTotals()
     let status: 'approved' | 'rejected' | 'partial' = 'approved'
 
@@ -320,15 +392,44 @@ export default function GRNInspectionPage() {
     try {
       setSubmitting(true)
       await goodsReceiptService.qualityCheck(grnId, buildQualityCheckPayload())
-      if (status === 'approved') {
-        await goodsReceiptService.postToInventory(grnId)
+      try {
+        window.localStorage.removeItem(draftKey)
+      } catch {
+        /* ignore */
       }
-      alert('Inspection submitted successfully.')
-      router.push('/procurement/grn')
+      router.push(`/procurement/grn/view/${grnId}`)
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to submit inspection')
+      setActionError(err instanceof Error ? err.message : 'Failed to submit inspection')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  const uploadFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return
+    setActionError(null)
+    setUploading(true)
+    try {
+      const uploaded: Attachment[] = []
+      for (const file of Array.from(files)) {
+        uploaded.push(await AttachmentsService.upload(file, 'goods_receipt', grnId))
+      }
+      setAttachments((prev) => [...prev, ...uploaded])
+      setNotice(`${uploaded.length} file(s) attached to this GRN.`)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const removeAttachment = async (id: string) => {
+    setActionError(null)
+    try {
+      await AttachmentsService.remove(id)
+      setAttachments((prev) => prev.filter((a) => a.id !== id))
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not remove the file')
     }
   }
 
@@ -396,6 +497,13 @@ export default function GRNInspectionPage() {
           </button>
         </div>
       </div>
+
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+      )}
+      {notice && (
+        <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+      )}
 
       {/* GRN Details */}
       <div className="bg-white rounded-lg border border-gray-200 p-3 mb-3">
@@ -528,29 +636,7 @@ export default function GRNInspectionPage() {
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Received Qty</label>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => updateItemQuantity(item.id, 'receivedQty', -1)}
-                          className="p-1 hover:bg-gray-100 rounded"
-                        >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        <input
-                          type="number"
-                          value={item.receivedQty}
-                          onChange={(e) => {
-                            const newValue = parseInt(e.target.value) || 0
-                            updateItemQuantity(item.id, 'receivedQty', newValue - item.receivedQty)
-                          }}
-                          className="w-20 text-center border border-gray-300 rounded px-2 py-1"
-                        />
-                        <button
-                          onClick={() => updateItemQuantity(item.id, 'receivedQty', 1)}
-                          className="p-1 hover:bg-gray-100 rounded"
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
+                      <div className="text-lg font-medium text-gray-900">{item.receivedQty} {item.unit}</div>
                     </div>
                     <div>
                       <label className="block text-xs text-gray-500 mb-1">Accepted Qty</label>
@@ -674,14 +760,23 @@ export default function GRNInspectionPage() {
                       type="text"
                       placeholder="Add defect description"
                       className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      onKeyPress={(e) => {
+                      value={defectInputs[item.id] ?? ''}
+                      onChange={(e) => setDefectInputs((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                      onKeyDown={(e) => {
                         if (e.key === 'Enter') {
-                          addDefect(item.id, (e.target as HTMLInputElement).value)
-                            ; (e.target as HTMLInputElement).value = ''
+                          addDefect(item.id, defectInputs[item.id] ?? '')
+                          setDefectInputs((prev) => ({ ...prev, [item.id]: '' }))
                         }
                       }}
                     />
-                    <button className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        addDefect(item.id, defectInputs[item.id] ?? '')
+                        setDefectInputs((prev) => ({ ...prev, [item.id]: '' }))
+                      }}
+                      className="px-3 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
+                    >
                       Add Defect
                     </button>
                   </div>
@@ -722,15 +817,38 @@ export default function GRNInspectionPage() {
                 <div>
                   <h5 className="text-sm font-medium text-gray-700 mb-3">Attach Images</h5>
                   <div className="flex gap-2">
-                    <button className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center gap-2 text-sm text-gray-600">
+                    <label className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                       <Camera className="h-4 w-4" />
                       Take Photo
-                    </button>
-                    <button className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center gap-2 text-sm text-gray-600">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          void uploadFiles(e.target.files)
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                    <label className="px-4 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
                       <Upload className="h-4 w-4" />
                       Upload Image
-                    </button>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        className="hidden"
+                        disabled={uploading}
+                        onChange={(e) => {
+                          void uploadFiles(e.target.files)
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
                   </div>
+                  <p className="mt-1 text-xs text-gray-500">Images are attached to the GRN and listed under Supporting Documents.</p>
                 </div>
               </div>
             )}
@@ -771,10 +889,10 @@ export default function GRNInspectionPage() {
               multiple
               className="hidden"
               id="file-upload"
+              disabled={uploading}
               onChange={(e) => {
-                if (e.target.files) {
-                  setAttachments([...attachments, ...Array.from(e.target.files)])
-                }
+                void uploadFiles(e.target.files)
+                e.target.value = ''
               }}
             />
             <label
@@ -788,19 +906,26 @@ export default function GRNInspectionPage() {
         </div>
         {attachments.length > 0 && (
           <div className="mt-4 space-y-2">
-            {attachments.map((file, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            {attachments.map((file) => (
+              <div key={file.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
                   <FileText className="h-5 w-5 text-gray-400" />
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{file.name}</p>
+                    <a
+                      href={AttachmentsService.downloadUrl(file.id)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm font-medium text-blue-700 hover:underline"
+                    >
+                      {file.fileName}
+                    </a>
                     <p className="text-xs text-gray-500">
                       {(file.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
                 </div>
                 <button
-                  onClick={() => setAttachments(attachments.filter((_, i) => i !== index))}
+                  onClick={() => void removeAttachment(file.id)}
                   className="text-red-600 hover:text-red-800"
                 >
                   <XCircle className="h-4 w-4" />

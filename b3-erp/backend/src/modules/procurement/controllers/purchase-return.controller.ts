@@ -13,6 +13,10 @@ import {
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { PurchaseReturnService } from '../services/purchase-return.service';
 import {
+  CompletePurchaseReturnDto,
+  DispatchPurchaseReturnDto,
+  PurchaseReturnNoteDto,
+  RejectPurchaseReturnDto,
   CreatePurchaseReturnDto,
   UpdatePurchaseReturnDto,
   PurchaseReturnResponseDto,
@@ -57,9 +61,39 @@ export class PurchaseReturnController {
     return this.returnService.remove(id);
   }
 
+  @Post(':id/submit')
+  @ApiOperation({ summary: 'Submit a purchase return for approval' })
+  submit(@Param('id') id: string): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.submit(id);
+  }
+
   @Post(':id/approve')
   @ApiOperation({ summary: 'Approve purchase return' })
-  async approve(@Param('id') id: string, @Body() approverData: any): Promise<PurchaseReturnResponseDto> {
-    return this.returnService.approve(id, approverData);
+  approve(@Param('id') id: string, @Body() dto: PurchaseReturnNoteDto): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.approve(id, dto.notes);
+  }
+
+  @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject a submitted purchase return' })
+  reject(@Param('id') id: string, @Body() dto: RejectPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.reject(id, dto.reason);
+  }
+
+  @Post(':id/dispatch')
+  @ApiOperation({ summary: 'Record the goods leaving for the vendor' })
+  dispatch(@Param('id') id: string, @Body() dto: DispatchPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.dispatch(id, dto);
+  }
+
+  @Post(':id/complete')
+  @ApiOperation({ summary: "Close the return with the vendor's credit note" })
+  complete(@Param('id') id: string, @Body() dto: CompletePurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.complete(id, dto);
+  }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: 'Cancel a purchase return before dispatch' })
+  cancel(@Param('id') id: string): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.cancel(id);
   }
 }
