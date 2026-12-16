@@ -186,6 +186,10 @@ const GRNAddPage = () => {
   const [filterVendor, setFilterVendor] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'open' | 'partially_received'>('all');
   const [storageLocations, setStorageLocations] = useState<string[]>([]);
+  // storage location code -> owning warehouse (the GRN is booked against a warehouse)
+  const [locationWarehouse, setLocationWarehouse] = useState<Record<string, { id: string; name: string }>>({});
+  const [defaultWarehouse, setDefaultWarehouse] = useState<{ id: string; name: string } | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<GRNFormData>({
     grn_number: `GRN-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(5, '0')}`,
@@ -264,14 +268,23 @@ const GRNAddPage = () => {
       try {
         const warehouses = await warehouseService.getAllWarehouses();
         const locations: string[] = [];
+        const owner: Record<string, { id: string; name: string }> = {};
         (warehouses ?? []).forEach((wh) => {
+          const ref = { id: wh.id, name: wh.name };
           if (Array.isArray(wh.locations) && wh.locations.length > 0) {
-            wh.locations.forEach((loc) => locations.push(loc.code || loc.name));
+            wh.locations.forEach((loc) => {
+              const key = loc.code || loc.name;
+              locations.push(key);
+              if (key && !owner[key]) owner[key] = ref;
+            });
           } else {
             locations.push(wh.code);
+            if (wh.code && !owner[wh.code]) owner[wh.code] = ref;
           }
         });
         setStorageLocations(Array.from(new Set(locations.filter(Boolean))));
+        setLocationWarehouse(owner);
+        setDefaultWarehouse(warehouses && warehouses[0] ? { id: warehouses[0].id, name: warehouses[0].name } : null);
       } catch {
         setStorageLocations([]);
       }
@@ -279,6 +292,10 @@ const GRNAddPage = () => {
 
     fetchStorageLocations();
   }, []);
+
+  useEffect(() => {
+    if (submitError) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [submitError]);
 
   const handlePOSelection = (po: PurchaseOrder) => {
     setSelectedPO(po);
@@ -462,8 +479,20 @@ const GRNAddPage = () => {
   };
 
   const handleSubmit = async (submitType: 'draft' | 'inspection' | 'accept_post') => {
+    setSubmitError(null);
     if (!validateForm()) {
-      alert('Please fix all validation errors before saving');
+      setSubmitError('Please fix the highlighted fields before saving.');
+      return;
+    }
+    const receiving = formData.line_items.filter((li) => Number(li.receiving_now ?? 0) > 0);
+    if (receiving.length === 0) {
+      setSubmitError('Enter a quantity received for at least one line.');
+      return;
+    }
+    const warehouse =
+      receiving.map((li) => locationWarehouse[li.storage_location]).find(Boolean) ?? defaultWarehouse;
+    if (!warehouse) {
+      setSubmitError('No warehouse is set up. Create a warehouse in Inventory before receiving goods.');
       return;
     }
 
@@ -473,9 +502,10 @@ const GRNAddPage = () => {
         poId: formData.po_id,
         deliveryNoteNumber: formData.invoice_number || undefined,
         deliveryDate: formData.receipt_date || formData.grn_date,
-        warehouseId: 'default-warehouse',
+        warehouseId: warehouse.id,
+        warehouseName: warehouse.name,
         notes: formData.notes || undefined,
-        items: formData.line_items.map((li) => ({
+        items: receiving.map((li) => ({
           poItemId: li.id,
           receivedQuantity: Number(li.receiving_now ?? 0),
           batchNumber: li.batch_number || undefined,
@@ -483,18 +513,18 @@ const GRNAddPage = () => {
         })),
       });
 
-      if (submitType === 'accept_post' && (created as any)?.id) {
-        await goodsReceiptService.postToInventory((created as any).id);
+      if (submitType === 'accept_post') {
+        await goodsReceiptService.acceptAll(created.id);
+        await goodsReceiptService.postToInventory(created.id);
       }
 
-      const message =
-        submitType === 'draft' ? 'GRN saved as draft successfully!' :
-          submitType === 'inspection' ? 'GRN submitted for inspection successfully!' :
-            'GRN accepted and posted to inventory successfully!';
-      alert(message);
-      router.push('/procurement/grn');
+      router.push(
+        submitType === 'inspection'
+          ? `/procurement/grn/${created.id}/inspect`
+          : `/procurement/grn/view/${created.id}`,
+      );
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to create GRN');
+      setSubmitError(err instanceof Error ? err.message : 'Failed to create GRN');
     } finally {
       setSaving(false);
     }
@@ -515,6 +545,9 @@ const GRNAddPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
+        {submitError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+        )}
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
           <div className="flex items-center justify-between mb-2">
@@ -1107,7 +1140,7 @@ const GRNAddPage = () => {
                   className="flex items-center gap-2 px-3 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
                 >
                   <Save className="w-5 h-5" />
-                  Save as Draft
+                  Save Receipt
                 </button>
                 <button
                   onClick={() => handleSubmit('inspection')}
@@ -1115,7 +1148,7 @@ const GRNAddPage = () => {
                   className="flex items-center gap-2 px-3 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 disabled:opacity-50"
                 >
                   {saving ? <Loader className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
-                  Submit for QC
+                  Save & Inspect
                 </button>
                 <button
                   onClick={() => handleSubmit('accept_post')}

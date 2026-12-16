@@ -267,22 +267,6 @@ export default function ProcurementGRNPage() {
     setIsCreateModalOpen(true)
   }
 
-  // Build a QualityCheckDto from a selected GRN's mapped quantities.
-  const buildQualityCheckPayload = (
-    grn: GRN,
-    result: 'Passed' | 'Failed' | 'Conditional Pass',
-  ) => ({
-    items: [
-      {
-        itemId: grn.id,
-        result,
-        acceptedQuantity: result === 'Failed' ? 0 : grn.acceptedQty || grn.receivedQty,
-        rejectedQuantity: result === 'Failed' ? grn.receivedQty : grn.rejectedQty,
-      },
-    ],
-    overallNotes: grn.discrepancyNotes || undefined,
-  })
-
   // Quality Inspection modal → qualityCheck endpoint
   const handleInspectionSubmit = async (overallResult: 'passed' | 'failed' | 'conditional') => {
     if (!selectedGRN) return
@@ -290,7 +274,16 @@ export default function ProcurementGRNPage() {
     try {
       setSubmitting(true)
       setActionError(null)
-      await goodsReceiptService.qualityCheck(selectedGRN.id, buildQualityCheckPayload(selectedGRN, result))
+      if (result === 'Conditional Pass') {
+        // Part accepted, part rejected: record it line by line.
+        router.push(`/procurement/grn/${selectedGRN.id}/inspect`)
+        return
+      }
+      if (result === 'Passed') {
+        await goodsReceiptService.acceptAll(selectedGRN.id, selectedGRN.discrepancyNotes || undefined)
+      } else {
+        await goodsReceiptService.rejectAll(selectedGRN.id, selectedGRN.discrepancyNotes || 'Failed inspection')
+      }
       setIsInspectionModalOpen(false)
       await loadGRNs()
     } catch (err) {
@@ -307,9 +300,11 @@ export default function ProcurementGRNPage() {
       setSubmitting(true)
       setActionError(null)
       if (action === 'accept') {
-        await goodsReceiptService.qualityCheck(selectedGRN.id, buildQualityCheckPayload(selectedGRN, 'Passed'))
+        await goodsReceiptService.acceptAll(selectedGRN.id)
       } else {
-        await goodsReceiptService.returnToVendor(selectedGRN.id, reason || 'Rejected on inspection')
+        const why = reason || 'Rejected on inspection'
+        if (selectedGRN.qualityStatus === 'pending') await goodsReceiptService.rejectAll(selectedGRN.id, why)
+        await goodsReceiptService.returnToVendor(selectedGRN.id, why)
       }
       setIsAcceptRejectModalOpen(false)
       await loadGRNs()

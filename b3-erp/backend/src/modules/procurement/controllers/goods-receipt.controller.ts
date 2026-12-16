@@ -12,21 +12,34 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 import { GoodsReceiptService } from '../services/goods-receipt.service';
+import { PurchaseReturnService } from '../services/purchase-return.service';
 import {
   CreateGoodsReceiptDto,
   UpdateGoodsReceiptDto,
   GoodsReceiptResponseDto,
+  GRNQualityCheckDto,
+  ReturnRejectedGoodsDto,
+  CreateGRNFromPODto,
 } from '../dto';
 
 @ApiTags('Procurement - Goods Receipts')
 @Controller('procurement/goods-receipts')
 export class GoodsReceiptController {
-  constructor(private readonly grnService: GoodsReceiptService) {}
+  constructor(
+    private readonly grnService: GoodsReceiptService,
+    private readonly returnService: PurchaseReturnService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new goods receipt' })
   async create(@Body() createDto: CreateGoodsReceiptDto): Promise<GoodsReceiptResponseDto> {
     return this.grnService.create(createDto);
+  }
+
+  @Post('from-po')
+  @ApiOperation({ summary: 'Receive goods against an approved purchase order' })
+  createFromPO(@Body() dto: CreateGRNFromPODto): Promise<GoodsReceiptResponseDto> {
+    return this.grnService.createFromPurchaseOrder(dto);
   }
 
   @Get()
@@ -65,8 +78,15 @@ export class GoodsReceiptController {
 
   @Post(':id/quality-check')
   @ApiOperation({ summary: 'Perform quality check on goods receipt' })
-  async qualityCheck(@Param('id') id: string, @Body() checkData: any): Promise<GoodsReceiptResponseDto> {
-    return this.grnService.qualityCheck(id, checkData);
+  async qualityCheck(@Param('id') id: string, @Body() dto: GRNQualityCheckDto): Promise<GoodsReceiptResponseDto> {
+    return this.grnService.qualityCheck(id, dto);
+  }
+
+  @Post(':id/return')
+  @ApiOperation({ summary: 'Return the rejected goods to the vendor (creates a draft purchase return)' })
+  async returnRejected(@Param('id') id: string, @Body() dto: ReturnRejectedGoodsDto): Promise<GoodsReceiptResponseDto> {
+    await this.returnService.createFromGoodsReceipt(id, dto);
+    return this.grnService.findOne(id);
   }
 
   @Post(':id/post-to-inventory')

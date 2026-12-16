@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { TransactionType } from '../../finance/entities/general-ledger.entity';
 import { LedgerPostingService } from '../../finance/posting/ledger-posting.service';
@@ -11,10 +11,18 @@ import {
   STOCK_MOVEMENT_OUTBOX_EVENT,
   StockMovementOutboxEntry,
 } from '../../inventory/outbox/stock-movement-outbox.entity';
-import { GoodsReceipt, GRNStatus } from '../entities/goods-receipt.entity';
+import { GoodsReceipt, GRNStatus, GRNType } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem, GRNItemStatus } from '../entities/goods-receipt-item.entity';
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
-import { CreateGoodsReceiptDto, UpdateGoodsReceiptDto, GoodsReceiptResponseDto } from '../dto';
+import {
+  CreateGoodsReceiptDto,
+  UpdateGoodsReceiptDto,
+  GoodsReceiptResponseDto,
+  GRNQualityCheckDto,
+  CreateGRNFromPODto,
+} from '../dto';
+import { PurchaseOrder, POStatus } from '../entities/purchase-order.entity';
+import { PurchaseOrderItem, POItemStatus } from '../entities/purchase-order-item.entity';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { nextDocumentNumber } from '../../../common/numbering';
 
@@ -23,6 +31,13 @@ const lineAmounts = (item: any) => {
   const lineTotal =
     item.lineTotal ?? Number(item.receivedQuantity ?? 0) * Number(item.unitPrice ?? 0);
   return { lineTotal, totalAmount: item.totalAmount ?? lineTotal + Number(item.taxAmount ?? 0) };
+};
+
+const GRN_SERIES = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return { format: (next: number) => `GRN-${year}${month}-${String(next).padStart(5, '0')}` };
 };
 
 @Injectable()
@@ -92,8 +107,118 @@ export class GoodsReceiptService {
     return this.mapToResponse(savedGRN);
   }
 
+  /**
+   * Receive goods against an approved purchase order (GAP-23). Lines come
+   * from the PO; each received quantity may not exceed what is still open
+   * on its PO line. The PO lines' received/pending quantities and the PO
+   * status move in the same transaction. Inspection follows (qualityCheck).
+   */
+  async createFromPurchaseOrder(dto: CreateGRNFromPODto): Promise<GoodsReceiptResponseDto> {
+    const actor = TenantContext.current()?.username ?? 'system';
+    const grnId = await this.dataSource.transaction(async (manager) => {
+      const po = await manager.findOne(PurchaseOrder, {
+        where: { id: dto.purchaseOrderId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!po) throw new NotFoundException(`Purchase order ${dto.purchaseOrderId} not found`);
+      if (![POStatus.APPROVED, POStatus.IN_PROGRESS, POStatus.PARTIALLY_RECEIVED].includes(po.status)) {
+        throw new BadRequestException(`Purchase order ${po.poNumber} is ${po.status}; goods can be received only against an approved order`);
+      }
+      const poItems = await manager.find(PurchaseOrderItem, { where: { purchaseOrderId: po.id } });
+      const byId = new Map(poItems.map((i) => [i.id, i]));
+      const lines = dto.items.filter((l) => l.receivedQuantity > 0);
+      if (!lines.length) throw new BadRequestException('Enter a received quantity for at least one line');
+      const seen = new Set<string>();
+      for (const l of lines) {
+        const item = byId.get(l.poItemId);
+        if (!item) throw new BadRequestException(`Line ${l.poItemId} is not on ${po.poNumber}`);
+        if (seen.has(l.poItemId)) throw new BadRequestException(`${item.itemCode} is listed twice`);
+        seen.add(l.poItemId);
+        const open = Number(item.orderedQuantity) - Number(item.receivedQuantity ?? 0);
+        if (l.receivedQuantity > open + 1e-6) {
+          throw new BadRequestException(`${item.itemCode}: receiving ${l.receivedQuantity} but only ${open} is still open`);
+        }
+      }
+
+      const grnNumber = await nextDocumentNumber(manager, GoodsReceipt, 'grnNumber', GRN_SERIES());
+      const grn = await manager.save(
+        manager.create(GoodsReceipt, {
+          grnNumber,
+          grnDate: new Date(),
+          receiptDateTime: new Date(),
+          status: GRNStatus.QUALITY_CHECK_PENDING,
+          grnType: GRNType.AGAINST_PO,
+          purchaseOrderId: po.id,
+          purchaseOrderNumber: po.poNumber,
+          purchaseOrderDate: po.poDate,
+          vendorId: po.vendorId,
+          vendorName: po.vendorName,
+          vendorCode: po.vendorCode || po.vendorId,
+          deliveryNoteNumber: dto.deliveryNoteNumber,
+          deliveryNoteDate: dto.deliveryDate ? new Date(dto.deliveryDate) : undefined,
+          warehouseId: dto.warehouseId,
+          warehouseName: dto.warehouseName || dto.warehouseId,
+          receivedBy: actor,
+          receivedByName: actor,
+          currency: po.currency,
+          notes: dto.notes,
+          createdBy: actor,
+        } as Partial<GoodsReceipt>),
+      );
+      let total = 0;
+      const grnItems = lines.map((l, index) => {
+        const item = byId.get(l.poItemId)!;
+        const unitPrice = Number(item.netUnitPrice ?? item.unitPrice ?? 0);
+        const lineTotal = Math.round(l.receivedQuantity * unitPrice * 100) / 100;
+        const ordered = Number(item.orderedQuantity);
+        const taxAmount = ordered > 0 ? Math.round(((Number(item.taxAmount ?? 0) * l.receivedQuantity) / ordered) * 100) / 100 : 0;
+        total += lineTotal + taxAmount;
+        return manager.create(GoodsReceiptItem, {
+          goodsReceiptId: grn.id,
+          lineNumber: index + 1,
+          purchaseOrderItemId: item.id,
+          itemId: item.itemId,
+          itemCode: item.itemCode,
+          itemName: item.itemName,
+          description: item.description,
+          uom: item.uom,
+          orderedQuantity: ordered,
+          receivedQuantity: l.receivedQuantity,
+          acceptedQuantity: 0,
+          rejectedQuantity: 0,
+          unitPrice,
+          lineTotal,
+          taxAmount,
+          totalAmount: lineTotal + taxAmount,
+          batchNumber: l.batchNumber,
+          warehouseId: dto.warehouseId,
+          project: item.project,
+          status: GRNItemStatus.PENDING_INSPECTION,
+        } as Partial<GoodsReceiptItem>);
+      });
+      await manager.save(grnItems);
+      grn.totalReceivedAmount = Math.round(total * 100) / 100;
+      await manager.save(grn);
+
+      for (const l of lines) {
+        const item = byId.get(l.poItemId)!;
+        item.receivedQuantity = Number(item.receivedQuantity ?? 0) + l.receivedQuantity;
+        item.pendingQuantity = Math.max(Number(item.orderedQuantity) - item.receivedQuantity, 0);
+        item.status = item.pendingQuantity > 0 ? POItemStatus.PARTIALLY_RECEIVED : POItemStatus.FULLY_RECEIVED;
+      }
+      await manager.save(poItems);
+      const allIn = poItems.every((i) => Number(i.receivedQuantity ?? 0) >= Number(i.orderedQuantity) - 1e-6);
+      await manager.update(PurchaseOrder, { id: po.id }, {
+        status: allIn ? POStatus.FULLY_RECEIVED : POStatus.PARTIALLY_RECEIVED,
+      });
+      return grn.id;
+    });
+    return this.findOne(grnId);
+  }
+
   async findAll(filters?: any): Promise<GoodsReceiptResponseDto[]> {
     const grns = await this.grnRepository.find({
+      relations: ['items'],
       order: { createdAt: 'DESC' },
     });
     return grns.map((grn) => this.mapToResponse(grn));
@@ -112,35 +237,151 @@ export class GoodsReceiptService {
     return this.mapToResponse(grn);
   }
 
-  async update(id: string, updateDto: UpdateGoodsReceiptDto): Promise<GoodsReceiptResponseDto> {
-    const grn = await this.grnRepository.findOne({ where: { id } });
+  async update(id: string, dto: UpdateGoodsReceiptDto): Promise<GoodsReceiptResponseDto> {
+    const grn = await this.grnRepository.findOne({ where: { id }, relations: ['items'] });
     if (!grn) {
       throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
     }
-
-    Object.assign(grn, updateDto);
-    const updated = await this.grnRepository.save(grn);
-    return this.mapToResponse(updated);
+    if (grn.isPostedToInventory || grn.qualityCheckCompleted) {
+      throw new BadRequestException('A goods receipt can be corrected only before inspection');
+    }
+    if (dto.deliveryNoteNumber !== undefined) grn.deliveryNoteNumber = dto.deliveryNoteNumber;
+    if (dto.notes !== undefined) grn.notes = dto.notes;
+    const lines = grn.items ?? [];
+    for (const change of dto.items ?? []) {
+      const line = lines.find((l) => l.id === change.id);
+      if (!line) throw new BadRequestException(`Line ${change.id} is not on this goods receipt`);
+      if (
+        change.receivedQuantity !== undefined &&
+        Math.abs(change.receivedQuantity - Number(line.receivedQuantity)) > 1e-6
+      ) {
+        throw new BadRequestException(
+          `${line.itemCode}: the received quantity cannot be changed; record another receipt instead`,
+        );
+      }
+      if (change.batchNumber !== undefined) line.batchNumber = change.batchNumber;
+    }
+    const { items: _lines, ...header } = grn;
+    await this.grnRepository.save(header as GoodsReceipt);
+    if (lines.length) await this.grnItemRepository.save(lines);
+    return this.findOne(id);
   }
 
   async remove(id: string): Promise<void> {
-    await this.grnRepository.delete(id);
+    const grn = await this.grnRepository.findOne({ where: { id } });
+    if (!grn) throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
+    if (grn.isPostedToInventory) throw new BadRequestException('A posted goods receipt cannot be deleted');
+    if (grn.qualityCheckCompleted) throw new BadRequestException('An inspected goods receipt cannot be deleted');
+    await this.dataSource.transaction(async (manager) => {
+      // Give the quantities back to the purchase order lines.
+      const items = await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: id } });
+      const poLineIds = items.map((i) => i.purchaseOrderItemId).filter(Boolean);
+      if (poLineIds.length) {
+        const poLines = await manager.find(PurchaseOrderItem, { where: { id: In(poLineIds) } });
+        for (const pl of poLines) {
+          const back = items
+            .filter((i) => i.purchaseOrderItemId === pl.id)
+            .reduce((sum, i) => sum + Number(i.receivedQuantity ?? 0), 0);
+          pl.receivedQuantity = Math.max(Number(pl.receivedQuantity ?? 0) - back, 0);
+          pl.pendingQuantity = Number(pl.orderedQuantity) - pl.receivedQuantity;
+          pl.status = pl.receivedQuantity > 0 ? POItemStatus.PARTIALLY_RECEIVED : POItemStatus.PENDING;
+        }
+        await manager.save(poLines);
+        if (grn.purchaseOrderId) {
+          const all = await manager.find(PurchaseOrderItem, { where: { purchaseOrderId: grn.purchaseOrderId } });
+          const any = all.some((l) => Number(l.receivedQuantity ?? 0) > 0);
+          await manager.update(PurchaseOrder, { id: grn.purchaseOrderId }, {
+            status: any ? POStatus.PARTIALLY_RECEIVED : POStatus.APPROVED,
+          });
+        }
+      }
+      await manager.delete(GoodsReceiptItem, { goodsReceiptId: id });
+      await manager.delete(GoodsReceipt, { id });
+    });
   }
 
-  async qualityCheck(id: string, checkData: any): Promise<GoodsReceiptResponseDto> {
-    const grn = await this.grnRepository.findOne({ where: { id } });
-    if (!grn) {
-      throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
-    }
+  /**
+   * Record the inspection (GAP-23): for every received line how much was
+   * accepted and how much rejected. Accepted quantities are what
+   * postToInventory books into stock; rejected ones can go back to the
+   * vendor on a purchase return. Can be re-run until the receipt is posted.
+   */
+  async qualityCheck(id: string, dto: GRNQualityCheckDto): Promise<GoodsReceiptResponseDto> {
+    const inspector = TenantContext.current()?.username ?? 'system';
+    await this.dataSource.transaction(async (manager) => {
+      const grn = await manager.findOne(GoodsReceipt, { where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!grn) throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
+      if (grn.isPostedToInventory) {
+        throw new BadRequestException('Goods receipt is already posted; inspection is closed');
+      }
+      if (grn.status === GRNStatus.CANCELLED) throw new BadRequestException('Goods receipt is cancelled');
+      const items = await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: id } });
+      const byId = new Map(items.map((i) => [i.id, i]));
+      const now = new Date();
+      for (const line of dto.items) {
+        const item = byId.get(line.itemId);
+        if (!item) throw new BadRequestException(`Line ${line.itemId} is not on this goods receipt`);
+        if (item.isReturnedToVendor) {
+          throw new BadRequestException(`${item.itemCode} has already been returned to the vendor`);
+        }
+        const received = Number(item.receivedQuantity ?? 0);
+        const inspected = line.acceptedQuantity + line.rejectedQuantity;
+        if (Math.abs(inspected - received) > 1e-6) {
+          throw new BadRequestException(
+            `${item.itemCode}: accepted (${line.acceptedQuantity}) + rejected (${line.rejectedQuantity}) must equal received (${received})`,
+          );
+        }
+        if (line.rejectedQuantity > 0 && !(line.rejectionReason || line.notes)) {
+          throw new BadRequestException(`${item.itemCode}: give a reason for the rejected quantity`);
+        }
+        item.acceptedQuantity = line.acceptedQuantity;
+        item.rejectedQuantity = line.rejectedQuantity;
+        item.status =
+          line.rejectedQuantity === 0
+            ? GRNItemStatus.ACCEPTED
+            : line.acceptedQuantity === 0
+              ? GRNItemStatus.REJECTED
+              : GRNItemStatus.PARTIALLY_ACCEPTED;
+        item.qualityCheckCompleted = true;
+        item.qualityCheckPassed = line.acceptedQuantity > 0;
+        item.qualityCheckRemarks = line.notes ?? '';
+        item.rejectionReason = line.rejectedQuantity > 0 ? (line.rejectionReason ?? line.notes ?? '') : '';
+        item.inspectedBy = inspector;
+        item.inspectedAt = now;
+      }
+      const uninspected = items.filter((i) => !dto.items.some((l) => l.itemId === i.id) && !i.qualityCheckCompleted);
+      if (uninspected.length) {
+        throw new BadRequestException(`Inspect every line: ${uninspected.map((i) => i.itemCode).join(', ')} missing`);
+      }
+      await manager.save(items);
 
-    grn.qualityCheckCompleted = true;
-    grn.qualityCheckPassed = checkData.passed;
-    grn.qualityCheckRemarks = checkData.remarks;
-    grn.qualityCheckResults = checkData.results;
-    grn.status = checkData.passed ? GRNStatus.QUALITY_CHECK_PASSED : GRNStatus.QUALITY_CHECK_FAILED;
-
-    const updated = await this.grnRepository.save(grn);
-    return this.mapToResponse(updated);
+      const accepted = items.reduce((s, i) => s + Number(i.acceptedQuantity ?? 0), 0);
+      const rejected = items.reduce((s, i) => s + Number(i.rejectedQuantity ?? 0), 0);
+      grn.qualityCheckCompleted = true;
+      grn.qualityCheckPassed = accepted > 0;
+      grn.qualityCheckRemarks = dto.overallNotes ?? '';
+      grn.qualityCheckResults = dto.items.map((l) => ({
+        parameter: byId.get(l.itemId)?.itemCode ?? l.itemId,
+        standard: 'Incoming inspection',
+        result: l.result ?? (l.rejectedQuantity === 0 ? 'Passed' : l.acceptedQuantity === 0 ? 'Failed' : 'Conditional Pass'),
+        remarks: l.notes ?? '',
+      })) as unknown as GoodsReceipt['qualityCheckResults'];
+      grn.inspectedBy = inspector;
+      grn.inspectedByName = inspector;
+      grn.inspectionDateTime = now;
+      grn.totalAcceptedAmount = items.reduce(
+        (s, i) => s + Number(i.acceptedQuantity ?? 0) * Number(i.unitPrice ?? 0),
+        0,
+      );
+      grn.status =
+        rejected === 0
+          ? GRNStatus.QUALITY_CHECK_PASSED
+          : accepted === 0
+            ? GRNStatus.REJECTED
+            : GRNStatus.PARTIALLY_ACCEPTED;
+      await manager.save(grn);
+    });
+    return this.findOne(id);
   }
 
   /**
@@ -299,7 +540,7 @@ export class GoodsReceiptService {
       grnDate: grn.grnDate,
       vendorName: grn.vendorName,
       poNumber: grn.purchaseOrderNumber,
-      totalReceivedAmount: grn.totalReceivedAmount,
+      totalReceivedAmount: Number(grn.totalReceivedAmount ?? 0),
       status: grn.status,
     }));
   }
@@ -325,10 +566,44 @@ export class GoodsReceiptService {
       grnType: grn.grnType,
       vendorName: grn.vendorName,
       warehouseName: grn.warehouseName,
-      totalReceivedAmount: grn.totalReceivedAmount,
-      totalAcceptedAmount: grn.totalAcceptedAmount,
+      totalReceivedAmount: Number(grn.totalReceivedAmount ?? 0),
+      totalAcceptedAmount: Number(grn.totalAcceptedAmount ?? 0),
       isPostedToInventory: grn.isPostedToInventory,
       createdAt: grn.createdAt,
+      vendorId: grn.vendorId,
+      vendorCode: grn.vendorCode,
+      purchaseOrderId: grn.purchaseOrderId,
+      poNumber: grn.purchaseOrderNumber,
+      warehouseId: grn.warehouseId,
+      deliveryNoteNumber: grn.deliveryNoteNumber,
+      receivedByName: grn.receivedByName,
+      qualityCheckCompleted: grn.qualityCheckCompleted,
+      qualityCheckPassed: grn.qualityCheckPassed,
+      qualityCheckRemarks: grn.qualityCheckRemarks,
+      ...(grn.items && {
+        items: [...grn.items]
+          .sort((a, b) => (a.lineNumber ?? 0) - (b.lineNumber ?? 0))
+          .map((i) => ({
+            id: i.id,
+            lineNumber: i.lineNumber,
+            itemId: i.itemId,
+            itemCode: i.itemCode,
+            itemName: i.itemName,
+            description: i.description ?? undefined,
+            unit: i.uom,
+            orderedQuantity: Number(i.orderedQuantity ?? 0),
+            receivedQuantity: Number(i.receivedQuantity ?? 0),
+            acceptedQuantity: Number(i.acceptedQuantity ?? 0),
+            rejectedQuantity: Number(i.rejectedQuantity ?? 0),
+            unitPrice: Number(i.unitPrice ?? 0),
+            batchNumber: i.batchNumber ?? undefined,
+            status: i.status,
+            qualityCheckNotes: i.qualityCheckRemarks ?? undefined,
+            rejectionReason: i.rejectionReason ?? undefined,
+            isReturnedToVendor: Boolean(i.isReturnedToVendor),
+            purchaseReturnNumber: i.purchaseReturnNumber ?? undefined,
+          })),
+      }),
     };
   }
 }

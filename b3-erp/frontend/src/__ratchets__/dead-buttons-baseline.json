@@ -95,7 +95,6 @@
   "app/(modules)/procurement/budget/page.tsx": 3,
   "app/(modules)/procurement/calendar/page.tsx": 5,
   "app/(modules)/procurement/contracts/page.tsx": 3,
-  "app/(modules)/procurement/grn/[id]/inspect/page.tsx": 3,
   "app/(modules)/procurement/invoices/page.tsx": 13,
   "app/(modules)/procurement/notifications/page.tsx": 10,
   "app/(modules)/procurement/orders/view/[id]/page.tsx": 5,

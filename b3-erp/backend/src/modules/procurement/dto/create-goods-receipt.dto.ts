@@ -6,9 +6,18 @@ import {
   IsArray,
   IsOptional,
   IsBoolean,
+  IsIn,
+  IsNumber,
+  Min,
+  MaxLength,
+  ArrayMinSize,
+  ArrayMaxSize,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { GRNType } from '../entities/goods-receipt.entity';
+import { ReturnReason } from '../entities/purchase-return.entity';
 
 export class CreateGoodsReceiptDto {
   @ApiProperty()
@@ -91,7 +100,48 @@ export class CreateGoodsReceiptDto {
   notes?: string;
 }
 
-export class UpdateGoodsReceiptDto extends CreateGoodsReceiptDto {}
+export class UpdateGoodsReceiptLineDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  id: string;
+
+  /** Must match what was received; a different quantity is a new receipt. */
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  receivedQuantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  batchNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  locationId?: string;
+}
+
+/** Corrections before inspection: delivery note, notes, batch numbers. */
+export class UpdateGoodsReceiptDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  deliveryNoteNumber?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  notes?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => UpdateGoodsReceiptLineDto)
+  items?: UpdateGoodsReceiptLineDto[];
+}
 
 export class GoodsReceiptResponseDto {
   @ApiProperty()
@@ -126,4 +176,149 @@ export class GoodsReceiptResponseDto {
 
   @ApiProperty()
   createdAt: Date;
+
+  // Detail fields (GAP-23): what the GRN view and inspection screens show.
+  vendorId?: string;
+  vendorCode?: string;
+  purchaseOrderId?: string;
+  poNumber?: string;
+  warehouseId?: string;
+  deliveryNoteNumber?: string;
+  receivedByName?: string;
+  qualityCheckCompleted?: boolean;
+  qualityCheckPassed?: boolean;
+  qualityCheckRemarks?: string;
+  items?: GoodsReceiptItemView[];
+}
+
+export interface GoodsReceiptItemView {
+  id: string;
+  lineNumber: number;
+  itemId: string;
+  itemCode: string;
+  itemName: string;
+  description?: string;
+  unit: string;
+  orderedQuantity: number;
+  receivedQuantity: number;
+  acceptedQuantity: number;
+  rejectedQuantity: number;
+  unitPrice: number;
+  batchNumber?: string;
+  status: string;
+  qualityCheckNotes?: string;
+  rejectionReason?: string;
+  isReturnedToVendor: boolean;
+  purchaseReturnNumber?: string;
+}
+
+export class GRNQualityCheckLineDto {
+  /** Goods receipt line id. */
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  itemId: string;
+
+  @IsOptional()
+  @IsIn(['Passed', 'Failed', 'Conditional Pass'])
+  result?: 'Passed' | 'Failed' | 'Conditional Pass';
+
+  @IsNumber()
+  @Min(0)
+  acceptedQuantity: number;
+
+  @IsNumber()
+  @Min(0)
+  rejectedQuantity: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  notes?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  rejectionReason?: string;
+}
+
+/** Inspection result per received line: how much was accepted and rejected. */
+export class GRNQualityCheckDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => GRNQualityCheckLineDto)
+  items: GRNQualityCheckLineDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  overallNotes?: string;
+}
+
+export class ReturnRejectedGoodsDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reason: string;
+
+  @IsOptional()
+  @IsEnum(ReturnReason)
+  returnReason?: ReturnReason;
+}
+
+export class GRNFromPOLineDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  poItemId: string;
+
+  @IsNumber()
+  @Min(0)
+  receivedQuantity: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  batchNumber?: string;
+}
+
+/** Receive goods against a purchase order (GAP-23). */
+export class CreateGRNFromPODto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  purchaseOrderId: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  deliveryNoteNumber?: string;
+
+  @IsOptional()
+  @IsDateString()
+  deliveryDate?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  warehouseId: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  warehouseName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  notes?: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => GRNFromPOLineDto)
+  items: GRNFromPOLineDto[];
 }

@@ -165,6 +165,7 @@ const GRNEditPage = () => {
   const [availablePOs, setAvailablePOs] = useState<PurchaseOrder[]>([]);
   const [selectedItemForQC, setSelectedItemForQC] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState<GRNFormData>({
     grn_number: '',
@@ -380,8 +381,10 @@ const GRNEditPage = () => {
   };
 
   const handleSubmit = async (saveType: 'draft' | 'submit') => {
+    setSubmitError(null);
     if (!validateForm()) {
-      alert('Please fix all validation errors before saving');
+      setSubmitError('Please fix the highlighted fields before saving.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -397,10 +400,10 @@ const GRNEditPage = () => {
           locationId: li.storage_location || undefined,
         })),
       });
-      alert(`GRN ${saveType === 'draft' ? 'saved as draft' : 'submitted for inspection'} successfully!`);
-      router.push(`/procurement/grn/view/${grnId}`);
+      router.push(saveType === 'submit' ? `/procurement/grn/${grnId}/inspect` : `/procurement/grn/view/${grnId}`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save GRN');
+      setSubmitError(err instanceof Error ? err.message : 'Failed to save GRN');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSaving(false);
     }
@@ -444,6 +447,9 @@ const GRNEditPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
+        {submitError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</div>
+        )}
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
           <div className="flex items-center justify-between mb-2">

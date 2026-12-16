@@ -229,6 +229,9 @@ const GRNViewPage = () => {
   const [matchInvoiceNumber, setMatchInvoiceNumber] = useState('');
   const [matchSubmitting, setMatchSubmitting] = useState(false);
   const [matchError, setMatchError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Map service status → view status
   const mapStatus = (s?: string): GRNData['status'] => {
@@ -374,7 +377,7 @@ const GRNViewPage = () => {
 
     fetchGRNData();
     return () => { cancelled = true; };
-  }, [grnId]);
+  }, [grnId, reloadKey]);
 
   // Calculate progress steps
   const getProgressSteps = (): ProgressStep[] => {
@@ -454,50 +457,43 @@ const GRNViewPage = () => {
     router.push(`/procurement/grn/edit/${grnId}`);
   };
 
-  const runQualityCheck = async (result: 'Passed' | 'Failed' | 'Conditional Pass', successMsg: string) => {
+  const runAction = async (fn: () => Promise<unknown>, successMsg: string) => {
+    setShowActionMenu(false);
+    setActionError(null);
+    setNotice(null);
     try {
-      await goodsReceiptService.qualityCheck(grnId, {
-        items: (grnData?.line_items ?? []).map((li: any) => ({
-          itemId: li.id,
-          result,
-          acceptedQuantity: Number(li.accepted_quantity ?? li.received_quantity ?? 0),
-          rejectedQuantity: Number(li.rejected_quantity ?? 0),
-        })),
-      });
-      alert(successMsg);
-      router.refresh();
+      await fn();
+      setNotice(successMsg);
+      setReloadKey((k) => k + 1);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Quality check failed');
+      setActionError(err instanceof Error ? err.message : 'Action failed');
     }
   };
 
-  const handleSubmitForQC = () => runQualityCheck('Passed', 'GRN submitted for QC.');
+  // Line-by-line inspection (accepted + rejected per line) happens on the inspect page.
+  const handleSubmitForQC = () => router.push(`/procurement/grn/${grnId}/inspect`);
 
-  const handleAccept = () => runQualityCheck('Passed', 'GRN accepted.');
+  const handleAccept = () => runAction(() => goodsReceiptService.acceptAll(grnId), 'All lines accepted.');
 
-  const handleReject = () => runQualityCheck('Failed', 'GRN rejected.');
-
-  const handlePartialAccept = () => runQualityCheck('Conditional Pass', 'GRN partially accepted.');
-
-  const handleCreateReturn = async () => {
-    try {
-      await goodsReceiptService.returnToVendor(grnId, 'Rejected on receipt inspection');
-      alert('Return to vendor created.');
-      router.refresh();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to create return');
-    }
+  const handleReject = () => {
+    const reason = window.prompt('Reason for rejecting all lines?');
+    if (!reason || !reason.trim()) return;
+    return runAction(() => goodsReceiptService.rejectAll(grnId, reason.trim()), 'All lines rejected.');
   };
 
-  const handlePostToInventory = async () => {
-    try {
-      await goodsReceiptService.postToInventory(grnId);
-      alert('GRN posted to inventory.');
-      router.refresh();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to post to inventory');
-    }
+  const handlePartialAccept = () => router.push(`/procurement/grn/${grnId}/inspect`);
+
+  const handleCreateReturn = () => {
+    const reason = window.prompt('Reason for returning the rejected quantities to the vendor?', 'Rejected on receipt inspection');
+    if (!reason || !reason.trim()) return;
+    return runAction(
+      () => goodsReceiptService.returnToVendor(grnId, reason.trim()),
+      'Purchase return created for the rejected quantities.',
+    );
   };
+
+  const handlePostToInventory = () =>
+    runAction(() => goodsReceiptService.postToInventory(grnId), 'GRN posted to inventory.');
 
   const handleMatchWithInvoice = () => {
     setShowActionMenu(false);
@@ -517,7 +513,7 @@ const GRNViewPage = () => {
     try {
       await procurementPagesService.matchGrnInvoice(grnId, { invoiceNumber: inv });
       setMatchModalOpen(false);
-      router.refresh();
+      setReloadKey((k) => k + 1);
     } catch (err) {
       setMatchError(err instanceof Error ? err.message : 'Invoice matching failed');
     } finally {
@@ -567,6 +563,12 @@ const GRNViewPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-3">
       <div className="w-full">
+        {actionError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</div>
+        )}
+        {notice && (
+          <div className="mb-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</div>
+        )}
         {/* Header Section */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
           <div className="flex items-start justify-between mb-2">
@@ -637,7 +639,7 @@ const GRNViewPage = () => {
                           className="w-full text-left px-4 py-2 hover:bg-gray-50 flex items-center gap-2 text-sm"
                         >
                           <Send className="w-4 h-4" />
-                          Submit for QC
+                          Record Inspection
                         </button>
                       </>
                     )}
@@ -655,7 +657,7 @@ const GRNViewPage = () => {
                           className="w-full text-left px-4 py-2 hover:bg-gray-50 flex items-center gap-2 text-sm text-yellow-600"
                         >
                           <MinusSquare className="w-4 h-4" />
-                          Partial Accept
+                          Inspect Line by Line
                         </button>
                         <button
                           onClick={handleReject}
@@ -665,6 +667,15 @@ const GRNViewPage = () => {
                           Reject All
                         </button>
                       </>
+                    )}
+                    {grnData.status === 'rejected' && (
+                      <button
+                        onClick={handleCreateReturn}
+                        className="w-full text-left px-4 py-2 hover:bg-gray-50 flex items-center gap-2 text-sm"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        Return to Vendor
+                      </button>
                     )}
                     {(grnData.status === 'accepted' || grnData.status === 'partially_accepted') && (
                       <>
