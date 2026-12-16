@@ -1,11 +1,129 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { Payroll, PayrollStatus } from '../entities/payroll.entity';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
-import { Employee } from '../entities/employee.entity';
+import { Employee, EmployeeStatus } from '../entities/employee.entity';
+import { Department } from '../entities/department.entity';
+import { Designation } from '../entities/designation.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { LedgerPostingService } from '../../finance/posting/ledger-posting.service';
+import { PostingKey } from '../../finance/posting/posting-keys';
+import { TransactionType } from '../../finance/entities/general-ledger.entity';
+import { ChartOfAccounts } from '../../finance/entities/chart-of-accounts.entity';
+import { DEFAULT_CHART_OF_ACCOUNTS } from '../../finance/data/default-chart-of-accounts.data';
 
+const actor = () => TenantContext.current()?.username ?? 'system';
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+
+/** Employees who are paid in a run. */
+const PAYABLE_STATUSES = [
+  EmployeeStatus.ACTIVE,
+  EmployeeStatus.ON_PROBATION,
+  EmployeeStatus.ON_LEAVE,
+];
+
+/** Ledger accounts of the standard chart a payroll posts to. */
+export const PAYROLL_ACCOUNT_CODES = {
+  salaryExpense: '6110', // Office Salaries
+  employerContributions: '6110',
+  pfPayable: '2150',
+  esiPayable: '2160',
+  salaryPayable: '2210',
+  ptPayable: '2170',
+} as const;
+
+/** Statutory rates (India) used when computing a slip. */
+export const STATUTORY = {
+  pfRate: 0.12,
+  pfWageCeiling: 15000,
+  esiEmployeeRate: 0.0075,
+  esiEmployerRate: 0.0325,
+  esiWageCeiling: 21000,
+  ptThreshold: 15000,
+  ptAmount: 200,
+  standardDeduction: 75000,
+};
+
+export interface SlipFigures {
+  basic: number;
+  allowances: number;
+  gross: number;
+  pfEmployee: number;
+  pfEmployer: number;
+  esiEmployee: number;
+  esiEmployer: number;
+  professionalTax: number;
+  tds: number;
+  totalDeductions: number;
+  net: number;
+}
+
+/** Annual income tax under the new regime slabs (with 87A rebate up to 12 lakh). */
+export function annualIncomeTax(taxable: number): number {
+  if (taxable <= 1200000) return 0;
+  const slabs: Array<[number, number]> = [
+    [400000, 0],
+    [800000, 0.05],
+    [1200000, 0.1],
+    [1600000, 0.15],
+    [2000000, 0.2],
+    [2400000, 0.25],
+    [Infinity, 0.3],
+  ];
+  let tax = 0;
+  let lower = 0;
+  for (const [upper, rate] of slabs) {
+    if (taxable > lower) tax += (Math.min(taxable, upper) - lower) * rate;
+    lower = upper;
+  }
+  return tax * 1.04; // health and education cess
+}
+
+/** Monthly slip figures for a gross salary and basic. */
+export function computeSlip(grossSalary: number, basicSalary: number, paidRatio = 1): SlipFigures {
+  const gross = round2(grossSalary * paidRatio);
+  const basic = round2(Math.min(basicSalary || gross * 0.5, grossSalary) * paidRatio);
+  const pfWage = Math.min(basic, STATUTORY.pfWageCeiling);
+  const pfEmployee = round2(pfWage * STATUTORY.pfRate);
+  const pfEmployer = pfEmployee;
+  const esiApplies = grossSalary > 0 && grossSalary <= STATUTORY.esiWageCeiling;
+  const esiEmployee = esiApplies ? Math.ceil(gross * STATUTORY.esiEmployeeRate) : 0;
+  const esiEmployer = esiApplies ? Math.ceil(gross * STATUTORY.esiEmployerRate) : 0;
+  const professionalTax = grossSalary > STATUTORY.ptThreshold ? STATUTORY.ptAmount : 0;
+  const tds = round2(
+    annualIncomeTax(Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction)) / 12 * paidRatio,
+  );
+  const totalDeductions = round2(pfEmployee + esiEmployee + professionalTax + tds);
+  return {
+    basic,
+    allowances: round2(gross - basic),
+    gross,
+    pfEmployee,
+    pfEmployer,
+    esiEmployee,
+    esiEmployer,
+    professionalTax,
+    tds,
+    totalDeductions,
+    net: round2(gross - totalDeductions),
+  };
+}
+
+/**
+ * Payroll runs: Draft -> Processed (slips computed) -> Verified -> Approved
+ * (by someone other than who raised or processed it) -> Posted (salary
+ * journal in finance) -> Paid (payment journal, slips paid). A processed or
+ * verified run can be sent back to draft, which discards its slips.
+ */
 @Injectable()
 export class PayrollService {
   constructor(
@@ -16,51 +134,72 @@ export class PayrollService {
     @InjectRepository(Employee)
     private readonly employeeRepository: Repository<Employee>,
     private readonly dataSource: DataSource,
-  ) { }
+    @Optional() private readonly ledger?: LedgerPostingService,
+  ) {}
 
   async create(createDto: any): Promise<any> {
+    const month = Number(createDto.month);
+    const year = Number(createDto.year);
+    if (!(month >= 1 && month <= 12)) throw new BadRequestException('Month must be 1 to 12');
+    const clash = await this.repository
+      .createQueryBuilder('p')
+      .where('p.month = :month AND p.year = :year', { month, year })
+      .andWhere('p.period = :period', { period: createDto.period ?? 'Monthly' })
+      .andWhere('p.status <> :cancelled', { cancelled: PayrollStatus.CANCELLED })
+      .getOne();
+    if (clash) {
+      throw new ConflictException(
+        `A payroll for ${month}/${year} already exists (${clash.payrollNumber})`,
+      );
+    }
     const payrollNumber = await this.generatePayrollNumber();
     const entity = this.repository.create({
       ...createDto,
+      month,
+      year,
       payrollNumber,
       status: PayrollStatus.DRAFT,
+      createdBy: actor(),
     });
     return await this.repository.save(entity);
   }
 
   async findAll(filters?: any): Promise<any[]> {
     const query = this.repository.createQueryBuilder('entity');
-
-    if (filters) {
-      if (filters.month) {
-        query.andWhere('entity.month = :month', { month: filters.month });
-      }
-      if (filters.year) {
-        query.andWhere('entity.year = :year', { year: filters.year });
-      }
-      if (filters.status) {
-        query.andWhere('entity.status = :status', { status: filters.status });
-      }
+    if (filters?.month) query.andWhere('entity.month = :month', { month: filters.month });
+    if (filters?.year) query.andWhere('entity.year = :year', { year: filters.year });
+    if (filters?.status) {
+      query.andWhere('entity.status IN (:...status)', {
+        status: String(filters.status).split(','),
+      });
     }
-
     query.orderBy('entity.year', 'DESC').addOrderBy('entity.month', 'DESC');
     return await query.getMany();
   }
 
   async findOne(id: string): Promise<any> {
-    const entity = await this.repository.findOne({
-      where: { id },
-      relations: ['salarySlips'],
-    });
+    const entity = await this.repository.findOne({ where: { id } });
     if (!entity) {
       throw new NotFoundException(`Payroll with ID ${id} not found`);
     }
     return entity;
   }
 
+  async slips(id: string): Promise<SalarySlip[]> {
+    await this.findOne(id);
+    return this.salarySlipRepository.find({
+      where: { payrollId: id },
+      order: { employeeName: 'ASC' },
+    });
+  }
+
   async update(id: string, updateDto: any): Promise<any> {
     const entity = await this.findOne(id);
-    Object.assign(entity, updateDto);
+    if (entity.status !== PayrollStatus.DRAFT) {
+      throw new BadRequestException('Only a draft payroll can be edited');
+    }
+    const { status, payrollNumber, approvedBy, postedBy, paidBy, ...rest } = updateDto ?? {};
+    Object.assign(entity, rest, { updatedBy: actor() });
     return await this.repository.save(entity);
   }
 
@@ -72,183 +211,351 @@ export class PayrollService {
     await this.repository.remove(entity);
   }
 
-  // Special Operations
+  /** Compute a slip for every payable employee in scope. */
   async processPayroll(id: string): Promise<any> {
     const payroll = await this.findOne(id);
-
     if (payroll.status !== PayrollStatus.DRAFT) {
       throw new BadRequestException('Only draft payrolls can be processed');
     }
 
     return await this.dataSource.transaction(async (manager) => {
-      payroll.status = PayrollStatus.PROCESSING;
-      await manager.save(Payroll, payroll);
-
-      // Get all active employees
-      const employees = await this.employeeRepository.find({
-        where: { status: 'Active' as any },
-      });
-
-      let totalGross = 0;
-      let totalDeductions = 0;
-      let totalNet = 0;
-
-      // Generate salary slips for each employee
-      for (const employee of employees) {
-        const slipNumber = await this.generateSlipNumber(payroll.id);
-        const grossSalary = employee.grossSalary ?? 0;
-        const basicSalary = employee.basicSalary ?? 0;
-
-        // Calculate Statutory Deductions
-        const deductions = this.calculateStatutoryDeductions(grossSalary);
-
-        const salarySlip = new SalarySlip();
-        salarySlip.slipNumber = slipNumber;
-        salarySlip.payrollId = payroll.id;
-        salarySlip.employeeId = employee.id;
-        salarySlip.employeeCode = employee.employeeCode;
-        salarySlip.employeeName = employee.fullName || `${employee.firstName} ${employee.lastName}`;
-        salarySlip.designation = employee.designationId || '';
-        salarySlip.department = employee.departmentId || '';
-        salarySlip.month = payroll.month;
-        salarySlip.year = payroll.year;
-        salarySlip.paymentDate = payroll.paymentDate;
-        salarySlip.workingDays = 26;
-        salarySlip.presentDays = 26;
-        salarySlip.paidDays = 26;
-        salarySlip.earnings = [
-          { component: 'Basic Salary', amount: basicSalary, isTaxable: true },
-        ];
-        salarySlip.grossSalary = grossSalary;
-        salarySlip.deductions = [
-          { component: 'PF', amount: deductions.pf },
-          { component: 'ESI', amount: deductions.esi },
-          { component: 'TDS', amount: deductions.tds },
-        ];
-        salarySlip.totalDeductions = deductions.total;
-        salarySlip.netSalary = grossSalary - deductions.total;
-        salarySlip.pfEmployeeContribution = deductions.pf;
-        salarySlip.esiEmployeeContribution = deductions.esi;
-        salarySlip.tds = deductions.tds;
-        salarySlip.status = SalarySlipStatus.GENERATED;
-
-        await manager.save(SalarySlip, salarySlip);
-
-        totalGross += grossSalary;
-        totalDeductions += deductions.total;
-        totalNet += (grossSalary - deductions.total);
+      const where: any = { status: In(PAYABLE_STATUSES) };
+      let employees = await manager.find(Employee, { where });
+      const depts = (payroll.includedDepartments ?? []).filter(Boolean);
+      if (depts.length) employees = employees.filter((e) => depts.includes(String(e.departmentId)));
+      const excluded = new Set((payroll.excludedEmployees ?? []).filter(Boolean));
+      employees = employees.filter((e) => !excluded.has(e.id) && !excluded.has(e.employeeCode));
+      const unpaid = employees.filter((e) => !(Number(e.grossSalary) > 0));
+      employees = employees.filter((e) => Number(e.grossSalary) > 0);
+      if (!employees.length) {
+        throw new BadRequestException(
+          'No employee in scope has a salary set; set gross salary on the employee records first',
+        );
       }
 
-      payroll.totalEmployees = employees.length;
+      const deptNames = new Map(
+        (await manager.find(Department)).map((d) => [d.id, d.name] as [string, string]),
+      );
+      const desigNames = new Map(
+        (await manager.find(Designation)).map((d: any) => [d.id, d.title ?? d.name] as [string, string]),
+      );
+
+      const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0 };
+      for (const e of employees) {
+        const f = computeSlip(Number(e.grossSalary), Number(e.basicSalary ?? 0));
+        const slip = manager.create(SalarySlip, {
+          slipNumber: await this.generateSlipNumber(manager),
+          payrollId: payroll.id,
+          employeeId: e.id,
+          employeeCode: e.employeeCode,
+          employeeName: e.fullName || `${e.firstName ?? ''} ${e.lastName ?? ''}`.trim(),
+          designation: desigNames.get(String(e.designationId)) ?? '',
+          department: deptNames.get(String(e.departmentId)) ?? '',
+          joiningDate: e.joiningDate ?? undefined,
+          bankAccount: e.accountNumber ?? null,
+          panNumber: e.panNumber ?? null,
+          pfNumber: e.uanNumber || e.pfNumber || null,
+          esiNumber: e.esiNumber ?? null,
+          month: payroll.month,
+          year: payroll.year,
+          paymentDate: payroll.paymentDate,
+          workingDays: 30,
+          presentDays: 30,
+          absentDays: 0,
+          leaveDays: 0,
+          paidDays: 30,
+          lopDays: 0,
+          overtimeHours: 0,
+          earnings: [
+            { component: 'Basic Salary', amount: f.basic, isTaxable: true },
+            { component: 'Allowances', amount: f.allowances, isTaxable: true },
+          ],
+          grossSalary: f.gross,
+          deductions: [
+            { component: 'Provident Fund', amount: f.pfEmployee },
+            { component: 'ESI', amount: f.esiEmployee },
+            { component: 'Professional Tax', amount: f.professionalTax },
+            { component: 'TDS', amount: f.tds },
+          ].filter((d) => d.amount > 0),
+          totalDeductions: f.totalDeductions,
+          netSalary: f.net,
+          pfEmployeeContribution: f.pfEmployee,
+          pfEmployerContribution: f.pfEmployer,
+          esiEmployeeContribution: f.esiEmployee,
+          esiEmployerContribution: f.esiEmployer,
+          professionalTax: f.professionalTax,
+          tds: f.tds,
+          paymentMode: e.paymentMode || 'Bank Transfer',
+          status: SalarySlipStatus.GENERATED,
+          createdBy: actor(),
+        } as Partial<SalarySlip>);
+        await manager.save(SalarySlip, slip);
+        totals.gross += f.gross;
+        totals.basic += f.basic;
+        totals.deductions += f.totalDeductions;
+        totals.net += f.net;
+        totals.employer += f.pfEmployer + f.esiEmployer;
+        totals.pf += f.pfEmployee;
+        totals.esi += f.esiEmployee;
+        totals.pt += f.professionalTax;
+        totals.tds += f.tds;
+      }
+
+      payroll.totalEmployees = employees.length + unpaid.length;
       payroll.processedEmployees = employees.length;
-      payroll.totalGrossSalary = totalGross;
-      payroll.totalDeductions = totalDeductions;
-      payroll.totalNetSalary = totalNet;
+      payroll.totalGrossSalary = round2(totals.gross);
+      payroll.totalDeductions = round2(totals.deductions);
+      payroll.totalNetSalary = round2(totals.net);
+      payroll.totalEmployerContributions = round2(totals.employer);
+      payroll.totalCTC = round2(totals.gross + totals.employer);
+      payroll.summary = {
+        ...(payroll.summary ?? {}),
+        basic: round2(totals.basic),
+        pf: round2(totals.pf),
+        esi: round2(totals.esi),
+        professionalTax: round2(totals.pt),
+        tds: round2(totals.tds),
+        skippedWithoutSalary: unpaid.map((e) => e.employeeCode),
+      } as any;
       payroll.status = PayrollStatus.PROCESSED;
       payroll.processedAt = new Date();
-
+      payroll.processedBy = actor();
       return await manager.save(Payroll, payroll);
     });
   }
 
-  async approvePayroll(id: string, approvedBy: string): Promise<any> {
+  async verify(id: string, remarks?: string): Promise<any> {
     const payroll = await this.findOne(id);
-
     if (payroll.status !== PayrollStatus.PROCESSED) {
-      throw new BadRequestException('Only processed payrolls can be approved');
+      throw new BadRequestException('Only a processed payroll can be verified');
     }
+    payroll.status = PayrollStatus.VERIFIED;
+    payroll.verifiedBy = actor();
+    payroll.verifiedAt = new Date();
+    if (remarks) payroll.remarks = remarks;
+    return this.repository.save(payroll);
+  }
 
+  /** Back to draft with a reason; the computed slips are discarded. */
+  async sendBack(id: string, reason: string): Promise<any> {
+    const payroll = await this.findOne(id);
+    if (![PayrollStatus.PROCESSED, PayrollStatus.VERIFIED].includes(payroll.status)) {
+      throw new BadRequestException('Only a processed or verified payroll can be sent back');
+    }
+    if (!reason?.trim()) throw new BadRequestException('Give a reason');
+    return this.dataSource.transaction(async (manager) => {
+      await manager.delete(SalarySlip, { payrollId: payroll.id });
+      Object.assign(payroll, {
+        status: PayrollStatus.DRAFT,
+        remarks: `Sent back by ${actor()}: ${reason.trim()}`,
+        processedEmployees: 0,
+        totalGrossSalary: 0,
+        totalDeductions: 0,
+        totalNetSalary: 0,
+        totalEmployerContributions: 0,
+        totalCTC: 0,
+        processedAt: null,
+        processedBy: null,
+        verifiedAt: null,
+        verifiedBy: null,
+      });
+      return manager.save(Payroll, payroll);
+    });
+  }
+
+  async approvePayroll(id: string): Promise<any> {
+    const payroll = await this.findOne(id);
+    if (payroll.status !== PayrollStatus.VERIFIED) {
+      throw new BadRequestException('Only a verified payroll can be approved');
+    }
+    assertNotOwnRecord({ createdBy: payroll.processedBy });
     payroll.status = PayrollStatus.APPROVED;
-    payroll.approvedBy = approvedBy;
+    payroll.approvedBy = actor();
     payroll.approvedAt = new Date();
-
     return await this.repository.save(payroll);
   }
 
-  async postToGL(id: string, postedBy: string): Promise<any> {
+  async cancel(id: string, reason: string): Promise<any> {
     const payroll = await this.findOne(id);
+    if ([PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)) {
+      throw new BadRequestException(`A ${payroll.status.toLowerCase()} payroll cannot be cancelled`);
+    }
+    return this.dataSource.transaction(async (manager) => {
+      await manager.update(
+        SalarySlip,
+        { payrollId: payroll.id },
+        { status: SalarySlipStatus.CANCELLED },
+      );
+      payroll.status = PayrollStatus.CANCELLED;
+      payroll.remarks = `Cancelled by ${actor()}${reason ? `: ${reason}` : ''}`;
+      return manager.save(Payroll, payroll);
+    });
+  }
 
+  /**
+   * Accrue the payroll in the ledger: Dr salary expense (gross + employer
+   * contributions), Cr PF / ESI / PT / TDS payable and net salary payable.
+   */
+  async postToGL(id: string): Promise<any> {
+    const payroll = await this.findOne(id);
     if (payroll.status !== PayrollStatus.APPROVED) {
       throw new BadRequestException('Only approved payrolls can be posted');
     }
-
-    payroll.status = PayrollStatus.POSTED;
-    payroll.isPosted = true;
-    payroll.postedBy = postedBy;
-    payroll.postedAt = new Date();
-
-    return await this.repository.save(payroll);
+    if (!this.ledger) throw new BadRequestException('Finance posting is not available');
+    return this.dataSource.transaction(async (manager) => {
+      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
+      const sum = (f: (s: SalarySlip) => number) => round2(slips.reduce((t, s) => t + (Number(f(s)) || 0), 0));
+      const gross = sum((s) => s.grossSalary);
+      const pf = sum((s) => Number(s.pfEmployeeContribution) + Number(s.pfEmployerContribution));
+      const esi = sum((s) => Number(s.esiEmployeeContribution) + Number(s.esiEmployerContribution));
+      const employer = sum((s) => Number(s.pfEmployerContribution) + Number(s.esiEmployerContribution));
+      const pt = sum((s) => s.professionalTax);
+      const tds = sum((s) => s.tds);
+      const net = sum((s) => s.netSalary);
+      const other = round2(gross + employer - pf - esi - pt - tds - net);
+      const acct = (code: string) => this.account(manager, code);
+      const ref = payroll.payrollNumber;
+      const journal = await this.ledger!.post(manager, {
+        sourceType: 'Payroll',
+        sourceId: payroll.id,
+        reference: ref,
+        date: new Date(payroll.endDate),
+        description: `Payroll ${ref} for ${payroll.month}/${payroll.year}`,
+        transactionType: TransactionType.PAYROLL,
+        postedBy: actor(),
+        lines: [
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryExpense), debit: gross, description: 'Gross salaries' },
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.employerContributions), debit: employer, description: 'Employer PF and ESI' },
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.pfPayable), credit: pf, description: 'Provident fund payable' },
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.esiPayable), credit: esi, description: 'ESI payable' },
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.ptPayable), credit: pt, description: 'Professional tax payable' },
+          { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS on salaries payable' },
+          { accountId: await acct(PAYROLL_ACCOUNT_CODES.salaryPayable), credit: round2(net + other), description: 'Net salaries payable' },
+        ],
+      });
+      payroll.status = PayrollStatus.POSTED;
+      payroll.isPosted = true;
+      payroll.postedBy = actor();
+      payroll.postedAt = new Date();
+      payroll.journalEntryId = journal.id;
+      return manager.save(Payroll, payroll);
+    });
   }
 
-  async markAsPaid(id: string, paidBy: string, paymentRef: string): Promise<any> {
+  /** Pay the net salaries: Dr salary payable, Cr bank; every slip is paid. */
+  async markAsPaid(id: string, paymentRef: string, bankTransactionId?: string): Promise<any> {
     const payroll = await this.findOne(id);
-
     if (payroll.status !== PayrollStatus.POSTED) {
       throw new BadRequestException('Only posted payrolls can be marked as paid');
     }
-
-    payroll.status = PayrollStatus.PAID;
-    payroll.isPaid = true;
-    payroll.paidBy = paidBy;
-    payroll.paidAt = new Date();
-    payroll.paymentReferenceNumber = paymentRef;
-
-    return await this.repository.save(payroll);
+    if (!paymentRef?.trim()) throw new BadRequestException('Give the payment reference');
+    if (!this.ledger) throw new BadRequestException('Finance posting is not available');
+    return this.dataSource.transaction(async (manager) => {
+      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
+      const net = round2(slips.reduce((t, s) => t + Number(s.netSalary || 0), 0));
+      const journal = await this.ledger!.post(manager, {
+        sourceType: 'PayrollPayment',
+        sourceId: payroll.id,
+        reference: paymentRef.trim(),
+        date: new Date(payroll.paymentDate),
+        description: `Salary payment for ${payroll.payrollNumber}`,
+        transactionType: TransactionType.PAYMENT,
+        postedBy: actor(),
+        lines: [
+          {
+            accountId: await this.account(manager, PAYROLL_ACCOUNT_CODES.salaryPayable),
+            debit: net,
+            description: 'Net salaries paid',
+          },
+          { key: PostingKey.BANK, credit: net, description: 'Salary transfer' },
+        ],
+      });
+      const now = new Date();
+      await manager.update(
+        SalarySlip,
+        { payrollId: payroll.id },
+        {
+          status: SalarySlipStatus.PAID,
+          isPaid: true,
+          paidAt: now,
+          paymentReferenceNumber: paymentRef.trim(),
+        },
+      );
+      payroll.status = PayrollStatus.PAID;
+      payroll.isPaid = true;
+      payroll.paidBy = actor();
+      payroll.paidAt = now;
+      payroll.paymentReferenceNumber = paymentRef.trim();
+      payroll.bankTransactionId = bankTransactionId || journal.journalNumber;
+      return manager.save(Payroll, payroll);
+    });
   }
 
   async generatePayAdvice(id: string): Promise<any> {
     const payroll = await this.findOne(id);
+    const slips = await this.slips(id);
     return {
       payrollNumber: payroll.payrollNumber,
       month: payroll.month,
       year: payroll.year,
-      totalEmployees: payroll.totalEmployees,
-      totalAmount: payroll.totalNetSalary,
       paymentDate: payroll.paymentDate,
+      totalEmployees: slips.length,
+      totalAmount: round2(slips.reduce((t, s) => t + Number(s.netSalary || 0), 0)),
+      lines: slips.map((s) => ({
+        employeeCode: s.employeeCode,
+        employeeName: s.employeeName,
+        bankAccount: s.bankAccount,
+        paymentMode: s.paymentMode,
+        amount: Number(s.netSalary),
+      })),
     };
+  }
+
+  /** Ledger account by code in the caller's company; added from the standard chart if missing. */
+  private async account(manager: EntityManager, code: string): Promise<string> {
+    const existing = await manager.findOne(ChartOfAccounts, { where: { accountCode: code } });
+    if (existing) {
+      if (!existing.allowPosting || !existing.isActive) {
+        throw new BadRequestException(`Account ${code} (${existing.accountName}) does not allow posting`);
+      }
+      return existing.id;
+    }
+    const template = DEFAULT_CHART_OF_ACCOUNTS.find((a) => a.accountCode === code);
+    if (!template) throw new BadRequestException(`No account ${code} in the chart of accounts`);
+    const parent = template.parentAccountCode
+      ? await manager.findOne(ChartOfAccounts, { where: { accountCode: template.parentAccountCode } })
+      : null;
+    const created = await manager.save(
+      manager.create(ChartOfAccounts, {
+        accountCode: template.accountCode,
+        accountName: template.accountName,
+        accountType: template.accountType,
+        accountSubType: template.accountSubType,
+        normalBalance: template.normalBalance,
+        description: template.description,
+        parentAccountId: parent?.id,
+        level: template.level,
+        allowPosting: true,
+        isSystemAccount: template.isSystemAccount,
+        isActive: true,
+        openingBalance: 0,
+        currentBalance: 0,
+      } as Partial<ChartOfAccounts>),
+    );
+    return created.id;
   }
 
   private async generatePayrollNumber(): Promise<string> {
     const year = new Date().getFullYear();
     return nextDocumentNumber(this.repository, 'payrollNumber', {
-      format: (next) => {
-        return `PAY-${year}-${String(next).padStart(6, '0')}`;
-      },
+      format: (next) => `PAY-${year}-${String(next).padStart(6, '0')}`,
     });
   }
 
-  private async generateSlipNumber(payrollId: string): Promise<string> {
-    return nextDocumentNumber(this.salarySlipRepository, 'slipNumber', {
-      format: (next) => {
-        const year = new Date().getFullYear();
-        return `SLIP-${year}-${String(next).padStart(6, '0')}`;
-      },
+  private async generateSlipNumber(manager: EntityManager): Promise<string> {
+    const year = new Date().getFullYear();
+    return nextDocumentNumber(manager.getRepository(SalarySlip), 'slipNumber', {
+      format: (next) => `SLIP-${year}-${String(next).padStart(6, '0')}`,
     });
-  }
-
-  private calculateStatutoryDeductions(grossSalary: number): { pf: number, esi: number, tds: number, total: number } {
-    // Simplified Indian Tax Slab Logic (Old Regime approx)
-    let tds = 0;
-    const annualGross = grossSalary * 12;
-
-    if (annualGross > 1500000) {
-      tds = (annualGross - 1500000) * 0.3 + 375000 / 12;
-    } else if (annualGross > 1000000) {
-      tds = (annualGross - 1000000) * 0.2 + 125000 / 12;
-    } else if (annualGross > 500000) {
-      tds = (annualGross - 500000) * 0.1 / 12;
-    }
-
-    const pf = Math.min(grossSalary * 0.12, 1800); // PF capped at 1800 often
-    const esi = grossSalary <= 21000 ? grossSalary * 0.0075 : 0;
-
-    const total = Number((pf + esi + tds).toFixed(2));
-
-    return {
-      pf: Number(pf.toFixed(2)),
-      esi: Number(esi.toFixed(2)),
-      tds: Number(tds.toFixed(2)),
-      total
-    };
   }
 }

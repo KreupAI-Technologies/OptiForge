@@ -1,4 +1,5 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
+import { FinanceModule } from '../finance/finance.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // HR mock-page wiring (orphan-endpoint build) — direct imports
@@ -436,6 +437,8 @@ import { JoinerModule } from './onboarding/joiner.module';
     RecruitmentModule,
     ExitModule,
     JoinerModule,
+    // LedgerPostingService: payroll posts its salary and payment journals (GAP-23).
+    forwardRef(() => FinanceModule),
     TypeOrmModule.forFeature([
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,

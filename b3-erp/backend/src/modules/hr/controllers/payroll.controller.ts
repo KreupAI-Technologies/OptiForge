@@ -23,6 +23,7 @@ import {
   UpdatePayrollDto,
   PayrollResponseDto,
 } from '../dto';
+import { MarkPayrollPaidDto, PayrollReasonDto, PayrollRemarksDto } from '../dto/payroll-actions.dto';
 
 @ApiTags('HR - Payroll')
 @Controller('hr/payrolls')
@@ -112,40 +113,46 @@ export class PayrollController {
     return this.payrollService.processPayroll(id);
   }
 
+  @Get(':id/slips')
+  @ApiOperation({ summary: 'Salary slips computed for a payroll run' })
+  async slips(@Param('id') id: string): Promise<any[]> {
+    return this.payrollService.slips(id);
+  }
+
+  @Post(':id/verify')
+  @ApiOperation({ summary: 'Verify a processed payroll' })
+  async verify(@Param('id') id: string, @Body() data: PayrollRemarksDto): Promise<any> {
+    return this.payrollService.verify(id, data?.remarks);
+  }
+
+  @Post(':id/send-back')
+  @ApiOperation({ summary: 'Send a processed or verified payroll back to draft' })
+  async sendBack(@Param('id') id: string, @Body() data: PayrollReasonDto): Promise<any> {
+    return this.payrollService.sendBack(id, data.reason);
+  }
+
   @Post(':id/approve')
-  @ApiOperation({ summary: 'Approve payroll' })
-  @ApiParam({ name: 'id', description: 'Payroll ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Payroll approved successfully',
-  })
-  async approve(@Param('id') id: string, @Body() data: { approvedBy: string }): Promise<any> {
-    return this.payrollService.approvePayroll(id, data.approvedBy);
+  @ApiOperation({ summary: 'Approve a verified payroll (not by whoever processed it)' })
+  async approve(@Param('id') id: string): Promise<any> {
+    return this.payrollService.approvePayroll(id);
+  }
+
+  @Post(':id/cancel')
+  @ApiOperation({ summary: 'Cancel a payroll that has not been posted' })
+  async cancel(@Param('id') id: string, @Body() data: PayrollReasonDto): Promise<any> {
+    return this.payrollService.cancel(id, data.reason);
   }
 
   @Post(':id/post-to-gl')
-  @ApiOperation({ summary: 'Post payroll to general ledger' })
-  @ApiParam({ name: 'id', description: 'Payroll ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Payroll posted to GL successfully',
-  })
-  async postToGL(@Param('id') id: string, @Body() data: { postedBy: string }): Promise<any> {
-    return this.payrollService.postToGL(id, data.postedBy);
+  @ApiOperation({ summary: 'Post the salary accrual journal to the general ledger' })
+  async postToGL(@Param('id') id: string): Promise<any> {
+    return this.payrollService.postToGL(id);
   }
 
   @Post(':id/mark-as-paid')
-  @ApiOperation({ summary: 'Mark payroll as paid' })
-  @ApiParam({ name: 'id', description: 'Payroll ID' })
-  @ApiResponse({
-    status: HttpStatus.OK,
-    description: 'Payroll marked as paid successfully',
-  })
-  async markAsPaid(
-    @Param('id') id: string,
-    @Body() data: { paidBy: string; paymentRef: string },
-  ): Promise<any> {
-    return this.payrollService.markAsPaid(id, data.paidBy, data.paymentRef);
+  @ApiOperation({ summary: 'Record the salary payment (posts the bank journal)' })
+  async markAsPaid(@Param('id') id: string, @Body() data: MarkPayrollPaidDto): Promise<any> {
+    return this.payrollService.markAsPaid(id, data.paymentRef, data.bankTransactionId);
   }
 
   @Get(':id/pay-advice')
