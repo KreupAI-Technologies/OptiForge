@@ -22,6 +22,7 @@ import { computeSlip, PayrollService } from '../../src/modules/hr/services/payro
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { LoanService } from '../../src/modules/hr/services/loan.service';
 import { AdvanceService } from '../../src/modules/hr/services/advance.service';
+import { BonusService, bonusFor } from '../../src/modules/hr/services/bonus.service';
 import { PayrollStatutoryFiling } from '../../src/modules/hr/entities/payroll-statutory-filing.entity';
 import { PayrollStatutoryFilingService } from '../../src/modules/hr/services/payroll-statutory-filing.service';
 
@@ -117,6 +118,16 @@ describePg('Payroll run workflow', () => {
         periodNumber: 7,
         startDate: `${year}-07-01` as any,
         endDate: `${year}-07-31` as any,
+        status: PeriodStatus.OPEN,
+      } as any);
+      await ds.getRepository(FinancialPeriod).save({
+        financialYearId: fy.id,
+        periodCode: 'P08',
+        periodName: `August ${year}`,
+        periodType: PeriodType.MONTH,
+        periodNumber: 8,
+        startDate: `${year}-08-01` as any,
+        endDate: `${year}-08-31` as any,
         status: PeriodStatus.OPEN,
       } as any);
     });
@@ -317,5 +328,48 @@ describePg('Payroll run workflow', () => {
     expect(emi.loan).toMatchObject({ paidEMIs: 1, status: 'Active' });
     expect(inst.status).toBe('Deducted');
     expect(inst.advance).toMatchObject({ status: 'Repaying' });
+  });
+
+  it('computes bonuses, pays approved ones with the next payroll and taxes them in that month', async () => {
+    expect(bonusFor({ calculationType: 'Custom', defaultPercent: 8.33, frequency: 'Annual', isStatutory: true }, { basic: 9000, gross: 18000, ctc: 0 }))
+      .toEqual({ bonusable: 84000, amount: 6997.2 });
+    expect(bonusFor({ calculationType: 'Custom', defaultPercent: 8.33, frequency: 'Annual', isStatutory: true }, { basic: 30000, gross: 60000, ctc: 0 }).amount).toBe(0);
+
+    const bonuses = new BonusService(prisma, ds);
+    const type = await as('hr', () =>
+      prisma.bonusType.create({ data: { code: 'SPOT', name: 'Spot bonus', calculationType: 'PercentageOfBasic', defaultPercent: 10, frequency: 'OneTime', companyId: A } as any }),
+    );
+    const gen = await as('hr', () => bonuses.generateBonuses(type.id, `${year}-${String((year + 1) % 100).padStart(2, '0')}`));
+    expect(gen.created).toBe(2);
+    expect((await as('hr', () => bonuses.generateBonuses(type.id, `${year}-${String((year + 1) % 100).padStart(2, '0')}`))).created).toBe(0);
+    const calcs = await as('hr', () => prisma.bonusCalculation.findMany({ where: { bonusTypeId: type.id } }));
+    for (const c of calcs) await as('cfo', () => bonuses.approveBonusCalculation(c.id, 'cfo'));
+
+    const e2 = await as('hr', () => ds.getRepository(Employee).findOneByOrFail({ employeeCode: 'E2' }));
+    const run = await as('hr', () =>
+      payrolls.create({ title: `Aug ${year}`, month: 8, year, startDate: `${year}-08-01`, endDate: `${year}-08-31`, paymentDate: `${year}-08-31` }),
+    );
+    await as('hr', () => payrolls.processPayroll(run.id));
+    let s2 = (await as('hr', () => payrolls.slips(run.id))).find((s) => s.employeeId === e2.id)!;
+    expect(Number(s2.bonus)).toBe(3000);
+    const withBonus = computeSlip(60000, 30000, 1, 3000);
+    expect(Number(s2.grossSalary)).toBe(63000);
+    expect(Number(s2.tds)).toBeCloseTo(withBonus.tds, 2);
+    expect(computeSlip(200000, 100000, 1, 50000).tds - computeSlip(200000, 100000).tds).toBeCloseTo(50000 * 0.25 * 1.04, 0); // 25% slab plus cess
+    expect((await as('hr', () => prisma.bonusCalculation.findFirstOrThrow({ where: { employeeId: e2.id, bonusTypeId: type.id } }))).payslipId).toBe(s2.id);
+
+    // Sent back: the bonus is released and picked up again.
+    await as('hr', () => payrolls.sendBack(run.id, 'recheck'));
+    expect((await as('hr', () => prisma.bonusCalculation.findFirstOrThrow({ where: { employeeId: e2.id, bonusTypeId: type.id } }))).payslipId).toBeNull();
+    await as('hr', () => payrolls.processPayroll(run.id));
+    s2 = (await as('hr', () => payrolls.slips(run.id))).find((s) => s.employeeId === e2.id)!;
+    expect(Number(s2.bonus)).toBe(3000);
+
+    await as('checker', () => payrolls.verify(run.id));
+    await as('cfo', () => payrolls.approvePayroll(run.id));
+    await as('fin', () => payrolls.postToGL(run.id));
+    await as('fin', () => payrolls.markAsPaid(run.id, 'NEFT-0003'));
+    const paid = await as('hr', () => prisma.bonusCalculation.findMany({ where: { bonusTypeId: type.id } }));
+    expect(paid.every((b) => b.status === 'Paid' && b.payslipId)).toBe(true);
   });
 });
