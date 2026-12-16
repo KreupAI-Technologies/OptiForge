@@ -21,6 +21,7 @@ import {
   StockAgingModal,
   StockAgingData
 } from '@/components/inventory/InventoryAnalyticsModals';
+import { exportToCsv } from '@/lib/export';
 
 interface AgingItem {
   id: number;
@@ -40,6 +41,7 @@ interface AgingItem {
 }
 
 export default function StockAgingPage() {
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedBucket, setSelectedBucket] = useState('all');
   const [selectedVelocity, setSelectedVelocity] = useState('all');
@@ -74,7 +76,7 @@ export default function StockAgingPage() {
         }
       } catch { /* keep empty */ }
     })();
-  }, []);
+  }, [reloadKey]);
 
   const getVelocityColor = (velocity: string) => {
     switch (velocity) {
@@ -187,11 +189,11 @@ export default function StockAgingPage() {
             <FileText className="w-4 h-4" />
             <span>Generate Analysis</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <RefreshCw className="w-4 h-4" />
             <span>Refresh</span>
           </button>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('stock-aging', filteredItems)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export</span>
           </button>

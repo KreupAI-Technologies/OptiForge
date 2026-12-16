@@ -10,6 +10,7 @@ import {
   XCircle, Clock, Truck, RefreshCw, Download, Activity,
   BarChart3, PieChart, Target, Zap, History, Eye
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 interface StockMovement {
   id: string;
@@ -50,6 +51,8 @@ interface Document {
   size: string;
   uploadedBy: string;
   uploadedDate: string;
+  /** Where the file can be downloaded from, when the backend stored one. */
+  url?: string;
 }
 
 interface ActivityLog {
@@ -276,7 +279,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
           </div>
         </div>
         <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button onClick={() => exportToCsv(`movement-${movement.movementNumber || movement.id}`, [{ ...movement, documents: movement.documents.length }])} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" />
             Export
           </button>
@@ -613,7 +616,7 @@ export default function StockMovementViewPage({ params: paramsPromise }: { param
                       </div>
                     </div>
                   </div>
-                  <button className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                  <button onClick={() => doc.url && window.open(doc.url, '_blank', 'noopener')} disabled={!doc.url} className="flex items-center gap-2 px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
                     <Download className="w-4 h-4" />
                     Download
                   </button>

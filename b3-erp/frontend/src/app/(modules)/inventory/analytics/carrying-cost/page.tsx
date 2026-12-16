@@ -12,6 +12,7 @@ import {
   Calendar,
   Percent
 } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 interface CarryingCostItem {
   itemCode: string;
@@ -97,7 +98,7 @@ export default function CarryingCostPage() {
           <p className="text-gray-600 mt-1">Analyze inventory holding costs and cost optimization opportunities</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+          <button onClick={() => exportToCsv('carrying-cost', filteredData)} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
             <Download className="w-4 h-4" />
             <span>Export Report</span>
           </button>

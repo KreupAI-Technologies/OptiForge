@@ -8,6 +8,22 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Package, BarChart3, History, Layers } from 'lucide-react';
 
+/** Opens a one-label print view (item code, name, location) and prints it. */
+function printItemLabel(item: any) {
+    const w = window.open('', '_blank', 'width=420,height=300');
+    if (!w) return;
+    const esc = (v: unknown) =>
+        String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+    w.document.write(`<!DOCTYPE html><html><head><title>Label ${esc(item?.itemCode)}</title>
+<style>body{font-family:sans-serif;margin:16px}.l{border:1px solid #000;padding:12px;width:320px}
+.c{font:bold 28px monospace;letter-spacing:2px}.n{font-size:14px;margin-top:6px}.m{font-size:12px;color:#444;margin-top:4px}</style>
+</head><body><div class="l"><div class="c">${esc(item?.itemCode)}</div><div class="n">${esc(item?.itemName)}</div>
+<div class="m">${esc(item?.warehouseName || item?.warehouseId)} ${esc(item?.locationName || '')}</div></div></body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
+}
+
 export default function ItemDetailPage() {
     const router = useRouter();
     const id = useParams().id as string;
@@ -94,11 +110,11 @@ export default function ItemDetailPage() {
                 </div>
 
                 <div className="flex gap-2">
-                    <Button variant="outline">
+                    <Button onClick={() => router.push(`/inventory/movements?search=${encodeURIComponent(item?.itemCode ?? '')}`)} variant="outline">
                         <History className="mr-2 h-4 w-4" />
                         Movement History
                     </Button>
-                    <Button variant="outline">
+                    <Button onClick={() => router.push('/inventory/analytics/velocity')} variant="outline">
                         <BarChart3 className="mr-2 h-4 w-4" />
                         Stock Analysis
                     </Button>
@@ -210,13 +226,13 @@ export default function ItemDetailPage() {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2">
-                            <Button className="w-full" variant="outline">
+                            <Button onClick={() => router.push('/inventory/adjustments/create')} className="w-full" variant="outline">
                                 Adjust Stock
                             </Button>
-                            <Button className="w-full" variant="outline">
+                            <Button onClick={() => router.push('/procurement/requisitions/add')} className="w-full" variant="outline">
                                 Request Purchase
                             </Button>
-                            <Button className="w-full" variant="outline">
+                            <Button onClick={() => printItemLabel(item)} className="w-full" variant="outline">
                                 Print Label
                             </Button>
                         </CardContent>

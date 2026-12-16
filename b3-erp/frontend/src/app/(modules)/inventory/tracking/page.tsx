@@ -13,6 +13,7 @@ import {
     BarChart2
 } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { useRouter } from 'next/navigation';
 
 interface TrackingItem {
     id: string;
@@ -27,6 +28,7 @@ interface TrackingItem {
 }
 
 export default function InventoryTrackingPage() {
+    const router = useRouter();
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [items, setItems] = useState<any[]>([]);
@@ -107,11 +109,11 @@ export default function InventoryTrackingPage() {
                         <p className="text-gray-400 mt-1">Real-time tracking of stock movements, locations, and status.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        <button onClick={() => router.push('/inventory/movements/reports')} className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
                             <BarChart2 className="w-4 h-4" />
                             Reports
                         </button>
-                        <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-lg shadow-blue-900/20">
+                        <button onClick={() => router.push('/inventory/movements/add')} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors shadow-lg shadow-blue-900/20">
                             <Truck className="w-4 h-4" />
                             Record Movement
                         </button>
@@ -193,7 +195,7 @@ export default function InventoryTrackingPage() {
                                             </div>
                                         </td>
                                         <td className="px-3 py-2 text-center">
-                                            <button className="text-blue-400 hover:text-blue-300">
+                                            <button onClick={() => router.push('/inventory/tracking/batch')} aria-label={`Open batch ${item.batchNumber}`} className="text-blue-400 hover:text-blue-300">
                                                 <ArrowRight className="w-5 h-5" />
                                             </button>
                                         </td>
