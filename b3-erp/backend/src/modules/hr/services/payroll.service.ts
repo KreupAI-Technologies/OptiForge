@@ -10,6 +10,7 @@ import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { Payroll, PayrollStatus } from '../entities/payroll.entity';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
+import { financialYearOf, PayrollTaxDeclarationService } from './payroll-tax-declaration.service';
 import { Department } from '../entities/department.entity';
 import { Designation } from '../entities/designation.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
@@ -103,13 +104,40 @@ export function annualIncomeTax(taxable: number): number {
   return tax * 1.04; // health and education cess
 }
 
-/** Monthly slip figures for a gross salary and basic. */
+/** Annual income tax under the old regime (87A rebate up to 5 lakh), with cess. */
+export function annualIncomeTaxOld(taxable: number): number {
+  if (taxable <= 500000) return 0;
+  const slabs: Array<[number, number]> = [
+    [250000, 0],
+    [500000, 0.05],
+    [1000000, 0.2],
+    [Infinity, 0.3],
+  ];
+  let tax = 0;
+  let lower = 0;
+  for (const [upper, rate] of slabs) {
+    if (taxable > lower) tax += (Math.min(taxable, upper) - lower) * rate;
+    lower = upper;
+  }
+  return tax * 1.04;
+}
+
+/** Old regime standard deduction for salaried employees. */
+export const OLD_REGIME_STANDARD_DEDUCTION = 50000;
+
 /**
  * Monthly slip figures for a gross salary and basic. A bonus paid with the
  * month is added to gross, carries no PF / ESI, and its whole income tax is
  * deducted in the month it is paid.
  */
-export function computeSlip(grossSalary: number, basicSalary: number, paidRatio = 1, bonus = 0): SlipFigures {
+export function computeSlip(
+  grossSalary: number,
+  basicSalary: number,
+  paidRatio = 1,
+  bonus = 0,
+  /** Approved old-regime declaration: verified deductions (80C, 80D, HRA ...). */
+  oldRegime?: { deductions: number },
+): SlipFigures {
   const gross = round2(grossSalary * paidRatio + bonus);
   const basic = round2(Math.min(basicSalary || gross * 0.5, grossSalary) * paidRatio);
   const pfWage = Math.min(basic, STATUTORY.pfWageCeiling);
@@ -120,10 +148,12 @@ export function computeSlip(grossSalary: number, basicSalary: number, paidRatio 
   const esiEmployee = esiApplies ? Math.ceil(esiWage * STATUTORY.esiEmployeeRate) : 0;
   const esiEmployer = esiApplies ? Math.ceil(esiWage * STATUTORY.esiEmployerRate) : 0;
   const professionalTax = grossSalary > STATUTORY.ptThreshold ? STATUTORY.ptAmount : 0;
-  const taxable = Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction);
+  const taxFn = oldRegime ? annualIncomeTaxOld : annualIncomeTax;
+  const taxable = oldRegime
+    ? Math.max(0, grossSalary * 12 - OLD_REGIME_STANDARD_DEDUCTION - Math.max(0, oldRegime.deductions))
+    : Math.max(0, grossSalary * 12 - STATUTORY.standardDeduction);
   const tds = round2(
-    (annualIncomeTax(taxable) / 12) * paidRatio +
-      (bonus > 0 ? annualIncomeTax(taxable + bonus) - annualIncomeTax(taxable) : 0),
+    (taxFn(taxable) / 12) * paidRatio + (bonus > 0 ? taxFn(taxable + bonus) - taxFn(taxable) : 0),
   );
   const totalDeductions = round2(pfEmployee + esiEmployee + professionalTax + tds);
   return {
@@ -343,11 +373,23 @@ export class PayrollService {
         (await manager.find(Designation)).map((d: any) => [d.id, d.title ?? d.name] as [string, string]),
       );
 
+      // Approved old-regime investment declarations for the payroll's financial year.
+      const declarations = await PayrollTaxDeclarationService.approvedDeductions(
+        manager,
+        financialYearOf(Number(payroll.year), Number(payroll.month)),
+      );
       const totals = { gross: 0, deductions: 0, net: 0, employer: 0, pf: 0, esi: 0, pt: 0, tds: 0, basic: 0, recovered: 0 };
       for (const e of employees) {
         const due = bonuses.get(e.id) ?? [];
         const bonusTotal = round2(due.reduce((t, b) => t + b.amount, 0));
-        const f = computeSlip(Number(e.grossSalary), Number(e.basicSalary ?? 0), 1, bonusTotal);
+        const declared = declarations.get(e.id);
+        const f = computeSlip(
+          Number(e.grossSalary),
+          Number(e.basicSalary ?? 0),
+          1,
+          bonusTotal,
+          declared !== undefined ? { deductions: declared } : undefined,
+        );
         // Recover what is due, as long as the net pay stays positive; the rest waits.
         const taken: DueRecovery[] = [];
         let net = f.net;

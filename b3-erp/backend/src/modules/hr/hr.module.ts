@@ -286,12 +286,14 @@ import { PayrollDisbursement } from './entities/payroll-disbursement.entity';
 import { PayrollReport } from './entities/payroll-report.entity';
 import { PayrollStatutoryFilingController } from './controllers/payroll-statutory-filing.controller';
 import { PayrollTaxRecordController } from './controllers/payroll-tax-record.controller';
+import { PayrollTaxDeclarationController } from './controllers/payroll-tax-declaration.controller';
 import { PayrollBonusRecordController } from './controllers/payroll-bonus-record.controller';
 import { PayrollSalaryRevisionController } from './controllers/payroll-salary-revision.controller';
 import { PayrollDisbursementController } from './controllers/payroll-disbursement.controller';
 import { PayrollReportController } from './controllers/payroll-report.controller';
 import { PayrollStatutoryFilingService } from './services/payroll-statutory-filing.service';
 import { PayrollTaxRecordService } from './services/payroll-tax-record.service';
+import { PayrollTaxDeclarationService } from './services/payroll-tax-declaration.service';
 import { PayrollBonusRecordService } from './services/payroll-bonus-record.service';
 import { PayrollSalaryRevisionService } from './services/payroll-salary-revision.service';
 import { PayrollDisbursementService } from './services/payroll-disbursement.service';
@@ -683,6 +685,7 @@ import { AssetCustodyModule } from './assets/asset-custody.module';
     // Payroll orphan-endpoint build
     PayrollStatutoryFilingController,
     PayrollTaxRecordController,
+    PayrollTaxDeclarationController,
     PayrollBonusRecordController,
     PayrollSalaryRevisionController,
     PayrollDisbursementController,
@@ -815,6 +818,7 @@ import { AssetCustodyModule } from './assets/asset-custody.module';
     // Payroll orphan-endpoint build
     PayrollStatutoryFilingService,
     PayrollTaxRecordService,
+    PayrollTaxDeclarationService,
     PayrollBonusRecordService,
     PayrollSalaryRevisionService,
     PayrollDisbursementService,

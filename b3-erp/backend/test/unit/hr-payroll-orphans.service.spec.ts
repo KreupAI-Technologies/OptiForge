@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PayrollSalaryRevisionService } from '../../src/modules/hr/services/payroll-salary-revision.service';
 import { PayrollSalaryRevision } from '../../src/modules/hr/entities/payroll-salary-revision.entity';
 import { PayrollDisbursementService } from '../../src/modules/hr/services/payroll-disbursement.service';
@@ -55,10 +55,15 @@ describe('PayrollSalaryRevisionService', () => {
   it('create defaults companyId and saves', async () => {
     repo.create.mockImplementation((x: any) => x);
     repo.save.mockImplementation(async (x: any) => x);
-    const result = await service.create({ newSalary: 90000 } as any);
+    const result = await service.create({ category: 'increment-arrears', newSalary: 90000 } as any);
     expect(result).toEqual(
       expect.objectContaining({ companyId: 'company-1', newSalary: 90000 }),
     );
+  });
+
+  it('create refuses a salary revision, which goes through propose', async () => {
+    await expect(service.create({ category: 'revision', revisedSalary: 90000 } as any)).rejects.toThrow(BadRequestException);
+    await expect(service.create({ revisedSalary: 90000 } as any)).rejects.toThrow(BadRequestException);
   });
 });
 

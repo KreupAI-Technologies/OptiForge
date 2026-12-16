@@ -13,6 +13,7 @@ import { PayrollSalaryRevisionService } from '../services/payroll-salary-revisio
 import { PayrollSalaryRevision } from '../entities/payroll-salary-revision.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { BulkIncrementDto, ProposeRevisionDto, RevisionReasonDto } from '../dto/payroll-revision.dto';
 @ApiTags('HR - Payroll Salary Revisions')
 @Controller('hr/salary-revisions')
 export class PayrollSalaryRevisionController {
@@ -31,6 +32,38 @@ export class PayrollSalaryRevisionController {
     @Query('search') search?: string,
   ): Promise<PayrollSalaryRevision[]> {
     return this.service.findAll({ companyId, category, status, search });
+  }
+
+  @Post('propose')
+  @ApiOperation({ summary: 'Propose a salary revision / increment for an employee' })
+  propose(@Body() body: ProposeRevisionDto): Promise<PayrollSalaryRevision> {
+    return this.service.propose(body);
+  }
+
+  @Post('propose-bulk')
+  @ApiOperation({ summary: 'Propose the same increment % for several employees' })
+  proposeBulk(@Body() body: BulkIncrementDto) {
+    return this.service.proposeBulk(body);
+  }
+
+  @Post(':id/approve')
+  approve(@Param('id') id: string): Promise<PayrollSalaryRevision> {
+    return this.service.approve(id);
+  }
+
+  @Post(':id/cancel')
+  cancel(@Param('id') id: string, @Body() body: RevisionReasonDto): Promise<PayrollSalaryRevision> {
+    return this.service.cancel(id, body.reason);
+  }
+
+  @Post(':id/implement')
+  implement(@Param('id') id: string): Promise<PayrollSalaryRevision> {
+    return this.service.implement(id);
+  }
+
+  @Post(':id/letter-sent')
+  letterSent(@Param('id') id: string): Promise<PayrollSalaryRevision> {
+    return this.service.markLetterSent(id);
   }
 
   @Get(':id')

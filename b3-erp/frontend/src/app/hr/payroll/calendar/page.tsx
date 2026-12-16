@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { Calendar, CheckCircle, Clock, AlertCircle, Plus, X } from 'lucide-react';
+import Link from 'next/link';
 import { PayrollService } from '@/services/payroll.service';
 
 interface PayrollCalendarEvent {
@@ -278,9 +279,9 @@ export default function PayrollCalendarPage() {
                     </button>
                   )}
                   {event.status === 'completed' && (
-                    <button className="px-3 py-1 text-xs bg-gray-600 text-white rounded hover:bg-gray-700">
+                    <Link href="/hr/payroll/reports" className="px-3 py-1 text-xs bg-gray-600 text-white rounded hover:bg-gray-700">
                       View Report
-                    </button>
+                    </Link>
                   )}
                 </div>
               </div>
