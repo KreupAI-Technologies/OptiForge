@@ -31,13 +31,7 @@ export class OrderController {
     return this.orderService.create(createOrderDto);
   }
 
-  @Post('from-rfp/:rfpId')
-  async createFromRFP(
-    @Param('rfpId') rfpId: string,
-    @Body('createdBy') createdBy: string,
-  ): Promise<SalesOrder> {
-    return this.orderService.createFromRFP(rfpId, createdBy);
-  }
+  // Orders from RFPs are raised when the bid is won: POST sales/rfp/:id/bid/won.
 
   @Get()
   async findAll(

@@ -352,78 +352,69 @@ export class OrderService {
     return created;
   }
 
-  async createFromRFP(rfpId: string, createdBy: string): Promise<SalesOrder> {
-    // In production, this would fetch the actual RFP
-    // For now, we'll create a mock conversion
-    const orderNumber = await this.generateOrderNumber();
-
-    const order: SalesOrder = {
-      id: uuidv4(),
-      orderNumber,
-      orderDate: new Date().toISOString(),
+  /**
+   * Draft sales order for a won RFP bid: the RFP's customer and lines at the
+   * prices that were bid. It then goes through the usual confirm/approve.
+   */
+  async createFromRFP(
+    rfp: {
+      id: string;
+      rfpNumber: string;
+      customerId?: string;
+      customerName: string;
+      contactPerson?: string;
+      contactEmail?: string;
+      contactPhone?: string;
+      currency?: string;
+      paymentTerms?: string;
+      expectedCompletionDate?: string;
+      items: Array<{ id: string; itemName: string; description?: string; quantity: number; unit: string; specifications?: string }>;
+    },
+    prices: Record<string, number>,
+    extra: { poNumber?: string; createdBy?: string } = {},
+  ): Promise<SalesOrder> {
+    if (!rfp.items?.length) {
+      throw new BadRequestException(`RFP ${rfp.rfpNumber} has no lines to order`);
+    }
+    const createdBy = extra.createdBy ?? TenantContext.current()?.username ?? 'system';
+    const created = await this.create({
       orderType: OrderType.STANDARD,
-      status: OrderStatus.DRAFT,
-      rfpId,
-      rfpNumber: `RFP-${rfpId.substring(0, 8).toUpperCase()}`,
-      customerId: uuidv4(),
-      customerName: 'Customer from RFP',
-      contactPerson: 'Contact Person',
-      contactEmail: 'contact@customer.com',
-      contactPhone: '+91-9876543210',
-      items: [],
-      subtotal: 0,
-      totalDiscount: 0,
-      totalTax: 0,
-      totalAmount: 0,
-      currency: 'INR',
-      paymentTerms: 'Net 30',
-      paymentStatus: PaymentStatus.PENDING,
-      deliveryTerms: 'DAP',
-      shippingAddress: {
-        addressLine1: '123 Main Street',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400001',
-        country: 'India',
-      },
-      billingAddress: {
-        addressLine1: '123 Main Street',
-        city: 'Mumbai',
-        state: 'Maharashtra',
-        postalCode: '400001',
-        country: 'India',
-      },
-      requestedDeliveryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      validations: {
-        matchesRFP: true,
-        termsAccepted: false,
-        deliveryConfirmed: false,
-        paymentTermsVerified: false,
-        technicalSpecsAligned: false,
-        creditVerified: false,
-        capacityAvailable: false,
-        profitabilityApproved: false,
-      },
-      approvalStatus: 'pending',
-      currentApprovalLevel: 0,
-      requiredApprovalLevels: this.determineApprovalLevels(0),
-      approvalHistory: [],
-      salesPersonId: createdBy,
-      salesPersonName: 'Sales Person',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      rfpId: rfp.id,
+      rfpNumber: rfp.rfpNumber,
+      customerId: rfp.customerId ?? '',
+      customerName: rfp.customerName,
+      contactPerson: rfp.contactPerson ?? '',
+      contactEmail: rfp.contactEmail ?? '',
+      contactPhone: rfp.contactPhone ?? '',
+      poNumber: extra.poNumber,
+      currency: rfp.currency || 'INR',
+      paymentTerms: rfp.paymentTerms || 'Net 30',
+      requestedDeliveryDate: rfp.expectedCompletionDate || '',
+      items: rfp.items.map((it, i) => ({
+        id: `${i + 1}`,
+        itemId: '',
+        itemCode: '',
+        itemName: it.itemName,
+        description: it.description,
+        quantity: Number(it.quantity) || 0,
+        unit: it.unit || 'Nos',
+        unitPrice: Number(prices[it.id]) || 0,
+        discount: 0,
+        discountType: 'amount' as const,
+        taxRate: 0,
+        taxAmount: 0,
+        lineTotal: 0,
+        specifications: it.specifications,
+      })),
       createdBy,
       updatedBy: createdBy,
-    };
-
-    const created = await this.persistNew(order);
+    });
 
     await this.eventBusService.emit<any>(WorkflowEventType.ORDER_CREATED_FROM_RFP, {
       orderId: created.id,
-      rfpId,
+      rfpId: rfp.id,
       userId: createdBy,
     });
-
     return created;
   }
 

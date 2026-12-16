@@ -24,43 +24,21 @@ export class SalesProductionWorkflowService {
   ) { }
 
   /**
-   * When an RFP is approved, create a sales order and notify relevant teams
+   * An approved RFP is our response cleared internally; it still has to be
+   * submitted to the customer. The sales order is raised only when the bid
+   * is won (RFPService.markWon), never on approval.
    */
   @OnEvent(WorkflowEventType.RFP_APPROVED)
   async handleRFPApproved(payload: RFPEventPayload): Promise<void> {
-    this.logger.log(`Handling RFP approved: ${payload.rfpNumber}`);
-
     try {
-      // Queue job to create sales order from RFP
-      await this.workflowQueue.add('create-order-from-rfp', {
-        rfpId: payload.rfpId,
-        rfpNumber: payload.rfpNumber,
-        customerId: payload.customerId,
-        customerName: payload.customerName,
-        items: payload.items,
-        deliveryDate: payload.deliveryDate,
-        totalAmount: payload.totalAmount,
-        userId: payload.userId,
-      });
-
-      // Notify sales team
       await this.notificationService.notifyTeam('sales', {
-        title: 'RFP Approved',
-        message: `RFP ${payload.rfpNumber} for ${payload.customerName} has been approved. Sales order will be created automatically.`,
+        title: 'RFP response approved',
+        message: `The response to RFP ${payload.rfpNumber} for ${payload.customerName} is approved and can be submitted to the customer.`,
         priority: 'normal',
         data: { rfpId: payload.rfpId, rfpNumber: payload.rfpNumber },
       });
-
-      // Notify production planning team to prepare
-      await this.notificationService.notifyTeam('production_planning', {
-        title: 'New Order Incoming',
-        message: `RFP ${payload.rfpNumber} approved. Prepare for production planning.`,
-        priority: 'normal',
-        data: { rfpId: payload.rfpId },
-      });
     } catch (error) {
       this.logger.error(`Failed to handle RFP approved: ${error.message}`, error.stack);
-      throw error;
     }
   }
 

@@ -8,6 +8,9 @@ import { InvoiceService } from '../../src/modules/finance/services/invoice.servi
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { OrderStatus } from '../../src/modules/sales/entities/order.entity';
 import { OrderService } from '../../src/modules/sales/services/order.service';
+import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
+import { RFPService } from '../../src/modules/sales/rfp.service';
+import { BidStatus, RFPPriority, RFPStatus, RFPType } from '../../src/modules/sales/entities/rfp.entity';
 
 /**
  * GAP-23 Sales: sales orders move through fulfilment (production, dispatch,
@@ -27,6 +30,7 @@ describePg('Sales order fulfilment', () => {
   let ds: DataSource;
   let prisma: PrismaService;
   let orders: OrderService;
+  let rfps: RFPService;
   let n = 0;
   const url = () => {
     const u = new URL(baseUrl!);
@@ -84,7 +88,13 @@ describePg('Sales order fulfilment', () => {
       ds,
       {} as any,
     );
-    orders = new OrderService(prisma, {} as any, invoices, ds);
+    const events: any = new Proxy({}, { get: () => jest.fn().mockResolvedValue(undefined) });
+    orders = new OrderService(prisma, events, invoices, ds);
+    rfps = new RFPService(
+      events,
+      new DocumentStore(ds.getRepository(AppDocument), ds.getRepository(AppDocumentCounter)),
+      orders,
+    );
   });
 
   afterAll(async () => {
@@ -163,5 +173,73 @@ describePg('Sales order fulfilment', () => {
 
     await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [InvoiceStatus.CANCELLED, invoiceId]);
     await expect(as(() => orders.createInvoice(id))).resolves.toHaveProperty('invoiceId');
+  });
+  it('tracks an RFP bid to a win and raises a draft order at the bid prices', async () => {
+    const rfp = await as(() =>
+      rfps.create({
+        title: 'Hospital kitchen',
+        description: 'Kitchen equipment',
+        type: RFPType.NEW_PROJECT,
+        priority: RFPPriority.HIGH,
+        customerId: '22222222-2222-4222-8222-222222222222',
+        customerName: 'City Hospital',
+        issueDate: '2026-11-01',
+        submissionDeadline: '2026-12-01',
+        projectScope: 'Supply and install',
+        deliverables: [],
+        currency: 'INR',
+        items: [
+          { itemName: 'Combi oven', description: '', quantity: 2, unit: 'Nos' },
+          { itemName: 'Exhaust hood', description: '', quantity: 1, unit: 'Nos' },
+        ],
+        createdBy: 'clerk',
+      } as any),
+    );
+    const [oven, hood] = rfp.items;
+    const prices = { [oven.id]: 250000, [hood.id]: 80000 };
+    await expect(as(() => rfps.submitBid(rfp.id, { prices }))).rejects.toThrow(/must be approved/);
+    await as(() => rfps.approve(rfp.id, 'manager'));
+    await expect(as(() => rfps.submitBid(rfp.id, { prices: { [oven.id]: 1 } }))).rejects.toThrow(/bid price for Exhaust hood/);
+    await expect(as(() => rfps.markWon(rfp.id))).rejects.toThrow(/not submitted/);
+
+    const submitted = await as(() => rfps.submitBid(rfp.id, { prices, validityDays: 45 }));
+    expect(submitted).toMatchObject({ bidStatus: BidStatus.SUBMITTED, proposalValue: 580000, proposalValidityDays: 45 });
+    await as(() => rfps.shortlist(rfp.id, 'Down to two'));
+
+    const won = await as(() => rfps.markWon(rfp.id, { customerPoNumber: 'CH-PO-9' }));
+    expect(won.bidStatus).toBe(BidStatus.WON);
+    expect(won.relatedOrderNumber).toBeTruthy();
+    const order = await as(() => orders.findOne(won.relatedOrderId!));
+    expect(order).toMatchObject({ status: OrderStatus.DRAFT, customerName: 'City Hospital', rfpId: rfp.id, poNumber: 'CH-PO-9' });
+    expect(order.items.map((i) => [i.itemName, i.quantity, i.unitPrice])).toEqual([
+      ['Combi oven', 2, 250000],
+      ['Exhaust hood', 1, 80000],
+    ]);
+    expect(order.subtotal).toBe(580000);
+    await expect(as(() => rfps.markWon(rfp.id))).rejects.toThrow(/is won/);
+    await expect(as(() => rfps.markLost(rfp.id, { reason: 'x' }))).rejects.toThrow(/is won/);
+  });
+
+  it('records lost and no-bid outcomes with a reason', async () => {
+    const make = () =>
+      as(() =>
+        rfps.create({
+          title: 'Canteen', description: '', type: RFPType.NEW_PROJECT, priority: RFPPriority.LOW,
+          customerName: 'Acme', issueDate: '2026-11-01', submissionDeadline: '2026-12-01',
+          projectScope: '', deliverables: [], items: [{ itemName: 'Fryer', description: '', quantity: 1, unit: 'Nos' }],
+          createdBy: 'clerk', status: RFPStatus.APPROVED,
+        } as any),
+      );
+    const a = await make();
+    await as(() => rfps.submitBid(a.id, { prices: { [a.items[0].id]: 1000 } }));
+    await expect(as(() => rfps.markLost(a.id, { reason: ' ' }))).rejects.toThrow(/reason/);
+    const lost = await as(() => rfps.markLost(a.id, { reason: 'Price', competitor: 'Rival Co' }));
+    expect(lost).toMatchObject({ bidStatus: BidStatus.LOST, lostReason: 'Price', winningCompetitor: 'Rival Co' });
+
+    const b = await make();
+    const declined = await as(() => rfps.noBid(b.id, 'Outside our range'));
+    expect(declined.bidStatus).toBe(BidStatus.NO_BID);
+    await expect(as(() => rfps.submitBid(b.id, { prices: { [b.items[0].id]: 1 } }))).rejects.toThrow(/no bid/);
+    expect((await as(() => rfps.findAll({ bidStatus: 'lost,no_bid' }))).map((r) => r.id).sort()).toEqual([a.id, b.id].sort());
   });
 });

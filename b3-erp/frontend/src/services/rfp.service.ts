@@ -1,31 +1,30 @@
-import { RFP, RFPStatus, RFPPriority, RFPDashboard, RFPStatistics } from '@/types/rfp';
-import { MOCK_RFPS } from '@/data/mock-rfps';
+/**
+ * Customer RFPs over /sales/rfp: the RFPs we respond to, our response's
+ * internal approval, and the bid's outcome (submitted, shortlisted, won,
+ * lost). Errors surface as the backend's message; there is no mock fallback,
+ * so a failed save never looks like a success.
+ */
+import apiClient from '@/lib/api-client';
+import { RFP, RFPStatus, RFPDashboard, RFPStatistics } from '@/types/rfp';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === 'true';
+function apiError(err: any, fallback: string): Error {
+  const data = err?.response?.data;
+  const msg = Array.isArray(data?.message) ? data.message.join('; ') : data?.message;
+  return new Error(msg || err?.message || fallback);
+}
+
+async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promise<T> {
+  try {
+    return (await fn()).data;
+  } catch (err) {
+    throw apiError(err, fallback);
+  }
+}
 
 export class RFPService {
-  private static async request<T>(
-    endpoint: string,
-    options?: RequestInit
-  ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
-    }
-
-    return response.json();
-  }
-
-  static async getAllRFPs(filters?: {
+  static getAllRFPs(filters?: {
     status?: RFPStatus;
+    bidStatus?: string;
     priority?: string;
     type?: string;
     customerId?: string;
@@ -34,274 +33,87 @@ export class RFPService {
     toDate?: string;
     search?: string;
   }): Promise<RFP[]> {
-    const getFilteredMockData = () => {
-      let filteredData = [...MOCK_RFPS];
-
-      // Apply filters if provided
-      if (filters) {
-        if (filters.status) {
-          filteredData = filteredData.filter((rfp) => rfp.status === filters.status);
-        }
-        if (filters.priority) {
-          filteredData = filteredData.filter((rfp) => rfp.priority === filters.priority);
-        }
-        if (filters.type) {
-          filteredData = filteredData.filter((rfp) => rfp.type === filters.type);
-        }
-        if (filters.search) {
-          const searchLower = filters.search.toLowerCase();
-          filteredData = filteredData.filter(
-            (rfp) =>
-              rfp.title.toLowerCase().includes(searchLower) ||
-              rfp.rfpNumber.toLowerCase().includes(searchLower) ||
-              rfp.customerName.toLowerCase().includes(searchLower) ||
-              rfp.description.toLowerCase().includes(searchLower)
-          );
-        }
-      }
-
-      return filteredData;
-    };
-
-    // Use mock data for development
-    if (USE_MOCK_DATA) {
-      console.log('[RFP Service] Using mock data, returning', MOCK_RFPS.length, 'RFPs');
-      return getFilteredMockData();
-    }
-
-    // Use real API
-    try {
-      const params = new URLSearchParams();
-
-      if (filters) {
-        Object.entries(filters).forEach(([key, value]) => {
-          if (value) params.append(key, value);
-        });
-      }
-
-      const queryString = params.toString();
-      const url = `/sales/rfp${queryString ? `?${queryString}` : ''}`;
-      console.log('[RFP Service] Fetching from:', `${API_BASE_URL}${url}`);
-      return await this.request<RFP[]>(url);
-    } catch (error) {
-      console.warn('API error fetching RFPs, using mock data:', error);
-      return getFilteredMockData();
-    }
+    const params = Object.fromEntries(Object.entries(filters ?? {}).filter(([, v]) => v !== undefined && v !== ''));
+    return call(() => apiClient.get<RFP[]>('/sales/rfp', { params }), 'Could not load RFPs');
   }
 
-  static async getRFPById(id: string): Promise<RFP> {
-    const getMockRFP = () => {
-      const rfp = MOCK_RFPS.find((r) => r.id === id);
-      if (!rfp) {
-        throw new Error('RFP not found');
-      }
-      return rfp;
-    };
-
-    if (USE_MOCK_DATA) {
-      return getMockRFP();
-    }
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}`);
-    } catch (error) {
-      console.warn('API error fetching RFP by id, using mock data:', error);
-      return getMockRFP();
-    }
+  static getRFPById(id: string): Promise<RFP> {
+    return call(() => apiClient.get<RFP>(`/sales/rfp/${id}`), 'Could not load the RFP');
   }
 
-  static async createRFP(data: Partial<RFP>): Promise<RFP> {
-    try {
-      return await this.request<RFP>('/sales/rfp', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
-    } catch (error) {
-      console.warn('API error creating RFP, using mock data:', error);
-      // Return mock created RFP
-      const mockRFP: RFP = {
-        id: `rfp-${Date.now()}`,
-        rfpNumber: `RFP-${Date.now()}`,
-        ...data,
-      } as RFP;
-      return mockRFP;
-    }
+  static createRFP(data: Partial<RFP>): Promise<RFP> {
+    return call(() => apiClient.post<RFP>('/sales/rfp', data), 'Could not create the RFP');
   }
 
-  static async updateRFP(id: string, data: Partial<RFP>): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      });
-    } catch (error) {
-      console.warn('API error updating RFP, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return { ...existingRFP, ...data } as RFP;
-    }
+  static updateRFP(id: string, data: Partial<RFP>): Promise<RFP> {
+    return call(() => apiClient.patch<RFP>(`/sales/rfp/${id}`, data), 'Could not save the RFP');
   }
 
   static async deleteRFP(id: string): Promise<void> {
-    try {
-      await this.request(`/sales/rfp/${id}`, {
-        method: 'DELETE',
-      });
-    } catch (error) {
-      console.warn('API error deleting RFP, silent fallback:', error);
-      // Silent fallback for delete operation
-    }
+    await call(() => apiClient.delete(`/sales/rfp/${id}`), 'Could not delete the RFP');
   }
 
-  static async updateStatus(
+  static updateStatus(id: string, status: RFPStatus, updatedBy: string, comments?: string): Promise<RFP> {
+    return call(
+      () => apiClient.patch<RFP>(`/sales/rfp/${id}/status`, { status, updatedBy, comments }),
+      'Could not change the status',
+    );
+  }
+
+  static addAttachment(id: string, attachment: any, uploadedBy: string): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/attachments`, { attachment, uploadedBy }), 'Could not attach the file');
+  }
+
+  static removeAttachment(id: string, attachmentId: string, updatedBy: string): Promise<RFP> {
+    return call(
+      () => apiClient.delete<RFP>(`/sales/rfp/${id}/attachments/${attachmentId}`, { data: { updatedBy } }),
+      'Could not remove the file',
+    );
+  }
+
+  static addEvaluation(id: string, evaluation: any): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/evaluations`, evaluation), 'Could not save the evaluation');
+  }
+
+  /** The approver is the signed-in user; the backend ignores any name sent. */
+  static approveRFP(id: string, _approver?: string, comments?: string): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/approve`, { comments }), 'Could not approve');
+  }
+
+  static rejectRFP(id: string, _approver: string | undefined, comments: string): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/reject`, { comments }), 'Could not reject');
+  }
+
+  static getStatistics(): Promise<RFPStatistics> {
+    return call(() => apiClient.get<RFPStatistics>('/sales/rfp/statistics'), 'Could not load statistics');
+  }
+
+  static getDashboard(): Promise<RFPDashboard> {
+    return call(() => apiClient.get<RFPDashboard>('/sales/rfp/dashboard'), 'Could not load the dashboard');
+  }
+
+  // Bid outcome ---------------------------------------------------------------
+
+  static submitBid(
     id: string,
-    status: RFPStatus,
-    updatedBy: string,
-    comments?: string
+    body: { prices: Record<string, number>; validityDays?: number; submittedDate?: string; notes?: string },
   ): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/status`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status, updatedBy, comments }),
-      });
-    } catch (error) {
-      console.warn('API error updating RFP status, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return { ...existingRFP, status } as RFP;
-    }
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/bid/submit`, body), 'Could not submit the bid');
   }
 
-  static async addAttachment(
-    id: string,
-    attachment: any,
-    uploadedBy: string
-  ): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/attachments`, {
-        method: 'POST',
-        body: JSON.stringify({ attachment, uploadedBy }),
-      });
-    } catch (error) {
-      console.warn('API error adding attachment, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return existingRFP as RFP;
-    }
+  static shortlistBid(id: string, notes?: string): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/bid/shortlisted`, { notes }), 'Could not record the shortlist');
   }
 
-  static async removeAttachment(
-    id: string,
-    attachmentId: string,
-    updatedBy: string
-  ): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/attachments/${attachmentId}`, {
-        method: 'DELETE',
-        body: JSON.stringify({ updatedBy }),
-      });
-    } catch (error) {
-      console.warn('API error removing attachment, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return existingRFP as RFP;
-    }
+  static wonBid(id: string, body: { awardedValue?: number; customerPoNumber?: string; decisionDate?: string }): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/bid/won`, body), 'Could not record the win');
   }
 
-  static async addEvaluation(id: string, evaluation: any): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/evaluations`, {
-        method: 'POST',
-        body: JSON.stringify(evaluation),
-      });
-    } catch (error) {
-      console.warn('API error adding evaluation, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return existingRFP as RFP;
-    }
+  static lostBid(id: string, body: { reason: string; competitor?: string; decisionDate?: string }): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/bid/lost`, body), 'Could not record the loss');
   }
 
-  static async approveRFP(
-    id: string,
-    approver: string,
-    comments?: string
-  ): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/approve`, {
-        method: 'POST',
-        body: JSON.stringify({ approver, comments }),
-      });
-    } catch (error) {
-      console.warn('API error approving RFP, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return { ...existingRFP, status: 'Approved' as RFPStatus } as RFP;
-    }
-  }
-
-  static async rejectRFP(
-    id: string,
-    approver: string,
-    comments: string
-  ): Promise<RFP> {
-    try {
-      return await this.request<RFP>(`/sales/rfp/${id}/reject`, {
-        method: 'POST',
-        body: JSON.stringify({ approver, comments }),
-      });
-    } catch (error) {
-      console.warn('API error rejecting RFP, using mock data:', error);
-      const existingRFP = MOCK_RFPS.find((r) => r.id === id);
-      return { ...existingRFP, status: 'Rejected' as RFPStatus } as RFP;
-    }
-  }
-
-  static async getStatistics(): Promise<RFPStatistics> {
-    try {
-      return await this.request<RFPStatistics>('/sales/rfp/statistics');
-    } catch (error) {
-      console.warn('API error fetching statistics, using mock data:', error);
-      // Build status counts
-      const byStatus = {} as Record<RFPStatus, number>;
-      Object.values(RFPStatus).forEach(status => {
-        byStatus[status] = MOCK_RFPS.filter(r => r.status === status).length;
-      });
-      // Return mock statistics
-      return {
-        total: MOCK_RFPS.length,
-        byStatus,
-        byPriority: {},
-        byType: {},
-        totalEstimatedValue: MOCK_RFPS.reduce((sum, r) => sum + (r.estimatedBudget || 0), 0),
-        totalProposalValue: MOCK_RFPS.reduce((sum, r) => sum + (r.proposalValue || 0), 0),
-        averageWinProbability: 0,
-        upcoming: 0,
-        overdue: 0,
-      };
-    }
-  }
-
-  static async getDashboard(): Promise<RFPDashboard> {
-    try {
-      return await this.request<RFPDashboard>('/sales/rfp/dashboard');
-    } catch (error) {
-      console.warn('API error fetching dashboard, using mock data:', error);
-      // Build status counts
-      const byStatus = {} as Record<RFPStatus, number>;
-      Object.values(RFPStatus).forEach(status => {
-        byStatus[status] = MOCK_RFPS.filter(r => r.status === status).length;
-      });
-      // Return mock dashboard data
-      return {
-        recentRFPs: MOCK_RFPS.slice(0, 5),
-        highPriorityRFPs: MOCK_RFPS.filter(r => r.priority === RFPPriority.HIGH || r.priority === RFPPriority.URGENT).slice(0, 5),
-        upcomingDeadlines: MOCK_RFPS.slice(0, 5),
-        statistics: {
-          total: MOCK_RFPS.length,
-          byStatus,
-          byPriority: {},
-          byType: {},
-          totalEstimatedValue: MOCK_RFPS.reduce((sum, r) => sum + (r.estimatedBudget || 0), 0),
-          totalProposalValue: MOCK_RFPS.reduce((sum, r) => sum + (r.proposalValue || 0), 0),
-          averageWinProbability: 0,
-          upcoming: 0,
-          overdue: 0,
-        },
-      };
-    }
+  static noBid(id: string, reason: string): Promise<RFP> {
+    return call(() => apiClient.post<RFP>(`/sales/rfp/${id}/bid/no-bid`, { reason }), 'Could not record the decision');
   }
 }

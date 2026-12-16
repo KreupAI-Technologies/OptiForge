@@ -71,7 +71,7 @@ export class WorkflowSeederService {
         {
           id: 'create-order',
           name: 'Create Sales Order from RFP',
-          description: 'Automatically create a sales order when RFP is approved',
+          description: 'Sales order is raised when the RFP bid is won (sales/rfp/:id/bid/won)',
           actions: [
             {
               type: 'queue-job',

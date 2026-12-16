@@ -15,7 +15,85 @@ import {
   User,
 } from 'lucide-react';
 import { RFPService } from '@/services/rfp.service';
-import { RFP } from '@/types/rfp';
+import { BidStatus, RFP, RFPStatus } from '@/types/rfp';
+import BidModal, { BidAction } from '@/components/sales/rfp/BidModals';
+import { BID_LABEL } from '@/components/sales/rfp/BidBoard';
+
+const IN_REVIEW: string[] = [RFPStatus.SUBMITTED, RFPStatus.UNDER_REVIEW, RFPStatus.IN_PROGRESS, RFPStatus.AWAITING_APPROVAL];
+
+/** Internal approval of our response, then the bid's outcome steps. */
+function RfpActions({ rfp, onChanged }: { rfp: RFP; onChanged: (r: RFP) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<BidAction | null>(null);
+  const [rejecting, setRejecting] = useState(false);
+  const [comments, setComments] = useState('');
+  const bid = rfp.bidStatus ?? BidStatus.PREPARING;
+
+  const act = async (fn: () => Promise<RFP>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      onChanged(await fn());
+      setRejecting(false);
+      setComments('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const btn = 'px-3 py-2 rounded-lg text-sm disabled:opacity-50';
+  return (
+    <div className="flex flex-col items-end gap-2">
+      <div className="flex flex-wrap gap-2 justify-end">
+        {IN_REVIEW.includes(rfp.status) && (
+          <>
+            <button type="button" disabled={busy} onClick={() => act(() => RFPService.approveRFP(rfp.id))} className={`${btn} bg-green-600 hover:bg-green-700 text-white`}>
+              Approve response
+            </button>
+            <button type="button" disabled={busy} onClick={() => setRejecting((v) => !v)} className={`${btn} border border-red-200 text-red-700 hover:bg-red-50`}>
+              Reject
+            </button>
+          </>
+        )}
+        {rfp.status === RFPStatus.APPROVED && bid === BidStatus.PREPARING && (
+          <>
+            <button type="button" onClick={() => setDialog('submit')} className={`${btn} bg-blue-600 hover:bg-blue-700 text-white`}>Submit bid</button>
+            <button type="button" onClick={() => setDialog('no-bid')} className={`${btn} border border-gray-300 hover:bg-gray-50`}>No bid</button>
+          </>
+        )}
+        {bid === BidStatus.SUBMITTED && (
+          <button type="button" onClick={() => setDialog('shortlist')} className={`${btn} bg-purple-600 hover:bg-purple-700 text-white`}>Shortlisted</button>
+        )}
+        {(bid === BidStatus.SUBMITTED || bid === BidStatus.SHORTLISTED) && (
+          <>
+            <button type="button" onClick={() => setDialog('won')} className={`${btn} bg-green-600 hover:bg-green-700 text-white`}>Won</button>
+            <button type="button" onClick={() => setDialog('lost')} className={`${btn} border border-red-200 text-red-700 hover:bg-red-50`}>Lost</button>
+          </>
+        )}
+        {bid === BidStatus.WON && rfp.relatedOrderId && (
+          <a href={`/sales/orders/${rfp.relatedOrderId}`} className={`${btn} border border-gray-300 hover:bg-gray-50`}>Order {rfp.relatedOrderNumber}</a>
+        )}
+      </div>
+      {rejecting && (
+        <div className="flex gap-2 w-full max-w-md">
+          <input value={comments} onChange={(e) => setComments(e.target.value)} placeholder="Why is the response rejected?"
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+          <button type="button" disabled={busy || !comments.trim()} onClick={() => act(() => RFPService.rejectRFP(rfp.id, undefined, comments.trim()))}
+            className={`${btn} bg-red-600 hover:bg-red-700 text-white`}>
+            Confirm
+          </button>
+        </div>
+      )}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      {dialog && (
+        <BidModal rfp={rfp} action={dialog} onClose={() => setDialog(null)} onDone={(r) => { setDialog(null); onChanged(r); }} />
+      )}
+    </div>
+  );
+}
 
 const statusColors: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-700 border-gray-300',
@@ -111,6 +189,11 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
           <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border ${statusColors[rfp.status] || 'bg-gray-100 text-gray-700 border-gray-300'}`}>
             {String(rfp.status).replace('_', ' ').toUpperCase()}
           </span>
+          {rfp.bidStatus && (
+            <span className="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full border bg-white text-gray-700 border-gray-300">
+              Bid: {BID_LABEL[rfp.bidStatus]}
+            </span>
+          )}
           <button
             onClick={() => router.push(`/sales/rfp/edit/${rfp.id}`)}
             className="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 flex items-center gap-2 text-sm"
@@ -118,6 +201,10 @@ export default function RFPViewPage({ params: paramsPromise }: { params: Promise
             <Edit2 className="w-4 h-4" /> Edit
           </button>
         </div>
+      </div>
+
+      <div className="mb-3">
+        <RfpActions rfp={rfp} onChanged={setRfp} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
