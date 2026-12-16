@@ -11,7 +11,8 @@ export * from './service-request.entity';
 export * from './installation.entity';
 
 // Field Service
-export * from './field-service.entity';
+export * from './field-service-job.entity';
+export * from './technician.entity';
 
 // Service Billing
 export * from './service-billing.entity';

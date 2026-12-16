@@ -76,6 +76,11 @@ export function ServiceRequestDetail({ id }: { id: string }) {
             </button>
           ))}
           {editable && (
+            <Link href={`/after-sales-service/field-service/add?serviceRequestId=${r.id}`} className="px-3 py-1.5 text-sm rounded-lg border flex items-center gap-1">
+              Book field visit
+            </Link>
+          )}
+          {editable && (
             <Link href={`/after-sales-service/service-requests/edit/${r.id}`} className="px-3 py-1.5 text-sm rounded-lg border flex items-center gap-1">
               <Edit className="h-4 w-4" /> Edit
             </Link>

@@ -1,203 +1,155 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+  AssignFieldJobDto,
+  CancelFieldJobDto,
+  CompleteFieldJobDto,
+  CreateFieldJobDto,
+  FieldJobNoteDto,
+  OptimizeRouteDto,
+  RescheduleFieldJobDto,
+  TechnicianDto,
+  TechnicianStatusDto,
+  UpdateFieldJobDto,
+} from '../dto/field-service.dto';
 import { FieldServiceService } from './field-service.service';
-import { CreateFieldServiceJobDto } from '../dto/create-field-service-job.dto';
-import { UpdateFieldServiceJobDto } from '../dto/update-field-service-job.dto';
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Field service: jobs (technician visits), dispatch, technician routing and
+ * the technician register. The acting user always comes from the session.
+ */
 @Controller('after-sales/field-service')
 export class FieldServiceController {
-  constructor(private readonly fieldServiceService: FieldServiceService) { }
+  constructor(private readonly service: FieldServiceService) {}
 
   @Post('jobs')
-  createJob(@Body() createFieldServiceJobDto: CreateFieldServiceJobDto) {
-    return this.fieldServiceService.createJob(createFieldServiceJobDto);
+  createJob(@Body() body: CreateFieldJobDto) {
+    return this.service.createJob(body);
   }
 
+  /** status: one or several, comma separated. from / to: YYYY-MM-DD. */
   @Get('jobs')
   findAllJobs(
     @Query('status') status?: string,
-    @Query('engineerId') engineerId?: string,
+    @Query('technicianId') technicianId?: string,
     @Query('customerId') customerId?: string,
+    @Query('serviceRequestId') serviceRequestId?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('search') search?: string,
   ) {
-    return this.fieldServiceService.findAllJobs({
-      status,
-      engineerId,
-      customerId,
-    });
-  }
-
-  @Get('jobs/scheduled')
-  getScheduledJobs(@Query('engineerId') engineerId?: string, @Query('date') date?: string) {
-    return this.fieldServiceService.getScheduledJobs(
-      engineerId,
-      date ? new Date(date) : undefined,
-    );
+    return this.service.findAllJobs({ status, technicianId, customerId, serviceRequestId, from, to, search });
   }
 
   @Get('jobs/statistics')
   getStatistics() {
-    return this.fieldServiceService.getStatistics();
+    return this.service.getStatistics();
+  }
+
+  @Get('dispatch-board')
+  dispatchBoard(@Query('date') date?: string) {
+    return this.service.dispatchBoard(date || today());
+  }
+
+  @Get('routes/:technicianId')
+  route(@Param('technicianId') technicianId: string, @Query('date') date?: string) {
+    return this.service.route(technicianId, date || today());
+  }
+
+  @Post('routes/optimize')
+  optimizeRoute(@Body() body: OptimizeRouteDto) {
+    return this.service.optimizeRoute(body.technicianId, body.date);
+  }
+
+  @Get('technicians')
+  listTechnicians(@Query('includeInactive') includeInactive?: string) {
+    return this.service.listTechnicians(includeInactive === 'true');
+  }
+
+  @Post('technicians')
+  createTechnician(@Body() body: TechnicianDto) {
+    return this.service.createTechnician(body);
+  }
+
+  @Put('technicians/:id')
+  updateTechnician(@Param('id') id: string, @Body() body: TechnicianDto) {
+    return this.service.updateTechnician(id, body);
+  }
+
+  @Post('technicians/:id/status')
+  setTechnicianStatus(@Param('id') id: string, @Body() body: TechnicianStatusDto) {
+    return this.service.setTechnicianStatus(id, body);
+  }
+
+  @Get('technicians/:id/performance')
+  technicianPerformance(@Param('id') id: string) {
+    return this.service.technicianPerformance(id);
+  }
+
+  @Delete('technicians/:id')
+  deactivateTechnician(@Param('id') id: string) {
+    return this.service.deactivateTechnician(id);
   }
 
   @Get('jobs/:id')
   findOneJob(@Param('id') id: string) {
-    return this.fieldServiceService.findOneJob(id);
+    return this.service.findOneJob(id);
+  }
+
+  @Get('jobs/:id/suggestions')
+  suggestions(@Param('id') id: string) {
+    return this.service.suggestTechnicians(id);
   }
 
   @Patch('jobs/:id')
-  updateJob(
-    @Param('id') id: string,
-    @Body() updateFieldServiceJobDto: UpdateFieldServiceJobDto,
-  ) {
-    return this.fieldServiceService.updateJob(id, updateFieldServiceJobDto);
+  updateJob(@Param('id') id: string, @Body() body: UpdateFieldJobDto) {
+    return this.service.updateJob(id, body);
   }
 
   @Post('jobs/:id/assign')
-  assignEngineer(
-    @Param('id') id: string,
-    @Body()
-    assignData: {
-      engineerId: string;
-      engineerName: string;
-      assignedBy: string;
-    },
-  ) {
-    return this.fieldServiceService.assignEngineer(
-      id,
-      assignData.engineerId,
-      assignData.engineerName,
-      assignData.assignedBy,
-    );
+  assign(@Param('id') id: string, @Body() body: AssignFieldJobDto) {
+    return this.service.assignEngineer(id, body);
+  }
+
+  @Post('jobs/:id/unassign')
+  unassign(@Param('id') id: string, @Body() body: FieldJobNoteDto) {
+    return this.service.unassign(id, body.note);
+  }
+
+  @Post('jobs/:id/reschedule')
+  reschedule(@Param('id') id: string, @Body() body: RescheduleFieldJobDto) {
+    return this.service.rescheduleJob(id, body);
   }
 
   @Post('jobs/:id/dispatch')
-  dispatchJob(@Param('id') id: string, @Body() body: { dispatchedBy: string }) {
-    return this.fieldServiceService.dispatchJob(id, body.dispatchedBy);
+  dispatch(@Param('id') id: string, @Body() body: FieldJobNoteDto) {
+    return this.service.dispatchJob(id, body.note);
   }
 
-  @Post('jobs/:id/check-in')
-  checkIn(
-    @Param('id') id: string,
-    @Body()
-    checkInData: {
-      engineerId: string;
-      location?: { latitude: number; longitude: number };
-      notes?: string;
-    },
-  ) {
-    return this.fieldServiceService.checkIn(
-      id,
-      checkInData.engineerId,
-      checkInData.location,
-      checkInData.notes,
-    );
-  }
-
-  @Post('jobs/:id/check-out')
-  checkOut(
-    @Param('id') id: string,
-    @Body()
-    checkOutData: {
-      engineerId: string;
-      location?: { latitude: number; longitude: number };
-      workSummary?: string;
-    },
-  ) {
-    return this.fieldServiceService.checkOut(
-      id,
-      checkOutData.engineerId,
-      checkOutData.location,
-      checkOutData.workSummary,
-    );
-  }
-
-  @Post('jobs/:id/parts-consumed')
-  recordPartsConsumed(
-    @Param('id') id: string,
-    @Body()
-    partsData: {
-      parts: Array<{
-        partId: string;
-        partName: string;
-        quantity: number;
-        unitPrice: number;
-      }>;
-      recordedBy: string;
-    },
-  ) {
-    return this.fieldServiceService.recordPartsConsumed(
-      id,
-      partsData.parts.map(p => ({ ...p, cost: p.unitPrice })),
-      partsData.recordedBy,
-    );
-  }
-
-  @Post('jobs/:id/service-report')
-  submitServiceReport(
-    @Param('id') id: string,
-    @Body()
-    reportData: {
-      workPerformed: string;
-      partsReplaced?: string[];
-      issuesFound?: string[];
-      recommendations?: string[];
-      customerSignature?: string;
-      customerFeedback?: string;
-      photos?: string[];
-      submittedBy: string;
-    },
-  ) {
-    return this.fieldServiceService.submitServiceReport(id, reportData);
+  /** Technician on site. note: optional "lat,lng" of the check-in. */
+  @Post('jobs/:id/start')
+  start(@Param('id') id: string, @Body() body: FieldJobNoteDto) {
+    return this.service.startJob(id, body.note);
   }
 
   @Post('jobs/:id/complete')
-  completeJob(
-    @Param('id') id: string,
-    @Body() body: { completedBy: string; completionNotes?: string },
-  ) {
-    return this.fieldServiceService.completeJob(
-      id,
-      body.completedBy,
-      body.completionNotes,
-    );
+  complete(@Param('id') id: string, @Body() body: CompleteFieldJobDto) {
+    return this.service.completeJob(id, body);
   }
 
   @Post('jobs/:id/cancel')
-  cancelJob(
-    @Param('id') id: string,
-    @Body() body: { cancellationReason: string; cancelledBy: string },
-  ) {
-    return this.fieldServiceService.cancelJob(
-      id,
-      body.cancellationReason,
-      body.cancelledBy,
-    );
+  cancel(@Param('id') id: string, @Body() body: CancelFieldJobDto) {
+    return this.service.cancelJob(id, body.reason);
   }
 
-  @Get('engineers/schedule')
-  getEngineerSchedule(@Query('engineerId') engineerId: string, @Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
-    return this.fieldServiceService.getEngineerSchedule(
-      engineerId,
-      startDate ? new Date(startDate) : undefined,
-      endDate ? new Date(endDate) : undefined,
-    );
-  }
-
-  @Get('engineers/:engineerId/performance')
-  getEngineerPerformance(@Param('engineerId') engineerId: string) {
-    return this.fieldServiceService.getEngineerPerformance(engineerId);
+  @Post('jobs/:id/notes')
+  addNote(@Param('id') id: string, @Body() body: CancelFieldJobDto) {
+    return this.service.addNote(id, body.reason);
   }
 
   @Delete('jobs/:id')
   removeJob(@Param('id') id: string) {
-    return this.fieldServiceService.removeJob(id);
+    return this.service.removeJob(id);
   }
 }
