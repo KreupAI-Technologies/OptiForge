@@ -238,7 +238,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
       name: FINANCE_REMINDERS_QUEUE,
       defaultJobOptions: {
         removeOnComplete: true,
-        removeOnFail: false,
+        removeOnFail: 5000, // kept for inspection and retry (GET /admin/jobs)
         attempts: 3,
         backoff: { type: 'exponential', delay: 2000 },
       },

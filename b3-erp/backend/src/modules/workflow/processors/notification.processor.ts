@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { Job } from 'bull';
 import { NotificationService } from '../../notifications/services/notification.service';
 import { EmailService } from '../../notifications/services/email.service';
+import { TenantJob } from '../../../common/jobs/tenant-job';
 
 /**
  * NotificationProcessor — Sprint 3.2
@@ -23,6 +24,7 @@ export class NotificationProcessor {
    * Job payload: { teamName, members: string[], notification: { userId, type, title, message, priority, actionUrl } }
    */
   @Process('send-team-notification')
+  @TenantJob()
   async sendTeamNotification(job: Job): Promise<void> {
     const { teamName, members, notification } = job.data;
     this.logger.log(`Sending notification to team "${teamName}" (${members.length} members): ${notification.title}`);
@@ -49,6 +51,7 @@ export class NotificationProcessor {
    * Job payload: { userId, type, title, message, priority, actionUrl, sendEmail }
    */
   @Process('send-user-notification')
+  @TenantJob()
   async sendUserNotification(job: Job): Promise<void> {
     const { userId, type, title, message, priority, actionUrl, sendEmail } = job.data;
     this.logger.log(`Sending notification to user ${userId}: "${title}"`);
@@ -76,6 +79,7 @@ export class NotificationProcessor {
    * Job payload: { userId, title, message, priority, data, actionUrl }
    */
   @Process('create-in-app-notification')
+  @TenantJob()
   async createInAppNotification(job: Job): Promise<void> {
     const { userId, title, message, priority, data, actionUrl } = job.data;
     this.logger.log(`Creating in-app notification for user ${userId}: "${title}"`);
@@ -105,6 +109,7 @@ export class NotificationProcessor {
    * Job payload: { recipients: string[], subject: string, body: string, data?: any }
    */
   @Process('send-email')
+  @TenantJob()
   async sendEmail(job: Job): Promise<void> {
     const { recipients, subject, body } = job.data;
     this.logger.log(`Sending email to ${recipients.length} recipient(s): "${subject}"`);
@@ -148,6 +153,7 @@ export class NotificationProcessor {
    * Job payload: { phoneNumbers: string[], message: string, data?: any }
    */
   @Process('send-sms')
+  @TenantJob()
   async sendSMS(job: Job): Promise<void> {
     const { phoneNumbers, message } = job.data;
     this.logger.log(`Sending SMS to ${phoneNumbers.length} number(s)`);
@@ -168,6 +174,7 @@ export class NotificationProcessor {
    * Job payload: { userIds: string[], title: string, message: string, data?: any }
    */
   @Process('send-push')
+  @TenantJob()
   async sendPush(job: Job): Promise<void> {
     const { userIds, title, message } = job.data;
     this.logger.log(`Sending push notification to ${userIds.length} user(s): "${title}"`);
@@ -187,6 +194,7 @@ export class NotificationProcessor {
    * Job payload: { userId, title, message, data, actionUrl }
    */
   @Process('send-scheduled-notification')
+  @TenantJob()
   async sendScheduledNotification(job: Job): Promise<void> {
     const { userId, title, message, actionUrl } = job.data;
     this.logger.log(`Delivering scheduled notification to user ${userId}: "${title}"`);

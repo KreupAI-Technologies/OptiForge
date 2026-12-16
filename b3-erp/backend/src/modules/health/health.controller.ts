@@ -8,7 +8,7 @@ import {
 } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator';
-import { configuredRedis, pingRedis } from './redis-ping';
+import { configuredRedis, pingRedis } from '../../common/jobs/redis-config';
 
 /**
  * GET /health        readiness: database, and Redis when one is configured.

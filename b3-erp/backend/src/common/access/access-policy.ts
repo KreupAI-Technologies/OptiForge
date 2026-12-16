@@ -144,6 +144,8 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
   'common-masters': 'ADMIN',
   cms: 'ADMIN',
   'advanced-features': 'ADMIN',
+  // Background job queues; the service also requires a system admin (all companies' jobs).
+  'admin/jobs': 'ADMIN',
 };
 
 /** Read-only access to these modules is open to every logged-in user. */

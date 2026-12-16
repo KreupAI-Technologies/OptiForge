@@ -6,6 +6,7 @@ import { Repository } from 'typeorm';
 import { PaymentReminder } from '../entities/payment-reminder.entity';
 import { EmailService } from '../../notifications/services/email.service';
 import { FINANCE_REMINDERS_QUEUE } from '../services/payment-reminder.service';
+import { TenantJob } from '../../../common/jobs/tenant-job';
 
 /**
  * PaymentReminderProcessor — delivers finance payment reminders via email.
@@ -24,6 +25,7 @@ export class PaymentReminderProcessor {
   ) {}
 
   @Process('send-reminder')
+  @TenantJob()
   async sendReminder(job: Job<{ reminderId: string }>): Promise<void> {
     const { reminderId } = job.data;
     const reminder = await this.repo.findOne({ where: { id: reminderId } });
