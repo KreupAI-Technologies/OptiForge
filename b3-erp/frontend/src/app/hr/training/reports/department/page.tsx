@@ -1,4 +1,5 @@
 'use client';
+import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -94,7 +95,7 @@ export default function DepartmentReportsPage() {
           <p className="text-gray-500 mt-1">Comparative analysis across departments</p>
         </div>
         <div className="flex gap-3">
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+          <button type="button" onClick={() => exportToCsv('training-by-department', departmentData)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
             <Download className="w-4 h-4 mr-2" />
             Export Report
           </button>

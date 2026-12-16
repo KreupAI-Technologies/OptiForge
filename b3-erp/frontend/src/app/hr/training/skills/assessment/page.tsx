@@ -164,10 +164,6 @@ export default function AssessmentPage() {
           <p className="text-gray-500 mt-1">Manage and track employee skill evaluations</p>
         </div>
         <div className="flex gap-3">
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </button>
           <button
             onClick={() => setShowNewAssessmentModal(true)}
             className="inline-flex items-center px-4 py-2 bg-purple-600 border border-transparent rounded-lg text-sm font-medium text-white hover:bg-purple-700 shadow-sm transition-colors"
@@ -266,9 +262,6 @@ export default function AssessmentPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2 text-right">
-                      <button className="text-gray-400 hover:text-gray-600">
-                        <MoreVertical className="h-4 w-4" />
-                      </button>
                     </td>
                   </tr>
                 ))}

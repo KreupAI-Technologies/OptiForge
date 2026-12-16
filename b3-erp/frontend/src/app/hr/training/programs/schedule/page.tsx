@@ -18,7 +18,12 @@ interface Session {
 
 export default function ProgramSchedulePage() {
   const [view, setView] = useState<'calendar' | 'list'>('calendar');
-  const [currentMonth] = useState('April 2024');
+  const [monthStart, setMonthStart] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const currentMonth = monthStart.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const shiftMonth = (by: number) => setMonthStart((m) => new Date(m.getFullYear(), m.getMonth() + by, 1));
   const [sessions, setSessions] = useState<Session[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -87,7 +92,13 @@ export default function ProgramSchedulePage() {
     }
   };
 
-  const calendarDays = Array.from({ length: 30 }, (_, i) => i + 1);
+  const daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+  const leadingBlanks = monthStart.getDay();
+  const calendarDays = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+  const inMonth = (iso: string) => {
+    const d = new Date(iso);
+    return d.getFullYear() === monthStart.getFullYear() && d.getMonth() === monthStart.getMonth();
+  };
 
   return (
     <div className="p-6 space-y-3">
@@ -141,8 +152,8 @@ export default function ProgramSchedulePage() {
           <div className="p-4 border-b border-gray-200 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-900">{currentMonth}</h2>
             <div className="flex gap-2">
-              <button className="p-2 hover:bg-gray-100 rounded-lg"><ChevronLeft className="h-5 w-5 text-gray-500" /></button>
-              <button className="p-2 hover:bg-gray-100 rounded-lg"><ChevronRight className="h-5 w-5 text-gray-500" /></button>
+              <button onClick={() => shiftMonth(-1)} aria-label="Previous month" className="p-2 hover:bg-gray-100 rounded-lg"><ChevronLeft className="h-5 w-5 text-gray-500" /></button>
+              <button onClick={() => shiftMonth(1)} aria-label="Next month" className="p-2 hover:bg-gray-100 rounded-lg"><ChevronRight className="h-5 w-5 text-gray-500" /></button>
             </div>
           </div>
           <div className="grid grid-cols-7 text-center border-b border-gray-200 bg-gray-50">
@@ -151,8 +162,11 @@ export default function ProgramSchedulePage() {
             ))}
           </div>
           <div className="grid grid-cols-7 auto-rows-fr">
+            {Array.from({ length: leadingBlanks }, (_, i) => (
+              <div key={`blank-${i}`} className="min-h-[120px] border-b border-r border-gray-100 bg-gray-50" />
+            ))}
             {calendarDays.map(day => {
-              const daySessions = sessions.filter(s => new Date(s.date).getDate() === day);
+              const daySessions = sessions.filter(s => s.date && inMonth(s.date) && new Date(s.date).getDate() === day);
               return (
                 <div key={day} className="min-h-[120px] p-2 border-b border-r border-gray-100 hover:bg-gray-50 transition-colors relative">
                   <span className="text-sm font-medium text-gray-400 block mb-2">{day}</span>

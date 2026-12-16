@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import { TrainingDevelopmentService, TrainingSchedule } from '@/services/training-development.service';
+import { HrTrainingService } from '@/services/hr-training.service';
 import {
   Radar,
   RadarChart,
@@ -91,14 +92,19 @@ export default function GapAnalysisPage() {
     setEnrolling(true);
     setEnrollError(null);
     try {
-      await TrainingDevelopmentService.enrollInTraining({
+      const batch = schedules.find((x) => x.id === enrollForm.scheduleId);
+      if (!batch?.programId) throw new Error('That schedule is not linked to a program');
+      const res = await HrTrainingService.enrol(batch.programId, {
         scheduleId: enrollForm.scheduleId,
-        employeeId: enrollForm.employeeCode,
         employeeName: enrollForm.employeeName,
-        employeeCode: enrollForm.employeeCode,
+        employeeCode: enrollForm.employeeCode || undefined,
         department: enrollForm.department || undefined,
       });
-      setEnrollMessage('Employee enrolled successfully.');
+      setEnrollMessage(
+        res.outcome === 'waitlisted'
+          ? `The batch is full; ${enrollForm.employeeName} is on the waitlist at position ${res.waitlist.position}.`
+          : `${enrollForm.employeeName}'s enrolment is awaiting approval.`,
+      );
       setEnrollFor(null);
     } catch (err) {
       setEnrollError(err instanceof Error ? err.message : 'Failed to enroll employee');
@@ -181,10 +187,6 @@ export default function GapAnalysisPage() {
             <option>Marketing</option>
             <option>Human Resources</option>
           </select>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Filter className="w-4 h-4 mr-2" />
-            More Filters
-          </button>
         </div>
       </div>
 

@@ -1,4 +1,6 @@
 'use client';
+import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -105,7 +107,7 @@ export default function ProgressPage() {
             <option>Last Quarter</option>
             <option>This Year</option>
           </select>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+          <button type="button" onClick={() => exportToCsv('elearning-progress', courseDetails)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
             <Download className="w-4 h-4 mr-2" />
             Export Report
           </button>
@@ -206,9 +208,9 @@ export default function ProgressPage() {
               </div>
             </div>
           </div>
-          <button className="w-full mt-6 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+          <Link href="/hr/training/elearning/certifications" className="w-full mt-6 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
             View All Certifications
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -259,9 +261,6 @@ export default function ProgressPage() {
                     )}
                   </td>
                   <td className="px-3 py-2 text-right">
-                    <button className="text-gray-400 hover:text-gray-600">
-                      <MoreVertical className="w-4 h-4" />
-                    </button>
                   </td>
                 </tr>
               ))}
