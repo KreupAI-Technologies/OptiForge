@@ -120,6 +120,12 @@ export class ExpenseClaim {
   @Column({ type: 'json', nullable: true })
   items: Record<string, any>[];
 
+  @Column({ type: 'varchar', nullable: true })
+  createdBy: string;
+
+  @Column({ type: 'varchar', nullable: true })
+  employeeId: string;
+
   @CreateDateColumn()
   createdAt: Date;
 

@@ -14,6 +14,8 @@ import { ExpenseClaim } from '../entities/expense-claim.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+import { Permissions } from '../../../common/decorators/permissions.decorator';
+import { PayClaimDto, ReasonDto } from '../expenses/expense.dto';
 @ApiTags('HR - Expense Claims')
 @Controller('hr/expense-claims')
 export class ExpenseClaimController {
@@ -55,5 +57,26 @@ export class ExpenseClaimController {
   async remove(@Param('id') id: string): Promise<{ success: boolean }> {
     await this.service.remove(id);
     return { success: true };
+  }
+
+  @Post(':id/submit')
+  submit(@Param('id') id: string): Promise<ExpenseClaim> {
+    return this.service.submit(id);
+  }
+
+  @Post(':id/approve')
+  approve(@Param('id') id: string): Promise<ExpenseClaim> {
+    return this.service.approve(id);
+  }
+
+  @Post(':id/reject')
+  reject(@Param('id') id: string, @Body() body: ReasonDto): Promise<ExpenseClaim> {
+    return this.service.reject(id, body.reason);
+  }
+
+  @Post(':id/pay')
+  @Permissions('HR_APPROVE')
+  pay(@Param('id') id: string, @Body() body: PayClaimDto): Promise<ExpenseClaim> {
+    return this.service.pay(id, body);
   }
 }
