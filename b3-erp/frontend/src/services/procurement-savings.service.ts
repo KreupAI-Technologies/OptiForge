@@ -16,6 +16,10 @@ export interface SavingsInitiative {
   type?: string;
   targetSavings: number;
   actualSavings: number;
+  baselineCost?: number;
+  currentCost?: number;
+  realizedSavings?: number;
+  projectedSavings?: number;
   owner?: string;
   startDate?: string;
   endDate?: string;
@@ -88,6 +92,18 @@ export const procurementSavingsService = {
     await request<void>(`/procurement/savings-initiatives/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  // PUT /procurement/savings-initiatives/:id/baseline
+  // Records baseline (before) and current (after) spend and recalculates.
+  async setBaseline(
+    id: string,
+    payload: { baselineCost: number; currentCost: number },
+  ): Promise<SavingsInitiative> {
+    return request<SavingsInitiative>(
+      `/procurement/savings-initiatives/${id}/baseline`,
+      { method: 'PUT', body: JSON.stringify(payload) },
+    );
   },
 
   // POST /procurement/savings-initiatives/:id/calculate

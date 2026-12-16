@@ -74,6 +74,19 @@ export class SavingsInitiativeService {
    * across the full initiative period (startDate..endDate); if no period is
    * defined it defaults to the greater of realized savings or targetSavings.
    */
+  /** Records baseline and current spend, then recalculates the savings. */
+  async setBaseline(
+    companyId: string,
+    id: string,
+    dto: { baselineCost: number; currentCost: number },
+  ): Promise<SavingsInitiative> {
+    const entity = await this.findOne(companyId, id);
+    entity.baselineCost = dto.baselineCost;
+    entity.currentCost = dto.currentCost;
+    await this.savingsRepository.save(entity);
+    return this.calculate(companyId, id);
+  }
+
   async calculate(companyId: string, id: string): Promise<SavingsInitiative> {
     const entity = await this.findOne(companyId, id);
 

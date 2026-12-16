@@ -50,6 +50,19 @@ export class ProcurementCategory {
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   actualSavings: number;
 
+  /**
+   * Suppliers assigned to this category (vendor ids from procurement vendors),
+   * with their role and planned share of the category's spend. `suppliers`
+   * holds the count.
+   */
+  @Column({ type: 'jsonb', default: () => "'[]'" })
+  supplierAssignments: Array<{
+    vendorId: string;
+    vendorName?: string;
+    role: 'primary' | 'secondary' | 'backup';
+    allocationPct?: number;
+  }>;
+
   // active | inactive | planning
   @Column({ type: 'varchar', length: 20, default: 'active' })
   status: string;
