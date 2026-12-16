@@ -1,5 +1,5 @@
-import FinancialPayables from '@/components/finance/FinancialPayables';
+import SupplierInvoiceApprovals from '@/components/procurement/SupplierInvoiceApprovals';
 
 export default function AccountsPayablePage() {
-  return <FinancialPayables />;
+  return <SupplierInvoiceApprovals title="Accounts payable: supplier invoice approvals" />;
 }

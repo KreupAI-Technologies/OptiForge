@@ -120,4 +120,26 @@ export class PurchaseInvoiceResponseDto {
 
   @ApiProperty()
   createdAt: Date;
+
+  @ApiPropertyOptional() vendorId?: string;
+  @ApiPropertyOptional() purchaseOrderId?: string;
+  @ApiPropertyOptional() purchaseOrderNumber?: string;
+  @ApiPropertyOptional() goodsReceipts?: any[];
+  @ApiPropertyOptional() items?: any[];
+  @ApiPropertyOptional() currency?: string;
+  @ApiPropertyOptional() subtotal?: number;
+  @ApiPropertyOptional() totalTaxAmount?: number;
+  @ApiPropertyOptional() isMatched?: boolean;
+  @ApiPropertyOptional() matchedAt?: Date;
+  @ApiPropertyOptional() matchingDetails?: any[];
+  @ApiPropertyOptional() matchingExceptions?: any[];
+  @ApiPropertyOptional() approvedBy?: string;
+  @ApiPropertyOptional() approverName?: string;
+  @ApiPropertyOptional() approvedAt?: Date;
+  @ApiPropertyOptional() approvalNotes?: string | null;
+  @ApiPropertyOptional() rejectedBy?: string;
+  @ApiPropertyOptional() rejectedAt?: Date;
+  @ApiPropertyOptional() rejectionReason?: string;
+  @ApiPropertyOptional() journalEntryNumber?: string;
+  @ApiPropertyOptional() createdBy?: string;
 }

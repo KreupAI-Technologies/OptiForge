@@ -35,10 +35,14 @@ import { JournalEntryService } from '../../src/modules/finance/services/journal-
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
 import { FinanceDashboardService } from '../../src/modules/finance/services/finance-dashboard.service';
 import { PartyStatementService } from '../../src/modules/finance/services/party-statement.service';
-import { GoodsReceipt } from '../../src/modules/procurement/entities/goods-receipt.entity';
+import { GoodsReceipt, GRNStatus } from '../../src/modules/procurement/entities/goods-receipt.entity';
+import { PurchaseOrder } from '../../src/modules/procurement/entities/purchase-order.entity';
+import { PurchaseOrderItem } from '../../src/modules/procurement/entities/purchase-order-item.entity';
 import { GoodsReceiptItem } from '../../src/modules/procurement/entities/goods-receipt-item.entity';
 import {
   PurchaseInvoice,
+  PurchaseInvoiceStatus,
+  MatchingStatus,
   InvoiceType as PurchaseInvoiceType,
 } from '../../src/modules/procurement/entities/purchase-invoice.entity';
 import { GoodsReceiptService } from '../../src/modules/procurement/services/goods-receipt.service';
@@ -136,7 +140,7 @@ describePg('Ledger posting on a real PostgreSQL', () => {
                     AND column_name <> 'id'
                     AND table_name IN ('invoices', 'invoice_lines', 'payments', 'bank_accounts',
                       'goods_receipts', 'goods_receipt_items', 'purchase_invoices', 'chart_of_accounts',
-                      'financial_years', 'financial_periods') LOOP
+                      'financial_years', 'financial_periods', 'purchase_orders', 'purchase_order_items') LOOP
           EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', r.table_name, r.column_name);
         END LOOP;
       END $$;`);
@@ -959,6 +963,122 @@ describePg('Ledger posting on a real PostgreSQL', () => {
       await expect(as(B, () => dash.stats({ from: `${year}-07-15`, to: `${year}-07-01` }))).rejects.toThrow(
         'from <= to',
       );
+    });
+  });
+
+  describe('supplier invoice matching and approval (GAP-23)', () => {
+    const by = <T>(username: string, fn: () => Promise<T>) =>
+      TenantContext.run({ companyId: A, isSystemAdmin: false, username, userId: username }, fn);
+    let po: PurchaseOrder;
+    let line: PurchaseOrderItem;
+    let service: PurchaseOrderItem;
+
+    beforeAll(async () => {
+      po = await as(A, () =>
+        ds.getRepository(PurchaseOrder).save({ poNumber: 'PO-M-1', vendorName: 'Steel Co' } as Partial<PurchaseOrder>),
+      );
+      [line, service] = await as(A, () =>
+        ds.getRepository(PurchaseOrderItem).save([
+          { purchaseOrderId: po.id, lineNumber: 1, itemId: 'i-ss', itemCode: 'SS304', orderedQuantity: 10, unitPrice: 50, netUnitPrice: 50 },
+          { purchaseOrderId: po.id, lineNumber: 2, itemId: 'i-svc', itemCode: 'INSTALL', orderedQuantity: 1, unitPrice: 1000, netUnitPrice: 1000 },
+        ] as Partial<PurchaseOrderItem>[]),
+      );
+      const grn = await as(A, () =>
+        ds.getRepository(GoodsReceipt).save({
+          grnNumber: 'GRN-M-1',
+          grnDate: day as any,
+          purchaseOrderId: po.id,
+          status: GRNStatus.ACCEPTED,
+        } as Partial<GoodsReceipt>),
+      );
+      await as(A, () =>
+        ds.getRepository(GoodsReceiptItem).save({
+          goodsReceiptId: grn.id,
+          lineNumber: 1,
+          purchaseOrderItemId: line.id,
+          itemId: 'i-ss',
+          itemCode: 'SS304',
+          receivedQuantity: 10,
+          acceptedQuantity: 8,
+          unitPrice: 50,
+        } as Partial<GoodsReceiptItem>),
+      );
+    });
+
+    const bill = (items: Array<{ code: string; id: string; qty: number; price: number }>, withPo = true) =>
+      by('clerk', () =>
+        supplierInvoices.create({
+          vendorInvoiceNumber: `S-${Math.random().toString(36).slice(2, 7)}`,
+          invoiceDate: day,
+          dueDate: day,
+          invoiceType: PurchaseInvoiceType.STANDARD,
+          ...(withPo ? { purchaseOrderId: po.id, purchaseOrderNumber: po.poNumber } : {}),
+          vendorId: 'v1',
+          vendorName: 'Steel Co',
+          items: items.map((i, n) => ({
+            lineNumber: n + 1,
+            itemId: i.id,
+            itemCode: i.code,
+            invoicedQuantity: i.qty,
+            unitPrice: i.price,
+            netUnitPrice: i.price,
+            lineTotal: i.qty * i.price,
+            taxAmount: 0,
+          })),
+        } as any),
+      );
+
+    it('matches 3-way against accepted receipts, 2-way for unreceived service lines, within price tolerance', async () => {
+      const inv = await bill([
+        { code: 'SS304', id: 'i-ss', qty: 8, price: 51 }, // 2% over the order price: within tolerance
+        { code: 'INSTALL', id: 'i-svc', qty: 1, price: 1000 },
+      ]);
+      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow('Submit the invoice');
+      const r = await by('clerk', () => supplierInvoices.submit(inv.id));
+      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.MATCHED, matchingStatus: MatchingStatus.THREE_WAY_MATCHED });
+      expect(r.invoice.matchingDetails.map((d: any) => [d.itemCode, d.grnQuantity, d.status])).toEqual([
+        ['SS304', 8, 'Matched'],
+        ['INSTALL', 0, 'Matched'],
+      ]);
+      const ok = await by('boss', () => supplierInvoices.approve(inv.id, {}));
+      expect(ok).toMatchObject({ status: PurchaseInvoiceStatus.APPROVED, isApproved: true, approvedBy: 'boss', createdBy: 'clerk' });
+      await expect(by('boss', () => supplierInvoices.remove(inv.id))).rejects.toThrow('Only a draft');
+      await expect(by('clerk', () => supplierInvoices.update(inv.id, {} as any))).rejects.toThrow('cannot be edited');
+    });
+
+    it('stops billing beyond what was accepted less already invoiced, or above the price tolerance', async () => {
+      const inv = await bill([{ code: 'SS304', id: 'i-ss', qty: 3, price: 55 }]);
+      const r = await by('clerk', () => supplierInvoices.submit(inv.id));
+      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.MISMATCH, matchingStatus: MatchingStatus.TOLERANCE_EXCEEDED });
+      expect(r.invoice.matchingExceptions.map((e: any) => e.type)).toEqual(['QUANTITY', 'PRICE']);
+      expect(r.invoice.matchingExceptions[0].description).toContain('already invoiced 8');
+      await expect(by('boss', () => supplierInvoices.approve(inv.id, {}))).rejects.toThrow('give a reason');
+      await expect(by('boss', () => supplierInvoices.reject(inv.id, ' '))).rejects.toThrow('reason');
+      const rej = await by('boss', () => supplierInvoices.reject(inv.id, 'Nothing left to bill on PO-M-1'));
+      expect(rej).toMatchObject({ status: PurchaseInvoiceStatus.REJECTED, rejectionReason: 'Nothing left to bill on PO-M-1' });
+      // Corrected and resubmitted, it can still be approved with a documented override.
+      const fixed = await by('clerk', () =>
+        supplierInvoices.update(inv.id, {
+          items: [{ lineNumber: 1, itemId: 'i-ss', itemCode: 'SS304', invoicedQuantity: 1, unitPrice: 50, netUnitPrice: 50, lineTotal: 50, taxAmount: 0 }],
+        } as any),
+      );
+      expect([fixed.status, Number(fixed.totalAmount)]).toEqual([PurchaseInvoiceStatus.DRAFT, 50]);
+      const again = await by('clerk', () => supplierInvoices.submit(inv.id));
+      expect(again.invoice.matchingStatus).toBe(MatchingStatus.QUANTITY_MISMATCH);
+      const over = await by('boss', () => supplierInvoices.approve(inv.id, { notes: 'Two more sheets arrive tomorrow' }));
+      expect(over).toMatchObject({ status: PurchaseInvoiceStatus.APPROVED, approvalNotes: 'Two more sheets arrive tomorrow' });
+    });
+
+    it('sends an invoice without an order to verification, and flags lines that are not on the order', async () => {
+      const free = await bill([{ code: 'MISC', id: 'i-misc', qty: 1, price: 300 }], false);
+      const r = await by('clerk', () => supplierInvoices.submit(free.id));
+      expect(r.invoice).toMatchObject({ status: PurchaseInvoiceStatus.UNDER_VERIFICATION, matchingStatus: MatchingStatus.NOT_MATCHED });
+      const stray = await bill([{ code: 'PAINT', id: 'i-paint', qty: 1, price: 10 }]);
+      const s2 = await by('clerk', () => supplierInvoices.submit(stray.id));
+      expect(s2.invoice.matchingExceptions[0]).toMatchObject({ type: 'NOT_ON_ORDER' });
+      const pending = await as(A, () => supplierInvoices.getPendingInvoices());
+      expect(pending.map((p) => p.id)).toEqual(expect.arrayContaining([free.id, stray.id]));
+      expect(service.id).toBeTruthy();
     });
   });
 });

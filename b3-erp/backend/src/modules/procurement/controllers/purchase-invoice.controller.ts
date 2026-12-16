@@ -16,6 +16,8 @@ import {
   CreatePurchaseInvoiceDto,
   UpdatePurchaseInvoiceDto,
   PurchaseInvoiceResponseDto,
+  ApprovePurchaseInvoiceDto,
+  RejectPurchaseInvoiceDto,
 } from '../dto';
 
 @ApiTags('Procurement - Purchase Invoices')
@@ -69,10 +71,28 @@ export class PurchaseInvoiceController {
     return this.invoiceService.performThreeWayMatching(id);
   }
 
+  @Post(':id/submit')
+  @ApiOperation({ summary: 'Submit a draft or rejected invoice for approval; matches it to its order and receipts' })
+  async submit(@Param('id') id: string): Promise<any> {
+    return this.invoiceService.submit(id);
+  }
+
   @Post(':id/approve')
-  @ApiOperation({ summary: 'Approve purchase invoice' })
-  async approve(@Param('id') id: string, @Body() approverData: any): Promise<PurchaseInvoiceResponseDto> {
-    return this.invoiceService.approve(id, approverData);
+  @ApiOperation({ summary: 'Approve purchase invoice (notes required when it did not match)' })
+  async approve(
+    @Param('id') id: string,
+    @Body() dto: ApprovePurchaseInvoiceDto,
+  ): Promise<PurchaseInvoiceResponseDto> {
+    return this.invoiceService.approve(id, dto);
+  }
+
+  @Post(':id/reject')
+  @ApiOperation({ summary: 'Reject purchase invoice with a reason; it can be corrected and resubmitted' })
+  async reject(
+    @Param('id') id: string,
+    @Body() dto: RejectPurchaseInvoiceDto,
+  ): Promise<PurchaseInvoiceResponseDto> {
+    return this.invoiceService.reject(id, dto.reason);
   }
 
   @Post(':id/post-to-accounting')

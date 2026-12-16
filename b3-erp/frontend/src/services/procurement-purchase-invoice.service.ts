@@ -12,8 +12,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    throw new Error(`Request failed (${res.status}) for ${path}`);
+    let message = `Request failed (${res.status}) for ${path}`;
+    try {
+      const body = await res.json();
+      const m = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+      if (m) message = m;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
   }
+  if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
 }
 
@@ -37,5 +46,45 @@ export const procurementPurchaseInvoiceService = {
       `/procurement/purchase-invoices/${encodeURIComponent(id)}/three-way-match`,
       { method: 'POST' },
     );
+  },
+
+  // GET /procurement/purchase-invoices/pending -> invoices awaiting approval
+  async getPending(): Promise<any[]> {
+    const data = await request<any>('/procurement/purchase-invoices/pending');
+    return Array.isArray(data) ? data : (data?.data ?? []);
+  },
+
+  // GET /procurement/purchase-invoices?status=Approved -> approved, not yet posted
+  async getByStatus(status: string): Promise<any[]> {
+    const data = await request<any>(`/procurement/purchase-invoices?status=${encodeURIComponent(status)}`);
+    return Array.isArray(data) ? data : (data?.data ?? []);
+  },
+
+  // POST :id/submit -> { invoice, matchingDetails } (matches on the way in)
+  async submit(id: string): Promise<any> {
+    return request<any>(`/procurement/purchase-invoices/${encodeURIComponent(id)}/submit`, { method: 'POST' });
+  },
+
+  // POST :id/approve { notes } (notes required when the invoice did not match)
+  async approve(id: string, notes?: string): Promise<any> {
+    return request<any>(`/procurement/purchase-invoices/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(notes ? { notes } : {}),
+    });
+  },
+
+  // POST :id/reject { reason }
+  async reject(id: string, reason: string): Promise<any> {
+    return request<any>(`/procurement/purchase-invoices/${encodeURIComponent(id)}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    });
+  },
+
+  // POST :id/post-to-accounting -> journal against GRNI / expense, GST input, payable
+  async postToAccounting(id: string): Promise<any> {
+    return request<any>(`/procurement/purchase-invoices/${encodeURIComponent(id)}/post-to-accounting`, {
+      method: 'POST',
+    });
   },
 };
