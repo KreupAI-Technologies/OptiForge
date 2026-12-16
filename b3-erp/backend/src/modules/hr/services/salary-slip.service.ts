@@ -3,6 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SalarySlip } from '../entities/salary-slip.entity';
 
+/** Query keys the list may filter on (never interpolate arbitrary keys into SQL). */
+const FILTERABLE = new Set(['payrollId', 'employeeId', 'employeeCode', 'month', 'year', 'status', 'department']);
+
 @Injectable()
 export class SalarySlipService {
   constructor(
@@ -20,12 +23,13 @@ export class SalarySlipService {
     
     if (filters) {
       Object.keys(filters).forEach(key => {
-        if (filters[key]) {
+        if (FILTERABLE.has(key) && filters[key]) {
           query.andWhere(`entity.${key} = :${key}`, { [key]: filters[key] });
         }
       });
     }
     
+    query.orderBy('entity.year', 'DESC').addOrderBy('entity.month', 'DESC').addOrderBy('entity.employeeName', 'ASC');
     return await query.getMany();
   }
 

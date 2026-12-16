@@ -120,10 +120,16 @@ export class Payroll {
   bankTransactionId: string;
 
   @Column({ type: 'varchar', nullable: true })
-  processedBy: string;
+  processedBy: string | null;
 
   @Column({ type: 'timestamp', nullable: true })
-  processedAt: Date;
+  processedAt: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  verifiedBy: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  verifiedAt: Date | null;
 
   @Column({ type: 'varchar', nullable: true })
   approvedBy: string;
@@ -135,15 +141,7 @@ export class Payroll {
   remarks: string;
 
   @Column({ type: 'json', nullable: true })
-  summary: {
-    basic: number;
-    hra: number;
-    allowances: number;
-    pf: number;
-    esi: number;
-    tax: number;
-    otherDeductions: number;
-  };
+  summary: Record<string, any> | null;
 
   @Column({ type: 'json', nullable: true })
   metadata: Record<string, any>;
