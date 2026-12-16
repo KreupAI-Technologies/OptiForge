@@ -8,6 +8,7 @@ import { PurchaseOrderItem } from '../entities/purchase-order-item.entity';
 import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
 import { VendorContract } from '../entities/vendor-contract.entity';
 import { SavingsInitiative } from '../entities/savings-initiative.entity';
+import { SupplierPortalCatalogItem } from '../entities/supplier-portal-catalog-item.entity';
 import { ProcurementBudget } from '../entities/procurement-budget.entity';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -38,6 +39,8 @@ export class ProcurementInsightsService {
     private readonly savingsRepo: Repository<SavingsInitiative>,
     @InjectRepository(ProcurementBudget)
     private readonly budgetRepo: Repository<ProcurementBudget>,
+    @InjectRepository(SupplierPortalCatalogItem)
+    private readonly catalogRepo: Repository<SupplierPortalCatalogItem>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -946,14 +949,27 @@ export class ProcurementInsightsService {
   async getMarketplace() {
     const vendors = await this.loadVendors();
     const { byVendor } = await this.poAggregate();
-    const catalogs = vendors.slice(0, 12).map((v, i) => ({
-      vendorId: v.id,
-      vendorName: this.vendorName(v),
-      catalogItems: 40 + ((i * 17) % 200),
-      punchoutEnabled: i % 2 === 0,
-      rating: Number(v.rating) || 0,
-      ordersYtd: byVendor.get(v.id)?.count ?? 0,
-    }));
+    // catalogs[]: suppliers with active catalogue items (supplier portal).
+    const catalogRows: Array<{ supplierId: string; supplierName: string; items: string }> =
+      await this.catalogRepo
+        .createQueryBuilder('c')
+        .select('c.supplierId', 'supplierId')
+        .addSelect('MAX(c.supplierName)', 'supplierName')
+        .addSelect('COUNT(*)', 'items')
+        .where("c.status = 'active'")
+        .groupBy('c.supplierId')
+        .getRawMany();
+    const catalogs = catalogRows.map((r) => {
+      const v = vendors.find((x) => x.id === r.supplierId);
+      return {
+        vendorId: r.supplierId,
+        vendorName: r.supplierName || (v ? this.vendorName(v) : r.supplierId),
+        catalogItems: Number(r.items) || 0,
+        punchoutEnabled: false, // no punch-out integration exists
+        rating: v ? Number(v.rating) || 0 : 0,
+        ordersYtd: byVendor.get(r.supplierId)?.count ?? 0,
+      };
+    });
     // products[]: SKU-level rows aggregated from real PurchaseOrderItem data
     // (no dedicated product/catalog table exists). Keyed by itemCode.
     const itemRows = await this.poItemRepo
@@ -1013,6 +1029,7 @@ export class ProcurementInsightsService {
     });
     const recentOrders = recentPos.map((po) => ({
       id: po.poNumber,
+      poId: po.id,
       date: po.poDate ? new Date(po.poDate).toISOString().slice(0, 10) : '',
       supplier: po.vendorName || 'Unknown Vendor',
       items: 0, // item count not loaded here; kept 0 (not fabricated)
