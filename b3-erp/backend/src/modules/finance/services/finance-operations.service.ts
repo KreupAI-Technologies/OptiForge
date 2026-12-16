@@ -5,6 +5,7 @@ import { StandardCost, VarianceAnalysis, WIPAccounting, CostCenter } from '../en
 import { AnticipatedReceipt, AnticipatedPayment } from '../entities/cash-flow.entity';
 import { FinancialYear, FinancialPeriod, PeriodStatus } from '../entities/financial-period.entity';
 import { FinancialPeriodService } from './financial-period.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
@@ -50,9 +51,29 @@ export class FinanceOperationsService {
     if (!r) throw new NotFoundException(`Standard cost ${id} not found`);
     return r;
   }
-  createStandardCost(d: any) { return this.standardCostRepo.save(this.standardCostRepo.create(stripMeta(d))); }
+  /** The standard cost is always the sum of its parts. */
+  private totalStandard(r: StandardCost) {
+    const parts = [r.materialCost, r.laborCost, r.overheadCost, r.otherCost].map((v) => Number(v) || 0);
+    if (parts.some((v) => v < 0)) throw new BadRequestException('Cost elements must be zero or more');
+    r.totalStandardCost = Math.round(parts.reduce((a, b) => a + b, 0) * 100) / 100;
+    if (r.effectiveToDate && r.effectiveFromDate && new Date(r.effectiveToDate) < new Date(r.effectiveFromDate)) {
+      throw new BadRequestException('Effective-to date is before effective-from date');
+    }
+  }
+  createStandardCost(d: any) {
+    const { createdBy: _c, updatedBy: _u, totalStandardCost: _t, ...rest } = stripMeta(d);
+    const r = this.standardCostRepo.create(rest as Partial<StandardCost>);
+    this.totalStandard(r);
+    r.createdBy = TenantContext.current()?.username ?? 'system';
+    return this.standardCostRepo.save(r);
+  }
   async updateStandardCost(id: string, d: any) {
-    const r = await this.getStandardCost(id); Object.assign(r, stripMeta(d)); return this.standardCostRepo.save(r);
+    const { createdBy: _c, updatedBy: _u, totalStandardCost: _t, ...rest } = stripMeta(d);
+    const r = await this.getStandardCost(id);
+    Object.assign(r, rest);
+    this.totalStandard(r);
+    r.updatedBy = TenantContext.current()?.username ?? r.updatedBy;
+    return this.standardCostRepo.save(r);
   }
   async deleteStandardCost(id: string) {
     const res = await this.standardCostRepo.delete(id);

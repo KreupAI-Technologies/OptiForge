@@ -13,6 +13,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
 import {
   BudgetCrudService,
+  CopyBudgetYearDto,
   CreateBudgetDto,
   UpdateBudgetDto,
 } from '../services/budget-crud.service';
@@ -36,6 +37,12 @@ export class BudgetController {
     @Query('search') search?: string,
   ): Promise<any[]> {
     return this.service.findAll({ status, budgetType, department, search });
+  }
+
+  @Post('copy-year')
+  @ApiOperation({ summary: "Copy one year's budgets into another year as drafts" })
+  async copyYear(@Body() dto: CopyBudgetYearDto): Promise<any> {
+    return this.service.copyYear(dto);
   }
 
   @Get(':id')

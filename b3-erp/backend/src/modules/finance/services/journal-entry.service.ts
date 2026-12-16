@@ -24,6 +24,13 @@ import {
 } from '../dto';
 
 import { assertPostingPeriodOpen } from './financial-period.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+
+/** The signed-in user; the body value is only used outside a request (jobs, tests). */
+function sessionActor(fallback?: string): string {
+  return TenantContext.current()?.username ?? fallback ?? 'system';
+}
 @Injectable()
 export class JournalEntryService {
   constructor(
@@ -69,6 +76,7 @@ export class JournalEntryService {
         totalCredit,
         isBalanced: true,
         status: JournalStatus.DRAFT,
+        createdBy: sessionActor(),
       });
 
       const savedJournal = await manager.save(JournalEntry, journalEntry);
@@ -269,6 +277,7 @@ export class JournalEntryService {
     }
 
     journalEntry.status = JournalStatus.PENDING_APPROVAL;
+    journalEntry.submittedBy = sessionActor(journalEntry.submittedBy);
     journalEntry.submittedAt = new Date();
 
     await this.journalEntryRepository.save(journalEntry);
@@ -290,8 +299,10 @@ export class JournalEntryService {
       );
     }
 
+    // Whoever raised or submitted the journal may not approve it.
+    assertNotOwnRecord(journalEntry as unknown as Record<string, unknown>);
     journalEntry.status = JournalStatus.APPROVED;
-    journalEntry.approvedBy = approvedBy;
+    journalEntry.approvedBy = sessionActor(approvedBy);
     journalEntry.approvedAt = new Date();
 
     await this.journalEntryRepository.save(journalEntry);
@@ -317,8 +328,12 @@ export class JournalEntryService {
       );
     }
 
+    if (!reason || !String(reason).trim()) {
+      throw new BadRequestException('Give a reason for rejecting the journal');
+    }
+    assertNotOwnRecord(journalEntry as unknown as Record<string, unknown>);
     journalEntry.status = JournalStatus.REJECTED;
-    journalEntry.rejectedBy = rejectedBy;
+    journalEntry.rejectedBy = sessionActor(rejectedBy);
     journalEntry.rejectedAt = new Date();
     journalEntry.rejectionReason = reason;
 
@@ -336,7 +351,7 @@ export class JournalEntryService {
         JournalStatus.APPROVED,
         'post',
       );
-      await this.postWithin(manager, journalEntry, postedBy);
+      await this.postWithin(manager, journalEntry, sessionActor(postedBy));
     });
     // Read after commit: the repository uses its own connection and
     // would not see this transaction's rows.

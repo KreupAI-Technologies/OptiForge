@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { FinancialPeriodService } from '../services/financial-period.service';
 import { ProfitCenterService } from '../services/profit-center.service';
 
@@ -16,6 +16,11 @@ class ReopenPeriodDto {
   @IsNotEmpty()
   @MaxLength(1000)
   reason: string;
+}
+
+class ChecklistTaskDto {
+  @IsBoolean()
+  completed: boolean;
 }
 
 /** Period control (close, lock, reopen, financial years) and profit-center results. */
@@ -37,6 +42,16 @@ export class FinancialPeriodController {
   @ApiOperation({ summary: 'Close a period: postings dated in it are refused from then on' })
   close(@Param('id', ParseUUIDPipe) id: string, @Body() dto: PeriodNoteDto) {
     return this.periods.close(id, dto.notes);
+  }
+
+  @Post('financial-periods/:id/checklist/:index')
+  @ApiOperation({ summary: 'Tick or untick a close-checklist task' })
+  checklistTask(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('index', ParseIntPipe) index: number,
+    @Body() dto: ChecklistTaskDto,
+  ) {
+    return this.periods.setChecklistTask(id, index, dto.completed);
   }
 
   @Post('financial-periods/:id/lock')

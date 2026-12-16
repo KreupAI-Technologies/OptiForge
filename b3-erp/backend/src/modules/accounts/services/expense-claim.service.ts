@@ -1,8 +1,31 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ExpenseClaim } from '../entities/expense-claim.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** Workflow fields only the transitions below may write. */
+const CONTROL_FIELDS = [
+    'status', 'approvedBy', 'approvedDate', 'paidDate', 'paidBy',
+    'paymentReference', 'rejectionReason', 'claimNumber',
+] as const;
+
+function withoutControl(data: Partial<ExpenseClaim>): Partial<ExpenseClaim> {
+    const out: Record<string, unknown> = { ...(data as Record<string, unknown>) };
+    for (const f of CONTROL_FIELDS) delete out[f];
+    delete out.id;
+    return out as Partial<ExpenseClaim>;
+}
+
+function actor(): string {
+    return TenantContext.current()?.username ?? 'system';
+}
 
 @Injectable()
 export class ExpenseClaimService {
@@ -14,7 +37,7 @@ export class ExpenseClaimService {
     async create(data: Partial<ExpenseClaim>): Promise<ExpenseClaim> {
         const claimNumber = await this.generateClaimNumber();
         const claim = this.expenseClaimRepository.create({
-            ...data,
+            ...withoutControl(data),
             claimNumber,
             status: 'draft',
         });
@@ -40,42 +63,62 @@ export class ExpenseClaimService {
         return claim;
     }
 
+    private async inStatus(id: string, allowed: string[], action: string): Promise<ExpenseClaim> {
+        const claim = await this.findOne(id);
+        if (!allowed.includes(claim.status)) {
+            throw new BadRequestException(
+                `Cannot ${action} expense claim ${claim.claimNumber}: it is ${claim.status}`,
+            );
+        }
+        return claim;
+    }
+
     async update(id: string, data: Partial<ExpenseClaim>): Promise<ExpenseClaim> {
-        await this.findOne(id);
-        await this.expenseClaimRepository.update(id, data);
+        await this.inStatus(id, ['draft', 'rejected'], 'edit');
+        await this.expenseClaimRepository.update(id, withoutControl(data));
         return this.findOne(id);
     }
 
     async submit(id: string): Promise<ExpenseClaim> {
-        const claim = await this.findOne(id);
+        const claim = await this.inStatus(id, ['draft', 'rejected'], 'submit');
+        if (!(Number(claim.totalAmount) > 0)) {
+            throw new BadRequestException('An expense claim needs an amount before it is submitted');
+        }
         claim.status = 'pending';
+        claim.rejectionReason = null as any;
         return await this.expenseClaimRepository.save(claim);
     }
 
-    async approve(id: string, approvedBy: string): Promise<ExpenseClaim> {
-        const claim = await this.findOne(id);
+    /** The approver comes from the session and may not approve their own claim. */
+    async approve(id: string): Promise<ExpenseClaim> {
+        const claim = await this.inStatus(id, ['pending'], 'approve');
+        assertNotOwnRecord(claim as unknown as Record<string, unknown>);
         claim.status = 'approved';
-        claim.approvedBy = approvedBy;
+        claim.approvedBy = actor();
         claim.approvedDate = new Date();
         return await this.expenseClaimRepository.save(claim);
     }
 
     async reject(id: string, reason: string): Promise<ExpenseClaim> {
-        const claim = await this.findOne(id);
+        if (!reason || !reason.trim()) {
+            throw new BadRequestException('Give a reason for rejecting the claim');
+        }
+        const claim = await this.inStatus(id, ['pending'], 'reject');
+        assertNotOwnRecord(claim as unknown as Record<string, unknown>);
         claim.status = 'rejected';
-        claim.rejectionReason = reason;
+        claim.rejectionReason = reason.trim();
         return await this.expenseClaimRepository.save(claim);
     }
 
-    async processPayment(id: string, paymentRef: string, paidBy: string): Promise<ExpenseClaim> {
-        const claim = await this.findOne(id);
-        if (claim.status !== 'approved') {
-            throw new Error('Only approved claims can be paid');
+    async processPayment(id: string, paymentRef: string): Promise<ExpenseClaim> {
+        if (!paymentRef || !paymentRef.trim()) {
+            throw new BadRequestException('A payment reference is required');
         }
+        const claim = await this.inStatus(id, ['approved'], 'pay');
         claim.status = 'paid';
         claim.paidDate = new Date();
-        claim.paidBy = paidBy;
-        claim.paymentReference = paymentRef;
+        claim.paidBy = actor();
+        claim.paymentReference = paymentRef.trim();
         return await this.expenseClaimRepository.save(claim);
     }
 

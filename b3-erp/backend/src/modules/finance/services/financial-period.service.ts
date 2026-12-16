@@ -44,6 +44,30 @@ export class FinancialPeriodService {
     });
   }
 
+  /** Tick or untick one close-checklist task; who and when come from the session. */
+  async setChecklistTask(
+    id: string,
+    index: number,
+    completed: boolean,
+  ): Promise<FinancialPeriod> {
+    return this.dataSource.transaction(async (manager) => {
+      const p = await this.period(manager, id);
+      if (p.status !== PeriodStatus.OPEN) {
+        throw new BadRequestException(`${p.periodName} is ${p.status.toLowerCase()}`);
+      }
+      const list = [...(p.closingChecklist ?? [])];
+      if (!Number.isInteger(index) || index < 0 || index >= list.length) {
+        throw new BadRequestException('No such checklist task');
+      }
+      list[index] = completed
+        ? { ...list[index], completed: true, completedBy: this.actor(), completedAt: new Date() }
+        : { taskName: list[index].taskName, completed: false };
+      p.closingChecklist = list;
+      p.updatedBy = this.actor();
+      return manager.save(FinancialPeriod, p);
+    });
+  }
+
   async close(id: string, notes?: string): Promise<FinancialPeriod> {
     await this.dataSource.transaction(async (manager) => {
       const p = await this.period(manager, id);
@@ -61,6 +85,15 @@ export class FinancialPeriodService {
       });
       if (earlierOpen) {
         throw new BadRequestException(`Close ${earlierOpen.periodName} first: periods close in order`);
+      }
+      const openTasks = (p.closingChecklist ?? []).filter((t) => !t.completed);
+      if (openTasks.length) {
+        throw new BadRequestException(
+          `Finish the close checklist first: ${openTasks
+            .slice(0, 5)
+            .map((t) => t.taskName)
+            .join(', ')}`,
+        );
       }
       const pending = await this.openJournals(manager, p);
       if (pending.length) {

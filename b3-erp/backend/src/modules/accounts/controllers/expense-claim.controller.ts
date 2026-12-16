@@ -38,20 +38,20 @@ export class ExpenseClaimController {
     }
 
     @Post(':id/approve')
-    async approve(@Param('id') id: string, @Body() body: { approvedBy: string }) {
-        const claim = await this.expenseClaimService.approve(id, body.approvedBy);
+    async approve(@Param('id') id: string) {
+        const claim = await this.expenseClaimService.approve(id);
         return { success: true, data: claim, message: 'Expense claim approved successfully' };
     }
 
     @Post(':id/reject')
-    async reject(@Param('id') id: string, @Body() body: { reason: string }) {
-        const claim = await this.expenseClaimService.reject(id, body.reason);
+    async reject(@Param('id') id: string, @Body() body: { reason?: string }) {
+        const claim = await this.expenseClaimService.reject(id, body?.reason ?? '');
         return { success: true, data: claim, message: 'Expense claim rejected' };
     }
 
     @Post(':id/process-payment')
-    async processPayment(@Param('id') id: string, @Body() body: { paymentRef: string; paidBy: string }) {
-        const claim = await this.expenseClaimService.processPayment(id, body.paymentRef, body.paidBy);
+    async processPayment(@Param('id') id: string, @Body() body: { paymentRef?: string }) {
+        const claim = await this.expenseClaimService.processPayment(id, body?.paymentRef ?? '');
         return { success: true, data: claim, message: 'Payment processed successfully' };
     }
 }

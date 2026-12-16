@@ -1,6 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   JobCostSheet,
   JobCostSheetStatus,
@@ -102,10 +107,28 @@ export class JobCostSheetService {
     if (!sheet) {
       throw new NotFoundException(`Job cost sheet ${id} not found`);
     }
+    if (sheet.status === JobCostSheetStatus.CLOSED) {
+      throw new BadRequestException(
+        `Job cost sheet ${sheet.costSheetNumber} is closed`,
+      );
+    }
+    const { createdBy: _cb, ...changes } = dto;
     Object.assign(sheet, {
-      ...dto,
+      ...changes,
       costingDate: dto.costingDate ? new Date(dto.costingDate) : sheet.costingDate,
+      updatedBy: TenantContext.current()?.username ?? sheet.updatedBy,
     });
+    // Actual cost is the sum of its material, labour and overhead parts.
+    if (
+      dto.materialCost !== undefined ||
+      dto.laborCost !== undefined ||
+      dto.overheadCost !== undefined
+    ) {
+      sheet.totalActualCost =
+        (Number(sheet.materialCost) || 0) +
+        (Number(sheet.laborCost) || 0) +
+        (Number(sheet.overheadCost) || 0);
+    }
     const saved = await this.repo.save(sheet);
     return this.decorate(saved);
   }

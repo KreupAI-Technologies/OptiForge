@@ -40,6 +40,11 @@ import { AssetDisposalService } from '../../src/modules/finance/services/asset-d
 import { DisposalMethod } from '../../src/modules/finance/entities/asset-disposal.entity';
 import { AssetStatus, FixedAsset } from '../../src/modules/finance/entities/fixed-asset.entity';
 import { JournalEntryService } from '../../src/modules/finance/services/journal-entry.service';
+import { BudgetCrudService } from '../../src/modules/finance/services/budget-crud.service';
+import { Budget, BudgetLine, BudgetStatus, BudgetType } from '../../src/modules/finance/entities/budget.entity';
+import { JournalType } from '../../src/modules/finance/entities/journal-entry.entity';
+import { ExpenseClaimService } from '../../src/modules/accounts/services/expense-claim.service';
+import { ExpenseClaim } from '../../src/modules/accounts/entities/expense-claim.entity';
 
 /**
  * GAP-23 finance: bank accounts and statement reconciliation against the
@@ -539,5 +544,100 @@ describePg('Finance banking, periods and credit control', () => {
     await expect(
       as(() => svc.request({ assetId: asset.id, disposalMethod: DisposalMethod.SCRAP, disposalDate: `${Y}-08-02`, reason: 'x' })),
     ).rejects.toThrow(/sold/);
+  });
+
+  it('creates budgets in the right financial year and rolls a year forward as drafts', async () => {
+    const budgets = new BudgetCrudService(ds.getRepository(Budget), ds);
+    await expect(
+      as(() => budgets.create({ budgetName: 'Too early', startDate: '2020-04-01', totalBudget: 10 } as any)),
+    ).rejects.toThrow(/No financial year covers 2020-04-01/);
+    const ops = await as(() =>
+      budgets.create({
+        budgetName: `Operations ${Y}`,
+        budgetType: 'Operating' as any,
+        startDate: `${Y}-01-01`,
+        endDate: `${Y}-12-31`,
+        department: 'Operations',
+        totalBudget: 1000,
+        status: BudgetStatus.APPROVED,
+      } as any),
+    );
+    expect(ops).toMatchObject({ budgetCode: `BUD-${Y}-0001`, budgetType: BudgetType.OPERATING, status: BudgetStatus.DRAFT, totalBudget: 1000 });
+    await as(() =>
+      ds.getRepository(BudgetLine).save({
+        budgetId: ops.id, accountId: chargesGl.id, accountName: 'Bank charges', accountCode: '6801', annualBudgetedAmount: 1000,
+      } as any),
+    );
+    await expect(as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 }))).rejects.toThrow(
+      /No financial year covers/,
+    );
+    await as(() =>
+      ds.getRepository(FinancialYear).save({ yearCode: `FY${Y + 1}`, yearName: `FY ${Y + 1}`, startDate: `${Y + 1}-01-01` as any, endDate: `${Y + 1}-12-31` as any }),
+    );
+    const { created } = await as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1, upliftPercent: 10 }));
+    expect(created).toHaveLength(1);
+    expect(created[0]).toMatchObject({ budgetCode: `BUD-${Y + 1}-0001`, budgetName: `Operations ${Y + 1}`, status: BudgetStatus.DRAFT, totalBudget: 1100, spent: 0 });
+    const lines = await as(() => ds.getRepository(BudgetLine).findBy({ budgetId: created[0].id }));
+    expect(lines.map((l) => Number(l.annualBudgetedAmount))).toEqual([1100]);
+    await expect(as(() => budgets.copyYear({ fromYear: Y, toYear: Y + 1 }))).rejects.toThrow(/already exists/);
+  });
+
+  it('records who raised a journal and refuses self-approval', async () => {
+    const open = await as(() =>
+      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' } }),
+    );
+    const period = open[open.length - 1];
+    const day = String(period.startDate).slice(0, 10);
+    const je = await as(() =>
+      journals.create({
+        journalType: JournalType.STANDARD, periodId: period.id, journalDate: day, postingDate: day, description: 'Accrue bank charges',
+        lines: [
+          { lineNumber: 1, accountId: chargesGl.id, description: 'Charges', debitAmount: 50, creditAmount: 0 },
+          { lineNumber: 2, accountId: bankGl.id, description: 'Charges', debitAmount: 0, creditAmount: 50 },
+        ],
+      } as any),
+    );
+    expect(je.createdBy).toBe('alice');
+    const submitted = await as(() => journals.submit(je.id));
+    expect(submitted.submittedBy).toBe('alice');
+    await expect(as(() => journals.approve(je.id, 'someone-else'))).rejects.toThrow(/another user must approve/i);
+    await expect(asUser('bob', () => journals.reject(je.id, 'bob', ' '))).rejects.toThrow(/reason/);
+    const approved = await asUser('bob', () => journals.approve(je.id, 'spoofed'));
+    expect(approved).toMatchObject({ status: JournalStatus.APPROVED, approvedBy: 'bob' });
+  });
+
+  it('will not close a period while its close checklist has open tasks', async () => {
+    const [first] = await as(() =>
+      ds.getRepository(FinancialPeriod).find({ where: { status: PeriodStatus.OPEN }, order: { startDate: 'ASC' }, take: 1 }),
+    );
+    await as(() =>
+      ds.getRepository(FinancialPeriod).update(first.id, {
+        closingChecklist: [{ taskName: 'Bank reconciled', completed: false }] as any,
+      }),
+    );
+    await expect(as(() => periods.close(first.id))).rejects.toThrow(/Finish the close checklist first: Bank reconciled/);
+    const ticked = await as(() => periods.setChecklistTask(first.id, 0, true));
+    expect(ticked.closingChecklist[0]).toMatchObject({ completed: true, completedBy: 'alice' });
+    await expect(as(() => periods.setChecklistTask(first.id, 5, true))).rejects.toThrow(/No such checklist task/);
+  });
+
+  it('expense claims move through guarded states; the claimant cannot approve', async () => {
+    const claims = new ExpenseClaimService(ds.getRepository(ExpenseClaim));
+    const asClaimant = <T>(fn: () => Promise<T>) =>
+      TenantContext.run({ companyId: A, userId: 'carol', username: 'carol', employeeId: 'E-7', isSystemAdmin: false }, fn);
+    const c = await asClaimant(() =>
+      claims.create({ employeeId: 'E-7', employeeName: 'Carol', claimDate: `${Y}-06-10` as any, totalAmount: 1200, category: 'Travel', description: 'Site visit', status: 'approved', approvedBy: 'carol' } as any),
+    );
+    expect(c).toMatchObject({ status: 'draft' });
+    expect(c.approvedBy ?? null).toBeNull();
+    await expect(asUser('bob', () => claims.approve(c.id))).rejects.toThrow(/it is draft/);
+    await asClaimant(() => claims.submit(c.id));
+    await expect(asClaimant(() => claims.update(c.id, { totalAmount: 9999 } as any))).rejects.toThrow(/Cannot edit/);
+    await expect(asClaimant(() => claims.approve(c.id))).rejects.toThrow(/another user must approve/i);
+    const ok = await asUser('bob', () => claims.approve(c.id));
+    expect(ok).toMatchObject({ status: 'approved', approvedBy: 'bob' });
+    await expect(asUser('bob', () => claims.processPayment(c.id, ''))).rejects.toThrow(/payment reference/);
+    const paid = await asUser('dave', () => claims.processPayment(c.id, 'UTR-1'));
+    expect(paid).toMatchObject({ status: 'paid', paidBy: 'dave', paymentReference: 'UTR-1' });
   });
 });
