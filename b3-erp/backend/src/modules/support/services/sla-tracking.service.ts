@@ -1,478 +1,177 @@
 import { Injectable } from '@nestjs/common';
-import { v4 as uuidv4 } from 'uuid';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { SupportSlaSetting } from '../entities/support-sla-setting.entity';
 
-export type SLAType = 'response' | 'resolution' | 'update' | 'escalation';
-export type SLAStatus = 'within_sla' | 'warning' | 'breached';
-export type BusinessHoursType = '24x7' | 'business_hours' | 'custom';
+/**
+ * Support desk SLA engine, driven by the company's SLA settings
+ * (support_sla_settings, edited on Support > SLA > Settings): response and
+ * resolution targets per priority, business hours, escalation thresholds
+ * (percent of the resolution time) and who each level goes to. Without saved
+ * settings the defaults below (the ones the settings page starts from) apply.
+ */
+export type SlaPriorityCode = 'P0' | 'P1' | 'P2' | 'P3';
+export type TicketSlaState = 'on_track' | 'at_risk' | 'breached' | 'met' | 'paused';
 
-export interface SLAPolicy {
-  id: string;
-  name: string;
-  description: string;
-  priority: number;
-  isDefault: boolean;
-  conditions: SLACondition[];
-  targets: SLATarget[];
-  escalationRules: EscalationRule[];
-  businessHours: BusinessHoursConfig;
-  isActive: boolean;
-  createdAt: string;
-}
-
-export interface SLACondition {
-  field: 'priority' | 'category' | 'channel' | 'customer_tier' | 'custom';
-  operator: 'equals' | 'not_equals' | 'in' | 'not_in';
-  value: string | string[];
-}
-
-export interface SLATarget {
-  type: SLAType;
-  targetMinutes: number;
-  warningMinutes: number;
+export interface SlaConfig {
+  priority: SlaPriorityCode;
+  responseTime: number;
+  responseUnit: 'minutes' | 'hours' | 'days';
+  resolutionTime: number;
+  resolutionUnit: 'minutes' | 'hours' | 'days';
+  escalationLevel1: number;
+  escalationLevel2: number;
+  escalationLevel3: number;
   businessHoursOnly: boolean;
 }
 
-export interface EscalationRule {
-  id: string;
-  level: number;
-  afterMinutes: number;
-  notifyUsers: string[];
-  notifyTeams: string[];
-  actions: ('email' | 'sms' | 'in_app' | 'reassign')[];
+export interface BusinessDay {
+  day: string;
+  enabled: boolean;
+  startTime: string;
+  endTime: string;
 }
 
-export interface BusinessHoursConfig {
-  type: BusinessHoursType;
-  timezone: string;
-  schedule?: {
-    day: number;
-    start: string;
-    end: string;
-  }[];
-  holidays?: string[];
+export const DEFAULT_SLA_CONFIGS: SlaConfig[] = [
+  { priority: 'P0', responseTime: 15, responseUnit: 'minutes', resolutionTime: 4, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: false },
+  { priority: 'P1', responseTime: 1, responseUnit: 'hours', resolutionTime: 8, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: false },
+  { priority: 'P2', responseTime: 4, responseUnit: 'hours', resolutionTime: 24, resolutionUnit: 'hours', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: true },
+  { priority: 'P3', responseTime: 24, responseUnit: 'hours', resolutionTime: 5, resolutionUnit: 'days', escalationLevel1: 50, escalationLevel2: 75, escalationLevel3: 90, businessHoursOnly: true },
+];
+
+export const DEFAULT_BUSINESS_HOURS: BusinessDay[] = [
+  { day: 'Sunday', enabled: false, startTime: '09:00', endTime: '13:00' },
+  { day: 'Monday', enabled: true, startTime: '09:00', endTime: '18:00' },
+  { day: 'Tuesday', enabled: true, startTime: '09:00', endTime: '18:00' },
+  { day: 'Wednesday', enabled: true, startTime: '09:00', endTime: '18:00' },
+  { day: 'Thursday', enabled: true, startTime: '09:00', endTime: '18:00' },
+  { day: 'Friday', enabled: true, startTime: '09:00', endTime: '18:00' },
+  { day: 'Saturday', enabled: false, startTime: '09:00', endTime: '13:00' },
+];
+
+const DEFAULT_ESCALATE_TO = ['Team lead', 'Support manager', 'Head of support'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** Ticket priority -> SLA priority code. */
+export const PRIORITY_CODE: Record<string, SlaPriorityCode> = {
+  urgent: 'P0',
+  critical: 'P0',
+  high: 'P1',
+  medium: 'P2',
+  low: 'P3',
+};
+
+const toMinutes = (n: number, unit: string) => n * (unit === 'days' ? 1440 : unit === 'hours' ? 60 : 1);
+const hm = (s: string) => {
+  const [h, m] = String(s || '00:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+export interface ResolvedSla {
+  code: SlaPriorityCode;
+  responseMinutes: number;
+  resolutionMinutes: number;
+  businessHoursOnly: boolean;
+  /** Escalation steps: level, share of the resolution time, who it goes to. */
+  steps: Array<{ level: number; atPercent: number; escalateTo: string }>;
+  businessHours: BusinessDay[];
 }
 
-export interface SLATracker {
-  id: string;
-  ticketId: string;
-  ticketNumber: string;
-  policyId: string;
-  policyName: string;
-  targets: SLATargetTracker[];
-  overallStatus: SLAStatus;
-  nextDueDate?: string;
-  nextDueType?: SLAType;
-  escalationLevel: number;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SLATargetTracker {
-  type: SLAType;
-  targetMinutes: number;
-  elapsedMinutes: number;
-  remainingMinutes: number;
-  dueDate: string;
-  status: SLAStatus;
-  completedAt?: string;
-  pausedAt?: string;
-  pausedDuration?: number;
-}
-
-export interface SLAReport {
-  totalTickets: number;
-  breachedCount: number;
-  withinSLACount: number;
-  warningCount: number;
-  complianceRate: number;
-  avgResponseTime: number;
-  avgResolutionTime: number;
-  byPriority: Record<string, { total: number; breached: number; compliance: number }>;
-  byCategory: Record<string, { total: number; breached: number; compliance: number }>;
-  trends: { date: string; compliance: number; breached: number }[];
+/** start + minutes, counting only the enabled business hours when asked. */
+export function addBusinessMinutes(start: Date, minutes: number, hours: BusinessDay[] | null): Date {
+  if (!hours) return new Date(start.getTime() + minutes * 60_000);
+  const byDay = DAYS.map((d) => hours.find((h) => h.day === d));
+  if (!byDay.some((d) => d?.enabled)) return new Date(start.getTime() + minutes * 60_000);
+  const d = new Date(start);
+  d.setSeconds(0, 0);
+  let left = minutes;
+  for (let guard = 0; guard < 4000 && left > 0; guard++) {
+    const cfg = byDay[d.getDay()];
+    const mins = d.getHours() * 60 + d.getMinutes();
+    if (!cfg?.enabled || mins >= hm(cfg.endTime)) {
+      d.setDate(d.getDate() + 1);
+      d.setHours(0, 0, 0, 0);
+      continue;
+    }
+    if (mins < hm(cfg.startTime)) {
+      d.setHours(0, hm(cfg.startTime), 0, 0);
+      continue;
+    }
+    const available = hm(cfg.endTime) - mins;
+    if (left <= available) {
+      d.setTime(d.getTime() + left * 60_000);
+      left = 0;
+    } else {
+      left -= available;
+      d.setTime(d.getTime() + available * 60_000);
+    }
+  }
+  return d;
 }
 
 @Injectable()
 export class SLATrackingService {
-  private policies: SLAPolicy[] = [];
-  private trackers: SLATracker[] = [];
+  constructor(@InjectRepository(SupportSlaSetting) private readonly settings: Repository<SupportSlaSetting>) {}
 
-  constructor() {
-    this.seedMockData();
+  /** The company's SLA settings, falling back to the defaults. */
+  async settingsFor() {
+    const row = await this.settings.findOne({ where: {}, order: { updatedAt: 'DESC' } });
+    const configs = (row?.slaConfigs as unknown as SlaConfig[])?.length
+      ? (row!.slaConfigs as unknown as SlaConfig[])
+      : DEFAULT_SLA_CONFIGS;
+    const hours = (row?.businessHours as unknown as BusinessDay[])?.length
+      ? (row!.businessHours as unknown as BusinessDay[])
+      : DEFAULT_BUSINESS_HOURS;
+    const rules = ((row?.escalationRules as unknown as Array<{ level: number; escalateTo: string; active?: boolean }>) ?? []).filter(
+      (r) => r.active !== false,
+    );
+    return { configs, hours, rules, saved: !!row };
   }
 
-  async createPolicy(policy: Omit<SLAPolicy, 'id' | 'createdAt'>): Promise<SLAPolicy> {
-    const newPolicy: SLAPolicy = {
-      ...policy,
-      id: uuidv4(),
-      createdAt: new Date().toISOString(),
-    };
-
-    this.policies.push(newPolicy);
-    return newPolicy;
-  }
-
-  async assignSLA(
-    ticketId: string,
-    ticketNumber: string,
-    priority: string,
-    category: string,
-    customerTier?: string
-  ): Promise<SLATracker> {
-    // Find matching policy
-    const policy = await this.findMatchingPolicy(priority, category, customerTier);
-    if (!policy) {
-      throw new Error('No matching SLA policy found');
-    }
-
-    const now = new Date();
-    const targets: SLATargetTracker[] = policy.targets.map(target => {
-      const dueDate = this.calculateDueDate(now, target.targetMinutes, policy.businessHours);
-      return {
-        type: target.type,
-        targetMinutes: target.targetMinutes,
-        elapsedMinutes: 0,
-        remainingMinutes: target.targetMinutes,
-        dueDate: dueDate.toISOString(),
-        status: 'within_sla',
-      };
-    });
-
-    const tracker: SLATracker = {
-      id: uuidv4(),
-      ticketId,
-      ticketNumber,
-      policyId: policy.id,
-      policyName: policy.name,
-      targets,
-      overallStatus: 'within_sla',
-      nextDueDate: targets[0]?.dueDate,
-      nextDueType: targets[0]?.type,
-      escalationLevel: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    this.trackers.push(tracker);
-    return tracker;
-  }
-
-  private async findMatchingPolicy(
-    priority: string,
-    category: string,
-    customerTier?: string
-  ): Promise<SLAPolicy | null> {
-    const activePolicies = this.policies
-      .filter(p => p.isActive)
-      .sort((a, b) => b.priority - a.priority);
-
-    for (const policy of activePolicies) {
-      if (policy.conditions.length === 0 && policy.isDefault) {
-        return policy;
-      }
-
-      const matches = policy.conditions.every(cond => {
-        let value: string | undefined;
-        switch (cond.field) {
-          case 'priority': value = priority; break;
-          case 'category': value = category; break;
-          case 'customer_tier': value = customerTier; break;
-        }
-
-        if (!value) return false;
-
-        switch (cond.operator) {
-          case 'equals': return value === cond.value;
-          case 'not_equals': return value !== cond.value;
-          case 'in': return (cond.value as string[]).includes(value);
-          case 'not_in': return !(cond.value as string[]).includes(value);
-        }
-        return false;
-      });
-
-      if (matches) return policy;
-    }
-
-    return activePolicies.find(p => p.isDefault) || null;
-  }
-
-  private calculateDueDate(start: Date, minutes: number, config: BusinessHoursConfig): Date {
-    if (config.type === '24x7') {
-      return new Date(start.getTime() + minutes * 60 * 1000);
-    }
-
-    // Business hours calculation (simplified)
-    const due = new Date(start.getTime() + minutes * 60 * 1000);
-    return due;
-  }
-
-  async updateSLAProgress(ticketId: string, eventType: SLAType): Promise<SLATracker | null> {
-    const tracker = this.trackers.find(t => t.ticketId === ticketId);
-    if (!tracker) return null;
-
-    const target = tracker.targets.find(t => t.type === eventType);
-    if (target && !target.completedAt) {
-      target.completedAt = new Date().toISOString();
-      const elapsed = (new Date().getTime() - new Date(tracker.createdAt).getTime()) / 60000;
-      target.elapsedMinutes = Math.round(elapsed);
-      target.remainingMinutes = 0;
-      target.status = elapsed <= target.targetMinutes ? 'within_sla' : 'breached';
-    }
-
-    this.updateOverallStatus(tracker);
-    tracker.updatedAt = new Date().toISOString();
-
-    return tracker;
-  }
-
-  async pauseSLA(ticketId: string, reason: string): Promise<SLATracker | null> {
-    const tracker = this.trackers.find(t => t.ticketId === ticketId);
-    if (!tracker) return null;
-
-    const now = new Date().toISOString();
-    for (const target of tracker.targets) {
-      if (!target.completedAt) {
-        target.pausedAt = now;
-      }
-    }
-
-    tracker.updatedAt = now;
-    return tracker;
-  }
-
-  async resumeSLA(ticketId: string): Promise<SLATracker | null> {
-    const tracker = this.trackers.find(t => t.ticketId === ticketId);
-    if (!tracker) return null;
-
-    const now = new Date();
-    for (const target of tracker.targets) {
-      if (target.pausedAt && !target.completedAt) {
-        const pauseDuration = now.getTime() - new Date(target.pausedAt).getTime();
-        target.pausedDuration = (target.pausedDuration || 0) + pauseDuration / 60000;
-        target.pausedAt = undefined;
-        // Extend due date
-        const due = new Date(target.dueDate);
-        due.setTime(due.getTime() + pauseDuration);
-        target.dueDate = due.toISOString();
-      }
-    }
-
-    tracker.updatedAt = now.toISOString();
-    return tracker;
-  }
-
-  async checkSLABreaches(): Promise<SLATracker[]> {
-    const breached: SLATracker[] = [];
-    const now = new Date();
-
-    for (const tracker of this.trackers) {
-      let hasBreached = false;
-
-      for (const target of tracker.targets) {
-        if (target.completedAt || target.pausedAt) continue;
-
-        const dueDate = new Date(target.dueDate);
-        const elapsed = (now.getTime() - new Date(tracker.createdAt).getTime()) / 60000;
-        target.elapsedMinutes = Math.round(elapsed);
-        target.remainingMinutes = Math.max(0, target.targetMinutes - elapsed);
-
-        if (now > dueDate) {
-          target.status = 'breached';
-          hasBreached = true;
-        } else if (target.remainingMinutes <= target.targetMinutes * 0.2) {
-          target.status = 'warning';
-        }
-      }
-
-      if (hasBreached) {
-        tracker.overallStatus = 'breached';
-        breached.push(tracker);
-      }
-
-      this.updateOverallStatus(tracker);
-    }
-
-    return breached;
-  }
-
-  private updateOverallStatus(tracker: SLATracker): void {
-    const statuses = tracker.targets.map(t => t.status);
-
-    if (statuses.includes('breached')) {
-      tracker.overallStatus = 'breached';
-    } else if (statuses.includes('warning')) {
-      tracker.overallStatus = 'warning';
-    } else {
-      tracker.overallStatus = 'within_sla';
-    }
-
-    // Update next due
-    const pending = tracker.targets
-      .filter(t => !t.completedAt)
-      .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime());
-
-    if (pending.length > 0) {
-      tracker.nextDueDate = pending[0].dueDate;
-      tracker.nextDueType = pending[0].type;
-    } else {
-      tracker.nextDueDate = undefined;
-      tracker.nextDueType = undefined;
-    }
-  }
-
-  async triggerEscalation(trackerId: string): Promise<void> {
-    const tracker = this.trackers.find(t => t.id === trackerId);
-    if (!tracker) return;
-
-    const policy = this.policies.find(p => p.id === tracker.policyId);
-    if (!policy) return;
-
-    const nextLevel = tracker.escalationLevel + 1;
-    const rule = policy.escalationRules.find(r => r.level === nextLevel);
-
-    if (rule) {
-      tracker.escalationLevel = nextLevel;
-      // Would trigger notifications here
-    }
-  }
-
-  async getSLAStatus(ticketId: string): Promise<SLATracker | undefined> {
-    return this.trackers.find(t => t.ticketId === ticketId);
-  }
-
-  async getBreachedTickets(): Promise<SLATracker[]> {
-    return this.trackers.filter(t => t.overallStatus === 'breached');
-  }
-
-  async getWarningTickets(): Promise<SLATracker[]> {
-    return this.trackers.filter(t => t.overallStatus === 'warning');
-  }
-
-  async getSLAReport(dateFrom?: string, dateTo?: string): Promise<SLAReport> {
-    let filtered = this.trackers;
-
-    if (dateFrom) {
-      filtered = filtered.filter(t => t.createdAt >= dateFrom);
-    }
-    if (dateTo) {
-      filtered = filtered.filter(t => t.createdAt <= dateTo);
-    }
-
-    const breached = filtered.filter(t => t.overallStatus === 'breached');
-    const warning = filtered.filter(t => t.overallStatus === 'warning');
-    const withinSLA = filtered.filter(t => t.overallStatus === 'within_sla');
-
-    let totalResponseTime = 0;
-    let totalResolutionTime = 0;
-    let responseCount = 0;
-    let resolutionCount = 0;
-
-    for (const tracker of filtered) {
-      const responseTarget = tracker.targets.find(t => t.type === 'response');
-      const resolutionTarget = tracker.targets.find(t => t.type === 'resolution');
-
-      if (responseTarget?.completedAt) {
-        totalResponseTime += responseTarget.elapsedMinutes;
-        responseCount++;
-      }
-      if (resolutionTarget?.completedAt) {
-        totalResolutionTime += resolutionTarget.elapsedMinutes;
-        resolutionCount++;
-      }
-    }
-
+  async resolve(priority: string): Promise<ResolvedSla> {
+    const { configs, hours, rules } = await this.settingsFor();
+    const code = PRIORITY_CODE[priority] ?? 'P2';
+    const c = configs.find((x) => x.priority === code) ?? DEFAULT_SLA_CONFIGS.find((x) => x.priority === code)!;
+    const to = (level: number) =>
+      rules.find((r) => Number(r.level) === level)?.escalateTo ?? DEFAULT_ESCALATE_TO[level - 1];
     return {
-      totalTickets: filtered.length,
-      breachedCount: breached.length,
-      withinSLACount: withinSLA.length,
-      warningCount: warning.length,
-      complianceRate: filtered.length > 0
-        ? Math.round((withinSLA.length / filtered.length) * 100)
-        : 0,
-      avgResponseTime: responseCount > 0 ? Math.round(totalResponseTime / responseCount) : 0,
-      avgResolutionTime: resolutionCount > 0 ? Math.round(totalResolutionTime / resolutionCount) : 0,
-      byPriority: {},
-      byCategory: {},
-      trends: [],
+      code,
+      responseMinutes: toMinutes(c.responseTime, c.responseUnit),
+      resolutionMinutes: toMinutes(c.resolutionTime, c.resolutionUnit),
+      businessHoursOnly: !!c.businessHoursOnly,
+      steps: [c.escalationLevel1, c.escalationLevel2, c.escalationLevel3]
+        .map((p, i) => ({ level: i + 1, atPercent: Number(p) / 100, escalateTo: to(i + 1) }))
+        .filter((s) => s.atPercent > 0),
+      businessHours: hours,
     };
   }
 
-  private seedMockData(): void {
-    // Default SLA policies
-    this.policies = [
-      {
-        id: uuidv4(),
-        name: 'Critical Priority SLA',
-        description: 'For critical priority tickets',
-        priority: 100,
-        isDefault: false,
-        conditions: [
-          { field: 'priority', operator: 'equals', value: 'critical' },
-        ],
-        targets: [
-          { type: 'response', targetMinutes: 15, warningMinutes: 10, businessHoursOnly: false },
-          { type: 'resolution', targetMinutes: 240, warningMinutes: 180, businessHoursOnly: false },
-        ],
-        escalationRules: [
-          {
-            id: uuidv4(),
-            level: 1,
-            afterMinutes: 10,
-            notifyUsers: ['manager-1'],
-            notifyTeams: [],
-            actions: ['email', 'sms'],
-          },
-          {
-            id: uuidv4(),
-            level: 2,
-            afterMinutes: 30,
-            notifyUsers: ['director-1'],
-            notifyTeams: [],
-            actions: ['email', 'sms', 'in_app'],
-          },
-        ],
-        businessHours: {
-          type: '24x7',
-          timezone: 'UTC',
-        },
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: uuidv4(),
-        name: 'Standard SLA',
-        description: 'Default SLA for all tickets',
-        priority: 1,
-        isDefault: true,
-        conditions: [],
-        targets: [
-          { type: 'response', targetMinutes: 60, warningMinutes: 45, businessHoursOnly: true },
-          { type: 'resolution', targetMinutes: 480, warningMinutes: 360, businessHoursOnly: true },
-        ],
-        escalationRules: [
-          {
-            id: uuidv4(),
-            level: 1,
-            afterMinutes: 60,
-            notifyUsers: ['supervisor-1'],
-            notifyTeams: [],
-            actions: ['email'],
-          },
-        ],
-        businessHours: {
-          type: 'business_hours',
-          timezone: 'UTC',
-          schedule: [
-            { day: 1, start: '09:00', end: '18:00' },
-            { day: 2, start: '09:00', end: '18:00' },
-            { day: 3, start: '09:00', end: '18:00' },
-            { day: 4, start: '09:00', end: '18:00' },
-            { day: 5, start: '09:00', end: '18:00' },
-          ],
-        },
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      },
-    ];
+  dueDates(sla: ResolvedSla, from: Date) {
+    const hours = sla.businessHoursOnly ? sla.businessHours : null;
+    return {
+      firstResponseDue: addBusinessMinutes(from, sla.responseMinutes, hours),
+      resolutionDue: addBusinessMinutes(from, sla.resolutionMinutes, hours),
+    };
+  }
+
+  /** Where a ticket stands against its resolution target. */
+  state(
+    t: { status: string; createdAt: Date; resolutionDue: Date | null; resolvedAt: Date | null; resolutionBreached: boolean },
+    now = new Date(),
+  ): TicketSlaState {
+    if (t.status === 'cancelled') return 'paused';
+    if (!t.resolutionDue) return 'on_track';
+    const due = new Date(t.resolutionDue).getTime();
+    if (t.resolvedAt) return new Date(t.resolvedAt).getTime() <= due && !t.resolutionBreached ? 'met' : 'breached';
+    if (t.resolutionBreached || now.getTime() > due) return 'breached';
+    const start = new Date(t.createdAt).getTime();
+    return (now.getTime() - start) / Math.max(1, due - start) >= 0.75 ? 'at_risk' : 'on_track';
+  }
+
+  /** Share of the resolution window used at `now` (0..n). */
+  elapsedShare(t: { createdAt: Date; resolutionDue: Date | null }, now = new Date()) {
+    if (!t.resolutionDue) return 0;
+    const start = new Date(t.createdAt).getTime();
+    return (now.getTime() - start) / Math.max(1, new Date(t.resolutionDue).getTime() - start);
   }
 }

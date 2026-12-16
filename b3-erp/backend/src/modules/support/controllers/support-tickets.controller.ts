@@ -1,0 +1,122 @@
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  AssignSupportTicketDto,
+  CreateSupportTicketDto,
+  EscalateSupportTicketDto,
+  RateSupportTicketDto,
+  ResolveSupportTicketDto,
+  SupportTicketCommentDto,
+  SupportTicketOptionalReasonDto,
+  SupportTicketReasonDto,
+  UpdateSupportTicketDto,
+} from '../dto/support-ticket.dto';
+import { SupportDeskService } from '../services/support-desk.service';
+
+/** Support desk tickets and their SLA clock. Company comes from the session. */
+@ApiTags('Support')
+@ApiBearerAuth()
+@Controller('support')
+export class SupportTicketsController {
+  constructor(private readonly desk: SupportDeskService) {}
+
+  /** status, priority, sla: one or several, comma separated. */
+  @Get('tickets')
+  list(
+    @Query('status') status?: string,
+    @Query('priority') priority?: string,
+    @Query('channel') channel?: string,
+    @Query('assignedAgentId') assignedAgentId?: string,
+    @Query('customerId') customerId?: string,
+    @Query('sla') sla?: string,
+    @Query('escalated') escalated?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.desk.list({
+      status,
+      priority,
+      channel,
+      assignedAgentId,
+      customerId,
+      sla,
+      escalated: escalated === 'true',
+      search,
+    });
+  }
+
+  @Get('sla/dashboard')
+  slaDashboard() {
+    return this.desk.slaDashboard();
+  }
+
+  /** Flag breaches and escalate by the SLA settings' escalation steps. */
+  @Post('sla/run-checks')
+  runSlaChecks() {
+    return this.desk.runSlaChecks();
+  }
+
+  @Get('tickets/:id')
+  get(@Param('id') id: string) {
+    return this.desk.get(id);
+  }
+
+  @Post('tickets')
+  create(@Body() body: CreateSupportTicketDto) {
+    return this.desk.create(body);
+  }
+
+  @Put('tickets/:id')
+  update(@Param('id') id: string, @Body() body: UpdateSupportTicketDto) {
+    return this.desk.update(id, body);
+  }
+
+  @Patch('tickets/:id/assign')
+  assign(@Param('id') id: string, @Body() body: AssignSupportTicketDto) {
+    return this.desk.assign(id, body.agentId, body.team);
+  }
+
+  @Post('tickets/:id/start')
+  start(@Param('id') id: string) {
+    return this.desk.start(id);
+  }
+
+  @Post('tickets/:id/pending')
+  pend(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
+    return this.desk.pend(id, body.reason);
+  }
+
+  @Post('tickets/:id/comments')
+  comment(@Param('id') id: string, @Body() body: SupportTicketCommentDto) {
+    return this.desk.comment(id, body.content, !!body.internal);
+  }
+
+  @Post('tickets/:id/resolve')
+  resolve(@Param('id') id: string, @Body() body: ResolveSupportTicketDto) {
+    return this.desk.resolve(id, body.resolution, body.notes);
+  }
+
+  @Post('tickets/:id/close')
+  close(@Param('id') id: string, @Body() body: SupportTicketOptionalReasonDto) {
+    return this.desk.close(id, body.reason);
+  }
+
+  @Post('tickets/:id/reopen')
+  reopen(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
+    return this.desk.reopen(id, body.reason);
+  }
+
+  @Post('tickets/:id/cancel')
+  cancel(@Param('id') id: string, @Body() body: SupportTicketReasonDto) {
+    return this.desk.cancel(id, body.reason);
+  }
+
+  @Post('tickets/:id/escalate')
+  escalate(@Param('id') id: string, @Body() body: EscalateSupportTicketDto) {
+    return this.desk.escalate(id, body.reason, body.escalateTo);
+  }
+
+  @Post('tickets/:id/csat')
+  rate(@Param('id') id: string, @Body() body: RateSupportTicketDto) {
+    return this.desk.rate(id, body.score, body.feedback);
+  }
+}

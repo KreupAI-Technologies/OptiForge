@@ -8,9 +8,7 @@ import {
   Zap, Shield, Inbox
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
-import { getTickets, getSupportDashboard } from '@/services/support-management.service'
-
-const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
+import { supportDesk, humanise } from '@/services/support-desk.service'
 
 interface RecentTicket {
   id: string
@@ -30,40 +28,63 @@ export default function SupportDashboard() {
     totalOpenTickets: number
     unassignedTickets: number
     overdueTickets: number
-    ticketsToday: number
     resolvedToday: number
     avgResponseTimeMinutes: number
-    csatScore: number
-    npsScore: number
   } | null>(null)
+  const [slaMetrics, setSlaMetrics] = useState<Array<{ metric: string; value: number; target: number; status: string }>>([])
+  const [categoryStats, setCategoryStats] = useState<Array<{ category: string; count: number; percentage: number }>>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
     const load = async () => {
       setIsLoading(true)
       try {
-        const [dash, ticketRes] = await Promise.all([
-          getSupportDashboard(COMPANY_ID).catch(() => null),
-          getTickets({ companyId: COMPANY_ID, limit: 5 }).catch(() => null),
-        ])
+        const [all, sla] = await Promise.all([supportDesk.list(), supportDesk.slaDashboard()])
         if (cancelled) return
-        if (dash) setDashboard(dash)
-        const raw: any[] = Array.isArray(ticketRes)
-          ? ticketRes
-          : ((ticketRes as any)?.tickets ?? [])
-        const mapped: RecentTicket[] = raw.map((t) => ({
-          id: String(t.id ?? ''),
-          ticketId: t.ticketNumber ?? t.ticketId ?? '',
-          subject: t.subject ?? '',
-          priority: (t.priority ?? 'medium') as RecentTicket['priority'],
-          status: t.status ?? 'open',
-          assignee: t.assignee?.name ?? t.assigneeName ?? t.assigneeId ?? 'Unassigned',
-          createdAt: t.createdAt ? new Date(t.createdAt).toLocaleString() : '',
-          category: t.category?.name ?? t.category ?? '',
-        }))
-        setRecentTickets(mapped)
-      } catch {
-        if (!cancelled) setRecentTickets([])
+        const open = all.filter((t) => ['new', 'assigned', 'in_progress', 'pending'].includes(t.status))
+        const today = new Date().toDateString()
+        setDashboard({
+          totalOpenTickets: open.length,
+          unassignedTickets: open.filter((t) => !t.assignedAgentId).length,
+          overdueTickets: open.filter((t) => t.slaStatus === 'breached').length,
+          resolvedToday: all.filter((t) => t.resolvedAt && new Date(t.resolvedAt).toDateString() === today).length,
+          avgResponseTimeMinutes: sla.averageFirstResponseMinutes,
+        })
+        const rated = all.filter((t) => t.csatScore != null)
+        const csat = rated.length ? rated.reduce((s, t) => s + (t.csatScore ?? 0), 0) / rated.length : null
+        const status = (v: number, target: number, near: number) => (v >= target ? 'met' : v >= near ? 'near' : 'breach')
+        const metrics: Array<{ metric: string; value: number; target: number; status: string }> = []
+        if (sla.firstResponseCompliance != null)
+          metrics.push({ metric: 'First Response SLA', value: sla.firstResponseCompliance, target: 95, status: status(sla.firstResponseCompliance, 95, 90) })
+        if (sla.resolutionCompliance != null)
+          metrics.push({ metric: 'Resolution SLA', value: sla.resolutionCompliance, target: 90, status: status(sla.resolutionCompliance, 90, 85) })
+        if (csat != null) metrics.push({ metric: 'Customer Satisfaction', value: Math.round(csat * 10) / 10, target: 4.5, status: status(csat, 4.5, 4) })
+        setSlaMetrics(metrics)
+        const byType = new Map<string, number>()
+        for (const t of all) byType.set(humanise(t.ticketType ?? 'other'), (byType.get(humanise(t.ticketType ?? 'other')) ?? 0) + 1)
+        setCategoryStats(
+          [...byType.entries()]
+            .sort((x, y) => y[1] - x[1])
+            .map(([category, count]) => ({ category, count, percentage: Math.round((count / Math.max(1, all.length)) * 100) })),
+        )
+        setRecentTickets(
+          all.slice(0, 5).map((t) => ({
+            id: t.id,
+            ticketId: t.ticketNumber,
+            subject: t.subject,
+            priority: (t.priority === 'urgent' ? 'critical' : t.priority) as RecentTicket['priority'],
+            status: t.status,
+            assignee: t.assignedAgentName ?? 'Unassigned',
+            createdAt: new Date(t.createdAt).toLocaleString(),
+            category: humanise(t.ticketType),
+          })),
+        )
+      } catch (e: any) {
+        if (!cancelled) {
+          setRecentTickets([])
+          setLoadError(e?.message ?? 'Could not load support data')
+        }
       } finally {
         if (!cancelled) setIsLoading(false)
       }
@@ -73,21 +94,6 @@ export default function SupportDashboard() {
       cancelled = true
     }
   }, [])
-
-  const [categoryStats] = useState([
-    { category: 'Bug', count: 34, percentage: 39 },
-    { category: 'Feature Request', count: 23, percentage: 26 },
-    { category: 'How-To', count: 18, percentage: 21 },
-    { category: 'Performance', count: 8, percentage: 9 },
-    { category: 'Access Issue', count: 4, percentage: 5 }
-  ])
-
-  const [slaMetrics] = useState([
-    { metric: 'First Response SLA', value: 96, target: 95, status: 'met' },
-    { metric: 'Resolution SLA', value: 89, target: 90, status: 'near' },
-    { metric: 'Escalation SLA', value: 97, target: 95, status: 'met' },
-    { metric: 'Customer Satisfaction', value: 4.6, target: 4.5, status: 'met' }
-  ])
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -167,35 +173,35 @@ export default function SupportDashboard() {
           <>
             <KPICard
 
-              value={dashboard?.totalOpenTickets ?? 87}
+              value={dashboard?.totalOpenTickets ?? 0}
               icon={Ticket}
               color="blue"
               trend={{ value: 12.5, isPositive: false }}
             />
             <KPICard
 
-              value={dashboard?.unassignedTickets ?? 12}
+              value={dashboard?.unassignedTickets ?? 0}
               icon={AlertCircle}
               color="red"
               trend={{ value: 25.0, isPositive: false }}
             />
             <KPICard
 
-              value={dashboard?.resolvedToday ?? 45}
+              value={dashboard?.resolvedToday ?? 0}
               icon={CheckCircle}
               color="green"
               trend={{ value: 18.4, isPositive: true }}
             />
             <KPICard
 
-              value={dashboard ? `${dashboard.avgResponseTimeMinutes}m` : '23m'}
+              value={dashboard ? `${dashboard.avgResponseTimeMinutes}m` : '—'}
               icon={Clock}
               color="purple"
               trend={{ value: 15.2, isPositive: false, label: 'faster' }}
             />
             <KPICard
 
-              value={dashboard?.overdueTickets ?? 8}
+              value={dashboard?.overdueTickets ?? 0}
               icon={AlertCircle}
               color="red"
               trend={{ value: 33.3, isPositive: false }}
@@ -235,19 +241,23 @@ export default function SupportDashboard() {
                 <Ticket className="h-5 w-5 text-blue-600" />
                 <h2 className="text-lg font-semibold text-gray-900">Recent Tickets</h2>
               </div>
-              <a href="/support/tickets/open" className="text-sm text-blue-600 hover:text-blue-700">
+              <Link href="/support/tickets" className="text-sm text-blue-600 hover:text-blue-700">
                 View All →
-              </a>
+              </Link>
             </div>
           </div>
 
           <div className="divide-y divide-gray-200">
+            {loadError && <p className="p-4 text-sm text-red-600">{loadError}</p>}
+            {!isLoading && !loadError && recentTickets.length === 0 && (
+              <p className="p-4 text-sm text-gray-500">No tickets yet.</p>
+            )}
             {recentTickets.map((ticket) => (
               <div key={ticket.id} className="p-4 hover:bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-1">
-                      <code className="text-xs font-mono text-gray-500">{ticket.ticketId}</code>
+                      <Link href={`/support/tickets/view/${ticket.id}`} className="text-xs font-mono text-blue-600 hover:underline">{ticket.ticketId}</Link>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${getPriorityColor(ticket.priority)}`}>
                         {ticket.priority}
                       </span>
