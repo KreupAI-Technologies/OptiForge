@@ -55,6 +55,18 @@ export class SupportTicketsController {
     return this.desk.runSlaChecks();
   }
 
+  /** Agents with their live ticket load and results. */
+  @Get('agent-stats')
+  agentStats() {
+    return this.desk.agentStats();
+  }
+
+  /** Categories with their routing and live ticket figures. */
+  @Get('ticket-category-stats')
+  categoryStats() {
+    return this.desk.categoryStats();
+  }
+
   @Get('tickets/:id')
   get(@Param('id') id: string) {
     return this.desk.get(id);

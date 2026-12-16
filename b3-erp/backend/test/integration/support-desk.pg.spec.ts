@@ -5,8 +5,10 @@ import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
 import { SupportAgent } from '../../src/modules/support/entities/support-agent.entity';
+import { SupportTicketCategory } from '../../src/modules/support/entities/support-ticket-category.entity';
 import { SupportSlaSetting } from '../../src/modules/support/entities/support-sla-setting.entity';
 import { SLATrackingService } from '../../src/modules/support/services/sla-tracking.service';
+import { SupportTicketCategoryService } from '../../src/modules/support/services/support-ticket-category.service';
 import { SupportDeskService } from '../../src/modules/support/services/support-desk.service';
 
 /**
@@ -61,6 +63,7 @@ describePg('Support desk tickets and SLA', () => {
       prisma,
       new SLATrackingService(ds.getRepository(SupportSlaSetting)),
       ds.getRepository(SupportAgent),
+      ds.getRepository(SupportTicketCategory),
     );
     const agent = await desk(() =>
       ds.getRepository(SupportAgent).save(ds.getRepository(SupportAgent).create({ name: 'Meera', team: 'Tier 1' })),
@@ -166,5 +169,29 @@ describePg('Support desk tickets and SLA', () => {
     expect((await desk(() => svc.list({ escalated: true }))).map((x) => x.id)).toEqual([t.id]);
     // company B has no settings: defaults apply
     expect((await as(B, 'other', () => svc.slaDashboard())).usingDefaults).toBe(true);
+  });
+
+  it('routes a ticket by its category and reports per-category figures', async () => {
+    const cats = new SupportTicketCategoryService(ds.getRepository(SupportTicketCategory));
+    await expect(desk(() => cats.create({ companyId: A, name: 'Gas', defaultPriority: 'asap' }))).rejects.toThrow(/Default priority/);
+    const cat = await desk(() =>
+      cats.create({ companyId: A, name: 'Gas leaks', defaultPriority: 'urgent', defaultTeam: 'Field', defaultAgentId: agentId }),
+    );
+    expect(cat.categoryCode).toMatch(/^CAT-\d{3}$/);
+    const t = await desk(() => svc.create({ subject: 'Smell of gas', description: 'Near the range', categoryId: cat.id, customerName: 'Cafe Uno' }));
+    expect(t).toMatchObject({ priority: 'urgent', assignedTeam: 'Field', assignedAgentId: agentId, status: 'assigned', categoryId: cat.id });
+    // Prisma reads the category the TypeORM side created
+    expect(await desk(() => prisma.ticketCategory.findFirst({ where: { id: cat.id } }))).toMatchObject({
+      categoryCode: cat.categoryCode,
+      defaultPriority: 'urgent',
+    });
+    const stats = await desk(() => svc.categoryStats());
+    expect(stats.find((s) => s.id === cat.id)).toMatchObject({ tickets: 1, open: 1, defaultAgentName: 'Meera' });
+    expect(await as(B, 'other', () => svc.categoryStats())).toHaveLength(0);
+
+    const meera = (await desk(() => svc.agentStats())).find((a) => a.id === agentId)!;
+    expect(meera).toMatchObject({ name: 'Meera', openTickets: 1, csat: 5 });
+    expect(meera.resolvedThisMonth).toBeGreaterThanOrEqual(0);
+    expect(await as(B, 'other', () => svc.agentStats())).toHaveLength(0);
   });
 });
