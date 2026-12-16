@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MepDrawingEntity } from '../entities/mep-drawing.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class MepDrawingSeederService implements OnModuleInit {
+export class MepDrawingSeederService {
   private readonly logger = new Logger(MepDrawingSeederService.name);
 
   constructor(
@@ -12,9 +14,7 @@ export class MepDrawingSeederService implements OnModuleInit {
     private readonly repo: Repository<MepDrawingEntity>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     try {
       const count = await this.repo.count();
       if (count > 0) {
@@ -23,7 +23,6 @@ export class MepDrawingSeederService implements OnModuleInit {
 
       const demo: Partial<MepDrawingEntity>[] = [
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           drawingName: 'Kitchen Electrical Layout',
           drawingNumber: 'MEP-2025-001',
@@ -36,7 +35,6 @@ export class MepDrawingSeederService implements OnModuleInit {
           createdBy: 'System',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           drawingName: 'Cold Storage Plumbing Plan',
           drawingNumber: 'MEP-2025-002',
@@ -49,7 +47,6 @@ export class MepDrawingSeederService implements OnModuleInit {
           createdBy: 'System',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           drawingName: 'HVAC Ducting Schematic',
           drawingNumber: 'MEP-2025-003',
@@ -62,7 +59,6 @@ export class MepDrawingSeederService implements OnModuleInit {
           createdBy: 'System',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           drawingName: 'Fire Suppression Piping',
           drawingNumber: 'MEP-2025-004',

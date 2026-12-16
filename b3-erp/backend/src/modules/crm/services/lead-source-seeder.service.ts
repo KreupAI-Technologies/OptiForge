@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LeadSource, LeadSourceStatus } from '../entities/lead-source.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class LeadSourceSeederService implements OnModuleInit {
+export class LeadSourceSeederService {
   private readonly logger = new Logger(LeadSourceSeederService.name);
 
   constructor(
@@ -12,9 +14,7 @@ export class LeadSourceSeederService implements OnModuleInit {
     private readonly leadSourceRepository: Repository<LeadSource>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedLeadSources();
   }
 

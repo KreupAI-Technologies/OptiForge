@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StockLocation, LocationType, LocationStatus } from '../entities/stock-location.entity';
 import { Warehouse } from '../entities/warehouse.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface LocationConfig {
   warehouseCode: string;
@@ -16,8 +17,9 @@ interface LocationConfig {
   }[];
 }
 
+@CompanySeeder('demo', 45)
 @Injectable()
-export class StockLocationSeederService implements OnModuleInit {
+export class StockLocationSeederService {
   private readonly logger = new Logger(StockLocationSeederService.name);
 
   constructor(
@@ -27,11 +29,9 @@ export class StockLocationSeederService implements OnModuleInit {
     private readonly warehouseRepository: Repository<Warehouse>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
-    // Delay to ensure warehouses are seeded first
-    setTimeout(() => this.seedStockLocations(), 2000);
+  async seedCompany(): Promise<void> {
+    // Warehouses (order 40) are seeded before this one (order 45).
+    await this.seedStockLocations();
   }
 
   async seedStockLocations(): Promise<void> {

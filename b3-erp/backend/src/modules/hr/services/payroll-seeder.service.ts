@@ -1,25 +1,20 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CompanySeeder, seedCompanyId } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class PayrollSeederService implements OnModuleInit {
+export class PayrollSeederService {
     private readonly logger = new Logger(PayrollSeederService.name);
 
     constructor(private readonly prisma: PrismaService) {}
 
-    async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+    async seedCompany(): Promise<void> {
         await this.seedPayrollData();
     }
 
     async seedPayrollData(): Promise<void> {
-        // Get the first company for seeding
-        const company = await this.prisma.company.findFirst();
-        if (!company) {
-            this.logger.warn('No company found. Skipping payroll seeding.');
-            return;
-        }
+        const company = { id: seedCompanyId() };
 
         await this.seedSalaryComponents(company.id);
         await this.seedBonusTypes(company.id);

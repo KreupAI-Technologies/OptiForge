@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { WorkflowRepositoryService } from './workflow-repository.service';
 import {
   WorkflowType,
@@ -6,18 +6,18 @@ import {
   WorkflowTrigger,
   WorkflowStepDefinition,
 } from '../entities/workflow-definition.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class WorkflowSeederService implements OnModuleInit {
+export class WorkflowSeederService {
   private readonly logger = new Logger(WorkflowSeederService.name);
 
   constructor(
     private readonly workflowRepository: WorkflowRepositoryService,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedWorkflowDefinitions();
   }
 

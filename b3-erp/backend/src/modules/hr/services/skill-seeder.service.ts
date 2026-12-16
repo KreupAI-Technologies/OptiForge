@@ -1,13 +1,15 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SkillCategory, SkillCategoryStatus } from '../entities/skill-category.entity';
 import { Skill, SkillStatus, SkillType } from '../entities/skill.entity';
 import { ProficiencyLevel, ProficiencyLevelStatus } from '../entities/proficiency-level.entity';
 import { SkillGap, SkillGapStatus, SkillGapPriority, SkillGapCategory } from '../entities/skill-gap.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class SkillSeederService implements OnModuleInit {
+export class SkillSeederService {
   private readonly logger = new Logger(SkillSeederService.name);
 
   constructor(
@@ -21,9 +23,7 @@ export class SkillSeederService implements OnModuleInit {
     private readonly skillGapRepository: Repository<SkillGap>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedAll();
   }
 

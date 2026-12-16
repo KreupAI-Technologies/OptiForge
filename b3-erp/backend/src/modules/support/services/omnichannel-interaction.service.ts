@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 import { OmnichannelInteraction } from '../entities/omnichannel-interaction.entity';
+import { CompanySeeder, seedCompanyId } from '../../../common/seeding';
 
 export interface FindOmnichannelOptions {
   channel?: string;
@@ -9,16 +10,15 @@ export interface FindOmnichannelOptions {
   search?: string;
 }
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class OmnichannelInteractionService implements OnModuleInit {
+export class OmnichannelInteractionService {
   constructor(
     @InjectRepository(OmnichannelInteraction)
     private readonly repo: Repository<OmnichannelInteraction>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedIfEmpty();
   }
 
@@ -59,7 +59,7 @@ export class OmnichannelInteractionService implements OnModuleInit {
     const count = await this.repo.count();
     if (count > 0) return;
 
-    const companyId = 'company-1';
+    const companyId = seedCompanyId();
     const rows: Array<Partial<OmnichannelInteraction>> = [
       {
         companyId,

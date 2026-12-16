@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -6,9 +6,11 @@ import {
   AdjustmentReasonType,
   AdjustmentReasonStatus,
 } from '../entities/adjustment-reason.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class AdjustmentReasonSeederService implements OnModuleInit {
+export class AdjustmentReasonSeederService {
   private readonly logger = new Logger(AdjustmentReasonSeederService.name);
 
   constructor(
@@ -16,9 +18,7 @@ export class AdjustmentReasonSeederService implements OnModuleInit {
     private readonly adjustmentReasonRepository: Repository<AdjustmentReason>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seedAdjustmentReasons();
   }
 

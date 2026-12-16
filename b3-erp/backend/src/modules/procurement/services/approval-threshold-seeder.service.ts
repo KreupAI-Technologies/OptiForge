@@ -1,5 +1,6 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
+import { CompanySeeder } from '../../../common/seeding';
 
 export enum ApproverRole {
   PURCHASE_EXEC = 'PURCHASE_EXEC',
@@ -38,8 +39,9 @@ export interface ApprovalThresholdSeedData {
   description: string;
 }
 
+@CompanySeeder('reference', 10)
 @Injectable()
-export class ApprovalThresholdSeederService implements OnModuleInit {
+export class ApprovalThresholdSeederService {
   private readonly logger = new Logger(ApprovalThresholdSeederService.name);
   private approvalThresholds: ApprovalThreshold[] = [];
 
@@ -101,9 +103,7 @@ export class ApprovalThresholdSeederService implements OnModuleInit {
     },
   ];
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seed();
   }
 

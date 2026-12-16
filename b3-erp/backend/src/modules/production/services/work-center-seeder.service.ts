@@ -1,7 +1,8 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WorkCenter, WorkCenterType, WorkCenterStatus } from '../entities/work-center.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface WorkCenterSeedData {
   workCenterCode: string;
@@ -15,8 +16,9 @@ interface WorkCenterSeedData {
   department: string;
 }
 
+@CompanySeeder('demo', 40)
 @Injectable()
-export class WorkCenterSeederService implements OnModuleInit {
+export class WorkCenterSeederService {
   private readonly logger = new Logger(WorkCenterSeederService.name);
 
   private readonly workCenters: WorkCenterSeedData[] = [
@@ -115,9 +117,7 @@ export class WorkCenterSeederService implements OnModuleInit {
     private readonly workCenterRepository: Repository<WorkCenter>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     await this.seed();
   }
 

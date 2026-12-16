@@ -1,10 +1,12 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmVendorShipmentEntity } from '../entities/pm-vendor-shipment.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
+@CompanySeeder('demo', 70)
 @Injectable()
-export class VendorShipmentSeederService implements OnModuleInit {
+export class VendorShipmentSeederService {
   private readonly logger = new Logger(VendorShipmentSeederService.name);
 
   constructor(
@@ -12,16 +14,13 @@ export class VendorShipmentSeederService implements OnModuleInit {
     private readonly repo: Repository<PmVendorShipmentEntity>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
+  async seedCompany(): Promise<void> {
     try {
       const count = await this.repo.count();
       if (count > 0) return;
 
       const demo: Partial<PmVendorShipmentEntity>[] = [
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           poId: 'PO-2025-088',
           vendorName: 'Merino Industries',
@@ -38,7 +37,6 @@ export class VendorShipmentSeederService implements OnModuleInit {
           createdBy: 'seeder',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           poId: 'PO-2025-089',
           vendorName: 'Hettich India',
@@ -54,7 +52,6 @@ export class VendorShipmentSeederService implements OnModuleInit {
           createdBy: 'seeder',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           poId: 'PO-2025-090',
           vendorName: 'Greenlam',
@@ -68,7 +65,6 @@ export class VendorShipmentSeederService implements OnModuleInit {
           createdBy: 'seeder',
         },
         {
-          companyId: 'default',
           projectId: 'DEMO-PROJECT',
           poId: 'PO-2025-091',
           vendorName: 'Century Plyboards',

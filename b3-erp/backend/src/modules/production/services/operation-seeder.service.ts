@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Operation, OperationType, OperationStatus, TimeCalculationMethod } from '../entities/operation.entity';
 import { WorkCenter } from '../entities/work-center.entity';
+import { CompanySeeder } from '../../../common/seeding';
 
 interface OperationSeedData {
   operationCode: string;
@@ -14,8 +15,9 @@ interface OperationSeedData {
   setupTimeMinutes: number;
 }
 
+@CompanySeeder('demo', 45)
 @Injectable()
-export class OperationSeederService implements OnModuleInit {
+export class OperationSeederService {
   private readonly logger = new Logger(OperationSeederService.name);
 
   private readonly operations: OperationSeedData[] = [
@@ -118,11 +120,8 @@ export class OperationSeederService implements OnModuleInit {
     private readonly workCenterRepository: Repository<WorkCenter>,
   ) {}
 
-  async onModuleInit(): Promise<void> {
-        // Demo/perf: skip boot-time seeding unless explicitly enabled (DB already populated).
-        if (process.env.SEED_ON_BOOT === 'false') return;
-    // Delay to ensure work centers are seeded first
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+  async seedCompany(): Promise<void> {
+    // Work centers (order 40) are seeded before this one (order 45).
     await this.seed();
   }
 
