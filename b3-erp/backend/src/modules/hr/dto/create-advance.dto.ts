@@ -62,9 +62,10 @@ export class UpdateSalaryAdvanceDto {
 
 export class ApproveAdvanceDto {
   @ApiProperty({ description: 'Approved by (user ID)' })
+  /** Ignored: the approver is the signed-in user. */
   @IsString()
-  @IsNotEmpty()
-  approvedBy: string;
+  @IsOptional()
+  approvedBy?: string;
 
   @ApiPropertyOptional({ description: 'Approved amount (optional, uses requested amount)' })
   @IsNumber()

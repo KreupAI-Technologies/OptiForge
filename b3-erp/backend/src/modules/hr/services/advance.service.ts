@@ -1,3 +1,4 @@
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
@@ -80,6 +81,7 @@ export class AdvanceService {
         if (advance.status !== 'Pending') {
             throw new BadRequestException('Advance is not in pending status');
         }
+        assertNotOwnRecord({ employeeId: advance.employeeId });
 
         const amount = approvedAmount ?? advance.requestedAmount;
         const monthlyDeduction = amount / (advance.repaymentMonths || 1);

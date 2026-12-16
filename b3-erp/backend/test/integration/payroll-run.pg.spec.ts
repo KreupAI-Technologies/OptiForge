@@ -19,6 +19,9 @@ import { Employee, EmployeeStatus } from '../../src/modules/hr/entities/employee
 import { Payroll, PayrollPeriod } from '../../src/modules/hr/entities/payroll.entity';
 import { SalarySlip } from '../../src/modules/hr/entities/salary-slip.entity';
 import { computeSlip, PayrollService } from '../../src/modules/hr/services/payroll.service';
+import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { LoanService } from '../../src/modules/hr/services/loan.service';
+import { AdvanceService } from '../../src/modules/hr/services/advance.service';
 import { PayrollStatutoryFiling } from '../../src/modules/hr/entities/payroll-statutory-filing.entity';
 import { PayrollStatutoryFilingService } from '../../src/modules/hr/services/payroll-statutory-filing.service';
 
@@ -42,6 +45,7 @@ describePg('Payroll run workflow', () => {
   let ds: DataSource;
   let payrolls: PayrollService;
   let filings: PayrollStatutoryFilingService;
+  let prisma: PrismaService;
   const url = () => {
     const u = new URL(baseUrl!);
     u.pathname = `/${DB}`;
@@ -105,6 +109,16 @@ describePg('Payroll run workflow', () => {
         endDate: `${year}-06-30` as any,
         status: PeriodStatus.OPEN,
       } as any);
+      await ds.getRepository(FinancialPeriod).save({
+        financialYearId: fy.id,
+        periodCode: 'P07',
+        periodName: `July ${year}`,
+        periodType: PeriodType.MONTH,
+        periodNumber: 7,
+        startDate: `${year}-07-01` as any,
+        endDate: `${year}-07-31` as any,
+        status: PeriodStatus.OPEN,
+      } as any);
     });
 
     const journals = new JournalEntryService(
@@ -113,6 +127,8 @@ describePg('Payroll run workflow', () => {
       ds.getRepository(GeneralLedger),
       ds,
     );
+    process.env.DATABASE_URL = url();
+    prisma = new PrismaService();
     const ledger = new LedgerPostingService(new PostingAccountsService(ds.getRepository(PostingAccount)), journals);
     payrolls = new PayrollService(
       ds.getRepository(Payroll),
@@ -120,11 +136,15 @@ describePg('Payroll run workflow', () => {
       ds.getRepository(Employee),
       ds,
       ledger,
+      prisma,
+      new LoanService(prisma),
+      new AdvanceService(prisma),
     );
     filings = new PayrollStatutoryFilingService(ds.getRepository(PayrollStatutoryFiling));
   });
 
   afterAll(async () => {
+    await prisma?.$disconnect();
     await ds?.destroy();
     if (admin?.isInitialized) {
       await admin.query(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
@@ -231,5 +251,71 @@ describePg('Payroll run workflow', () => {
 
     // Company B sees none of it.
     expect(await as('hr', () => payrolls.findAll(), B)).toHaveLength(0);
+  });
+
+  it('withholds loan EMIs and advance instalments due in the month and settles them on payment', async () => {
+    const [e1, e2] = await as('hr', () =>
+      Promise.all(['E1', 'E2'].map((code) => ds.getRepository(Employee).findOneByOrFail({ employeeCode: code }))),
+    );
+    await as('hr', async () => {
+      const type = await prisma.loanType.create({ data: { code: 'PL', name: 'Personal loan', interestType: 'Simple', companyId: A } as any });
+      const loan = await prisma.employeeLoan.create({
+        data: {
+          loanNumber: 'LN-T-1', loanTypeId: type.id, employeeId: e2.id, requestedAmount: 45000, approvedAmount: 45000,
+          tenureMonths: 10, emiAmount: 5000, totalRepayable: 50000, outstandingBalance: 50000, remainingEMIs: 10,
+          status: 'Disbursed', companyId: A,
+        } as any,
+      });
+      await prisma.loanRepayment.create({
+        data: { loanId: loan.id, emiNumber: 1, dueDate: new Date(`${year}-07-10T00:00:00Z`), principalAmount: 4500,
+          interestAmount: 500, emiAmount: 5000, balanceAfterEMI: 45000, companyId: A } as any,
+      });
+      const adv = await prisma.salaryAdvance.create({
+        data: { advanceNumber: 'ADV-T-1', employeeId: e1.id, requestedAmount: 4000, approvedAmount: 4000, repaymentMonths: 2,
+          monthlyDeduction: 2000, balanceAmount: 4000, status: 'Disbursed', companyId: A } as any,
+      });
+      await prisma.advanceRecovery.create({
+        data: { advanceId: adv.id, installmentNumber: 1, dueDate: new Date(`${year}-07-05T00:00:00Z`), amount: 2000,
+          balanceAfter: 2000, companyId: A } as any,
+      });
+    });
+
+    const run = await as('hr', () =>
+      payrolls.create({ title: `July ${year}`, month: 7, year, startDate: `${year}-07-01`, endDate: `${year}-07-31`, paymentDate: `${year}-07-31` }),
+    );
+    await as('hr', () => payrolls.processPayroll(run.id));
+    const slips = await as('hr', () => payrolls.slips(run.id));
+    const s1 = slips.find((s) => s.employeeCode === 'E1')!;
+    const s2 = slips.find((s) => s.employeeCode === 'E2')!;
+    expect(Number(s2.loan)).toBe(5000);
+    expect(Number(s2.netSalary)).toBeCloseTo(computeSlip(60000, 30000).net - 5000, 2);
+    expect(Number(s1.advance)).toBe(2000);
+    expect(s2.deductions.map((d) => d.component)).toContain('Loan EMI');
+
+    await as('checker', () => payrolls.verify(run.id));
+    await as('cfo', () => payrolls.approvePayroll(run.id));
+    await as('fin', () => payrolls.postToGL(run.id));
+    const rows = await ds.query(
+      `SELECT a."accountCode" AS code, SUM(g."debitAmount" - g."creditAmount")::float AS net
+         FROM general_ledger g JOIN journal_entries j ON j.id::text = g."journalEntryId"::text
+         JOIN chart_of_accounts a ON a.id::text = g."accountId"::text
+        WHERE j."sourceId" = $1 AND j."sourceType" = 'Payroll' GROUP BY a."accountCode"`,
+      [run.id],
+    );
+    const acc = Object.fromEntries(rows.map((r: any) => [r.code, r.net]));
+    expect(acc['1330']).toBeCloseTo(-(4500 + 2000), 2);
+    expect(acc['7010']).toBeCloseTo(-500, 2);
+    expect(Math.round(Object.values(acc).reduce((t: number, v: any) => t + v, 0) * 100)).toBe(0);
+
+    await as('fin', () => payrolls.markAsPaid(run.id, 'NEFT-0002'));
+    const [emi, inst] = await as('hr', async () => [
+      await prisma.loanRepayment.findFirstOrThrow({ where: { emiNumber: 1 }, include: { loan: true } }),
+      await prisma.advanceRecovery.findFirstOrThrow({ where: { installmentNumber: 1 }, include: { advance: true } }),
+    ] as const);
+    expect(emi.status).toBe('Deducted');
+    expect(emi.payslipId).toBe(s2.id);
+    expect(emi.loan).toMatchObject({ paidEMIs: 1, status: 'Active' });
+    expect(inst.status).toBe('Deducted');
+    expect(inst.advance).toMatchObject({ status: 'Repaying' });
   });
 });

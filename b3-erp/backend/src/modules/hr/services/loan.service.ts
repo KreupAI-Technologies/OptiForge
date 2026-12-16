@@ -1,3 +1,4 @@
+import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
@@ -150,6 +151,7 @@ export class LoanService {
         if (loan.status !== 'Pending') {
             throw new BadRequestException('Loan is not in pending status');
         }
+        assertNotOwnRecord({ employeeId: loan.employeeId });
 
         const amount = approvedAmount ?? loan.requestedAmount;
         const loanType = await this.findLoanTypeById(loan.loanTypeId);

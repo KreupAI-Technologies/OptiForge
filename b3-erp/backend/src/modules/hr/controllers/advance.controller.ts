@@ -1,3 +1,4 @@
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import {
   Controller,
   Get,
@@ -60,6 +61,20 @@ export class AdvanceController {
     });
   }
 
+  // Before ':id', which would otherwise swallow this path.
+  @Get('pending-recoveries')
+  @ApiOperation({ summary: 'Get pending recoveries for a month' })
+  @ApiQuery({ name: 'companyId', required: true })
+  @ApiQuery({ name: 'month', required: true })
+  @ApiQuery({ name: 'year', required: true })
+  @ApiResponse({ status: HttpStatus.OK })
+  async getPendingRecoveries(
+    @Query('companyId') companyId: string,
+    @Query('month') month: number,
+    @Query('year') year: number,
+  ) {
+    return this.advanceService.getPendingRecoveries(companyId, month, year);
+  }
   @Get(':id')
   @ApiOperation({ summary: 'Get salary advance by ID' })
   @ApiParam({ name: 'id' })
@@ -88,7 +103,7 @@ export class AdvanceController {
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: HttpStatus.OK, type: SalaryAdvanceResponseDto })
   async approve(@Param('id') id: string, @Body() dto: ApproveAdvanceDto) {
-    return this.advanceService.approveAdvance(id, dto.approvedBy, dto.approvedAmount);
+    return this.advanceService.approveAdvance(id, TenantContext.current()?.username ?? 'system', dto.approvedAmount);
   }
 
   @Post(':id/reject')
@@ -138,17 +153,5 @@ export class AdvanceController {
     return this.advanceService.getAdvanceSummary(companyId);
   }
 
-  @Get('pending-recoveries')
-  @ApiOperation({ summary: 'Get pending recoveries for a month' })
-  @ApiQuery({ name: 'companyId', required: true })
-  @ApiQuery({ name: 'month', required: true })
-  @ApiQuery({ name: 'year', required: true })
-  @ApiResponse({ status: HttpStatus.OK })
-  async getPendingRecoveries(
-    @Query('companyId') companyId: string,
-    @Query('month') month: number,
-    @Query('year') year: number,
-  ) {
-    return this.advanceService.getPendingRecoveries(companyId, month, year);
-  }
+
 }
