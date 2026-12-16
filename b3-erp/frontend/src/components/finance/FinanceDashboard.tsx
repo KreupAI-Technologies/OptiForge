@@ -69,7 +69,7 @@ const quickActions = [
   { icon: BookOpen, label: 'Journal entry', href: '/finance/accounting/add', description: 'Record a manual journal' },
   { icon: Receipt, label: 'Record payment or receipt', href: '/finance/payments/add', description: 'Money in or out against invoices' },
   { icon: FileText, label: 'Create invoice', href: '/finance/invoices/add', description: 'Bill a customer' },
-  { icon: Calculator, label: 'Bank reconciliation', href: '/finance/bank-reconciliation', description: 'Match bank statements' },
+  { icon: Calculator, label: 'Bank reconciliation', href: '/finance/cash/bank-reconciliation', description: 'Match bank statements' },
   { icon: BarChart3, label: 'Financial reports', href: '/finance/reports', description: 'P&L, balance sheet, trial balance' },
   { icon: Settings, label: 'Period close', href: '/finance/period-operations/close', description: 'Close the accounting period' },
 ];

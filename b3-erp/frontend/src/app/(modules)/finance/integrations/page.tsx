@@ -1,5 +1,6 @@
-import FinancialIntegrations from '@/components/finance/FinancialIntegrations';
+import { redirect } from 'next/navigation';
 
-export default function IntegrationsPage() {
-  return <FinancialIntegrations />;
+/** Old route: the page lives at /finance/integration. */
+export default function Page() {
+  redirect('/finance/integration');
 }

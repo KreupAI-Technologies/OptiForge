@@ -1,5 +1,6 @@
-import FinancialBankreconciliation from '@/components/finance/FinancialBankreconciliation';
+import { redirect } from 'next/navigation';
 
-export default function BankreconciliationPage() {
-  return <FinancialBankreconciliation />;
+/** Old route: the page lives at /finance/cash/bank-reconciliation. */
+export default function Page() {
+  redirect('/finance/cash/bank-reconciliation');
 }

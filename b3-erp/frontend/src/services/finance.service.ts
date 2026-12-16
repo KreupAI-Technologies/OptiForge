@@ -4,7 +4,6 @@
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
 
 // ============================================================================
 // Type Definitions
@@ -156,23 +155,6 @@ export interface UpdateAccountDto {
   isReconcilable?: boolean;
 }
 
-export interface BankReconciliation {
-  id: string;
-  bankAccountId: string;
-  reconciliationNumber: string;
-  reconciliationDate: string;
-  statementStartDate: string;
-  statementEndDate: string;
-  status: 'Draft' | 'In-Progress' | 'Completed' | 'Approved' | 'Closed';
-  openingBalancePerBooks: number;
-  closingBalancePerBooks: number;
-  openingBalancePerBank: number;
-  closingBalancePerBank: number;
-  difference: number;
-  createdBy: string;
-  matches?: any[];
-}
-
 export interface StatutoryComplianceReport {
   companyId: string;
   reportType: string;
@@ -182,315 +164,6 @@ export interface StatutoryComplianceReport {
   isCompliant: boolean;
   generatedAt: Date;
 }
-
-export interface BankStatementTransaction {
-  id: string;
-  transactionDate: string;
-  valueDate: string;
-  description: string;
-  referenceNumber?: string;
-  chequeNumber?: string;
-  debitAmount: number;
-  creditAmount: number;
-  balance: number;
-  isMatched: boolean;
-  status: 'Unmatched' | 'Matched' | 'Excluded';
-}
-
-// ============================================================================
-// Mock Data
-// ============================================================================
-
-export const MOCK_ACCOUNTS: Account[] = [
-  // Assets
-  {
-    id: 'acc-1',
-    code: '1000',
-    name: 'Cash and Cash Equivalents',
-    type: AccountType.ASSET,
-    description: 'All liquid assets including bank accounts',
-    balance: 2450000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-2',
-    code: '1100',
-    name: 'Operating Bank Account',
-    type: AccountType.ASSET,
-    parentId: 'acc-1',
-    description: 'Primary operating bank account',
-    balance: 1850000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: true,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-3',
-    code: '1200',
-    name: 'Petty Cash',
-    type: AccountType.ASSET,
-    parentId: 'acc-1',
-    description: 'Small cash fund for minor expenses',
-    balance: 5000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-4',
-    code: '1300',
-    name: 'Accounts Receivable',
-    type: AccountType.ASSET,
-    description: 'Money owed by customers',
-    balance: 875000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-5',
-    code: '1400',
-    name: 'Inventory',
-    type: AccountType.ASSET,
-    description: 'Raw materials and finished goods',
-    balance: 1250000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-6',
-    code: '1500',
-    name: 'Fixed Assets',
-    type: AccountType.ASSET,
-    description: 'Property, plant, and equipment',
-    balance: 3500000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  // Liabilities
-  {
-    id: 'acc-7',
-    code: '2000',
-    name: 'Accounts Payable',
-    type: AccountType.LIABILITY,
-    description: 'Money owed to suppliers',
-    balance: 425000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-8',
-    code: '2100',
-    name: 'Short-term Loans',
-    type: AccountType.LIABILITY,
-    description: 'Loans due within one year',
-    balance: 250000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-9',
-    code: '2200',
-    name: 'Accrued Expenses',
-    type: AccountType.LIABILITY,
-    description: 'Expenses incurred but not yet paid',
-    balance: 85000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-10',
-    code: '2300',
-    name: 'Long-term Debt',
-    type: AccountType.LIABILITY,
-    description: 'Loans and obligations due after one year',
-    balance: 1500000,
-    currency: 'USD',
-    isReconcilable: true,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  // Equity
-  {
-    id: 'acc-11',
-    code: '3000',
-    name: 'Common Stock',
-    type: AccountType.EQUITY,
-    description: 'Issued common shares',
-    balance: 2000000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-12',
-    code: '3100',
-    name: 'Retained Earnings',
-    type: AccountType.EQUITY,
-    description: 'Accumulated profits reinvested in the business',
-    balance: 3420000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  // Revenue
-  {
-    id: 'acc-13',
-    code: '4000',
-    name: 'Sales Revenue',
-    type: AccountType.REVENUE,
-    description: 'Income from sales of goods and services',
-    balance: 8750000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-14',
-    code: '4100',
-    name: 'Service Revenue',
-    type: AccountType.REVENUE,
-    description: 'Income from services provided',
-    balance: 1250000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-15',
-    code: '4200',
-    name: 'Other Income',
-    type: AccountType.REVENUE,
-    description: 'Miscellaneous income sources',
-    balance: 125000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  // Expenses
-  {
-    id: 'acc-16',
-    code: '5000',
-    name: 'Cost of Goods Sold',
-    type: AccountType.EXPENSE,
-    description: 'Direct costs of manufacturing',
-    balance: 5250000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-17',
-    code: '5100',
-    name: 'Salaries and Wages',
-    type: AccountType.EXPENSE,
-    description: 'Employee compensation',
-    balance: 1850000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-18',
-    code: '5200',
-    name: 'Rent and Utilities',
-    type: AccountType.EXPENSE,
-    description: 'Facility costs',
-    balance: 420000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-19',
-    code: '5300',
-    name: 'Marketing and Advertising',
-    type: AccountType.EXPENSE,
-    description: 'Promotional expenses',
-    balance: 185000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'acc-20',
-    code: '5400',
-    name: 'Depreciation',
-    type: AccountType.EXPENSE,
-    description: 'Asset depreciation expense',
-    balance: 350000,
-    currency: 'USD',
-    isReconcilable: false,
-    isBankAccount: false,
-    status: AccountStatus.ACTIVE,
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-];
-
 
 // ============================================================================
 // Integration & expense-claim types
@@ -602,29 +275,6 @@ export class FinanceService {
     status?: AccountStatus;
     search?: string;
   }): Promise<Account[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filteredAccounts = [...MOCK_ACCOUNTS];
-
-      if (filters?.type) {
-        filteredAccounts = filteredAccounts.filter((a) => a.type === filters.type);
-      }
-      if (filters?.status) {
-        filteredAccounts = filteredAccounts.filter((a) => a.status === filters.status);
-      }
-      if (filters?.search) {
-        const searchLower = filters.search.toLowerCase();
-        filteredAccounts = filteredAccounts.filter(
-          (a) =>
-            a.name.toLowerCase().includes(searchLower) ||
-            a.code.toLowerCase().includes(searchLower) ||
-            a.description?.toLowerCase().includes(searchLower)
-        );
-      }
-
-      return filteredAccounts;
-    }
-
     const queryParams = new URLSearchParams();
     if (filters?.type) queryParams.set('type', filters.type);
     if (filters?.status) queryParams.set('status', filters.status);
@@ -634,50 +284,18 @@ export class FinanceService {
   }
 
   static async getAccountById(id: string): Promise<Account> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const account = MOCK_ACCOUNTS.find((a) => a.id === id);
-      if (!account) throw new Error('Account not found');
-      return account;
-    }
     return this.request<Account>(`/finance/chart-of-accounts/${id}`);
   }
 
   static async getAccountByCode(code: string): Promise<Account> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const account = MOCK_ACCOUNTS.find((a) => a.code === code);
-      if (!account) throw new Error('Account not found');
-      return account;
-    }
     return this.request<Account>(`/finance/chart-of-accounts/code/${code}`);
   }
 
   static async getAccountsByType(type: AccountType): Promise<Account[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      return MOCK_ACCOUNTS.filter((a) => a.type === type);
-    }
     return this.request<Account[]>(`/finance/chart-of-accounts/type/${type}`);
   }
 
   static async createAccount(data: CreateAccountDto): Promise<Account> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const newAccount: Account = {
-        id: `acc-${Date.now()}`,
-        ...data,
-        balance: 0,
-        currency: data.currency || 'USD',
-        isReconcilable: data.isReconcilable ?? true,
-        isBankAccount: data.isBankAccount ?? false,
-        status: AccountStatus.ACTIVE,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      MOCK_ACCOUNTS.push(newAccount);
-      return newAccount;
-    }
     return this.request<Account>('/finance/chart-of-accounts', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -685,18 +303,6 @@ export class FinanceService {
   }
 
   static async updateAccount(id: string, data: UpdateAccountDto): Promise<Account> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const index = MOCK_ACCOUNTS.findIndex((a) => a.id === id);
-      if (index === -1) throw new Error('Account not found');
-
-      MOCK_ACCOUNTS[index] = {
-        ...MOCK_ACCOUNTS[index],
-        ...data,
-        updatedAt: new Date(),
-      };
-      return MOCK_ACCOUNTS[index];
-    }
     return this.request<Account>(`/finance/chart-of-accounts/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
@@ -704,13 +310,6 @@ export class FinanceService {
   }
 
   static async deleteAccount(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_ACCOUNTS.findIndex((a) => a.id === id);
-      if (index === -1) throw new Error('Account not found');
-      MOCK_ACCOUNTS.splice(index, 1);
-      return;
-    }
     await this.request<void>(`/finance/chart-of-accounts/${id}`, {
       method: 'DELETE',
     });
@@ -718,121 +317,7 @@ export class FinanceService {
 
   // Hierarchical Chart of Accounts
   static async getChartOfAccountsTree(): Promise<Account[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      // Build tree structure
-      const accountMap = new Map<string, Account>();
-      const roots: Account[] = [];
-
-      // First pass: create map of all accounts
-      MOCK_ACCOUNTS.forEach((account) => {
-        accountMap.set(account.id, { ...account, children: [] });
-      });
-
-      // Second pass: build tree
-      accountMap.forEach((account) => {
-        if (account.parentId) {
-          const parent = accountMap.get(account.parentId);
-          if (parent) {
-            parent.children = parent.children || [];
-            parent.children.push(account);
-          }
-        } else {
-          roots.push(account);
-        }
-      });
-
-      return roots;
-    }
     return this.request<Account[]>('/finance/chart-of-accounts/tree');
-  }
-
-  // Bank Reconciliation
-  static async getBankReconciliations(bankAccountId: string): Promise<BankReconciliation[]> {
-    return this.request<BankReconciliation[]>(`/finance/reconciliation/account/${bankAccountId}`);
-  }
-
-  static async getReconciliation(id: string): Promise<BankReconciliation> {
-    return this.request<BankReconciliation>(`/finance/reconciliation/${id}`);
-  }
-
-  static async startReconciliation(data: {
-    bankAccountId: string;
-    periodStart: string;
-    periodEnd: string;
-    createdBy: string;
-  }): Promise<BankReconciliation> {
-    return this.request<BankReconciliation>('/finance/reconciliation/start', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  static async importBankStatement(bankAccountId: string, transactions: any[]): Promise<any> {
-    return this.request('/finance/reconciliation/import', {
-      method: 'POST',
-      body: JSON.stringify({ bankAccountId, transactions }),
-    });
-  }
-
-  static async runAutoMatch(reconciliationId: string): Promise<any> {
-    return this.request(`/finance/reconciliation/${reconciliationId}/auto-match`, {
-      method: 'POST',
-    });
-  }
-
-  static async manualMatch(data: {
-    reconciliationId: string;
-    bankStatementId: string;
-    generalLedgerId: string;
-    matchType: string;
-  }): Promise<any> {
-    return this.request('/finance/reconciliation/manual-match', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  // --------------------------------------------------------------------------
-  // Live bank-reconciliation endpoints (accounts module — /api/accounts/reconciliation)
-  // These back the reconciliation workbench page. Envelopes: { success, data }.
-  // --------------------------------------------------------------------------
-  static async getUnreconciledBankTransactions(bankAccountId: string): Promise<any[]> {
-    const res = await this.request<any>(
-      `/api/accounts/reconciliation/unreconciled/${bankAccountId}`,
-    );
-    return Array.isArray(res) ? res : (res?.data ?? []);
-  }
-
-  static async autoMatchBankAccount(bankAccountId: string): Promise<{ matched: number }> {
-    const res = await this.request<any>(
-      `/api/accounts/reconciliation/auto-match/${bankAccountId}`,
-      { method: 'POST' },
-    );
-    const matched = res?.data?.matched ?? res?.matched ?? 0;
-    return { matched };
-  }
-
-  static async matchBankTransaction(data: {
-    transactionId: string;
-    journalEntryId: string;
-  }): Promise<any> {
-    return this.request('/api/accounts/reconciliation/match', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  static async getReconciliationReport(
-    bankAccountId: string,
-    month?: string,
-  ): Promise<any> {
-    const q = month ? `?month=${encodeURIComponent(month)}` : '';
-    const res = await this.request<any>(
-      `/api/accounts/reconciliation/report/${bankAccountId}${q}`,
-    );
-    return res?.data ?? res;
   }
 
   // Statutory Reporting
@@ -842,18 +327,6 @@ export class FinanceService {
     startDate: string;
     endDate: string;
   }): Promise<StatutoryComplianceReport> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      return {
-        companyId: params.companyId,
-        reportType: `${params.reportType} Liability Report`,
-        period: { startDate: params.startDate, endDate: params.endDate },
-        totalLiability: params.reportType === 'GST' ? 125000 : 45000,
-        transactions: 156,
-        isCompliant: true,
-        generatedAt: new Date(),
-      };
-    }
     return this.request<StatutoryComplianceReport>(`/finance/reports/statutory?${new URLSearchParams(params).toString()}`);
   }
 
@@ -934,12 +407,6 @@ export class FinanceService {
     format: 'excel' | 'pdf';
     filters: any;
   }): Promise<{ downloadUrl: string }> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      return {
-        downloadUrl: `/api/finance/export/mock-report.${params.format === 'excel' ? 'xlsx' : 'pdf'}`,
-      };
-    }
     return this.request<{ downloadUrl: string }>('/finance/reports/export', {
       method: 'POST',
       body: JSON.stringify(params),
@@ -1855,41 +1322,6 @@ export class FinanceService {
     return this.request<any>('/finance/chart-of-accounts/bulk-import', {
       method: 'POST',
       body: JSON.stringify(data),
-    });
-  }
-
-  // ==========================================================================
-  // Bank accounts (accounts module — /api/accounts/banks). Envelope: { success, data }.
-  // ==========================================================================
-  static async getBankAccounts(): Promise<any[]> {
-    const res = await this.request<any>('/api/accounts/banks');
-    return this.toArray(res && typeof res === 'object' && 'data' in res ? res.data : res);
-  }
-
-  static async getBankAccount(id: string): Promise<any> {
-    const res = await this.request<any>(`/api/accounts/banks/${id}`);
-    return res && typeof res === 'object' && 'data' in res ? res.data : res;
-  }
-
-  static async createBankAccount(payload: any): Promise<any> {
-    const res = await this.request<any>('/api/accounts/banks', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    return res && typeof res === 'object' && 'data' in res ? res.data : res;
-  }
-
-  static async updateBankAccount(id: string, payload: any): Promise<any> {
-    const res = await this.request<any>(`/api/accounts/banks/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    });
-    return res && typeof res === 'object' && 'data' in res ? res.data : res;
-  }
-
-  static async deleteBankAccount(id: string): Promise<void> {
-    await this.request<any>(`/api/accounts/banks/${id}`, {
-      method: 'DELETE',
     });
   }
 

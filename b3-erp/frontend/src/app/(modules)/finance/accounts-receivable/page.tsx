@@ -1,5 +1,6 @@
-import FinancialReceivables from '@/components/finance/FinancialReceivables';
+import { redirect } from 'next/navigation';
 
-export default function AccountsReceivablePage() {
-  return <FinancialReceivables />;
+/** Old route: the page lives at /finance/receivables. */
+export default function Page() {
+  redirect('/finance/receivables');
 }
