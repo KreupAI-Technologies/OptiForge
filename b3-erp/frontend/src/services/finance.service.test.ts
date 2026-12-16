@@ -33,6 +33,12 @@ describe('FinanceService', () => {
     expect(result).toEqual(stats);
   });
 
+  it('getDashboardStats passes the period as from/to', async () => {
+    const fetchMock = mockFetchOnce({});
+    await FinanceService.getDashboardStats({ from: '2026-04-01', to: '2026-06-30' });
+    expect(fetchMock.mock.calls[0][0]).toBe(`${BASE}/finance/dashboard-stats?from=2026-04-01&to=2026-06-30`);
+  });
+
   it('getChartOfAccounts encodes filters into the query string', async () => {
     const fetchMock = mockFetchOnce([]);
 

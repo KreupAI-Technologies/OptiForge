@@ -37,7 +37,6 @@
   "components/cpq/QuestionnaireModals.tsx": 1,
   "components/cpq/RecommendationModals.tsx": 2,
   "components/finance/AccountsPayableWorkflow.tsx": 2,
-  "components/finance/EnhancedFinanceDashboard.tsx": 1,
   "components/industry4/BarcodeScanner.tsx": 1,
   "components/industry4/MESIntegrationDashboard.tsx": 1,
   "components/procurement/CategoryManagement.tsx": 7,
