@@ -25,6 +25,7 @@ import {
   type ReportConfig,
   type ScheduledReport
 } from '@/components/procurement/AnalyticsModals'
+import { useRouter } from 'next/navigation';
 import { procurementPagesService } from '@/services/procurement-pages.service'
 import {
   procurementReportTemplateService,
@@ -35,6 +36,7 @@ import { neutralizeCsvFormulas } from '@/lib/csv';
 interface ProcurementAnalyticsProps {}
 
 const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('overview');
   const [dateRange, setDateRange] = useState('last30days');
   const [selectedMetric, setSelectedMetric] = useState('spend');
@@ -102,6 +104,7 @@ const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
         const topVendors = Array.isArray(insights?.topVendors) ? insights.topVendors : [];
         setSupplierPerformance(
           topVendors.map((v: any) => ({
+            vendorId: v?.vendorId ?? '',
             supplier: v?.vendorName ?? '',
             spend: v?.spend ?? 0,
             orders: v?.orders ?? 0,
@@ -296,7 +299,11 @@ const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
                     </span>
                   </td>
                   <td className="py-2">
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                    <button
+                      onClick={() => supplier.vendorId && router.push(`/procurement/vendors/view/${supplier.vendorId}`)}
+                      disabled={!supplier.vendorId}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50"
+                    >
                       <Eye className="h-4 w-4 text-gray-600" />
                       <span className="text-gray-700">View</span>
                     </button>
@@ -771,7 +778,11 @@ const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
       <div className="bg-white rounded-lg shadow p-3">
         <div className="flex justify-between items-center mb-2">
           <h3 className="text-lg font-semibold">Savings Opportunities Pipeline</h3>
-          <button className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2">
+          {/* Opportunities are savings initiatives, managed in the savings tracker. */}
+          <button
+            onClick={() => router.push('/procurement/savings-tracker')}
+            className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
+          >
             <Plus className="h-4 w-4" />
             Add Opportunity
           </button>
@@ -810,7 +821,12 @@ const ProcurementAnalytics: React.FC<ProcurementAnalyticsProps> = () => {
                     </span>
                   </td>
                   <td className="py-2">
-                    <button className="text-blue-600 hover:text-blue-800">Details</button>
+                    <button
+                      onClick={() => router.push('/procurement/savings-tracker')}
+                      className="text-blue-600 hover:text-blue-800"
+                    >
+                      Details
+                    </button>
                   </td>
                 </tr>
               ))}

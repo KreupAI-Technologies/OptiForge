@@ -42,6 +42,13 @@ import {
   TrackImplementationModal
 } from '@/components/procurement/StrategicSourcingModals'
 import { procurementPagesService } from '@/services/procurement-pages.service'
+import { exportToCsv } from '@/lib/export'
+import {
+  EditStrategyModal,
+  STRATEGY_STATUSES,
+  ViewStrategyModal,
+  type SourcingStrategyRecord,
+} from './SourcingStrategyRecordModals'
 import {
   LineChart,
   Line,
@@ -69,8 +76,10 @@ import {
 
 interface SourcingStrategy {
   id: string
+  code: string
   category: string
   status: 'active' | 'planning' | 'review' | 'expired'
+  rawStatus: string
   spend: number
   savingsTarget: number
   actualSavings: number
@@ -80,6 +89,36 @@ interface SourcingStrategy {
   nextReview: string
   strategy: string
   owner: string
+}
+
+const STATUS_VIEW: Record<string, SourcingStrategy['status']> = {
+  planned: 'planning',
+  active: 'active',
+  in_progress: 'active',
+  on_hold: 'review',
+  completed: 'expired',
+  cancelled: 'expired',
+}
+
+function toStrategyRow(r: SourcingStrategyRecord): SourcingStrategy {
+  const details = (r.details ?? {}) as Record<string, unknown>
+  const risk = String(details.riskLevel ?? 'medium').toLowerCase()
+  return {
+    id: r.id,
+    code: r.strategyCode || r.id.slice(0, 8).toUpperCase(),
+    category: r.category || '—',
+    status: STATUS_VIEW[r.status] ?? 'planning',
+    rawStatus: r.status,
+    spend: Number(r.spendUnderManagement) || 0,
+    savingsTarget: Number(r.targetSavings) || 0,
+    actualSavings: Number(r.achievedSavings) || 0,
+    suppliers: Array.isArray(details.suppliers) ? details.suppliers.length : Number(details.suppliers) || 0,
+    leadSupplier: String(details.leadSupplier ?? ''),
+    riskLevel: (['low', 'medium', 'high'].includes(risk) ? risk : 'medium') as SourcingStrategy['riskLevel'],
+    nextReview: r.targetDate ? String(r.targetDate).slice(0, 10) : '',
+    strategy: r.name,
+    owner: r.owner ?? '',
+  }
 }
 
 interface CategorySpend {
@@ -119,53 +158,43 @@ export default function StrategicSourcing() {
   const [showAIInsights, setShowAIInsights] = useState(true)
   const [showAlerts, setShowAlerts] = useState(true)
 
-  // Sourcing strategies (loaded from API)
+  // Sourcing strategies (procurement/sourcing-strategies)
   const [strategies, setStrategies] = useState<SourcingStrategy[]>([])
+  const [records, setRecords] = useState<SourcingStrategyRecord[]>([])
+  const [viewing, setViewing] = useState<SourcingStrategyRecord | null>(null)
+  const [editing, setEditing] = useState<SourcingStrategyRecord | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [showMoreFilters, setShowMoreFilters] = useState(false)
+  const [filterStatus, setFilterStatus] = useState('all')
+  const recordOf = (id: string) => records.find((r) => r.id === id) ?? null
+
+  const loadStrategies = React.useCallback(async () => {
+    try {
+      const rows = (await procurementPagesService.getSourcingStrategies()) as SourcingStrategyRecord[]
+      setRecords(rows)
+      setStrategies(rows.map(toStrategyRow))
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Failed to load sourcing strategies')
+    }
+  }, [])
 
   useEffect(() => {
-    const loadStrategies = async () => {
+    void loadStrategies()
+  }, [loadStrategies])
+
+  useEffect(() => {
+    const loadInsights = async () => {
       try {
         const data = await procurementPagesService.getStrategicSourcingInsights()
-        const events = Array.isArray(data?.events) ? data.events : []
-
-        // Populate insight arrays from API regardless of events length.
         setCategorySpendData(Array.isArray(data?.categorySpendData) ? data.categorySpendData : [])
         setSpendTrendData(Array.isArray(data?.spendTrendData) ? data.spendTrendData : [])
         setOpportunities(Array.isArray(data?.opportunities) ? data.opportunities : [])
         setRiskMatrixData(Array.isArray(data?.riskMatrixData) ? data.riskMatrixData : [])
-
-        if (events.length > 0) {
-          const validStatuses = ['active', 'planning', 'review', 'expired']
-          const mapped: SourcingStrategy[] = events.map((event: any) => {
-            const rawStatus = String(event?.status ?? '').toLowerCase()
-            const status = (validStatuses.includes(rawStatus)
-              ? rawStatus
-              : 'planning') as SourcingStrategy['status']
-            const savingsTarget = Number(event?.targetSavings) || 0
-            return {
-              id: String(event?.id ?? ''),
-              category: event?.category ?? event?.title ?? '',
-              status,
-              spend: Number(event?.estimatedValue) || 0,
-              savingsTarget,
-              actualSavings: 0,
-              suppliers: Number(event?.suppliersInvited) || 0,
-              leadSupplier: '',
-              riskLevel: 'medium',
-              nextReview: '',
-              strategy: event?.title ?? '',
-              owner: ''
-            }
-          })
-
-          setStrategies(mapped)
-        }
       } catch (error) {
-        console.error('Failed to load strategic sourcing insights:', error)
+        setLoadError(error instanceof Error ? error.message : 'Failed to load sourcing insights')
       }
     }
-
-    loadStrategies()
+    void loadInsights()
   }, [])
 
   // Category spend data — wired to real API (categorySpendData from getStrategicSourcingInsights)
@@ -194,8 +223,41 @@ export default function StrategicSourcing() {
 
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
 
+  const stamp = () => new Date().toISOString().slice(0, 10)
+
+  const handleExportSpendTrend = () => {
+    exportToCsv(`sourcing-spend-trend-${stamp()}.csv`, spendTrendData)
+  }
+
+  // One file: category spend, opportunities and strategies as shown on screen.
+  const handleExportInsights = () => {
+    const rows = [
+      ...categorySpendData.map((c) => ({ section: 'Category spend', name: c.category, value: c.current, detail: c.trend })),
+      ...opportunities.map((o) => ({
+        section: 'Opportunity',
+        name: `${o.supplier} - ${o.category}`,
+        value: o.potentialSavings,
+        detail: `${o.opportunityType} (${o.status})`,
+      })),
+      ...strategies.map((st) => ({
+        section: 'Strategy',
+        name: `${st.code} ${st.strategy}`,
+        value: st.actualSavings,
+        detail: `target ${st.savingsTarget}, ${st.rawStatus}`,
+      })),
+    ]
+    if (rows.length === 0) {
+      setLoadError('Nothing to export yet.')
+      return
+    }
+    exportToCsv(`strategic-sourcing-insights-${stamp()}.csv`, rows)
+  }
+
   return (
     <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
+      {loadError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>
+      )}
       {/* Header */}
       <div className="bg-white rounded-xl shadow-sm p-3 border border-gray-200">
         <div className="flex items-center justify-between mb-3">
@@ -321,7 +383,10 @@ export default function StrategicSourcing() {
                   <p className="text-sm text-gray-600 mb-2">
                     AI predicts 78% probability of price increase in Q2. Consider locking rates now.
                   </p>
-                  <button className="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-1">
+                  <button
+                    onClick={() => setActiveTab('risk')}
+                    className="text-sm text-red-600 hover:text-red-700 font-medium flex items-center gap-1"
+                  >
                     View Details <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -337,7 +402,10 @@ export default function StrategicSourcing() {
                   <p className="text-sm text-gray-600 mb-2">
                     Consolidate 8 MRO suppliers to 3 preferred vendors. Projected 18% cost reduction.
                   </p>
-                  <button className="text-sm text-green-600 hover:text-green-700 font-medium flex items-center gap-1">
+                  <button
+                    onClick={() => setIsCreateProjectModalOpen(true)}
+                    className="text-sm text-green-600 hover:text-green-700 font-medium flex items-center gap-1"
+                  >
                     Start Initiative <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -353,7 +421,10 @@ export default function StrategicSourcing() {
                   <p className="text-sm text-gray-600 mb-2">
                     IT Services strategy outperforming by 32%. Best practices identified for replication.
                   </p>
-                  <button className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1">
+                  <button
+                    onClick={() => setIsDevelopStrategyModalOpen(true)}
+                    className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                  >
                     Apply Template <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -396,7 +467,10 @@ export default function StrategicSourcing() {
                       <p className="text-sm text-gray-600">AI-powered forecasting and recommendations</p>
                     </div>
                   </div>
-                  <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+                  <button
+                    onClick={handleExportInsights}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2"
+                  >
                     <Download className="w-4 h-4" />
                     Export Insights
                   </button>
@@ -459,7 +533,12 @@ export default function StrategicSourcing() {
                       <option value="quarter">Quarterly</option>
                       <option value="year">Yearly</option>
                     </select>
-                    <button className="p-2 hover:bg-gray-200 rounded-lg transition">
+                    <button
+                      onClick={handleExportSpendTrend}
+                      disabled={spendTrendData.length === 0}
+                      title="Export spend trend"
+                      className="p-2 hover:bg-gray-200 rounded-lg transition disabled:opacity-50"
+                    >
                       <Download className="w-4 h-4 text-gray-600" />
                     </button>
                   </div>
@@ -554,15 +633,30 @@ export default function StrategicSourcing() {
                   className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Categories</option>
-                  <option value="raw">Raw Materials</option>
-                  <option value="it">IT Services</option>
-                  <option value="logistics">Logistics</option>
-                  <option value="mro">MRO Supplies</option>
+                  {Array.from(new Set(strategies.map((x) => x.category).filter((c) => c && c !== '—'))).map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
                 </select>
-                <button className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2">
+                <button
+                  onClick={() => setShowMoreFilters((v) => !v)}
+                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition flex items-center gap-2"
+                >
                   <Filter className="w-4 h-4" />
-                  More Filters
+                  {showMoreFilters ? 'Fewer Filters' : 'More Filters'}
                 </button>
+                {showMoreFilters && (
+                  <select
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value)}
+                    aria-label="Status"
+                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="all">All Statuses</option>
+                    {STRATEGY_STATUSES.map((st) => (
+                      <option key={st} value={st}>{st.replace(/_/g, ' ')}</option>
+                    ))}
+                  </select>
+                )}
               </div>
 
               {/* Strategies Table */}
@@ -584,18 +678,8 @@ export default function StrategicSourcing() {
                   <tbody className="divide-y divide-gray-200">
                     {strategies
                       .filter((strategy) => {
-                        // Apply category filter
-                        if (filterCategory !== 'all') {
-                          const categoryMap: { [key: string]: string } = {
-                            'raw': 'Raw Materials',
-                            'it': 'IT Services',
-                            'logistics': 'Logistics',
-                            'mro': 'MRO Supplies'
-                          }
-                          if (strategy.category !== categoryMap[filterCategory]) {
-                            return false
-                          }
-                        }
+                        if (filterCategory !== 'all' && strategy.category !== filterCategory) return false
+                        if (filterStatus !== 'all' && strategy.rawStatus !== filterStatus) return false
 
                         // Apply search filter
                         if (searchTerm) {
@@ -614,7 +698,8 @@ export default function StrategicSourcing() {
                       .map((strategy) => (
                       <tr key={strategy.id} className="hover:bg-gray-50">
                         <td className="px-4 py-3">
-                          <span className="font-medium text-gray-900">{strategy.id}</span>
+                          <span className="font-medium text-gray-900">{strategy.code}</span>
+                          <div className="text-xs text-gray-500">{strategy.strategy}</div>
                         </td>
                         <td className="px-4 py-3">
                           <div>
@@ -669,11 +754,17 @@ export default function StrategicSourcing() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <button
+                              onClick={() => setViewing(recordOf(strategy.id))}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                            >
                               <Eye className="w-4 h-4 text-gray-600" />
                               <span className="text-gray-700">View</span>
                             </button>
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <button
+                              onClick={() => setEditing(recordOf(strategy.id))}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                            >
                               <Edit className="w-4 h-4 text-gray-600" />
                               <span className="text-gray-700">Edit</span>
                             </button>
@@ -977,6 +1068,20 @@ export default function StrategicSourcing() {
         </div>
       </div>
 
+      <ViewStrategyModal
+        strategy={viewing}
+        onClose={() => setViewing(null)}
+        onEdit={(r) => {
+          setViewing(null)
+          setEditing(r)
+        }}
+      />
+      <EditStrategyModal
+        strategy={editing}
+        onClose={() => setEditing(null)}
+        onSaved={() => void loadStrategies()}
+      />
+
       {/* Strategic Sourcing Modals */}
       <CreateSourcingProjectModal
         isOpen={isCreateProjectModalOpen}
@@ -994,7 +1099,7 @@ export default function StrategicSourcing() {
               targetDate: data.endDate || null,
               details: data,
             })
-            alert('Sourcing project created.')
+            await loadStrategies()
           } catch (err: any) {
             alert(`Failed to create sourcing project: ${err?.message ?? 'Unknown error'}`)
           } finally {
@@ -1015,7 +1120,7 @@ export default function StrategicSourcing() {
               status: 'active',
               details: data,
             })
-            alert('Spend analysis saved.')
+            await loadStrategies()
           } catch (err: any) {
             alert(`Failed to save spend analysis: ${err?.message ?? 'Unknown error'}`)
           } finally {
@@ -1038,7 +1143,7 @@ export default function StrategicSourcing() {
               targetSavings: Number(data.targetSavings) || 0,
               details: data,
             })
-            alert('Sourcing strategy saved.')
+            await loadStrategies()
           } catch (err: any) {
             alert(`Failed to save strategy: ${err?.message ?? 'Unknown error'}`)
           } finally {
@@ -1072,7 +1177,7 @@ export default function StrategicSourcing() {
                 details: data,
               })
             }
-            alert('Implementation progress saved.')
+            await loadStrategies()
           } catch (err: any) {
             alert(`Failed to save implementation: ${err?.message ?? 'Unknown error'}`)
           } finally {

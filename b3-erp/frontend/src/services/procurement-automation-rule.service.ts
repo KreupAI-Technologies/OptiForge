@@ -20,6 +20,19 @@ export interface ProcurementAutomationRule {
   updatedAt?: string;
 }
 
+export interface ProcurementAutomationSettings {
+  confidenceThreshold: number;
+  learningMode: 'continuous' | 'scheduled' | 'manual';
+  anomalyDetection: boolean;
+  autoApproveUnderThreshold: boolean;
+  autoApproveThreshold: number;
+  supplierMatching: boolean;
+  predictiveOrdering: boolean;
+  contractRenewals: boolean;
+  updatedBy?: string | null;
+  updatedAt?: string;
+}
+
 export type UpsertAutomationRulePayload = Partial<
   Omit<ProcurementAutomationRule, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>
 > & { name: string; trigger: string };
@@ -83,6 +96,25 @@ export const procurementAutomationRuleService = {
   async deleteRule(id: string): Promise<void> {
     await request<void>(`/procurement/automation-rules/${id}`, {
       method: 'DELETE',
+    });
+  },
+
+  async getSettings(): Promise<ProcurementAutomationSettings> {
+    return request<ProcurementAutomationSettings>('/procurement/automation-rules/settings');
+  },
+
+  async updateSettings(
+    payload: Partial<ProcurementAutomationSettings>,
+  ): Promise<ProcurementAutomationSettings> {
+    return request<ProcurementAutomationSettings>('/procurement/automation-rules/settings', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async resetSettings(): Promise<ProcurementAutomationSettings> {
+    return request<ProcurementAutomationSettings>('/procurement/automation-rules/settings/reset', {
+      method: 'POST',
     });
   },
 };
