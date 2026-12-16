@@ -18,7 +18,12 @@ import {
   Info,
 } from 'lucide-react';
 import { SkillGap, SkillGapPriority, SkillGapStatus, SkillGapCategory, SkillType } from '@/types/skill';
-import { MOCK_SKILLS } from '@/services/skill.service';
+import apiClient from '@/lib/api-client';
+
+const errText = (e: any, fallback: string) => {
+  const m = e?.response?.data?.message;
+  return (Array.isArray(m) ? m.join('; ') : m) || e?.message || fallback;
+};
 
 const getPriorityConfig = (priority: SkillGapPriority) => {
   switch (priority) {
@@ -54,6 +59,58 @@ export default function SkillGapAnalysisPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [filterPriority, setFilterPriority] = useState<string>('');
+  const [reloadKey, setReloadKey] = useState(0);
+  const [panel, setPanel] = useState<{ gapId: string; kind: 'plan' | 'training' | 'candidates' } | null>(null);
+  const [planText, setPlanText] = useState('');
+  const [planDate, setPlanDate] = useState('');
+  const [programs, setPrograms] = useState<{ id: string; title: string }[]>([]);
+  const [programId, setProgramId] = useState('');
+  const [candidates, setCandidates] = useState<{ employeeId: string; name: string; level: number }[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const openPanel = async (gap: SkillGap, kind: 'plan' | 'training' | 'candidates') => {
+    setActionError(null);
+    if (panel?.gapId === gap.id && panel.kind === kind) { setPanel(null); return; }
+    setPanel({ gapId: gap.id, kind });
+    try {
+      if (kind === 'plan') {
+        setPlanText(gap.trainingPlan ?? '');
+        setPlanDate(gap.targetDate ? new Date(gap.targetDate).toISOString().slice(0, 10) : '');
+      } else if (kind === 'training') {
+        const rows: any[] = (await apiClient.get('/hr/training-programs')).data ?? [];
+        setPrograms(rows.map((r) => ({ id: r.id, title: r.title || r.programName || r.code || r.id })));
+        setProgramId('');
+      } else {
+        const [skills, employees] = await Promise.all([
+          apiClient.get('/hr/user-skills', { params: { skillId: gap.skillId } }).then((r) => (Array.isArray(r.data) ? r.data : [])),
+          apiClient.get('/hr/employees').then((r) => (Array.isArray(r.data) ? r.data : r.data?.data ?? [])).catch(() => []),
+        ]);
+        const names = new Map<string, string>((employees as any[]).map((e) => [e.id, [e.firstName, e.lastName].filter(Boolean).join(' ') || e.employeeCode || e.id]));
+        setCandidates(
+          (skills as any[])
+            .map((u) => ({ employeeId: u.employeeId, name: names.get(u.employeeId) ?? u.employeeId, level: Number(u.proficiencyLevel ?? 0) }))
+            .sort((a, b) => b.level - a.level),
+        );
+      }
+    } catch (e) {
+      setActionError(errText(e, 'Could not load the data'));
+    }
+  };
+
+  const saveGap = async (gap: SkillGap, patch: Record<string, unknown>) => {
+    setBusy(true);
+    setActionError(null);
+    try {
+      await apiClient.put(`/hr/skill-gaps/${gap.id}`, patch);
+      setPanel(null);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setActionError(errText(e, 'Could not save'));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -61,13 +118,7 @@ export default function SkillGapAnalysisPage() {
       setLoading(true);
       setLoadError(null);
       try {
-        const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-        const res = await fetch(`${base}/hr/user-skills`, {
-          headers: { 'x-company-id': 'test' },
-          cache: 'no-store',
-        });
-        if (!res.ok) throw new Error('Failed to load skill gaps');
-        const raw = await res.json();
+        const raw = (await apiClient.get('/hr/skill-gaps')).data;
         const rows: any[] = Array.isArray(raw) ? raw : (raw?.data ?? []);
         const mapped: SkillGap[] = rows.map((r) => ({
           id: r.id ?? r.skillId ?? '',
@@ -78,7 +129,7 @@ export default function SkillGapAnalysisPage() {
           roleName: r.roleName ?? r.role ?? '',
           departmentName: r.departmentName ?? r.department ?? '',
           skillId: r.skillId ?? r.id ?? '',
-          skill: MOCK_SKILLS.find((s) => s.code === (r.skillCode ?? r.code)),
+          skill: r.skill ?? undefined,
           requiredProficiencyLevel: r.requiredProficiencyLevel ?? 0,
           currentAverageProficiency: r.currentAverageProficiency ?? r.proficiencyLevel ?? 0,
           employeesWithSkill: r.employeesWithSkill ?? 0,
@@ -90,6 +141,7 @@ export default function SkillGapAnalysisPage() {
           trainingPlan: r.trainingPlan ?? '',
           targetDate: r.targetDate ? new Date(r.targetDate) : undefined,
           requiredCompetencies: r.requiredCompetencies ?? [],
+          relatedTrainingIds: r.relatedTrainingIds ?? [],
           status: r.status ?? SkillGapStatus.ACTIVE,
           createdAt: r.createdAt ? new Date(r.createdAt) : new Date(),
           updatedAt: r.updatedAt ? new Date(r.updatedAt) : new Date(),
@@ -97,7 +149,7 @@ export default function SkillGapAnalysisPage() {
         if (!cancelled) setSkillGaps(mapped);
       } catch (e) {
         if (!cancelled) {
-          setLoadError(e instanceof Error ? e.message : 'Failed to load');
+          setLoadError(errText(e, 'Failed to load skill gaps'));
           setSkillGaps([]);
         }
       } finally {
@@ -107,7 +159,7 @@ export default function SkillGapAnalysisPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredGaps = filterPriority
     ? skillGaps.filter((g) => g.priority === filterPriority)
@@ -353,16 +405,75 @@ export default function SkillGapAnalysisPage() {
 
                   {/* Action Buttons */}
                   <div className="mt-6 pt-4 border-t border-gray-100 flex items-center gap-3">
-                    <button className="px-4 py-2 bg-pink-600 text-white text-sm rounded-lg hover:bg-pink-700 transition-colors">
-                      Create Action Plan
+                    <button onClick={() => openPanel(gap, 'plan')} className="px-4 py-2 bg-pink-600 text-white text-sm rounded-lg hover:bg-pink-700 transition-colors">
+                      {gap.trainingPlan ? 'Edit Action Plan' : 'Create Action Plan'}
                     </button>
-                    <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
-                      Assign Training
+                    <button onClick={() => openPanel(gap, 'training')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                      Assign Training{gap.relatedTrainingIds?.length ? ` (${gap.relatedTrainingIds.length})` : ''}
                     </button>
-                    <button className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
+                    <button onClick={() => openPanel(gap, 'candidates')} className="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm rounded-lg hover:bg-gray-50 transition-colors">
                       View Candidates
                     </button>
                   </div>
+                  {panel?.gapId === gap.id && (
+                    <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
+                      {actionError && <p className="mb-2 text-red-600">{actionError}</p>}
+                      {panel.kind === 'plan' && (
+                        <div className="space-y-2">
+                          <textarea value={planText} onChange={(e) => setPlanText(e.target.value)} rows={4} placeholder="Steps to close the gap" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
+                          <label className="flex items-center gap-2 text-gray-700">
+                            Target date
+                            <input type="date" value={planDate} onChange={(e) => setPlanDate(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-1" />
+                          </label>
+                          <button
+                            disabled={busy || !planText.trim()}
+                            onClick={() => saveGap(gap, { trainingPlan: planText.trim(), targetDate: planDate || undefined })}
+                            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
+                          >
+                            Save Plan
+                          </button>
+                        </div>
+                      )}
+                      {panel.kind === 'training' && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select value={programId} onChange={(e) => setProgramId(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2">
+                            <option value="">Select a training programme</option>
+                            {programs.filter((p) => !gap.relatedTrainingIds?.includes(p.id)).map((p) => (
+                              <option key={p.id} value={p.id}>{p.title}</option>
+                            ))}
+                          </select>
+                          <button
+                            disabled={busy || !programId}
+                            onClick={() => saveGap(gap, { relatedTrainingIds: [...(gap.relatedTrainingIds ?? []), programId] })}
+                            className="px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 disabled:opacity-50"
+                          >
+                            Assign
+                          </button>
+                          {!!gap.relatedTrainingIds?.length && (
+                            <p className="w-full text-gray-600">
+                              Assigned: {gap.relatedTrainingIds.map((id) => programs.find((p) => p.id === id)?.title ?? id).join(', ')}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      {panel.kind === 'candidates' && (
+                        candidates.length === 0 ? (
+                          <p className="text-gray-600">No employee has this skill recorded yet.</p>
+                        ) : (
+                          <ul className="divide-y divide-gray-200">
+                            {candidates.map((c) => (
+                              <li key={c.employeeId} className="flex items-center justify-between py-1">
+                                <span>{c.name}</span>
+                                <span className={c.level >= gap.requiredProficiencyLevel ? 'text-green-700' : 'text-amber-700'}>
+                                  Level {c.level} / {gap.requiredProficiencyLevel}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

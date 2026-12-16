@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { HrPagesService } from '@/services/hr-pages.service';
+import { useAuth } from '@/context/AuthContext';
 import {
     ClipboardList,
     Plus,
@@ -31,18 +32,37 @@ export default function TimesheetEntryPage() {
 
     const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+    const { user } = useAuth();
     const [entries, setEntries] = useState<TimesheetEntry[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [sheet, setSheet] = useState<{ id: string; status: string } | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+
+    const mondayOf = (d: Date) => {
+        const m = new Date(d);
+        const day = m.getDay();
+        m.setDate(m.getDate() - day + (day === 0 ? -6 : 1));
+        return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-${String(m.getDate()).padStart(2, '0')}`;
+    };
+    const weekKey = mondayOf(selectedWeek);
+    const me = user?.fullName || user?.username || '';
+    const locked = !!sheet && ['submitted', 'approved'].includes(String(sheet.status).toLowerCase());
 
     useEffect(() => {
       let cancelled = false;
       (async () => {
         setIsLoading(true);
         setLoadError(null);
+        setNotice(null);
         try {
           const rows = await HrPagesService.timesheets<any[]>();
-          if (!cancelled) setEntries(Array.isArray(rows) ? (rows as any) : []);
+          const mine = (Array.isArray(rows) ? rows : []).find((t) => t.week === weekKey && (!me || !t.employeeName || t.employeeName === me));
+          if (!cancelled) {
+            setSheet(mine ? { id: mine.id, status: mine.status ?? 'pending' } : null);
+            setEntries(Array.isArray(mine?.entries) ? mine.entries : []);
+          }
         } catch (err) {
           if (!cancelled) {
             setLoadError(err instanceof Error ? err.message : 'Failed to load data');
@@ -53,7 +73,40 @@ export default function TimesheetEntryPage() {
         }
       })();
       return () => { cancelled = true; };
-    }, []);
+    }, [weekKey, me]);
+
+    const submitWeek = async () => {
+        const valid = entries.filter((e) => e.hours > 0);
+        if (valid.length === 0) { setLoadError('Add at least one entry with hours before submitting'); return; }
+        if (valid.some((e) => !e.project || !e.task)) { setLoadError('Every entry needs a project and a task'); return; }
+        const outside = valid.filter((e) => mondayOf(new Date(`${e.date}T12:00:00`)) !== weekKey);
+        if (outside.length) { setLoadError('All entries must fall in the selected week'); return; }
+        const total = valid.reduce((sum, e) => sum + e.hours, 0);
+        const payload = {
+            employeeName: me || undefined,
+            employeeId: user?.id,
+            week: weekKey,
+            weekPeriod: `${weekDates[0].toISOString().slice(0, 10)} to ${weekDates[6].toISOString().slice(0, 10)}`,
+            totalHours: total,
+            regularHours: Math.min(total, 40),
+            overtimeHours: Math.max(0, total - 40),
+            projectCount: new Set(valid.map((e) => e.project)).size,
+            submittedDate: new Date().toISOString().slice(0, 10),
+            entries: valid.map((e) => ({ ...e, status: 'Submitted' })),
+            status: 'submitted',
+        };
+        setSaving(true); setLoadError(null);
+        try {
+            const saved: any = sheet ? await HrPagesService.updateTimesheet(sheet.id, payload) : await HrPagesService.createTimesheet(payload);
+            setSheet({ id: saved?.id ?? sheet?.id, status: 'submitted' });
+            setEntries(payload.entries as TimesheetEntry[]);
+            setNotice(`Submitted ${total}h for the week for approval`);
+        } catch (err) {
+            setLoadError(err instanceof Error ? err.message : 'Could not submit the timesheet');
+        } finally {
+            setSaving(false);
+        }
+    };
 
     const projects = ['ERP Implementation', 'Client Support', 'Training', 'Internal Tools', 'R&D'];
     const tasks = ['Frontend Development', 'Backend Development', 'Testing', 'Bug Fixes', 'Code Review', 'Documentation', 'Team Meeting'];
@@ -89,7 +142,7 @@ export default function TimesheetEntryPage() {
     const addEntry = () => {
         const newEntry: TimesheetEntry = {
             id: Date.now().toString(),
-            date: new Date().toISOString().split('T')[0],
+            date: weekDates[0].toISOString().split('T')[0],
             project: '',
             task: '',
             hours: 0,
@@ -128,12 +181,16 @@ export default function TimesheetEntryPage() {
                             <Plus className="w-4 h-4" />
                             Add Entry
                         </button>
-                        <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <button onClick={submitWeek} disabled={saving || locked} title={locked ? `This week is ${sheet?.status}` : undefined} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg transition-colors">
                             <Save className="w-4 h-4" />
-                            Submit Week
+                            {saving ? 'Submitting…' : 'Submit Week'}
                         </button>
                     </div>
                 </div>
+
+                {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
+                {loadError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
+                {notice && (<div className="rounded-lg border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-300">{notice}</div>)}
 
                 <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-gray-700">
                     <div className="flex items-center justify-between mb-4">
@@ -191,7 +248,7 @@ export default function TimesheetEntryPage() {
                     </div>
                     <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
                         <p className="text-purple-400 text-sm">Status</p>
-                        <p className="text-3xl font-bold text-white">Draft</p>
+                        <p className="text-3xl font-bold text-white capitalize">{sheet ? sheet.status : 'Draft'}</p>
                     </div>
                 </div>
 

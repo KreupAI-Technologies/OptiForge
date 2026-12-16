@@ -14,6 +14,7 @@ import {
     ChevronRight
 } from 'lucide-react';
 import { TimesheetService } from '@/services/timesheet.service';
+import { exportToCsv } from '@/lib/export';
 
 interface ProjectHours {
     id: string;
@@ -40,7 +41,7 @@ export default function ProjectHoursPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-    const [selectedMonth, setSelectedMonth] = useState('2025-01');
+    const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
 
     const [projects, setProjects] = useState<ProjectHours[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -144,7 +145,11 @@ export default function ProjectHoursPage() {
                             onChange={(e) => setSelectedMonth(e.target.value)}
                             className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         />
-                        <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        <button
+                            onClick={() => exportToCsv(`project-hours-${selectedMonth}`, filteredProjects.map(({ tasks, ...p }) => ({ ...p, tasks: tasks.map((t) => `${t.taskName} (${t.assignedTo}): ${t.hours}h`).join('; ') })))}
+                            disabled={filteredProjects.length === 0}
+                            className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white rounded-lg transition-colors"
+                        >
                             <Download className="w-4 h-4" />
                             Export
                         </button>

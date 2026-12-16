@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { BarChart3, TrendingUp, Users, Calendar, MapPin, CreditCard, Download, FileText } from 'lucide-react';
 import { HrExpensesService } from '@/services/hr-expenses.service';
+import { exportToCsv } from '@/lib/export';
 
 interface DeptRow { name: string; trips: number; expenses: number; avgCost: number }
 interface TravelerRow { name: string; trips: number; expenses: number }
@@ -127,6 +128,16 @@ export default function Page() {
     };
   }, []);
 
+  const exportReport = () => {
+    const rows = [
+      ...Object.entries(travelStats).map(([metric, value]) => ({ section: 'Summary', name: metric, trips: '', expenses: value })),
+      ...departmentData.map((d) => ({ section: 'Department', name: d.name, trips: d.trips, expenses: d.expenses })),
+      ...topTravelers.map((t) => ({ section: 'Traveller', name: t.name, trips: t.trips, expenses: t.expenses })),
+      ...topDestinations.map((d) => ({ section: 'Destination', name: d.city, trips: d.trips, expenses: d.expenses })),
+    ];
+    exportToCsv(`travel-report-${new Date().toISOString().slice(0, 10)}`, rows);
+  };
+
   return (
     <div className="p-6">
       {loadError && <div className="text-red-500 text-sm mb-2">{loadError}</div>}
@@ -171,11 +182,11 @@ export default function Page() {
             </select>
           </div>
           <div className="md:col-span-2 flex items-end gap-2">
-            <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <button onClick={exportReport} className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
               <Download className="h-4 w-4" />
               Export Excel
             </button>
-            <button className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
+            <button onClick={() => window.print()} className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium text-sm">
               <FileText className="h-4 w-4" />
               Generate PDF
             </button>
