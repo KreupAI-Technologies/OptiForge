@@ -3,6 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
+import apiClient from '@/lib/api-client';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/services/warehouse-task.service';
 import { ArrowLeft, Search, Truck, MapPin, Clock, AlertTriangle, CheckCircle, Package, Filter, Eye } from 'lucide-react';
 
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
@@ -33,6 +36,31 @@ export default function YardManagementPage() {
 
   const [yardVehicles, setYardVehicles] = useState<YardVehicle[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const { toast } = useToast();
+  const [assigning, setAssigning] = useState<{ vehicle: YardVehicle; doors: { doorNo: string; doorName: string | null; type: string }[]; doorNo: string } | null>(null);
+
+  const openAssign = async (vehicle: YardVehicle) => {
+    try {
+      const doors = (await LogisticsService.getDockDoors({ status: 'available' })) as any[];
+      setAssigning({ vehicle, doors, doorNo: doors[0]?.doorNo ?? '' });
+    } catch (err) {
+      toast({ title: 'Could not load dock doors', description: apiErrorMessage(err), variant: 'destructive' });
+    }
+  };
+
+  /** Sends the vehicle to the chosen dock door (the door becomes occupied). */
+  const handleAssignDock = async () => {
+    if (!assigning?.doorNo) return;
+    try {
+      await apiClient.post(`/logistics/yard-vehicles/${assigning.vehicle.id}/assign-dock`, { doorNo: assigning.doorNo });
+      toast({ title: `${assigning.vehicle.vehicleNo} sent to dock ${assigning.doorNo}`, variant: 'success' });
+      setAssigning(null);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      toast({ title: 'Could not assign the dock', description: apiErrorMessage(err), variant: 'destructive' });
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -64,7 +92,7 @@ export default function YardManagementPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const yardStats = {
     total: yardVehicles.length,
@@ -293,8 +321,8 @@ export default function YardManagementPage() {
                 <Eye className="w-4 h-4" />
                 View Details
               </button>
-              {vehicle.status === 'waiting' && (
-                <button className="px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 font-medium text-sm">
+              {(vehicle.status === 'waiting' || vehicle.status === 'checked-in') && (
+                <button onClick={() => openAssign(vehicle)} className="px-4 py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 font-medium text-sm">
                   Assign Dock
                 </button>
               )}
@@ -321,6 +349,35 @@ export default function YardManagementPage() {
         </div>
       </div>
       {details && <RecordDetailsDialog title="Yard vehicle" record={details} onClose={() => setDetails(null)} />}
-      </div>
+        {assigning && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
+          <div className="w-full max-w-md rounded-xl bg-white p-4">
+            <h2 className="text-lg font-bold mb-3">Assign a dock to {assigning.vehicle.vehicleNo}</h2>
+            {assigning.doors.length === 0 ? (
+              <p className="text-sm text-gray-600">No dock door is available right now.</p>
+            ) : (
+              <select
+                value={assigning.doorNo}
+                onChange={(e) => setAssigning({ ...assigning, doorNo: e.target.value })}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2"
+                aria-label="Dock door"
+              >
+                {assigning.doors.map((d) => (
+                  <option key={d.doorNo} value={d.doorNo}>
+                    {d.doorNo} {d.doorName ? `- ${d.doorName}` : ''} ({d.type})
+                  </option>
+                ))}
+              </select>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <button onClick={() => setAssigning(null)} className="px-4 py-2 border border-gray-300 rounded-lg">Cancel</button>
+              <button onClick={handleAssignDock} disabled={!assigning.doorNo} className="px-4 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50">
+                Assign
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

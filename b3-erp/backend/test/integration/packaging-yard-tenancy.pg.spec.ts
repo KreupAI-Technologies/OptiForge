@@ -125,4 +125,29 @@ describePg('packaging and yard screens are company-scoped', () => {
     expect(await as(A, () => crossDock.findAll())).toEqual([]);
     expect((await as(B, () => yard.findAll())).map((v) => v.vehicleNo)).toEqual(['KA-01']);
   });
+
+  it('assigns a waiting vehicle to an available dock door once', async () => {
+    const door = await as(A, () => doors.create({ doorNo: 'A-DOCK-1' }));
+    const v1 = await as(A, () =>
+      ds.getRepository(YardVehicle).save({ vehicleNo: 'MH-01', status: 'waiting', carrierName: 'Fast' }),
+    );
+    const v2 = await as(A, () =>
+      ds.getRepository(YardVehicle).save({ vehicleNo: 'MH-02', status: 'waiting' }),
+    );
+    const assigned = await as(A, () => yard.assignDock(v1.id, { doorNo: 'A-DOCK-1' }));
+    expect(assigned).toMatchObject({ status: 'at-dock', dockAssigned: 'A-DOCK-1' });
+    const d = await as(A, () => ds.getRepository(DockDoor).findOneByOrFail({ id: door.id }));
+    expect(d).toMatchObject({ status: 'occupied', currentVehicle: 'MH-01', carrier: 'Fast' });
+    // The door is taken, and the first vehicle is no longer waiting.
+    await expect(as(A, () => yard.assignDock(v2.id, { doorNo: 'A-DOCK-1' }))).rejects.toThrow(
+      /occupied/,
+    );
+    await expect(as(A, () => yard.assignDock(v1.id, { doorNo: 'A-DOCK-1' }))).rejects.toThrow(
+      /at-dock/,
+    );
+    // Another company's door doesn't exist for A.
+    await expect(as(A, () => yard.assignDock(v2.id, { doorNo: 'B-01' }))).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
 });

@@ -79,7 +79,6 @@
   "app/(modules)/logistics/delivery-confirmation/page.tsx": 2,
   "app/(modules)/logistics/planning/consolidation/page.tsx": 3,
   "app/(modules)/logistics/planning/dispatch/page.tsx": 3,
-  "app/(modules)/logistics/warehouse/yard/page.tsx": 1,
   "app/(modules)/support/analytics/csat/page.tsx": 2,
   "app/(modules)/support/analytics/frt/page.tsx": 2,
   "app/(modules)/support/analytics/resolution/page.tsx": 2,
