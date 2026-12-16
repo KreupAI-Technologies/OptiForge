@@ -12,6 +12,7 @@ import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.ser
 import { PostingKey } from '../posting/posting-keys';
 import { CreateInvoiceDto, UpdateInvoiceDto, InvoiceResponseDto } from '../dto';
 import { PaymentReminderService } from './payment-reminder.service';
+import { CreditControlService } from './credit-control.service';
 
 const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,6 +34,7 @@ export class InvoiceService {
     private readonly dataSource: DataSource,
     private readonly ledger: LedgerPostingService,
     @Optional() private readonly reminders?: PaymentReminderService,
+    @Optional() private readonly credit?: CreditControlService,
   ) {}
 
   async create(createDto: CreateInvoiceDto): Promise<InvoiceResponseDto> {
@@ -325,8 +327,16 @@ export class InvoiceService {
     return this.findOne(id);
   }
 
+  /** Approving a sales invoice checks the customer's credit limit against open receivables. */
   async approve(id: string): Promise<InvoiceResponseDto> {
-    await this.transition(id, [InvoiceStatus.SUBMITTED], InvoiceStatus.APPROVED, 'approve');
+    await this.dataSource.transaction(async (manager) => {
+      const invoice = await this.lock(manager, id);
+      if (invoice.status !== InvoiceStatus.SUBMITTED) {
+        throw new BadRequestException(`Cannot approve an invoice in status ${invoice.status}`);
+      }
+      await this.credit?.assertInvoiceWithinLimit(manager, invoice);
+      await manager.update(Invoice, { id }, { status: InvoiceStatus.APPROVED });
+    });
     return this.findOne(id);
   }
 

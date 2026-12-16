@@ -23,6 +23,7 @@ import {
   JournalEntryResponseDto,
 } from '../dto';
 
+import { assertPostingPeriodOpen } from './financial-period.service';
 @Injectable()
 export class JournalEntryService {
   constructor(
@@ -354,6 +355,8 @@ export class JournalEntryService {
       referenceNumber: string;
     },
   ): Promise<void> {
+    // Nothing posts into a closed or locked period (GAP-23).
+    await assertPostingPeriodOpen(manager, journalEntry.postingDate);
     journalEntry.lines = await manager.find(JournalEntryLine, {
       where: { journalEntryId: journalEntry.id },
       order: { lineNumber: 'ASC' },

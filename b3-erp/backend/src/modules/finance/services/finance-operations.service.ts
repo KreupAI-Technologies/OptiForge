@@ -1,12 +1,19 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { StandardCost, VarianceAnalysis, WIPAccounting, CostCenter } from '../entities/cost-accounting.entity';
 import { AnticipatedReceipt, AnticipatedPayment } from '../entities/cash-flow.entity';
-import { FinancialYear, FinancialPeriod } from '../entities/financial-period.entity';
+import { FinancialYear, FinancialPeriod, PeriodStatus } from '../entities/financial-period.entity';
+import { FinancialPeriodService } from './financial-period.service';
 import { ChartOfAccounts } from '../entities/chart-of-accounts.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
 import { Invoice, InvoiceType } from '../entities/invoice.entity';
+
+/** Fields only the period-control actions may set. */
+function withoutControl(data: any): any {
+  const { status, closedBy, closedAt, openedBy, openedAt, ...rest } = data || {};
+  return rest;
+}
 
 function stripMeta(data: any): any {
   const { id, createdAt, updatedAt, ...rest } = data || {};
@@ -33,6 +40,7 @@ export class FinanceOperationsService {
     @InjectRepository(ChartOfAccounts) private readonly coaRepo: Repository<ChartOfAccounts>,
     @InjectRepository(JournalEntry) private readonly journalRepo: Repository<JournalEntry>,
     @InjectRepository(Invoice) private readonly invoiceRepo: Repository<Invoice>,
+    private readonly periods: FinancialPeriodService,
   ) {}
 
   // ---- Standard costs ----
@@ -126,13 +134,17 @@ export class FinanceOperationsService {
     if (!r) throw new NotFoundException(`Financial year ${id} not found`);
     return r;
   }
-  createFinancialYear(d: any) { return this.yearRepo.save(this.yearRepo.create(stripMeta(d))); }
+  createFinancialYear(d: any) {
+    return this.yearRepo.save(this.yearRepo.create({ ...withoutControl(stripMeta(d)), status: PeriodStatus.OPEN }));
+  }
   async updateFinancialYear(id: string, d: any) {
     const r = await this.yearRepo.findOne({ where: { id } });
     if (!r) throw new NotFoundException(`Financial year ${id} not found`);
-    Object.assign(r, stripMeta(d)); return this.yearRepo.save(r);
+    Object.assign(r, withoutControl(stripMeta(d))); return this.yearRepo.save(r);
   }
   async deleteFinancialYear(id: string) {
+    const periods = await this.periodRepo.find({ where: { financialYearId: id } });
+    for (const p of periods) await this.periods.assertDeletable(p.id);
     const res = await this.yearRepo.delete(id);
     if (!res.affected) throw new NotFoundException(`Financial year ${id} not found`);
   }
@@ -148,11 +160,21 @@ export class FinanceOperationsService {
     if (!r) throw new NotFoundException(`Financial period ${id} not found`);
     return r;
   }
-  createFinancialPeriod(d: any) { return this.periodRepo.save(this.periodRepo.create(stripMeta(d))); }
+  /** A new period starts open; status changes only through close / lock / reopen. */
+  createFinancialPeriod(d: any) {
+    return this.periodRepo.save(this.periodRepo.create({ ...withoutControl(stripMeta(d)), status: PeriodStatus.OPEN }));
+  }
   async updateFinancialPeriod(id: string, d: any) {
-    const r = await this.getFinancialPeriod(id); Object.assign(r, stripMeta(d)); return this.periodRepo.save(r);
+    const r = await this.getFinancialPeriod(id);
+    const change = withoutControl(stripMeta(d));
+    if (r.status !== PeriodStatus.OPEN && (change.startDate || change.endDate)) {
+      throw new BadRequestException(`${r.periodName} is ${r.status.toLowerCase()}; its dates cannot change`);
+    }
+    Object.assign(r, change);
+    return this.periodRepo.save(r);
   }
   async deleteFinancialPeriod(id: string) {
+    await this.periods.assertDeletable(id);
     const res = await this.periodRepo.delete(id);
     if (!res.affected) throw new NotFoundException(`Financial period ${id} not found`);
   }
