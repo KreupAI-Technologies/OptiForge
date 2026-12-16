@@ -1,14 +1,30 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { PurchaseInvoice, PurchaseInvoiceStatus, MatchingStatus } from '../entities/purchase-invoice.entity';
-import { CreatePurchaseInvoiceDto, UpdatePurchaseInvoiceDto, PurchaseInvoiceResponseDto } from '../dto';
+import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { TransactionType } from '../../finance/entities/general-ledger.entity';
+import { JournalEntry } from '../../finance/entities/journal-entry.entity';
+import { LedgerPostingService, PostingLine } from '../../finance/posting/ledger-posting.service';
+import { PostingKey } from '../../finance/posting/posting-keys';
+import {
+  InvoiceType,
+  PurchaseInvoice,
+  PurchaseInvoiceStatus,
+  MatchingStatus,
+} from '../entities/purchase-invoice.entity';
+import {
+  CreatePurchaseInvoiceDto,
+  UpdatePurchaseInvoiceDto,
+  PurchaseInvoiceResponseDto,
+} from '../dto';
 
 @Injectable()
 export class PurchaseInvoiceService {
   constructor(
     @InjectRepository(PurchaseInvoice)
     private readonly invoiceRepository: Repository<PurchaseInvoice>,
+    private readonly dataSource: DataSource,
+    private readonly ledger: LedgerPostingService,
   ) {}
 
   async create(createDto: CreatePurchaseInvoiceDto): Promise<PurchaseInvoiceResponseDto> {
@@ -46,7 +62,7 @@ export class PurchaseInvoiceService {
 
     query.orderBy('invoice.createdAt', 'DESC');
     const invoices = await query.getMany();
-    return invoices.map(inv => this.mapToResponse(inv));
+    return invoices.map((inv) => this.mapToResponse(inv));
   }
 
   async findOne(id: string): Promise<PurchaseInvoiceResponseDto> {
@@ -57,7 +73,10 @@ export class PurchaseInvoiceService {
     return this.mapToResponse(invoice);
   }
 
-  async update(id: string, updateDto: UpdatePurchaseInvoiceDto): Promise<PurchaseInvoiceResponseDto> {
+  async update(
+    id: string,
+    updateDto: UpdatePurchaseInvoiceDto,
+  ): Promise<PurchaseInvoiceResponseDto> {
     const invoice = await this.invoiceRepository.findOne({ where: { id } });
     if (!invoice) {
       throw new NotFoundException(`Purchase Invoice with ID ${id} not found`);
@@ -116,22 +135,122 @@ export class PurchaseInvoiceService {
     return this.mapToResponse(updated);
   }
 
+  /**
+   * Posts an approved supplier invoice (GAP-14): clears Goods Received Not
+   * Invoiced for the receipts it covers (the price difference goes to
+   * purchase price variance), takes GST as input credit and credits the
+   * supplier. Debit and credit notes post the reverse. Exactly once, in the
+   * same transaction that marks it posted.
+   */
   async postToAccounting(id: string): Promise<PurchaseInvoiceResponseDto> {
-    const invoice = await this.invoiceRepository.findOne({ where: { id } });
-    if (!invoice) {
-      throw new NotFoundException(`Purchase Invoice with ID ${id} not found`);
+    const actor = TenantContext.current()?.username ?? 'system';
+    await this.dataSource.transaction(async (manager) => {
+      const invoice = await manager.findOne(PurchaseInvoice, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!invoice) {
+        throw new NotFoundException(`Purchase Invoice with ID ${id} not found`);
+      }
+      if (!invoice.isApproved) {
+        throw new BadRequestException('Invoice must be approved before posting to accounting');
+      }
+      if (invoice.isPostedToAccounting) {
+        throw new BadRequestException('Invoice is already posted to accounting');
+      }
+      const journal = await this.ledger.post(manager, {
+        sourceType: 'Purchase Invoice',
+        sourceId: invoice.id,
+        reference: invoice.internalInvoiceNumber,
+        date: new Date(invoice.invoiceDate),
+        description: `Supplier invoice ${invoice.vendorInvoiceNumber ?? invoice.internalInvoiceNumber} - ${invoice.vendorName}`,
+        transactionType: TransactionType.INVOICE,
+        lines: await this.postingLines(manager, invoice),
+        postedBy: actor,
+      });
+      await manager.update(
+        PurchaseInvoice,
+        { id },
+        {
+          isPostedToAccounting: true,
+          accountingPostedAt: new Date(),
+          accountingPostedBy: actor,
+          journalEntryId: journal.id,
+          journalEntryNumber: journal.journalNumber,
+          status: PurchaseInvoiceStatus.POSTED,
+        },
+      );
+    });
+    return this.findOne(id);
+  }
+
+  async postingLines(manager: EntityManager, invoice: PurchaseInvoice): Promise<PostingLine[]> {
+    const n = (v: unknown) => Number(v ?? 0) || 0;
+    const rate = n(invoice.exchangeRate) || 1;
+    const taxable = n(invoice.taxableAmount) || n(invoice.subtotal) - n(invoice.discountAmount);
+    const gst =
+      n(invoice.cgstAmount) + n(invoice.sgstAmount) + n(invoice.igstAmount) + n(invoice.cessAmount);
+    const tax = gst || n(invoice.totalTaxAmount);
+    const charges =
+      n(invoice.shippingCharges) + n(invoice.otherCharges) + n(invoice.roundOffAmount);
+    const tcs = n(invoice.tcsAmount);
+    const tds = n(invoice.tdsAmount);
+    const total = n(invoice.totalAmount);
+    if (Math.abs(taxable + tax + charges + tcs - total) > 0.05) {
+      throw new BadRequestException(
+        `Invoice ${invoice.internalInvoiceNumber}: taxable ${taxable} + tax ${tax} + charges ${charges} + TCS ${tcs} is not the total ${total}`,
+      );
     }
+    const party = { partyId: invoice.vendorId, partyName: invoice.vendorName, partyType: 'Vendor' };
 
-    if (!invoice.isApproved) {
-      throw new BadRequestException('Invoice must be approved before posting to accounting');
+    // Value the covered receipts put into GRNI (only receipts actually posted count).
+    const grnIds = (invoice.goodsReceipts ?? []).map((g) => g.grnId).filter(Boolean);
+    const receipts = grnIds.length
+      ? await manager.find(JournalEntry, {
+          where: { sourceType: 'Goods Receipt', sourceId: In(grnIds) },
+        })
+      : [];
+    const received = receipts.reduce((sum, j) => sum + n(j.totalDebit), 0);
+
+    const goods: PostingLine[] = receipts.length
+      ? [
+          {
+            key: PostingKey.GRNI,
+            debit: received / rate,
+            description: 'Clear goods received not invoiced',
+          },
+          {
+            key: PostingKey.PURCHASE_PRICE_VARIANCE,
+            debit: taxable - received / rate,
+            description: 'Purchase price variance',
+          },
+        ]
+      : [{ key: PostingKey.PURCHASE_EXPENSE, debit: taxable, description: 'Purchases' }];
+    const lines: PostingLine[] = [
+      ...goods,
+      { key: PostingKey.GST_INPUT, debit: tax, description: 'GST input credit' },
+      {
+        key: PostingKey.PURCHASE_EXPENSE,
+        debit: charges,
+        description: 'Freight, charges and round-off',
+      },
+      { key: PostingKey.TDS_RECEIVABLE, debit: tcs, description: 'TCS paid' },
+      { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS deducted' },
+      { key: PostingKey.ACCOUNTS_PAYABLE, credit: total - tds, ...party },
+    ].map((l) => ({
+      ...l,
+      // Ledger is in the company's currency.
+      debit: l.debit !== undefined ? l.debit * rate : undefined,
+      credit: l.credit !== undefined ? l.credit * rate : undefined,
+    }));
+    if (
+      invoice.invoiceType === InvoiceType.DEBIT_NOTE ||
+      invoice.invoiceType === InvoiceType.CREDIT_NOTE
+    ) {
+      // A note from or to the supplier reduces what is owed: the same entry reversed.
+      return lines.map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
     }
-
-    invoice.isPostedToAccounting = true;
-    invoice.accountingPostedAt = new Date();
-    invoice.status = PurchaseInvoiceStatus.POSTED;
-
-    const updated = await this.invoiceRepository.save(invoice);
-    return this.mapToResponse(updated);
+    return lines;
   }
 
   async getPendingInvoices(): Promise<any[]> {
@@ -143,7 +262,7 @@ export class PurchaseInvoiceService {
       ],
     });
 
-    return invoices.map(inv => ({
+    return invoices.map((inv) => ({
       id: inv.id,
       internalInvoiceNumber: inv.internalInvoiceNumber,
       vendorInvoiceNumber: inv.vendorInvoiceNumber,

@@ -3,8 +3,20 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository, DataSource } from 'typeorm';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { InvoiceService } from '../../src/modules/finance/services/invoice.service';
-import { Invoice, InvoiceLine, InvoiceStatus } from '../../src/modules/finance/entities/invoice.entity';
+import {
+  Invoice,
+  InvoiceLine,
+  InvoiceStatus,
+} from '../../src/modules/finance/entities/invoice.entity';
 import { createMockRepository } from '../utils/test-setup';
+import { LedgerPostingService } from '../../src/modules/finance/posting/ledger-posting.service';
+
+jest.mock('../../src/common/numbering', () => ({
+  nextSequentialNumber: jest.fn(
+    async (_m: unknown, _e: unknown, _c: unknown, o: { prefix: string; width: number }) =>
+      `${o.prefix}${'1'.padStart(o.width, '0')}`,
+  ),
+}));
 
 describe('InvoiceService', () => {
   let service: InvoiceService;
@@ -23,6 +35,7 @@ describe('InvoiceService', () => {
         { provide: getRepositoryToken(Invoice), useValue: invoiceRepo },
         { provide: getRepositoryToken(InvoiceLine), useValue: lineRepo },
         { provide: DataSource, useValue: dataSource },
+        { provide: LedgerPostingService, useValue: { post: jest.fn() } },
       ],
     }).compile();
     service = module.get(InvoiceService);
@@ -57,9 +70,7 @@ describe('InvoiceService', () => {
 
       const result = await service.create(dto);
 
-      const createCall = manager.create.mock.calls.find(
-        (c) => c[1].subtotal !== undefined,
-      );
+      const createCall = manager.create.mock.calls.find((c) => c[1].subtotal !== undefined);
       const createdInvoice = createCall![1];
       expect(createdInvoice.subtotal).toBe(240);
       expect(createdInvoice.taxAmount).toBe(18);
@@ -86,7 +97,9 @@ describe('InvoiceService', () => {
   describe('update / remove guards', () => {
     it('blocks updating a posted invoice', async () => {
       invoiceRepo.findOne.mockResolvedValue({ id: 'inv-1', isPosted: true } as any);
-      await expect(service.update('inv-1', {} as any)).rejects.toThrow('Cannot update posted invoice');
+      await expect(service.update('inv-1', {} as any)).rejects.toThrow(
+        'Cannot update posted invoice',
+      );
     });
 
     it('blocks removing a posted invoice', async () => {
@@ -95,21 +108,8 @@ describe('InvoiceService', () => {
     });
   });
 
-  describe('postToGL', () => {
-    it('marks the invoice posted with a timestamp', async () => {
-      const inv: any = { id: 'inv-1', isPosted: false, lines: [] };
-      invoiceRepo.findOne.mockResolvedValue(inv);
-      invoiceRepo.save.mockResolvedValue(inv);
-      await service.postToGL('inv-1');
-      expect(inv.isPosted).toBe(true);
-      expect(inv.postedAt).toBeInstanceOf(Date);
-    });
-
-    it('rejects double-posting', async () => {
-      invoiceRepo.findOne.mockResolvedValue({ id: 'inv-1', isPosted: true, lines: [] } as any);
-      await expect(service.postToGL('inv-1')).rejects.toThrow('Invoice already posted');
-    });
-  });
+  // postToGL: ledger lines, status checks and posting once are covered by
+  // test/integration/ledger-posting.pg.spec.ts on a real database.
 
   describe('getOutstandingBalance', () => {
     it('returns raw SUM result and defaults null to 0', async () => {

@@ -1,3 +1,4 @@
+import { FinanceModule } from '../finance/finance.module';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WorkflowModule } from '../workflow/workflow.module';
@@ -159,6 +160,8 @@ import { ProcurementNcr } from './entities/procurement-ncr.entity';
       SupplierDiversityProgram,
     ]),
     forwardRef(() => WorkflowModule),
+    // LedgerPostingService: goods receipts post to the ledger (GAP-14).
+    forwardRef(() => FinanceModule),
     // EmailService for scheduled reports + automation-rule alerts.
     NotificationsModule,
   ],

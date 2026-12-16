@@ -5,6 +5,15 @@ import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { PaymentService } from '../../src/modules/finance/services/payment.service';
 import { Payment, PaymentStatus } from '../../src/modules/finance/entities/payment.entity';
 import { createMockRepository } from '../utils/test-setup';
+import { LedgerPostingService } from '../../src/modules/finance/posting/ledger-posting.service';
+
+// Numbers come from the locked per-company series (covered by the pg specs).
+jest.mock('../../src/common/numbering', () => ({
+  nextSequentialNumber: jest.fn(
+    async (_m: unknown, _e: unknown, _c: unknown, o: { prefix: string; width: number }) =>
+      `${o.prefix}${'5'.padStart(o.width, '0')}`,
+  ),
+}));
 
 describe('PaymentService', () => {
   let service: PaymentService;
@@ -16,7 +25,19 @@ describe('PaymentService', () => {
       providers: [
         PaymentService,
         { provide: getRepositoryToken(Payment), useValue: repo },
-        { provide: DataSource, useValue: { transaction: jest.fn() } },
+        {
+          provide: DataSource,
+          // create() runs in a transaction; hand it a manager over the mocked repository.
+          useValue: {
+            transaction: jest.fn((cb: any) =>
+              cb({
+                create: (_e: unknown, d: any) => repo.create(d),
+                save: (_e: unknown, d: any) => repo.save(d),
+              }),
+            ),
+          },
+        },
+        { provide: LedgerPostingService, useValue: { post: jest.fn() } },
       ],
     }).compile();
     service = module.get(PaymentService);
@@ -39,7 +60,6 @@ describe('PaymentService', () => {
           isReconciled: false,
         }),
       );
-      // PAY prefix + zero-padded (count+1)
       expect(result.paymentNumber).toMatch(/^PAY-\d{4}-000005$/);
     });
 
@@ -66,22 +86,8 @@ describe('PaymentService', () => {
     });
   });
 
-  describe('postToGL', () => {
-    it('marks posted, stamps date and sets PROCESSED status', async () => {
-      const p: any = { id: 'p1', isPosted: false };
-      repo.findOne.mockResolvedValue(p);
-      repo.save.mockResolvedValue(p);
-      await service.postToGL('p1');
-      expect(p.isPosted).toBe(true);
-      expect(p.status).toBe(PaymentStatus.PROCESSED);
-      expect(p.postedAt).toBeInstanceOf(Date);
-    });
-
-    it('rejects double posting', async () => {
-      repo.findOne.mockResolvedValue({ id: 'p1', isPosted: true } as any);
-      await expect(service.postToGL('p1')).rejects.toThrow('Payment already posted');
-    });
-  });
+  // postToGL: ledger lines, status checks and posting once are covered by
+  // test/integration/ledger-posting.pg.spec.ts on a real database.
 
   describe('markBounced', () => {
     it('records bounce reason, date and status', async () => {

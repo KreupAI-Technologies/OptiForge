@@ -84,6 +84,27 @@ export class InvoiceLineDto {
   glAccountId?: string;
 }
 
+export class TaxBreakupDto {
+  @ApiProperty({ example: 'CGST' })
+  @IsString()
+  taxName: string;
+
+  @ApiProperty({ example: 9 })
+  @IsNumber()
+  @Type(() => Number)
+  taxRate: number;
+
+  @ApiProperty({ example: 1000 })
+  @IsNumber()
+  @Type(() => Number)
+  taxableAmount: number;
+
+  @ApiProperty({ example: 90 })
+  @IsNumber()
+  @Type(() => Number)
+  taxAmount: number;
+}
+
 export class CreateInvoiceDto {
   @ApiProperty({ description: 'Type of invoice', enum: InvoiceType })
   @IsEnum(InvoiceType)
@@ -134,6 +155,17 @@ export class CreateInvoiceDto {
   @IsString()
   @IsOptional()
   referenceId?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'GST by component, e.g. CGST and SGST for an intra-state sale; must add up to the tax. Without it the tax posts as IGST.',
+    type: () => [TaxBreakupDto],
+  })
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => TaxBreakupDto)
+  taxBreakup?: TaxBreakupDto[];
 
   @ApiProperty({ description: 'Invoice lines', type: [InvoiceLineDto] })
   @IsArray()
