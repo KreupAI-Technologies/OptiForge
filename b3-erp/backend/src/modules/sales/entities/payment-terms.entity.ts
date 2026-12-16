@@ -6,6 +6,8 @@ export enum PaymentTermsStatus {
 }
 
 @Unique('UQ_sales_payment_terms_company_code', ['companyId', 'code'])
+/** At most one default per company (migration SalesPaymentTermsDefault). */
+@Index('UQ_sales_payment_terms_default', ['companyId'], { unique: true, where: '"isDefault"' })
 @Entity('sales_payment_terms')
 export class PaymentTerms {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
