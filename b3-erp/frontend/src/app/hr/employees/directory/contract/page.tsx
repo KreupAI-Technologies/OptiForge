@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
+import { exportToCsv } from '@/lib/export';
 import { FileText, Search, Filter, Calendar, AlertCircle, CheckCircle, Clock, Mail, Phone, Building2, Users, RefreshCw, Download } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
@@ -359,18 +361,18 @@ export default function ContractEmployeesPage() {
             <span className="text-sm text-gray-500">({filteredData.length} employees)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+            <button onClick={() => exportToCsv('contract-employees', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
+            <button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700">
               <RefreshCw className="h-4 w-4" />
               Renewal Queue
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+            <Link href="/hr/employees/add" className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
               <FileText className="h-4 w-4" />
               New Contract
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -460,7 +462,7 @@ export default function ContractEmployeesPage() {
                 {stats.expiringSoon} contract{stats.expiringSoon > 1 ? 's are' : ' is'} expiring within 60 days. Review and initiate renewal process if needed.
               </p>
             </div>
-            <button className="ml-auto px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm">
+            <button onClick={() => { setSelectedStatus('expiring_soon'); setShowFilters(true); }} className="ml-auto px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm">
               Review Now
             </button>
           </div>

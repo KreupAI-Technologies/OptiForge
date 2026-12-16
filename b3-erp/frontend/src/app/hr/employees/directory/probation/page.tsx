@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import Link from 'next/link';
 import { Clock, Search, Filter, AlertCircle, CheckCircle, XCircle, Calendar, TrendingUp, Users } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge, { BadgeStatus } from '@/components/StatusBadge';
@@ -217,7 +218,7 @@ export default function ProbationEmployeesPage() {
           <div className="flex items-center gap-3"><AlertCircle className="w-6 h-6 text-yellow-600" />
             <div><h3 className="font-semibold text-yellow-900">Probation Reviews Due</h3>
             <p className="text-sm text-yellow-700">{stats.reviewDue} employee{stats.reviewDue > 1 ? 's are' : ' is'} due for probation review. Schedule review meetings immediately.</p></div>
-            <button className="ml-auto px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm">Schedule Reviews</button>
+            <Link href="/hr/probation/reviews" className="ml-auto px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 text-sm">Schedule Reviews</Link>
           </div>
         </div>
       )}

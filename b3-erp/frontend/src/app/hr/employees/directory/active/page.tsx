@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { Users, Search, Filter, Download, CheckCircle, Mail, Phone, Calendar, Building2, Award, AlertCircle } from 'lucide-react';
 import DataTable from '@/components/DataTable';
 import StatusBadge from '@/components/StatusBadge';
@@ -201,7 +202,7 @@ export default function ActiveEmployeesPage() {
             <h2 className="text-lg font-semibold text-gray-700">Active Employees List</h2>
             <span className="text-sm text-gray-500">({filteredData.length} employees)</span>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+          <button onClick={() => exportToCsv('active-employees', filteredData as unknown as Record<string, unknown>[])} className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
             <Download className="h-4 w-4" />Export
           </button>
         </div>
