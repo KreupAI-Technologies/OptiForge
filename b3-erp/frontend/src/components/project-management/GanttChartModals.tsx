@@ -1,6 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { BaselineVariance, pmPlanningService, scheduleService, apiError } from '@/services/pm-planning.service'
+import { exportToCsv } from '@/lib/export'
 import {
   X,
   Plus,
@@ -421,14 +423,27 @@ export function ResourceLoadingModal({ isOpen, onClose }: ResourceLoadingModalPr
   const [selectedPeriod, setSelectedPeriod] = useState('week')
   const [selectedResource, setSelectedResource] = useState('all')
 
-  const resources = [
-    { name: 'Rajesh Kumar', role: 'Project Manager', allocation: 85, capacity: 40, overloaded: true },
-    { name: 'Priya Sharma', role: 'Lead Engineer', allocation: 120, capacity: 40, overloaded: true },
-    { name: 'Amit Patel', role: 'Site Supervisor', allocation: 95, capacity: 40, overloaded: true },
-    { name: 'Installation Team A', role: 'Team', allocation: 75, capacity: 160, overloaded: false },
-    { name: 'Installation Team B', role: 'Team', allocation: 60, capacity: 160, overloaded: false },
-    { name: 'Electrical Team', role: 'Team', allocation: 55, capacity: 120, overloaded: false },
-  ]
+  // Weekly load from the active resource allocations: 100% of a 40h week = 40h.
+  const [resources, setResources] = useState<Array<{ name: string; role: string; allocation: number; capacity: number; overloaded: boolean }>>([])
+  useEffect(() => {
+    if (!isOpen) return
+    pmPlanningService
+      .listAllocations({ status: 'active' })
+      .then((rows) => {
+        const today = new Date().toISOString().slice(0, 10)
+        const byName = new Map<string, { name: string; role: string; allocation: number; capacity: number; overloaded: boolean }>()
+        for (const a of rows) {
+          if (a.endDate && a.endDate < today) continue
+          const name = a.resourceName || a.resourceId || 'Unnamed'
+          const r = byName.get(name) ?? { name, role: a.role ?? '', allocation: 0, capacity: 40, overloaded: false }
+          r.allocation += Math.round((Number(a.allocation) || 0) * 0.4)
+          r.overloaded = r.allocation > r.capacity
+          byName.set(name, r)
+        }
+        setResources(Array.from(byName.values()).sort((x, y) => y.allocation - x.allocation))
+      })
+      .catch(() => setResources([]))
+  }, [isOpen])
 
   const getLoadingColor = (allocation: number, capacity: number) => {
     const percentage = (allocation / capacity) * 100
@@ -576,9 +591,13 @@ export function ResourceLoadingModal({ isOpen, onClose }: ResourceLoadingModalPr
               <div>
                 <p className="text-sm font-medium text-yellow-900">Resource Balancing Recommendations</p>
                 <ul className="text-sm text-yellow-700 mt-2 space-y-1 ml-4 list-disc">
-                  <li>Consider reassigning tasks from Priya Sharma (120% loaded)</li>
-                  <li>Installation Team B has 40% available capacity</li>
-                  <li>Rajesh Kumar is approaching overload (85% loaded)</li>
+                  {resources.filter((r) => r.overloaded).map((r) => (
+                    <li key={r.name}>Consider reassigning work from {r.name} ({getLoadingPercentage(r.allocation, r.capacity)}% loaded)</li>
+                  ))}
+                  {resources.filter((r) => r.allocation < r.capacity * 0.6).slice(0, 3).map((r) => (
+                    <li key={r.name}>{r.name} has {100 - getLoadingPercentage(r.allocation, r.capacity)}% available capacity</li>
+                  ))}
+                  {resources.length === 0 && <li>No active allocations.</li>}
                 </ul>
               </div>
             </div>
@@ -594,11 +613,18 @@ export function ResourceLoadingModal({ isOpen, onClose }: ResourceLoadingModalPr
             Close
           </button>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2">
+            <button
+              onClick={() => exportToCsv('resource-loading', resources as unknown as Record<string, unknown>[])}
+              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
+            >
               <Download className="w-4 h-4" />
               Export Report
             </button>
-            <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2">
+            <button
+              onClick={() => { window.location.href = '/project-management/resource-scheduling/conflicts' }}
+              title="Resolve over-allocations"
+              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2"
+            >
               <RefreshCw className="w-4 h-4" />
               Balance Resources
             </button>
@@ -1084,21 +1110,25 @@ interface BaselineComparisonModalProps {
 }
 
 export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonModalProps) {
-  const [selectedBaseline, setSelectedBaseline] = useState('initial')
-
-  const baselines = [
-    { id: 'initial', name: 'Initial Baseline', date: '2024-01-15', createdBy: 'Rajesh Kumar' },
-    { id: 'revised-1', name: 'Revised Baseline v1', date: '2024-02-20', createdBy: 'Priya Sharma' },
-    { id: 'current', name: 'Current Plan', date: '2024-03-15', createdBy: 'System' },
-  ]
-
-  const variances = [
-    { task: 'Equipment Procurement', plannedDays: 20, actualDays: 20, variance: 0, status: 'On Track' },
-    { task: 'Material Procurement', plannedDays: 19, actualDays: 19, variance: 0, status: 'On Track' },
-    { task: 'Floor Preparation', plannedDays: 7, actualDays: 7, variance: 0, status: 'On Track' },
-    { task: 'Cooking Equipment Installation', plannedDays: 9, actualDays: 12, variance: 3, status: 'Delayed' },
-    { task: 'Refrigeration Units Setup', plannedDays: 10, actualDays: 8, variance: -2, status: 'Ahead' },
-  ]
+  const [variances, setVariances] = useState<BaselineVariance[]>([])
+  const [message, setMessage] = useState<string | null>(null)
+  const load = () => scheduleService.baseline().then(setVariances).catch((e) => setMessage(apiError(e)))
+  useEffect(() => {
+    if (isOpen) { setMessage(null); load() }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
+  const baselinedAt = variances[0]?.baselinedAt
+  const group = (st: string) => variances.filter((v) => v.status === st)
+  const sum = (vs: BaselineVariance[]) => vs.reduce((n, v) => n + v.variance, 0)
+  const saveBaseline = async () => {
+    try {
+      const r = await scheduleService.saveBaseline()
+      setMessage(`Baseline saved for ${r.tasks} task(s)`)
+      await load()
+    } catch (e) {
+      setMessage(apiError(e, 'Could not save the baseline'))
+    }
+  }
 
   if (!isOpen) return null
 
@@ -1116,20 +1146,11 @@ export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonM
           </button>
         </div>
 
-        {/* Baseline Selector */}
-        <div className="bg-gray-50 px-3 py-2 border-b border-gray-200">
-          <label className="block text-sm font-medium text-gray-700 mb-2">Compare Against</label>
-          <select
-            value={selectedBaseline}
-            onChange={(e) => setSelectedBaseline(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            {baselines.map((baseline) => (
-              <option key={baseline.id} value={baseline.id}>
-                {baseline.name} - {baseline.date}
-              </option>
-            ))}
-          </select>
+        <div className="bg-gray-50 px-3 py-2 border-b border-gray-200 text-sm text-gray-700">
+          {baselinedAt
+            ? <>Compared against the baseline saved {new Date(baselinedAt).toLocaleString()} by {variances[0]?.baselinedBy}</>
+            : <>No baseline saved yet. Save one to track slippage from today&apos;s plan.</>}
+          {message && <span className="ml-3 font-medium text-indigo-700">{message}</span>}
         </div>
 
         {/* Content */}
@@ -1138,18 +1159,18 @@ export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonM
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-green-50 p-3 rounded-lg">
               <p className="text-sm text-green-600 mb-1">On Track</p>
-              <p className="text-2xl font-bold text-green-900">2</p>
-              <p className="text-xs text-green-700 mt-1">0 days variance</p>
+              <p className="text-2xl font-bold text-green-900">{group('On Track').length}</p>
+              <p className="text-xs text-green-700 mt-1">{sum(group('On Track'))} days variance</p>
             </div>
             <div className="bg-red-50 p-3 rounded-lg">
               <p className="text-sm text-red-600 mb-1">Delayed</p>
-              <p className="text-2xl font-bold text-red-900">1</p>
-              <p className="text-xs text-red-700 mt-1">+3 days variance</p>
+              <p className="text-2xl font-bold text-red-900">{group('Delayed').length}</p>
+              <p className="text-xs text-red-700 mt-1">+{sum(group('Delayed'))} days variance</p>
             </div>
             <div className="bg-blue-50 p-3 rounded-lg">
               <p className="text-sm text-blue-600 mb-1">Ahead</p>
-              <p className="text-2xl font-bold text-blue-900">1</p>
-              <p className="text-xs text-blue-700 mt-1">-2 days variance</p>
+              <p className="text-2xl font-bold text-blue-900">{group('Ahead').length}</p>
+              <p className="text-xs text-blue-700 mt-1">{sum(group('Ahead'))} days variance</p>
             </div>
           </div>
 
@@ -1228,11 +1249,14 @@ export function BaselineComparisonModal({ isOpen, onClose }: BaselineComparisonM
             Close
           </button>
           <div className="flex items-center gap-3">
-            <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2">
+            <button
+              onClick={() => exportToCsv('baseline-variance', variances as unknown as Record<string, unknown>[])}
+              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition flex items-center gap-2"
+            >
               <Download className="w-4 h-4" />
               Export Report
             </button>
-            <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+            <button onClick={saveBaseline} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
               <Save className="w-4 h-4" />
               Save as New Baseline
             </button>

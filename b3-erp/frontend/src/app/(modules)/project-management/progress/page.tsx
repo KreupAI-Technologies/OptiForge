@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiError, progressService, ProgressKpis } from '@/services/pm-planning.service';
 import {
  Calendar,
  Plus,
@@ -98,13 +100,32 @@ export default function DailyProgressPage() {
  const [showShareModal, setShowShareModal] = useState(false);
  const [showDetailsModal, setShowDetailsModal] = useState(false);
  const [selectedEntry, setSelectedEntry] = useState<ProgressEntry | null>(null);
+ const [filters, setFilters] = useState({ dateRange: 'all', status: 'all' });
+ const [kpis, setKpis] = useState<ProgressKpis | null>(null);
+ const [actionError, setActionError] = useState<string | null>(null);
+
+ useEffect(() => {
+  progressService.kpis().then(setKpis).catch(() => setKpis(null));
+ }, []);
+
+ const inRange = (date: string) => {
+  if (filters.dateRange === 'all') return true;
+  const d = new Date(date);
+  const now = new Date();
+  if (filters.dateRange === 'today') return date === now.toISOString().split('T')[0];
+  const days = filters.dateRange === 'week' ? 7 : 31;
+  return now.getTime() - d.getTime() <= days * 86_400_000;
+ };
+ const visibleEntries = entries.filter(
+  (e) => (!selectedDate || e.date === selectedDate) && inRange(e.date) && (filters.status === 'all' || e.status === filters.status),
+ );
 
  // Calculate statistics
  const todayEntries = entries.filter(e => e.date === new Date().toISOString().split('T')[0]);
  const stats = {
   totalEntries: entries.length,
   todayEntries: todayEntries.length,
-  avgCompletion: Math.round(entries.reduce((sum, e) => sum + e.completionPercent, 0) / entries.length),
+  avgCompletion: entries.length ? Math.round(entries.reduce((sum, e) => sum + e.completionPercent, 0) / entries.length) : 0,
   totalLabor: entries.reduce((sum, e) => sum + e.laborDeployed, 0),
   totalHours: entries.reduce((sum, e) => sum + e.hoursWorked, 0),
   safetyIncidents: entries.reduce((sum, e) => sum + e.safetyIncidents, 0),
@@ -144,9 +165,14 @@ export default function DailyProgressPage() {
  // Modal handlers
  const handleUpdateProgress = async (data: any) => {
   if (selectedEntry) {
-   await projectManagementService.updateProgressEntry(selectedEntry.id, {
-    completionPercent: Number(data?.progress ?? selectedEntry.completionPercent),
-   } as any);
+   try {
+    await progressService.update(selectedEntry.id, {
+     completionPercent: Number(data?.progress ?? selectedEntry.completionPercent),
+    });
+    setActionError(null);
+   } catch (e) {
+    setActionError(apiError(e, 'Update failed'));
+   }
    await reloadEntries();
   }
   setShowUpdateModal(false);
@@ -172,46 +198,62 @@ export default function DailyProgressPage() {
   setShowLogActivityModal(false);
  };
 
- const handleViewReport = () => {
-  console.log('View report');
- };
-
- const handleCompareProgress = () => {
-  console.log('Compare progress');
- };
-
- const handleSetKPIs = (data: any) => {
-  console.log('Set KPIs:', data);
+ const handleSetKPIs = async (data: ProgressKpis) => {
+  try {
+   setKpis(await progressService.setKpis(data));
+   setActionError(null);
+  } catch (e) {
+   setActionError(apiError(e, 'Could not save KPIs'));
+  }
   setShowSetKPIsModal(false);
  };
 
- const handleFilterProgress = (data: any) => {
-  console.log('Filter progress:', data);
+ const handleFilterProgress = (data: { dateRange: string; status: string }) => {
+  setFilters(data);
+  setSelectedDate('');
   setShowFilterModal(false);
  };
 
  const handleExportProgress = (data: any) => {
-  exportToCsv('progress-entries', entries as unknown as Record<string, unknown>[]);
+  exportToCsv('progress-entries', visibleEntries as unknown as Record<string, unknown>[]);
   setShowExportModal(false);
  };
 
- const handleAddPhoto = () => {
-  console.log('Add photo for entry:', selectedEntry?.id);
-  setShowAddPhotoModal(false);
+ /** Upload the chosen photos as attachments of the entry and record the count. */
+ const handleAddPhoto = async (files: File[]) => {
+  if (!selectedEntry || !files.length) return;
+  try {
+   for (const f of files) await AttachmentsService.upload(f, 'pm_progress_entry', selectedEntry.id);
+   const all = await AttachmentsService.list('pm_progress_entry', selectedEntry.id);
+   await progressService.update(selectedEntry.id, { photos: all.length });
+   await reloadEntries();
+   setActionError(null);
+   setShowAddPhotoModal(false);
+  } catch (e) {
+   setActionError(apiError(e, 'Photo upload failed'));
+  }
  };
 
- const handleViewTimeline = () => {
-  console.log('View timeline');
- };
-
- const handleShareProgress = (data: any) => {
-  console.log('Share progress:', data);
+ /** Opens the user's mail client with the entry summary; nothing is sent from here. */
+ const handleShareProgress = (data: { email: string }) => {
+  const e = selectedEntry;
+  const body = e
+   ? `Progress on ${e.date}: ${e.activity}\nCompletion: ${e.completionPercent}%\nWork done: ${e.actualWork ?? ''}\nIssues: ${e.issues || 'none'}\nStatus: ${e.status}`
+   : visibleEntries.map((x) => `${x.date} ${x.activity}: ${x.completionPercent}%`).join('\n');
+  window.open(`mailto:${encodeURIComponent(data.email)}?subject=${encodeURIComponent('Project progress update')}&body=${encodeURIComponent(body)}`);
   setShowShareModal(false);
  };
 
- const handleViewDetails = () => {
-  console.log('View details for entry:', selectedEntry?.id);
+ const runWorkflow = async (fn: () => Promise<unknown>) => {
+  try {
+   await fn();
+   setActionError(null);
+   await reloadEntries();
+  } catch (e) {
+   setActionError(apiError(e, 'Action failed'));
+  }
  };
+ const handleReview = (entryId: string) => runWorkflow(() => progressService.approve(entryId));
 
  // Helper functions to open modals with context
  const openUpdateModal = (entry: ProgressEntry) => {
@@ -392,8 +434,17 @@ export default function DailyProgressPage() {
 
    {/* Progress Entries */}
    <div className="space-y-2">
-    {entries
-     .filter(entry => !selectedDate || entry.date === selectedDate)
+    {(kpis || actionError) && (
+     <div className="space-y-2">
+      {actionError && <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{actionError}</div>}
+      {kpis && (
+       <div className={`p-3 rounded-lg border text-sm ${stats.avgCompletion >= kpis.targetProgress ? 'bg-green-50 border-green-200 text-green-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+        Average completion {stats.avgCompletion}% against a {kpis.targetProgress}% target · task completion target {kpis.taskCompletion}% · budget variance limit {kpis.budgetVariance}%
+       </div>
+      )}
+     </div>
+    )}
+    {visibleEntries
      .map((entry) => (
       <div key={entry.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
        <div className="flex items-start justify-between mb-2">
@@ -494,6 +545,31 @@ export default function DailyProgressPage() {
 
         {/* Enhanced Action Buttons */}
         <div className="flex flex-wrap items-center gap-2">
+         <span className={`px-2 py-1 text-xs rounded-full ${getStatusColor(entry.status)}`}>{entry.status}</span>
+         {entry.status === 'Draft' && (
+          <button onClick={() => runWorkflow(() => progressService.submit(entry.id))} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+           <CheckCircle className="w-4 h-4" />
+           Submit
+          </button>
+         )}
+         {entry.status === 'Submitted' && (
+          <>
+           <button onClick={() => runWorkflow(() => progressService.approve(entry.id))} className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <CheckCircle className="w-4 h-4" />
+            Approve
+           </button>
+           <button
+            onClick={() => {
+             const notes = window.prompt('Why is this entry being returned?') ?? undefined;
+             if (notes !== undefined) runWorkflow(() => progressService.returnToDraft(entry.id, notes));
+            }}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-white text-red-700 border border-red-200 rounded-lg hover:bg-red-50"
+           >
+            <AlertCircle className="w-4 h-4" />
+            Return
+           </button>
+          </>
+         )}
          <button
           onClick={() => openDetailsModal(entry)}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm bg-blue-50 text-blue-700 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors"
@@ -739,6 +815,8 @@ export default function DailyProgressPage() {
    <ViewProgressReportModal
     isOpen={showViewReportModal}
     onClose={() => setShowViewReportModal(false)}
+    pending={entries.filter((e) => e.status === 'Submitted').map((e) => ({ id: e.id, label: `${e.date} · ${e.activity}` }))}
+    onReview={handleReview}
    />
 
    <CompareProgressModal
@@ -749,6 +827,7 @@ export default function DailyProgressPage() {
    <SetKPIsModal
     isOpen={showSetKPIsModal}
     onClose={() => setShowSetKPIsModal(false)}
+    initial={kpis}
     onSet={handleSetKPIs}
    />
 
@@ -767,12 +846,27 @@ export default function DailyProgressPage() {
    <AddPhotoModal
     isOpen={showAddPhotoModal}
     onClose={() => setShowAddPhotoModal(false)}
+    entryId={selectedEntry?.id}
     onAdd={handleAddPhoto}
    />
 
    <ViewTimelineModal
     isOpen={showTimelineModal}
     onClose={() => setShowTimelineModal(false)}
+    events={[...entries]
+     .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+     .map((e) => ({
+      id: e.id,
+      date: e.date,
+      title: e.activity || e.workPackage || 'Progress entry',
+      type: e.workPackage ? 'Phase' : 'Milestone',
+      desc: e.actualWork || e.plannedWork || '',
+      status: e.completionPercent >= 100 ? 'Done' : e.completionPercent > 0 ? 'Active' : 'Pending',
+     }))}
+    onDetails={(id: string) => {
+     const e = entries.find((x) => x.id === id);
+     if (e) { setShowTimelineModal(false); openDetailsModal(e); }
+    }}
    />
 
    <ShareProgressModal

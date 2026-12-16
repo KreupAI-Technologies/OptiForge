@@ -4,6 +4,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { FileText, Search, Filter, PlusCircle, Download, Calendar, User, CheckCircle2, Clock, AlertTriangle, TrendingUp, Eye } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import apiClient from '@/lib/api-client';
+import { apiError } from '@/services/pm-planning.service';
+import { Shell } from '@/components/sales/DialogShell';
+
+function downloadReport(r: StatusReport) {
+  const blob = new Blob([JSON.stringify(r, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${r.reportNumber || 'status-report'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 type StatusReport = {
   id: string;
@@ -73,6 +86,33 @@ export default function StatusReportsPage() {
   const [reports, setReports] = useState<StatusReport[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [showFilters, setShowFilters] = useState(true);
+  const [viewing, setViewing] = useState<StatusReport | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [form, setForm] = useState({ reportName: '', reportType: 'weekly', projectScope: '', frequency: '', description: '' });
+
+  const createReport = async () => {
+    if (!form.reportName.trim()) { setCreateError('Title is required'); return; }
+    setSaving(true); setCreateError(null);
+    try {
+      await apiClient.post('/project-management/reports', {
+        ...form,
+        reportName: form.reportName.trim(),
+        status: 'draft',
+        lastGenerated: new Date().toISOString().slice(0, 10),
+      });
+      setShowCreate(false);
+      setForm({ reportName: '', reportType: 'weekly', projectScope: '', frequency: '', description: '' });
+      setReload((n) => n + 1);
+    } catch (e) {
+      setCreateError(apiError(e));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +134,7 @@ export default function StatusReportsPage() {
     }
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [reload]);
 
   const projects = useMemo(() => ['all', ...Array.from(new Set(reports.map(r => r.projectCode)))], [reports]);
   const reportTypes = ['all', 'weekly', 'monthly', 'milestone', 'risk-issue', 'executive', 'closure'];
@@ -174,7 +214,7 @@ export default function StatusReportsPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
@@ -182,7 +222,7 @@ export default function StatusReportsPage() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => { setCreateError(null); setShowCreate(true); }} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <PlusCircle className="h-4 w-4" />
               Create Report
             </button>
@@ -250,7 +290,7 @@ export default function StatusReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row gap-3 items-center">
           <div className="flex items-center gap-2 mr-auto">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -365,10 +405,10 @@ export default function StatusReportsPage() {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">
-                      <button className="text-gray-700 hover:text-gray-900 p-1">
+                      <button onClick={() => setViewing(r)} aria-label="View report" className="text-gray-700 hover:text-gray-900 p-1">
                         <Eye className="h-4 w-4" />
                       </button>
-                      <button className="text-teal-700 hover:text-teal-900 p-1">
+                      <button onClick={() => downloadReport(r)} aria-label="Download report" className="text-teal-700 hover:text-teal-900 p-1">
                         <Download className="h-4 w-4" />
                       </button>
                     </div>
@@ -446,6 +486,44 @@ export default function StatusReportsPage() {
           </div>
         </div>
       </div>
+      {showCreate && (
+        <Shell title="Create Status Report" onClose={() => setShowCreate(false)} onSubmit={createReport} submitLabel="Create" busy={saving} error={createError}>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <label className="col-span-2">Title<input value={form.reportName} onChange={(e) => setForm({ ...form, reportName: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label>Type<select value={form.reportType} onChange={(e) => setForm({ ...form, reportType: e.target.value })} className="mt-1 w-full border rounded px-2 py-1">
+              {reportTypes.filter((t) => t !== 'all').map((t) => <option key={t} value={t}>{t}</option>)}
+            </select></label>
+            <label>Period<input value={form.frequency} placeholder="e.g. Week 50" onChange={(e) => setForm({ ...form, frequency: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label className="col-span-2">Project<input value={form.projectScope} onChange={(e) => setForm({ ...form, projectScope: e.target.value })} className="mt-1 w-full border rounded px-2 py-1" /></label>
+            <label className="col-span-2">Summary<textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="mt-1 w-full border rounded px-2 py-1" /></label>
+          </div>
+        </Shell>
+      )}
+      {viewing && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setViewing(null)}>
+          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full p-5 text-sm" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-start mb-3">
+              <div>
+                <p className="text-xs text-gray-500">{viewing.reportNumber}</p>
+                <h3 className="text-lg font-semibold text-gray-900">{viewing.title}</h3>
+              </div>
+              <button onClick={() => setViewing(null)} className="text-gray-500 hover:text-gray-800">Close</button>
+            </div>
+            <dl className="grid grid-cols-2 gap-2">
+              <dt className="text-gray-500">Type</dt><dd>{viewing.reportType}</dd>
+              <dt className="text-gray-500">Project</dt><dd>{viewing.project}</dd>
+              <dt className="text-gray-500">Period</dt><dd>{viewing.period}</dd>
+              <dt className="text-gray-500">Status</dt><dd>{viewing.status}</dd>
+              <dt className="text-gray-500">Author</dt><dd>{viewing.author}</dd>
+              <dt className="text-gray-500">Created</dt><dd>{viewing.createdDate ? new Date(viewing.createdDate).toLocaleDateString('en-IN') : '-'}</dd>
+            </dl>
+            {viewing.summary && <p className="mt-3 text-gray-700 whitespace-pre-wrap">{viewing.summary}</p>}
+            <div className="mt-4 flex justify-end">
+              <button onClick={() => downloadReport(viewing)} className="flex items-center gap-2 px-3 py-1.5 bg-teal-600 text-white rounded hover:bg-teal-700"><Download className="h-4 w-4" /> Download</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

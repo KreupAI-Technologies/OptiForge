@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Trello, Search, Filter, Settings, User, Calendar, Tag, AlertCircle, Clock } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import apiClient from '@/lib/api-client';
+import { apiError } from '@/services/pm-planning.service';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 interface KanbanCard {
@@ -37,6 +39,36 @@ export default function KanbanBoardPage() {
   const [priorityFilter, setPriorityFilter] = useState('all');
 
   const [rows, setRows] = useState<KanbanCard[]>([]);
+  const [showSettings, setShowSettings] = useState(false);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [moveError, setMoveError] = useState<string | null>(null);
+
+  // Which columns are shown is a per-browser view preference.
+  useEffect(() => {
+    try {
+      setHidden(JSON.parse(localStorage.getItem('pm-kanban-hidden-columns') ?? '[]'));
+    } catch {
+      setHidden([]);
+    }
+  }, []);
+  const toggleColumn = (id: string) => {
+    const next = hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id];
+    setHidden(next);
+    localStorage.setItem('pm-kanban-hidden-columns', JSON.stringify(next));
+  };
+
+  /** Move a card to another column and save it. */
+  const moveCard = async (card: KanbanCard, column: KanbanCard['column']) => {
+    const before = rows;
+    setRows((rs) => rs.map((r) => (r.id === card.id ? { ...r, column } : r)));
+    try {
+      await apiClient.put(`/project-management/kanban/${card.id}`, { column });
+      setMoveError(null);
+    } catch (e) {
+      setRows(before);
+      setMoveError(apiError(e, 'Could not move the card'));
+    }
+  };
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -201,12 +233,24 @@ export default function KanbanBoardPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button onClick={() => setShowSettings((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
               <Settings className="h-4 w-4" />
               Board Settings
             </button>
           </div>
         </div>
+        {showSettings && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-gray-600">Show columns:</span>
+            {columns.map((c) => (
+              <label key={c.id} className="flex items-center gap-1">
+                <input type="checkbox" checked={!hidden.includes(c.id)} onChange={() => toggleColumn(c.id)} />
+                {c.name}
+              </label>
+            ))}
+          </div>
+        )}
+        {moveError && <p className="mt-2 text-sm text-red-600">{moveError}</p>}
       </div>
 
       {/* Stats Grid */}
@@ -275,7 +319,7 @@ export default function KanbanBoardPage() {
       {/* Kanban Board */}
       <div className="overflow-x-auto pb-4">
         <div className="inline-flex gap-2 min-w-full">
-          {columns.map((column) => (
+          {columns.filter((c) => !hidden.includes(c.id)).map((column) => (
             <div key={column.id} className="flex-1 min-w-[300px]">
               <div className={`rounded-lg border-2 ${getColumnColor(column.color)} p-3`}>
                 <div className="flex items-center justify-between mb-2">
@@ -332,9 +376,21 @@ export default function KanbanBoardPage() {
                         </div>
                       </div>
 
-                      <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
-                        <Clock className="h-3 w-3" />
-                        <span>{card.estimatedHours}h estimated</span>
+                      <div className="mt-2 flex items-center justify-between gap-1 text-xs text-gray-500">
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {card.estimatedHours}h estimated
+                        </span>
+                        <select
+                          aria-label="Move card"
+                          value={card.column}
+                          onChange={(e) => moveCard(card, e.target.value as KanbanCard['column'])}
+                          className="text-xs border border-gray-200 rounded px-1 py-0.5"
+                        >
+                          {columns.map((c) => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                   ))}

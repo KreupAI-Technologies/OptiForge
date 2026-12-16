@@ -32,6 +32,7 @@ import { CustomerAcceptanceEntity } from './entities/customer-acceptance.entity'
 import { ProjectProfitabilityEntity } from './entities/project-profitability.entity';
 import { LayoutBriefingEntity } from './entities/layout-briefing.entity';
 import { ProgressEntryEntity } from './entities/progress-entry.entity';
+import { PmProgressKpiEntity } from './entities/pm-progress-kpi.entity';
 import { ProjectPlanEntity } from './entities/project-plan.entity';
 import { PmProjectTypeEntity } from './entities/pm-project-type.entity';
 import { PmDocumentEntity } from './entities/pm-document.entity';
@@ -290,6 +291,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
         ProjectProfitabilityEntity,
         LayoutBriefingEntity,
         ProgressEntryEntity,
+        PmProgressKpiEntity,
         ProjectAttachment,
         Attachment,
         PmAnalyticsConfigEntity,

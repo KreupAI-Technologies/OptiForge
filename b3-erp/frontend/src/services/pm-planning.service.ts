@@ -163,3 +163,176 @@ export const pmPlanningService = {
     await apiClient.post(`${ALLOC}/conflicts/acknowledge`, { allocationId, otherAllocationId });
   },
 };
+
+// --- Work breakdown structure ---
+export interface WbsNode {
+  id: string;
+  code: string;
+  name: string;
+  type: string;
+  level: number;
+  parentId: string | null;
+  projectId?: string | null;
+  progress: number;
+  status: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  assignedTo?: string | null;
+  estimatedHours: number;
+  actualHours: number;
+  budget: number;
+  actualCost: number;
+  description?: string | null;
+  dependencies?: string[] | null;
+  progressNotes?: string | null;
+}
+export type WbsInput = Partial<Omit<WbsNode, 'id' | 'level' | 'dependencies'>>;
+
+const WBS = '/project-management/wbs';
+const num = (v: unknown) => Number(v ?? 0) || 0;
+
+export const wbsService = {
+  async list(projectId?: string): Promise<WbsNode[]> {
+    const res = await apiClient.get(WBS, { params: projectId ? { projectId } : {} });
+    return list<any>(res.data).map((n) => ({
+      ...n,
+      estimatedHours: num(n.estimatedHours),
+      actualHours: num(n.actualHours),
+      budget: num(n.budget),
+      actualCost: num(n.actualCost),
+    }));
+  },
+  async templates(): Promise<Array<{ id: string; name: string; packages: number }>> {
+    return list((await apiClient.get(`${WBS}/templates`)).data);
+  },
+  async importTemplate(templateId: string, projectId?: string) {
+    return (await apiClient.post(`${WBS}/import-template`, { templateId, projectId })).data;
+  },
+  async create(data: WbsInput): Promise<WbsNode> {
+    return (await apiClient.post(WBS, data)).data;
+  },
+  async update(id: string, data: WbsInput): Promise<WbsNode> {
+    return (await apiClient.put(`${WBS}/${id}`, data)).data;
+  },
+  async remove(id: string): Promise<void> {
+    await apiClient.delete(`${WBS}/${id}`);
+  },
+  async move(id: string, parentId: string | null) {
+    return (await apiClient.post(`${WBS}/${id}/move`, { parentId })).data;
+  },
+  async decompose(id: string, subtasks: Array<{ name: string; hours?: number }>) {
+    return (await apiClient.post(`${WBS}/${id}/decompose`, { subtasks })).data;
+  },
+  async progress(id: string, data: { progress: number; actualHours?: number; notes?: string }) {
+    return (await apiClient.post(`${WBS}/${id}/progress`, data)).data;
+  },
+  async dependencies(id: string, dependencies: string[]) {
+    return (await apiClient.put(`${WBS}/${id}/dependencies`, { dependencies })).data;
+  },
+  async assign(id: string, resources: string[]) {
+    return (await apiClient.put(`${WBS}/${id}/assign`, { resources })).data;
+  },
+};
+
+// --- Daily progress ---
+const PROGRESS = '/project-management/progress';
+export interface ProgressKpis {
+  targetProgress: number;
+  taskCompletion: number;
+  budgetVariance: number;
+}
+
+export const progressService = {
+  async submit(id: string) {
+    return (await apiClient.post(`${PROGRESS}/${id}/submit`)).data;
+  },
+  async approve(id: string, notes?: string) {
+    return (await apiClient.post(`${PROGRESS}/${id}/approve`, { notes })).data;
+  },
+  async returnToDraft(id: string, notes?: string) {
+    return (await apiClient.post(`${PROGRESS}/${id}/return`, { notes })).data;
+  },
+  async update(id: string, data: Record<string, unknown>) {
+    return (await apiClient.put(`${PROGRESS}/${id}`, data)).data;
+  },
+  async kpis(projectId?: string): Promise<ProgressKpis> {
+    return (await apiClient.get(`${PROGRESS}/kpis`, { params: projectId ? { projectId } : {} })).data;
+  },
+  async setKpis(data: ProgressKpis & { projectId?: string }) {
+    return (await apiClient.put(`${PROGRESS}/kpis`, data)).data;
+  },
+};
+
+// --- Project tasks (schedule) ---
+export interface ScheduleTask {
+  id: string;
+  projectId: string;
+  name: string;
+  description?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  progress: number;
+  status: string;
+  priority: string;
+  parentTaskId?: string | null;
+  dependencies: string[];
+  estimatedHours: number;
+  actualHours: number;
+  milestone: boolean;
+  assignedTo?: string[] | null;
+}
+export type ScheduleTaskInput = Partial<
+  Pick<ScheduleTask, 'name' | 'description' | 'startDate' | 'endDate' | 'progress' | 'status' | 'priority' | 'dependencies' | 'estimatedHours' | 'actualHours'>
+>;
+
+export const taskService = {
+  async list(projectId: string): Promise<ScheduleTask[]> {
+    const res = await apiClient.get('/project-tasks', { params: { projectId } });
+    return list<any>(res.data).map((t) => ({
+      ...t,
+      progress: Number(t.progress ?? 0),
+      estimatedHours: Number(t.estimatedHours ?? 0),
+      actualHours: Number(t.actualHours ?? 0),
+      dependencies: Array.isArray(t.dependencies) ? t.dependencies : [],
+      startDate: t.startDate ? String(t.startDate).slice(0, 10) : null,
+      endDate: t.endDate ? String(t.endDate).slice(0, 10) : null,
+    }));
+  },
+  async create(
+    data: ScheduleTaskInput & { projectId: string; name: string; parentTaskId?: string; milestone?: boolean },
+  ): Promise<ScheduleTask> {
+    const { dependencies: _d, progress: _p, actualHours: _a, ...rest } = data;
+    return (await apiClient.post('/project-tasks', rest)).data;
+  },
+  async update(id: string, data: ScheduleTaskInput): Promise<ScheduleTask> {
+    return (await apiClient.put(`/project-tasks/${id}`, data)).data;
+  },
+  async remove(id: string): Promise<void> {
+    await apiClient.delete(`/project-tasks/${id}`);
+  },
+};
+
+// --- Schedule baseline (pm_schedule_tasks) ---
+export interface BaselineVariance {
+  id: string;
+  task: string;
+  baselineStart: string;
+  baselineEnd: string;
+  startDate: string;
+  endDate: string;
+  plannedDays: number;
+  actualDays: number;
+  variance: number;
+  status: 'On Track' | 'Delayed' | 'Ahead';
+  baselinedAt?: string;
+  baselinedBy?: string;
+}
+
+export const scheduleService = {
+  async baseline(): Promise<BaselineVariance[]> {
+    return list<BaselineVariance>((await apiClient.get('/project-management/schedule/baseline')).data);
+  },
+  async saveBaseline(): Promise<{ tasks: number; baselinedAt: string }> {
+    return (await apiClient.post('/project-management/schedule/baseline')).data;
+  },
+};

@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Activity, Search, Filter, Download, TrendingUp, Calendar, User, Layers } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
 export default function ProgressTrackingPage() {
+  const router = useRouter();
+  const [showFilters, setShowFilters] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'on_track' | 'at_risk' | 'delayed' | 'completed'>('all');
   const [managerFilter, setManagerFilter] = useState<string>('all');
@@ -125,7 +128,7 @@ export default function ProgressTrackingPage() {
             />
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button onClick={() => setShowFilters((v) => !v)} aria-pressed={showFilters} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
               <Filter className="h-4 w-4" />
               Filter
             </button>
@@ -178,7 +181,7 @@ export default function ProgressTrackingPage() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2">
+      <div className={`bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-2 ${showFilters ? '' : 'hidden'}`}>
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-gray-500" />
@@ -270,7 +273,7 @@ export default function ProgressTrackingPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <button className="text-teal-700 hover:text-teal-900 text-sm flex items-center gap-1"><Layers className="h-4 w-4" /> View</button>
+                    <button onClick={() => router.push(`/project-management/${encodeURIComponent(p.id)}`)} className="text-teal-700 hover:text-teal-900 text-sm flex items-center gap-1"><Layers className="h-4 w-4" /> View</button>
                   </td>
                 </tr>
               ))}

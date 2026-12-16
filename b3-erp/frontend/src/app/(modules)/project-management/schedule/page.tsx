@@ -113,8 +113,12 @@ export default function ScheduleGanttPage() {
  const [showTemplates, setShowTemplates] = useState(false);
  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
- const projectStart = new Date('2024-01-15');
- const projectEnd = new Date('2024-04-30');
+ // The timeline spans the scheduled tasks (a week either side), or this quarter when there are none.
+ const taskTimes = tasks.flatMap((t) => [t.startDate, t.endDate]).map((d) => new Date(d).getTime()).filter((n) => Number.isFinite(n));
+ const projectStart = new Date((taskTimes.length ? Math.min(...taskTimes) : Date.now() - 30 * 86_400_000) - 7 * 86_400_000);
+ const projectEnd = new Date((taskTimes.length ? Math.max(...taskTimes) : Date.now() + 60 * 86_400_000) + 7 * 86_400_000);
+ const ZOOM: Array<'months' | 'weeks' | 'days'> = ['months', 'weeks', 'days'];
+ const zoom = (dir: 1 | -1) => setViewMode((m) => ZOOM[Math.min(ZOOM.length - 1, Math.max(0, ZOOM.indexOf(m) + dir))]);
 
  // Generate timeline dates based on view mode
  const generateTimeline = () => {
@@ -433,11 +437,11 @@ export default function ScheduleGanttPage() {
      </div>
 
      <div className="flex items-center gap-2">
-      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+      <button onClick={() => zoom(-1)} disabled={viewMode === 'months'} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm disabled:opacity-40">
        <ZoomOut className="w-4 h-4 text-gray-600" />
        <span className="text-gray-700">Zoom Out</span>
       </button>
-      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
+      <button onClick={() => zoom(1)} disabled={viewMode === 'days'} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm disabled:opacity-40">
        <ZoomIn className="w-4 h-4 text-gray-600" />
        <span className="text-gray-700">Zoom In</span>
       </button>

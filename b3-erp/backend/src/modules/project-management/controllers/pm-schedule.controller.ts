@@ -20,6 +20,17 @@ export class PmScheduleController {
     return this.service.getPhases(companyOr(companyId, 'default'));
   }
 
+  /** Planned-vs-current comparison against the saved baseline. */
+  @Get('baseline')
+  baseline() {
+    return this.service.baselineVariance();
+  }
+
+  @Post('baseline')
+  saveBaseline() {
+    return this.service.saveBaseline();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

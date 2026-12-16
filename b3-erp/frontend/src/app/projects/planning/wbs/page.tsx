@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Network, Search, Filter, Expand, PlusCircle, ChevronRight, ChevronDown, CheckCircle2, Download, Users, DollarSign, Calendar, Minimize2, AlertCircle } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { useRouter } from 'next/navigation';
+import { exportToCsv } from '@/lib/export';
 
 interface WbsNode {
   id: string;
@@ -28,6 +30,7 @@ const VALID_WBS_TYPES: WbsNode['type'][] = ['project', 'phase', 'deliverable', '
 const VALID_WBS_STATUSES: WbsNode['status'][] = ['not-started', 'in-progress', 'completed', 'on-hold', 'delayed'];
 
 export default function WorkBreakdownStructurePage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [rows, setRows] = useState<WbsNode[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -203,11 +206,24 @@ export default function WorkBreakdownStructurePage() {
               <Minimize2 className="h-4 w-4" />
               Collapse All
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <button
+              onClick={() => {
+                const flatten = (ns: WbsNode[]): WbsNode[] => ns.flatMap((n) => [n, ...flatten(n.children ?? [])]);
+                exportToCsv(
+                  'wbs',
+                  flatten(rows).map(({ children: _c, ...n }) => n) as unknown as Record<string, unknown>[],
+                );
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            >
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">
+            <button
+              onClick={() => router.push('/project-management/wbs')}
+              title="Open the WBS editor"
+              className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+            >
               <PlusCircle className="h-4 w-4" />
               Add Work Package
             </button>

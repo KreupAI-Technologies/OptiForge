@@ -4,6 +4,16 @@ import { useEffect, useState, useMemo } from 'react';
 import { FileText, Search, Download, Save, Users, Target, Calendar, AlertCircle, CheckCircle, Clock, DollarSign } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 
+function downloadCharter(charter: object & { charterNumber?: string }) {
+  const blob = new Blob([JSON.stringify(charter, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${charter.charterNumber || 'project-charter'}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 interface ProjectCharter {
   id: string;
   projectCode: string;
@@ -392,7 +402,7 @@ export default function ProjectCharterPage() {
                 </div>
               </div>
               <div className="text-right ml-4">
-                <button className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm mb-2">
+                <button onClick={() => downloadCharter(charter)} className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm mb-2">
                   <Download className="h-4 w-4" />
                   Download
                 </button>

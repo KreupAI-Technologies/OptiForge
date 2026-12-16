@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { exportToCsv } from '@/lib/export';
 import { projectManagementService, PmProjectPlan } from '@/services/ProjectManagementService';
 import { Plus, Search, Eye, Edit, Trash2, FolderKanban, Calendar, Users, DollarSign, TrendingUp, Clock, CheckCircle, Download, Filter, ChevronLeft, ChevronRight, Target } from 'lucide-react';
 
@@ -239,7 +240,10 @@ export default function ProjectPlanningPage() {
           <option value="high">High</option>
           <option value="critical">Critical</option>
         </select>
-        <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+        <button
+          onClick={() => exportToCsv('project-plans', filteredProjects as unknown as Record<string, unknown>[])}
+          className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+        >
           <Download className="h-5 w-5" />
           <span>Export</span>
         </button>

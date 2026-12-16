@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Put, Param, Delete, Query } from '@nestjs/common';
 import { ProjectTasksService } from '../services/project-tasks.service';
 import { CreateProjectTaskDto, UpdateProjectTaskDto } from '../dto/project-task.dto';
 
@@ -23,6 +23,11 @@ export class ProjectTasksController {
 
     @Patch(':id')
     update(@Param('id') id: string, @Body() updateTaskDto: UpdateProjectTaskDto) {
+        return this.tasksService.update(id, updateTaskDto);
+    }
+
+    @Put(':id')
+    updatePut(@Param('id') id: string, @Body() updateTaskDto: UpdateProjectTaskDto) {
         return this.tasksService.update(id, updateTaskDto);
     }
 

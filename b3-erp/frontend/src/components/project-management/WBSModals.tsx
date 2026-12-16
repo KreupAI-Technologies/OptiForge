@@ -311,7 +311,7 @@ export function EditWBSItemModal({ isOpen, onClose, item, onUpdate }: any) {
 }
 
 // 3. Move WBS Item Modal
-export function MoveWBSItemModal({ isOpen, onClose, item, onMove }: any) {
+export function MoveWBSItemModal({ isOpen, onClose, item, onMove, nodes = [] }: any) {
   const [targetParent, setTargetParent] = useState('')
 
   if (!isOpen) return null
@@ -332,9 +332,12 @@ export function MoveWBSItemModal({ isOpen, onClose, item, onMove }: any) {
           <label className="block text-sm font-medium text-gray-700 mb-2">New Parent</label>
           <select value={targetParent} onChange={(e) => setTargetParent(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
             <option value="">Select parent...</option>
-            <option value="1.1">1.1 - Project Initiation</option>
-            <option value="1.2">1.2 - Procurement & Preparation</option>
-            <option value="1.3">1.3 - Civil Work</option>
+            <option value="root">— Top level —</option>
+            {(nodes as Array<{ id: string; code: string; name: string }>)
+              .filter((n) => n.id !== item?.id)
+              .map((n) => (
+                <option key={n.id} value={n.id}>{n.code} - {n.name}</option>
+              ))}
           </select>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
@@ -458,10 +461,12 @@ export function WBSDetailsModal({ isOpen, onClose, item }: any) {
 }
 
 // 6. Assign Resources Modal
-export function AssignResourcesModal({ isOpen, onClose, item, onAssign }: any) {
-  const [selectedResources, setSelectedResources] = useState<string[]>([])
+export function AssignResourcesModal({ isOpen, onClose, item, onAssign, people = [] }: any) {
+  const current: string[] = String(item?.assignedTo ?? '').split(',').map((s: string) => s.trim()).filter(Boolean)
+  const [selectedResources, setSelectedResources] = useState<string[]>(current)
+  const [extra, setExtra] = useState('')
 
-  const resources = ['Rajesh Kumar', 'Priya Sharma', 'Amit Patel', 'Installation Team A', 'Civil Team']
+  const resources: string[] = Array.from(new Set([...(people as string[]), ...current, ...selectedResources]))
 
   const toggleResource = (resource: string) => {
     if (selectedResources.includes(resource)) {
@@ -493,6 +498,16 @@ export function AssignResourcesModal({ isOpen, onClose, item, onAssign }: any) {
                 <span className="text-sm">{resource}</span>
               </label>
             ))}
+          </div>
+          <div className="flex gap-2 mt-3">
+            <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder="Another person or team" className="flex-1 px-3 py-2 border rounded-lg text-sm" />
+            <button
+              type="button"
+              onClick={() => { if (extra.trim()) { setSelectedResources([...selectedResources, extra.trim()]); setExtra('') } }}
+              className="px-3 py-2 border rounded-lg text-sm"
+            >
+              Add
+            </button>
           </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
@@ -548,8 +563,10 @@ export function TrackProgressModal({ isOpen, onClose, item, onUpdate }: any) {
 }
 
 // 8. WBS Dependencies Modal
-export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate }: any) {
-  const [dependencies, setDependencies] = useState<string[]>([])
+export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate, nodes = [] }: any) {
+  const [dependencies, setDependencies] = useState<string[]>(item?.dependencies ?? [])
+  const toggle = (id: string) =>
+    setDependencies(dependencies.includes(id) ? dependencies.filter((d) => d !== id) : [...dependencies, id])
 
   if (!isOpen) return null
   return (
@@ -566,7 +583,18 @@ export function WBSDependenciesModal({ isOpen, onClose, item, onUpdate }: any) {
         </div>
         <div className="p-6">
           <p className="text-sm text-gray-600 mb-2">Setting dependencies for: <span className="font-medium">{item?.name}</span></p>
-          <p className="text-sm text-gray-500">Dependency management interface would appear here</p>
+          <p className="text-xs text-gray-500 mb-2">This work package starts after the checked ones finish.</p>
+          <div className="max-h-72 overflow-y-auto space-y-1">
+            {(nodes as Array<{ id: string; code: string; name: string }>)
+              .filter((n) => n.id !== item?.id)
+              .map((n) => (
+                <label key={n.id} className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer">
+                  <input type="checkbox" checked={dependencies.includes(n.id)} onChange={() => toggle(n.id)} className="rounded" />
+                  <span className="text-sm font-mono text-gray-500">{n.code}</span>
+                  <span className="text-sm">{n.name}</span>
+                </label>
+              ))}
+          </div>
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
           <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
@@ -629,14 +657,8 @@ export function ExportWBSModal({ isOpen, onClose, onExport }: any) {
 }
 
 // 10. Import WBS Template Modal
-export function ImportWBSTemplateModal({ isOpen, onClose, onImport }: any) {
+export function ImportWBSTemplateModal({ isOpen, onClose, onImport, templates = [] }: any) {
   const [selectedTemplate, setSelectedTemplate] = useState('')
-
-  const templates = [
-    { id: 'commercial-kitchen', name: 'Commercial Kitchen Installation', packages: 25 },
-    { id: 'cold-room', name: 'Cold Room Setup', packages: 18 },
-    { id: 'switchgear', name: 'Switchgear Manufacturing', packages: 15 },
-  ]
 
   if (!isOpen) return null
   return (
@@ -652,7 +674,7 @@ export function ImportWBSTemplateModal({ isOpen, onClose, onImport }: any) {
           </button>
         </div>
         <div className="p-6 space-y-2">
-          {templates.map((template) => (
+          {(templates as Array<{ id: string; name: string; packages: number }>).map((template) => (
             <label key={template.id} className={`block p-3 border-2 rounded-lg cursor-pointer ${selectedTemplate === template.id ? 'border-red-500 bg-red-50' : 'border-gray-200'}`}>
               <input type="radio" name="template" value={template.id} checked={selectedTemplate === template.id} onChange={(e) => setSelectedTemplate(e.target.value)} className="sr-only" />
               <div className="flex justify-between">

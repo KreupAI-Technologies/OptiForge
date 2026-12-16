@@ -62,6 +62,21 @@ export class ProgressEntryEntity {
   @Column({ type: 'varchar', default: 'Draft' })
   status: string;
 
+  @Column({ name: 'submitted_by', type: 'varchar', nullable: true })
+  submittedBy: string;
+
+  @Column({ name: 'submitted_at', type: 'timestamp', nullable: true })
+  submittedAt: Date;
+
+  @Column({ name: 'approved_by', type: 'varchar', nullable: true })
+  approvedBy: string;
+
+  @Column({ name: 'approved_at', type: 'timestamp', nullable: true })
+  approvedAt: Date;
+
+  @Column({ name: 'review_notes', type: 'text', nullable: true })
+  reviewNotes: string;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 
