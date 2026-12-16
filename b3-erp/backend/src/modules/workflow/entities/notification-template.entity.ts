@@ -4,6 +4,11 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 @Entity('notification_templates')
 @Index(['code', 'channel'], { unique: true })
 export class NotificationTemplate {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

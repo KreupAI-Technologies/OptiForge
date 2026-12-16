@@ -1,15 +1,14 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 // Net-new orphan entity backing /production/shopfloor/machine-timeline.
 // One row per machine, with its timeline events embedded as jsonb.
 @Entity('production_machine_timelines')
 export class MachineTimeline {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

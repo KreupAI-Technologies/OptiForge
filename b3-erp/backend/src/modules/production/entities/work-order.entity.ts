@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
 import { WorkOrderItem } from './work-order-item.entity';
 
 export enum WorkOrderType {
@@ -38,6 +31,11 @@ export enum WorkOrderPriority {
 
 @Entity('work_orders')
 export class WorkOrder {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

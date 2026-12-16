@@ -1,11 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
 import { Trip } from './trip.entity';
 
 export enum RouteStatus {
@@ -24,6 +17,10 @@ export enum RouteType {
 
 @Entity('logistics_routes')
 export class Route {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Column({ type: 'text', nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

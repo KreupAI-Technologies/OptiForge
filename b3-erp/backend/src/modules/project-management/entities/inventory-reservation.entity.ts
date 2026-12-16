@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
 import { Item } from '../../core/entities/item.entity';
 import { BOMDetail } from './bom-detail.entity';
@@ -11,6 +11,11 @@ export enum ReservationStatus {
 
 @Entity('inventory_reservations')
 export class InventoryReservation {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

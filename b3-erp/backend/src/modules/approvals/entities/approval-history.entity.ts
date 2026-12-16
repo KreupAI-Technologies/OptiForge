@@ -1,11 +1,4 @@
-import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    ManyToOne,
-    JoinColumn,
-    CreateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, CreateDateColumn, Index } from 'typeorm';
 import { ApprovalRequest } from './approval-request.entity';
 
 export enum ApprovalAction {
@@ -16,6 +9,11 @@ export enum ApprovalAction {
 
 @Entity('approval_history')
 export class ApprovalHistory {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

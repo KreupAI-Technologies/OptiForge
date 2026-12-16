@@ -1,11 +1,4 @@
-import {
-    Entity,
-    PrimaryGeneratedColumn,
-    Column,
-    CreateDateColumn,
-    UpdateDateColumn,
-    OneToMany,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
 import { ApprovalHistory } from './approval-history.entity';
 import { ApprovalComment } from './approval-comment.entity';
 import { ApprovalAttachment } from './approval-attachment.entity';
@@ -28,6 +21,11 @@ export enum ApprovalPriority {
 
 @Entity('approval_requests')
 export class ApprovalRequest {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

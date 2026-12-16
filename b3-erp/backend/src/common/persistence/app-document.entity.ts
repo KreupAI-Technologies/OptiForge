@@ -1,11 +1,4 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  Index,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 /**
  * Generic JSON document storage for services that used to keep their records in
@@ -48,6 +41,11 @@ export class AppDocument {
 /** Per-collection running numbers (SR-000001, ...), safe under concurrency. */
 @Entity('app_document_counters')
 export class AppDocumentCounter {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @Column({ type: 'varchar', length: 100, primary: true })
   name: string;
 

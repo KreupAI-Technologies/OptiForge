@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export type OperationTaskStatus = 'Queued' | 'In Progress' | 'Completed' | 'On Hold';
 
@@ -12,6 +6,11 @@ export type OperationTaskStatus = 'Queued' | 'In Progress' | 'Completed' | 'On H
 // Additive only — distinct table, does not touch the existing `operations` table.
 @Entity('production_operation_tasks')
 export class OperationTask {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

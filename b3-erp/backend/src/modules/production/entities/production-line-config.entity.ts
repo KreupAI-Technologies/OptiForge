@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export type ProductionLineConfigStatus = 'operational' | 'idle' | 'maintenance' | 'offline';
 
@@ -12,6 +6,11 @@ export type ProductionLineConfigStatus = 'operational' | 'idle' | 'maintenance' 
 // Additive only — distinct table, does not touch the existing `production_lines` table.
 @Entity('production_line_configs')
 export class ProductionLineConfig {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

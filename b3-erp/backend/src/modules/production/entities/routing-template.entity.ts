@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export type RoutingTemplateStatus = 'active' | 'inactive' | 'draft' | 'archived';
 
@@ -12,6 +6,11 @@ export type RoutingTemplateStatus = 'active' | 'inactive' | 'draft' | 'archived'
 // Additive only — distinct table, does not touch the existing `routings` table.
 @Entity('production_routing_templates')
 export class RoutingTemplate {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
