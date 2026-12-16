@@ -110,6 +110,7 @@ import { CrmAccountRelationshipService } from './services/crm-account-relationsh
 import { CrmAccountRelationshipController } from './crm-account-relationship.controller';
 // Customer 360 + information requests
 import { Invoice } from '../finance/entities/invoice.entity';
+import { ServiceRequestRecord } from '../after-sales-service/entities/service-request-record.entity';
 import { InformationRequest } from './entities/information-request.entity';
 import { InformationRequestController } from './information-request.controller';
 import { InformationRequestService } from './services/information-request.service';
@@ -155,6 +156,7 @@ import { Customer360Service } from './services/customer-360.service';
       InformationRequest,
       // Read-only: posted sales invoices for the Customer 360 view.
       Invoice,
+      ServiceRequestRecord,
     ]),
   ],
   controllers: [

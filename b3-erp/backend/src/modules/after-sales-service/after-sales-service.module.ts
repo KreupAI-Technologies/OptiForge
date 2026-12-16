@@ -13,6 +13,10 @@ import { ServiceFeedback } from './entities/service-feedback.entity';
 import { PartsMovement } from './entities/parts-movement.entity';
 import { TroubleshootingGuide } from './entities/troubleshooting-guide.entity';
 import { ServiceAnalytics } from './entities/service-analytics.entity';
+import { ServiceRequestRecord } from './entities/service-request-record.entity';
+import { ServiceRequestEvent } from './entities/service-request-event.entity';
+import { SlaPolicy } from './entities/sla-policy.entity';
+import { CrmCustomer } from '../crm/entities/crm-customer.entity';
 
 // Additive page-backing controllers + services
 import {
@@ -79,6 +83,11 @@ import { AfterSalesController } from './after-sales.controller';
       PartsMovement,
       TroubleshootingGuide,
       ServiceAnalytics,
+      ServiceRequestRecord,
+      ServiceRequestEvent,
+      SlaPolicy,
+      // Read-only: customer details for new service requests.
+      CrmCustomer,
     ]),
   ],
   controllers: [

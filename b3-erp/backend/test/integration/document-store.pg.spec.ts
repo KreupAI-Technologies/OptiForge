@@ -3,7 +3,6 @@ import { ConflictException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
 import { ServiceBillingService } from '../../src/modules/after-sales-service/service-billing/service-billing.service';
-import { ServiceRequestsService } from '../../src/modules/after-sales-service/service-requests/service-requests.service';
 import { WarrantiesService } from '../../src/modules/after-sales-service/warranties/warranties.service';
 
 /**
@@ -33,30 +32,28 @@ describePg('DocumentStore and after-sales services on a real PostgreSQL', () => 
     await ds?.destroy();
   });
 
-  it('keeps records across service instances (i.e. across restarts)', async () => {
-    const first = new ServiceRequestsService(store);
-    const created = await first.create({
-      customerId: 'C1',
-      description: 'Oven not heating',
-      priority: 'p2_high',
+  const invoice = (billing: ServiceBillingService, customerId = 'C1') =>
+    billing.createInvoice({
+      customerId,
+      customerName: 'Acme',
+      invoiceType: 'service',
+      totalAmount: 500,
+      lineItems: [{ description: 'Visit', itemType: 'labor', quantity: 1, unitPrice: 500 }],
+      invoiceDate: new Date(),
+      dueDate: new Date(Date.now() + 86_400_000),
     } as any);
-    expect(created.id).toMatch(/^SR-\d{6}$/);
 
-    const afterRestart = new ServiceRequestsService(store);
-    const found = await afterRestart.findOne(created.id);
-    expect(found?.description).toBe('Oven not heating');
-    expect(found?.responseDeadline).toBeInstanceOf(Date);
-
-    await afterRestart.acknowledgeRequest(created.id, 'tech-1');
-    expect((await first.findOne(created.id))?.status).toBe('acknowledged');
-    expect((await first.getSLADashboard()).totalRequests).toBe(1);
+  it('keeps records across service instances (i.e. across restarts)', async () => {
+    const created = await invoice(new ServiceBillingService(store));
+    const afterRestart = new ServiceBillingService(store);
+    const found: any = await afterRestart.findOneInvoice(created.id);
+    expect(found?.customerName).toBe('Acme');
+    expect(found?.invoiceDate).toBeInstanceOf(Date);
   });
 
   it('hands out unique numbers under concurrency', async () => {
-    const svc = new ServiceRequestsService(store);
-    const made = await Promise.all(
-      Array.from({ length: 10 }, () => svc.create({ customerId: 'C2', description: 'x' } as any)),
-    );
+    const svc = new ServiceBillingService(store);
+    const made = await Promise.all(Array.from({ length: 10 }, () => invoice(svc, 'C2')));
     expect(new Set(made.map((r) => r.id)).size).toBe(10);
   });
 
