@@ -4,6 +4,22 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Edit, Percent, FileText, CheckCircle, AlertCircle, Package } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+
+const TAX_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true, placeholder: 'GST 18%' },
+  { key: 'taxType', label: 'Tax type', type: 'select', required: true, options: ['GST', 'IGST', 'CGST+SGST', 'VAT', 'Custom'].map((v) => ({ value: v, label: v })) },
+  { key: 'rate', label: 'Total rate %', type: 'number', required: true, min: 0, max: 100 },
+  { key: 'cgstRate', label: 'CGST %', type: 'number', min: 0, max: 100 },
+  { key: 'sgstRate', label: 'SGST %', type: 'number', min: 0, max: 100 },
+  { key: 'igstRate', label: 'IGST %', type: 'number', min: 0, max: 100 },
+  { key: 'hsnCode', label: 'HSN code' },
+  { key: 'sacCode', label: 'SAC code' },
+  { key: 'category', label: 'Category' },
+  { key: 'effectiveDate', label: 'Effective from', type: 'date' },
+  { key: 'applicableProducts', label: 'Applicable products', type: 'list', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+]
 
 interface TaxRate {
   id: string
@@ -30,6 +46,19 @@ export default function TaxSettingsPage() {
   const [taxRates, setTaxRates] = useState<TaxRate[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: TaxRate } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const toggle = async (rate: TaxRate) => {
+    setActionError(null)
+    try {
+      await salesConfigService.updateTaxRate(rate.id, { status: rate.status === 'active' ? 'inactive' : 'active' })
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not change the status')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -64,7 +93,7 @@ export default function TaxSettingsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const taxTypes = ['all', 'GST', 'IGST', 'CGST+SGST', 'VAT', 'Custom']
 
@@ -119,7 +148,7 @@ export default function TaxSettingsPage() {
             <p className="text-sm text-gray-600 mt-1">Configure GST and tax rates for kitchen products</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Add Tax Rate
         </button>
@@ -290,11 +319,11 @@ export default function TaxSettingsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                <button onClick={() => setDialog({ row: taxRate })} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
                   <Edit className="h-4 w-4" />
                   Edit
                 </button>
-                <button className={`flex-1 px-4 py-2 rounded-lg ${
+                <button onClick={() => toggle(taxRate)} className={`flex-1 px-4 py-2 rounded-lg ${
                   taxRate.status === 'active'
                     ? 'bg-red-100 text-red-700 hover:bg-red-200'
                     : 'bg-green-100 text-green-700 hover:bg-green-200'
@@ -312,6 +341,21 @@ export default function TaxSettingsPage() {
           <Percent className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No tax rates found matching your criteria</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New tax rate'}
+          fields={TAX_FIELDS}
+          initial={dialog.row ?? { taxType: 'GST' }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (dialog.row) await salesConfigService.updateTaxRate(dialog.row.id, values)
+            else await salesConfigService.createTaxRate({ ...values, status: 'active' })
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
     </div>
   )

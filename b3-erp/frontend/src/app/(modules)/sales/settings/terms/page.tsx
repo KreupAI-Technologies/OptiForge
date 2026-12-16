@@ -4,6 +4,17 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, FileText, Plus, Edit, Trash2, Eye, CheckCircle, Clock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import ViewDialog from '@/components/sales/ViewDialog'
+
+const TERMS_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: ['general', 'warranty', 'return', 'delivery', 'payment', 'custom'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) },
+  { key: 'category', label: 'Category' },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'draft', 'archived'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) },
+  { key: 'applicableTo', label: 'Applies to', type: 'list', wide: true, placeholder: 'Quotations, Sales orders' },
+  { key: 'content', label: 'Terms text', type: 'textarea', required: true },
+]
 
 interface TermsTemplate {
   id: string
@@ -25,6 +36,21 @@ export default function TermsSettingsPage() {
   const [templates, setTemplates] = useState<TermsTemplate[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: TermsTemplate } | null>(null)
+  const [preview, setPreview] = useState<TermsTemplate | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const remove = async (t: TermsTemplate) => {
+    if (!window.confirm(`Delete the template "${t.name}"? This cannot be undone.`)) return
+    setActionError(null)
+    try {
+      await salesConfigService.deleteTermsTemplate(t.id)
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the template')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -54,7 +80,7 @@ export default function TermsSettingsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const termTypes = ['all', 'general', 'warranty', 'return', 'delivery', 'payment', 'custom']
 
@@ -117,7 +143,7 @@ export default function TermsSettingsPage() {
             <p className="text-sm text-gray-600 mt-1">Manage sales terms and conditions templates</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           New Template
         </button>
@@ -252,15 +278,15 @@ export default function TermsSettingsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                <button onClick={() => setPreview(template)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
                   <Eye className="h-4 w-4" />
                   Preview
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
+                <button onClick={() => setDialog({ row: template })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2">
                   <Edit className="h-4 w-4" />
                   Edit
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm">
+                <button onClick={() => remove(template)} className="inline-flex items-center gap-1.5 px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 text-sm">
                   <Trash2 className="h-4 w-4" />
                   <span>Delete</span>
                 </button>
@@ -275,6 +301,26 @@ export default function TermsSettingsPage() {
           <FileText className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No templates found matching your criteria</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New terms template'}
+          fields={TERMS_FIELDS}
+          initial={dialog.row ?? { type: 'general', status: 'draft' }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (dialog.row) await salesConfigService.updateTermsTemplate(dialog.row.id, values)
+            else await salesConfigService.createTermsTemplate(values)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {preview && (
+        <ViewDialog title={preview.name} subtitle={`${preview.type} · ${preview.status}`} onClose={() => setPreview(null)} wide>
+          <pre className="whitespace-pre-wrap font-sans text-gray-800">{preview.content || 'No text yet.'}</pre>
+        </ViewDialog>
       )}
     </div>
   )
