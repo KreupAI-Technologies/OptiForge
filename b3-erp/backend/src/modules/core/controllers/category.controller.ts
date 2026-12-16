@@ -25,7 +25,7 @@ import { UpdateCategoryDto } from '../dto/update-category.dto';
 import { CategoryResponseDto } from '../dto/category-response.dto';
 
 @ApiTags('Categories')
-@Controller('api/v1/core/categories')
+@Controller('core/categories')
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 

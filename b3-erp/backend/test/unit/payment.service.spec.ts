@@ -86,20 +86,9 @@ describe('PaymentService', () => {
     });
   });
 
-  // postToGL: ledger lines, status checks and posting once are covered by
+  // postToGL, markBounced and refund (ledger lines, invoice settlement,
+  // reversals, posting once) are covered by
   // test/integration/ledger-posting.pg.spec.ts on a real database.
-
-  describe('markBounced', () => {
-    it('records bounce reason, date and status', async () => {
-      const p: any = { id: 'p1' };
-      repo.findOne.mockResolvedValue(p);
-      repo.save.mockResolvedValue(p);
-      const result = await service.markBounced('p1', 'NSF');
-      expect(result.isBounced).toBe(true);
-      expect(result.bounceReason).toBe('NSF');
-      expect(result.status).toBe(PaymentStatus.BOUNCED);
-    });
-  });
 
   describe('reconcile', () => {
     it('sets reconciled flag, date and status', async () => {

@@ -5,10 +5,7 @@
  * src/app/(modules)/portal/*. Talks to the NestJS domain backend
  * (port 3001, /api/v1) with the x-company-id header.
  *
- * The sales-order controller is mounted at `api/v1/sales/orders`, and the
- * app already applies a global `api/v1` prefix, so its effective path is
- * `/api/v1/api/v1/sales/orders` (double prefix). Reads are defensive and
- * always resolve to an array.
+ * Reads are defensive and always resolve to an array.
  */
 
 const API_BASE_URL =
@@ -64,9 +61,9 @@ export interface PortalDocumentItem {
 }
 
 export const PortalService = {
-  /** Customer orders — reuses the sales-order list (double-prefixed path). */
+  /** Customer orders — reuses the sales-order list. */
   async getOrders(): Promise<PortalOrderItem[]> {
-    return toArray<PortalOrderItem>(await getJson('/api/v1/sales/orders'));
+    return toArray<PortalOrderItem>(await getJson('/sales/orders'));
   },
 
   /** Customer-portal documents (folders + files) from the additive portal module. */

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, EntityManager } from 'typeorm';
 import { nextSequentialNumber } from '../../../common/numbering';
@@ -6,9 +6,21 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { TransactionType } from '../entities/general-ledger.entity';
 import { Invoice, InvoiceLine, InvoiceStatus, InvoiceType } from '../entities/invoice.entity';
 import { JournalEntry } from '../entities/journal-entry.entity';
+import { Payment } from '../entities/payment.entity';
 import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
 import { PostingKey } from '../posting/posting-keys';
 import { CreateInvoiceDto, UpdateInvoiceDto, InvoiceResponseDto } from '../dto';
+import { PaymentReminderService } from './payment-reminder.service';
+
+const round2 = (n: number) => Math.round((Number(n) || 0) * 100) / 100;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** Statuses of a final invoice that is still owed. */
+const OPEN = [
+  InvoiceStatus.APPROVED,
+  InvoiceStatus.SENT,
+  InvoiceStatus.PARTIALLY_PAID,
+  InvoiceStatus.OVERDUE,
+];
 
 @Injectable()
 export class InvoiceService {
@@ -19,60 +31,73 @@ export class InvoiceService {
     private readonly invoiceLineRepository: Repository<InvoiceLine>,
     private readonly dataSource: DataSource,
     private readonly ledger: LedgerPostingService,
+    @Optional() private readonly reminders?: PaymentReminderService,
   ) {}
 
   async create(createDto: CreateInvoiceDto): Promise<InvoiceResponseDto> {
     const id = await this.dataSource.transaction(async (manager) => {
-      // Calculate totals
-      const subtotal = createDto.lines.reduce(
-        (sum, line) => sum + line.quantity * line.unitPrice - (line.discountAmount || 0),
-        0,
-      );
-      const taxAmount = createDto.lines.reduce((sum, line) => sum + (line.taxAmount || 0), 0);
-      const totalAmount =
-        subtotal +
-        taxAmount +
-        (createDto.shippingCharges || 0) +
-        (createDto.otherCharges || 0) -
-        (createDto.discountAmount || 0);
-
       const invoiceNumber = await this.generateInvoiceNumber(manager, createDto.invoiceType);
 
       // Lines are saved below with their computed amounts; cascading the raw
       // DTO lines from here inserted them without one.
-      const { lines: _lines, ...header } = createDto;
+      const { lines, ...header } = createDto;
       const invoice = manager.create(Invoice, {
         ...header,
+        ...this.totals(createDto, lines),
         invoiceNumber,
-        subtotal,
-        taxAmount,
-        totalAmount,
-        balanceAmount: totalAmount,
         paidAmount: 0,
         status: InvoiceStatus.DRAFT,
       });
 
       const savedInvoice = await manager.save(Invoice, invoice);
-
-      // Create invoice lines
-      const lines = createDto.lines.map((lineDto) => {
-        const amount = lineDto.quantity * lineDto.unitPrice;
-        const totalAmount = amount - (lineDto.discountAmount || 0) + (lineDto.taxAmount || 0);
-
-        return manager.create(InvoiceLine, {
-          ...lineDto,
-          invoiceId: savedInvoice.id,
-          amount,
-          totalAmount,
-        });
-      });
-
-      await manager.save(InvoiceLine, lines);
+      await this.saveLines(manager, savedInvoice.id, lines);
       return savedInvoice.id;
     });
     // Read after commit: the repository's own connection can't see the
     // transaction's rows before then.
     return this.findOne(id);
+  }
+
+  /** Header totals from the lines; tax is what each line carries. */
+  private totals(
+    header: Partial<CreateInvoiceDto>,
+    lines: CreateInvoiceDto['lines'],
+  ): Pick<Invoice, 'subtotal' | 'taxAmount' | 'totalAmount' | 'balanceAmount'> {
+    const subtotal = round2(
+      lines.reduce(
+        (sum, l) => sum + Number(l.quantity) * Number(l.unitPrice) - Number(l.discountAmount || 0),
+        0,
+      ),
+    );
+    const taxAmount = round2(lines.reduce((sum, l) => sum + Number(l.taxAmount || 0), 0));
+    const totalAmount = round2(
+      subtotal +
+        taxAmount +
+        Number(header.shippingCharges || 0) +
+        Number(header.otherCharges || 0) -
+        Number(header.discountAmount || 0),
+    );
+    return { subtotal, taxAmount, totalAmount, balanceAmount: totalAmount };
+  }
+
+  private async saveLines(
+    manager: EntityManager,
+    invoiceId: string,
+    lines: CreateInvoiceDto['lines'],
+  ): Promise<void> {
+    await manager.save(
+      InvoiceLine,
+      lines.map((lineDto, i) => {
+        const amount = round2(lineDto.quantity * lineDto.unitPrice);
+        return manager.create(InvoiceLine, {
+          ...lineDto,
+          lineNumber: lineDto.lineNumber ?? i + 1,
+          invoiceId,
+          amount,
+          totalAmount: round2(amount - (lineDto.discountAmount || 0) + (lineDto.taxAmount || 0)),
+        });
+      }),
+    );
   }
 
   async findAll(filters?: any): Promise<InvoiceResponseDto[]> {
@@ -94,36 +119,102 @@ export class InvoiceService {
       });
     }
 
+    if (filters?.startDate) {
+      query.andWhere('invoice.invoiceDate >= :startDate', { startDate: filters.startDate });
+    }
+
+    if (filters?.endDate) {
+      query.andWhere('invoice.invoiceDate <= :endDate', { endDate: filters.endDate });
+    }
+
     query.orderBy('invoice.invoiceDate', 'DESC');
     const invoices = await query.getMany();
     return Promise.all(invoices.map((i) => this.findOne(i.id)));
   }
 
-  async getOverdue(): Promise<InvoiceResponseDto[]> {
-    const today = new Date();
-    const invoices = await this.invoiceRepository
+  /** Posted invoices still owed after their due date. */
+  async getOverdue(invoiceType?: string): Promise<InvoiceResponseDto[]> {
+    const today = new Date().toISOString().slice(0, 10);
+    const query = this.invoiceRepository
       .createQueryBuilder('invoice')
       .where('invoice.dueDate < :today', { today })
+      .andWhere('invoice.isPosted = true')
       .andWhere('invoice.balanceAmount > 0')
-      .andWhere('invoice.status IN (:...statuses)', {
-        statuses: [InvoiceStatus.SENT, InvoiceStatus.PARTIALLY_PAID],
-      })
-      .getMany();
-
+      .andWhere('invoice.status IN (:...statuses)', { statuses: OPEN })
+      .orderBy('invoice.dueDate', 'ASC');
+    if (invoiceType) {
+      query.andWhere('invoice.invoiceType = :invoiceType', { invoiceType });
+    }
+    const invoices = await query.getMany();
     return Promise.all(invoices.map((i) => this.findOne(i.id)));
   }
 
-  async getAgingReport(invoiceType?: string): Promise<any> {
-    // Placeholder for aging report logic
+  /**
+   * Amounts still owed on posted invoices, by days past due (not yet due,
+   * 1-30, 31-60, 61-90, over 90), in total and per party.
+   */
+  async getAgingReport(
+    invoiceType = InvoiceType.SALES_INVOICE,
+    asOf?: string,
+  ): Promise<{
+    asOfDate: string;
+    invoiceType: string;
+    totalOutstanding: number;
+    totalOverdue: number;
+    buckets: Array<{ key: string; label: string; count: number; amount: number }>;
+    byParty: Array<{
+      partyId: string;
+      partyName: string;
+      current: number;
+      days1to30: number;
+      days31to60: number;
+      days61to90: number;
+      over90: number;
+      total: number;
+      invoices: number;
+    }>;
+  }> {
+    const asOfDate = (asOf || new Date().toISOString()).slice(0, 10);
+    const rows = await this.invoiceRepository
+      .createQueryBuilder('invoice')
+      .where('invoice.invoiceType = :invoiceType', { invoiceType })
+      .andWhere('invoice.isPosted = true')
+      .andWhere('invoice.balanceAmount > 0')
+      .andWhere('invoice.status IN (:...statuses)', { statuses: OPEN })
+      .getMany();
+    const keys = ['current', 'days1to30', 'days31to60', 'days61to90', 'over90'] as const;
+    const labels = ['Not yet due', '1-30 days', '31-60 days', '61-90 days', 'Over 90 days'];
+    const bucketOf = (due: string) => {
+      const days = Math.floor((Date.parse(asOfDate) - Date.parse(due)) / 86_400_000);
+      return days <= 0 ? 0 : days <= 30 ? 1 : days <= 60 ? 2 : days <= 90 ? 3 : 4;
+    };
+    const buckets = keys.map((key, i) => ({ key, label: labels[i], count: 0, amount: 0 }));
+    const parties = new Map<string, any>();
+    for (const inv of rows) {
+      const owed = round2(Number(inv.balanceAmount));
+      const b = bucketOf(String(inv.dueDate ?? inv.invoiceDate).slice(0, 10));
+      buckets[b].count++;
+      buckets[b].amount = round2(buckets[b].amount + owed);
+      const p = parties.get(inv.partyId) ?? {
+        partyId: inv.partyId,
+        partyName: inv.partyName,
+        invoices: 0,
+        total: 0,
+        ...Object.fromEntries(keys.map((k) => [k, 0])),
+      };
+      p[keys[b]] = round2(p[keys[b]] + owed);
+      p.total = round2(p.total + owed);
+      p.invoices++;
+      parties.set(inv.partyId, p);
+    }
+    const totalOutstanding = round2(buckets.reduce((s, b) => s + b.amount, 0));
     return {
-      reportDate: new Date(),
+      asOfDate,
       invoiceType,
-      ageingBuckets: [
-        { range: '0-30 days', count: 0, amount: 0 },
-        { range: '31-60 days', count: 0, amount: 0 },
-        { range: '61-90 days', count: 0, amount: 0 },
-        { range: '90+ days', count: 0, amount: 0 },
-      ],
+      totalOutstanding,
+      totalOverdue: round2(totalOutstanding - buckets[0].amount),
+      buckets,
+      byParty: [...parties.values()].sort((a, b) => b.total - a.total),
     };
   }
 
@@ -140,17 +231,57 @@ export class InvoiceService {
     return this.mapToResponseDto(invoice);
   }
 
+  /** Edits a draft: header fields, and the lines (replaced) with totals recomputed. */
   async update(id: string, updateDto: UpdateInvoiceDto): Promise<InvoiceResponseDto> {
-    const invoice = await this.invoiceRepository.findOne({ where: { id } });
-    if (!invoice) {
-      throw new NotFoundException(`Invoice with ID ${id} not found`);
-    }
-
-    if (invoice.isPosted) {
-      throw new BadRequestException('Cannot update posted invoice');
-    }
-
-    // Implementation similar to create
+    await this.dataSource.transaction(async (manager) => {
+      const invoice = await this.lock(manager, id);
+      if (invoice.isPosted) {
+        throw new BadRequestException('Cannot update posted invoice');
+      }
+      if (invoice.status !== InvoiceStatus.DRAFT) {
+        throw new BadRequestException(
+          `Only a draft invoice can be edited (this one is ${invoice.status})`,
+        );
+      }
+      const {
+        lines,
+        invoiceType: _type,
+        ...header
+      } = updateDto as UpdateInvoiceDto & Record<string, unknown>;
+      // Never from the body: numbers, money already received, workflow state.
+      for (const k of [
+        'id',
+        'invoiceNumber',
+        'companyId',
+        'paidAmount',
+        'balanceAmount',
+        'subtotal',
+        'taxAmount',
+        'totalAmount',
+        'status',
+        'isPosted',
+        'journalEntryId',
+        'postedAt',
+        'postedBy',
+      ]) {
+        delete (header as Record<string, unknown>)[k];
+      }
+      const merged = { ...invoice, ...header } as Invoice;
+      let currentLines = lines;
+      if (lines) {
+        if (!lines.length) {
+          throw new BadRequestException('An invoice needs at least one line');
+        }
+        await manager.delete(InvoiceLine, { invoiceId: id });
+        await this.saveLines(manager, id, lines);
+      } else {
+        currentLines = (await manager.find(InvoiceLine, { where: { invoiceId: id } })) as any;
+      }
+      await manager.update(Invoice, { id }, {
+        ...header,
+        ...this.totals(merged as any, currentLines!),
+      } as any);
+    });
     return this.findOne(id);
   }
 
@@ -410,6 +541,208 @@ export class InvoiceService {
       }
       await manager.update(Invoice, { id }, { status: to });
     });
+  }
+
+  /**
+   * Emails a final invoice to the customer: one queued message per recipient
+   * (delivered by the reminders job), and an approved invoice becomes Sent.
+   */
+  async send(
+    id: string,
+    body: { to?: string[] | string; subject?: string; message?: string },
+  ): Promise<InvoiceResponseDto & { queued: number }> {
+    if (!this.reminders) {
+      throw new BadRequestException('Email delivery is not configured');
+    }
+    const to = (Array.isArray(body?.to) ? body.to : String(body?.to ?? '').split(/[,;\s]+/))
+      .map((e) => String(e).trim())
+      .filter(Boolean);
+    if (!to.length) {
+      throw new BadRequestException('Give at least one recipient email');
+    }
+    const bad = to.filter((e) => !EMAIL.test(e));
+    if (bad.length) {
+      throw new BadRequestException(`Not an email address: ${bad.join(', ')}`);
+    }
+    const invoice = await this.invoiceRepository.findOne({ where: { id } });
+    if (!invoice) {
+      throw new NotFoundException(`Invoice with ID ${id} not found`);
+    }
+    if (!invoice.isPosted || ![...OPEN, InvoiceStatus.PAID].includes(invoice.status)) {
+      throw new BadRequestException(
+        `Only a posted invoice can be sent (this one is ${invoice.isPosted ? invoice.status : 'not posted'})`,
+      );
+    }
+    const subject = body?.subject?.trim() || `Invoice ${invoice.invoiceNumber}`;
+    const message =
+      body?.message?.trim() ||
+      `Please find invoice ${invoice.invoiceNumber} dated ${String(invoice.invoiceDate).slice(0, 10)} for ${invoice.currency || ''} ${round2(Number(invoice.totalAmount))}, due ${String(invoice.dueDate).slice(0, 10)}.`;
+    for (const recipientEmail of to) {
+      await this.reminders.create({
+        targetType: 'invoice',
+        targetId: invoice.id,
+        channel: 'email',
+        recipientEmail,
+        subject,
+        message,
+      });
+    }
+    if (invoice.status === InvoiceStatus.APPROVED) {
+      await this.invoiceRepository.update({ id }, { status: InvoiceStatus.SENT });
+    }
+    return { ...(await this.findOne(id)), queued: to.length };
+  }
+
+  /**
+   * Voids an invoice. Unposted: cancelled. Posted and unpaid: a credit note
+   * (debit note for a purchase invoice) for the full amount is posted against
+   * it and the invoice is marked Void with nothing owed, in one transaction.
+   */
+  async void(id: string, reason: string): Promise<InvoiceResponseDto> {
+    if (!reason?.trim()) {
+      throw new BadRequestException('Give a reason for voiding the invoice');
+    }
+    const current = await this.invoiceRepository.findOne({ where: { id } });
+    if (!current) {
+      throw new NotFoundException(`Invoice with ID ${id} not found`);
+    }
+    if (!current.isPosted) {
+      await this.cancel(id);
+      await this.invoiceRepository.update(
+        { id },
+        { notes: [current.notes, `Cancelled: ${reason.trim()}`].filter(Boolean).join('\n') },
+      );
+      return this.findOne(id);
+    }
+    const actor = TenantContext.current()?.username ?? 'system';
+    await this.dataSource.transaction(async (manager) => {
+      const invoice = await this.lock(manager, id);
+      if (Number(invoice.paidAmount) > 0) {
+        throw new BadRequestException(
+          'An invoice with payments cannot be voided; reverse the payments first, or issue a credit note for part of it',
+        );
+      }
+      if (![...OPEN].includes(invoice.status)) {
+        throw new BadRequestException(`Cannot void an invoice in status ${invoice.status}`);
+      }
+      const noteType =
+        invoice.invoiceType === InvoiceType.PURCHASE_INVOICE
+          ? InvoiceType.DEBIT_NOTE
+          : InvoiceType.CREDIT_NOTE;
+      if (
+        ![InvoiceType.SALES_INVOICE, InvoiceType.PURCHASE_INVOICE].includes(invoice.invoiceType)
+      ) {
+        throw new BadRequestException(
+          `A ${invoice.invoiceType} cannot be voided; issue the opposite note`,
+        );
+      }
+      const lines = await manager.find(InvoiceLine, {
+        where: { invoiceId: id },
+        order: { lineNumber: 'ASC' },
+      });
+      const {
+        id: _id,
+        invoiceNumber: _n,
+        lines: _l,
+        createdAt: _c,
+        updatedAt: _u,
+        journalEntryId: _j,
+        ...header
+      } = invoice as Invoice & Record<string, unknown>;
+      const note = await manager.save(
+        Invoice,
+        manager.create(Invoice, {
+          ...header,
+          invoiceType: noteType,
+          invoiceNumber: await this.generateInvoiceNumber(manager, noteType),
+          invoiceDate: new Date(),
+          referenceId: invoice.id,
+          referenceNumber: invoice.invoiceNumber,
+          notes: `Voids ${invoice.invoiceNumber}: ${reason.trim()}`,
+          status: InvoiceStatus.APPROVED,
+          isPosted: false,
+          paidAmount: 0,
+          balanceAmount: 0,
+          postedAt: null,
+          postedBy: null,
+        } as any),
+      );
+      await manager.save(
+        InvoiceLine,
+        lines.map(({ id: _lid, invoiceId: _iid, createdAt: _lc, updatedAt: _lu, ...l }) =>
+          manager.create(InvoiceLine, { ...l, invoiceId: note.id }),
+        ),
+      );
+      note.lines = await manager.find(InvoiceLine, { where: { invoiceId: note.id } });
+      const journal = await this.ledger.post(manager, {
+        sourceType: 'Invoice',
+        sourceId: note.id,
+        reference: note.invoiceNumber,
+        date: new Date(),
+        description: `${noteType} ${note.invoiceNumber} voiding ${invoice.invoiceNumber} - ${invoice.partyName}`,
+        transactionType: TransactionType.INVOICE,
+        lines: await this.postingLines(manager, note),
+        postedBy: actor,
+      });
+      await manager.update(
+        Invoice,
+        { id: note.id },
+        { isPosted: true, journalEntryId: journal.id, postedAt: new Date(), postedBy: actor },
+      );
+      await manager.update(
+        Invoice,
+        { id },
+        {
+          status: InvoiceStatus.VOID,
+          balanceAmount: 0,
+          notes: [invoice.notes, `Voided by ${note.invoiceNumber}: ${reason.trim()}`]
+            .filter(Boolean)
+            .join('\n'),
+        },
+      );
+    });
+    return this.findOne(id);
+  }
+
+  /** Receipts or payments allocated to an invoice, with the amount each settles. */
+  async payments(id: string): Promise<
+    Array<{
+      id: string;
+      paymentNumber: string;
+      paymentDate: string;
+      paymentMethod: string;
+      reference: string | null;
+      allocatedAmount: number;
+      status: string;
+      isPosted: boolean;
+      notes: string | null;
+      createdBy: string | null;
+    }>
+  > {
+    const rows = await this.dataSource
+      .getRepository(Payment)
+      .createQueryBuilder('p')
+      .where(`p."invoiceAllocations"::jsonb @> :alloc::jsonb`, {
+        alloc: JSON.stringify([{ invoiceId: id }]),
+      })
+      .orderBy('p.paymentDate', 'ASC')
+      .getMany();
+    return rows.map((p) => ({
+      id: p.id,
+      paymentNumber: p.paymentNumber,
+      paymentDate: String(p.paymentDate).slice(0, 10),
+      paymentMethod: p.paymentMethod,
+      reference: p.transactionReference || p.chequeNumber || p.referenceNumber || null,
+      allocatedAmount: round2(
+        (p.invoiceAllocations ?? [])
+          .filter((a) => a.invoiceId === id)
+          .reduce((s, a) => s + Number(a.allocatedAmount || 0), 0),
+      ),
+      status: p.status,
+      isPosted: p.isPosted,
+      notes: p.notes ?? null,
+      createdBy: p.createdBy ?? null,
+    }));
   }
 
   async getOutstandingBalance(partyId: string): Promise<any> {

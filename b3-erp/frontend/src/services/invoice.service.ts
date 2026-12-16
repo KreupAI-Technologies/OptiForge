@@ -1,10 +1,11 @@
 /**
- * Invoice Service
- * Handles invoice management, aging reports, and workflow operations
+ * Invoice Service: sales and purchase invoices, credit and debit notes.
+ *
+ * One invoice store: the finance invoices (`/finance/invoices`), which post to
+ * the general ledger and are settled by posted receipts and payments. Screens
+ * in Finance and Sales both use this client.
  */
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
+import apiClient from '@/lib/api-client';
 
 // ============================================================================
 // Type Definitions
@@ -22,6 +23,7 @@ export enum InvoiceStatus {
   PENDING_APPROVAL = 'PENDING_APPROVAL',
   APPROVED = 'APPROVED',
   POSTED = 'POSTED',
+  SENT = 'SENT',
   PARTIALLY_PAID = 'PARTIALLY_PAID',
   PAID = 'PAID',
   OVERDUE = 'OVERDUE',
@@ -44,8 +46,11 @@ export interface InvoiceLineItem {
   productId?: string;
   productName: string;
   description?: string;
+  hsnCode?: string;
+  unit?: string;
   quantity: number;
   unitPrice: number;
+  /** Discount percent on the line. */
   discount: number;
   taxRate: number;
   taxAmount: number;
@@ -58,15 +63,23 @@ export interface Invoice {
   invoiceNumber: string;
   type: InvoiceType;
   status: InvoiceStatus;
+  /** Backend status text, e.g. "Partially Paid". */
+  statusLabel: string;
+  isPosted: boolean;
+  partyId: string;
+  partyName: string;
+  partyType: string;
   customerId?: string;
   customerName: string;
   customerEmail?: string;
   customerAddress?: string;
   vendorId?: string;
   vendorName?: string;
+  billingAddress?: string;
+  shippingAddress?: string;
   invoiceDate: Date;
   dueDate: Date;
-  paymentTerms: PaymentTerms;
+  paymentTerms: PaymentTerms | string;
   currency: string;
   subtotal: number;
   totalDiscount: number;
@@ -75,16 +88,20 @@ export interface Invoice {
   amountPaid: number;
   amountDue: number;
   lineItems: InvoiceLineItem[];
+  taxBreakup?: Array<{ taxName: string; taxRate: number; taxableAmount: number; taxAmount: number }>;
   notes?: string;
   terms?: string;
   reference?: string;
   poNumber?: string;
+  referenceId?: string;
+  journalEntryId?: string;
   submittedAt?: Date;
   submittedBy?: string;
   approvedAt?: Date;
   approvedBy?: string;
   postedAt?: Date;
   postedBy?: string;
+  createdBy?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -102,19 +119,10 @@ export interface InvoiceFilters {
 }
 
 export interface AgingBucket {
+  key: string;
   label: string;
-  range: string;
   count: number;
   totalAmount: number;
-  invoices: Invoice[];
-}
-
-export interface AgingReport {
-  asOfDate: Date;
-  totalReceivables: number;
-  totalOverdue: number;
-  buckets: AgingBucket[];
-  byCustomer: CustomerAgingSummary[];
 }
 
 export interface CustomerAgingSummary {
@@ -126,675 +134,434 @@ export interface CustomerAgingSummary {
   days61to90: number;
   over90: number;
   total: number;
+  invoices: number;
+}
+
+export interface AgingReport {
+  asOfDate: Date;
+  totalReceivables: number;
+  totalOverdue: number;
+  buckets: AgingBucket[];
+  byCustomer: CustomerAgingSummary[];
+}
+
+export interface CreateInvoiceLine {
+  productId?: string;
+  productName: string;
+  description?: string;
+  hsnCode?: string;
+  unit?: string;
+  quantity: number;
+  unitPrice: number;
+  /** Discount percent. */
+  discount?: number;
+  taxRate: number;
+  accountId?: string;
 }
 
 export interface CreateInvoiceDto {
   type: InvoiceType;
+  /** Customer (sales, credit note) or vendor (purchase, debit note) id. */
   customerId?: string;
-  customerName: string;
+  customerName?: string;
   customerEmail?: string;
   customerAddress?: string;
   vendorId?: string;
   vendorName?: string;
-  invoiceDate: Date;
-  dueDate?: Date;
-  paymentTerms: PaymentTerms;
+  shippingAddress?: string;
+  invoiceDate: Date | string;
+  dueDate?: Date | string;
+  paymentTerms: PaymentTerms | string;
   currency?: string;
-  lineItems: Omit<InvoiceLineItem, 'id' | 'taxAmount' | 'lineTotal'>[];
+  /** GST split: within the state (CGST + SGST) or across states (IGST). */
+  gstMode?: 'intra' | 'inter';
+  lineItems: CreateInvoiceLine[];
+  /** Invoice-level discount amount, after line discounts. */
+  discountAmount?: number;
+  shippingCharges?: number;
   notes?: string;
   terms?: string;
   reference?: string;
   poNumber?: string;
 }
 
-export interface UpdateInvoiceDto {
-  customerName?: string;
-  customerEmail?: string;
-  customerAddress?: string;
-  invoiceDate?: Date;
-  dueDate?: Date;
-  paymentTerms?: PaymentTerms;
-  lineItems?: Omit<InvoiceLineItem, 'id' | 'taxAmount' | 'lineTotal'>[];
-  notes?: string;
-  terms?: string;
+export type UpdateInvoiceDto = Partial<Omit<CreateInvoiceDto, 'type'>>;
+
+export interface InvoiceParty {
+  id: string;
+  code?: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  gstNumber?: string;
+  billingAddress?: string;
+  billingState?: string;
+  shippingAddress?: string;
+  paymentTerms?: string;
+  creditDays?: number;
+  currency?: string;
+}
+
+export interface InvoicePayment {
+  id: string;
+  paymentNumber: string;
+  paymentDate: string;
+  paymentMethod: string;
+  reference: string | null;
+  allocatedAmount: number;
+  status: string;
+  isPosted: boolean;
+  notes: string | null;
+  createdBy: string | null;
+}
+
+/** Payment methods the finance payments API accepts. */
+export const PAYMENT_METHODS = [
+  'Bank Transfer',
+  'NEFT',
+  'RTGS',
+  'IMPS',
+  'UPI',
+  'Cheque',
+  'Demand Draft',
+  'Cash',
+  'Credit Card',
+  'Debit Card',
+  'Other',
+] as const;
+
+export interface RecordPaymentInput {
+  paymentDate: string;
+  paymentMethod: (typeof PAYMENT_METHODS)[number];
+  amount: number;
   reference?: string;
-  poNumber?: string;
+  chequeNumber?: string;
+  chequeDate?: string;
+  /** Tax deducted at source by the customer, settling the invoice with the cash. */
+  tdsAmount?: number;
+  notes?: string;
+}
+
+export interface PartyStatement {
+  partyId: string;
+  partyName: string;
+  side: 'Customer' | 'Vendor';
+  from: string;
+  to: string;
+  openingBalance: number;
+  lines: Array<{ date: string; reference: string; type: string; description: string; debit: number; credit: number; balance: number }>;
+  closingBalance: number;
 }
 
 // ============================================================================
-// Mock Data - 10 Invoices
+// Mapping between this client and /finance/invoices
 // ============================================================================
 
-const generateLineItems = (items: { name: string; qty: number; price: number; tax: number }[]): InvoiceLineItem[] => {
-  return items.map((item, index) => {
-    const lineTotal = item.qty * item.price;
-    const taxAmount = lineTotal * (item.tax / 100);
-    return {
-      id: `li-${index + 1}`,
-      productName: item.name,
-      quantity: item.qty,
-      unitPrice: item.price,
-      discount: 0,
-      taxRate: item.tax,
-      taxAmount,
-      lineTotal: lineTotal + taxAmount,
-    };
-  });
+const TYPE_TO_API: Record<InvoiceType, string> = {
+  [InvoiceType.SALES]: 'Sales Invoice',
+  [InvoiceType.PURCHASE]: 'Purchase Invoice',
+  [InvoiceType.CREDIT_NOTE]: 'Credit Note',
+  [InvoiceType.DEBIT_NOTE]: 'Debit Note',
+};
+const TYPE_FROM_API: Record<string, InvoiceType> = Object.fromEntries(
+  Object.entries(TYPE_TO_API).map(([k, v]) => [v, k as InvoiceType]),
+);
+
+const STATUS_FROM_API: Record<string, InvoiceStatus> = {
+  Draft: InvoiceStatus.DRAFT,
+  Submitted: InvoiceStatus.PENDING_APPROVAL,
+  Approved: InvoiceStatus.APPROVED,
+  Sent: InvoiceStatus.SENT,
+  'Partially Paid': InvoiceStatus.PARTIALLY_PAID,
+  Paid: InvoiceStatus.PAID,
+  Overdue: InvoiceStatus.OVERDUE,
+  Cancelled: InvoiceStatus.CANCELLED,
+  Void: InvoiceStatus.VOID,
+};
+const STATUS_TO_API: Partial<Record<InvoiceStatus, string>> = {
+  [InvoiceStatus.DRAFT]: 'Draft',
+  [InvoiceStatus.PENDING_APPROVAL]: 'Submitted',
+  [InvoiceStatus.APPROVED]: 'Approved',
+  [InvoiceStatus.POSTED]: 'Approved',
+  [InvoiceStatus.SENT]: 'Sent',
+  [InvoiceStatus.PARTIALLY_PAID]: 'Partially Paid',
+  [InvoiceStatus.PAID]: 'Paid',
+  [InvoiceStatus.OVERDUE]: 'Overdue',
+  [InvoiceStatus.CANCELLED]: 'Cancelled',
+  [InvoiceStatus.VOID]: 'Void',
 };
 
-export const MOCK_INVOICES: Invoice[] = [
-  {
-    id: 'inv-1',
-    invoiceNumber: 'INV-2024-0001',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.PAID,
-    customerId: 'cust-1',
-    customerName: 'ABC Manufacturing Co.',
-    customerEmail: 'accounts@abcmfg.com',
-    customerAddress: '123 Industrial Blvd, Chicago, IL 60601',
-    invoiceDate: new Date('2024-01-05'),
-    dueDate: new Date('2024-02-04'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 45000,
-    totalDiscount: 0,
-    totalTax: 3825,
-    totalAmount: 48825,
-    amountPaid: 48825,
-    amountDue: 0,
-    lineItems: generateLineItems([
-      { name: 'CNC Machined Parts - Batch A', qty: 500, price: 50, tax: 8.5 },
-      { name: 'Assembly Components', qty: 200, price: 100, tax: 8.5 },
-    ]),
-    notes: 'Thank you for your business!',
-    terms: 'Payment due within 30 days',
-    poNumber: 'PO-ABC-2024-001',
-    submittedAt: new Date('2024-01-05'),
-    approvedAt: new Date('2024-01-05'),
-    postedAt: new Date('2024-01-06'),
-    createdAt: new Date('2024-01-05'),
-    updatedAt: new Date('2024-02-02'),
-  },
-  {
-    id: 'inv-2',
-    invoiceNumber: 'INV-2024-0002',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.OVERDUE,
-    customerId: 'cust-2',
-    customerName: 'XYZ Industries Ltd.',
-    customerEmail: 'billing@xyzind.com',
-    customerAddress: '456 Factory Lane, Detroit, MI 48201',
-    invoiceDate: new Date('2023-12-01'),
-    dueDate: new Date('2023-12-31'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 78500,
-    totalDiscount: 2000,
-    totalTax: 6502.50,
-    totalAmount: 83002.50,
-    amountPaid: 25000,
-    amountDue: 58002.50,
-    lineItems: generateLineItems([
-      { name: 'Industrial Gears Set', qty: 100, price: 350, tax: 8.5 },
-      { name: 'Custom Brackets', qty: 500, price: 87, tax: 8.5 },
-    ]),
-    notes: 'Partial payment received',
-    terms: 'Late payment subject to 1.5% monthly interest',
-    poNumber: 'PO-XYZ-2023-089',
-    submittedAt: new Date('2023-12-01'),
-    approvedAt: new Date('2023-12-01'),
-    postedAt: new Date('2023-12-02'),
-    createdAt: new Date('2023-12-01'),
-    updatedAt: new Date('2024-01-15'),
-  },
-  {
-    id: 'inv-3',
-    invoiceNumber: 'INV-2024-0003',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.POSTED,
-    customerId: 'cust-3',
-    customerName: 'Global Tech Solutions',
-    customerEmail: 'ap@globaltech.com',
-    customerAddress: '789 Tech Park, Austin, TX 78701',
-    invoiceDate: new Date('2024-01-10'),
-    dueDate: new Date('2024-02-24'),
-    paymentTerms: PaymentTerms.NET_45,
-    currency: 'USD',
-    subtotal: 125000,
-    totalDiscount: 5000,
-    totalTax: 10200,
-    totalAmount: 130200,
-    amountPaid: 0,
-    amountDue: 130200,
-    lineItems: generateLineItems([
-      { name: 'Precision Components', qty: 1000, price: 75, tax: 8.5 },
-      { name: 'Control Units', qty: 50, price: 1000, tax: 8.5 },
-    ]),
-    notes: 'Rush order - expedited shipping included',
-    terms: 'Payment due within 45 days',
-    reference: 'Contract #GT-2024-Q1',
-    poNumber: 'PO-GT-2024-015',
-    submittedAt: new Date('2024-01-10'),
-    approvedAt: new Date('2024-01-10'),
-    postedAt: new Date('2024-01-11'),
-    createdAt: new Date('2024-01-10'),
-    updatedAt: new Date('2024-01-11'),
-  },
-  {
-    id: 'inv-4',
-    invoiceNumber: 'INV-2024-0004',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.PENDING_APPROVAL,
-    customerId: 'cust-4',
-    customerName: 'Precision Engineering Inc.',
-    customerEmail: 'finance@precisioneng.com',
-    customerAddress: '321 Engineering Way, Cleveland, OH 44101',
-    invoiceDate: new Date('2024-01-15'),
-    dueDate: new Date('2024-02-14'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 34750,
-    totalDiscount: 0,
-    totalTax: 2953.75,
-    totalAmount: 37703.75,
-    amountPaid: 0,
-    amountDue: 37703.75,
-    lineItems: generateLineItems([
-      { name: 'Hydraulic Cylinders', qty: 25, price: 890, tax: 8.5 },
-      { name: 'Valve Assemblies', qty: 50, price: 251, tax: 8.5 },
-    ]),
-    notes: 'Awaiting approval from finance manager',
-    terms: 'Standard payment terms apply',
-    poNumber: 'PO-PE-2024-007',
-    submittedAt: new Date('2024-01-15'),
-    createdAt: new Date('2024-01-15'),
-    updatedAt: new Date('2024-01-15'),
-  },
-  {
-    id: 'inv-5',
-    invoiceNumber: 'INV-2024-0005',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.DRAFT,
-    customerId: 'cust-5',
-    customerName: 'Summit Manufacturing',
-    customerEmail: 'orders@summitmfg.com',
-    customerAddress: '555 Summit Drive, Denver, CO 80201',
-    invoiceDate: new Date('2024-01-16'),
-    dueDate: new Date('2024-02-15'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 22400,
-    totalDiscount: 0,
-    totalTax: 1904,
-    totalAmount: 24304,
-    amountPaid: 0,
-    amountDue: 24304,
-    lineItems: generateLineItems([
-      { name: 'Sheet Metal Parts', qty: 800, price: 18, tax: 8.5 },
-      { name: 'Fasteners Kit', qty: 100, price: 80, tax: 8.5 },
-    ]),
-    notes: 'Draft - pending line item verification',
-    createdAt: new Date('2024-01-16'),
-    updatedAt: new Date('2024-01-16'),
-  },
-  {
-    id: 'inv-6',
-    invoiceNumber: 'INV-2024-0006',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.PARTIALLY_PAID,
-    customerId: 'cust-6',
-    customerName: 'Midwest Components Corp.',
-    customerEmail: 'ap@midwestcomp.com',
-    customerAddress: '888 Commerce St, Indianapolis, IN 46201',
-    invoiceDate: new Date('2024-01-08'),
-    dueDate: new Date('2024-02-07'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 67800,
-    totalDiscount: 1500,
-    totalTax: 5635.50,
-    totalAmount: 71935.50,
-    amountPaid: 35000,
-    amountDue: 36935.50,
-    lineItems: generateLineItems([
-      { name: 'Motor Housings', qty: 150, price: 280, tax: 8.5 },
-      { name: 'Bearing Assemblies', qty: 300, price: 86, tax: 8.5 },
-    ]),
-    notes: 'First payment received, balance due on schedule',
-    terms: 'Installment payment approved',
-    poNumber: 'PO-MWC-2024-022',
-    submittedAt: new Date('2024-01-08'),
-    approvedAt: new Date('2024-01-08'),
-    postedAt: new Date('2024-01-09'),
-    createdAt: new Date('2024-01-08'),
-    updatedAt: new Date('2024-01-20'),
-  },
-  {
-    id: 'inv-7',
-    invoiceNumber: 'INV-2024-0007',
-    type: InvoiceType.PURCHASE,
-    status: InvoiceStatus.APPROVED,
-    vendorId: 'vend-1',
-    vendorName: 'Steel Supply Co.',
-    customerName: 'ManufacturingOS Inc.',
-    invoiceDate: new Date('2024-01-12'),
-    dueDate: new Date('2024-02-26'),
-    paymentTerms: PaymentTerms.NET_45,
-    currency: 'USD',
-    subtotal: 89500,
-    totalDiscount: 2500,
-    totalTax: 7395,
-    totalAmount: 94395,
-    amountPaid: 0,
-    amountDue: 94395,
-    lineItems: generateLineItems([
-      { name: 'Steel Sheets - Grade A', qty: 500, price: 125, tax: 8.5 },
-      { name: 'Steel Rods - 10mm', qty: 1000, price: 27, tax: 8.5 },
-    ]),
-    notes: 'Vendor invoice for raw materials',
-    reference: 'Vendor Inv# SS-2024-1045',
-    poNumber: 'PO-INT-2024-033',
-    submittedAt: new Date('2024-01-12'),
-    approvedAt: new Date('2024-01-13'),
-    createdAt: new Date('2024-01-12'),
-    updatedAt: new Date('2024-01-13'),
-  },
-  {
-    id: 'inv-8',
-    invoiceNumber: 'INV-2024-0008',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.OVERDUE,
-    customerId: 'cust-7',
-    customerName: 'Atlantic Industries',
-    customerEmail: 'finance@atlanticind.com',
-    customerAddress: '200 Harbor Blvd, Boston, MA 02101',
-    invoiceDate: new Date('2023-11-15'),
-    dueDate: new Date('2023-12-15'),
-    paymentTerms: PaymentTerms.NET_30,
-    currency: 'USD',
-    subtotal: 156000,
-    totalDiscount: 0,
-    totalTax: 13260,
-    totalAmount: 169260,
-    amountPaid: 0,
-    amountDue: 169260,
-    lineItems: generateLineItems([
-      { name: 'Custom Machinery Parts', qty: 200, price: 450, tax: 8.5 },
-      { name: 'Installation Components', qty: 400, price: 165, tax: 8.5 },
-    ]),
-    notes: 'URGENT: 60+ days overdue - escalate to collections',
-    terms: 'Immediate payment required',
-    poNumber: 'PO-ATL-2023-156',
-    submittedAt: new Date('2023-11-15'),
-    approvedAt: new Date('2023-11-15'),
-    postedAt: new Date('2023-11-16'),
-    createdAt: new Date('2023-11-15'),
-    updatedAt: new Date('2024-01-15'),
-  },
-  {
-    id: 'inv-9',
-    invoiceNumber: 'INV-2024-0009',
-    type: InvoiceType.CREDIT_NOTE,
-    status: InvoiceStatus.POSTED,
-    customerId: 'cust-1',
-    customerName: 'ABC Manufacturing Co.',
-    customerEmail: 'accounts@abcmfg.com',
-    customerAddress: '123 Industrial Blvd, Chicago, IL 60601',
-    invoiceDate: new Date('2024-01-18'),
-    dueDate: new Date('2024-01-18'),
-    paymentTerms: PaymentTerms.DUE_ON_RECEIPT,
-    currency: 'USD',
-    subtotal: -5000,
-    totalDiscount: 0,
-    totalTax: -425,
-    totalAmount: -5425,
-    amountPaid: 0,
-    amountDue: -5425,
-    lineItems: generateLineItems([
-      { name: 'Return - Defective Parts', qty: 100, price: -50, tax: 8.5 },
-    ]),
-    notes: 'Credit note for returned defective items from INV-2024-0001',
-    reference: 'Related to INV-2024-0001',
-    submittedAt: new Date('2024-01-18'),
-    approvedAt: new Date('2024-01-18'),
-    postedAt: new Date('2024-01-18'),
-    createdAt: new Date('2024-01-18'),
-    updatedAt: new Date('2024-01-18'),
-  },
-  {
-    id: 'inv-10',
-    invoiceNumber: 'INV-2024-0010',
-    type: InvoiceType.SALES,
-    status: InvoiceStatus.POSTED,
-    customerId: 'cust-8',
-    customerName: 'Pacific Automation Ltd.',
-    customerEmail: 'invoices@pacificauto.com',
-    customerAddress: '1500 Pacific Way, Seattle, WA 98101',
-    invoiceDate: new Date('2024-01-14'),
-    dueDate: new Date('2024-03-14'),
-    paymentTerms: PaymentTerms.NET_60,
-    currency: 'USD',
-    subtotal: 245000,
-    totalDiscount: 10000,
-    totalTax: 19975,
-    totalAmount: 254975,
-    amountPaid: 0,
-    amountDue: 254975,
-    lineItems: generateLineItems([
-      { name: 'Robotic Arm Components', qty: 10, price: 8500, tax: 8.5 },
-      { name: 'Sensor Arrays', qty: 50, price: 1200, tax: 8.5 },
-      { name: 'Control Modules', qty: 100, price: 950, tax: 8.5 },
-    ]),
-    notes: 'Large order - NET 60 terms approved by sales director',
-    terms: 'Extended payment terms per contract',
-    reference: 'Master Agreement #PA-2024',
-    poNumber: 'PO-PAC-2024-001',
-    submittedAt: new Date('2024-01-14'),
-    approvedAt: new Date('2024-01-14'),
-    postedAt: new Date('2024-01-15'),
-    createdAt: new Date('2024-01-14'),
-    updatedAt: new Date('2024-01-15'),
-  },
-];
+const TERM_DAYS: Record<string, number> = {
+  [PaymentTerms.DUE_ON_RECEIPT]: 0,
+  [PaymentTerms.NET_15]: 15,
+  [PaymentTerms.NET_30]: 30,
+  [PaymentTerms.NET_45]: 45,
+  [PaymentTerms.NET_60]: 60,
+  [PaymentTerms.NET_90]: 90,
+};
+
+const num = (v: unknown) => Number(v ?? 0) || 0;
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const day = (d: Date | string) => (typeof d === 'string' ? d.slice(0, 10) : d.toISOString().slice(0, 10));
+const isVendorSide = (t: InvoiceType) => t === InvoiceType.PURCHASE || t === InvoiceType.DEBIT_NOTE;
+
+/** Days of credit for a payment-terms value such as NET_30, "net30" or "Net 30". */
+export function termDays(terms?: string): number | undefined {
+  if (!terms) return undefined;
+  if (terms in TERM_DAYS) return TERM_DAYS[terms];
+  if (/immediate|receipt/i.test(terms)) return 0;
+  const m = /(\d+)/.exec(terms);
+  return m ? Number(m[1]) : undefined;
+}
+
+export function fromApi(r: any): Invoice {
+  const type = TYPE_FROM_API[r.invoiceType] ?? InvoiceType.SALES;
+  const statusLabel = String(r.status ?? 'Draft');
+  let status = STATUS_FROM_API[statusLabel] ?? InvoiceStatus.DRAFT;
+  if (status === InvoiceStatus.APPROVED && r.isPosted) status = InvoiceStatus.POSTED;
+  const vendor = isVendorSide(type);
+  const lines: any[] = Array.isArray(r.lines) ? r.lines : [];
+  return {
+    id: r.id,
+    invoiceNumber: r.invoiceNumber ?? '',
+    type,
+    status,
+    statusLabel,
+    isPosted: !!r.isPosted,
+    partyId: r.partyId ?? '',
+    partyName: r.partyName ?? '',
+    partyType: r.partyType ?? (vendor ? 'Vendor' : 'Customer'),
+    customerId: vendor ? undefined : r.partyId,
+    customerName: r.partyName ?? '',
+    customerAddress: r.billingAddress ?? undefined,
+    vendorId: vendor ? r.partyId : undefined,
+    vendorName: vendor ? r.partyName : undefined,
+    billingAddress: r.billingAddress ?? undefined,
+    shippingAddress: r.shippingAddress ?? undefined,
+    invoiceDate: new Date(r.invoiceDate),
+    dueDate: new Date(r.dueDate ?? r.invoiceDate),
+    paymentTerms: r.paymentTerms ?? '',
+    currency: r.currency || 'INR',
+    subtotal: num(r.subtotal),
+    totalDiscount: round2(num(r.discountAmount) + lines.reduce((s, l) => s + num(l.discountAmount), 0)),
+    totalTax: num(r.taxAmount),
+    totalAmount: num(r.totalAmount),
+    amountPaid: num(r.paidAmount),
+    amountDue: num(r.balanceAmount),
+    lineItems: lines.map((l) => ({
+      id: l.id,
+      productId: l.productId ?? undefined,
+      productName: l.productName ?? '',
+      description: l.description ?? undefined,
+      hsnCode: l.productCode ?? undefined,
+      unit: l.unit ?? undefined,
+      quantity: num(l.quantity),
+      unitPrice: num(l.unitPrice),
+      discount: num(l.discountPercentage),
+      taxRate: num(l.taxRate),
+      taxAmount: num(l.taxAmount),
+      lineTotal: num(l.totalAmount),
+      accountId: l.glAccountId ?? undefined,
+    })),
+    taxBreakup: r.taxBreakup ?? undefined,
+    notes: r.notes ?? undefined,
+    terms: r.terms ?? undefined,
+    reference: r.referenceNumber ?? undefined,
+    poNumber: r.referenceNumber ?? undefined,
+    referenceId: r.referenceId ?? undefined,
+    journalEntryId: r.journalEntryId ?? undefined,
+    postedAt: r.postedAt ? new Date(r.postedAt) : undefined,
+    postedBy: r.postedBy ?? undefined,
+    createdBy: r.createdBy ?? undefined,
+    createdAt: new Date(r.createdAt ?? Date.now()),
+    updatedAt: new Date(r.updatedAt ?? Date.now()),
+  };
+}
+
+/** Lines, totals and GST breakup in the shape /finance/invoices accepts. */
+export function toApiLines(items: CreateInvoiceLine[], gstMode: 'intra' | 'inter' = 'intra') {
+  const lines = items.map((li, i) => {
+    const gross = num(li.quantity) * num(li.unitPrice);
+    const discountAmount = round2((gross * num(li.discount)) / 100);
+    const taxableAmount = round2(gross - discountAmount);
+    return {
+      lineNumber: i + 1,
+      productId: li.productId || undefined,
+      productName: li.productName,
+      productCode: li.hsnCode || undefined,
+      description: li.description || undefined,
+      quantity: num(li.quantity),
+      unit: li.unit || 'Nos',
+      unitPrice: num(li.unitPrice),
+      discountPercentage: num(li.discount),
+      discountAmount,
+      taxRate: num(li.taxRate),
+      taxAmount: round2((taxableAmount * num(li.taxRate)) / 100),
+      glAccountId: li.accountId || undefined,
+      taxableAmount,
+    };
+  });
+  const byRate = new Map<number, { taxable: number; tax: number }>();
+  for (const l of lines) {
+    if (!l.taxRate) continue;
+    const g = byRate.get(l.taxRate) ?? { taxable: 0, tax: 0 };
+    g.taxable = round2(g.taxable + l.taxableAmount);
+    g.tax = round2(g.tax + l.taxAmount);
+    byRate.set(l.taxRate, g);
+  }
+  const taxBreakup = [...byRate.entries()].flatMap(([rate, g]) => {
+    if (gstMode === 'inter') {
+      return [{ taxName: `IGST ${rate}%`, taxRate: rate, taxableAmount: g.taxable, taxAmount: g.tax }];
+    }
+    const cgst = round2(g.tax / 2);
+    return [
+      { taxName: `CGST ${rate / 2}%`, taxRate: rate / 2, taxableAmount: g.taxable, taxAmount: cgst },
+      { taxName: `SGST ${rate / 2}%`, taxRate: rate / 2, taxableAmount: g.taxable, taxAmount: round2(g.tax - cgst) },
+    ];
+  });
+  return {
+    lines: lines.map(({ taxableAmount: _t, ...l }) => l),
+    taxBreakup,
+  };
+}
+
+function toApi(data: Partial<CreateInvoiceDto>, type?: InvoiceType) {
+  const vendor = type ? isVendorSide(type) : !!data.vendorId;
+  const partyId = vendor ? data.vendorId : data.customerId;
+  const partyName = vendor ? data.vendorName : data.customerName;
+  const body: Record<string, unknown> = {};
+  if (type) body.invoiceType = TYPE_TO_API[type];
+  if (partyId !== undefined) body.partyId = partyId;
+  if (partyName !== undefined) body.partyName = partyName;
+  if (partyId !== undefined || type) body.partyType = vendor ? 'Vendor' : 'Customer';
+  if (data.customerAddress !== undefined) body.billingAddress = data.customerAddress;
+  if (data.shippingAddress !== undefined) body.shippingAddress = data.shippingAddress;
+  if (data.invoiceDate) body.invoiceDate = day(data.invoiceDate);
+  if (data.paymentTerms !== undefined) {
+    body.paymentTerms = String(data.paymentTerms);
+    const days = termDays(String(data.paymentTerms));
+    if (days !== undefined) body.creditDays = days;
+  }
+  if (data.dueDate) {
+    body.dueDate = day(data.dueDate);
+  } else if (data.invoiceDate) {
+    const due = new Date(day(data.invoiceDate));
+    due.setDate(due.getDate() + (termDays(String(data.paymentTerms ?? '')) ?? 0));
+    body.dueDate = day(due);
+  }
+  if (data.currency) body.currency = data.currency;
+  if (data.discountAmount !== undefined) body.discountAmount = num(data.discountAmount);
+  if (data.shippingCharges !== undefined) body.shippingCharges = num(data.shippingCharges);
+  if (data.notes !== undefined) body.notes = data.notes;
+  if (data.terms !== undefined) body.terms = data.terms;
+  const ref = data.poNumber ?? data.reference;
+  if (ref !== undefined) body.referenceNumber = ref;
+  if (data.lineItems) Object.assign(body, toApiLines(data.lineItems, data.gstMode));
+  return body;
+}
+
+/** The backend's own message ("Allocation exceeds…"), not just the HTTP status. */
+function apiError(err: any, fallback: string): Error {
+  const data = err?.response?.data;
+  const msg = Array.isArray(data?.message) ? data.message.join('; ') : data?.message;
+  return new Error(msg || err?.message || fallback);
+}
+
+async function call<T>(fn: () => Promise<{ data: T }>, fallback: string): Promise<T> {
+  try {
+    return (await fn()).data;
+  } catch (err) {
+    throw apiError(err, fallback);
+  }
+}
 
 // ============================================================================
 // Invoice Service
 // ============================================================================
 
 export class InvoiceService {
-  private static async request<T>(
-    endpoint: string,
-    options?: RequestInit
-  ): Promise<T> {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
-    }
-
-    return response.json();
-  }
-
-  // Get All Invoices with Filters
+  /** Invoices, newest first, filtered on the server where it can and here for the rest. */
   static async getAllInvoices(filters?: InvoiceFilters): Promise<{
     data: Invoice[];
     total: number;
     page: number;
     limit: number;
   }> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filteredInvoices = [...MOCK_INVOICES];
-
-      if (filters?.type) {
-        filteredInvoices = filteredInvoices.filter((i) => i.type === filters.type);
-      }
-      if (filters?.status) {
-        filteredInvoices = filteredInvoices.filter((i) => i.status === filters.status);
-      }
-      if (filters?.customerId) {
-        filteredInvoices = filteredInvoices.filter((i) => i.customerId === filters.customerId);
-      }
-      if (filters?.vendorId) {
-        filteredInvoices = filteredInvoices.filter((i) => i.vendorId === filters.vendorId);
-      }
-      if (filters?.fromDate) {
-        filteredInvoices = filteredInvoices.filter(
-          (i) => new Date(i.invoiceDate) >= new Date(filters.fromDate!)
-        );
-      }
-      if (filters?.toDate) {
-        filteredInvoices = filteredInvoices.filter(
-          (i) => new Date(i.invoiceDate) <= new Date(filters.toDate!)
-        );
-      }
-      if (filters?.search) {
-        const searchLower = filters.search.toLowerCase();
-        filteredInvoices = filteredInvoices.filter(
-          (i) =>
-            i.invoiceNumber.toLowerCase().includes(searchLower) ||
-            i.customerName.toLowerCase().includes(searchLower) ||
-            i.vendorName?.toLowerCase().includes(searchLower)
-        );
-      }
-
-      const page = filters?.page || 1;
-      const limit = filters?.limit || 10;
-      const start = (page - 1) * limit;
-      const paginatedInvoices = filteredInvoices.slice(start, start + limit);
-
-      return {
-        data: paginatedInvoices,
-        total: filteredInvoices.length,
-        page,
-        limit,
-      };
+    const params: Record<string, string> = {};
+    if (filters?.type) params.invoiceType = TYPE_TO_API[filters.type];
+    if (filters?.status && STATUS_TO_API[filters.status]) params.status = STATUS_TO_API[filters.status]!;
+    const party = filters?.customerId ?? filters?.vendorId;
+    if (party) params.partyId = party;
+    if (filters?.fromDate) params.startDate = day(filters.fromDate);
+    if (filters?.toDate) params.endDate = day(filters.toDate);
+    const rows = await call(() => apiClient.get<any[]>('/finance/invoices', { params }), 'Failed to load invoices');
+    let data = (Array.isArray(rows) ? rows : []).map(fromApi);
+    if (filters?.status === InvoiceStatus.POSTED) data = data.filter((i) => i.status === InvoiceStatus.POSTED);
+    if (filters?.status === InvoiceStatus.APPROVED) data = data.filter((i) => i.status === InvoiceStatus.APPROVED);
+    if (filters?.search) {
+      const q = filters.search.toLowerCase();
+      data = data.filter(
+        (i) => i.invoiceNumber.toLowerCase().includes(q) || i.partyName.toLowerCase().includes(q),
+      );
     }
-
-    const queryParams = new URLSearchParams();
-    if (filters?.type) queryParams.set('type', filters.type);
-    if (filters?.status) queryParams.set('status', filters.status);
-    if (filters?.customerId) queryParams.set('customerId', filters.customerId);
-    if (filters?.vendorId) queryParams.set('vendorId', filters.vendorId);
-    if (filters?.fromDate) queryParams.set('fromDate', filters.fromDate.toISOString());
-    if (filters?.toDate) queryParams.set('toDate', filters.toDate.toISOString());
-    if (filters?.search) queryParams.set('search', filters.search);
-    if (filters?.page) queryParams.set('page', filters.page.toString());
-    if (filters?.limit) queryParams.set('limit', filters.limit.toString());
-
-    return this.request(`/sales-masters/invoices?${queryParams.toString()}`);
+    const total = data.length;
+    const limit = filters?.limit ?? (total || 1);
+    const page = filters?.page ?? 1;
+    return { data: data.slice((page - 1) * limit, page * limit), total, page, limit };
   }
 
-  // Get Invoice by ID
   static async getInvoiceById(id: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const invoice = MOCK_INVOICES.find((i) => i.id === id);
-      if (!invoice) throw new Error('Invoice not found');
-      return invoice;
-    }
-    return this.request<Invoice>(`/sales-masters/invoices/${id}`);
+    return fromApi(await call(() => apiClient.get(`/finance/invoices/${id}`), 'Invoice not found'));
   }
 
-  // Get Overdue Invoices
-  static async getOverdueInvoices(): Promise<Invoice[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      return MOCK_INVOICES.filter((i) => i.status === InvoiceStatus.OVERDUE);
-    }
-    return this.request<Invoice[]>('/sales-masters/invoices/overdue');
+  static async getOverdueInvoices(type: InvoiceType = InvoiceType.SALES): Promise<Invoice[]> {
+    const rows = await call(
+      () => apiClient.get<any[]>('/finance/invoices/overdue', { params: { invoiceType: TYPE_TO_API[type] } }),
+      'Failed to load overdue invoices',
+    );
+    return (rows ?? []).map(fromApi);
   }
 
-  // Get Aging Report
-  static async getAgingReport(asOfDate?: Date): Promise<AgingReport> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      const reportDate = asOfDate || new Date();
-
-      // Filter receivable invoices (sales invoices with outstanding amounts)
-      const receivables = MOCK_INVOICES.filter(
-        (i) =>
-          i.type === InvoiceType.SALES &&
-          i.amountDue > 0 &&
-          [InvoiceStatus.POSTED, InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.OVERDUE].includes(i.status)
-      );
-
-      // Calculate aging buckets
-      const buckets: AgingBucket[] = [
-        { label: 'Current', range: '0-30 days', count: 0, totalAmount: 0, invoices: [] },
-        { label: '31-60 Days', range: '31-60 days', count: 0, totalAmount: 0, invoices: [] },
-        { label: '61-90 Days', range: '61-90 days', count: 0, totalAmount: 0, invoices: [] },
-        { label: 'Over 90 Days', range: '90+ days', count: 0, totalAmount: 0, invoices: [] },
-      ];
-
-      receivables.forEach((invoice) => {
-        const daysOverdue = Math.floor(
-          (reportDate.getTime() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24)
-        );
-
-        let bucketIndex = 0;
-        if (daysOverdue > 90) bucketIndex = 3;
-        else if (daysOverdue > 60) bucketIndex = 2;
-        else if (daysOverdue > 30) bucketIndex = 1;
-
-        buckets[bucketIndex].count++;
-        buckets[bucketIndex].totalAmount += invoice.amountDue;
-        buckets[bucketIndex].invoices.push(invoice);
-      });
-
-      // Calculate by customer
-      const customerMap = new Map<string, CustomerAgingSummary>();
-      receivables.forEach((invoice) => {
-        const customerId = invoice.customerId || 'unknown';
-        const daysOverdue = Math.floor(
-          (reportDate.getTime() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24)
-        );
-
-        if (!customerMap.has(customerId)) {
-          customerMap.set(customerId, {
-            customerId,
-            customerName: invoice.customerName,
-            current: 0,
-            days1to30: 0,
-            days31to60: 0,
-            days61to90: 0,
-            over90: 0,
-            total: 0,
-          });
-        }
-
-        const summary = customerMap.get(customerId)!;
-        summary.total += invoice.amountDue;
-
-        if (daysOverdue <= 0) summary.current += invoice.amountDue;
-        else if (daysOverdue <= 30) summary.days1to30 += invoice.amountDue;
-        else if (daysOverdue <= 60) summary.days31to60 += invoice.amountDue;
-        else if (daysOverdue <= 90) summary.days61to90 += invoice.amountDue;
-        else summary.over90 += invoice.amountDue;
-      });
-
-      return {
-        asOfDate: reportDate,
-        totalReceivables: receivables.reduce((sum, i) => sum + i.amountDue, 0),
-        totalOverdue: receivables
-          .filter((i) => new Date(i.dueDate) < reportDate)
-          .reduce((sum, i) => sum + i.amountDue, 0),
-        buckets,
-        byCustomer: Array.from(customerMap.values()),
-      };
-    }
-
-    const queryParams = new URLSearchParams();
-    if (asOfDate) queryParams.set('asOfDate', asOfDate.toISOString());
-    return this.request<AgingReport>(`/sales-masters/invoices/aging-report?${queryParams.toString()}`);
+  static async getAgingReport(asOfDate?: Date, type: InvoiceType = InvoiceType.SALES): Promise<AgingReport> {
+    const r = await call(
+      () =>
+        apiClient.get<any>('/finance/invoices/aging-report', {
+          params: { invoiceType: TYPE_TO_API[type], ...(asOfDate ? { asOfDate: day(asOfDate) } : {}) },
+        }),
+      'Failed to load the ageing report',
+    );
+    return {
+      asOfDate: new Date(r.asOfDate),
+      totalReceivables: num(r.totalOutstanding),
+      totalOverdue: num(r.totalOverdue),
+      buckets: (r.buckets ?? []).map((b: any) => ({ key: b.key, label: b.label, count: b.count, totalAmount: num(b.amount) })),
+      byCustomer: (r.byParty ?? []).map((p: any) => ({
+        customerId: p.partyId,
+        customerName: p.partyName,
+        current: num(p.current),
+        days1to30: num(p.days1to30),
+        days31to60: num(p.days31to60),
+        days61to90: num(p.days61to90),
+        over90: num(p.over90),
+        total: num(p.total),
+        invoices: p.invoices,
+      })),
+    };
   }
 
-  // Create Invoice
+  /** Creates a draft. Party, lines and dates are required by the backend. */
   static async createInvoice(data: CreateInvoiceDto): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-
-      // Calculate line items
-      const lineItems: InvoiceLineItem[] = data.lineItems.map((item, index) => {
-        const lineTotal = item.quantity * item.unitPrice * (1 - (item.discount || 0) / 100);
-        const taxAmount = lineTotal * (item.taxRate / 100);
-        return {
-          id: `li-${Date.now()}-${index}`,
-          ...item,
-          discount: item.discount || 0,
-          taxAmount,
-          lineTotal: lineTotal + taxAmount,
-        };
-      });
-
-      const subtotal = lineItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-      const totalDiscount = lineItems.reduce(
-        (sum, item) => sum + (item.quantity * item.unitPrice * item.discount) / 100,
-        0
-      );
-      const totalTax = lineItems.reduce((sum, item) => sum + item.taxAmount, 0);
-      const totalAmount = subtotal - totalDiscount + totalTax;
-
-      // Calculate due date based on payment terms
-      const invoiceDate = new Date(data.invoiceDate);
-      let dueDate = data.dueDate ? new Date(data.dueDate) : new Date(invoiceDate);
-
-      if (!data.dueDate) {
-        switch (data.paymentTerms) {
-          case PaymentTerms.NET_15:
-            dueDate.setDate(dueDate.getDate() + 15);
-            break;
-          case PaymentTerms.NET_30:
-            dueDate.setDate(dueDate.getDate() + 30);
-            break;
-          case PaymentTerms.NET_45:
-            dueDate.setDate(dueDate.getDate() + 45);
-            break;
-          case PaymentTerms.NET_60:
-            dueDate.setDate(dueDate.getDate() + 60);
-            break;
-          case PaymentTerms.NET_90:
-            dueDate.setDate(dueDate.getDate() + 90);
-            break;
-          default:
-            // DUE_ON_RECEIPT or CUSTOM - keep same date
-            break;
-        }
-      }
-
-      const newInvoice: Invoice = {
-        id: `inv-${Date.now()}`,
-        invoiceNumber: `INV-2024-${String(MOCK_INVOICES.length + 1).padStart(4, '0')}`,
-        type: data.type,
-        status: InvoiceStatus.DRAFT,
-        customerId: data.customerId,
-        customerName: data.customerName,
-        customerEmail: data.customerEmail,
-        customerAddress: data.customerAddress,
-        vendorId: data.vendorId,
-        vendorName: data.vendorName,
-        invoiceDate,
-        dueDate,
-        paymentTerms: data.paymentTerms,
-        currency: data.currency || 'USD',
-        subtotal,
-        totalDiscount,
-        totalTax,
-        totalAmount,
-        amountPaid: 0,
-        amountDue: totalAmount,
-        lineItems,
-        notes: data.notes,
-        terms: data.terms,
-        reference: data.reference,
-        poNumber: data.poNumber,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-
-      MOCK_INVOICES.push(newInvoice);
-      return newInvoice;
-    }
-
-    return this.request<Invoice>('/sales-masters/invoices', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    const partyId = isVendorSide(data.type) ? data.vendorId : data.customerId;
+    if (!partyId) throw new Error(isVendorSide(data.type) ? 'Choose a vendor' : 'Choose a customer');
+    if (!data.lineItems?.length) throw new Error('Add at least one line');
+    return fromApi(
+      await call(() => apiClient.post('/finance/invoices', toApi(data, data.type)), 'Failed to create invoice'),
+    );
   }
 
-  /**
-   * Create a sales invoice directly against the Prisma-backed NestJS endpoint.
-   * Sends the backend-native payload shape (`items`, camelCase line fields)
-   * plus the required x-company-id header. Used by /sales/invoices/create.
-   */
+  /** Sales invoice from the Sales screens; same store as every other invoice. */
   static async createSalesInvoice(payload: {
-    companyId: string;
+    customerId: string;
     customerName: string;
     customerEmail?: string;
     customerAddress?: string;
@@ -802,7 +569,9 @@ export class InvoiceService {
     dueDate: string;
     paymentTerms: string;
     notes?: string;
+    gstMode?: 'intra' | 'inter';
     items: {
+      productId?: string;
       productName: string;
       quantity: number;
       unitPrice: number;
@@ -810,237 +579,155 @@ export class InvoiceService {
       taxRate?: number;
     }[];
   }): Promise<Invoice> {
-    const { companyId, ...body } = payload;
-    return this.request<Invoice>('/sales-masters/invoices', {
-      method: 'POST',
-      headers: { 'x-company-id': companyId },
-      body: JSON.stringify({ ...body, companyId }),
+    return this.createInvoice({
+      type: InvoiceType.SALES,
+      customerId: payload.customerId,
+      customerName: payload.customerName,
+      customerAddress: payload.customerAddress,
+      invoiceDate: payload.invoiceDate,
+      dueDate: payload.dueDate,
+      paymentTerms: payload.paymentTerms,
+      notes: payload.notes,
+      gstMode: payload.gstMode,
+      lineItems: payload.items.map((i) => ({
+        productId: i.productId,
+        productName: i.productName,
+        quantity: i.quantity,
+        unitPrice: i.unitPrice,
+        discount: i.discountPercent ?? 0,
+        taxRate: i.taxRate ?? 0,
+      })),
     });
   }
 
-  // Update Invoice
+  /** Edits a draft (lines replaced, totals recomputed by the backend). */
   static async updateInvoice(id: string, data: UpdateInvoiceDto): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      const invoice = MOCK_INVOICES[index];
-      if (invoice.status !== InvoiceStatus.DRAFT) {
-        throw new Error('Only draft invoices can be updated');
-      }
-
-      // Recalculate if line items changed
-      if (data.lineItems) {
-        const lineItems: InvoiceLineItem[] = data.lineItems.map((item, idx) => {
-          const lineTotal = item.quantity * item.unitPrice * (1 - (item.discount || 0) / 100);
-          const taxAmount = lineTotal * (item.taxRate / 100);
-          return {
-            id: `li-${Date.now()}-${idx}`,
-            ...item,
-            discount: item.discount || 0,
-            taxAmount,
-            lineTotal: lineTotal + taxAmount,
-          };
-        });
-
-        const subtotal = lineItems.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-        const totalDiscount = lineItems.reduce(
-          (sum, item) => sum + (item.quantity * item.unitPrice * item.discount) / 100,
-          0
-        );
-        const totalTax = lineItems.reduce((sum, item) => sum + item.taxAmount, 0);
-        const totalAmount = subtotal - totalDiscount + totalTax;
-
-        MOCK_INVOICES[index] = {
-          ...invoice,
-          ...data,
-          lineItems,
-          subtotal,
-          totalDiscount,
-          totalTax,
-          totalAmount,
-          amountDue: totalAmount - invoice.amountPaid,
-          updatedAt: new Date(),
-        } as Invoice;
-      } else {
-        MOCK_INVOICES[index] = {
-          ...invoice,
-          ...data,
-          updatedAt: new Date(),
-        } as Invoice;
-      }
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+    return fromApi(await call(() => apiClient.put(`/finance/invoices/${id}`, toApi(data)), 'Failed to update invoice'));
   }
 
-  // Submit Invoice for Approval
   static async submitInvoice(id: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      if (MOCK_INVOICES[index].status !== InvoiceStatus.DRAFT) {
-        throw new Error('Only draft invoices can be submitted');
-      }
-
-      MOCK_INVOICES[index] = {
-        ...MOCK_INVOICES[index],
-        status: InvoiceStatus.PENDING_APPROVAL,
-        submittedAt: new Date(),
-        submittedBy: 'current-user',
-        updatedAt: new Date(),
-      };
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}/submit`, {
-      method: 'POST',
-    });
+    return fromApi(await call(() => apiClient.post(`/finance/invoices/${id}/submit`), 'Failed to submit invoice'));
   }
 
-  // Approve Invoice
   static async approveInvoice(id: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      if (MOCK_INVOICES[index].status !== InvoiceStatus.PENDING_APPROVAL) {
-        throw new Error('Only pending invoices can be approved');
-      }
-
-      MOCK_INVOICES[index] = {
-        ...MOCK_INVOICES[index],
-        status: InvoiceStatus.APPROVED,
-        approvedAt: new Date(),
-        approvedBy: 'approver-user',
-        updatedAt: new Date(),
-      };
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}/approve`, {
-      method: 'POST',
-    });
+    return fromApi(await call(() => apiClient.post(`/finance/invoices/${id}/approve`), 'Failed to approve invoice'));
   }
 
-  // Post Invoice
   static async postInvoice(id: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      if (MOCK_INVOICES[index].status !== InvoiceStatus.APPROVED) {
-        throw new Error('Only approved invoices can be posted');
-      }
-
-      MOCK_INVOICES[index] = {
-        ...MOCK_INVOICES[index],
-        status: InvoiceStatus.POSTED,
-        postedAt: new Date(),
-        postedBy: 'accountant-user',
-        updatedAt: new Date(),
-      };
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}/post`, {
-      method: 'POST',
-    });
+    return fromApi(await call(() => apiClient.post(`/finance/invoices/${id}/post`), 'Failed to post invoice'));
   }
 
-  // Cancel Invoice
-  static async cancelInvoice(id: string, reason?: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      const allowedStatuses = [
-        InvoiceStatus.DRAFT,
-        InvoiceStatus.PENDING_APPROVAL,
-        InvoiceStatus.APPROVED,
-      ];
-      if (!allowedStatuses.includes(MOCK_INVOICES[index].status)) {
-        throw new Error('Invoice cannot be cancelled in current status');
-      }
-
-      MOCK_INVOICES[index] = {
-        ...MOCK_INVOICES[index],
-        status: InvoiceStatus.CANCELLED,
-        notes: reason ? `${MOCK_INVOICES[index].notes}\nCancellation reason: ${reason}` : MOCK_INVOICES[index].notes,
-        updatedAt: new Date(),
-      };
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}/cancel`, {
-      method: 'POST',
-      body: JSON.stringify({ reason }),
-    });
+  /** Cancels an unposted, unpaid invoice. */
+  static async cancelInvoice(id: string): Promise<Invoice> {
+    return fromApi(await call(() => apiClient.post(`/finance/invoices/${id}/cancel`), 'Failed to cancel invoice'));
   }
 
-  // Void Invoice
+  /** Voids: unposted ones are cancelled; posted ones get a full credit/debit note. */
   static async voidInvoice(id: string, reason: string): Promise<Invoice> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
+    return fromApi(
+      await call(() => apiClient.post(`/finance/invoices/${id}/void`, { reason }), 'Failed to void invoice'),
+    );
+  }
 
-      if (MOCK_INVOICES[index].status !== InvoiceStatus.POSTED) {
-        throw new Error('Only posted invoices can be voided');
-      }
+  /** Emails a posted invoice; returns how many messages were queued. */
+  static async sendInvoice(
+    id: string,
+    body: { to: string[]; subject?: string; message?: string },
+  ): Promise<{ invoice: Invoice; queued: number }> {
+    const r = await call<any>(() => apiClient.post(`/finance/invoices/${id}/send`, body), 'Failed to send invoice');
+    return { invoice: fromApi(r), queued: r.queued ?? body.to.length };
+  }
 
-      MOCK_INVOICES[index] = {
-        ...MOCK_INVOICES[index],
-        status: InvoiceStatus.VOID,
-        notes: `${MOCK_INVOICES[index].notes}\nVoid reason: ${reason}`,
-        updatedAt: new Date(),
-      };
-
-      return MOCK_INVOICES[index];
-    }
-
-    return this.request<Invoice>(`/sales-masters/invoices/${id}/void`, {
-      method: 'POST',
-      body: JSON.stringify({ reason }),
+  /** A new draft with the same party and lines, dated today. */
+  static async duplicateInvoice(id: string): Promise<Invoice> {
+    const src = await this.getInvoiceById(id);
+    const today = new Date();
+    const due = new Date(today);
+    const credit = Math.round((src.dueDate.getTime() - src.invoiceDate.getTime()) / 86_400_000);
+    due.setDate(due.getDate() + (Number.isFinite(credit) && credit > 0 ? credit : 0));
+    const vendor = isVendorSide(src.type);
+    return this.createInvoice({
+      type: src.type,
+      customerId: vendor ? undefined : src.partyId,
+      customerName: vendor ? undefined : src.partyName,
+      vendorId: vendor ? src.partyId : undefined,
+      vendorName: vendor ? src.partyName : undefined,
+      customerAddress: src.billingAddress,
+      shippingAddress: src.shippingAddress,
+      invoiceDate: today,
+      dueDate: due,
+      paymentTerms: src.paymentTerms,
+      currency: src.currency,
+      gstMode: src.taxBreakup?.some((t) => /IGST/i.test(t.taxName)) ? 'inter' : 'intra',
+      lineItems: src.lineItems.map((l) => ({
+        productId: l.productId,
+        productName: l.productName,
+        description: l.description,
+        hsnCode: l.hsnCode,
+        unit: l.unit,
+        quantity: l.quantity,
+        unitPrice: l.unitPrice,
+        discount: l.discount,
+        taxRate: l.taxRate,
+        accountId: l.accountId,
+      })),
+      notes: src.notes,
+      terms: src.terms,
     });
   }
 
-  // Delete Invoice (only drafts)
+  /** Receipts (or payments) allocated to the invoice. */
+  static async getInvoicePayments(id: string): Promise<InvoicePayment[]> {
+    const rows = await call<any[]>(() => apiClient.get(`/finance/invoices/${id}/payments`), 'Failed to load payments');
+    return (rows ?? []).map((r) => ({ ...r, allocatedAmount: num(r.allocatedAmount) }));
+  }
+
+  /**
+   * Records a receipt (sales side) or payment (purchase side) against the
+   * invoice, as a draft in Finance > Payments. It settles the invoice when it
+   * is approved and posted there (by someone else where approval is separated).
+   */
+  static async recordPayment(invoice: Invoice, input: RecordPaymentInput): Promise<{ id: string; paymentNumber: string }> {
+    const amount = round2(num(input.amount));
+    const tds = round2(num(input.tdsAmount));
+    if (!(amount > 0)) throw new Error('Enter the amount received');
+    if (round2(amount + tds) > round2(invoice.amountDue)) {
+      throw new Error(`That is more than the ${round2(invoice.amountDue)} still owed`);
+    }
+    const vendor = isVendorSide(invoice.type);
+    const body = {
+      paymentType: vendor ? 'Payment' : 'Receipt',
+      paymentDate: input.paymentDate,
+      partyId: invoice.partyId,
+      partyName: invoice.partyName,
+      partyType: invoice.partyType || (vendor ? 'Vendor' : 'Customer'),
+      paymentMethod: input.paymentMethod,
+      amount,
+      currency: invoice.currency,
+      transactionReference: input.reference || undefined,
+      chequeNumber: input.chequeNumber || undefined,
+      chequeDate: input.chequeDate || undefined,
+      hasTDS: tds > 0,
+      tdsAmount: tds,
+      notes: input.notes || undefined,
+      invoiceAllocations: [
+        {
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          invoiceAmount: invoice.totalAmount,
+          allocatedAmount: round2(amount + tds),
+        },
+      ],
+    };
+    return call(() => apiClient.post('/finance/payments', body), 'Failed to record the payment');
+  }
+
+  /** Deletes a draft. */
   static async deleteInvoice(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_INVOICES.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error('Invoice not found');
-
-      if (MOCK_INVOICES[index].status !== InvoiceStatus.DRAFT) {
-        throw new Error('Only draft invoices can be deleted');
-      }
-
-      MOCK_INVOICES.splice(index, 1);
-      return;
-    }
-
-    await this.request<void>(`/sales-masters/invoices/${id}`, {
-      method: 'DELETE',
-    });
+    await call(() => apiClient.delete(`/finance/invoices/${id}`), 'Failed to delete invoice');
   }
 
-  // Get Invoice Statistics
+  /** Figures for the sales invoices, from the invoices themselves. */
   static async getInvoiceStatistics(): Promise<{
     totalInvoices: number;
     totalAmount: number;
@@ -1050,35 +737,68 @@ export class InvoiceService {
     byStatus: Record<string, number>;
     byType: Record<string, number>;
   }> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      const byStatus: Record<string, number> = {};
-      const byType: Record<string, number> = {};
-
-      MOCK_INVOICES.forEach((invoice) => {
-        byStatus[invoice.status] = (byStatus[invoice.status] || 0) + 1;
-        byType[invoice.type] = (byType[invoice.type] || 0) + 1;
-      });
-
-      const salesInvoices = MOCK_INVOICES.filter((i) => i.type === InvoiceType.SALES);
-
-      return {
-        totalInvoices: salesInvoices.length,
-        totalAmount: salesInvoices.reduce((sum, i) => sum + i.totalAmount, 0),
-        paidAmount: salesInvoices.reduce((sum, i) => sum + i.amountPaid, 0),
-        pendingAmount: salesInvoices
-          .filter((i) => [InvoiceStatus.POSTED, InvoiceStatus.PARTIALLY_PAID].includes(i.status))
-          .reduce((sum, i) => sum + i.amountDue, 0),
-        overdueAmount: salesInvoices
-          .filter((i) => i.status === InvoiceStatus.OVERDUE)
-          .reduce((sum, i) => sum + i.amountDue, 0),
-        byStatus,
-        byType,
-      };
+    const { data } = await this.getAllInvoices();
+    const byStatus: Record<string, number> = {};
+    const byType: Record<string, number> = {};
+    for (const i of data) {
+      byStatus[i.status] = (byStatus[i.status] || 0) + 1;
+      byType[i.type] = (byType[i.type] || 0) + 1;
     }
+    const sales = data.filter(
+      (i) => i.type === InvoiceType.SALES && ![InvoiceStatus.CANCELLED, InvoiceStatus.VOID].includes(i.status),
+    );
+    const today = new Date();
+    return {
+      totalInvoices: sales.length,
+      totalAmount: round2(sales.reduce((s, i) => s + i.totalAmount, 0)),
+      paidAmount: round2(sales.reduce((s, i) => s + i.amountPaid, 0)),
+      pendingAmount: round2(sales.filter((i) => i.isPosted).reduce((s, i) => s + i.amountDue, 0)),
+      overdueAmount: round2(
+        sales.filter((i) => i.isPosted && i.amountDue > 0 && i.dueDate < today).reduce((s, i) => s + i.amountDue, 0),
+      ),
+      byStatus,
+      byType,
+    };
+  }
 
-    return this.request('/sales-masters/invoices/statistics');
+  /** Statement of account from the posted ledger. */
+  static async getStatement(
+    partyId: string,
+    opts: { from?: string; to?: string; side?: 'Customer' | 'Vendor' } = {},
+  ): Promise<PartyStatement> {
+    return call(() => apiClient.get(`/finance/statements/${encodeURIComponent(partyId)}`, { params: opts }), 'Failed to load the statement');
+  }
+
+  static async sendStatement(
+    partyId: string,
+    body: { to: string[]; from?: string; toDate?: string; side?: 'Customer' | 'Vendor'; subject?: string; message?: string },
+  ): Promise<{ queued: number }> {
+    return call(() => apiClient.post(`/finance/statements/${encodeURIComponent(partyId)}/send`, body), 'Failed to send the statement');
+  }
+
+  /** Customers (sales side) or vendors (purchase side) to invoice, from the core masters. */
+  static async getParties(side: 'Customer' | 'Vendor' = 'Customer'): Promise<InvoiceParty[]> {
+    const rows = await call<any>(
+      () => apiClient.get(side === 'Customer' ? '/core/customers' : '/core/vendors'),
+      `Failed to load ${side === 'Customer' ? 'customers' : 'vendors'}`,
+    );
+    const list: any[] = Array.isArray(rows) ? rows : Array.isArray(rows?.data) ? rows.data : [];
+    return list.map((c) => ({
+      id: c.id,
+      code: c.customerCode ?? c.vendorCode,
+      name: c.customerName ?? c.vendorName ?? c.name ?? '',
+      email: c.email ?? undefined,
+      phone: c.phone ?? c.mobile ?? undefined,
+      gstNumber: c.gstNumber ?? c.gstin ?? undefined,
+      billingAddress: [c.billingAddress ?? c.address, c.billingCity ?? c.city, c.billingState ?? c.state, c.billingZipCode ?? c.zipCode]
+        .filter(Boolean)
+        .join(', '),
+      billingState: c.billingState ?? c.state ?? undefined,
+      shippingAddress: [c.shippingAddress, c.shippingCity, c.shippingState, c.shippingZipCode].filter(Boolean).join(', ') || undefined,
+      paymentTerms: c.paymentTerms ?? undefined,
+      creditDays: c.creditDays ?? undefined,
+      currency: c.currency ?? undefined,
+    }));
   }
 }
 

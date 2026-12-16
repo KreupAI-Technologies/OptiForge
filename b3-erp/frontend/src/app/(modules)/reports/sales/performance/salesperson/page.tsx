@@ -19,7 +19,7 @@ function SalespersonContent() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const raw = await fetchDomainList<any>('api/v1/sales/orders');
+                const raw = await fetchDomainList<any>('sales/orders');
                 const mapped = raw.map((r: any) => ({
                     id: r.orderNumber ?? r.id,
                     date: r.orderDate ?? '',

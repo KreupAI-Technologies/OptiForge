@@ -25,7 +25,7 @@ import { UpdateVendorDto } from '../dto/update-vendor.dto';
 import { VendorResponseDto } from '../dto/vendor-response.dto';
 
 @ApiTags('Vendors')
-@Controller('api/v1/core/vendors')
+@Controller('core/vendors')
 export class VendorController {
   constructor(private readonly vendorService: VendorService) {}
 

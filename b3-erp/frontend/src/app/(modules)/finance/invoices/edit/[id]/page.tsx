@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { MasterDataService, MDCustomer, mdLabel } from '@/services/master-data.service';
-import { FinanceService } from '@/services/finance.service';
-import { InvoiceService } from '@/services/invoice.service';
+import { InvoiceParty, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
+import { InvoicePartyPicker } from '@/components/finance/InvoicePartyPicker';
 import {
   ArrowLeft,
   Save,
@@ -34,6 +33,7 @@ interface LineItem {
 
 interface InvoiceFormData {
   invoiceNumber: string;
+  customerId: string;
   customer: string;
   customerGST: string;
   invoiceDate: string;
@@ -59,18 +59,6 @@ interface InvoiceFormData {
   termsConditions: string;
 }
 
-// Seed/fallback customer list (kept as unused fallback per wiring contract)
-const indianCompaniesSeed: MDCustomer[] = [
-  { id: 'seed-1', customerName: 'Tata Steel Limited', customerCode: 'seed-1' },
-  { id: 'seed-2', customerName: 'Reliance Industries Ltd', customerCode: 'seed-2' },
-  { id: 'seed-3', customerName: 'HDFC Bank Limited', customerCode: 'seed-3' },
-  { id: 'seed-4', customerName: 'ICICI Bank Limited', customerCode: 'seed-4' },
-  { id: 'seed-5', customerName: 'Infosys Limited', customerCode: 'seed-5' },
-  { id: 'seed-6', customerName: 'Wipro Limited', customerCode: 'seed-6' },
-  { id: 'seed-7', customerName: 'Mahindra & Mahindra', customerCode: 'seed-7' },
-  { id: 'seed-8', customerName: 'Larsen & Toubro Ltd', customerCode: 'seed-8' },
-];
-
 const indianStates = [
   'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
   'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
@@ -81,25 +69,16 @@ const indianStates = [
 
 const paymentTermsOptions = ['Net 15', 'Net 30', 'Net 45', 'Net 60', 'Due on Receipt'];
 
+
 export default function EditInvoicePage() {
   const router = useRouter();
   const params = useParams();
   const invoiceId = String(params?.id ?? '');
 
-  // Live customer picker — initialized from seed so UI renders immediately
-  const [customers, setCustomers] = useState<MDCustomer[]>(indianCompaniesSeed);
-  const [customersLoading, setCustomersLoading] = useState(false);
-
-  useEffect(() => {
-    setCustomersLoading(true);
-    MasterDataService.getCustomers().then(live => {
-      if (live.length > 0) setCustomers(live);
-    }).finally(() => setCustomersLoading(false));
-  }, []);
-
   // Empty starting form — populated from the real invoice record on load.
   const emptyForm = (): InvoiceFormData => ({
     invoiceNumber: '',
+    customerId: '',
     customer: '',
     customerGST: '',
     invoiceDate: '',
@@ -127,42 +106,41 @@ export default function EditInvoicePage() {
     let cancelled = false;
     setIsLoading(true);
     setLoadError(null);
-    FinanceService.getInvoice(invoiceId)
-      .then((raw: any) => {
+    InvoiceService.getInvoiceById(invoiceId)
+      .then((inv) => {
         if (cancelled) return;
-        if (!raw) {
-          setLoadError('Invoice not found.');
-          return;
+        if (inv.status !== InvoiceStatus.DRAFT) {
+          setLoadError(`Invoice ${inv.invoiceNumber} is ${inv.statusLabel}; only a draft can be edited.`);
         }
-        const record: any = raw;
-        const mappedLineItems = Array.isArray(record.lineItems) && record.lineItems.length > 0
-          ? record.lineItems.map((li: any, idx: number) => ({
-              id: String(li.id ?? idx + 1),
-              item: String(li.item ?? li.productName ?? ''),
-              description: String(li.description ?? ''),
-              hsn: String(li.hsn ?? ''),
-              quantity: String(li.quantity ?? '1'),
-              unitPrice: String(li.unitPrice ?? '0'),
-              taxRate: String(li.taxRate ?? '18'),
-              taxType: (li.taxType === 'IGST' ? 'IGST' : 'CGST+SGST') as 'CGST+SGST' | 'IGST',
-            }))
-          : undefined;
-        setFormData(prev => ({
+        const igst = inv.taxBreakup?.some((t) => /IGST/i.test(t.taxName));
+        const address = (text?: string) => ({ street: text ?? '', city: '', state: '', pincode: '' });
+        setFormData((prev) => ({
           ...prev,
-          invoiceNumber: record.invoiceNumber ?? prev.invoiceNumber,
-          customer: record.customer ?? record.customerName ?? prev.customer,
-          customerGST: record.customerGST ?? prev.customerGST,
-          invoiceDate: (record.invoiceDate ?? prev.invoiceDate ?? '').toString().slice(0, 10),
-          dueDate: (record.dueDate ?? prev.dueDate ?? '').toString().slice(0, 10),
-          poReference: record.poReference ?? record.poNumber ?? prev.poReference,
-          paymentTerms: record.paymentTerms ?? prev.paymentTerms,
-          billingAddress: record.billingAddress ?? prev.billingAddress,
-          shippingAddress: record.shippingAddress ?? prev.shippingAddress,
-          lineItems: mappedLineItems ?? prev.lineItems,
-          discountType: record.discountType ?? prev.discountType,
-          discountValue: record.discountValue != null ? String(record.discountValue) : prev.discountValue,
-          notes: record.notes ?? prev.notes,
-          termsConditions: record.termsConditions ?? record.terms ?? prev.termsConditions,
+          invoiceNumber: inv.invoiceNumber,
+          customerId: inv.partyId,
+          customer: inv.partyName,
+          invoiceDate: inv.invoiceDate.toISOString().slice(0, 10),
+          dueDate: inv.dueDate.toISOString().slice(0, 10),
+          poReference: inv.poNumber ?? '',
+          paymentTerms: String(inv.paymentTerms || prev.paymentTerms),
+          billingAddress: address(inv.billingAddress),
+          shippingAddress: address(inv.shippingAddress),
+          lineItems: inv.lineItems.length
+            ? inv.lineItems.map((li, idx) => ({
+                id: String(li.id ?? idx + 1),
+                item: li.productName,
+                description: li.description ?? '',
+                hsn: li.hsnCode ?? '',
+                quantity: String(li.quantity),
+                unitPrice: String(li.unitPrice),
+                taxRate: String(li.taxRate),
+                taxType: (igst ? 'IGST' : 'CGST+SGST') as 'CGST+SGST' | 'IGST',
+              }))
+            : prev.lineItems,
+          discountType: 'amount',
+          discountValue: String(Math.max(0, inv.totalDiscount - inv.lineItems.reduce((s, l) => s + (l.quantity * l.unitPrice * l.discount) / 100, 0))),
+          notes: inv.notes ?? '',
+          termsConditions: inv.terms ?? '',
         }));
       })
       .catch((err: any) => {
@@ -176,7 +154,6 @@ export default function EditInvoicePage() {
     };
   }, [invoiceId]);
 
-  const [companyState, setCompanyState] = useState('West Bengal'); // Our company state
 
   const updateFormData = (field: keyof InvoiceFormData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -189,13 +166,24 @@ export default function EditInvoicePage() {
     }));
   };
 
-  const handleCustomerChange = (customerId: string) => {
-    const customer = customers.find(c => c.id === customerId);
-    if (customer) {
-      updateFormData('customer', mdLabel.customer(customer));
-      updateFormData('customerGST', (customer as MDCustomer & { gst?: string }).gst ?? '');
-    }
+  const handleCustomerChange = (party: InvoiceParty | null) => {
+    setFormData((prev) => ({
+      ...prev,
+      customerId: party?.id ?? '',
+      customer: party?.name ?? '',
+      customerGST: party?.gstNumber ?? '',
+      billingAddress: party?.billingAddress
+        ? { street: party.billingAddress, city: '', state: party.billingState ?? '', pincode: '' }
+        : prev.billingAddress,
+    }));
   };
+
+  const gstMode: 'intra' | 'inter' = formData.lineItems[0]?.taxType === 'IGST' ? 'inter' : 'intra';
+  const setGstMode = (mode: 'intra' | 'inter') =>
+    updateFormData(
+      'lineItems',
+      formData.lineItems.map((li) => ({ ...li, taxType: mode === 'inter' ? 'IGST' : 'CGST+SGST' })),
+    );
 
   const addLineItem = () => {
     const newItem: LineItem = {
@@ -206,7 +194,7 @@ export default function EditInvoicePage() {
       quantity: '1',
       unitPrice: '0',
       taxRate: '18',
-      taxType: companyState === formData.billingAddress.state ? 'CGST+SGST' : 'IGST',
+      taxType: gstMode === 'inter' ? 'IGST' : 'CGST+SGST',
     };
     updateFormData('lineItems', [...formData.lineItems, newItem]);
   };
@@ -279,7 +267,33 @@ export default function EditInvoicePage() {
     if (!invoiceId) return;
     setIsSubmitting(true);
     try {
-      await InvoiceService.updateInvoice(invoiceId, formData as any);
+      const fmt = (a: InvoiceFormData['billingAddress']) => [a.street, a.city, a.state, a.pincode].filter(Boolean).join(', ');
+      const { subtotal } = calculateTotals();
+      const discountValue = parseFloat(formData.discountValue) || 0;
+      await InvoiceService.updateInvoice(invoiceId, {
+        customerId: formData.customerId,
+        customerName: formData.customer,
+        customerAddress: fmt(formData.billingAddress),
+        shippingAddress: fmt(formData.shippingAddress),
+        invoiceDate: formData.invoiceDate,
+        dueDate: formData.dueDate,
+        paymentTerms: formData.paymentTerms,
+        poNumber: formData.poReference,
+        notes: formData.notes,
+        terms: formData.termsConditions,
+        gstMode,
+        discountAmount:
+          formData.discountType === 'percentage' ? Math.round(subtotal * discountValue) / 100 : discountValue,
+        lineItems: formData.lineItems.map((li) => ({
+          productName: li.item,
+          description: li.description,
+          hsnCode: li.hsn,
+          quantity: parseFloat(li.quantity) || 0,
+          unitPrice: parseFloat(li.unitPrice) || 0,
+          taxRate: parseFloat(li.taxRate) || 0,
+          discount: 0,
+        })),
+      });
       router.push(`/finance/invoices/view/${invoiceId}`);
     } catch (err: any) {
       alert(err?.message || 'Failed to update invoice');
@@ -417,17 +431,7 @@ export default function EditInvoicePage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Customer <span className="text-red-500">*</span>
                   </label>
-                  <select
-                    value={customers.find(c => mdLabel.customer(c) === formData.customer)?.id ?? ''}
-                    onChange={(e) => handleCustomerChange(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    disabled={customersLoading}
-                  >
-                    <option value="">{customersLoading ? 'Loading customers…' : 'Select Customer'}</option>
-                    {customers.map(customer => (
-                      <option key={customer.id} value={customer.id}>{mdLabel.customer(customer)}</option>
-                    ))}
-                  </select>
+                  <InvoicePartyPicker value={formData.customerId} onChange={handleCustomerChange} />
                 </div>
 
                 <div>

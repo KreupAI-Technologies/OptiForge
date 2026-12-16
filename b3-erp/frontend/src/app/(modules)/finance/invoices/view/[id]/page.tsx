@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { FinanceService } from '@/services/finance.service';
-import { InvoiceService } from '@/services/invoice.service';
+import { Invoice as ApiInvoice, InvoiceService, InvoiceStatus } from '@/services/invoice.service';
+import { RecordPaymentModal, SendInvoiceModal } from '@/components/finance/ar/InvoiceActionModals';
 import {
   ArrowLeft,
   Edit,
@@ -32,7 +32,7 @@ import {
 interface Invoice {
   id: string;
   invoiceNumber: string;
-  status: 'draft' | 'sent' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled';
+  status: 'draft' | 'submitted' | 'approved' | 'posted' | 'sent' | 'partially_paid' | 'paid' | 'overdue' | 'cancelled' | 'void';
   customer: string;
   customerGST: string;
   invoiceDate: string;
@@ -91,6 +91,10 @@ const emptyAddress: Address = {
 
 const statusConfig = {
   draft: { color: 'bg-gray-100 text-gray-700 border-gray-300', icon: FileText, label: 'Draft' },
+  submitted: { color: 'bg-indigo-100 text-indigo-700 border-indigo-300', icon: Clock, label: 'Awaiting approval' },
+  approved: { color: 'bg-teal-100 text-teal-700 border-teal-300', icon: CheckCircle, label: 'Approved' },
+  posted: { color: 'bg-cyan-100 text-cyan-700 border-cyan-300', icon: CheckCircle, label: 'Posted' },
+  void: { color: 'bg-gray-100 text-gray-700 border-gray-300', icon: XCircle, label: 'Void' },
   sent: { color: 'bg-blue-100 text-blue-700 border-blue-300', icon: Send, label: 'Sent' },
   partially_paid: { color: 'bg-yellow-100 text-yellow-700 border-yellow-300', icon: Clock, label: 'Partially Paid' },
   paid: { color: 'bg-green-100 text-green-700 border-green-300', icon: CheckCircle, label: 'Paid' },
@@ -125,41 +129,105 @@ export default function ViewInvoicePage() {
   const [voidReason, setVoidReason] = useState('');
   const [isVoiding, setIsVoiding] = useState(false);
 
+  const [apiInvoice, setApiInvoice] = useState<ApiInvoice | null>(null);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [showSendModal, setShowSendModal] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isStepping, setIsStepping] = useState(false);
+
+  const UI_STATUS: Record<InvoiceStatus, Invoice['status']> = {
+    [InvoiceStatus.DRAFT]: 'draft',
+    [InvoiceStatus.PENDING_APPROVAL]: 'submitted',
+    [InvoiceStatus.APPROVED]: 'approved',
+    [InvoiceStatus.POSTED]: 'posted',
+    [InvoiceStatus.SENT]: 'sent',
+    [InvoiceStatus.PARTIALLY_PAID]: 'partially_paid',
+    [InvoiceStatus.PAID]: 'paid',
+    [InvoiceStatus.OVERDUE]: 'overdue',
+    [InvoiceStatus.CANCELLED]: 'cancelled',
+    [InvoiceStatus.VOID]: 'void',
+  };
+
   const loadInvoice = async () => {
     if (!invoiceId) return;
     try {
       setIsLoading(true);
-      const raw = await FinanceService.getInvoice(invoiceId);
-      const m: any = raw || {};
-        const validStatuses = ['draft', 'sent', 'partially_paid', 'paid', 'overdue', 'cancelled'];
-        setInvoice({
-          id: m.id != null ? String(m.id) : String(invoiceId),
-          invoiceNumber: m.invoiceNumber != null ? String(m.invoiceNumber) : '',
-          status: validStatuses.includes(m.status) ? m.status : 'draft',
-          customer: m.customer != null ? String(m.customer) : '',
-          customerGST: m.customerGST != null ? String(m.customerGST) : '',
-          invoiceDate: m.invoiceDate != null ? String(m.invoiceDate) : '',
-          dueDate: m.dueDate != null ? String(m.dueDate) : '',
-          subtotal: Number(m.subtotal ?? 0),
-          cgst: Number(m.cgst ?? 0),
-          sgst: Number(m.sgst ?? 0),
-          igst: Number(m.igst ?? 0),
-          discount: Number(m.discount ?? 0),
-          total: Number(m.total ?? 0),
-          paidAmount: Number(m.paidAmount ?? 0),
-          balanceDue: Number(m.balanceDue ?? 0),
-          poReference: m.poReference != null ? String(m.poReference) : '',
-          paymentTerms: m.paymentTerms != null ? String(m.paymentTerms) : '',
-          notes: m.notes != null ? String(m.notes) : '',
-        });
-      setLineItems(Array.isArray(m.lineItems) ? m.lineItems : []);
-      setPayments(Array.isArray(m.payments) ? m.payments : []);
-      setBillingAddress(m.billingAddress ?? emptyAddress);
-      setShippingAddress(m.shippingAddress ?? emptyAddress);
+      const [m, paid] = await Promise.all([
+        InvoiceService.getInvoiceById(invoiceId),
+        InvoiceService.getInvoicePayments(invoiceId).catch(() => []),
+      ]);
+      const tax = (re: RegExp) =>
+        (m.taxBreakup ?? []).filter((t) => re.test(t.taxName)).reduce((s, t) => s + Number(t.taxAmount || 0), 0);
+      const igstOnly = !(m.taxBreakup ?? []).length;
+      const day = (d: Date) => (isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10));
+      setApiInvoice(m);
+      setInvoice({
+        id: m.id,
+        invoiceNumber: m.invoiceNumber,
+        status: UI_STATUS[m.status] ?? 'draft',
+        customer: m.partyName,
+        customerGST: '',
+        invoiceDate: day(m.invoiceDate),
+        dueDate: day(m.dueDate),
+        subtotal: m.subtotal,
+        cgst: tax(/CGST/i),
+        sgst: tax(/SGST|UTGST/i),
+        igst: igstOnly ? m.totalTax : tax(/IGST/i),
+        discount: m.totalDiscount,
+        total: m.totalAmount,
+        paidAmount: m.amountPaid,
+        balanceDue: m.amountDue,
+        poReference: m.poNumber ?? '',
+        paymentTerms: String(m.paymentTerms ?? ''),
+        notes: m.notes ?? '',
+      });
+      const igst = (m.taxBreakup ?? []).some((t) => /IGST/i.test(t.taxName));
+      setLineItems(
+        m.lineItems.map((l) => ({
+          id: l.id,
+          item: l.productName,
+          description: l.description ?? '',
+          hsn: l.hsnCode ?? '',
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+          taxRate: l.taxRate,
+          taxType: igst ? 'IGST' : 'CGST+SGST',
+          taxAmount: l.taxAmount,
+          total: l.lineTotal,
+        })),
+      );
+      setPayments(
+        paid.map((p) => ({
+          id: p.id,
+          date: p.paymentDate,
+          amount: p.allocatedAmount,
+          paymentMethod: p.paymentMethod,
+          transactionId: p.reference ?? p.paymentNumber,
+          notes: [`${p.paymentNumber} (${p.isPosted ? 'posted' : p.status.toLowerCase()})`, p.notes].filter(Boolean).join(' · '),
+          recordedBy: p.createdBy ?? '',
+        })),
+      );
+      setBillingAddress({ ...emptyAddress, street: m.billingAddress ?? '' });
+      setShippingAddress({ ...emptyAddress, street: m.shippingAddress ?? '' });
     } catch (err: any) {
       setLoadError(err?.message || 'Failed to load invoice');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleStep = async (step: 'submit' | 'approve' | 'post') => {
+    try {
+      setIsStepping(true);
+      setLoadError(null);
+      if (step === 'submit') await InvoiceService.submitInvoice(invoiceId);
+      else if (step === 'approve') await InvoiceService.approveInvoice(invoiceId);
+      else await InvoiceService.postInvoice(invoiceId);
+      await loadInvoice();
+    } catch (err: any) {
+      setLoadError(err?.message || `Failed to ${step} invoice`);
+    } finally {
+      setIsStepping(false);
     }
   };
 
@@ -277,40 +345,74 @@ export default function ViewInvoicePage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => router.push(`/finance/invoices/edit/${invoiceId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              >
-                <Edit className="h-4 w-4" />
-                <span>Edit</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                <Send className="h-4 w-4" />
-                <span>Send Email</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-                <CreditCard className="h-4 w-4" />
-                <span>Record Payment</span>
-              </button>
+            <div className="flex items-center space-x-2 flex-wrap gap-y-2">
+              {invoice.status === 'draft' && (
+                <button
+                  onClick={() => router.push(`/finance/invoices/edit/${invoiceId}`)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  <Edit className="h-4 w-4" />
+                  <span>Edit</span>
+                </button>
+              )}
+              {(
+                [
+                  ['draft', 'submit', 'Submit for approval'],
+                  ['submitted', 'approve', 'Approve'],
+                  ['approved', 'post', 'Post to ledger'],
+                ] as const
+              )
+                .filter(([st]) => invoice.status === st)
+                .map(([, step, label]) => (
+                  <button
+                    key={step}
+                    onClick={() => handleStep(step)}
+                    disabled={isStepping}
+                    className="flex items-center space-x-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                  >
+                    <CheckCircle className="h-4 w-4" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              {apiInvoice?.isPosted && !['cancelled', 'void'].includes(invoice.status) && (
+                <button
+                  onClick={() => setShowSendModal(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  <Send className="h-4 w-4" />
+                  <span>Send Email</span>
+                </button>
+              )}
+              {apiInvoice?.isPosted && invoice.balanceDue > 0 && !['cancelled', 'void'].includes(invoice.status) && (
+                <button
+                  onClick={() => setShowPaymentModal(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                >
+                  <CreditCard className="h-4 w-4" />
+                  <span>Record Payment</span>
+                </button>
+              )}
               <button
                 onClick={handleDownloadPdf}
                 className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
               >
                 <Download className="h-4 w-4" />
-                <span>Download PDF</span>
+                <span>Print / PDF</span>
               </button>
-              {invoice.status !== 'cancelled' && (
+              {!['cancelled', 'void', 'paid', 'partially_paid'].includes(invoice.status) && (
                 <button
                   onClick={() => setShowVoidModal(true)}
                   className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                 >
                   <XCircle className="h-4 w-4" />
-                  <span>Void</span>
+                  <span>{apiInvoice?.isPosted ? 'Void' : 'Cancel'}</span>
                 </button>
               )}
             </div>
           </div>
+          {notice && (
+            <div className="mb-3 bg-green-50 border border-green-200 rounded-lg p-2 text-sm text-green-800">{notice}</div>
+          )}
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
@@ -614,10 +716,15 @@ export default function ViewInvoicePage() {
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xl font-bold text-gray-900">Payment History</h3>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
-                <CreditCard className="h-4 w-4" />
-                <span>Record New Payment</span>
-              </button>
+              {apiInvoice?.isPosted && invoice.balanceDue > 0 && !['cancelled', 'void'].includes(invoice.status) && (
+                <button
+                  onClick={() => setShowPaymentModal(true)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                >
+                  <CreditCard className="h-4 w-4" />
+                  <span>Record New Payment</span>
+                </button>
+              )}
             </div>
 
             {/* Payment Summary */}
@@ -718,6 +825,24 @@ export default function ViewInvoicePage() {
       </div>
 
       {/* Void Confirmation Modal */}
+      <RecordPaymentModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        invoice={apiInvoice}
+        onRecorded={(n) => {
+          setNotice(`Receipt ${n} saved as a draft. Approve and post it in Finance > Payments to settle this invoice.`);
+          void loadInvoice();
+        }}
+      />
+      <SendInvoiceModal
+        isOpen={showSendModal}
+        onClose={() => setShowSendModal(false)}
+        invoice={apiInvoice}
+        onSent={(q) => {
+          setNotice(`Invoice emailed to ${q} recipient${q === 1 ? '' : 's'}.`);
+          void loadInvoice();
+        }}
+      />
       {showVoidModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-3">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-md p-4">

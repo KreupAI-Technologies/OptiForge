@@ -88,6 +88,8 @@ import { CashTransactionController } from './controllers/cash-transaction.contro
 import { CurrencyMasterController } from './controllers/currency-master.controller';
 import { CollectionActivityController } from './controllers/collection-activity.controller';
 import { PaymentReminderController } from './controllers/payment-reminder.controller';
+import { PartyStatementController } from './controllers/party-statement.controller';
+import { PartyStatementService } from './services/party-statement.service';
 import { ForecastScenarioController } from './controllers/forecast-scenario.controller';
 
 // Services
@@ -271,6 +273,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CurrencyMasterController,
     CollectionActivityController,
     PaymentReminderController,
+    PartyStatementController,
     ForecastScenarioController,
     FinanceExtrasController,
     FinanceOperationsController,
@@ -310,6 +313,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     CurrencyMasterService,
     CollectionActivityService,
     PaymentReminderService,
+    PartyStatementService,
     PaymentReminderProcessor,
     ForecastScenarioService,
     FinanceExtrasService,

@@ -14,8 +14,8 @@ import {
   Mail,
   Phone
 } from 'lucide-react'
-import { ViewInvoiceModal } from '@/components/finance/ar/InvoicesModals'
-import { SendCustomerStatementModal } from '@/components/finance/ar/CustomerManagementModals'
+import { useRouter } from 'next/navigation'
+import { StatementModal } from '@/components/finance/ar/StatementModal'
 import { FinanceService } from '@/services/finance.service'
 
 interface ARAgingRecord {
@@ -92,7 +92,7 @@ export default function ARAgingPage() {
   }, [])
 
   // Modal states
-  const [isViewInvoiceModalOpen, setIsViewInvoiceModalOpen] = useState(false)
+  const router = useRouter()
   const [isStatementModalOpen, setIsStatementModalOpen] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState<ARAgingRecord | null>(null)
 
@@ -306,8 +306,7 @@ export default function ARAgingPage() {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => {
-                      setSelectedCustomer(record)
-                      setIsViewInvoiceModalOpen(true)
+                      router.push(`/finance/receivables/invoices?q=${encodeURIComponent(record.customerName)}`)
                     }}
                     className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 flex items-center gap-2 text-sm"
                   >
@@ -453,34 +452,12 @@ export default function ARAgingPage() {
       </div>
 
       {/* Modals */}
-      <ViewInvoiceModal
-        isOpen={isViewInvoiceModalOpen}
-        onClose={() => setIsViewInvoiceModalOpen(false)}
-        invoiceId={selectedCustomer?.oldestInvoice}
-      />
-
-      <SendCustomerStatementModal
-        isOpen={isStatementModalOpen}
+      <StatementModal
+        isOpen={isStatementModalOpen && !!selectedCustomer}
         onClose={() => setIsStatementModalOpen(false)}
-        customer={selectedCustomer ? {
-          id: selectedCustomer.id,
-          code: selectedCustomer.customerCode,
-          name: selectedCustomer.customerName,
-          type: 'customer',
-          contactPerson: selectedCustomer.contactPerson,
-          email: selectedCustomer.email,
-          phone: selectedCustomer.phone,
-          billingAddress: '',
-          shippingAddress: '',
-          creditLimit: selectedCustomer.creditLimit,
-          creditUsed: selectedCustomer.totalOutstanding,
-          paymentTerms: `${selectedCustomer.creditDays} days`,
-          status: 'active',
-          createdDate: '',
-          totalInvoices: selectedCustomer.invoiceCount,
-          totalRevenue: selectedCustomer.totalOutstanding,
-          averagePaymentDays: selectedCustomer.creditDays,
-        } : undefined}
+        partyId={selectedCustomer?.id ?? ''}
+        partyName={selectedCustomer?.customerName ?? ''}
+        defaultEmail={selectedCustomer?.email || undefined}
       />
     </div>
   )

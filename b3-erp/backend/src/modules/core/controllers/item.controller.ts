@@ -24,7 +24,7 @@ import { UpdateItemDto } from '../dto/update-item.dto';
 import { ItemResponseDto } from '../dto/item-response.dto';
 
 @ApiTags('Items')
-@Controller('api/v1/core/items')
+@Controller('core/items')
 export class ItemController {
   constructor(private readonly itemService: ItemService) {}
 
