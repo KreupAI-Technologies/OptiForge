@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { toolDeploymentService, ToolDeployment } from '@/services/ToolDeploymentService';
+import { toolDeploymentService, ToolDeployment, InstallationTool, TOOL_CONDITIONS, toolErrorMessage } from '@/services/ToolDeploymentService';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 export default function ToolManagementPage() {
@@ -37,18 +37,21 @@ export default function ToolManagementPage() {
     const [isIssueModalOpen, setIsIssueModalOpen] = useState(false);
     const [isReturnModalOpen, setIsReturnModalOpen] = useState(false);
     const [selectedDeployment, setSelectedDeployment] = useState<ToolDeployment | null>(null);
+    const [availableTools, setAvailableTools] = useState<InstallationTool[]>([]);
+    const [search, setSearch] = useState('');
+    const [statusFilter, setStatusFilter] = useState<'all' | ToolDeployment['status']>('all');
+    const [historyTool, setHistoryTool] = useState<string | null>(null);
+    const [history, setHistory] = useState<ToolDeployment[]>([]);
+    const [historyLoading, setHistoryLoading] = useState(false);
+    const [saving, setSaving] = useState(false);
 
-    const [issueForm, setIssueForm] = useState({
-        toolId: '',
-        condition: 'Good',
-        issuedBy: 'Site Manager'
-    });
+    const [issueForm, setIssueForm] = useState({ toolId: '', condition: '' });
 
-    const [returnForm, setReturnForm] = useState({
-        condition: 'Good',
-        depreciation: 0,
-        returnedBy: 'Site Engineer'
-    });
+    const [returnForm, setReturnForm] = useState<{
+        outcome: 'RETURNED' | 'DAMAGED' | 'LOST';
+        condition: string;
+        depreciation: number;
+    }>({ outcome: 'RETURNED', condition: 'Good', depreciation: 0 });
 
     useEffect(() => {
         loadDeployments();
@@ -57,8 +60,12 @@ export default function ToolManagementPage() {
     const loadDeployments = async () => {
         setLoading(true);
         try {
-            const data = await toolDeploymentService.getDeployedTools(projectId);
+            const [data, tools] = await Promise.all([
+                toolDeploymentService.getDeployedTools(projectId),
+                toolDeploymentService.listTools({ status: 'available' }),
+            ]);
             setDeployments(data);
+            setAvailableTools(tools);
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -72,35 +79,68 @@ export default function ToolManagementPage() {
 
     const handleIssueTool = async () => {
         if (!issueForm.toolId) return;
+        setSaving(true);
         try {
             await toolDeploymentService.issueTool({
-                ...issueForm,
+                toolId: issueForm.toolId,
+                condition: issueForm.condition || undefined,
                 projectId
             });
             toast({ title: "Tool Issued", description: `Tool ${issueForm.toolId} has been deployed to site.` });
             setIsIssueModalOpen(false);
-            setIssueForm({ toolId: '', condition: 'Good', issuedBy: 'Site Manager' });
+            setIssueForm({ toolId: '', condition: '' });
             loadDeployments();
         } catch (error) {
-            toast({ variant: "destructive", title: "Error", description: "Failed to issue tool." });
+            toast({ variant: "destructive", title: "Error", description: toolErrorMessage(error, "Failed to issue tool.") });
+        } finally {
+            setSaving(false);
         }
     };
 
     const handleReturnTool = async () => {
         if (!selectedDeployment) return;
+        setSaving(true);
         try {
             await toolDeploymentService.returnTool({
                 deploymentId: selectedDeployment.id,
-                ...returnForm
+                outcome: returnForm.outcome,
+                condition: returnForm.outcome === 'LOST' ? 'Lost' : returnForm.condition,
+                depreciation: Number.isFinite(returnForm.depreciation) ? returnForm.depreciation : 0,
             });
-            toast({ title: "Tool Returned", description: `Tool ${selectedDeployment.toolId} has been returned to stores.` });
+            const what = returnForm.outcome === 'LOST' ? 'reported lost' : returnForm.outcome === 'DAMAGED' ? 'returned damaged (sent to maintenance)' : 'returned to stores';
+            toast({ title: "Tool Checked In", description: `Tool ${selectedDeployment.toolId} ${what}.` });
             setIsReturnModalOpen(false);
             setSelectedDeployment(null);
+            setReturnForm({ outcome: 'RETURNED', condition: 'Good', depreciation: 0 });
             loadDeployments();
         } catch (error) {
-            toast({ variant: "destructive", title: "Error", description: "Failed to return tool." });
+            toast({ variant: "destructive", title: "Error", description: toolErrorMessage(error, "Failed to return tool.") });
+        } finally {
+            setSaving(false);
         }
     };
+
+    const openHistory = async (toolId: string) => {
+        setHistoryTool(toolId);
+        setHistory([]);
+        setHistoryLoading(true);
+        try {
+            setHistory(await toolDeploymentService.getToolHistory(toolId));
+        } catch (error) {
+            toast({ variant: "destructive", title: "Error", description: toolErrorMessage(error, "Failed to load tool history.") });
+        } finally {
+            setHistoryLoading(false);
+        }
+    };
+
+    const OVERDUE_DAYS = 14;
+    const isOverdue = (d: ToolDeployment) =>
+        d.status === 'ISSUED' && Date.now() - new Date(d.issuedAt).getTime() > OVERDUE_DAYS * 24 * 3600 * 1000;
+    const visible = deployments.filter((d) => {
+        if (statusFilter !== 'all' && d.status !== statusFilter) return false;
+        const q = search.trim().toLowerCase();
+        return !q || d.toolId.toLowerCase().includes(q) || (d.toolName ?? '').toLowerCase().includes(q);
+    });
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -142,34 +182,38 @@ export default function ToolManagementPage() {
                             </DialogHeader>
                             <div className="grid gap-4 py-4">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="toolId">Tool Asset ID / Barcode</Label>
-                                    <Input
+                                    <Label htmlFor="toolId">Tool (available in stores)</Label>
+                                    <select
                                         id="toolId"
-                                        placeholder="e.g., HD-DRILL-001"
+                                        className="h-10 rounded-md border px-3 text-sm"
                                         value={issueForm.toolId}
                                         onChange={(e) => setIssueForm({ ...issueForm, toolId: e.target.value })}
-                                    />
+                                    >
+                                        <option value="">Select a tool…</option>
+                                        {availableTools.map((t) => (
+                                            <option key={t.id} value={t.code}>{t.code} · {t.name} ({t.condition})</option>
+                                        ))}
+                                    </select>
+                                    {availableTools.length === 0 && (
+                                        <p className="text-xs text-gray-500">No tools available. Register tools in Installation → Tool Prep.</p>
+                                    )}
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="condition">Condition at Issue</Label>
-                                    <Input
+                                    <select
                                         id="condition"
+                                        className="h-10 rounded-md border px-3 text-sm"
                                         value={issueForm.condition}
                                         onChange={(e) => setIssueForm({ ...issueForm, condition: e.target.value })}
-                                    />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="issuedBy">Issued By</Label>
-                                    <Input
-                                        id="issuedBy"
-                                        value={issueForm.issuedBy}
-                                        onChange={(e) => setIssueForm({ ...issueForm, issuedBy: e.target.value })}
-                                    />
+                                    >
+                                        <option value="">As recorded in register</option>
+                                        {TOOL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                                    </select>
                                 </div>
                             </div>
                             <DialogFooter>
                                 <Button variant="outline" onClick={() => setIsIssueModalOpen(false)}>Cancel</Button>
-                                <Button onClick={handleIssueTool}>Deploy Asset</Button>
+                                <Button onClick={handleIssueTool} disabled={!issueForm.toolId || saving}>Deploy Asset</Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>
@@ -189,9 +233,9 @@ export default function ToolManagementPage() {
                         <div className="flex items-center justify-between text-blue-600">
                             <div className="flex items-center gap-2">
                                 <Clock className="h-4 w-4" />
-                                <span className="text-sm font-medium text-gray-900">Overdue Returns</span>
+                                <span className="text-sm font-medium text-gray-900">Overdue Returns ({OVERDUE_DAYS}d+)</span>
                             </div>
-                            <span className="text-lg font-bold">2</span>
+                            <span className="text-lg font-bold">{deployments.filter(isOverdue).length}</span>
                         </div>
                         <div className="flex items-center justify-between text-red-600">
                             <div className="flex items-center gap-2">
@@ -210,20 +254,38 @@ export default function ToolManagementPage() {
                             <div className="flex gap-2">
                                 <div className="relative">
                                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
-                                    <Input placeholder="Search tools..." className="pl-8 h-9 w-64 bg-gray-50 border-none" />
+                                    <Input
+                                        placeholder="Search tools..."
+                                        className="pl-8 h-9 w-64 bg-gray-50 border-none"
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                    />
                                 </div>
-                                <Button variant="outline" size="sm">
-                                    <Filter className="h-4 w-4 mr-2" />
-                                    Filter
-                                </Button>
+                                <div className="relative">
+                                    <Filter className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                                    <select
+                                        aria-label="Filter by status"
+                                        className="h-9 pl-8 pr-3 rounded-md border text-sm bg-white"
+                                        value={statusFilter}
+                                        onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                                    >
+                                        <option value="all">All statuses</option>
+                                        <option value="ISSUED">On Site</option>
+                                        <option value="RETURNED">Returned</option>
+                                        <option value="DAMAGED">Damaged</option>
+                                        <option value="LOST">Lost</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </CardHeader>
                     <CardContent className="p-0">
                         {loading ? (
                             <div className="p-12 text-center text-gray-500">Loading tools...</div>
-                        ) : deployments.length === 0 ? (
-                            <div className="p-12 text-center text-gray-500">No tools deployed to this site yet.</div>
+                        ) : visible.length === 0 ? (
+                            <div className="p-12 text-center text-gray-500">
+                                {deployments.length === 0 ? 'No tools deployed to this site yet.' : 'No tools match the search or filter.'}
+                            </div>
                         ) : (
                             <table className="w-full text-sm text-left">
                                 <thead className="text-xs text-gray-700 uppercase bg-gray-50 border-b">
@@ -236,11 +298,14 @@ export default function ToolManagementPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {deployments.map((d) => (
+                                    {visible.map((d) => (
                                         <tr key={d.id} className="bg-white border-b hover:bg-gray-50 transition-colors">
-                                            <td className="px-6 py-3 font-medium text-gray-900">{d.toolId}</td>
+                                            <td className="px-6 py-3 font-medium text-gray-900">
+                                                {d.toolId}
+                                                {d.toolName && <div className="text-xs text-gray-500 font-normal">{d.toolName}</div>}
+                                            </td>
                                             <td className="px-6 py-3">{getStatusBadge(d.status)}</td>
-                                            <td className="px-6 py-3 text-gray-600">{new Date(d.issuedAt).toLocaleDateString()}</td>
+                                            <td className={`px-6 py-3 ${isOverdue(d) ? 'text-red-600 font-medium' : 'text-gray-600'}`}>{new Date(d.issuedAt).toLocaleDateString()}</td>
                                             <td className="px-6 py-3 text-gray-600">{d.conditionAtIssue || 'N/A'}</td>
                                             <td className="px-6 py-3 text-right">
                                                 {d.status === 'ISSUED' && (
@@ -256,7 +321,7 @@ export default function ToolManagementPage() {
                                                         Return
                                                     </Button>
                                                 )}
-                                                <Button variant="ghost" size="sm" className="ml-1">
+                                                <Button variant="ghost" size="sm" className="ml-1" aria-label="Tool history" onClick={() => openHistory(d.toolId)}>
                                                     <History className="h-3.5 w-3.5" />
                                                 </Button>
                                             </td>
@@ -280,35 +345,79 @@ export default function ToolManagementPage() {
                     </DialogHeader>
                     <div className="grid gap-4 py-4">
                         <div className="grid gap-2">
-                            <Label htmlFor="retCondition">Condition at Return</Label>
-                            <Input
-                                id="retCondition"
-                                value={returnForm.condition}
-                                onChange={(e) => setReturnForm({ ...returnForm, condition: e.target.value })}
-                            />
+                            <Label htmlFor="retOutcome">Outcome</Label>
+                            <select
+                                id="retOutcome"
+                                className="h-10 rounded-md border px-3 text-sm"
+                                value={returnForm.outcome}
+                                onChange={(e) => setReturnForm({ ...returnForm, outcome: e.target.value as typeof returnForm.outcome })}
+                            >
+                                <option value="RETURNED">Returned to stores</option>
+                                <option value="DAMAGED">Returned damaged (to maintenance)</option>
+                                <option value="LOST">Lost on site</option>
+                            </select>
                         </div>
+                        {returnForm.outcome !== 'LOST' && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="retCondition">Condition at Return</Label>
+                                <select
+                                    id="retCondition"
+                                    className="h-10 rounded-md border px-3 text-sm"
+                                    value={returnForm.condition}
+                                    onChange={(e) => setReturnForm({ ...returnForm, condition: e.target.value })}
+                                >
+                                    {TOOL_CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                                </select>
+                            </div>
+                        )}
                         <div className="grid gap-2">
                             <Label htmlFor="depreciation">Asset Depreciation (%)</Label>
                             <Input
                                 id="depreciation"
                                 type="number"
+                                min={0}
+                                max={100}
                                 value={returnForm.depreciation}
-                                onChange={(e) => setReturnForm({ ...returnForm, depreciation: parseInt(e.target.value) })}
-                            />
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="returnedBy">Verified By</Label>
-                            <Input
-                                id="returnedBy"
-                                value={returnForm.returnedBy}
-                                onChange={(e) => setReturnForm({ ...returnForm, returnedBy: e.target.value })}
+                                onChange={(e) => setReturnForm({ ...returnForm, depreciation: Number(e.target.value) })}
                             />
                         </div>
                     </div>
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setIsReturnModalOpen(false)}>Cancel</Button>
-                        <Button onClick={handleReturnTool} className="bg-green-600 hover:bg-green-700">Confirm Return</Button>
+                        <Button onClick={handleReturnTool} disabled={saving} className="bg-green-600 hover:bg-green-700">Confirm Return</Button>
                     </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            {/* History Modal */}
+            <Dialog open={historyTool !== null} onOpenChange={(open) => !open && setHistoryTool(null)}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Deployment history · {historyTool}</DialogTitle>
+                        <DialogDescription>Every site this tool was issued to, newest first.</DialogDescription>
+                    </DialogHeader>
+                    {historyLoading ? (
+                        <div className="py-6 text-center text-gray-500 text-sm">Loading history…</div>
+                    ) : history.length === 0 ? (
+                        <div className="py-6 text-center text-gray-500 text-sm">No deployments recorded.</div>
+                    ) : (
+                        <ul className="divide-y text-sm max-h-80 overflow-y-auto">
+                            {history.map((h) => (
+                                <li key={h.id} className="py-2 flex items-start justify-between gap-3">
+                                    <div>
+                                        <div className="font-medium">
+                                            {h.projectId === projectId ? 'This project' : `Project ${h.projectId.slice(0, 8)}`}
+                                        </div>
+                                        <div className="text-xs text-gray-500">
+                                            Issued {new Date(h.issuedAt).toLocaleDateString()}{h.issuedBy ? ` by ${h.issuedBy}` : ''} · {h.conditionAtIssue || 'N/A'}
+                                            {h.returnedAt && ` → back ${new Date(h.returnedAt).toLocaleDateString()} (${h.conditionAtReturn || 'N/A'})`}
+                                        </div>
+                                    </div>
+                                    {getStatusBadge(h.status)}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                 </DialogContent>
             </Dialog>
         </div>

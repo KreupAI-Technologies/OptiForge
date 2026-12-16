@@ -18,6 +18,8 @@ export class ToolDeployment {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
+    /** Code of the tool in the installation tool register. */
+    @Index('IDX_tool_deployments_tool_id')
     @Column({ name: 'tool_id' })
     toolId: string;
 

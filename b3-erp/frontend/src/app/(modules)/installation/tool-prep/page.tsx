@@ -8,6 +8,14 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
 import {
+    toolDeploymentService,
+    InstallationTool,
+    TOOL_CATEGORIES,
+    TOOL_CONDITIONS,
+    toolErrorMessage,
+} from '@/services/ToolDeploymentService';
+import { Shell } from '@/components/sales/DialogShell';
+import {
     ArrowLeft,
     ArrowRight,
     Wrench,
@@ -28,7 +36,10 @@ interface ProjectInfo {
 }
 
 interface Tool {
+    /** Register code (asset tag); what gets issued. */
     id: string;
+    registerId: string;
+    onThisSite: boolean;
     name: string;
     category: 'Power Tool' | 'Hand Tool' | 'Safety Gear' | 'Measuring';
     status: 'Available' | 'In Use' | 'Maintenance' | 'Missing';
@@ -58,42 +69,82 @@ function ToolPrepPageContent() {
         loadProjects();
     }, []);
 
+    const TOOL_STATUS: Record<InstallationTool['status'], Tool['status']> = {
+        available: 'Available',
+        issued: 'In Use',
+        maintenance: 'Maintenance',
+        missing: 'Missing',
+    };
+
+    const loadTools = async (projectId: string) => {
+        setIsLoadingTools(true);
+        setToolsError(null);
+        try {
+            const register = await toolDeploymentService.listTools();
+            setTools(register.map((t) => ({
+                id: t.code,
+                registerId: t.id,
+                onThisSite: t.status === 'issued' && t.currentProjectId === projectId,
+                name: `${t.code} · ${t.name}`,
+                category: t.category as Tool['category'],
+                status: TOOL_STATUS[t.status] ?? 'Available',
+                condition: t.condition as Tool['condition'],
+                lastChecked: t.lastCheckedAt ? new Date(t.lastCheckedAt).toLocaleDateString() : '—',
+            })));
+            setSelectedTools([]);
+        } catch (error) {
+            setTools([]);
+            setToolsError(toolErrorMessage(error, 'Failed to load the tool register.'));
+        } finally {
+            setIsLoadingTools(false);
+        }
+    };
+
     useEffect(() => {
         if (!selectedProject) {
             setTools([]);
             setSelectedTools([]);
             return;
         }
-        let cancelled = false;
-        (async () => {
-            setIsLoadingTools(true);
-            setToolsError(null);
-            try {
-                const raw = await projectManagementService.getDeployedTools(selectedProject.id);
-                if (cancelled) return;
-                const mapped: Tool[] = (Array.isArray(raw) ? raw : []).map((t: any) => ({
-                    id: String(t.id ?? t.toolId ?? ''),
-                    name: String(t.name ?? t.toolName ?? 'Unnamed Tool'),
-                    category: (t.category ?? 'Hand Tool') as Tool['category'],
-                    status: (t.status ?? 'Available') as Tool['status'],
-                    condition: (t.condition ?? 'Good') as Tool['condition'],
-                    lastChecked: String(t.lastChecked ?? t.lastCheckedDate ?? ''),
-                }));
-                setTools(mapped);
-                setSelectedTools([]);
-            } catch (error) {
-                if (!cancelled) {
-                    setTools([]);
-                    setToolsError('Failed to load tools for this project.');
-                }
-            } finally {
-                if (!cancelled) setIsLoadingTools(false);
-            }
-        })();
-        return () => {
-            cancelled = true;
-        };
+        loadTools(selectedProject.id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedProject]);
+
+    // Register a new tool in stores
+    const [registerOpen, setRegisterOpen] = useState(false);
+    const [registerForm, setRegisterForm] = useState({ code: '', name: '', category: 'Hand Tool', condition: 'Good' });
+    const [registerBusy, setRegisterBusy] = useState(false);
+    const [registerError, setRegisterError] = useState<string | null>(null);
+
+    const handleRegisterTool = async () => {
+        if (!registerForm.code.trim() || registerForm.name.trim().length < 2) {
+            setRegisterError('Enter an asset code and a tool name.');
+            return;
+        }
+        setRegisterBusy(true);
+        setRegisterError(null);
+        try {
+            await toolDeploymentService.createTool({ ...registerForm, code: registerForm.code.trim(), name: registerForm.name.trim() });
+            toast({ title: 'Tool Registered', description: `${registerForm.code.trim().toUpperCase()} added to stores.` });
+            setRegisterOpen(false);
+            setRegisterForm({ code: '', name: '', category: 'Hand Tool', condition: 'Good' });
+            if (selectedProject) await loadTools(selectedProject.id);
+        } catch (error) {
+            setRegisterError(toolErrorMessage(error, 'Could not register the tool.'));
+        } finally {
+            setRegisterBusy(false);
+        }
+    };
+
+    const handleServiced = async (tool: Tool) => {
+        try {
+            await toolDeploymentService.updateTool(tool.registerId, { status: 'available', condition: 'Good' });
+            toast({ title: 'Tool Serviced', description: `${tool.id} is available again.` });
+            if (selectedProject) await loadTools(selectedProject.id);
+        } catch (error) {
+            toast({ variant: 'destructive', title: 'Update Failed', description: toolErrorMessage(error, 'Could not update the tool.') });
+        }
+    };
 
     const loadProjects = async () => {
         try {
@@ -136,33 +187,29 @@ function ToolPrepPageContent() {
         );
     };
 
+    const onSiteCount = tools.filter((t) => t.onThisSite).length;
+
     const handleConfirmPrep = async () => {
         if (!selectedProject) return;
+        if (selectedTools.length === 0) {
+            router.push(`/installation/tool-dispatch?projectId=${selectedProject.id}`);
+            return;
+        }
         setIsSubmitting(true);
         try {
-            await Promise.all(
-                selectedTools.map(id => {
-                    const tool = tools.find(t => t.id === id);
-                    return projectManagementService.issueInstallTool({
-                        toolId: id,
-                        projectId: selectedProject.id,
-                        condition: tool?.condition || 'Good',
-                        issuedBy: 'Installation Coordinator',
-                    });
-                })
-            );
+            await toolDeploymentService.issueTools(selectedProject.id, selectedTools);
             toast({
                 title: 'Tools Prepared',
                 description: `${selectedTools.length} tool(s) issued to site for dispatch.`,
             });
             router.push(`/installation/tool-dispatch?projectId=${selectedProject.id}`);
         } catch (error) {
-            console.error('Error issuing tools:', error);
             toast({
                 variant: 'destructive',
                 title: 'Save Failed',
-                description: 'Could not issue tools to site. Please try again.',
+                description: toolErrorMessage(error, 'Could not issue tools to site. Please try again.'),
             });
+            await loadTools(selectedProject.id);
         } finally {
             setIsSubmitting(false);
         }
@@ -231,7 +278,12 @@ function ToolPrepPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -261,9 +313,12 @@ function ToolPrepPageContent() {
                     <Button variant="outline" onClick={() => router.push('/logistics/site-notification')}>
                         <ArrowLeft className="mr-2 h-4 w-4" /> Back
                     </Button>
+                    <Button variant="outline" onClick={() => { setRegisterError(null); setRegisterOpen(true); }}>
+                        <Package className="mr-2 h-4 w-4" /> Register Tool
+                    </Button>
                     <Button
                         onClick={handleConfirmPrep}
-                        disabled={selectedTools.length === 0 || isSubmitting}
+                        disabled={(selectedTools.length === 0 && onSiteCount === 0) || isSubmitting}
                     >
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Next: Tool Dispatch <ArrowRight className="ml-2 h-4 w-4" />
@@ -290,6 +345,7 @@ function ToolPrepPageContent() {
                         <div className="text-2xl font-bold text-blue-600">
                             {selectedTools.length}
                         </div>
+                        <p className="text-xs text-muted-foreground">{onSiteCount} already issued to this site</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -321,27 +377,28 @@ function ToolPrepPageContent() {
                                     <th className="p-4 font-medium">Condition</th>
                                     <th className="p-4 font-medium">Last Checked</th>
                                     <th className="p-4 font-medium">Status</th>
+                                    <th className="p-4 font-medium"></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {isLoadingTools && (
                                     <tr>
-                                        <td colSpan={6} className="p-6 text-center text-muted-foreground">
+                                        <td colSpan={7} className="p-6 text-center text-muted-foreground">
                                             Loading tools…
                                         </td>
                                     </tr>
                                 )}
                                 {!isLoadingTools && toolsError && (
                                     <tr>
-                                        <td colSpan={6} className="p-6 text-center text-red-600">
+                                        <td colSpan={7} className="p-6 text-center text-red-600">
                                             {toolsError}
                                         </td>
                                     </tr>
                                 )}
                                 {!isLoadingTools && !toolsError && tools.length === 0 && (
                                     <tr>
-                                        <td colSpan={6} className="p-6 text-center text-muted-foreground">
-                                            No tools available for this project.
+                                        <td colSpan={7} className="p-6 text-center text-muted-foreground">
+                                            No tools in the register yet. Use Register Tool to add the installation kit.
                                         </td>
                                     </tr>
                                 )}
@@ -364,7 +421,21 @@ function ToolPrepPageContent() {
                                         <td className="p-4">{tool.category}</td>
                                         <td className="p-4">{tool.condition}</td>
                                         <td className="p-4">{tool.lastChecked}</td>
-                                        <td className="p-4">{getStatusBadge(tool.status)}</td>
+                                        <td className="p-4">
+                                            {getStatusBadge(tool.status)}
+                                            {tool.onThisSite && <span className="ml-2 text-xs text-blue-600">on this site</span>}
+                                        </td>
+                                        <td className="p-4 text-right">
+                                            {tool.status === 'Maintenance' && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={(e) => { e.stopPropagation(); handleServiced(tool); }}
+                                                >
+                                                    Mark Serviced
+                                                </Button>
+                                            )}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -372,6 +443,61 @@ function ToolPrepPageContent() {
                     </div>
                 </CardContent>
             </Card>
+
+            {registerOpen && (
+                <Shell
+                    title="Register tool"
+                    subtitle="Adds the tool to the installation stores register"
+                    onClose={() => setRegisterOpen(false)}
+                    onSubmit={handleRegisterTool}
+                    submitLabel="Register"
+                    busy={registerBusy}
+                    error={registerError}
+                >
+                    <label className="block text-sm text-gray-700">
+                        Asset code / barcode
+                        <input
+                            value={registerForm.code}
+                            onChange={(e) => setRegisterForm({ ...registerForm, code: e.target.value })}
+                            placeholder="e.g. HD-DRILL-001"
+                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            required
+                        />
+                    </label>
+                    <label className="block text-sm text-gray-700">
+                        Tool name
+                        <input
+                            value={registerForm.name}
+                            onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
+                            placeholder="e.g. Hammer drill"
+                            className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            required
+                        />
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                        <label className="block text-sm text-gray-700">
+                            Category
+                            <select
+                                value={registerForm.category}
+                                onChange={(e) => setRegisterForm({ ...registerForm, category: e.target.value })}
+                                className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            >
+                                {TOOL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                            </select>
+                        </label>
+                        <label className="block text-sm text-gray-700">
+                            Condition
+                            <select
+                                value={registerForm.condition}
+                                onChange={(e) => setRegisterForm({ ...registerForm, condition: e.target.value })}
+                                className="mt-1 w-full border rounded-lg px-3 py-2 text-sm"
+                            >
+                                {TOOL_CONDITIONS.map((c) => <option key={c}>{c}</option>)}
+                            </select>
+                        </label>
+                    </div>
+                </Shell>
+            )}
         </div>
     );
 }
