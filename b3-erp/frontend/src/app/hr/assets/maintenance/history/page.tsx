@@ -33,121 +33,8 @@ export default function Page() {
   const [selectedIssueType, setSelectedIssueType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const fallbackHistory: MaintenanceRecord[] = [
-    {
-      id: '1',
-      ticketId: 'MT-2024-1234',
-      assetTag: 'LAP-2024-001',
-      assetName: 'Dell Latitude 5420',
-      assetCategory: 'laptop',
-      issueType: 'hardware_failure',
-      issueDescription: 'Screen flickering and display issues',
-      reportedBy: 'Rajesh Kumar (EMP345)',
-      reportedDate: '2024-10-15',
-      assignedTo: 'Dell Service Center',
-      vendor: 'Dell India Support Services',
-      priority: 'high',
-      status: 'completed',
-      startDate: '2024-10-15',
-      completionDate: '2024-10-17',
-      resolutionTime: 48,
-      cost: 8500,
-      workDone: 'Replaced LCD panel and display cable',
-      partsReplaced: ['LCD Panel', 'Display Cable'],
-      location: 'Mumbai Office'
-    },
-    {
-      id: '2',
-      ticketId: 'MT-2024-1189',
-      assetTag: 'DESK-2024-002',
-      assetName: 'HP Elite 800 G8',
-      assetCategory: 'desktop',
-      issueType: 'preventive',
-      issueDescription: 'Scheduled quarterly maintenance',
-      reportedBy: 'System Auto-generated',
-      reportedDate: '2024-10-01',
-      assignedTo: 'IT Team - Vikram Singh',
-      priority: 'low',
-      status: 'completed',
-      startDate: '2024-10-01',
-      completionDate: '2024-10-01',
-      resolutionTime: 2,
-      cost: 0,
-      workDone: 'Cleaned system, updated BIOS, checked thermal paste',
-      location: 'Hyderabad Office',
-      remarks: 'All systems running optimally'
-    },
-    {
-      id: '3',
-      ticketId: 'MT-2024-1256',
-      assetTag: 'MOB-2024-001',
-      assetName: 'Samsung Galaxy S21',
-      assetCategory: 'mobile',
-      issueType: 'breakdown',
-      issueDescription: 'Device not charging, battery drain',
-      reportedBy: 'Arjun Kapoor (EMP890)',
-      reportedDate: '2024-10-20',
-      assignedTo: 'Samsung Service Center',
-      vendor: 'Samsung India Service',
-      priority: 'critical',
-      status: 'completed',
-      startDate: '2024-10-20',
-      completionDate: '2024-10-22',
-      resolutionTime: 36,
-      cost: 4500,
-      workDone: 'Replaced battery and charging port',
-      partsReplaced: ['Battery', 'Charging Port'],
-      location: 'Delhi Office'
-    },
-    {
-      id: '4',
-      ticketId: 'MT-2024-1102',
-      assetTag: 'PRN-2023-045',
-      assetName: 'Canon imageRUNNER 2525i',
-      assetCategory: 'printer',
-      issueType: 'hardware_failure',
-      issueDescription: 'Paper jam and print quality issues',
-      reportedBy: 'Priya Sharma (EMP412)',
-      reportedDate: '2024-09-28',
-      assignedTo: 'Canon Service Engineer',
-      vendor: 'Canon India Services',
-      priority: 'medium',
-      status: 'partial',
-      startDate: '2024-09-28',
-      completionDate: '2024-09-29',
-      resolutionTime: 24,
-      cost: 3200,
-      workDone: 'Cleared paper jam, replaced fuser unit. Print quality still needs monitoring',
-      partsReplaced: ['Fuser Unit', 'Pickup Roller'],
-      location: 'Bangalore Office',
-      remarks: 'Follow-up required after 1 week'
-    },
-    {
-      id: '5',
-      ticketId: 'MT-2024-1045',
-      assetTag: 'SRV-2023-012',
-      assetName: 'Lenovo ThinkSystem SR650',
-      assetCategory: 'server',
-      issueType: 'hardware_failure',
-      issueDescription: 'Hard drive failure alert',
-      reportedBy: 'IT Team - Sneha Reddy',
-      reportedDate: '2024-09-10',
-      assignedTo: 'Lenovo Data Center Services',
-      vendor: 'Lenovo Data Center Services',
-      priority: 'critical',
-      status: 'completed',
-      startDate: '2024-09-10',
-      completionDate: '2024-09-10',
-      resolutionTime: 4,
-      cost: 0,
-      workDone: 'Replaced failed HDD with hot-spare, rebuilt RAID array',
-      partsReplaced: ['2TB HDD'],
-      location: 'Mumbai Data Center',
-      remarks: 'Under AMC - no charges'
-    }
-  ];
 
-  const [mockHistory, setMockHistory] = useState<MaintenanceRecord[]>(fallbackHistory);
+  const [mockHistory, setMockHistory] = useState<MaintenanceRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -418,9 +305,6 @@ export default function Page() {
                 <span className="mx-2">→</span>
                 <span className="font-medium">Completed:</span> {new Date(record.completionDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
               </div>
-              <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">
-                View Details
-              </button>
             </div>
 
             {record.remarks && (

@@ -8,21 +8,17 @@ import {
   Clipboard, BarChart3, Settings, Users, Building2
 } from 'lucide-react';
 import {
-  AssetManagementService,
-  HRAssetStatus,
-  HRAssetCondition,
-  AssetCategoryType,
-  RequestStatus,
-  MaintenanceStatus,
-  type HRAsset,
-  type AssetCategory,
-  type AssetAllocation,
-  type AssetRequest,
-  type MaintenanceRequest,
-  type AMCContract,
-  type StockAudit,
-  type AssetDashboardStats,
-} from '@/services/asset-management.service';
+  IT_CLASSES,
+  LiveAmcContracts,
+  LiveAssetDashboard,
+  LiveAssetList,
+  LiveAssetRequests,
+  LiveServiceRequests,
+  LiveStockAudits,
+  LiveVehicleList,
+  loadAssetStats,
+  type LiveAssetStats,
+} from '@/components/hr/assets/AssetManagementPanels';
 import {
   HrAssetsService,
   type AssetTransfer as HrAssetTransfer,
@@ -32,6 +28,10 @@ import {
   type AssetInventory as HrAssetInventory,
   type AssetRequest as HrStockRequest,
   type AssetAllocation as HrAssetAllocation,
+  type AssetItem,
+  type AmcContract,
+  type AssetAudit,
+  type Vehicle,
   type AssetRegisterReport,
   type EmployeeAssetReport,
   type DepartmentAssetReport,
@@ -48,459 +48,6 @@ type AllocationSubTab = 'it_assets' | 'office_assets' | 'vehicles' | 'requests' 
 type MaintenanceSubTab = 'service_requests' | 'preventive' | 'amc' | 'history';
 type InventorySubTab = 'stock' | 'requests' | 'allocation' | 'audit';
 type ReportsSubTab = 'register' | 'allocation_report' | 'employee_assets' | 'department_assets' | 'maintenance_costs';
-
-// ============================================================================
-// Dashboard Component
-// ============================================================================
-
-function AssetDashboard({ stats }: { stats: AssetDashboardStats | null }) {
-  if (!stats) return <div className="text-center py-8 text-gray-500">Loading dashboard...</div>;
-
-  const statCards = [
-    { label: 'Total Assets', value: stats.totalAssets, icon: Package, color: 'blue' },
-    { label: 'Available', value: stats.assetsByStatus.available || 0, icon: CheckCircle, color: 'green' },
-    { label: 'Allocated', value: stats.assetsByStatus.allocated || 0, icon: Users, color: 'purple' },
-    { label: 'In Maintenance', value: stats.assetsByStatus.maintenance || 0, icon: Wrench, color: 'orange' },
-    { label: 'Pending Requests', value: stats.pendingRequests, icon: Clock, color: 'yellow' },
-    { label: 'Pending Maintenance', value: stats.pendingMaintenance, icon: AlertCircle, color: 'red' },
-    { label: 'Expiring Warranties', value: stats.expiringWarranties, icon: AlertCircle, color: 'amber' },
-    { label: 'Expiring AMCs', value: stats.expiringAMCs, icon: FileText, color: 'pink' },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {statCards.map((stat, index) => (
-          <div key={index} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <div className="flex items-center justify-between mb-2">
-              <stat.icon className={`h-5 w-5 text-${stat.color}-400`} />
-              <span className="text-2xl font-bold text-white">{stat.value}</span>
-            </div>
-            <p className="text-sm text-gray-400">{stat.label}</p>
-          </div>
-        ))}
-      </div>
-
-      {stats.recentAllocations.length > 0 && (
-        <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-          <h3 className="text-lg font-semibold text-white mb-4">Recent Allocations</h3>
-          <div className="space-y-3">
-            {stats.recentAllocations.slice(0, 5).map((allocation) => (
-              <div key={allocation.id} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0">
-                <div>
-                  <p className="text-white font-medium">{allocation.employeeName}</p>
-                  <p className="text-sm text-gray-400">{allocation.allocationNumber}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-300">{allocation.allocatedDate}</p>
-                  <span className={`text-xs px-2 py-1 rounded ${
-                    allocation.status === 'active' ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-300'
-                  }`}>
-                    {allocation.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ============================================================================
-// Asset List Component
-// ============================================================================
-
-function AssetList({ categoryType, assets }: { categoryType: AssetCategoryType; assets: HRAsset[] }) {
-  const getStatusColor = (status: HRAssetStatus) => {
-    switch (status) {
-      case HRAssetStatus.AVAILABLE: return 'bg-green-900 text-green-300';
-      case HRAssetStatus.ALLOCATED: return 'bg-blue-900 text-blue-300';
-      case HRAssetStatus.MAINTENANCE: return 'bg-orange-900 text-orange-300';
-      case HRAssetStatus.RETIRED: return 'bg-gray-700 text-gray-300';
-      case HRAssetStatus.DISPOSED: return 'bg-red-900 text-red-300';
-      default: return 'bg-gray-700 text-gray-300';
-    }
-  };
-
-  const getConditionColor = (condition: HRAssetCondition) => {
-    switch (condition) {
-      case HRAssetCondition.NEW: return 'text-green-400';
-      case HRAssetCondition.GOOD: return 'text-blue-400';
-      case HRAssetCondition.FAIR: return 'text-yellow-400';
-      case HRAssetCondition.POOR: return 'text-orange-400';
-      case HRAssetCondition.DAMAGED: return 'text-red-400';
-      default: return 'text-gray-400';
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white capitalize">
-          {categoryType.replace('_', ' ')}
-        </h3>
-        <div className="flex gap-2">
-          <button className="flex items-center gap-2 px-3 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 text-sm">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-            <Plus className="h-4 w-4" />
-            Add Asset
-          </button>
-        </div>
-      </div>
-
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Asset Code</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Brand/Model</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Condition</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Assigned To</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-700">
-            {assets.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-gray-500">
-                  No assets found in this category
-                </td>
-              </tr>
-            ) : (
-              assets.map((asset) => (
-                <tr key={asset.id} className="hover:bg-gray-750">
-                  <td className="px-4 py-3">
-                    <span className="text-blue-400 font-mono text-sm">{asset.assetCode}</span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div>
-                      <p className="text-white font-medium">{asset.assetName}</p>
-                      {asset.assetTag && <p className="text-xs text-gray-500">{asset.assetTag}</p>}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-gray-300">
-                    {asset.brand} {asset.model}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded text-xs ${getStatusColor(asset.status)}`}>
-                      {asset.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`text-sm ${getConditionColor(asset.condition)}`}>
-                      {asset.condition}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-300">
-                    {asset.currentEmployeeName || '-'}
-                  </td>
-                  <td className="px-4 py-3">
-                    <button className="text-blue-400 hover:text-blue-300 text-sm">
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// Asset Requests Component
-// ============================================================================
-
-function AssetRequests({ requests }: { requests: AssetRequest[] }) {
-  const getStatusColor = (status: RequestStatus) => {
-    switch (status) {
-      case RequestStatus.PENDING: return 'bg-yellow-900 text-yellow-300';
-      case RequestStatus.APPROVED: return 'bg-green-900 text-green-300';
-      case RequestStatus.REJECTED: return 'bg-red-900 text-red-300';
-      case RequestStatus.FULFILLED: return 'bg-blue-900 text-blue-300';
-      default: return 'bg-gray-700 text-gray-300';
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Asset Requests</h3>
-        <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
-          New Request
-        </button>
-      </div>
-
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Request #</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Employee</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Category</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Priority</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-700">
-            {requests.map((request) => (
-              <tr key={request.id} className="hover:bg-gray-750">
-                <td className="px-4 py-3">
-                  <span className="text-blue-400 font-mono text-sm">{request.requestNumber}</span>
-                </td>
-                <td className="px-4 py-3">
-                  <div>
-                    <p className="text-white">{request.employeeName}</p>
-                    <p className="text-xs text-gray-500">{request.department}</p>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-gray-300 capitalize">{request.requestType}</td>
-                <td className="px-4 py-3 text-gray-300 capitalize">{request.assetCategory.replace('_', ' ')}</td>
-                <td className="px-4 py-3">
-                  <span className={`text-sm capitalize ${
-                    request.priority === 'high' ? 'text-red-400' :
-                    request.priority === 'urgent' ? 'text-red-500' :
-                    request.priority === 'normal' ? 'text-yellow-400' : 'text-gray-400'
-                  }`}>
-                    {request.priority}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded text-xs ${getStatusColor(request.status)}`}>
-                    {request.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex gap-2">
-                    {request.status === RequestStatus.PENDING && (
-                      <>
-                        <button className="text-green-400 hover:text-green-300 text-sm">Approve</button>
-                        <button className="text-red-400 hover:text-red-300 text-sm">Reject</button>
-                      </>
-                    )}
-                    <button className="text-blue-400 hover:text-blue-300 text-sm">View</button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// Maintenance Section Component
-// ============================================================================
-
-function MaintenanceSection({ requests }: { requests: MaintenanceRequest[] }) {
-  const getStatusColor = (status: MaintenanceStatus) => {
-    switch (status) {
-      case MaintenanceStatus.OPEN: return 'bg-yellow-900 text-yellow-300';
-      case MaintenanceStatus.IN_PROGRESS: return 'bg-blue-900 text-blue-300';
-      case MaintenanceStatus.COMPLETED: return 'bg-green-900 text-green-300';
-      case MaintenanceStatus.ON_HOLD: return 'bg-orange-900 text-orange-300';
-      default: return 'bg-gray-700 text-gray-300';
-    }
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Service Requests</h3>
-        <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
-          New Request
-        </button>
-      </div>
-
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Request #</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Priority</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Issue</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Reported By</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-700">
-            {requests.map((request) => (
-              <tr key={request.id} className="hover:bg-gray-750">
-                <td className="px-4 py-3">
-                  <span className="text-blue-400 font-mono text-sm">{request.requestNumber}</span>
-                </td>
-                <td className="px-4 py-3 text-gray-300 capitalize">{request.requestType.replace('_', ' ')}</td>
-                <td className="px-4 py-3">
-                  <span className={`text-sm capitalize ${
-                    request.priority === 'critical' ? 'text-red-500' :
-                    request.priority === 'high' ? 'text-red-400' :
-                    request.priority === 'normal' ? 'text-yellow-400' : 'text-gray-400'
-                  }`}>
-                    {request.priority}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <p className="text-white text-sm truncate max-w-xs">{request.issueDescription}</p>
-                </td>
-                <td className="px-4 py-3 text-gray-300">{request.reportedByName}</td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded text-xs ${getStatusColor(request.status)}`}>
-                    {request.status.replace('_', ' ')}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <button className="text-blue-400 hover:text-blue-300 text-sm">View</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// AMC Contracts Component
-// ============================================================================
-
-function AMCContractsSection({ contracts }: { contracts: AMCContract[] }) {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">AMC Contracts</h3>
-        <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
-          Add Contract
-        </button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {contracts.map((contract) => (
-          <div key={contract.id} className="bg-gray-800 rounded-lg p-4 border border-gray-700">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <h4 className="text-white font-medium">{contract.contractName}</h4>
-                <p className="text-sm text-gray-400">{contract.contractNumber}</p>
-              </div>
-              <span className={`px-2 py-1 rounded text-xs ${
-                contract.status === 'active' ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-300'
-              }`}>
-                {contract.status}
-              </span>
-            </div>
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-400">Vendor:</span>
-                <span className="text-gray-300">{contract.vendorName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Type:</span>
-                <span className="text-gray-300 capitalize">{contract.contractType}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Value:</span>
-                <span className="text-gray-300">₹{contract.contractValue.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-gray-400">Validity:</span>
-                <span className="text-gray-300">{contract.startDate} - {contract.endDate}</span>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// ============================================================================
-// Stock Audit Component
-// ============================================================================
-
-function StockAuditSection({ audits }: { audits: StockAudit[] }) {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-white">Stock Audits</h3>
-        <button className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
-          <Plus className="h-4 w-4" />
-          New Audit
-        </button>
-      </div>
-
-      <div className="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-900">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Audit #</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Name</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Type</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Date</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Progress</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Status</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-700">
-            {audits.map((audit) => (
-              <tr key={audit.id} className="hover:bg-gray-750">
-                <td className="px-4 py-3">
-                  <span className="text-blue-400 font-mono text-sm">{audit.auditNumber}</span>
-                </td>
-                <td className="px-4 py-3 text-white">{audit.auditName}</td>
-                <td className="px-4 py-3 text-gray-300 capitalize">{audit.auditType}</td>
-                <td className="px-4 py-3 text-gray-300">{audit.auditDate}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 h-2 bg-gray-700 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-blue-500 rounded-full"
-                        style={{ width: `${(audit.itemsAudited / audit.totalItems) * 100}%` }}
-                      />
-                    </div>
-                    <span className="text-xs text-gray-400">
-                      {audit.itemsAudited}/{audit.totalItems}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`px-2 py-1 rounded text-xs ${
-                    audit.status === 'completed' ? 'bg-green-900 text-green-300' :
-                    audit.status === 'in_progress' ? 'bg-blue-900 text-blue-300' :
-                    'bg-yellow-900 text-yellow-300'
-                  }`}>
-                    {audit.status.replace('_', ' ')}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <button className="text-blue-400 hover:text-blue-300 text-sm">View</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
 
 // ============================================================================
 // Shared async-section helpers (loading / error / empty)
@@ -1037,12 +584,15 @@ export default function AssetManagementPage() {
   const [inventorySubTab, setInventorySubTab] = useState<InventorySubTab>('stock');
   const [reportsSubTab, setReportsSubTab] = useState<ReportsSubTab>('register');
 
-  const [dashboardStats, setDashboardStats] = useState<AssetDashboardStats | null>(null);
-  const [assets, setAssets] = useState<HRAsset[]>([]);
-  const [assetRequests, setAssetRequests] = useState<AssetRequest[]>([]);
-  const [maintenanceRequests, setMaintenanceRequests] = useState<MaintenanceRequest[]>([]);
-  const [amcContracts, setAMCContracts] = useState<AMCContract[]>([]);
-  const [stockAudits, setStockAudits] = useState<StockAudit[]>([]);
+  const [dashboardStats, setDashboardStats] = useState<LiveAssetStats | null>(null);
+  const [assets, setAssets] = useState<AssetItem[]>([]);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [assetRequests, setAssetRequests] = useState<HrStockRequest[]>([]);
+  const [maintenanceRequests, setMaintenanceRequests] = useState<HrAssetMaintenance[]>([]);
+  const [amcContracts, setAMCContracts] = useState<AmcContract[]>([]);
+  const [stockAudits, setStockAudits] = useState<AssetAudit[]>([]);
+  const [query, setQuery] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Real HR-backend-wired sections (HrAssetsService / NestJS domain backend)
   const [transferState, setTransferState] = useState<AsyncState<HrAssetTransfer[]>>({ data: [], loading: true, error: null });
@@ -1157,59 +707,28 @@ export default function AssetManagementPage() {
     loadReports();
   }, []);
 
-  const loadDashboard = async () => {
-    try {
-      const stats = await AssetManagementService.getDashboard();
-      setDashboardStats(stats);
-    } catch (error) {
-      console.error('Error loading dashboard:', error);
-    }
+  const failed = (what: string) => (e: unknown) => setLoadError(`${what}: ${e instanceof Error ? e.message : 'failed to load'}`);
+  const loadDashboard = () => loadAssetStats().then(setDashboardStats).catch(failed('Dashboard'));
+  const loadAssets = () => {
+    HrAssetsService.getAssetItems().then(setAssets).catch(failed('Assets'));
+    HrAssetsService.getVehicles().then(setVehicles).catch(failed('Vehicles'));
   };
-
-  const loadAssets = async (categoryType?: AssetCategoryType) => {
-    try {
-      const result = await AssetManagementService.getAssets({ categoryType });
-      setAssets(result.data);
-    } catch (error) {
-      console.error('Error loading assets:', error);
-    }
+  const loadAssetRequests = () => HrAssetsService.getAssetRequests().then(setAssetRequests).catch(failed('Asset requests'));
+  const loadMaintenanceRequests = () =>
+    HrAssetsService.getAssetMaintenance()
+      .then((rows) => setMaintenanceRequests(rows.filter((r) => (r.recordType ?? 'request') !== 'history')))
+      .catch(failed('Service requests'));
+  const loadAMCContracts = () => HrAssetsService.getAmcContracts().then(setAMCContracts).catch(failed('AMC contracts'));
+  const loadStockAudits = () => HrAssetsService.getAssetAudits().then(setStockAudits).catch(failed('Stock audits'));
+  const reloadAssets = () => {
+    loadAssets();
+    loadDashboard();
   };
-
-  const loadAssetRequests = async () => {
-    try {
-      const result = await AssetManagementService.getAssetRequests();
-      setAssetRequests(result.data);
-    } catch (error) {
-      console.error('Error loading asset requests:', error);
-    }
-  };
-
-  const loadMaintenanceRequests = async () => {
-    try {
-      const result = await AssetManagementService.getMaintenanceRequests();
-      setMaintenanceRequests(result.data);
-    } catch (error) {
-      console.error('Error loading maintenance requests:', error);
-    }
-  };
-
-  const loadAMCContracts = async () => {
-    try {
-      const contracts = await AssetManagementService.getAMCContracts();
-      setAMCContracts(contracts);
-    } catch (error) {
-      console.error('Error loading AMC contracts:', error);
-    }
-  };
-
-  const loadStockAudits = async () => {
-    try {
-      const result = await AssetManagementService.getStockAudits();
-      setStockAudits(result.data);
-    } catch (error) {
-      console.error('Error loading stock audits:', error);
-    }
-  };
+  const q = query.trim().toLowerCase();
+  const matches = (a: AssetItem) =>
+    !q || [a.assetTag, a.brand, a.model, a.item, a.serialNumber, a.assignedTo].some((v) => String(v ?? '').toLowerCase().includes(q));
+  const itAssets = assets.filter((a) => IT_CLASSES.includes(String(a.assetClass ?? '').toLowerCase()) && matches(a));
+  const officeAssets = assets.filter((a) => !IT_CLASSES.includes(String(a.assetClass ?? '').toLowerCase()) && matches(a));
 
   const mainTabs = [
     { id: 'allocation' as MainTab, label: 'Asset Allocation', icon: Users },
@@ -1252,13 +771,13 @@ export default function AssetManagementPage() {
   const renderAllocationContent = () => {
     switch (allocationSubTab) {
       case 'it_assets':
-        return <AssetList categoryType={AssetCategoryType.IT_ASSETS} assets={assets.filter(a => ['1', '2', '3'].includes(a.categoryId))} />;
+        return <LiveAssetList title="IT Assets" items={itAssets} classes={IT_CLASSES} onReload={reloadAssets} />;
       case 'office_assets':
-        return <AssetList categoryType={AssetCategoryType.OFFICE_ASSETS} assets={assets.filter(a => ['4', '5'].includes(a.categoryId))} />;
+        return <LiveAssetList title="Office Assets" items={officeAssets} classes={['furniture', 'other']} onReload={reloadAssets} />;
       case 'vehicles':
-        return <AssetList categoryType={AssetCategoryType.VEHICLES} assets={assets.filter(a => ['6', '7'].includes(a.categoryId))} />;
+        return <LiveVehicleList vehicles={vehicles} />;
       case 'requests':
-        return <AssetRequests requests={assetRequests} />;
+        return <LiveAssetRequests requests={assetRequests} onReload={() => { loadAssetRequests(); reloadAssets(); }} />;
       case 'transfer':
         return <TransferSection state={transferState} onRetry={loadTransfers} />;
       case 'return':
@@ -1271,11 +790,11 @@ export default function AssetManagementPage() {
   const renderMaintenanceContent = () => {
     switch (maintenanceSubTab) {
       case 'service_requests':
-        return <MaintenanceSection requests={maintenanceRequests} />;
+        return <LiveServiceRequests rows={maintenanceRequests} onReload={() => { loadMaintenanceRequests(); loadDashboard(); }} />;
       case 'preventive':
         return <PreventiveSection state={preventiveState} onRetry={loadPreventive} />;
       case 'amc':
-        return <AMCContractsSection contracts={amcContracts} />;
+        return <LiveAmcContracts contracts={amcContracts} onReload={() => { loadAMCContracts(); loadDashboard(); }} />;
       case 'history':
         return <RepairHistorySection state={repairState} onRetry={loadRepairHistory} />;
       default:
@@ -1292,7 +811,7 @@ export default function AssetManagementPage() {
       case 'allocation':
         return <StockAllocationSection state={stockAllocState} onRetry={loadStockAllocations} />;
       case 'audit':
-        return <StockAuditSection audits={stockAudits} />;
+        return <LiveStockAudits audits={stockAudits} onReload={loadStockAudits} />;
       default:
         return null;
     }
@@ -1341,19 +860,21 @@ export default function AssetManagementPage() {
             <p className="text-gray-400">Manage company assets, allocations, and maintenance</p>
           </div>
           <div className="flex gap-2">
-            <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600">
+            <label className="flex items-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-gray-300">
               <Search className="h-4 w-4" />
-              Search
-            </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-              <Plus className="h-4 w-4" />
-              Add Asset
-            </button>
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search assets by tag, model, serial or holder"
+                className="w-72 bg-transparent text-sm text-white placeholder-gray-400 focus:outline-none"
+              />
+            </label>
           </div>
         </div>
 
         {/* Dashboard Stats */}
-        <AssetDashboard stats={dashboardStats} />
+        {loadError && <p className="rounded-lg border border-red-800 bg-red-900/30 px-4 py-2 text-sm text-red-300">{loadError}</p>}
+        <LiveAssetDashboard stats={dashboardStats} />
 
         {/* Main Tabs */}
         <div className="border-b border-gray-700">

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { FileText, Plus, Edit, Eye, Clock, Calendar, AlertCircle, CheckCircle, Users, Settings } from 'lucide-react';
 import StatusBadge from '@/components/StatusBadge';
 import { CreatePolicyModal } from '@/components/hr/CreatePolicyModal';
+import apiClient from '@/lib/api-client';
 
 interface AttendancePolicy {
   id: string;
@@ -21,6 +22,7 @@ interface AttendancePolicy {
 export default function AttendancePoliciesPage() {
   const [selectedPolicy, setSelectedPolicy] = useState<AttendancePolicy | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [editing, setEditing] = useState<AttendancePolicy | null>(null);
 
   const [policies, setPolicies] = useState<AttendancePolicy[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,12 +34,8 @@ export default function AttendancePoliciesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-        const res = await fetch(`${base}/hr/attendance-policies`, {
-          headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
-        });
-        if (!res.ok) throw new Error(`API Error: ${res.statusText}`);
-        const raw = (await res.json()) as any[];
+        const res = await apiClient.get('/hr/attendance-policies');
+        const raw: any[] = Array.isArray(res.data) ? res.data : [];
         const mapped: AttendancePolicy[] = raw.map((r) => ({
           id: String(r.id),
           name: r.name ?? '',
@@ -67,15 +65,14 @@ export default function AttendancePoliciesPage() {
   }, []);
 
   const handleCreatePolicy = async (policyData: Omit<AttendancePolicy, 'id' | 'createdBy' | 'lastModified'>) => {
-    const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
     try {
-      const res = await fetch(`${base}/hr/attendance-policies`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
-        body: JSON.stringify({ ...policyData, createdBy: 'HR Admin' }),
-      });
-      if (!res.ok) throw new Error(`API Error: ${res.statusText}`);
-      const saved = (await res.json()) as any;
+      if (editing) {
+        const { data: saved } = await apiClient.put(`/hr/attendance-policies/${editing.id}`, policyData);
+        setPolicies((prev) => prev.map((p) => (p.id === editing.id ? { ...p, ...policyData, lastModified: String(saved?.updatedAt ?? new Date().toISOString()).slice(0, 10) } : p)));
+        setEditing(null);
+        return;
+      }
+      const { data: saved } = await apiClient.post('/hr/attendance-policies', policyData);
       const created: AttendancePolicy = {
         id: String(saved.id ?? `POL${String(policies.length + 1).padStart(3, '0')}`),
         name: saved.name ?? policyData.name,
@@ -270,7 +267,10 @@ export default function AttendancePoliciesPage() {
                 <Eye className="h-4 w-4" />
                 View Details
               </button>
-              <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 text-sm font-medium transition-colors">
+              <button
+                onClick={() => { setEditing(policy); setIsCreateModalOpen(true); }}
+                className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 text-sm font-medium transition-colors"
+              >
                 <Edit className="h-4 w-4" />
                 Edit Policy
               </button>
@@ -353,11 +353,15 @@ export default function AttendancePoliciesPage() {
       )}
 
       {/* Create Policy Modal */}
-      <CreatePolicyModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={handleCreatePolicy}
-      />
+      {isCreateModalOpen && (
+        <CreatePolicyModal
+          key={editing?.id ?? 'new'}
+          isOpen
+          initial={editing ?? undefined}
+          onClose={() => { setIsCreateModalOpen(false); setEditing(null); }}
+          onSubmit={handleCreatePolicy}
+        />
+      )}
     </div>
   );
 }

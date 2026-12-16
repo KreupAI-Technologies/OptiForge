@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Search, Filter, Download, Clock, CheckCircle, XCircle, AlertCircle, Loader2, Fingerprint, RefreshCw } from 'lucide-react';
 import {
   AttendanceService,
@@ -433,12 +434,12 @@ export default function AttendancePage() {
                       {getStatusBadge(record.status)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm">
-                      <button className="text-blue-600 hover:text-blue-800 font-medium mr-3">
+                      <Link href={`/hr/attendance/view/${record.id}`} className="text-blue-600 hover:text-blue-800 font-medium mr-3">
                         View
-                      </button>
-                      <button className="text-indigo-600 hover:text-indigo-800 font-medium">
+                      </Link>
+                      <Link href={`/hr/attendance/daily`} title="Correct the status on the daily register" className="text-indigo-600 hover:text-indigo-800 font-medium">
                         Edit
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))}

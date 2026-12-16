@@ -221,12 +221,7 @@ export default function Page() {
     if (!selectedRequest) return;
     setSubmitting(true);
     try {
-      await HrAssetsService.updateAssetRequest(selectedRequest.id, {
-        status: 'approved',
-        approver: approveFormData.approvedBy,
-        approvalDate: new Date().toISOString().split('T')[0],
-        remarks: approveFormData.remarks || undefined,
-      });
+      await HrAssetsService.approveAssetRequest(selectedRequest.id, approveFormData.remarks || undefined);
       toast({ title: 'Request Approved', description: `Asset request ${selectedRequest.requestId} has been approved.` });
       setShowApproveModal(false);
       setReloadKey((k) => k + 1);
@@ -242,10 +237,7 @@ export default function Page() {
     if (!selectedRequest) return;
     setSubmitting(true);
     try {
-      await HrAssetsService.updateAssetRequest(selectedRequest.id, {
-        status: 'rejected',
-        remarks: `${rejectFormData.reason}: ${rejectFormData.remarks}`,
-      });
+      await HrAssetsService.rejectAssetRequest(selectedRequest.id, [rejectFormData.reason, rejectFormData.remarks].filter(Boolean).join(': '));
       toast({ title: 'Request Rejected', description: `Asset request ${selectedRequest.requestId} has been rejected.` });
       setShowRejectModal(false);
       setReloadKey((k) => k + 1);
@@ -261,12 +253,13 @@ export default function Page() {
     if (!selectedRequest) return;
     setSubmitting(true);
     try {
-      await HrAssetsService.updateAssetRequest(selectedRequest.id, {
-        status: 'fulfilled',
-        fulfillmentDate: fulfillFormData.fulfilledDate,
-        remarks: fulfillFormData.notes || undefined,
+      const { request, handedOver } = await HrAssetsService.fulfilAssetRequestByTags(selectedRequest.id, fulfillFormData.assetTags.split(/[,\s]+/));
+      toast({
+        title: request.status === 'fulfilled' ? 'Request Fulfilled' : 'Assets handed over',
+        description: request.status === 'fulfilled'
+          ? `Asset request ${selectedRequest.requestId} is fulfilled.`
+          : `${handedOver} of ${request.quantity ?? 1} handed over for ${selectedRequest.requestId}.`,
       });
-      toast({ title: 'Request Fulfilled', description: `Asset request ${selectedRequest.requestId} has been marked as fulfilled.` });
       setShowFulfillModal(false);
       setReloadKey((k) => k + 1);
     } catch (err) {

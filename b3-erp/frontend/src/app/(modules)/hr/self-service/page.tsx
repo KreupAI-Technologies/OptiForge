@@ -21,6 +21,19 @@ import {
 import { EmployeeService, Employee } from '@/services/employee.service';
 import { AttendanceService, Attendance } from '@/services/attendance.service';
 import { PayrollService, SalarySlip } from '@/services/payroll.service';
+import Link from 'next/link';
+import apiClient from '@/lib/api-client';
+import { useAuth } from '@/context/AuthContext';
+
+/** The employee record linked to the signed-in user (by user id or e-mail). */
+async function findMyEmployeeId(user: { id: string; email?: string } | null): Promise<string | null> {
+    if (!user) return null;
+    const res = await apiClient.get('/hr/employees');
+    const rows: any[] = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
+    const email = String(user.email ?? '').toLowerCase();
+    const me = rows.find((e) => e.userId === user.id) ?? rows.find((e) => email && [e.companyEmail, e.personalEmail].some((x: unknown) => String(x ?? '').toLowerCase() === email));
+    return me?.id ?? null;
+}
 
 export default function SelfServicePortal() {
     const [activeTab, setActiveTab] = useState<'summary' | 'attendance' | 'salary' | 'leave'>('summary');
@@ -30,16 +43,49 @@ export default function SelfServicePortal() {
     const [loading, setLoading] = useState(true);
 
     // Set current user as Rajesh Kumar for demo
-    const CURRENT_USER_ID = 'emp-001';
+    const { user } = useAuth();
+    const [notLinked, setNotLinked] = useState(false);
+    const [slipError, setSlipError] = useState<string | null>(null);
+
+    // The payslip is printed from the slip on record (print or save as PDF).
+    const downloadSlip = (slip: SalarySlip) => {
+        setSlipError(null);
+        const win = window.open('', '_blank');
+        if (!win) {
+            setSlipError('Allow pop-ups to download the payslip');
+            return;
+        }
+        const esc = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+        const amt = (v: unknown) => Number(v ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        const earn: [string, unknown][] = [['Basic', slip.basicSalary], ['HRA', slip.houseRentAllowance], ['DA', slip.dearnessAllowance], ['Conveyance', slip.conveyanceAllowance], ['Medical', slip.medicalAllowance], ['Special', slip.specialAllowance], ['Overtime', slip.overtimePay], ['Bonus', slip.bonus], ['Other', slip.otherEarnings]];
+        const ded: [string, unknown][] = [['Provident fund', slip.providentFund], ['ESI', slip.esiContribution], ['Professional tax', slip.professionalTax], ['Income tax', slip.incomeTax], ['Loan', slip.loanDeduction], ['Other', slip.otherDeductions]];
+        const rows = (list: [string, unknown][]) => list.filter(([, v]) => Number(v ?? 0) !== 0).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="r">${amt(v)}</td></tr>`).join('');
+        win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Payslip ${slip.month}/${slip.year}</title>
+<style>body{font-family:Arial,sans-serif;max-width:760px;margin:32px auto;color:#111}table{width:100%;border-collapse:collapse}td,th{border:1px solid #bbb;padding:6px 10px}.r{text-align:right}.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}</style></head><body>
+<h2>Payslip for ${esc(slip.month)}/${esc(slip.year)}</h2>
+<p>${esc(employee?.firstName)} ${esc(employee?.lastName)} (${esc(employee?.employeeCode ?? slip.employeeCode)}) · ${esc(slip.designation ?? employee?.designation)} · ${esc(slip.departmentName ?? employee?.departmentName)}</p>
+<p>Working days ${esc(slip.workingDays)} · Present ${esc(slip.presentDays)} · Leave ${esc(slip.leaveDays)}</p>
+<div class="g"><table><tr><th colspan="2">Earnings</th></tr>${rows(earn)}<tr><th>Gross</th><th class="r">${amt(slip.grossSalary)}</th></tr></table>
+<table><tr><th colspan="2">Deductions</th></tr>${rows(ded)}<tr><th>Total</th><th class="r">${amt(slip.totalDeductions)}</th></tr></table></div>
+<h3>Net pay: ${amt(slip.netSalary)}</h3>
+<script>window.onload=function(){window.print()}</script></body></html>`);
+        win.document.close();
+    };
 
     useEffect(() => {
         const loadPortalData = async () => {
             try {
                 setLoading(true);
+                const myId = await findMyEmployeeId(user);
+                if (!myId) {
+                    setNotLinked(true);
+                    return;
+                }
+                setNotLinked(false);
                 const [empData, attData, slipData] = await Promise.all([
-                    EmployeeService.getEmployeeById(CURRENT_USER_ID),
-                    AttendanceService.getAttendance({ employeeId: CURRENT_USER_ID, limit: 10 }),
-                    PayrollService.getEmployeeSalarySlips(CURRENT_USER_ID)
+                    EmployeeService.getEmployeeById(myId),
+                    AttendanceService.getAttendance({ employeeId: myId, limit: 10 }),
+                    PayrollService.getEmployeeSalarySlips(myId)
                 ]);
                 setEmployee(empData);
                 setAttendance(attData);
@@ -51,7 +97,15 @@ export default function SelfServicePortal() {
             }
         };
         loadPortalData();
-    }, []);
+    }, [user]);
+
+    if (notLinked && !loading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen p-6">
+                <p className="max-w-md text-center text-gray-600">Your sign-in is not linked to an employee record. Ask HR to link your user to your employee profile.</p>
+            </div>
+        );
+    }
 
     if (loading || !employee) {
         return (
@@ -81,9 +135,9 @@ export default function SelfServicePortal() {
                             </p>
                         </div>
                         <div className="flex gap-2">
-                            <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                            <Link href={`/hr/employees/edit/${employee.id}`} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
                                 Update Profile
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>
@@ -182,7 +236,7 @@ export default function SelfServicePortal() {
                             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
                                 <div className="p-6 border-b border-gray-100 flex items-center justify-between">
                                     <h2 className="text-lg font-bold text-gray-900">Attendance Log</h2>
-                                    <button className="text-blue-600 font-medium text-sm">View Full History</button>
+                                    <Link href="/hr/attendance/monthly" className="text-blue-600 font-medium text-sm">View Full History</Link>
                                 </div>
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left">
@@ -219,6 +273,8 @@ export default function SelfServicePortal() {
                                 <div className="p-6 border-b border-gray-100">
                                     <h2 className="text-lg font-bold text-gray-900">Payslips</h2>
                                 </div>
+                                {slipError && <p className="px-6 pt-3 text-sm text-red-600">{slipError}</p>}
+                                {slips.length === 0 && <p className="p-6 text-sm text-gray-500">No payslips yet.</p>}
                                 <div className="divide-y divide-gray-100">
                                     {slips.map((slip) => (
                                         <div key={slip.id} className="p-6 flex items-center justify-between hover:bg-gray-50 transition-colors">
@@ -231,7 +287,7 @@ export default function SelfServicePortal() {
                                                     <p className="text-sm text-gray-500">Net Pay: ₹{slip.netSalary.toLocaleString()}</p>
                                                 </div>
                                             </div>
-                                            <button className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all flex items-center gap-2 font-medium">
+                                            <button onClick={() => downloadSlip(slip)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all flex items-center gap-2 font-medium">
                                                 <Download size={18} /> <span className="hidden md:inline">Download</span>
                                             </button>
                                         </div>
@@ -244,9 +300,9 @@ export default function SelfServicePortal() {
                             <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
                                 <div className="flex items-center justify-between mb-6">
                                     <h2 className="text-lg font-bold text-gray-900">Leave Management</h2>
-                                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                                    <Link href="/hr/leave/apply" className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
                                         Apply for Leave
-                                    </button>
+                                    </Link>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                                     <div className="p-4 bg-blue-50 border border-blue-100 rounded-xl">
@@ -311,9 +367,9 @@ export default function SelfServicePortal() {
                         <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl shadow-md p-6 text-white">
                             <h3 className="font-bold mb-2">Need Help?</h3>
                             <p className="text-indigo-100 text-sm mb-4">Contact HR if you face issues with biometric sync or payroll.</p>
-                            <button className="w-full py-2 bg-white text-indigo-600 rounded-lg font-bold hover:bg-gray-100 transition-colors">
+                            <Link href="/support/incidents/create" className="block w-full py-2 text-center bg-white text-indigo-600 rounded-lg font-bold hover:bg-gray-100 transition-colors">
                                 Support Ticket
-                            </button>
+                            </Link>
                         </div>
                     </div>
                 </div>

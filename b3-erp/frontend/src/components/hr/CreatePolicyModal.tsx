@@ -15,22 +15,32 @@ interface CreatePolicyModalProps {
     status: 'active' | 'inactive' | 'draft';
     rules: { key: string; value: string }[];
   }) => void;
+  /** When editing: the policy's current values. */
+  initial?: {
+    name: string;
+    type: 'working_hours' | 'late_arrival' | 'early_departure' | 'grace_period' | 'half_day' | 'overtime';
+    description: string;
+    applicableTo: string;
+    effectiveFrom: string;
+    status: 'active' | 'inactive' | 'draft';
+    rules: { key: string; value: string }[];
+  };
 }
 
-export function CreatePolicyModal({ isOpen, onClose, onSubmit }: CreatePolicyModalProps) {
+export function CreatePolicyModal({ isOpen, onClose, onSubmit, initial }: CreatePolicyModalProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
-    name: '',
-    type: 'working_hours' as 'working_hours' | 'late_arrival' | 'early_departure' | 'grace_period' | 'half_day' | 'overtime',
-    description: '',
-    applicableTo: 'All Employees',
-    effectiveFrom: new Date().toISOString().split('T')[0],
-    status: 'draft' as 'active' | 'inactive' | 'draft'
+    name: initial?.name ?? '',
+    type: (initial?.type ?? 'working_hours') as 'working_hours' | 'late_arrival' | 'early_departure' | 'grace_period' | 'half_day' | 'overtime',
+    description: initial?.description ?? '',
+    applicableTo: initial?.applicableTo ?? 'All Employees',
+    effectiveFrom: initial?.effectiveFrom ? String(initial.effectiveFrom).slice(0, 10) : new Date().toISOString().split('T')[0],
+    status: (initial?.status ?? 'draft') as 'active' | 'inactive' | 'draft'
   });
 
-  const [rules, setRules] = useState<{ key: string; value: string }[]>([
-    { key: '', value: '' }
-  ]);
+  const [rules, setRules] = useState<{ key: string; value: string }[]>(
+    initial?.rules?.length ? initial.rules : [{ key: '', value: '' }]
+  );
 
   if (!isOpen) return null;
 

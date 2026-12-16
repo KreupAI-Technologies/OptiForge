@@ -63,3 +63,64 @@ export class RetireAssetDto {
   @IsNotEmpty()
   reason!: string;
 }
+
+export class CreateAssetRequestDto {
+  @IsString()
+  @IsNotEmpty()
+  requester!: string;
+
+  @IsOptional()
+  @IsString()
+  employeeCode?: string;
+
+  @IsOptional()
+  @IsString()
+  department?: string;
+
+  @IsOptional()
+  @IsString()
+  designation?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  assetCategory!: string;
+
+  @IsOptional()
+  @IsString()
+  assetName?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  quantity?: number;
+
+  @IsOptional()
+  @IsIn(['low', 'medium', 'high', 'urgent'])
+  priority?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  purpose!: string;
+}
+
+export class RequestDecisionDto {
+  @IsOptional()
+  @IsString()
+  remarks?: string;
+}
+
+export class RejectRequestDto {
+  @IsString()
+  @IsNotEmpty()
+  reason!: string;
+}
+
+export class FulfilRequestDto {
+  @IsString()
+  @IsNotEmpty()
+  assetItemId!: string;
+
+  @IsOptional()
+  @IsDateString()
+  expectedReturnDate?: string;
+}

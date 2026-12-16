@@ -80,14 +80,11 @@ export default function Page() {
     }
   };
 
-  const handleUpdateStatus = async (
-    request: AssetRequest,
-    payload: Partial<{ status: string; approver: string; approvalDate: string; fulfillmentDate: string; remarks: string }>,
-  ) => {
+  const run = async (request: AssetRequest, fn: () => Promise<unknown>) => {
     setBusyId(request.id);
     setActionError(null);
     try {
-      await HrAssetsService.updateAssetRequest(request.id, payload);
+      await fn();
       refresh();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Action failed');
@@ -96,25 +93,20 @@ export default function Page() {
     }
   };
 
-  const handleApprove = (request: AssetRequest) =>
-    handleUpdateStatus(request, {
-      status: 'approved',
-      approver: 'Admin Manager',
-      approvalDate: new Date().toISOString().split('T')[0],
-    });
+  const handleApprove = (request: AssetRequest) => run(request, () => HrAssetsService.approveAssetRequest(request.id));
 
-  const handleReject = (request: AssetRequest) =>
-    handleUpdateStatus(request, {
-      status: 'rejected',
-      approver: 'Admin Manager',
-      approvalDate: new Date().toISOString().split('T')[0],
-    });
+  const handleReject = (request: AssetRequest) => {
+    const reason = window.prompt(`Why is ${request.requestId ?? 'this request'} rejected?`);
+    if (!reason?.trim()) return;
+    return run(request, () => HrAssetsService.rejectAssetRequest(request.id, reason));
+  };
 
-  const handleFulfill = (request: AssetRequest) =>
-    handleUpdateStatus(request, {
-      status: 'fulfilled',
-      fulfillmentDate: new Date().toISOString().split('T')[0],
-    });
+  // Handing over goes through asset custody: name the tag(s) of the asset(s) given.
+  const handleFulfill = (request: AssetRequest) => {
+    const tags = window.prompt('Tag(s) of the asset(s) handed over, separated by commas');
+    if (!tags?.trim()) return;
+    return run(request, () => HrAssetsService.fulfilAssetRequestByTags(request.id, tags.split(/[,\s]+/)));
+  };
 
   useEffect(() => {
     let cancelled = false;
