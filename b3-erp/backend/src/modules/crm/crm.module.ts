@@ -108,6 +108,12 @@ import { CrmAccountRelationship } from './entities/crm-account-relationship.enti
 import { CrmActivityLike } from './entities/crm-activity-like.entity';
 import { CrmAccountRelationshipService } from './services/crm-account-relationship.service';
 import { CrmAccountRelationshipController } from './crm-account-relationship.controller';
+// Customer 360 + information requests
+import { Invoice } from '../finance/entities/invoice.entity';
+import { InformationRequest } from './entities/information-request.entity';
+import { InformationRequestController } from './information-request.controller';
+import { InformationRequestService } from './services/information-request.service';
+import { Customer360Service } from './services/customer-360.service';
 
 @Module({
   imports: [
@@ -146,6 +152,9 @@ import { CrmAccountRelationshipController } from './crm-account-relationship.con
       CrmPricingRule,
       CrmAccountRelationship,
       CrmActivityLike,
+      InformationRequest,
+      // Read-only: posted sales invoices for the Customer 360 view.
+      Invoice,
     ]),
   ],
   controllers: [
@@ -183,6 +192,7 @@ import { CrmAccountRelationshipController } from './crm-account-relationship.con
     CrmSavedReportController,
     CrmPricingRuleController,
     CrmAccountRelationshipController,
+    InformationRequestController,
   ],
   providers: [
     InteractionsService,
@@ -221,6 +231,8 @@ import { CrmAccountRelationshipController } from './crm-account-relationship.con
     CrmSavedReportService,
     CrmPricingRuleService,
     CrmAccountRelationshipService,
+    InformationRequestService,
+    Customer360Service,
   ],
   exports: [
     InteractionsService,

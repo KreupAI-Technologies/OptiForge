@@ -6,6 +6,7 @@ import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Calendar
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { CustomerImportDialog } from '@/components/crm/CustomerImportDialog';
 
 interface Customer {
   id: string;
@@ -97,6 +98,8 @@ export default function CustomersPage() {
   const { addToast } = useToast();
 
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reloadCustomers = () => setReloadKey((k) => k + 1);
 
   useEffect(() => {
     let active = true;
@@ -142,7 +145,7 @@ export default function CustomersPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [segmentFilter, setSegmentFilter] = useState<string>('all');
@@ -1254,37 +1257,13 @@ export default function CustomersPage() {
 
       {/* Import Dialog */}
       {showImportDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900">Import Customers</h3>
-              <button
-                onClick={() => setShowImportDialog(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-              <Upload className="h-12 w-12 text-gray-400 mb-2" />
-              <p className="text-sm text-gray-600 mb-2">
-                Drag and drop your CSV or Excel file here, or click to browse
-              </p>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                Choose File
-              </button>
-            </div>
-            <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-900 font-medium mb-2">Import Requirements:</p>
-              <ul className="text-sm text-blue-700 space-y-1">
-                <li>- File must be in CSV or Excel format</li>
-                <li>- Required columns: Customer Name, Contact Person, Email, Phone</li>
-                <li>- Optional columns: Segment, Account Status, Lifetime Value, Region</li>
-                <li>- Maximum 1000 customers per import</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        <CustomerImportDialog
+          onClose={() => setShowImportDialog(false)}
+          onImported={(n) => {
+            addToast({ title: 'Customers imported', message: `${n} customer(s) added`, variant: 'success' } as any);
+            reloadCustomers();
+          }}
+        />
       )}
 
       {/* Save Filter Dialog */}
@@ -1475,7 +1454,10 @@ export default function CustomersPage() {
                 <div className="flex items-center justify-between mb-2">
                   <h4 className="font-semibold text-gray-900">Create New Rule</h4>
                 </div>
-                <button className="w-full px-4 py-2 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-blue-400 hover:text-blue-600 transition-colors">
+                <button
+                  onClick={() => router.push('/crm/customers/segments')}
+                  className="w-full px-4 py-2 border-2 border-dashed border-gray-300 text-gray-600 rounded-lg hover:border-blue-400 hover:text-blue-600 transition-colors"
+                >
                   + Add Segmentation Rule
                 </button>
               </div>
