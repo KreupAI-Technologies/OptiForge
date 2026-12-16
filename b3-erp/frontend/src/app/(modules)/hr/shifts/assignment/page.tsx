@@ -48,20 +48,30 @@ export default function ShiftAssignmentPage() {
     };
     const [form, setForm] = useState({ ...emptyForm });
     const [reloadKey, setReloadKey] = useState(0);
+    const [editingId, setEditingId] = useState<string | null>(null);
+
+    const startEdit = (a: ShiftAssignment) => {
+        setEditingId(a.id);
+        setForm({ employeeId: a.employeeId, employeeName: a.employeeName, department: a.department, shiftCode: a.shiftCode || 'DAY', shiftName: a.shiftName, effectiveFrom: (a.effectiveFrom || '').slice(0, 10) });
+        setFormError(null);
+        setShowForm(true);
+    };
 
     const handleCreate = async () => {
         setSaving(true); setFormError(null);
         try {
-            await HrShiftsService.createShiftAssignment({
+            const fields = {
                 employeeId: form.employeeId,
                 employeeName: form.employeeName,
                 department: form.department,
                 shiftCode: form.shiftCode,
                 shiftName: form.shiftName,
                 effectiveFrom: form.effectiveFrom,
-                status: 'Active',
-            });
+            };
+            if (editingId) await HrShiftsService.updateShiftAssignment(editingId, fields);
+            else await HrShiftsService.createShiftAssignment({ ...fields, status: 'Active' });
             setShowForm(false);
+            setEditingId(null);
             setForm({ ...emptyForm });
             setReloadKey((k) => k + 1);
         } catch (e) {
@@ -154,7 +164,7 @@ export default function ShiftAssignmentPage() {
                         <p className="text-gray-400 mt-1">Assign shifts to employees</p>
                     </div>
                     <button
-                        onClick={() => { setShowForm((v) => !v); setFormError(null); }}
+                        onClick={() => { setShowForm((v) => !v); setEditingId(null); setForm({ ...emptyForm }); setFormError(null); }}
                         className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                     >
                         <Plus className="w-4 h-4" />
@@ -164,7 +174,7 @@ export default function ShiftAssignmentPage() {
 
                 {showForm && (
                     <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
-                        <h3 className="text-lg font-semibold text-white">New Shift Assignment</h3>
+                        <h3 className="text-lg font-semibold text-white">{editingId ? 'Edit Shift Assignment' : 'New Shift Assignment'}</h3>
                         {formError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{formError}</div>)}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <input type="text" placeholder="Employee ID" value={form.employeeId} onChange={(e) => setForm({ ...form, employeeId: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -181,9 +191,9 @@ export default function ShiftAssignmentPage() {
                         </div>
                         <div className="flex gap-2">
                             <button onClick={handleCreate} disabled={saving || !form.employeeId} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg">
-                                {saving ? 'Saving…' : 'Create'}
+                                {saving ? 'Saving…' : editingId ? 'Save' : 'Create'}
                             </button>
-                            <button onClick={() => { setShowForm(false); setForm({ ...emptyForm }); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
+                            <button onClick={() => { setShowForm(false); setEditingId(null); setForm({ ...emptyForm }); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">
                                 Cancel
                             </button>
                         </div>
@@ -303,7 +313,7 @@ export default function ShiftAssignmentPage() {
                                     </td>
                                     <td className="p-4">
                                         <div className="flex gap-1">
-                                            <button className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded">
+                                            <button onClick={() => startEdit(assignment)} title="Edit assignment" className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded">
                                                 <Edit className="w-4 h-4" />
                                             </button>
                                             <button onClick={() => handleDelete(assignment)} className="p-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded">

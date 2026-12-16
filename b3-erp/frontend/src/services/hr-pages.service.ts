@@ -203,6 +203,12 @@ export class HrPagesService {
   static timesheets<T = any[]>(): Promise<T> {
     return request<T>('/hr/timesheets');
   }
+  static createTimesheet<T = any>(payload: Record<string, unknown>): Promise<T> {
+    return request<T>('/hr/timesheets', { method: 'POST', body: JSON.stringify(payload) });
+  }
+  static updateTimesheet<T = any>(id: string, payload: Record<string, unknown>): Promise<T> {
+    return request<T>(`/hr/timesheets/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+  }
   static createAttendanceRecord<T = any>(payload: Record<string, unknown>): Promise<T> {
     return request<T>('/hr/attendance-records', {
       method: 'POST',

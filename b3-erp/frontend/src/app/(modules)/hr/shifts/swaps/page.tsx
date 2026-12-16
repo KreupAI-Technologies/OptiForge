@@ -44,6 +44,30 @@ export default function ShiftSwapsPage() {
     const [actingId, setActingId] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
 
+    const [reloadKey, setReloadKey] = useState(0);
+    const [showForm, setShowForm] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const emptyForm = { requesterId: '', requesterName: '', requesterShift: '', requesterDate: '', targetId: '', targetName: '', targetShift: '', targetDate: '', reason: '' };
+    const [form, setForm] = useState({ ...emptyForm });
+
+    const submitRequest = async () => {
+        if (!form.requesterName.trim() || !form.targetName.trim() || !form.requesterDate || !form.targetDate) {
+            setActionError('Enter both employees and the shift dates being swapped');
+            return;
+        }
+        setSaving(true); setActionError(null);
+        try {
+            await HrShiftsService.createShiftSwap({ ...form, reason: form.reason.trim() });
+            setShowForm(false);
+            setForm({ ...emptyForm });
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setActionError(e instanceof Error ? e.message : 'Failed to request the swap');
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const handleDecision = async (swap: ShiftSwap, decision: 'Approved' | 'Rejected') => {
         setActingId(swap.id); setActionError(null);
         try {
@@ -92,7 +116,7 @@ export default function ShiftSwapsPage() {
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
     const filteredSwaps = swaps.filter(swap => {
         const matchesSearch = swap.requesterName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -134,11 +158,32 @@ export default function ShiftSwapsPage() {
                         </h1>
                         <p className="text-gray-400 mt-1">Manage shift swap requests</p>
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                    <button onClick={() => setShowForm((v) => !v)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
                         <Plus className="w-4 h-4" />
                         Request Swap
                     </button>
                 </div>
+
+                {showForm && (
+                    <div className="bg-gray-800 rounded-xl border border-gray-700 p-4 space-y-3">
+                        <h3 className="text-lg font-semibold text-white">Request a Shift Swap</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <input type="text" placeholder="Requester employee ID" aria-label="Requester employee ID" value={form.requesterId} onChange={(e) => setForm({ ...form, requesterId: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Requester name" aria-label="Requester name" value={form.requesterName} onChange={(e) => setForm({ ...form, requesterName: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Requester shift" aria-label="Requester shift" value={form.requesterShift} onChange={(e) => setForm({ ...form, requesterShift: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="date" placeholder="Requester shift date" aria-label="Requester shift date" value={form.requesterDate} onChange={(e) => setForm({ ...form, requesterDate: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Swap with employee ID" aria-label="Swap with employee ID" value={form.targetId} onChange={(e) => setForm({ ...form, targetId: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Swap with name" aria-label="Swap with name" value={form.targetName} onChange={(e) => setForm({ ...form, targetName: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="text" placeholder="Their shift" aria-label="Their shift" value={form.targetShift} onChange={(e) => setForm({ ...form, targetShift: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                            <input type="date" placeholder="Their shift date" aria-label="Their shift date" value={form.targetDate} onChange={(e) => setForm({ ...form, targetDate: e.target.value })} className="px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        <textarea placeholder="Reason" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} rows={2} className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <div className="flex gap-2">
+                            <button onClick={submitRequest} disabled={saving} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg">{saving ? 'Submitting…' : 'Submit Request'}</button>
+                            <button onClick={() => { setShowForm(false); setForm({ ...emptyForm }); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg">Cancel</button>
+                        </div>
+                    </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                     <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">

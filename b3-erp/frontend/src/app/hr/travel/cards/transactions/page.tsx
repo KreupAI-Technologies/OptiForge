@@ -5,6 +5,7 @@ import { CreditCard, Calendar, MapPin, CheckCircle, XCircle, AlertTriangle, Down
 import DataTable from '@/components/DataTable';
 import { toast } from '@/hooks/use-toast';
 import { HrExpensesService } from '@/services/hr-expenses.service';
+import { exportToCsv } from '@/lib/export';
 
 interface CardTransaction {
   id: string;
@@ -26,9 +27,8 @@ interface CardTransaction {
   billingCycle: string;
   gstAmount?: number;
   gstNumber?: string;
+  receiptUrl?: string;
 }
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
 interface CardTransactionRow {
   id?: string;
@@ -47,6 +47,7 @@ interface CardTransactionRow {
   location?: string;
   status?: string;
   notes?: string;
+  receiptUrl?: string | null;
 }
 
 function mapTransaction(row: CardTransactionRow): CardTransaction {
@@ -70,12 +71,13 @@ function mapTransaction(row: CardTransactionRow): CardTransaction {
     billingCycle: '',
     gstAmount: undefined,
     gstNumber: undefined,
+    receiptUrl: row.receiptUrl ?? undefined,
   };
 }
 
 export default function Page() {
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [selectedMonth, setSelectedMonth] = useState('2025-11');
+  const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedEmployee, setSelectedEmployee] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [transactions, setTransactions] = useState<CardTransaction[]>([]);
@@ -85,12 +87,7 @@ export default function Page() {
   const loadTransactions = async () => {
     setLoadError(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/hr/card-transactions?companyId=default-company-id`);
-      if (!res.ok) {
-        throw new Error(`API Error ${res.status}: ${res.statusText}`);
-      }
-      const data = await res.json();
-      const rows = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
+      const rows = await HrExpensesService.getCardTransactions();
       setTransactions(rows.map(mapTransaction));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load transactions');
@@ -129,6 +126,11 @@ export default function Page() {
       return matchesStatus && matchesMonth && matchesEmployee && matchesSearch;
     });
   }, [transactions, selectedStatus, selectedMonth, selectedEmployee, searchTerm]);
+
+  const employeeOptions = useMemo(
+    () => Array.from(new Map(transactions.filter((t) => t.employeeCode).map((t) => [t.employeeCode, t.employeeName] as [string, string])).entries()),
+    [transactions],
+  );
 
   const stats = {
     totalTransactions: transactions.length,
@@ -303,9 +305,11 @@ export default function Page() {
               </button>
             </>
           )}
-          <button className="p-1 hover:bg-blue-100 rounded">
-            <Download className="h-4 w-4 text-blue-600" />
-          </button>
+          {row.receiptUrl && (
+            <a href={row.receiptUrl} target="_blank" rel="noopener noreferrer" className="p-1 hover:bg-blue-100 rounded" title="Download receipt">
+              <Download className="h-4 w-4 text-blue-600" />
+            </a>
+          )}
         </div>
       )
     }
@@ -434,12 +438,14 @@ export default function Page() {
                 className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="all">All Employees</option>
-                <option value="EMP456">Rajesh Kumar</option>
-                <option value="EMP789">Priya Sharma</option>
-                <option value="EMP234">Amit Singh</option>
-                <option value="EMP890">Suresh Patel</option>
+                {employeeOptions.map(([code, name]) => (
+                  <option key={code} value={code}>{name || code}</option>
+                ))}
               </select>
-              <button className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm gap-2">
+              <button
+                onClick={() => exportToCsv(`card-transactions-${selectedMonth}`, filteredTransactions)}
+                disabled={filteredTransactions.length === 0}
+                className="disabled:opacity-50 flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm gap-2">
                 <Download className="h-4 w-4" />
                 Export
               </button>

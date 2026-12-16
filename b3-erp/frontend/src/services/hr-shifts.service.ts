@@ -136,6 +136,18 @@ export class HrShiftsService {
     });
   }
 
+  static async updateShiftAssignment(id: string, payload: Partial<ShiftAssignment>): Promise<ShiftAssignment> {
+    return putJson<ShiftAssignment>(`/hr/shift-assignments/${encodeURIComponent(id)}`, payload);
+  }
+
+  static async createShiftSwap(payload: Partial<ShiftSwap>): Promise<ShiftSwap> {
+    return postJson<ShiftSwap>('/hr/shift-swaps', {
+      ...payload,
+      status: 'Pending',
+      requestDate: new Date().toISOString().slice(0, 10),
+    });
+  }
+
   static async deleteShiftAssignment(id: string): Promise<{ success: boolean }> {
     return deleteJson<{ success: boolean }>(`/hr/shift-assignments/${id}`);
   }

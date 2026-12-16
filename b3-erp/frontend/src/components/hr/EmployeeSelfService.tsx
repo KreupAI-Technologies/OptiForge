@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { HrPayrollService } from '@/services/hr-payroll.service';
+import apiClient from '@/lib/api-client';
+import { useAuth } from '@/context/AuthContext';
 import {
   User,
   Calendar,
@@ -304,26 +306,37 @@ export default function EmployeeSelfService() {
   const payslips: PayslipRecord[] =
     apiPayslips && apiPayslips.length > 0 ? apiPayslips : fallbackPayslips;
 
-  const documents: Document[] = [
-    {
-      id: 'doc-001',
-      name: 'Offer Letter.pdf',
-      category: 'personal',
-      uploadDate: '2023-03-01',
-      size: 245000,
-      type: 'application/pdf',
-      url: '#',
-    },
-    {
-      id: 'doc-002',
-      name: 'Form 16 - 2024.pdf',
-      category: 'tax',
-      uploadDate: '2024-06-15',
-      size: 180000,
-      type: 'application/pdf',
-      url: '#',
-    },
-  ];
+  // The signed-in user's documents from the HR document register.
+  const { user } = useAuth();
+  const [documents, setDocuments] = useState<Document[]>([]);
+  const [documentsError, setDocumentsError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const rows: any[] = (await apiClient.get('/hr/documents')).data ?? [];
+        const name = (user.fullName || `${user.firstName ?? ''} ${user.lastName ?? ''}`).trim().toLowerCase();
+        const mine = (Array.isArray(rows) ? rows : []).filter(
+          (d) => !d.archived && (d.employeeId === user.id || (name && String(d.employeeName ?? '').trim().toLowerCase() === name)),
+        );
+        if (!cancelled) {
+          setDocuments(mine.map((d) => ({
+            id: d.id,
+            name: d.title || d.fileName || d.documentType || 'Document',
+            category: (d.docCategory || 'personal') as DocumentCategory,
+            uploadDate: String(d.uploadedOn || d.createdAt || '').slice(0, 10),
+            size: Number(d.fileSize) || 0,
+            type: d.documentType || '',
+            url: d.fileUrl || '',
+          })));
+        }
+      } catch (err) {
+        if (!cancelled) setDocumentsError(err instanceof Error ? err.message : 'Could not load your documents');
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user]);
 
   const serviceRequests: ServiceRequest[] = [
     {
@@ -730,6 +743,8 @@ export default function EmployeeSelfService() {
                 </button>
               </div>
 
+              {documentsError && <p className="text-sm text-red-600">{documentsError}</p>}
+              {!documentsError && documents.length === 0 && <p className="text-sm text-gray-500">No documents on file yet.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {documents.map((doc) => (
                   <div key={doc.id} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-blue-300 transition-colors">
@@ -744,9 +759,13 @@ export default function EmployeeSelfService() {
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-gray-500">Uploaded: {doc.uploadDate}</span>
-                      <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                        Download →
-                      </button>
+                      {doc.url ? (
+                        <a href={doc.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                          Download →
+                        </a>
+                      ) : (
+                        <span className="text-xs text-gray-400">No file attached</span>
+                      )}
                     </div>
                   </div>
                 ))}
