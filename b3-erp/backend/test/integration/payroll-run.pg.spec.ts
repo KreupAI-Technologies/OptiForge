@@ -19,6 +19,8 @@ import { Employee, EmployeeStatus } from '../../src/modules/hr/entities/employee
 import { Payroll, PayrollPeriod } from '../../src/modules/hr/entities/payroll.entity';
 import { SalarySlip } from '../../src/modules/hr/entities/salary-slip.entity';
 import { computeSlip, PayrollService } from '../../src/modules/hr/services/payroll.service';
+import { PayrollStatutoryFiling } from '../../src/modules/hr/entities/payroll-statutory-filing.entity';
+import { PayrollStatutoryFilingService } from '../../src/modules/hr/services/payroll-statutory-filing.service';
 
 /**
  * GAP-23 payroll: a run is processed into slips with statutory deductions,
@@ -39,6 +41,7 @@ describePg('Payroll run workflow', () => {
   let admin: DataSource;
   let ds: DataSource;
   let payrolls: PayrollService;
+  let filings: PayrollStatutoryFilingService;
   const url = () => {
     const u = new URL(baseUrl!);
     u.pathname = `/${DB}`;
@@ -118,6 +121,7 @@ describePg('Payroll run workflow', () => {
       ds,
       ledger,
     );
+    filings = new PayrollStatutoryFilingService(ds.getRepository(PayrollStatutoryFiling));
   });
 
   afterAll(async () => {
@@ -206,6 +210,24 @@ describePg('Payroll run workflow', () => {
     expect(payment['2210']).toBeCloseTo(e1.net + e2.net, 2);
     expect((await as('fin', () => payrolls.slips(run.id))).every((s) => s.status === 'Paid')).toBe(true);
     await expect(as('fin', () => payrolls.cancel(run.id, 'x'))).rejects.toThrow(/cannot be cancelled/);
+
+    // Statutory returns from the approved run.
+    const pfReturn = await as('hr', () => filings.generateReturn('pf', 6, year));
+    expect(pfReturn).toMatchObject({ category: 'pf-returns', period: `${year}-06`, status: 'generated' });
+    expect(Number(pfReturn.amount)).toBeCloseTo(e1.pfEmployee * 2 + e2.pfEmployee * 2, 2);
+    expect((pfReturn.details as any).employees).toBe(2);
+    const esiReturn = await as('hr', () => filings.generateReturn('esi', 6, year));
+    expect((esiReturn.details as any).employees).toBe(1); // only E1 is under the ESI ceiling
+    const again = await as('hr', () => filings.generateReturn('pf', 6, year));
+    expect(again.id).toBe(pfReturn.id);
+    const filed = await as('hr', () =>
+      filings.fileReturn(pfReturn.id, { challanNumber: 'TRRN-1', paidOn: `${year}-07-20` }),
+    );
+    expect(filed.status).toBe('filed');
+    expect((filed.details as any)).toMatchObject({ challanNumber: 'TRRN-1', late: true, filedBy: 'hr' });
+    await expect(as('hr', () => filings.generateReturn('pf', 6, year))).rejects.toThrow(/already filed/);
+    await expect(as('hr', () => filings.remove(pfReturn.id))).rejects.toThrow(/cannot be deleted/);
+    await expect(as('hr', () => filings.generateReturn('pf', 7, year))).rejects.toThrow(/No approved payroll/);
 
     // Company B sees none of it.
     expect(await as('hr', () => payrolls.findAll(), B)).toHaveLength(0);

@@ -12,6 +12,7 @@ import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import { PayrollStatutoryFilingService } from '../services/payroll-statutory-filing.service';
 import { PayrollStatutoryFiling } from '../entities/payroll-statutory-filing.entity';
 
+import { FileReturnDto, GenerateReturnDto } from '../dto/statutory-return.dto';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @ApiTags('HR - Payroll Statutory Filings')
 @Controller('hr/statutory-filings')
@@ -38,6 +39,18 @@ export class PayrollStatutoryFilingController {
   @ApiQuery({ name: 'companyId', required: false })
   getSummary(@Query('companyId') companyId?: string) {
     return this.service.summary(companyId);
+  }
+
+  @Post('returns/generate')
+  @ApiOperation({ summary: 'Prepare the monthly PF / ESI / PT return or TDS challan from approved payroll' })
+  generateReturn(@Body() body: GenerateReturnDto): Promise<PayrollStatutoryFiling> {
+    return this.service.generateReturn(body.kind, body.month, body.year);
+  }
+
+  @Post(':id/file')
+  @ApiOperation({ summary: 'Record the challan / filing of a generated return' })
+  fileReturn(@Param('id') id: string, @Body() body: FileReturnDto): Promise<PayrollStatutoryFiling> {
+    return this.service.fileReturn(id, body);
   }
 
   @Get(':id')
