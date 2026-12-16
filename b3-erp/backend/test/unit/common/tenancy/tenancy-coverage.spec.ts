@@ -38,8 +38,12 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/after-sales-service/services/after-sales-management.service.ts': 'filters by company_id',
   'modules/after-sales-service/services/parts-movement.service.ts': 'document numbering only',
   'modules/collaboration/services/collaboration.service.ts': 'filters by companyId',
-  'modules/inventory/services/stock-balance.service.ts': 'row locks by item and warehouse ids',
-  'modules/inventory/services/stock-entry.service.ts': 'row and advisory locks by ids',
+  'modules/finance/posting/ledger-outbox.service.ts':
+    'claims queue rows by status; each is posted inside its own company context',
+  'modules/inventory/services/stock-balance.service.ts':
+    "row locks by item, warehouse and the caller's companyId",
+  'modules/inventory/services/stock-entry.service.ts':
+    "row and advisory locks by item, warehouse and the caller's companyId",
   'modules/logistics/services/consolidation.service.ts': 'document numbering only',
   'modules/portal/services/portal-document.service.ts': 'filters by companyId',
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",

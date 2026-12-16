@@ -48,6 +48,9 @@ describe('StockEntryService', () => {
         service = module.get<StockEntryService>(StockEntryService);
         // Numbering reads the highest number under an advisory lock.
         prisma.$queryRawUnsafe = jest.fn().mockResolvedValue([{ max: null }]);
+        // post() locks the entry with an UPDATE and queues its ledger posting.
+        prisma.stockEntry.updateMany = jest.fn().mockResolvedValue({ count: 1 });
+        prisma.ledgerPostingOutbox = { create: jest.fn().mockResolvedValue({}) };
         InventoryFactory.resetCounters();
     });
 

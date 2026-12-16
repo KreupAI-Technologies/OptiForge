@@ -436,6 +436,32 @@ enum StockEntryStatus {
   @@map("stock_entries_status_enum")
 }
 
+/// Ledger postings the inventory module hands to finance (GAP-14). Written in
+/// the same transaction as the stock movement, posted to the general ledger
+/// by the finance module's LedgerOutboxService; the table is owned by the
+/// TypeORM migrations (finance/posting/ledger-outbox.entity.ts).
+model LedgerPostingOutbox {
+  id             String    @id @default(uuid()) @db.Uuid
+  companyId      String?   @db.VarChar(36)
+  sourceType     String    @db.VarChar(50)
+  sourceId       String    @db.VarChar(36)
+  reference      String    @db.VarChar(100)
+  document       Json      @db.JsonB
+  status         String    @default("PENDING") @db.VarChar(20)
+  attempts       Int       @default(0)
+  lastError      String?
+  nextAttemptAt  DateTime  @default(now()) @db.Timestamptz(6)
+  journalEntryId String?   @db.VarChar(36)
+  postedAt       DateTime? @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@unique([sourceType, sourceId], map: "UQ_ledger_posting_outbox_source")
+  @@index([companyId], map: "IDX_ledger_posting_outbox_company")
+  @@index([status, nextAttemptAt], map: "IDX_ledger_posting_outbox_due")
+  @@map("ledger_posting_outbox")
+}
+
 model StockEntry {
   id                 String                 @id @default(uuid())
   /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.

@@ -1,13 +1,7 @@
-import {
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
-import {
-  CreateStockBalanceDto,
-  UpdateStockBalanceDto,
-  StockBalanceResponseDto,
-} from '../dto';
+import { CreateStockBalanceDto, UpdateStockBalanceDto, StockBalanceResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 
 @Injectable()
@@ -15,7 +9,7 @@ export class StockBalanceService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly eventBus: EventBusService,
-  ) { }
+  ) {}
 
   async create(createDto: CreateStockBalanceDto): Promise<StockBalanceResponseDto> {
     const totalQuantity = Number(createDto.availableQuantity);
@@ -61,14 +55,8 @@ export class StockBalanceService {
       where: { itemId, warehouseId },
     });
 
-    const totalAvailable = balances.reduce(
-      (sum, b) => sum + Number(b.availableQuantity),
-      0,
-    );
-    const totalReserved = balances.reduce(
-      (sum, b) => sum + Number(b.reservedQuantity),
-      0,
-    );
+    const totalAvailable = balances.reduce((sum, b) => sum + Number(b.availableQuantity), 0);
+    const totalReserved = balances.reduce((sum, b) => sum + Number(b.reservedQuantity), 0);
     const totalFree = balances.reduce((sum, b) => sum + Number(b.freeQuantity), 0);
 
     return {
@@ -132,7 +120,10 @@ export class StockBalanceService {
     }
 
     const balances = await this.prisma.stockBalance.findMany({ where });
-    const totalValue = balances.reduce((sum: number, b: any) => sum + (Number(b.stockValue) || 0), 0);
+    const totalValue = balances.reduce(
+      (sum: number, b: any) => sum + (Number(b.stockValue) || 0),
+      0,
+    );
 
     return {
       reportDate: asOfDate || new Date(),
@@ -179,10 +170,7 @@ export class StockBalanceService {
     return this.mapToResponseDto(balance);
   }
 
-  async update(
-    id: string,
-    updateDto: UpdateStockBalanceDto,
-  ): Promise<StockBalanceResponseDto> {
+  async update(id: string, updateDto: UpdateStockBalanceDto): Promise<StockBalanceResponseDto> {
     const updated = await this.prisma.stockBalance.update({
       where: { id },
       data: {
@@ -252,7 +240,8 @@ export class StockBalanceService {
       // Pessimistic Locking with Raw SQL
       const balances: any[] = await tx.$queryRaw`
         SELECT * FROM "stock_balances" 
-        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId} 
+        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId}
+          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
         FOR UPDATE
       `;
 
@@ -291,7 +280,8 @@ export class StockBalanceService {
       // Pessimistic Locking
       const balances: any[] = await tx.$queryRaw`
         SELECT * FROM "stock_balances" 
-        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId} 
+        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId}
+          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
         FOR UPDATE
       `;
 
@@ -336,16 +326,13 @@ export class StockBalanceService {
   /**
    * Release reserved stock
    */
-  async releaseStock(
-    itemId: string,
-    warehouseId: string,
-    quantity: number,
-  ): Promise<void> {
+  async releaseStock(itemId: string, warehouseId: string, quantity: number): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       // Pessimistic Locking
       const balances: any[] = await tx.$queryRaw`
         SELECT * FROM "stock_balances" 
-        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId} 
+        WHERE "itemId" = ${itemId} AND "warehouseId" = ${warehouseId}
+          AND "companyId" IS NOT DISTINCT FROM ${TenantContext.companyId() ?? null}
         FOR UPDATE
       `;
 

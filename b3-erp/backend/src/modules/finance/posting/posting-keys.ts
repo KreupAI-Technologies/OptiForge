@@ -11,8 +11,14 @@
  * - Sales invoice:      Dr ACCOUNTS_RECEIVABLE (+ SALES_DISCOUNT)
  *                       Cr SALES_REVENUE, GST_OUTPUT_*
  * - Sales credit note:  Dr SALES_RETURNS, GST_OUTPUT_*   Cr ACCOUNTS_RECEIVABLE
- * - Stock issue:        Dr COGS                 Cr INVENTORY
- * - Other stock receipt / count gain: Dr INVENTORY  Cr INVENTORY_ADJUSTMENT
+ * - Stock movements (inventory module, see stock-posting-rules.ts):
+ *   sales issue / return       Cr / Dr INVENTORY against COGS
+ *   production issue / receipt Cr / Dr INVENTORY against WORK_IN_PROGRESS
+ *   material issue             Dr STOCK_CONSUMPTION   Cr INVENTORY
+ *   purchase receipt           Dr INVENTORY           Cr GRNI
+ *   purchase return            Dr PURCHASE_RETURNS    Cr INVENTORY
+ *   opening stock              Dr INVENTORY           Cr OPENING_BALANCE
+ *   other receipts, scrap, counts, repacks: INVENTORY against INVENTORY_ADJUSTMENT
  * - Customer receipt:   Dr BANK (+ TDS_RECEIVABLE)  Cr ACCOUNTS_RECEIVABLE
  * - Supplier payment:   Dr ACCOUNTS_PAYABLE     Cr BANK (+ TDS_PAYABLE)
  *   (BANK is the bank account's own ledger account when it has one)
@@ -37,6 +43,9 @@ export enum PostingKey {
   BANK = 'BANK',
   TDS_RECEIVABLE = 'TDS_RECEIVABLE',
   TDS_PAYABLE = 'TDS_PAYABLE',
+  WORK_IN_PROGRESS = 'WORK_IN_PROGRESS',
+  STOCK_CONSUMPTION = 'STOCK_CONSUMPTION',
+  OPENING_BALANCE = 'OPENING_BALANCE',
 }
 
 /** Account code in the standard chart (data/default-chart-of-accounts.data.ts). */
@@ -60,4 +69,7 @@ export const DEFAULT_POSTING_ACCOUNT_CODES: Record<PostingKey, string> = {
   [PostingKey.BANK]: '1021',
   [PostingKey.TDS_RECEIVABLE]: '1350',
   [PostingKey.TDS_PAYABLE]: '2120',
+  [PostingKey.WORK_IN_PROGRESS]: '1220',
+  [PostingKey.STOCK_CONSUMPTION]: '5240',
+  [PostingKey.OPENING_BALANCE]: '3230',
 };
