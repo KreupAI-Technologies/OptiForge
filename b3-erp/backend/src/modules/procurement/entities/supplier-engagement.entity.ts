@@ -23,8 +23,8 @@ export interface EngagementActionItem {
  * for reviews and surveys) or cancelled; action items are tracked on it.
  */
 @Entity('procurement_supplier_engagements')
-@Index(['companyId', 'status'])
-@Index(['companyId', 'supplierId'])
+@Index('IDX_supplier_engagements_company_status', ['companyId', 'status'])
+@Index('IDX_supplier_engagements_company_supplier', ['companyId', 'supplierId'])
 export class SupplierEngagement {
   @PrimaryGeneratedColumn('uuid')
   id: string;

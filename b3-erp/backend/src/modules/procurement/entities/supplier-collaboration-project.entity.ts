@@ -13,8 +13,8 @@ import {
  * or cancelled.
  */
 @Entity('procurement_supplier_collab_projects')
-@Index(['companyId', 'status'])
-@Index(['companyId', 'projectNumber'], { unique: true })
+@Index('IDX_supplier_collab_projects_company_status', ['companyId', 'status'])
+@Index('IDX_supplier_collab_projects_company_number', ['companyId', 'projectNumber'], { unique: true })
 export class SupplierCollaborationProject {
   @PrimaryGeneratedColumn('uuid')
   id: string;
