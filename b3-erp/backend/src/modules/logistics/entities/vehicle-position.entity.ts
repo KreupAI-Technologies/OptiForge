@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Unique, Check } from 'typeorm';
 
 export enum PositionSource {
   DRIVER_APP = 'driver-app',
@@ -14,6 +14,8 @@ export enum PositionSource {
 @Unique('UQ_logistics_vehicle_positions_point', ['companyId', 'vehicleId', 'recordedAt'])
 @Index('IDX_logistics_vehicle_positions_trip', ['tripId', 'recordedAt'])
 @Index('IDX_logistics_vehicle_positions_shipment', ['shipmentId', 'recordedAt'])
+@Check('CHK_logistics_vehicle_positions_lat', '"latitude" BETWEEN -90 AND 90')
+@Check('CHK_logistics_vehicle_positions_lng', '"longitude" BETWEEN -180 AND 180')
 @Entity('logistics_vehicle_positions')
 export class VehiclePosition {
   @PrimaryGeneratedColumn('uuid')

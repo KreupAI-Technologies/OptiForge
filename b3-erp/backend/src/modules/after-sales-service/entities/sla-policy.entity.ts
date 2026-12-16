@@ -1,5 +1,5 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import { BeforeInsert, Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export interface SlaEscalationStep {
   /** Escalation level reached (1, 2, 3 ...). */
@@ -11,6 +11,7 @@ export interface SlaEscalationStep {
 }
 
 /** After-sales SLA policy per priority (and optionally service type), in sla_configurations. */
+@Index('sla_configurations_slaCode_companyId_key', ['slaCode', 'companyId'], { unique: true })
 @Entity('sla_configurations')
 export class SlaPolicy {
   @PrimaryColumn({ type: 'text' })
