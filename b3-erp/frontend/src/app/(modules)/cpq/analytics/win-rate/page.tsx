@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { exportDashboardCsv } from '@/components/cpq/CpqUi'
 import {
   TrendingUp,
   TrendingDown,
@@ -12,7 +13,6 @@ import {
   Package,
   MapPin,
   Download,
-  Filter,
   Loader2
 } from 'lucide-react'
 import { cpqAnalyticsService, type WinRateDashboard } from '@/services/cpq/cpq-analytics.service'
@@ -54,7 +54,7 @@ export default function CPQAnalyticsWinRatePage() {
     setLoading(true)
     setError(null)
     cpqAnalyticsService
-      .getWinRateDashboard()
+      .getWinRateDashboard(timeRange)
       .then((res) => {
         if (active) setData(res)
       })
@@ -120,6 +120,14 @@ export default function CPQAnalyticsWinRatePage() {
     metrics.dealsWon > 0 ||
     metrics.dealsLost > 0
 
+
+  const exportDashboard = () =>
+    exportDashboardCsv(`cpq-win-rate-analytics-${timeRange}`, {
+      winLossTrend,
+      lossReasons,
+      dealSizeWinRate,
+      regionWinRate,
+    })
   return (
     <div className="w-full h-full px-4 py-2">
       {/* Header Actions */}
@@ -139,11 +147,7 @@ export default function CPQAnalyticsWinRatePage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             Export
           </button>

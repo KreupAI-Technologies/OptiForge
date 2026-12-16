@@ -11,6 +11,7 @@ import { QuoteService } from '../../src/modules/cpq/services/quote.service';
 import { CPQApprovalItem } from '../../src/modules/cpq/entities/cpq-approval-item.entity';
 import { CPQApprovalItemService } from '../../src/modules/cpq/services/cpq-approval-item.service';
 import { ProposalContractService } from '../../src/modules/cpq/services/proposal-contract.service';
+import { CPQAnalyticsDashboardsService } from '../../src/modules/cpq/services/cpq-analytics-dashboards.service';
 import {
   ContentLibraryItem,
   Contract,
@@ -203,6 +204,18 @@ describePg('CPQ quote lifecycle', () => {
     await manager(() => quotes.approve(A, q2.id));
     const items = await manager(() => inbox.findAll(A, {}));
     expect(items.find((i) => i.reference === q2.quoteNumber)?.status).toBe('approved');
+  });
+
+  it('quote dashboards honour the time window and rank quote owners', async () => {
+    const dashboards = new CPQAnalyticsDashboardsService(ds.getRepository(Quote));
+    const q = await draft(0);
+    await rep(() => quotes.sendToCustomer(A, q.id));
+    await ds.getRepository(Quote).update({ id: q.id }, { createdAt: new Date(Date.now() - 400 * 86_400_000) } as never);
+    const all = await manager(() => dashboards.getQuotesDashboard(A));
+    const recent = await manager(() => dashboards.getQuotesDashboard(A, 'last-year'));
+    expect(all.metrics.totalQuotes).toBe(recent.metrics.totalQuotes + 1);
+    expect(all.topPerformers.find((r) => r.name === 'rep')?.quotes).toBeGreaterThan(0);
+    expect(all.turnaroundTime.reduce((n, b) => n + b.count, 0)).toBeGreaterThan(0);
   });
 
   it('a legal review is a recorded sign-off that does not move its contract', async () => {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { exportDashboardCsv, KpiRow } from '@/components/cpq/CpqUi'
 import {
   Clock,
   TrendingUp,
@@ -10,11 +11,10 @@ import {
   Zap,
   Target,
   Download,
-  Filter,
   ArrowUpRight,
   ArrowDownRight
 } from 'lucide-react'
-import { cpqAnalyticsLiveService } from '@/services/cpq/cpq-analytics-live.service'
+import { cpqAnalyticsLiveService, type SalesCycleDashboardLive } from '@/services/cpq/cpq-analytics-live.service'
 import {
   LineChart,
   Line,
@@ -61,6 +61,7 @@ export default function CPQAnalyticsSalesCyclePage() {
   const [cycleBySize, setCycleBySize] = useState<CycleBySizeRow[]>([])
   const [bottlenecks, setBottlenecks] = useState<BottleneckRow[]>([])
   const [velocityByProduct, setVelocityByProduct] = useState<VelocityByProductRow[]>([])
+  const [metrics, setMetrics] = useState<SalesCycleDashboardLive['metrics'] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -70,7 +71,8 @@ export default function CPQAnalyticsSalesCyclePage() {
       setIsLoading(true)
       setLoadError(null)
       try {
-        const dash = await cpqAnalyticsLiveService.getSalesCycleDashboard()
+        const dash = await cpqAnalyticsLiveService.getSalesCycleDashboard(timeRange)
+        if (!cancelled) setMetrics(dash.metrics ?? null)
 
         const trend: CycleTrendRow[] = (dash.cycleTrend ?? []).map((t) => ({
           month: t.month,
@@ -116,7 +118,7 @@ export default function CPQAnalyticsSalesCyclePage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [timeRange])
 
   // Time-to-close distribution (not rendered; retained for reference)
   const timeDistribution = [
@@ -136,6 +138,18 @@ export default function CPQAnalyticsSalesCyclePage() {
     { rep: 'Amit Verma', avgDays: 32, deals: 35, target: 25, performance: 'Below Target' }
   ]
 
+
+  const inr = (v?: number) =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
+  const exportDashboard = () =>
+    exportDashboardCsv(`cpq-sales-cycle-analytics-${timeRange}`, {
+      cycleTrend,
+      stageDuration,
+      conversionFunnel,
+      cycleBySize,
+      bottlenecks,
+      velocityByProduct,
+    })
   return (
     <div className="w-full h-full px-4 py-2">
       {/* Header Actions */}
@@ -155,11 +169,7 @@ export default function CPQAnalyticsSalesCyclePage() {
             <option value="last-6-months">Last 6 Months</option>
             <option value="last-year">Last Year</option>
           </select>
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Filter className="h-4 w-4" />
-            Filter
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button type="button" onClick={exportDashboard} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <Download className="h-4 w-4" />
             Export
           </button>
@@ -173,48 +183,15 @@ export default function CPQAnalyticsSalesCyclePage() {
         <div className="mb-3 text-sm text-red-600">{loadError}</div>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 mb-3">
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-5 border border-blue-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-blue-600">Avg Sales Cycle</p>
-            <Clock className="h-8 w-8 text-blue-600" />
-          </div>
-          <p className="text-3xl font-bold text-blue-900">22 days</p>
-          <div className="flex items-center gap-1 mt-2 text-sm">
-            <ArrowDownRight className="h-4 w-4 text-green-600" />
-            <span className="text-green-600 font-semibold">3 days faster</span>
-            <span className="text-blue-700">vs target</span>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-5 border border-green-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-green-600">Fastest Deal</p>
-            <Zap className="h-8 w-8 text-green-600" />
-          </div>
-          <p className="text-3xl font-bold text-green-900">8 days</p>
-          <p className="text-xs text-green-700 mt-2">₹4.2L modular kitchen</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-5 border border-orange-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-orange-600">Avg Stage Duration</p>
-            <Target className="h-8 w-8 text-orange-600" />
-          </div>
-          <p className="text-3xl font-bold text-orange-900">3.7 days</p>
-          <p className="text-xs text-orange-700 mt-2">Per stage average</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-5 border border-purple-200">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-sm font-medium text-purple-600">Conversion Rate</p>
-            <TrendingUp className="h-8 w-8 text-purple-600" />
-          </div>
-          <p className="text-3xl font-bold text-purple-900">17.9%</p>
-          <p className="text-xs text-purple-700 mt-2">Lead to won ratio</p>
-        </div>
-      </div>
+      {/* Key Metrics (from the dashboard API) */}
+      <KpiRow
+        items={[
+            { label: 'Average cycle', value: `${metrics?.avgCycleDays ?? 0} days`, hint: 'Quote created to customer decision' },
+            { label: 'Average approval time', value: `${metrics?.avgApprovalDays ?? 0} days` },
+            { label: 'Conversion rate', value: `${metrics?.conversionRate ?? 0}%` },
+            { label: 'Deals', value: metrics?.totalDeals ?? 0 },
+          ]}
+      />
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-3">
@@ -460,62 +437,6 @@ export default function CPQAnalyticsSalesCyclePage() {
           </ResponsiveContainer>
         </div>
 
-        {/* Key Insights */}
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg shadow-md border border-blue-200 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <h3 className="text-lg font-bold text-blue-900">Optimization Insights</h3>
-              <p className="text-sm text-blue-700">Actionable recommendations</p>
-            </div>
-            <Target className="h-6 w-6 text-blue-600" />
-          </div>
-          <div className="space-y-2">
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <CheckCircle className="h-5 w-5 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Strong Improvement Trend</p>
-                  <p className="text-xs text-gray-600">22 days avg (12% faster than Q2). Maintain momentum with process optimization.</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-red-100 rounded-lg">
-                  <AlertTriangle className="h-5 w-5 text-red-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Negotiation Bottleneck</p>
-                  <p className="text-xs text-gray-600">6-day avg delay impacting 45 deals. Improve pricing clarity and approval workflows.</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-orange-100 rounded-lg">
-                  <Clock className="h-5 w-5 text-orange-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Office Furniture Challenge</p>
-                  <p className="text-xs text-gray-600">35-day avg cycle vs 22-day overall. Complex requirements need faster response.</p>
-                </div>
-              </div>
-            </div>
-            <div className="bg-white rounded-lg p-3 border border-blue-200">
-              <div className="flex items-start gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Zap className="h-5 w-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 mb-1">Small Deal Efficiency</p>
-                  <p className="text-xs text-gray-600">18-day avg for deals under ₹2L. Leverage this efficiency across all tiers.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

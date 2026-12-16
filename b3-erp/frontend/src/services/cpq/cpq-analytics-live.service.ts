@@ -1,10 +1,5 @@
-// CPQ live-data service (fetch-based).
-//
-// The existing cpq-analytics.service.ts uses the shared `apiClient`, which
-// assumes a { success, data } envelope and does NOT send the `x-company-id`
-// header. The NestJS CPQ dashboard/list endpoints return BARE JSON and read
-// the tenant from `x-company-id`. This module talks to those endpoints
-// directly so the analytics/dashboard pages get real data.
+// CPQ live-data service: bare-JSON dashboard/list endpoints, through the
+// shared apiClient (auth cookie; the backend sets the tenant from the session).
 //
 // Endpoint source of truth (b3-erp NestJS, port 3001, /api/v1):
 //   GET /cpq/quotes                          -> CPQ quote rows
@@ -14,21 +9,13 @@
 //   GET /cpq/analytics/dashboards/sales-cycle-> SalesCycleDashboardLive
 //   GET /cpq/analytics/dashboards/pricing    -> PricingDashboardLive
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
+import { apiClient, call } from './http';
 
-async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      'x-company-id': COMPANY_ID,
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status}) for ${path}`);
-  }
-  return res.json() as Promise<T>;
+/** Dashboard time window: last-7-days, last-30-days, last-90-days, last-6-months, last-year. */
+export type DashboardRange = string;
+
+function getJson<T>(path: string, params?: Record<string, string | undefined>): Promise<T> {
+  return call<T>(() => apiClient.get(path, { params }), `Could not load ${path}`);
 }
 
 // ==================== Quote rows (list) ====================
@@ -124,19 +111,19 @@ export const cpqAnalyticsLiveService = {
     return Array.isArray(data) ? data : data?.data ?? [];
   },
 
-  getProductsDashboard(): Promise<ProductsDashboardLive> {
-    return getJson<ProductsDashboardLive>('/cpq/analytics/dashboards/products');
+  getProductsDashboard(range?: DashboardRange): Promise<ProductsDashboardLive> {
+    return getJson<ProductsDashboardLive>('/cpq/analytics/dashboards/products', { range });
   },
 
-  getDiscountsDashboard(): Promise<DiscountsDashboardLive> {
-    return getJson<DiscountsDashboardLive>('/cpq/analytics/dashboards/discounts');
+  getDiscountsDashboard(range?: DashboardRange): Promise<DiscountsDashboardLive> {
+    return getJson<DiscountsDashboardLive>('/cpq/analytics/dashboards/discounts', { range });
   },
 
-  getSalesCycleDashboard(): Promise<SalesCycleDashboardLive> {
-    return getJson<SalesCycleDashboardLive>('/cpq/analytics/dashboards/sales-cycle');
+  getSalesCycleDashboard(range?: DashboardRange): Promise<SalesCycleDashboardLive> {
+    return getJson<SalesCycleDashboardLive>('/cpq/analytics/dashboards/sales-cycle', { range });
   },
 
-  getPricingDashboard(): Promise<PricingDashboardLive> {
-    return getJson<PricingDashboardLive>('/cpq/analytics/dashboards/pricing');
+  getPricingDashboard(range?: DashboardRange): Promise<PricingDashboardLive> {
+    return getJson<PricingDashboardLive>('/cpq/analytics/dashboards/pricing', { range });
   },
 };

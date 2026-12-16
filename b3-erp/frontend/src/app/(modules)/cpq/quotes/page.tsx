@@ -32,6 +32,11 @@ export default function CPQQuotesPage() {
   const [notice, setNotice] = useState<NoticeState>(null)
   const [tab, setTab] = useState(0)
   const [search, setSearch] = useState('')
+  // ?search= pre-fills the search (links from the analytics leaderboard).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search')
+    if (q) setSearch(q)
+  }, [])
   const [showFilters, setShowFilters] = useState(false)
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')

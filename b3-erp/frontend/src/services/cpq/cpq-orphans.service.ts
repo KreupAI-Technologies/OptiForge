@@ -1,73 +1,22 @@
-// CPQ orphan-page services.
-//
-// These endpoints return raw JSON arrays from the NestJS backend (no
-// { success, data } envelope), so we fetch them directly against the API base
-// URL rather than through the shared apiClient wrapper.
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-
-// Company scoping header. Falls back to a demo id so pages render in dev.
-function companyHeaders(): Record<string, string> {
-  let companyId = 'demo-company';
-  if (typeof window !== 'undefined') {
-    companyId =
-      localStorage.getItem('companyId') ||
-      localStorage.getItem('x-company-id') ||
-      companyId;
-  }
-  return {
-    'Content-Type': 'application/json',
-    'x-company-id': companyId,
-  };
-}
+// CPQ orphan-page services over the shared apiClient (auth cookie; the
+// backend derives the tenant from the session). Endpoints return bare JSON.
+// Failures throw an Error with the server's message: no silent fallbacks.
+import { apiClient, call } from './http';
 
 async function getJson<T>(path: string): Promise<T[]> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'GET',
-      credentials: 'include',
-      headers: companyHeaders(),
-    });
-    if (!res.ok) return [];
-    const body = await res.json();
-    // Support both raw arrays and { data: [] } envelopes defensively.
-    if (Array.isArray(body)) return body as T[];
-    if (body && Array.isArray(body.data)) return body.data as T[];
-    return [];
-  } catch {
-    return [];
-  }
+  const body = await call<unknown>(() => apiClient.get(path), `Could not load ${path}`);
+  if (Array.isArray(body)) return body as T[];
+  const data = (body as { data?: unknown } | null)?.data;
+  return Array.isArray(data) ? (data as T[]) : [];
 }
 
-async function patchJson<T>(path: string, body: unknown): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'PATCH',
-      credentials: 'include',
-      headers: companyHeaders(),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`PATCH ${path} failed: ${res.status}`);
-    return (await res.json()) as T;
-  } catch (error) {
-    console.error(`Error patching ${path}:`, error);
-    return null;
-  }
+function patchJson<T>(path: string, body: unknown): Promise<T> {
+  return call<T>(() => apiClient.patch(path, body), `Could not update ${path}`);
 }
 
 async function deleteJson(path: string): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'DELETE',
-      credentials: 'include',
-      headers: companyHeaders(),
-    });
-    return res.ok;
-  } catch (error) {
-    console.error(`Error deleting ${path}:`, error);
-    return false;
-  }
+  await call<unknown>(() => apiClient.delete(path), `Could not delete ${path}`);
+  return true;
 }
 
 // ==================== Config Rules (products/rules) ====================
@@ -146,20 +95,8 @@ export interface CPQCrossSellRule {
   updatedAt: string;
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: companyHeaders(),
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
-    return (await res.json()) as T;
-  } catch (error) {
-    console.error(`Error posting ${path}:`, error);
-    throw error instanceof Error ? error : new Error(`POST ${path} failed`);
-  }
+function postJson<T>(path: string, body: unknown): Promise<T> {
+  return call<T>(() => apiClient.post(path, body), `Could not save ${path}`);
 }
 
 export const cpqCrossSellService = {

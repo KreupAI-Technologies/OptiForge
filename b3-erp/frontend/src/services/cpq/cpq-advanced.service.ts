@@ -1,4 +1,4 @@
-import { apiClient } from '../api/client';
+import { apiClient, apiError } from './http';
 
 // ==================== Pricing Version Control ====================
 
@@ -137,11 +137,7 @@ export interface CPQGeneratedDocument {
   updatedAt: string;
 }
 
-// Blob-download helpers for document export (mirrors reports-management.service).
-const DOCUMENTS_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const DOCUMENTS_COMPANY_ID =
-  process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'company-001';
+// Blob-download helpers for document export.
 
 function documentFilenameFromDisposition(
   header: string | null,
@@ -300,20 +296,18 @@ class CPQAdvancedService {
     id: string,
     format: 'pdf' | 'excel' | 'csv' = 'pdf',
   ): Promise<void> {
-    const res = await fetch(
-      `${DOCUMENTS_API_BASE_URL}${this.documentsUrl}/${id}/export?format=${format}`,
-      {
-        method: 'GET',
-        credentials: 'include',
-        headers: { 'x-company-id': DOCUMENTS_COMPANY_ID },
-      },
-    );
-    if (!res.ok) {
-      throw new Error(`Document download failed (${res.status})`);
+    let res;
+    try {
+      res = await apiClient.get<Blob>(`${this.documentsUrl}/${id}/export`, {
+        params: { format },
+        responseType: 'blob',
+      });
+    } catch (err) {
+      throw apiError(err, 'Document download failed');
     }
-    const blob = await res.blob();
+    const blob = res.data;
     const filename = documentFilenameFromDisposition(
-      res.headers.get('content-disposition'),
+      (res.headers['content-disposition'] as string | undefined) ?? null,
       `document-${id}.${format === 'excel' ? 'xlsx' : format}`,
     );
     triggerDocumentBlobDownload(blob, filename);

@@ -1,4 +1,4 @@
-import { apiClient } from '../api/client';
+import { apiClient } from './http';
 
 // ==================== TypeScript Interfaces ====================
 
@@ -197,62 +197,60 @@ class CPQAnalyticsService {
 
   // Record Analytics Events
   async recordQuoteAnalytics(quoteId: string, data: Record<string, unknown>): Promise<void> {
-    try {
-      await apiClient.post(`${this.baseUrl}/quotes`, { quoteId, data });
-    } catch (error) {
-      console.error('API Error recording quote analytics:', error);
-    }
+    await apiClient.post(`${this.baseUrl}/quotes`, { quoteId, data });
   }
 
   async recordWinLoss(data: Record<string, unknown>): Promise<void> {
-    try {
-      await apiClient.post(`${this.baseUrl}/win-loss`, data);
-    } catch (error) {
-      console.error('API Error recording win/loss:', error);
-    }
+    await apiClient.post(`${this.baseUrl}/win-loss`, data);
   }
 
   // ==================== Aggregated Dashboards ====================
   // These aggregate the cpq_quotes / cpq_quote_items tables on the backend.
 
-  async getWinRateDashboard(): Promise<WinRateDashboard> {
+  async getWinRateDashboard(range?: string): Promise<WinRateDashboard> {
     const response = await apiClient.get<WinRateDashboard>(
       `${this.baseUrl}/dashboards/win-rate`,
+      { params: { range } },
     );
     return response.data;
   }
 
-  async getQuotesDashboard(): Promise<QuotesDashboard> {
+  async getQuotesDashboard(range?: string): Promise<QuotesDashboard> {
     const response = await apiClient.get<QuotesDashboard>(
       `${this.baseUrl}/dashboards/quotes`,
+      { params: { range } },
     );
     return response.data;
   }
 
-  async getDiscountsDashboard(): Promise<DiscountsDashboard> {
+  async getDiscountsDashboard(range?: string): Promise<DiscountsDashboard> {
     const response = await apiClient.get<DiscountsDashboard>(
       `${this.baseUrl}/dashboards/discounts`,
+      { params: { range } },
     );
     return response.data;
   }
 
-  async getSalesCycleDashboard(): Promise<SalesCycleDashboard> {
+  async getSalesCycleDashboard(range?: string): Promise<SalesCycleDashboard> {
     const response = await apiClient.get<SalesCycleDashboard>(
       `${this.baseUrl}/dashboards/sales-cycle`,
+      { params: { range } },
     );
     return response.data;
   }
 
-  async getPricingDashboard(): Promise<PricingDashboard> {
+  async getPricingDashboard(range?: string): Promise<PricingDashboard> {
     const response = await apiClient.get<PricingDashboard>(
       `${this.baseUrl}/dashboards/pricing`,
+      { params: { range } },
     );
     return response.data;
   }
 
-  async getProductsDashboard(): Promise<ProductsDashboard> {
+  async getProductsDashboard(range?: string): Promise<ProductsDashboard> {
     const response = await apiClient.get<ProductsDashboard>(
       `${this.baseUrl}/dashboards/products`,
+      { params: { range } },
     );
     return response.data;
   }
@@ -284,6 +282,8 @@ export interface QuotesDashboard {
   volumeTrend: { month: string; count: number; value: number }[];
   statusDistribution: { status: string; count: number }[];
   avgQuoteValue: { month: string; value: number }[];
+  topPerformers: { name: string; quotes: number; converted: number; conversionRate: number; value: number }[];
+  turnaroundTime: { range: string; count: number; percentage: number }[];
 }
 
 export interface DiscountsDashboard {

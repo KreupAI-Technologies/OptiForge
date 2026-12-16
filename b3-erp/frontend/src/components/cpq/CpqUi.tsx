@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Shell } from '@/components/sales/DialogShell';
 import { errorText } from '@/services/cpq/http';
+import { exportToCsv } from '@/lib/export';
 
 export { Shell };
 
@@ -176,3 +177,37 @@ export const money = (value: number | string | undefined, currency = 'INR') =>
 
 export const day = (v?: string | Date | null) =>
   v ? new Date(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
+/**
+ * Exports several dashboard tables as one CSV: a `section` column names the
+ * table each row came from.
+ */
+export function exportDashboardCsv(filename: string, sections: Record<string, readonly object[]>) {
+  const rows: Record<string, unknown>[] = [];
+  Object.entries(sections).forEach(([section, list]) =>
+    (Array.isArray(list) ? list : []).forEach((r) => {
+      const flat: Record<string, unknown> = { section };
+      Object.entries(r as Record<string, unknown>).forEach(([k, v]) => {
+        if (k === 'color') return;
+        flat[k] = v !== null && typeof v === 'object' ? JSON.stringify(v) : v;
+      });
+      rows.push(flat);
+    }),
+  );
+  exportToCsv(filename, rows);
+}
+
+/** Row of KPI tiles computed from a dashboard's metrics. */
+export function KpiRow({ items }: { items: { label: string; value: React.ReactNode; hint?: string }[] }) {
+  return (
+    <div className="mb-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-4">
+      {items.map((k) => (
+        <div key={k.label} className="rounded-lg border border-gray-200 bg-white p-4">
+          <p className="text-sm font-medium text-gray-600">{k.label}</p>
+          <p className="mt-1 text-2xl font-bold text-gray-900">{k.value}</p>
+          {k.hint && <p className="mt-1 text-xs text-gray-500">{k.hint}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
