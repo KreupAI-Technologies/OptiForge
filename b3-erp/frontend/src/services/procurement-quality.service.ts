@@ -55,9 +55,32 @@ export interface ProcurementNcr {
   status: string;
   rootCause?: string;
   correctiveAction?: string;
+  containmentAction?: string | null;
+  disposition?: NcrDisposition | null;
+  quantityAffected?: number | null;
+  assignedTo?: string | null;
+  dueDate?: string | null;
+  verificationNotes?: string | null;
+  raisedBy?: string | null;
+  closedAt?: string | null;
+  closedBy?: string | null;
+  history?: Array<{ from: string | null; to: string; at: string; by: string | null; notes?: string | null }>;
   createdAt?: string;
   updatedAt?: string;
 }
+
+export type NcrStatus = 'open' | 'investigating' | 'capa' | 'verification' | 'closed' | 'cancelled';
+export type NcrDisposition = 'use_as_is' | 'rework' | 'return_to_supplier' | 'scrap';
+
+/** Mirrors NCR_TRANSITIONS in procurement-quality.service.ts (backend). */
+export const NCR_NEXT: Record<string, NcrStatus[]> = {
+  open: ['investigating', 'cancelled'],
+  investigating: ['capa', 'cancelled'],
+  capa: ['verification', 'cancelled'],
+  verification: ['closed', 'capa'],
+  closed: [],
+  cancelled: [],
+};
 
 export type CreateInspectionPayload = Partial<
   Omit<ProcurementInspection, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>
@@ -73,9 +96,30 @@ export type RejectInspectionPayload = { rejectionReason?: string };
 export type CreateTemplatePayload = Partial<
   Omit<ProcurementInspectionTemplate, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>
 > & { name: string };
-export type CreateNcrPayload = Partial<
-  Omit<ProcurementNcr, 'id' | 'companyId' | 'createdAt' | 'updatedAt'>
->;
+export type CreateNcrPayload = {
+  title: string;
+  description?: string;
+  severity?: string;
+  supplierId?: string;
+  supplier?: string;
+  inspectionId?: string;
+  rootCause?: string;
+  correctiveAction?: string;
+  containmentAction?: string;
+  disposition?: NcrDisposition;
+  quantityAffected?: number;
+  assignedTo?: string;
+  dueDate?: string;
+};
+export type UpdateNcrPayload = Partial<Omit<CreateNcrPayload, 'inspectionId'>>;
+export type TransitionNcrPayload = {
+  status: NcrStatus;
+  rootCause?: string;
+  correctiveAction?: string;
+  verificationNotes?: string;
+  disposition?: NcrDisposition;
+  notes?: string;
+};
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
@@ -87,7 +131,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!res.ok) {
-    throw new Error(`Request failed (${res.status}) for ${path}`);
+    const body = await res.json().catch(() => null);
+    const message = Array.isArray(body?.message) ? body.message.join('; ') : body?.message;
+    throw new Error(message || `Request failed (${res.status}) for ${path}`);
   }
   if (res.status === 204) return undefined as unknown as T;
   return res.json() as Promise<T>;
@@ -165,6 +211,21 @@ export const procurementQualityService = {
   },
   async createNcr(payload: CreateNcrPayload): Promise<ProcurementNcr> {
     return request('/procurement/quality/ncrs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+  async getNcr(id: string): Promise<ProcurementNcr> {
+    return request(`/procurement/quality/ncrs/${id}`);
+  },
+  async updateNcr(id: string, payload: UpdateNcrPayload): Promise<ProcurementNcr> {
+    return request(`/procurement/quality/ncrs/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+  },
+  async transitionNcr(id: string, payload: TransitionNcrPayload): Promise<ProcurementNcr> {
+    return request(`/procurement/quality/ncrs/${id}/transition`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });

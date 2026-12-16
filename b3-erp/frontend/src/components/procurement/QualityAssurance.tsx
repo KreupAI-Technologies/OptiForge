@@ -20,7 +20,14 @@ import {
   ProcurementInspection,
   ProcurementInspectionTemplate,
   ProcurementNcr,
+  NCR_NEXT,
+  NcrDisposition,
+  NcrStatus,
 } from '@/services/procurement-quality.service';
+import {
+  procurementComplianceRecordService,
+  ProcurementComplianceRecord,
+} from '@/services/procurement-compliance-record.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
 interface QualityAssuranceProps {}
@@ -42,7 +49,39 @@ type QAModal =
   | { type: 'edit-template'; template: ProcurementInspectionTemplate }
   | { type: 'track-trends' }
   | { type: 'supplier-report'; supplierName: string }
-  | { type: 'compliance-monitoring' };
+  | { type: 'compliance-monitoring' }
+  | { type: 'ncr'; ncr: ProcurementNcr }
+  | { type: 'compliance-record'; record: ProcurementComplianceRecord };
+
+const NCR_STATUS_LABEL: Record<string, string> = {
+  open: 'Open',
+  investigating: 'Investigating',
+  capa: 'Corrective action',
+  verification: 'Verification',
+  closed: 'Closed',
+  cancelled: 'Cancelled',
+};
+const NCR_STATUS_STYLE: Record<string, string> = {
+  open: 'bg-red-100 text-red-800',
+  investigating: 'bg-orange-100 text-orange-800',
+  capa: 'bg-yellow-100 text-yellow-800',
+  verification: 'bg-blue-100 text-blue-800',
+  closed: 'bg-green-100 text-green-800',
+  cancelled: 'bg-gray-100 text-gray-700',
+};
+const DISPOSITIONS: Array<{ value: NcrDisposition; label: string }> = [
+  { value: 'use_as_is', label: 'Use as is' },
+  { value: 'rework', label: 'Rework' },
+  { value: 'return_to_supplier', label: 'Return to supplier' },
+  { value: 'scrap', label: 'Scrap' },
+];
+const REPORT_TYPES = [
+  { value: 'inspections', label: 'Inspection Summary', tab: 'inspections' },
+  { value: 'suppliers', label: 'Supplier Quality Report', tab: 'overview' },
+  { value: 'ncrs', label: 'Supplier NCR Register', tab: 'ncrs' },
+  { value: 'compliance', label: 'Compliance Status', tab: 'compliance' },
+] as const;
+type ReportType = (typeof REPORT_TYPES)[number]['value'];
 
 function toCsv(rows: Array<Record<string, unknown>>): string {
   if (rows.length === 0) return '';
@@ -202,12 +241,29 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
   };
   const emptyResults = { result: 'pass', defectsFound: '', inspector: '', resultNotes: '' };
   const emptyTemplate = { name: '', category: '', checkpoints: '', description: '' };
-  const emptyNcr = { title: '', description: '', severity: 'minor', supplier: '', rootCause: '' };
+  const emptyNcr = { title: '', description: '', severity: 'minor', supplier: '', rootCause: '', containmentAction: '', quantityAffected: '', dueDate: '' };
   const [inspectionForm, setInspectionForm] = useState(emptyInspection);
   const [resultsForm, setResultsForm] = useState(emptyResults);
   const [rejectReason, setRejectReason] = useState('');
   const [templateForm, setTemplateForm] = useState(emptyTemplate);
   const [ncrForm, setNcrForm] = useState(emptyNcr);
+  const emptyTransition = { rootCause: '', correctiveAction: '', verificationNotes: '', disposition: '', notes: '' };
+  const [transitionForm, setTransitionForm] = useState(emptyTransition);
+  const [ncrStatusFilter, setNcrStatusFilter] = useState('active');
+  const [templateCategory, setTemplateCategory] = useState('all');
+  const [reportType, setReportType] = useState<ReportType>('inspections');
+  const [complianceRecords, setComplianceRecords] = useState<ProcurementComplianceRecord[]>([]);
+  const [recordForm, setRecordForm] = useState({ status: 'pending', evidence: '', dueDate: '' });
+
+  const loadComplianceRecords = React.useCallback(async () => {
+    try {
+      setComplianceRecords(await procurementComplianceRecordService.getRecords());
+    } catch (err) {
+      console.error('Failed to load compliance records:', err);
+      setComplianceRecords([]);
+    }
+  }, []);
+  useEffect(() => { void loadComplianceRecords(); }, [loadComplianceRecords]);
 
   // Handler 1: Create Inspection
   const handleCreateInspection = () => {
@@ -322,9 +378,11 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         severity: ncrForm.severity,
         supplier: ncrForm.supplier.trim() || undefined,
         rootCause: ncrForm.rootCause.trim() || undefined,
+        containmentAction: ncrForm.containmentAction.trim() || undefined,
+        quantityAffected: ncrForm.quantityAffected ? Number(ncrForm.quantityAffected) : undefined,
+        dueDate: ncrForm.dueDate || undefined,
         inspectionId: inspection?.id,
         supplierId: inspection?.supplierId,
-        status: 'open',
       });
       await loadNcrs();
       closeModal();
@@ -345,8 +403,46 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
     handleCreateInspection();
   };
 
-  // Handler 8: Generate Report -> CSV of the live inspection queue.
-  const handleGenerateReport = () => {
+  // Handler 8: Generate Report -> CSV of the live data for the chosen report type.
+  const handleGenerateReport = (type: ReportType = reportType) => {
+    if (type === 'suppliers') {
+      downloadCsv('supplier-quality.csv', supplierQualityScores.map((s) => ({ ...s })));
+      return;
+    }
+    if (type === 'ncrs') {
+      downloadCsv(
+        'supplier-ncrs.csv',
+        ncrs.map((n) => ({
+          ncrNumber: n.ncrNumber ?? '',
+          supplier: n.supplier ?? '',
+          title: n.title ?? '',
+          severity: n.severity,
+          status: n.status,
+          quantityAffected: n.quantityAffected ?? '',
+          disposition: n.disposition ?? '',
+          rootCause: n.rootCause ?? '',
+          correctiveAction: n.correctiveAction ?? '',
+          dueDate: n.dueDate ?? '',
+          raisedBy: n.raisedBy ?? '',
+          createdAt: n.createdAt ?? '',
+          closedAt: n.closedAt ?? '',
+        })),
+      );
+      return;
+    }
+    if (type === 'compliance') {
+      downloadCsv(
+        'compliance-requirements.csv',
+        complianceRecords.map((r) => ({
+          requirement: r.requirement,
+          status: r.status,
+          dueDate: r.dueDate ?? '',
+          completedDate: r.completedDate ?? '',
+          evidence: r.evidence ?? '',
+        })),
+      );
+      return;
+    }
     downloadCsv(
       'quality-inspections.csv',
       inspectionQueue.map((i) => ({
@@ -363,6 +459,118 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       })),
     );
   };
+
+  // NCR lifecycle: open the record, then move it along.
+  const handleOpenNcr = (ncr: ProcurementNcr) => {
+    setTransitionForm({
+      rootCause: ncr.rootCause ?? '',
+      correctiveAction: ncr.correctiveAction ?? '',
+      verificationNotes: ncr.verificationNotes ?? '',
+      disposition: ncr.disposition ?? '',
+      notes: '',
+    });
+    setFormError(null);
+    setModal({ type: 'ncr', ncr });
+  };
+  const submitNcrTransition = async (ncr: ProcurementNcr, status: NcrStatus) => {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const updated = await procurementQualityService.transitionNcr(ncr.id, {
+        status,
+        rootCause: transitionForm.rootCause.trim() || undefined,
+        correctiveAction: transitionForm.correctiveAction.trim() || undefined,
+        verificationNotes: transitionForm.verificationNotes.trim() || undefined,
+        disposition: (transitionForm.disposition || undefined) as NcrDisposition | undefined,
+        notes: transitionForm.notes.trim() || undefined,
+      });
+      await loadNcrs();
+      setSubmitting(false);
+      setTransitionForm((f) => ({ ...f, notes: '' }));
+      setModal({ type: 'ncr', ncr: updated });
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to update NCR');
+      setSubmitting(false);
+    }
+  };
+  const saveNcrDetails = async (ncr: ProcurementNcr) => {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const updated = await procurementQualityService.updateNcr(ncr.id, {
+        rootCause: transitionForm.rootCause.trim() || undefined,
+        correctiveAction: transitionForm.correctiveAction.trim() || undefined,
+        disposition: (transitionForm.disposition || undefined) as NcrDisposition | undefined,
+      });
+      await loadNcrs();
+      setSubmitting(false);
+      setModal({ type: 'ncr', ncr: updated });
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to save NCR');
+      setSubmitting(false);
+    }
+  };
+
+  // Compliance requirement: view evidence / update status.
+  const handleOpenComplianceRecord = (record: ProcurementComplianceRecord) => {
+    setRecordForm({
+      status: record.status,
+      evidence: record.evidence ?? '',
+      dueDate: record.dueDate ? String(record.dueDate).slice(0, 10) : '',
+    });
+    setFormError(null);
+    setModal({ type: 'compliance-record', record });
+  };
+  const submitComplianceRecord = async (record: ProcurementComplianceRecord) => {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      await procurementComplianceRecordService.updateRecord(record.id, {
+        status: recordForm.status,
+        evidence: recordForm.evidence.trim() || undefined,
+        dueDate: recordForm.dueDate || undefined,
+        completedDate:
+          recordForm.status === 'compliant' && !record.completedDate
+            ? new Date().toISOString().slice(0, 10)
+            : undefined,
+      });
+      await loadComplianceRecords();
+      closeModal();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to update requirement');
+      setSubmitting(false);
+    }
+  };
+
+  const displayedNcrs = ncrs.filter((n) =>
+    ncrStatusFilter === 'all'
+      ? true
+      : ncrStatusFilter === 'active'
+        ? !['closed', 'cancelled'].includes(n.status)
+        : n.status === ncrStatusFilter,
+  );
+  const ncrTrend = React.useMemo(() => {
+    const months: Array<{ key: string; month: string; major: number; minor: number }> = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push({
+        key: `${d.getFullYear()}-${d.getMonth()}`,
+        month: d.toLocaleString('en', { month: 'short' }),
+        major: 0,
+        minor: 0,
+      });
+    }
+    for (const n of ncrs) {
+      if (!n.createdAt) continue;
+      const d = new Date(n.createdAt);
+      const m = months.find((x) => x.key === `${d.getFullYear()}-${d.getMonth()}`);
+      if (!m) continue;
+      if (n.severity === 'minor') m.minor++;
+      else m.major++;
+    }
+    return months;
+  }, [ncrs]);
 
   // Handler 9: Create Template
   const handleCreateTemplate = () => {
@@ -830,12 +1038,16 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       </div>
 
       {/* Template Categories */}
-      <div className="flex gap-2">
-        <button className="px-4 py-2 bg-blue-500 text-white rounded-lg">All Templates</button>
-        <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Electronics</button>
-        <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Materials</button>
-        <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Packaging</button>
-        <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">Chemicals</button>
+      <div className="flex gap-2 flex-wrap">
+        {['all', ...Array.from(new Set(inspectionTemplates.map((t) => t.category).filter((c): c is string => !!c)))].map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setTemplateCategory(cat)}
+            className={`px-4 py-2 rounded-lg ${templateCategory === cat ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+          >
+            {cat === 'all' ? 'All Templates' : cat}
+          </button>
+        ))}
       </div>
 
       {/* Templates Grid */}
@@ -845,7 +1057,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             No inspection templates yet. Use “Create Template” to add one.
           </div>
         )}
-        {inspectionTemplates.map((template) => (
+        {inspectionTemplates.filter((t) => templateCategory === 'all' || t.category === templateCategory).map((template) => (
           <div key={template.id} className="bg-white rounded-lg shadow p-3 hover:shadow-lg transition-shadow">
             <div className="flex justify-between items-start mb-2">
               <FileText className="h-10 w-10 text-blue-500" />
@@ -997,7 +1209,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             <thead>
               <tr className="border-b">
                 <th className="text-left py-2">Requirement</th>
-                <th className="text-left py-2">Standard</th>
+                <th className="text-left py-2">Supplier</th>
                 <th className="text-left py-2">Status</th>
                 <th className="text-left py-2">Due Date</th>
                 <th className="text-left py-2">Evidence</th>
@@ -1005,69 +1217,41 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">Quality Manual Update</td>
-                <td className="py-2">ISO 9001</td>
-                <td className="py-2">
-                  <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs">
-                    Completed
-                  </span>
-                </td>
-                <td className="py-2">2024-12-01</td>
-                <td className="py-2">
-                  <button className="text-blue-600 hover:text-blue-800 flex items-center gap-1">
-                    <FileText className="h-4 w-4" />
-                    View
-                  </button>
-                </td>
-                <td className="py-2">
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                    <Eye className="h-4 w-4 text-gray-600" />
-                    <span className="text-gray-700">View</span>
-                  </button>
-                </td>
-              </tr>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">Internal Audit</td>
-                <td className="py-2">ISO 14001</td>
-                <td className="py-2">
-                  <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">
-                    In Progress
-                  </span>
-                </td>
-                <td className="py-2">2024-12-15</td>
-                <td className="py-2">
-                  <button className="text-gray-400">
-                    <Upload className="h-4 w-4" />
-                  </button>
-                </td>
-                <td className="py-2">
-                  <button className="text-blue-600 hover:text-blue-800">
-                    Update
-                  </button>
-                </td>
-              </tr>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">Safety Training Records</td>
-                <td className="py-2">OHSAS 18001</td>
-                <td className="py-2">
-                  <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs">
-                    Pending
-                  </span>
-                </td>
-                <td className="py-2">2024-12-20</td>
-                <td className="py-2">
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                    <Upload className="h-4 w-4 text-gray-600" />
-                    <span className="text-gray-700">Upload</span>
-                  </button>
-                </td>
-                <td className="py-2">
-                  <button className="text-blue-600 hover:text-blue-800">
-                    Upload
-                  </button>
-                </td>
-              </tr>
+              {complianceRecords.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="py-4 text-center text-sm text-gray-500">
+                    No compliance requirements recorded. Add them on the Procurement Compliance page.
+                  </td>
+                </tr>
+              )}
+              {complianceRecords.map((r) => (
+                <tr key={r.id} className="border-b hover:bg-gray-50">
+                  <td className="py-2">{r.requirement}</td>
+                  <td className="py-2">{r.supplierId || '—'}</td>
+                  <td className="py-2">
+                    <span className={`px-2 py-1 rounded-full text-xs ${
+                      r.status === 'compliant' ? 'bg-green-100 text-green-800' :
+                      r.status === 'non_compliant' ? 'bg-red-100 text-red-800' :
+                      'bg-yellow-100 text-yellow-800'
+                    }`}>
+                      {r.status.replace(/_/g, ' ')}
+                    </span>
+                  </td>
+                  <td className="py-2">{r.dueDate ? String(r.dueDate).slice(0, 10) : '—'}</td>
+                  <td className="py-2 text-sm text-gray-700 max-w-xs truncate" title={r.evidence ?? ''}>
+                    {r.evidence || <span className="text-gray-400">None</span>}
+                  </td>
+                  <td className="py-2">
+                    <button
+                      onClick={() => handleOpenComplianceRecord(r)}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                    >
+                      <Edit3 className="h-4 w-4 text-gray-600" />
+                      <span className="text-gray-700">Update</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -1112,20 +1296,13 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="bg-white rounded-lg shadow p-3">
           <h4 className="font-semibold mb-2">Non-Conformance Report</h4>
           <ResponsiveContainer width="100%" height={200}>
-            <LineChart data={[
-              { month: 'Jul', major: 2, minor: 5 },
-              { month: 'Aug', major: 1, minor: 4 },
-              { month: 'Sep', major: 1, minor: 3 },
-              { month: 'Oct', major: 0, minor: 2 },
-              { month: 'Nov', major: 1, minor: 2 },
-              { month: 'Dec', major: 0, minor: 1 }
-            ]}>
+            <LineChart data={ncrTrend}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="major" stroke="#EF4444" name="Major NCR" strokeWidth={2} />
+              <Line type="monotone" dataKey="major" stroke="#EF4444" name="Major / critical NCR" strokeWidth={2} />
               <Line type="monotone" dataKey="minor" stroke="#F59E0B" name="Minor NCR" strokeWidth={2} />
             </LineChart>
           </ResponsiveContainer>
@@ -1142,36 +1319,16 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="block text-sm font-medium mb-2">Report Type</label>
-            <select className="w-full px-3 py-2 border rounded-lg">
-              <option>Inspection Summary</option>
-              <option>Supplier Quality Report</option>
-              <option>Defect Analysis</option>
-              <option>Compliance Status</option>
-              <option>Quality Metrics Dashboard</option>
+            <select className="w-full px-3 py-2 border rounded-lg" value={reportType} onChange={(e) => setReportType(e.target.value as ReportType)}>
+              {REPORT_TYPES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
             </select>
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">Date Range</label>
-            <select className="w-full px-3 py-2 border rounded-lg">
-              <option>Last 7 Days</option>
-              <option>Last 30 Days</option>
-              <option>Last Quarter</option>
-              <option>Year to Date</option>
-              <option>Custom Range</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">Format</label>
-            <select className="w-full px-3 py-2 border rounded-lg">
-              <option>PDF</option>
-              <option>Excel</option>
-              <option>CSV</option>
-              <option>Word</option>
-            </select>
+          <div className="md:col-span-2 text-sm text-gray-600 self-end pb-2">
+            Downloads a CSV of the current records for the chosen report.
           </div>
         </div>
         <button
-          onClick={handleGenerateReport}
+          onClick={() => handleGenerateReport()}
           title="Generate report (CSV)"
           className="mt-4 bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 flex items-center gap-2"
         >
@@ -1180,79 +1337,48 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         </button>
       </div>
 
-      {/* Recent Reports */}
+      {/* Available Reports */}
       <div className="bg-white rounded-lg shadow p-3">
-        <h3 className="text-lg font-semibold mb-2">Recent Reports</h3>
+        <h3 className="text-lg font-semibold mb-2">Available Reports</h3>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b">
-                <th className="text-left py-2">Report Name</th>
-                <th className="text-left py-2">Type</th>
-                <th className="text-left py-2">Generated By</th>
-                <th className="text-left py-2">Date</th>
-                <th className="text-left py-2">Size</th>
+                <th className="text-left py-2">Report</th>
+                <th className="text-left py-2">Records</th>
                 <th className="text-left py-2">Actions</th>
               </tr>
             </thead>
             <tbody>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">Monthly Quality Summary Dec 2024</td>
-                <td className="py-2">Quality Metrics</td>
-                <td className="py-2">John Smith</td>
-                <td className="py-2">2024-12-15</td>
-                <td className="py-2">2.3 MB</td>
-                <td className="py-2">
-                  <div className="flex gap-2">
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Download className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">Download</span>
-                    </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Eye className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">View</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">Supplier Quality Report Q4 2024</td>
-                <td className="py-2">Supplier Analysis</td>
-                <td className="py-2">Jane Doe</td>
-                <td className="py-2">2024-12-10</td>
-                <td className="py-2">3.1 MB</td>
-                <td className="py-2">
-                  <div className="flex gap-2">
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Download className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">Download</span>
-                    </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Eye className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">View</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr className="border-b hover:bg-gray-50">
-                <td className="py-2">ISO 9001 Compliance Report</td>
-                <td className="py-2">Compliance</td>
-                <td className="py-2">Mike Johnson</td>
-                <td className="py-2">2024-12-05</td>
-                <td className="py-2">1.8 MB</td>
-                <td className="py-2">
-                  <div className="flex gap-2">
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Download className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">Download</span>
-                    </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                      <Eye className="h-4 w-4 text-gray-600" />
-                      <span className="text-gray-700">View</span>
-                    </button>
-                  </div>
-                </td>
-              </tr>
+              {REPORT_TYPES.map((r) => (
+                <tr key={r.value} className="border-b hover:bg-gray-50">
+                  <td className="py-2">{r.label}</td>
+                  <td className="py-2">
+                    {r.value === 'inspections' ? inspectionQueue.length
+                      : r.value === 'suppliers' ? supplierQualityScores.length
+                      : r.value === 'ncrs' ? ncrs.length
+                      : complianceRecords.length}
+                  </td>
+                  <td className="py-2">
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleGenerateReport(r.value)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
+                        <Download className="h-4 w-4 text-gray-600" />
+                        <span className="text-gray-700">Download CSV</span>
+                      </button>
+                      <button
+                        onClick={() => setActiveTab(r.tab)}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                      >
+                        <Eye className="h-4 w-4 text-gray-600" />
+                        <span className="text-gray-700">View</span>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -1307,31 +1433,91 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
         </div>
 
         <div className="bg-white rounded-lg shadow p-3">
-          <h4 className="font-semibold mb-2">Scheduled Reports</h4>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div>
-                <p className="font-medium">Weekly Quality Summary</p>
-                <p className="text-sm text-gray-600">Every Monday, 9:00 AM</p>
+          <h4 className="font-semibold mb-2">Supplier NCRs by Status</h4>
+          <div className="space-y-2">
+            {Object.keys(NCR_STATUS_LABEL).map((st) => (
+              <div key={st} className="flex items-center justify-between p-2 border rounded-lg">
+                <span className={`px-2 py-1 rounded-full text-xs ${NCR_STATUS_STYLE[st]}`}>{NCR_STATUS_LABEL[st]}</span>
+                <span className="font-semibold">{ncrs.filter((n) => n.status === st).length}</span>
               </div>
-              <button className="text-blue-600 hover:text-blue-800">Edit</button>
-            </div>
-            <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div>
-                <p className="font-medium">Monthly Supplier Scorecard</p>
-                <p className="text-sm text-gray-600">1st of each month</p>
-              </div>
-              <button className="text-blue-600 hover:text-blue-800">Edit</button>
-            </div>
-            <div className="flex items-center justify-between p-3 border rounded-lg">
-              <div>
-                <p className="font-medium">Quarterly Compliance Report</p>
-                <p className="text-sm text-gray-600">End of each quarter</p>
-              </div>
-              <button className="text-blue-600 hover:text-blue-800">Edit</button>
-            </div>
+            ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+
+  const renderNcrs = () => (
+    <div className="space-y-3">
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <h3 className="text-xl font-semibold">Supplier Non-Conformance Reports</h3>
+        <div className="flex gap-2">
+          <select
+            value={ncrStatusFilter}
+            onChange={(e) => setNcrStatusFilter(e.target.value)}
+            className="px-3 py-2 border rounded-lg text-sm"
+          >
+            <option value="active">Active</option>
+            <option value="all">All</option>
+            {Object.entries(NCR_STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <button
+            onClick={() => handleGenerateReport('ncrs')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+          >
+            <Download className="h-4 w-4" /> Export
+          </button>
+          <button
+            onClick={() => handleIssueNCR()}
+            className="bg-orange-600 text-white px-4 py-2 rounded-lg hover:bg-orange-700 text-sm"
+          >
+            Raise NCR
+          </button>
+        </div>
+      </div>
+      <div className="bg-white rounded-lg shadow overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b bg-gray-50 text-left text-gray-600">
+              <th className="py-2 px-3">NCR</th>
+              <th className="py-2 px-3">Supplier</th>
+              <th className="py-2 px-3">Title</th>
+              <th className="py-2 px-3">Severity</th>
+              <th className="py-2 px-3">Qty</th>
+              <th className="py-2 px-3">Status</th>
+              <th className="py-2 px-3">Due</th>
+              <th className="py-2 px-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayedNcrs.length === 0 && (
+              <tr><td colSpan={8} className="py-6 text-center text-gray-500">No NCRs in this view.</td></tr>
+            )}
+            {displayedNcrs.map((n) => (
+              <tr key={n.id} className="border-b hover:bg-gray-50">
+                <td className="py-2 px-3 font-medium">{n.ncrNumber}</td>
+                <td className="py-2 px-3">{n.supplier || '—'}</td>
+                <td className="py-2 px-3">{n.title}</td>
+                <td className="py-2 px-3 capitalize">{n.severity}</td>
+                <td className="py-2 px-3">{n.quantityAffected ?? '—'}</td>
+                <td className="py-2 px-3">
+                  <span className={`px-2 py-1 rounded-full text-xs ${NCR_STATUS_STYLE[n.status] ?? 'bg-gray-100'}`}>
+                    {NCR_STATUS_LABEL[n.status] ?? n.status}
+                  </span>
+                </td>
+                <td className="py-2 px-3">{n.dueDate ? String(n.dueDate).slice(0, 10) : '—'}</td>
+                <td className="py-2 px-3">
+                  <button
+                    onClick={() => handleOpenNcr(n)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  >
+                    <Eye className="h-4 w-4 text-gray-600" /> Open
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
@@ -1570,7 +1756,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
 
       {/* Navigation Tabs */}
       <div className="flex gap-1 mb-3 border-b">
-        {['overview', 'inspections', 'templates', 'compliance', 'reports'].map((tab) => (
+        {['overview', 'inspections', 'ncrs', 'templates', 'compliance', 'reports'].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -1580,7 +1766,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
                 : 'text-gray-600 hover:text-gray-800'
             }`}
           >
-            {tab}
+            {tab === 'ncrs' ? 'Supplier NCRs' : tab}
           </button>
         ))}
       </div>
@@ -1588,6 +1774,7 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
       {/* Tab Content */}
       {activeTab === 'overview' && renderOverview()}
       {activeTab === 'inspections' && renderInspections()}
+      {activeTab === 'ncrs' && renderNcrs()}
       {activeTab === 'templates' && renderTemplates()}
       {activeTab === 'compliance' && renderCompliance()}
       {activeTab === 'reports' && renderReports()}
@@ -1763,8 +1950,20 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             <label className={labelCls}>Description</label>
             <textarea className={inputCls} rows={2} value={ncrForm.description} onChange={(e) => setNcrForm({ ...ncrForm, description: e.target.value })} />
           </div>
+          <div>
+            <label className={labelCls}>Quantity Affected</label>
+            <input type="number" min={0} className={inputCls} value={ncrForm.quantityAffected} onChange={(e) => setNcrForm({ ...ncrForm, quantityAffected: e.target.value })} />
+          </div>
+          <div>
+            <label className={labelCls}>Response Due</label>
+            <input type="date" className={inputCls} value={ncrForm.dueDate} onChange={(e) => setNcrForm({ ...ncrForm, dueDate: e.target.value })} />
+          </div>
           <div className="md:col-span-2">
-            <label className={labelCls}>Root Cause</label>
+            <label className={labelCls}>Containment Action</label>
+            <textarea className={inputCls} rows={2} value={ncrForm.containmentAction} onChange={(e) => setNcrForm({ ...ncrForm, containmentAction: e.target.value })} />
+          </div>
+          <div className="md:col-span-2">
+            <label className={labelCls}>Root Cause (if known)</label>
             <textarea className={inputCls} rows={2} value={ncrForm.rootCause} onChange={(e) => setNcrForm({ ...ncrForm, rootCause: e.target.value })} />
           </div>
         </div>
@@ -1809,6 +2008,128 @@ const QualityAssurance: React.FC<QualityAssuranceProps> = () => {
             className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50"
           >
             {submitting ? 'Saving…' : editing ? 'Save Changes' : 'Create Template'}
+          </button>
+        </div>
+      );
+    } else if (modal.type === 'ncr') {
+      const n = modal.ncr;
+      const next = NCR_NEXT[n.status] ?? [];
+      const editable = next.length > 0;
+      title = `${n.ncrNumber ?? 'NCR'} — ${n.title ?? ''}`;
+      body = (
+        <div className="space-y-4 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+            <div><span className="text-gray-500">Status:</span> <span className={`px-2 py-0.5 rounded-full text-xs ${NCR_STATUS_STYLE[n.status] ?? ''}`}>{NCR_STATUS_LABEL[n.status] ?? n.status}</span></div>
+            <div><span className="text-gray-500">Supplier:</span> <span className="font-medium">{n.supplier || '—'}</span></div>
+            <div><span className="text-gray-500">Severity:</span> <span className="font-medium capitalize">{n.severity}</span></div>
+            <div><span className="text-gray-500">Quantity affected:</span> <span className="font-medium">{n.quantityAffected ?? '—'}</span></div>
+            <div><span className="text-gray-500">Raised by:</span> <span className="font-medium">{n.raisedBy || '—'}</span></div>
+            <div><span className="text-gray-500">Response due:</span> <span className="font-medium">{n.dueDate ? String(n.dueDate).slice(0, 10) : '—'}</span></div>
+            {n.description && <div className="md:col-span-2"><span className="text-gray-500">Description:</span> {n.description}</div>}
+            {n.containmentAction && <div className="md:col-span-2"><span className="text-gray-500">Containment:</span> {n.containmentAction}</div>}
+            {n.closedAt && <div className="md:col-span-2"><span className="text-gray-500">Closed:</span> {String(n.closedAt).slice(0, 10)} by {n.closedBy || '—'}</div>}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="md:col-span-2">
+              <label className={labelCls}>Root Cause {n.status === 'investigating' && '(needed to start corrective action)'}</label>
+              <textarea className={inputCls} rows={2} disabled={!editable} value={transitionForm.rootCause} onChange={(e) => setTransitionForm({ ...transitionForm, rootCause: e.target.value })} />
+            </div>
+            <div className="md:col-span-2">
+              <label className={labelCls}>Corrective Action {n.status === 'capa' && '(needed to submit for verification)'}</label>
+              <textarea className={inputCls} rows={2} disabled={!editable} value={transitionForm.correctiveAction} onChange={(e) => setTransitionForm({ ...transitionForm, correctiveAction: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Disposition</label>
+              <select className={inputCls} disabled={!editable} value={transitionForm.disposition} onChange={(e) => setTransitionForm({ ...transitionForm, disposition: e.target.value })}>
+                <option value="">Not decided</option>
+                {DISPOSITIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+              </select>
+            </div>
+            {n.status === 'verification' || n.verificationNotes ? (
+              <div className="md:col-span-2">
+                <label className={labelCls}>Verification of effectiveness (needed to close)</label>
+                <textarea className={inputCls} rows={2} disabled={!editable} value={transitionForm.verificationNotes} onChange={(e) => setTransitionForm({ ...transitionForm, verificationNotes: e.target.value })} />
+              </div>
+            ) : null}
+            {editable && (
+              <div className="md:col-span-2">
+                <label className={labelCls}>Note for this step (needed to cancel)</label>
+                <input className={inputCls} value={transitionForm.notes} onChange={(e) => setTransitionForm({ ...transitionForm, notes: e.target.value })} />
+              </div>
+            )}
+          </div>
+          {Array.isArray(n.history) && n.history.length > 0 && (
+            <div className="pt-2 border-t">
+              <div className="font-medium mb-1">History</div>
+              <ul className="space-y-1">
+                {n.history.map((h, i) => (
+                  <li key={i} className="text-gray-700">
+                    {String(h.at).slice(0, 16).replace('T', ' ')} — {h.from ? `${NCR_STATUS_LABEL[h.from] ?? h.from} → ` : ''}{NCR_STATUS_LABEL[h.to] ?? h.to}
+                    {h.by ? ` by ${h.by}` : ''}{h.notes ? `: ${h.notes}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      );
+      const actionLabel: Record<string, string> = {
+        investigating: 'Start Investigation',
+        capa: n.status === 'verification' ? 'Not Effective: Back to CAPA' : 'Start Corrective Action',
+        verification: 'Submit for Verification',
+        closed: 'Verify & Close',
+        cancelled: 'Cancel NCR',
+      };
+      footer = (
+        <div className="flex flex-wrap gap-2">
+          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Close</button>
+          {editable && (
+            <button onClick={() => saveNcrDetails(n)} disabled={submitting} className="px-4 py-2 border border-blue-300 text-blue-700 rounded-lg text-sm hover:bg-blue-50 disabled:opacity-50">
+              Save Details
+            </button>
+          )}
+          {next.map((st) => (
+            <button
+              key={st}
+              onClick={() => submitNcrTransition(n, st)}
+              disabled={submitting}
+              className={`px-4 py-2 rounded-lg text-sm text-white disabled:opacity-50 ${st === 'cancelled' ? 'bg-gray-600 hover:bg-gray-700' : st === 'closed' ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}
+            >
+              {actionLabel[st] ?? st}
+            </button>
+          ))}
+        </div>
+      );
+    } else if (modal.type === 'compliance-record') {
+      const r = modal.record;
+      title = `Compliance Requirement — ${r.requirement}`;
+      body = (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className={labelCls}>Status</label>
+            <select className={inputCls} value={recordForm.status} onChange={(e) => setRecordForm({ ...recordForm, status: e.target.value })}>
+              <option value="pending">Pending</option>
+              <option value="in_progress">In progress</option>
+              <option value="compliant">Compliant</option>
+              <option value="non_compliant">Non-compliant</option>
+            </select>
+          </div>
+          <div>
+            <label className={labelCls}>Due Date</label>
+            <input type="date" className={inputCls} value={recordForm.dueDate} onChange={(e) => setRecordForm({ ...recordForm, dueDate: e.target.value })} />
+          </div>
+          <div className="md:col-span-2">
+            <label className={labelCls}>Evidence (document reference, link or notes)</label>
+            <textarea className={inputCls} rows={3} value={recordForm.evidence} onChange={(e) => setRecordForm({ ...recordForm, evidence: e.target.value })} />
+          </div>
+          {r.completedDate && <p className="text-sm text-gray-600 md:col-span-2">Completed on {String(r.completedDate).slice(0, 10)}</p>}
+        </div>
+      );
+      footer = (
+        <div className="flex gap-2">
+          <button onClick={closeModal} className="px-4 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">Cancel</button>
+          <button onClick={() => submitComplianceRecord(r)} disabled={submitting} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 disabled:opacity-50">
+            {submitting ? 'Saving…' : 'Save'}
           </button>
         </div>
       );
