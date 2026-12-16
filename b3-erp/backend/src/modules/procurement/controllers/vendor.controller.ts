@@ -11,10 +11,38 @@ import {
   Query,
 } from '@nestjs/common';
 import { Vendor } from '../entities/vendor.entity';
-import { VendorService } from '../services/vendor.service';
+import {
+  ProcurementVendor,
+  ProcurementVendorInput,
+  VendorService,
+} from '../services/vendor.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** Columns of the master that only the system moves (AP balances, approval, PO stats). */
+const VENDOR_BODY = {
+  // legalName, status and paymentTerms take procurement's shape; the service maps them.
+  allow: ['legalName', 'status', 'paymentTerms'],
+  deny: [
+    'outstandingPayables',
+    'totalPurchases',
+    'lastPurchaseAmount',
+    'lastPurchaseDate',
+    'isApproved',
+    'approvedBy',
+    'approvedAt',
+    'totalPOs',
+    'totalSpendYTD',
+    'lastOrderDate',
+    'createdBy',
+    'updatedBy',
+  ],
+};
+
+/**
+ * Procurement's API over the company's one vendor master (`vendors`), the
+ * same records finance pays (`/core/vendors`).
+ */
 @Controller('procurement/vendors')
 export class VendorController {
   constructor(private readonly vendorService: VendorService) {}
@@ -22,8 +50,8 @@ export class VendorController {
   @Post()
   create(
     @Headers('x-company-id') companyId: string,
-    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
-  ): Promise<Vendor> {
+    @Body(new EntityBodyPipe(Vendor, VENDOR_BODY)) data: ProcurementVendorInput,
+  ): Promise<ProcurementVendor> {
     return this.vendorService.create(companyOr(companyId, 'default'), data);
   }
 
@@ -32,7 +60,7 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Query('status') status?: string,
     @Query('search') search?: string,
-  ): Promise<{ data: Vendor[]; total: number }> {
+  ): Promise<{ data: ProcurementVendor[]; total: number }> {
     return this.vendorService.findAll(companyOr(companyId, 'default'), {
       status,
       search,
@@ -43,7 +71,7 @@ export class VendorController {
   findOne(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-  ): Promise<Vendor> {
+  ): Promise<ProcurementVendor> {
     return this.vendorService.findOne(companyOr(companyId, 'default'), id);
   }
 
@@ -51,8 +79,8 @@ export class VendorController {
   update(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
-  ): Promise<Vendor> {
+    @Body(new EntityBodyPipe(Vendor, VENDOR_BODY)) data: ProcurementVendorInput,
+  ): Promise<ProcurementVendor> {
     return this.vendorService.update(companyOr(companyId, 'default'), id, data);
   }
 
@@ -60,8 +88,8 @@ export class VendorController {
   patch(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
-  ): Promise<Vendor> {
+    @Body(new EntityBodyPipe(Vendor, VENDOR_BODY)) data: ProcurementVendorInput,
+  ): Promise<ProcurementVendor> {
     return this.vendorService.update(companyOr(companyId, 'default'), id, data);
   }
 
@@ -69,7 +97,7 @@ export class VendorController {
   approve(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-  ): Promise<Vendor> {
+  ): Promise<ProcurementVendor> {
     return this.vendorService.approve(companyOr(companyId, 'default'), id);
   }
 
@@ -84,7 +112,7 @@ export class VendorController {
       dueDate?: string;
       requestedBy?: string;
     },
-  ): Promise<Vendor> {
+  ): Promise<ProcurementVendor> {
     return this.vendorService.requestDocuments(
       companyOr(companyId, 'default'),
       id,
@@ -97,7 +125,7 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
     @Body() data: { completedBy?: string; notes?: string },
-  ): Promise<Vendor> {
+  ): Promise<ProcurementVendor> {
     return this.vendorService.completeOnboarding(
       companyOr(companyId, 'default'),
       id,

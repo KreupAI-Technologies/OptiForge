@@ -199,14 +199,27 @@ VALUES
    'EMP0015','Arun Gupta','2026-01-06 14:45:00','2026-01-07 09:30:00');
 
 -- ============================================================================
--- 4. procurement_vendors (portal-side vendor master mirroring the 8 vendors)
+-- 4. Procurement profile of the 8 vendors (the one vendor master, `vendors`;
+--    procurement_vendors was merged into it by migration VendorMaster)
 -- ============================================================================
-DELETE FROM procurement_vendors WHERE "companyId" = :company;
-INSERT INTO procurement_vendors
-  ("companyId","vendorCode","legalName","tradeName","gstNumber","panNumber",rating,status,
-   "contactPersons",addresses,"paymentTerms",categories,"specificMaterials",certifications,
-   "totalPOs","totalSpendYTD","registeredDate","lastOrderDate",notes,"createdAt","updatedAt")
-VALUES
+UPDATE vendors v SET
+  "tradeName" = d."tradeName",
+  "gstNumber" = COALESCE(d."gstNumber", v."gstNumber"),
+  "panNumber" = COALESCE(d."panNumber", v."panNumber"),
+  rating = d.rating,
+  "contactPersons" = d."contactPersons"::jsonb,
+  addresses = d.addresses::jsonb,
+  "paymentTermsDetail" = d."paymentTerms"::jsonb,
+  "paymentTerms" = COALESCE(v."paymentTerms", d."paymentTerms"::jsonb->>'terms'),
+  categories = d.categories::jsonb,
+  "specificMaterials" = d."specificMaterials"::jsonb,
+  certifications = COALESCE(v.certifications, d.certifications::json),
+  "totalPOs" = d."totalPOs",
+  "totalSpendYTD" = d."totalSpendYTD",
+  "registeredDate" = d."registeredDate"::date,
+  "lastOrderDate" = d."lastOrderDate"::date,
+  notes = COALESCE(v.notes, d.notes)
+FROM (VALUES
   (:company,'VND-001','Prime Steel Suppliers','Prime Steel',NULL,NULL,4.6,'active',
    '[{"name":"Robert Anderson","email":"randerson@primesteel.com","phone":"+1-555-1001","role":"Sales Manager"}]',
    '[{"type":"registered","city":"Cleveland","country":"USA"}]',
@@ -246,7 +259,11 @@ VALUES
    '[{"name":"Klaus Weber","email":"kweber@chemsolutions.de","phone":"+49-69-11223344","role":"Export Manager"}]',
    '[{"type":"registered","city":"Frankfurt","country":"Germany"}]',
    '{"terms":"Net 45","days":45}','["Consumables","Chemicals"]','["Degreasers","Passivation chemicals","Polishing compounds"]','["ISO 9001","ISO 14001","REACH"]',
-   3,164250,'2024-02-14','2026-08-27','Import supplier for finishing chemicals; MSDS docs on portal.','2025-10-01 09:00:00','2026-09-01 10:00:00');
+   3,164250,'2024-02-14','2026-08-27','Import supplier for finishing chemicals; MSDS docs on portal.','2025-10-01 09:00:00','2026-09-01 10:00:00')
+) AS d("companyId","vendorCode","legalName","tradeName","gstNumber","panNumber",rating,status,
+   "contactPersons",addresses,"paymentTerms",categories,"specificMaterials",certifications,
+   "totalPOs","totalSpendYTD","registeredDate","lastOrderDate",notes,"createdAt","updatedAt")
+WHERE v."vendorCode" = d."vendorCode" AND (v."companyId" = d."companyId" OR v."companyId" IS NULL);
 
 -- ============================================================================
 -- 5. procurement_supplier_portal_catalog_items
