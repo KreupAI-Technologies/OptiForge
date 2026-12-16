@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Check, Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
 
 /**
  * Recruitment: a job requisition (an approved opening) collects candidates,
@@ -56,6 +56,7 @@ const money = {
 };
 
 @Index('UQ_hr_job_requisitions_company_number', ['companyId', 'requisitionNumber'], { unique: true })
+@Check('CHK_hr_job_requisitions_filled', '"filled" >= 0 AND "openings" >= 1')
 @Entity('hr_job_requisitions')
 export class JobRequisition {
   @PrimaryGeneratedColumn('uuid')
@@ -307,6 +308,10 @@ export class CandidateInterview {
 
 @Index('UQ_hr_job_offers_company_number', ['companyId', 'offerNumber'], { unique: true })
 @Index('IDX_hr_job_offers_candidate', ['candidateId'])
+@Index('UQ_hr_job_offers_live', ['candidateId'], {
+  unique: true,
+  where: `"status" IN ('Draft', 'Sent', 'Accepted')`,
+})
 @Entity('hr_job_offers')
 export class JobOffer {
   @PrimaryGeneratedColumn('uuid')

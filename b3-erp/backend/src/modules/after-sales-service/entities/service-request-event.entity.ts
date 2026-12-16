@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
-import { BeforeInsert, Column, Entity, Index, PrimaryColumn } from 'typeorm';
+import { BeforeInsert, Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from 'typeorm';
+import { ServiceRequestRecord } from './service-request-record.entity';
 
 /** One step in a service request's history (service_request_history). */
 @Entity('service_request_history')
@@ -18,6 +19,10 @@ export class ServiceRequestEvent {
   @Index('IDX_service_request_history_request')
   @Column({ type: 'text' })
   serviceRequestId: string;
+
+  @ManyToOne(() => ServiceRequestRecord, { onDelete: 'RESTRICT', onUpdate: 'CASCADE' })
+  @JoinColumn({ name: 'serviceRequestId', foreignKeyConstraintName: 'service_request_history_serviceRequestId_fkey' })
+  serviceRequest?: ServiceRequestRecord;
 
   /** created, acknowledged, assigned, started, on_hold, resumed, resolved, closed, reopened, escalated, cancelled, note_added, updated */
   @Column({ type: 'text' })

@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -42,6 +43,10 @@ export const SR_TYPES = [
 ] as const;
 export const SR_CHANNELS = ['phone', 'email', 'web_portal', 'mobile_app', 'whatsapp', 'chat', 'walk_in'] as const;
 
+@Index('service_requests_requestCode_companyId_key', ['requestCode', 'companyId'], { unique: true })
+@Index('service_requests_requestNumber_companyId_key', ['requestNumber', 'companyId'], { unique: true })
+@Index('IDX_service_requests_company_status', ['companyId', 'status'])
+@Index('IDX_service_requests_customer', ['customerId'])
 @Entity('service_requests')
 export class ServiceRequestRecord {
   @PrimaryColumn({ type: 'text' })
