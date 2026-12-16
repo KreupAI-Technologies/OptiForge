@@ -55,6 +55,9 @@ import { QuotationService } from './services/quotation.service';
 import { SalesMastersService } from './services/sales-masters.service';
 import { OrderFulfilmentListener } from './listeners/order-fulfilment.listener';
 import { FinanceModule } from '../finance/finance.module';
+import { InventoryModule } from '../inventory/inventory.module';
+import { SalesReturnService } from './services/sales-return.service';
+import { SalesReturnController } from './controllers/sales-return.controller';
 
 @Module({
   imports: [
@@ -81,10 +84,12 @@ import { FinanceModule } from '../finance/finance.module';
     ]),
     forwardRef(() => WorkflowModule),
     forwardRef(() => FinanceModule),
+    forwardRef(() => InventoryModule),
   ],
   controllers: [
     RFPController,
     OrderController,
+    SalesReturnController,
     QuotationController,
     SalesMastersController,
     DiscountController,
@@ -121,6 +126,7 @@ import { FinanceModule } from '../finance/finance.module';
     HandoverService,
     HandoverPackageDocumentService,
     OrderFulfilmentListener,
+    SalesReturnService,
   ],
   exports: [
     RFPService,
