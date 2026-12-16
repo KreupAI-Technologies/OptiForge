@@ -28,6 +28,10 @@ export class OrderController {
 
   @Post()
   async create(@Body() createOrderDto: Partial<SalesOrder>): Promise<SalesOrder> {
+    // An order entered here starts as a draft; confirm and approve are steps,
+    // and approval fields are never taken from the body.
+    const { status: _s, approvalStatus: _a, approvalHistory: _h, ...body } = createOrderDto ?? {};
+    createOrderDto = body;
     return this.orderService.create(createOrderDto);
   }
 

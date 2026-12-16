@@ -2,24 +2,23 @@
 
 import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Edit, CreditCard, Calendar, Percent, DollarSign, CheckCircle, AlertCircle } from 'lucide-react'
-import { salesPagesService } from '@/services/sales-pages.service';
 import { useRouter } from 'next/navigation'
 
-interface PaymentTerm {
-  id: string
-  name: string
-  code: string
-  dueDays: number
-  discountPercent: number
-  discountDays: number
-  description: string
-  applicableTo: string[]
-  creditLimit?: number
-  interestRate?: number
-  status: 'active' | 'inactive'
-  isDefault: boolean
-  usageCount: number
-}
+import { salesConfigService, PaymentTermsDto } from '@/services/sales-config.service'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+
+type PaymentTerm = PaymentTermsDto
+
+const FIELDS = (editing: boolean): Field[] => [
+  { key: 'code', label: 'Code', required: true, readOnly: editing, placeholder: 'NET45' },
+  { key: 'name', label: 'Name', required: true, placeholder: 'Net 45 Days' },
+  { key: 'dueDays', label: 'Due days after invoice', type: 'number', required: true, min: 0, max: 3650, step: 1 },
+  { key: 'advancePercent', label: 'Advance %', type: 'number', min: 0, max: 100 },
+  { key: 'discountPercent', label: 'Early-payment discount %', type: 'number', min: 0, max: 100 },
+  { key: 'discountDays', label: 'Discount if paid within (days)', type: 'number', min: 0, max: 3650, step: 1 },
+  { key: 'balanceCondition', label: 'Balance due on', placeholder: 'On delivery', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+]
 
 export default function PaymentTermsPage() {
   const router = useRouter()
@@ -28,6 +27,9 @@ export default function PaymentTermsPage() {
   const [paymentTerms, setPaymentTerms] = useState<PaymentTerm[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: PaymentTerm } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false;
@@ -35,23 +37,15 @@ export default function PaymentTermsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = await salesPagesService.getPaymentTerms();
-        const mapped: PaymentTerm[] = raw.map((r: any) => ({
-          id: String(r.id ?? ''),
-          name: r.name ?? '',
-          code: r.code ?? '',
-          dueDays: r.dueDays ?? 0,
-          discountPercent: r.discountPercent ?? 0,
-          discountDays: r.discountDays ?? 0,
-          description: r.description ?? '',
-          applicableTo: r.applicableTo ?? [],
-          creditLimit: r.creditLimit,
-          interestRate: r.interestRate,
-          status: (r.status ?? 'active') as PaymentTerm['status'],
-          isDefault: r.isDefault ?? false,
-          usageCount: r.usageCount ?? 0,
-        }));
-        if (!cancelled) setPaymentTerms(mapped);
+        const rows = await salesConfigService.getPaymentTerms();
+        if (!cancelled) setPaymentTerms(rows.map((r) => ({
+          ...r,
+          dueDays: Number(r.dueDays) || 0,
+          discountPercent: Number(r.discountPercent) || 0,
+          discountDays: Number(r.discountDays) || 0,
+          advancePercent: Number(r.advancePercent) || 0,
+          balancePercent: Number(r.balancePercent) || 0,
+        })));
       } catch (e) {
         if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setPaymentTerms([]); }
       } finally {
@@ -59,7 +53,17 @@ export default function PaymentTermsPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [])
+  }, [reloadKey])
+
+  const act = async (fn: () => Promise<unknown>) => {
+    setActionError(null)
+    try {
+      await fn()
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed')
+    }
+  }
 
   const filters = ['all', 'active', 'inactive', 'with-discount']
 
@@ -106,7 +110,7 @@ export default function PaymentTermsPage() {
             <p className="text-sm text-gray-600 mt-1">Configure payment terms and credit policies</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Add Payment Term
         </button>
@@ -151,8 +155,8 @@ export default function PaymentTermsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-orange-100">Total Usage</p>
-              <p className="text-3xl font-bold mt-1">{(stats.totalUsage / 1000).toFixed(1)}K</p>
-              <p className="text-xs text-orange-100 mt-1">Times applied</p>
+              <p className="text-3xl font-bold mt-1">{stats.totalUsage.toLocaleString('en-IN')}</p>
+              <p className="text-xs text-orange-100 mt-1">Orders using these terms</p>
             </div>
             <DollarSign className="h-10 w-10 text-orange-200" />
           </div>
@@ -238,33 +242,19 @@ export default function PaymentTermsPage() {
                 <p className="text-sm text-gray-700">{term.description}</p>
               </div>
 
-              {/* Credit Details */}
-              {term.creditLimit && (
-                <div className="grid grid-cols-2 gap-3 mb-2">
+              {/* Payment split */}
+              {term.advancePercent > 0 && (
+                <div className="mb-2 grid grid-cols-2 gap-3">
                   <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                    <p className="text-xs text-purple-700 mb-1">Credit Limit</p>
-                    <p className="font-semibold text-purple-900">₹{(term.creditLimit / 100000).toFixed(1)}L</p>
+                    <p className="text-xs text-purple-700 mb-1">Advance</p>
+                    <p className="font-semibold text-purple-900">{term.advancePercent}%</p>
                   </div>
-                  {term.interestRate !== undefined && term.interestRate > 0 && (
-                    <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
-                      <p className="text-xs text-orange-700 mb-1">Late Interest</p>
-                      <p className="font-semibold text-orange-900">{term.interestRate}%/month</p>
-                    </div>
-                  )}
+                  <div className="bg-orange-50 rounded-lg p-3 border border-orange-200">
+                    <p className="text-xs text-orange-700 mb-1">Balance</p>
+                    <p className="font-semibold text-orange-900">{term.balancePercent}%{term.balanceCondition ? ` ${term.balanceCondition.toLowerCase()}` : ''}</p>
+                  </div>
                 </div>
               )}
-
-              {/* Applicable To */}
-              <div className="mb-2">
-                <p className="text-xs text-gray-600 mb-2 font-medium">Applicable To:</p>
-                <div className="flex flex-wrap gap-2">
-                  {term.applicableTo.map((item, index) => (
-                    <span key={index} className="px-2 py-1 bg-indigo-100 text-indigo-700 rounded text-xs">
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
 
               {/* Usage Stats */}
               <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
@@ -276,16 +266,16 @@ export default function PaymentTermsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                <button onClick={() => setDialog({ row: term })} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
                   <Edit className="h-4 w-4" />
                   Edit
                 </button>
                 {!term.isDefault && (
-                  <button className="px-4 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50">
+                  <button onClick={() => act(() => salesConfigService.setDefaultPaymentTerms(term.id))} className="px-4 py-2 border border-blue-300 text-blue-700 rounded-lg hover:bg-blue-50">
                     Set Default
                   </button>
                 )}
-                <button className={`px-4 py-2 rounded-lg ${
+                <button onClick={() => act(() => salesConfigService.updatePaymentTerms(term.id, { status: term.status === 'active' ? 'inactive' : 'active' }))} className={`px-4 py-2 rounded-lg ${
                   term.status === 'active'
                     ? 'bg-red-100 text-red-700 hover:bg-red-200'
                     : 'bg-green-100 text-green-700 hover:bg-green-200'
@@ -303,6 +293,21 @@ export default function PaymentTermsPage() {
           <CreditCard className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No payment terms found matching your criteria</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New payment terms'}
+          fields={FIELDS(Boolean(dialog.row))}
+          initial={dialog.row ?? { dueDays: 30 }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (dialog.row) await salesConfigService.updatePaymentTerms(dialog.row.id, values)
+            else await salesConfigService.createPaymentTerms(values)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
     </div>
   )

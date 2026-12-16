@@ -4,6 +4,24 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Percent, Tag, TrendingDown, Calendar, Package, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+
+const DISCOUNT_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'code', label: 'Code' },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: [{ value: 'percentage', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount per line' }] },
+  { key: 'value', label: 'Value', type: 'number', required: true, min: 0 },
+  { key: 'minQuantity', label: 'Minimum quantity', type: 'number', required: true, min: 1, step: 1, help: 'Volume discounts apply from this line quantity' },
+  { key: 'minOrderValue', label: 'Minimum line value ₹', type: 'number', min: 0 },
+  { key: 'maxDiscount', label: 'Maximum discount ₹', type: 'number', min: 0 },
+  { key: 'usageLimit', label: 'Usage limit', type: 'number', min: 0, step: 1 },
+  { key: 'validFrom', label: 'Valid from', type: 'date' },
+  { key: 'validTo', label: 'Valid to', type: 'date' },
+  { key: 'category', label: 'Category' },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'scheduled', 'inactive', 'expired'].map((v) => ({ value: v, label: v })) },
+  { key: 'applicableProducts', label: 'Product codes', type: 'list', wide: true, help: 'Leave empty for every product' },
+]
 
 interface Discount {
   id: string
@@ -31,6 +49,9 @@ export default function DiscountsPage() {
   const [discounts, setDiscounts] = useState<Discount[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: Discount } | null>(null)
+  const [viewing, setViewing] = useState<Discount | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -65,7 +86,7 @@ export default function DiscountsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const categories = ['all', 'Kitchen Sinks', 'Kitchen Faucets', 'Cookware', 'Kitchen Appliances', 'Kitchen Storage', 'Kitchen Ventilation', 'Countertops', 'Kitchen Accessories', 'All Kitchen Products']
 
@@ -129,7 +150,7 @@ export default function DiscountsPage() {
     <div className="w-full h-full px-4 py-2">
       {/* Inline Header */}
       <div className="flex items-center justify-end mb-3">
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Create Discount
         </button>
@@ -314,10 +335,10 @@ export default function DiscountsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <button onClick={() => setViewing(discount)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                   View Details
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button onClick={() => setDialog({ row: discount })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   Edit
                 </button>
               </div>
@@ -331,6 +352,41 @@ export default function DiscountsPage() {
           <TrendingDown className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No discounts found matching your criteria</p>
         </div>
+      )}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New discount'}
+          subtitle="Quotation and order pricing applies the best active volume discount a line qualifies for"
+          fields={DISCOUNT_FIELDS}
+          initial={dialog.row ?? { type: 'percentage', status: 'active', minQuantity: 1 }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (values.validFrom && values.validTo && values.validTo < values.validFrom) throw new Error('The discount must end on or after it starts')
+            if (values.type === 'percentage' && Number(values.value) > 100) throw new Error('A percentage discount cannot exceed 100%')
+            if (dialog.row) await salesConfigService.updateDiscount(dialog.row.id, values)
+            else await salesConfigService.createDiscount(values)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {viewing && (
+        <ViewDialog title={viewing.name} subtitle={viewing.code} onClose={() => setViewing(null)}>
+          <DetailRows
+            rows={[
+              ['Type', viewing.type],
+              ['Value', viewing.type === 'percentage' ? `${viewing.value}%` : `₹${viewing.value.toLocaleString('en-IN')}`],
+              ['Minimum quantity', viewing.minQuantity],
+              ['Minimum line value', viewing.minOrderValue ? `₹${viewing.minOrderValue.toLocaleString('en-IN')}` : ''],
+              ['Maximum discount', viewing.maxDiscount ? `₹${viewing.maxDiscount.toLocaleString('en-IN')}` : ''],
+              ['Products', viewing.applicableProducts.length ? viewing.applicableProducts.join(', ') : 'All products'],
+              ['Category', viewing.category],
+              ['Valid', `${viewing.validFrom ? String(viewing.validFrom).slice(0, 10) : 'open'} to ${viewing.validTo ? String(viewing.validTo).slice(0, 10) : 'open'}`],
+              ['Usage', `${viewing.usageCount}${viewing.usageLimit ? ` of ${viewing.usageLimit}` : ''}`],
+              ['Status', viewing.status],
+            ]}
+          />
+        </ViewDialog>
       )}
     </div>
   )

@@ -15,6 +15,28 @@ import {
   Plus
 } from 'lucide-react';
 import { salesConfigService } from '@/services/sales-config.service';
+import apiClient from '@/lib/api-client';
+import { exportToCsv } from '@/lib/export';
+import RecordDialog, { Field } from '@/components/sales/RecordDialog';
+import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog';
+
+const ITEM_FIELDS = (editing: boolean): Field[] => [
+  { key: 'productCode', label: 'Product code', required: true, readOnly: editing, help: 'The item code quotations and orders use' },
+  { key: 'productName', label: 'Product name', required: true },
+  { key: 'category', label: 'Category' },
+  { key: 'unit', label: 'Unit', placeholder: 'Nos' },
+  { key: 'basePrice', label: 'Base (list) price ₹', type: 'number', min: 0 },
+  { key: 'currentPrice', label: 'Current price ₹', type: 'number', required: true, min: 0.01 },
+  { key: 'effectiveFrom', label: 'Effective from', type: 'date' },
+  { key: 'moq', label: 'Minimum order qty', type: 'number', min: 0, step: 1 },
+];
+
+interface QuantityBreak {
+  minQuantity: number;
+  maxQuantity: number;
+  discountPercentage: number;
+  pricePerUnit?: number;
+}
 
 interface PriceListItem {
   id: string;
@@ -39,6 +61,25 @@ export default function PriceListsPage() {
   const [priceList, setPriceList] = useState<PriceListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [dialog, setDialog] = useState<{ row?: PriceListItem } | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [viewing, setViewing] = useState<PriceListItem | null>(null);
+  const [breaks, setBreaks] = useState<QuantityBreak[] | null>(null);
+  const [breaksError, setBreaksError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const openView = async (p: PriceListItem) => {
+    setViewing(p);
+    setBreaks(null);
+    setBreaksError(null);
+    try {
+      const res = await apiClient.get<QuantityBreak[]>(`/sales/orders/pricing/quantity-breaks/${encodeURIComponent(p.productCode || p.id)}`);
+      setBreaks(Array.isArray(res.data) ? res.data : []);
+    } catch (err: any) {
+      setBreaksError(err?.response?.data?.message || err?.message || 'Could not load the quantity breaks');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +112,7 @@ export default function PriceListsPage() {
     };
     load();
     return () => { cancelled = true; };
-  }, []);
+  }, [reloadKey]);
 
   const filteredProducts = priceList.filter(product => {
     const matchesSearch =
@@ -94,11 +135,34 @@ export default function PriceListsPage() {
       <div className="space-y-3">
         {/* Inline Header */}
         <div className="flex items-center gap-3 ml-auto justify-end">
-          <button className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">
+          <button
+            onClick={() =>
+              exportToCsv(`price-list-${new Date().toISOString().slice(0, 10)}`, filteredProducts, [
+                { key: 'productCode', label: 'Code' },
+                { key: 'productName', label: 'Product' },
+                { key: 'category', label: 'Category' },
+                { key: 'unit', label: 'Unit' },
+                { key: 'basePrice', label: 'Base price' },
+                { key: 'currentPrice', label: 'Current price' },
+                { key: 'priceChangePercent', label: 'Last change %' },
+                { key: 'effectiveFrom', label: 'Effective from' },
+                { key: 'moq', label: 'MOQ' },
+              ])
+            }
+            disabled={filteredProducts.length === 0}
+            className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors disabled:opacity-50"
+          >
             Export Price List
           </button>
-          <button className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-colors flex items-center gap-2">
+          <button
+            onClick={() => setDialog({})}
+            className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors flex items-center gap-2"
+          >
             <Plus className="w-4 h-4" />
+            Add Product Price
+          </button>
+          <button onClick={() => setBulkOpen(true)} className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-colors flex items-center gap-2">
+            <TrendingUp className="w-4 h-4" />
             Update Prices
           </button>
         </div>
@@ -257,11 +321,11 @@ export default function PriceListsPage() {
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center justify-center gap-2">
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-sm">
+                        <button onClick={() => openView(product)} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-sm">
                           <Eye className="w-4 h-4 text-gray-600" />
                           <span className="text-gray-700">View</span>
                         </button>
-                        <button className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-sm">
+                        <button onClick={() => setDialog({ row: product })} className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-gray-100 rounded-lg transition-colors text-sm">
                           <Edit className="w-4 h-4 text-indigo-600" />
                           <span className="text-indigo-700">Edit</span>
                         </button>
@@ -282,6 +346,93 @@ export default function PriceListsPage() {
           </div>
         )}
       </div>
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.productName}` : 'New product price'}
+          fields={ITEM_FIELDS(Boolean(dialog.row))}
+          initial={dialog.row ?? { unit: 'Nos', effectiveFrom: new Date().toISOString().slice(0, 10) }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (dialog.row) await salesConfigService.updatePriceListItem(dialog.row.id, values);
+            else await salesConfigService.createPriceListItem({ ...values, status: 'active' });
+            setDialog(null);
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {bulkOpen && (
+        <RecordDialog
+          title="Update prices"
+          subtitle="Moves the current price of every active product by a percentage"
+          fields={[
+            { key: 'percent', label: 'Change %', type: 'number', required: true, min: -99, max: 500, help: 'e.g. 5 to raise by 5%, -3 to lower by 3%' },
+            { key: 'category', label: 'Category', type: 'select', options: categories.filter(Boolean).map((c) => ({ value: c, label: c })), help: 'Leave empty for all categories' },
+            { key: 'effectiveFrom', label: 'Effective from', type: 'date', required: true },
+          ]}
+          initial={{ effectiveFrom: new Date().toISOString().slice(0, 10) }}
+          submitLabel="Apply"
+          onClose={() => setBulkOpen(false)}
+          onSave={async (values) => {
+            try {
+              const res = await apiClient.post<{ updated: number }>('/sales/pricing/lists/bulk-update', values);
+              setNotice(`${res.data.updated} prices updated`);
+            } catch (err: any) {
+              const m = err?.response?.data?.message;
+              throw new Error(Array.isArray(m) ? m.join('; ') : m || err?.message || 'Could not update the prices');
+            }
+            setBulkOpen(false);
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+      {notice && (
+        <div className="fixed bottom-4 right-4 z-40 bg-green-600 text-white text-sm px-4 py-2 rounded-lg shadow-lg">
+          {notice}
+          <button onClick={() => setNotice(null)} className="ml-3 underline">OK</button>
+        </div>
+      )}
+      {viewing && (
+        <ViewDialog title={viewing.productName} subtitle={viewing.productCode} onClose={() => setViewing(null)}>
+          <DetailRows
+            rows={[
+              ['Category', viewing.category],
+              ['Unit', viewing.unit],
+              ['Base price', `₹${viewing.basePrice.toLocaleString('en-IN')}`],
+              ['Current price', `₹${viewing.currentPrice.toLocaleString('en-IN')}`],
+              ['Last change', viewing.priceChange ? `${viewing.priceChange > 0 ? '+' : ''}₹${viewing.priceChange.toLocaleString('en-IN')} (${viewing.priceChangePercent}%)` : 'None'],
+              ['Effective from', viewing.effectiveFrom ? String(viewing.effectiveFrom).slice(0, 10) : ''],
+              ['Minimum order qty', viewing.moq || ''],
+            ]}
+          />
+          <h3 className="font-semibold text-gray-900 mt-4 mb-2">Quantity breaks</h3>
+          {breaksError ? (
+            <p className="text-red-600">{breaksError}</p>
+          ) : breaks === null ? (
+            <p className="text-gray-500">Loading…</p>
+          ) : breaks.length === 0 ? (
+            <p className="text-gray-500">No volume discounts apply to this product.</p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-gray-500">
+                  <th className="py-1">Quantity</th>
+                  <th className="py-1 text-right">Discount</th>
+                  <th className="py-1 text-right">Unit price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {breaks.map((b, i) => (
+                  <tr key={i} className="border-t">
+                    <td className="py-1">{b.minQuantity}{b.maxQuantity && b.maxQuantity < 1e9 ? `–${b.maxQuantity}` : '+'}</td>
+                    <td className="py-1 text-right">{b.discountPercentage}%</td>
+                    <td className="py-1 text-right">{b.pricePerUnit !== undefined ? `₹${b.pricePerUnit.toLocaleString('en-IN')}` : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </ViewDialog>
+      )}
     </div>
   );
 }

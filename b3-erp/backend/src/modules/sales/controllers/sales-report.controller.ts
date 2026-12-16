@@ -1,39 +1,26 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { GenerateSalesReportDto } from '../dto/sales-report.dto';
 import { SalesReportService } from '../services/sales-report.service';
-import { SalesReport } from '../entities/sales-report.entity';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/analytics/reports')
 export class SalesReportController {
   constructor(private readonly service: SalesReportService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string) {
-    return this.service.findAll(companyId);
+  findAll() {
+    return this.service.findAll();
   }
 
+  /** The report with its table. */
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);
   }
 
+  /** Generates a report from the booked orders in the date range. */
   @Post()
-  create(@Body(new EntityBodyPipe(SalesReport)) data: Partial<SalesReport>) {
-    return this.service.create(data);
-  }
-
-  @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SalesReport)) data: Partial<SalesReport>) {
-    return this.service.update(id, data);
+  generate(@Body() dto: GenerateSalesReportDto) {
+    return this.service.generate(dto);
   }
 
   @Delete(':id')

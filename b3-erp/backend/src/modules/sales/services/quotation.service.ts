@@ -10,6 +10,8 @@ import { nextDocumentNumber } from '../../../common/numbering';
 import { OrderService } from './order.service';
 import { OrderStatus } from '../entities/order.entity';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 @Injectable()
 export class QuotationService {
     private readonly MARGIN_WARNING_THRESHOLD = 0.25; // 25% for Warning
@@ -304,7 +306,12 @@ export class QuotationService {
 
         for (const item of quotation.items) {
             // Get core item for cost data
-            const coreItem = await this.coreItemRepository.findOne({ where: { id: item.productId } });
+            // The line names its item by id, or (typed or priced lines) by code.
+            const coreItem = UUID.test(String(item.productId ?? ''))
+                ? await this.coreItemRepository.findOne({ where: { id: item.productId } })
+                : item.productCode
+                  ? await this.coreItemRepository.findOne({ where: { itemCode: item.productCode } })
+                  : null;
             const unitCost = coreItem ? Number(coreItem.averageCost || coreItem.standardCost || 0) : 0;
             item.unitCost = unitCost;
 

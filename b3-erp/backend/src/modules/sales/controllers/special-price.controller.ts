@@ -36,6 +36,12 @@ export class SpecialPriceController {
     return this.service.update(id, data);
   }
 
+  /** Approves a pending special price; pricing applies it from then on. */
+  @Post(':id/approve')
+  approve(@Param('id') id: string) {
+    return this.service.approve(id);
+  }
+
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.service.remove(id);

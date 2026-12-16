@@ -1,8 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Customer } from '../../core/entities/customer.entity';
+import { Item } from '../../core/entities/item.entity';
 import { Discount } from '../entities/discount.entity';
 import { PriceListItem as PriceListItemEntity } from '../entities/price-list-item.entity';
 import { Promotion as PromotionEntity } from '../entities/promotion.entity';
@@ -67,6 +68,25 @@ export interface PriceListItem {
   version: number;
 }
 
+/** One document line priced from the price list (or not, when it has no list price). */
+export interface PricedLine {
+  productCode: string;
+  quantity: number;
+  /** False when the product has no active list price: the user prices it by hand. */
+  priced: boolean;
+  message?: string;
+  productName?: string;
+  unit?: string;
+  /** Core item behind the product code, for cost and stock. */
+  itemId?: string;
+  unitCost?: number;
+  listPrice?: number;
+  netPrice?: number;
+  /** (list - net) / list, in percent: what the line's discount field carries. */
+  discountPercent?: number;
+  breakdown?: PriceCalculation['breakdown'];
+}
+
 export interface MarginValidation {
   isValid: boolean;
   actualMargin: number;
@@ -88,7 +108,62 @@ export class PricingService {
     @InjectRepository(Customer)
     private readonly customers: Repository<Customer>,
     private readonly config: ConfigService,
+    @Optional()
+    @InjectRepository(Item)
+    private readonly items?: Repository<Item>,
   ) {}
+
+  /**
+   * Prices the lines of a quotation or order for a customer: list price, then
+   * the customer's special price, volume discount and live promotions. A line
+   * whose product has no active list price comes back unpriced, not as an error.
+   */
+  async priceLines(
+    customerId: string,
+    lines: Array<{ productCode: string; quantity: number }>,
+    date: Date = new Date(),
+  ): Promise<PricedLine[]> {
+    const out: PricedLine[] = [];
+    for (const line of lines) {
+      const code = String(line.productCode ?? '').trim();
+      // (customerId may be a customer name: special prices are keyed by name.)
+      const quantity = Number(line.quantity);
+      const base: PricedLine = { productCode: code, quantity, priced: false };
+      const core = code && this.items
+        ? await this.items.findOne({ where: { itemCode: code } }).catch(() => null)
+        : null;
+      if (core) {
+        Object.assign(base, {
+          itemId: core.id,
+          productName: core.itemName,
+          unitCost: num(core.averageCost) || num(core.standardCost) || undefined,
+        });
+      }
+      if (!code || !(quantity > 0)) {
+        out.push({ ...base, message: 'Give a product code and a quantity' });
+        continue;
+      }
+      try {
+        const item = await this.findPriceListItem(code, date);
+        const calc = await this.calculatePrice(code, quantity, customerId, date);
+        const list = calc.basePrice;
+        out.push({
+          ...base,
+          priced: true,
+          productName: item.productName || base.productName,
+          unit: item.unit,
+          listPrice: list,
+          netPrice: calc.finalPrice,
+          discountPercent: list > 0 ? Math.round(((list - calc.finalPrice) / list) * 10000) / 100 : 0,
+          breakdown: calc.breakdown,
+        });
+      } catch (err) {
+        if (!(err instanceof NotFoundException)) throw err;
+        out.push({ ...base, message: `No active list price for ${code}` });
+      }
+    }
+    return out;
+  }
 
   /** Minimum gross margin %, from SALES_MINIMUM_MARGIN_PERCENT (default 15). */
   private get minimumMarginThreshold(): number {

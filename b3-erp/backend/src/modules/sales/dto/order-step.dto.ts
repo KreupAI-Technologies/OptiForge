@@ -1,6 +1,6 @@
 import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
 
-/** Details for one fulfilment step (ship needs a carrier or tracking number, cancel a reason). */
+/** Details for one fulfilment step (confirm needs the customer PO, ship a carrier or tracking number, cancel a reason). */
 export class OrderStepDto {
   @IsOptional()
   @IsString()
@@ -25,4 +25,10 @@ export class OrderStepDto {
   @IsString()
   @MaxLength(500)
   reason?: string;
+
+  /** Customer PO number, for confirm. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  poNumber?: string;
 }

@@ -1,929 +1,475 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { MasterDataService, MDCustomer } from '@/services/master-data.service';
-import {
-  Save,
-  Send,
-  X,
-  Plus,
-  Trash2,
-  Search,
-  Calendar,
-  User,
-  Building2,
-  FileText,
-  DollarSign,
-  Percent,
-  Calculator,
-  Package,
-  ArrowLeft,
-  Copy,
-  Eye,
-  Upload,
-  Download,
-  ShoppingCart,
-  Truck,
-  CreditCard
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Calculator, Copy, Download, Eye, FileText, Package, Save, ShoppingCart, Truck, Upload, User, X } from 'lucide-react';
+import apiClient from '@/lib/api-client';
+import { exportToCsv } from '@/lib/export';
+import { quotationService, Quotation } from '@/services/quotation.service';
+import { SalesFulfilmentService } from '@/services/sales-fulfilment.service';
+import { salesConfigService, ShippingMethodDto } from '@/services/sales-config.service';
+import CustomerPicker from '@/components/sales/document/CustomerPicker';
+import SalesLinesEditor from '@/components/sales/document/SalesLinesEditor';
+import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
+import { DocLine, documentTotals, lineErrors, newLine, parseLinesCsv } from '@/components/sales/document/lines';
+import { printSalesDocument } from '@/components/sales/document/print';
+import ViewDialog from '@/components/sales/ViewDialog';
 
-interface OrderItem {
-  id: string;
-  productCode: string;
-  productName: string;
-  description: string;
-  quantity: number;
-  unit: string;
-  unitPrice: number;
-  discount: number;
-  discountType: 'percent' | 'amount';
-  tax: number;
-  taxType: string;
-  lineTotal: number;
+const today = () => new Date().toISOString().slice(0, 10);
+const inDays = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+const money = (v: number) => v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function apiMessage(err: unknown, fallback: string): string {
+  const e = err as any;
+  const m = e?.response?.data?.message;
+  return (Array.isArray(m) ? m.join('; ') : m) || e?.message || fallback;
 }
 
-interface Customer {
-  id: string;
-  name: string;
-  company: string;
-  email: string;
-  phone: string;
-  billingAddress: string;
-  shippingAddress: string;
+interface Address {
+  addressLine1: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+}
+const emptyAddress = (): Address => ({ addressLine1: '', city: '', state: '', postalCode: '', country: 'India' });
+
+/** Accepted quotations become orders through the quotation's own conversion. */
+function FromQuotationDialog({ onClose }: { onClose: () => void }) {
+  const router = useRouter();
+  const [rows, setRows] = useState<Quotation[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  useEffect(() => {
+    quotationService
+      .getAllQuotations({ status: 'Accepted' })
+      .then((r) => setRows(r.data))
+      .catch((err) => setError(apiMessage(err, 'Could not load the quotations')));
+  }, []);
+  const convert = async (q: Quotation) => {
+    setBusy(q.id);
+    setError(null);
+    try {
+      const r = await quotationService.convertToOrder(q.id);
+      router.push(`/sales/orders/${r.orderId}`);
+    } catch (err) {
+      setError(apiMessage(err, 'Could not convert the quotation'));
+      setBusy(null);
+    }
+  };
+  return (
+    <ViewDialog title="Order from an accepted quotation" subtitle="The order takes the quotation's customer, lines and agreed prices" onClose={onClose} wide>
+      {error && <p className="text-red-600 mb-2">{error}</p>}
+      {!rows ? (
+        !error && <p className="text-gray-500">Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-gray-500">No accepted quotations are waiting to become orders.</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-gray-500">
+              <th className="py-1">Quotation</th>
+              <th className="py-1">Customer</th>
+              <th className="py-1 text-right">Total</th>
+              <th className="py-1" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((q) => (
+              <tr key={q.id} className="border-t">
+                <td className="py-1">{q.quotationNumber}</td>
+                <td className="py-1">{q.customerName}</td>
+                <td className="py-1 text-right">₹{money(Number(q.totalAmount) || 0)}</td>
+                <td className="py-1 text-right">
+                  <button type="button" disabled={busy !== null} onClick={() => convert(q)} className="px-3 py-1 rounded bg-blue-600 text-white text-xs disabled:opacity-50">
+                    {busy === q.id ? 'Creating…' : 'Create order'}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </ViewDialog>
+  );
 }
 
 export default function CreateSalesOrderPage() {
-  const customersSeed: Customer[] = [
-    {
-      id: 'CUST-001',
-      name: 'Rajesh Sharma',
-      company: 'Tech Innovations Pvt Ltd',
-      email: 'rajesh@techinnovations.com',
-      phone: '+91 98765 43210',
-      billingAddress: '123 Industrial Area, Phase 1, Mumbai, Maharashtra 400001',
-      shippingAddress: '123 Industrial Area, Phase 1, Mumbai, Maharashtra 400001'
-    },
-    {
-      id: 'CUST-002',
-      name: 'Priya Menon',
-      company: 'Manufacturing Solutions Inc',
-      email: 'priya.menon@mansol.com',
-      phone: '+91 98123 45678',
-      billingAddress: '456 Tech Park, Whitefield, Bangalore, Karnataka 560066',
-      shippingAddress: '789 Warehouse Complex, Electronic City, Bangalore, Karnataka 560100'
-    },
-    {
-      id: 'CUST-003',
-      name: 'Amit Kumar',
-      company: 'Industrial Automation Ltd',
-      email: 'amit@indauto.com',
-      phone: '+91 97654 32109',
-      billingAddress: '789 Export Zone, Noida, Uttar Pradesh 201301',
-      shippingAddress: '789 Export Zone, Noida, Uttar Pradesh 201301'
-    },
-    {
-      id: 'CUST-004',
-      name: 'Sneha Patel',
-      company: 'Global Machinery Corp',
-      email: 'sneha.p@globalmach.com',
-      phone: '+91 98234 56789',
-      billingAddress: '321 Industrial Estate, Ahmedabad, Gujarat 380015',
-      shippingAddress: '654 Distribution Center, Gandhinagar, Gujarat 382010'
-    }
-  ];
-
-  const [customers, setCustomers] = useState<Customer[]>(customersSeed);
-  const [customersLoading, setCustomersLoading] = useState(false);
-
-  const [orderNumber, setOrderNumber] = useState('SO-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'));
-  const [orderDate, setOrderDate] = useState(new Date().toISOString().split('T')[0]);
-  const [expectedDeliveryDate, setExpectedDeliveryDate] = useState(
-    new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  );
-  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
-  const [showCustomerSearch, setShowCustomerSearch] = useState(false);
-  const [customerSearchTerm, setCustomerSearchTerm] = useState('');
-  const [paymentTerms, setPaymentTerms] = useState('net_30');
+  const router = useRouter();
+  const masters = useSalesMasters();
+  const [shippingMethods, setShippingMethods] = useState<ShippingMethodDto[]>([]);
+  const [customer, setCustomer] = useState<DocCustomer | null>(null);
+  const [contactPerson, setContactPerson] = useState('');
+  const [orderDate, setOrderDate] = useState(today());
+  const [deliveryDate, setDeliveryDate] = useState(inDays(15));
+  const [poNumber, setPoNumber] = useState('');
+  const [paymentTerms, setPaymentTerms] = useState('');
   const [deliveryTerms, setDeliveryTerms] = useState('');
   const [shippingMethod, setShippingMethod] = useState('');
   const [priority, setPriority] = useState<'normal' | 'high' | 'urgent'>('normal');
+  const [shipTo, setShipTo] = useState<Address>(emptyAddress());
+  const [billSame, setBillSame] = useState(true);
+  const [billTo, setBillTo] = useState<Address>(emptyAddress());
   const [notes, setNotes] = useState('');
-  const [termsAndConditions, setTermsAndConditions] = useState('');
-  const [documents, setDocuments] = useState<{
-    po?: File;
-    specs?: File;
-    drawings?: File;
-    others: File[];
-  }>({ others: [] });
-  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+  const [terms, setTerms] = useState('');
+  const [lines, setLines] = useState<DocLine[]>([newLine()]);
+  const [saving, setSaving] = useState<'draft' | 'confirm' | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [fromQuotation, setFromQuotation] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setCustomersLoading(true);
-    MasterDataService.getCustomers().then((live) => {
-      if (live.length > 0) {
-        setCustomers(live.map((c: MDCustomer): Customer => ({
-          id: c.id,
-          name: c.customerName || c.name || c.customerCode || c.id,
-          company: c.customerName || c.name || '',
-          email: c.email || '',
-          phone: c.phone || '',
-          billingAddress: '',
-          shippingAddress: '',
-        })));
-      }
-      setCustomersLoading(false);
-    });
+    salesConfigService
+      .getShippingMethods()
+      .then((rows) => setShippingMethods(rows.filter((r) => r.status === 'active')))
+      .catch((err) => setErrors((e) => [...e, `Shipping methods: ${apiMessage(err, 'failed')}`]));
   }, []);
 
-  const [items, setItems] = useState<OrderItem[]>([
-    {
-      id: '1',
-      productCode: '',
-      productName: '',
-      description: '',
-      quantity: 1,
-      unit: 'pcs',
-      unitPrice: 0,
-      discount: 0,
-      discountType: 'percent',
-      tax: 18,
-      taxType: 'GST',
-      lineTotal: 0
-    }
-  ]);
+  useEffect(() => {
+    if (paymentTerms || !masters.paymentTerms.length) return;
+    setPaymentTerms((masters.paymentTerms.find((t) => t.isDefault) ?? masters.paymentTerms[0]).name);
+  }, [masters.paymentTerms, paymentTerms]);
 
-  const filteredCustomers = customers.filter(
-    (customer) =>
-      customer.name.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-      customer.company.toLowerCase().includes(customerSearchTerm.toLowerCase()) ||
-      customer.email.toLowerCase().includes(customerSearchTerm.toLowerCase())
-  );
+  // Opened from a customer record with ?customerId=…
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('customerId');
+    if (!id || customer) return;
+    const c = masters.customers.find((x) => x.id === id);
+    if (c) pickCustomer(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [masters.customers]);
 
-  const calculateLineTotal = (item: OrderItem): number => {
-    let subtotal = item.quantity * item.unitPrice;
-
-    // Apply discount
-    if (item.discountType === 'percent') {
-      subtotal = subtotal - (subtotal * item.discount / 100);
-    } else {
-      subtotal = subtotal - item.discount;
-    }
-
-    // Apply tax
-    const taxAmount = subtotal * (item.tax / 100);
-
-    return subtotal + taxAmount;
+  const pickCustomer = (c: DocCustomer | null) => {
+    setCustomer(c);
+    setContactPerson(c?.contactPerson ?? '');
+    if (c?.paymentTerms) setPaymentTerms(c.paymentTerms);
+    if (c && !shipTo.addressLine1 && !shipTo.city) setShipTo({ ...emptyAddress(), city: c.location, state: c.region });
   };
 
-  const updateItem = (index: number, field: keyof OrderItem, value: any) => {
-    const newItems = [...items];
-    newItems[index] = { ...newItems[index], [field]: value };
-    newItems[index].lineTotal = calculateLineTotal(newItems[index]);
-    setItems(newItems);
+  const totals = documentTotals(lines);
+  const filled = lines.filter((l) => l.productName.trim() || l.productCode.trim());
+
+  const validate = (mode: 'draft' | 'confirm'): string[] => {
+    const e: string[] = [];
+    if (!customer) e.push('Pick the customer');
+    if (customer?.salesBlock) e.push(`${customer.name} is blocked for sales`);
+    if (deliveryDate && deliveryDate < orderDate) e.push('The requested delivery must be on or after the order date');
+    if (mode === 'confirm' && !poNumber.trim()) e.push("Give the customer's PO number to confirm the order");
+    if (mode === 'confirm' && !shipTo.addressLine1.trim()) e.push('Give the delivery address to confirm the order');
+    return [...e, ...lineErrors(lines)];
   };
 
-  const addItem = () => {
-    setItems([
-      ...items,
-      {
-        id: (items.length + 1).toString(),
-        productCode: '',
-        productName: '',
-        description: '',
-        quantity: 1,
-        unit: 'pcs',
-        unitPrice: 0,
-        discount: 0,
-        discountType: 'percent',
-        tax: 18,
-        taxType: 'GST',
-        lineTotal: 0
-      }
-    ]);
-  };
-
-  const removeItem = (index: number) => {
-    if (items.length > 1) {
-      setItems(items.filter((_, i) => i !== index));
-    }
-  };
-
-  const calculateSubtotal = () => {
-    return items.reduce((sum, item) => {
-      return sum + (item.quantity * item.unitPrice);
-    }, 0);
-  };
-
-  const calculateTotalDiscount = () => {
-    return items.reduce((sum, item) => {
-      const lineSubtotal = item.quantity * item.unitPrice;
-      if (item.discountType === 'percent') {
-        return sum + (lineSubtotal * item.discount / 100);
-      }
-      return sum + item.discount;
-    }, 0);
-  };
-
-  const calculateTotalTax = () => {
-    return items.reduce((sum, item) => {
-      let lineSubtotal = item.quantity * item.unitPrice;
-      if (item.discountType === 'percent') {
-        lineSubtotal = lineSubtotal - (lineSubtotal * item.discount / 100);
-      } else {
-        lineSubtotal = lineSubtotal - item.discount;
-      }
-      return sum + (lineSubtotal * item.tax / 100);
-    }, 0);
-  };
-
-  const calculateGrandTotal = () => {
-    return items.reduce((sum, item) => sum + item.lineTotal, 0);
-  };
-
-  const handleFileUpload = (type: 'po' | 'specs' | 'drawings' | 'others', file: File | null) => {
-    if (!file) return;
-
-    if (type === 'others') {
-      setDocuments({ ...documents, others: [...documents.others, file] });
-    } else {
-      setDocuments({ ...documents, [type]: file });
-    }
-  };
-
-  const removeDocument = (type: 'po' | 'specs' | 'drawings' | 'others', index?: number) => {
-    if (type === 'others' && index !== undefined) {
-      const newOthers = documents.others.filter((_, i) => i !== index);
-      setDocuments({ ...documents, others: newOthers });
-    } else if (type !== 'others') {
-      const newDocs = { ...documents };
-      delete newDocs[type];
-      setDocuments(newDocs);
-    }
-  };
-
-  const handleSave = (action: 'draft' | 'confirm') => {
-    // Validate mandatory documents before confirming
-    if (action === 'confirm' && !documents.po) {
-      setUploadErrors(['PO document is required to confirm the order']);
+  const save = async (mode: 'draft' | 'confirm') => {
+    const e = validate(mode);
+    setErrors(e);
+    if (e.length) return;
+    setSaving(mode);
+    let id: string;
+    let number = '';
+    try {
+      const res = await apiClient.post('/sales/orders', {
+        customerId: customer!.id,
+        customerName: customer!.name,
+        contactPerson,
+        contactEmail: customer!.email,
+        contactPhone: customer!.phone,
+        orderDate: new Date(`${orderDate}T00:00:00`).toISOString(),
+        requestedDeliveryDate: deliveryDate || undefined,
+        poNumber: poNumber.trim() || undefined,
+        paymentTerms,
+        deliveryTerms,
+        shippingMethod: shippingMethod || undefined,
+        priority,
+        shippingAddress: shipTo,
+        billingAddress: billSame ? shipTo : billTo,
+        specialInstructions: notes || undefined,
+        customerNotes: terms || undefined,
+        items: filled.map((l) => ({
+          id: '', // new line: the order assigns its own id
+          itemId: l.productId ?? '',
+          itemCode: l.productCode.trim(),
+          itemName: l.productName.trim(),
+          description: l.description,
+          quantity: Number(l.quantity),
+          unit: l.unit || 'Nos',
+          unitPrice: Number(l.unitPrice),
+          discount: Number(l.discountPercent) || 0,
+          discountType: 'percentage',
+          taxRate: Number(l.taxRate) || 0,
+          taxAmount: 0,
+          lineTotal: 0,
+        })),
+      });
+      id = res.data.id;
+      number = res.data.orderNumber;
+    } catch (err) {
+      setErrors([apiMessage(err, 'Could not save the order')]);
+      setSaving(null);
       return;
     }
-
-    setUploadErrors([]);
-    console.log('Saving order:', {
-      orderNumber,
-      customer: selectedCustomer,
-      items,
-      documents,
-      action
-    });
-    // Add save logic here
+    if (mode === 'confirm') {
+      try {
+        await SalesFulfilmentService.advance(id, 'confirm', { poNumber: poNumber.trim() });
+      } catch (err) {
+        setErrors([`Saved as draft ${number} but not confirmed: ${err instanceof Error ? err.message : 'failed'}`]);
+        setSaving(null);
+        setTimeout(() => router.push(`/sales/orders/${id}`), 2500);
+        return;
+      }
+    }
+    router.push(`/sales/orders/${id}`);
   };
 
-  const getPriorityColor = (p: string) => {
-    switch (p) {
-      case 'urgent': return 'bg-red-100 text-red-700 border-red-300';
-      case 'high': return 'bg-orange-100 text-orange-700 border-orange-300';
-      default: return 'bg-blue-100 text-blue-700 border-blue-300';
+  const preview = () => {
+    try {
+      printSalesDocument({
+        title: 'Sales order',
+        watermark: 'DRAFT: not yet saved',
+        party: customer?.name ?? '(no customer picked)',
+        partyLines: [contactPerson, [shipTo.addressLine1, shipTo.city, shipTo.state, shipTo.postalCode].filter(Boolean).join(', ')],
+        meta: [
+          ['Order date', orderDate],
+          ['Customer PO', poNumber],
+          ['Requested delivery', deliveryDate],
+          ['Payment terms', paymentTerms],
+          ['Delivery terms', deliveryTerms],
+          ['Shipping', shippingMethod],
+          ['Priority', priority],
+        ],
+        currency: 'INR',
+        lines,
+        notes,
+        terms,
+      });
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : 'Could not open the preview']);
     }
   };
 
+  const importCsv = async (file: File) => {
+    try {
+      const imported = parseLinesCsv(await file.text(), 18);
+      setLines((cur) => [...cur.filter((l) => l.productName.trim() || l.productCode.trim()), ...imported]);
+      setErrors([]);
+    } catch (err) {
+      setErrors([`Import: ${err instanceof Error ? err.message : 'could not read the file'}`]);
+    }
+  };
+
+  const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
+  const addressFields = (a: Address, set: (a: Address) => void) => (
+    <div className="grid grid-cols-2 gap-2">
+      <input className={`${input} col-span-2`} placeholder="Address" value={a.addressLine1} onChange={(e) => set({ ...a, addressLine1: e.target.value })} />
+      <input className={input} placeholder="City" value={a.city} onChange={(e) => set({ ...a, city: e.target.value })} />
+      <input className={input} placeholder="State" value={a.state} onChange={(e) => set({ ...a, state: e.target.value })} />
+      <input className={input} placeholder="PIN code" value={a.postalCode} onChange={(e) => set({ ...a, postalCode: e.target.value })} />
+      <input className={input} placeholder="Country" value={a.country} onChange={(e) => set({ ...a, country: e.target.value })} />
+    </div>
+  );
+
   return (
-    <div className="w-full h-full px-4 py-2">
-      <div className="space-y-3">
-        {/* Inline Header with Actions */}
-        <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={() => window.history.back()}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
+    <div className="w-full h-full px-4 py-2 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
+          <ArrowLeft className="w-5 h-5 text-gray-700" />
+        </button>
+        <h1 className="text-xl font-bold text-gray-900 mr-auto">New sales order</h1>
+        <button onClick={preview} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm">
+          <Eye className="w-4 h-4" /> Preview
+        </button>
+        <button onClick={() => save('draft')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm disabled:opacity-50">
+          <Save className="w-4 h-4" /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
+        </button>
+        <button onClick={() => save('confirm')} disabled={saving !== null} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm disabled:opacity-50">
+          <ShoppingCart className="w-4 h-4" /> {saving === 'confirm' ? 'Confirming…' : 'Confirm Order'}
+        </button>
+      </div>
+
+      {(errors.length > 0 || masters.errors.length > 0) && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
+          <ul className="list-disc pl-4">
+            {[...errors, ...masters.errors].map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+          <button onClick={() => setErrors([])} aria-label="Dismiss" className="self-start">
+            <X className="w-4 h-4" />
           </button>
-          <div className="flex items-center gap-3 ml-auto">
-            <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition-colors">
-              <Eye className="w-4 h-4" />
-              Preview
-            </button>
-            <button
-              onClick={() => handleSave('draft')}
-              className="flex items-center gap-2 px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 transition-colors"
-            >
-              <Save className="w-4 h-4" />
-              Save as Draft
-            </button>
-            <button
-              onClick={() => handleSave('confirm')}
-              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <ShoppingCart className="w-4 h-4" />
-              Confirm Order
-            </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
+        <div className="xl:col-span-2 space-y-3">
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <FileText className="w-4 h-4 text-blue-600" /> Order details
+            </h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+              <label>
+                <span className="text-xs text-gray-600">Number</span>
+                <input className={`${input} bg-gray-50`} value="Assigned on save" readOnly />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Order date</span>
+                <input type="date" className={input} value={orderDate} onChange={(e) => setOrderDate(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Requested delivery</span>
+                <input type="date" className={input} value={deliveryDate} min={orderDate} onChange={(e) => setDeliveryDate(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Customer PO number</span>
+                <input className={input} value={poNumber} placeholder="Needed to confirm" onChange={(e) => setPoNumber(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Payment terms</span>
+                <select className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)}>
+                  {paymentTerms && !masters.paymentTerms.some((t) => t.name === paymentTerms) && <option>{paymentTerms}</option>}
+                  {masters.paymentTerms.map((t) => (
+                    <option key={t.id} value={t.name}>
+                      {t.name}
+                      {t.isDefault ? ' (default)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Delivery terms</span>
+                <input className={input} value={deliveryTerms} placeholder="DAP site" onChange={(e) => setDeliveryTerms(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Shipping method</span>
+                <select className={input} value={shippingMethod} onChange={(e) => setShippingMethod(e.target.value)}>
+                  <option value="">—</option>
+                  {shippingMethods.map((m) => (
+                    <option key={m.id} value={m.name}>
+                      {m.name}
+                      {m.carrier ? ` (${m.carrier})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Priority</span>
+                <select className={input} value={priority} onChange={(e) => setPriority(e.target.value as typeof priority)}>
+                  <option value="normal">Normal</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <User className="w-4 h-4 text-blue-600" /> Customer
+            </h2>
+            <CustomerPicker customers={masters.customers} value={customer} onChange={pickCustomer} />
+            {customer && (
+              <label className="block mt-2 text-sm">
+                <span className="text-xs text-gray-600">Contact person</span>
+                <input className={input} value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} />
+              </label>
+            )}
+          </section>
+
+          <section className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <Truck className="w-4 h-4 text-blue-600" /> Delivery address
+            </h2>
+            {addressFields(shipTo, setShipTo)}
+            <label className="flex items-center gap-2 mt-2">
+              <input type="checkbox" checked={billSame} onChange={(e) => setBillSame(e.target.checked)} />
+              <span>Bill to the same address</span>
+            </label>
+            {!billSame && <div className="mt-2">{addressFields(billTo, setBillTo)}</div>}
+          </section>
+
+          <section className="bg-white rounded-lg border border-gray-200 p-3">
+            <h2 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+              <Package className="w-4 h-4 text-blue-600" /> Lines
+            </h2>
+            <SalesLinesEditor
+              lines={lines}
+              onChange={setLines}
+              customer={customer}
+              date={orderDate}
+              products={masters.products}
+              taxRates={masters.taxRates}
+              currencySymbol="₹"
+            />
+          </section>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
+              <span className="font-semibold text-gray-800">Special instructions</span>
+              <textarea rows={4} className={`${input} mt-1`} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </label>
+            <label className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
+              <span className="font-semibold text-gray-800">Notes to the customer</span>
+              <textarea rows={4} className={`${input} mt-1`} value={terms} onChange={(e) => setTerms(e.target.value)} />
+            </label>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-          {/* Main Form - Left Side */}
-          <div className="xl:col-span-2 space-y-2">
-            {/* Order Details */}
-            <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
-                Order Details
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Order Number
-                  </label>
-                  <input
-                    type="text"
-                    value={orderNumber}
-                    onChange={(e) => setOrderNumber(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Calendar className="w-4 h-4 inline mr-1" />
-                    Order Date
-                  </label>
-                  <input
-                    type="date"
-                    value={orderDate}
-                    onChange={(e) => setOrderDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    <Truck className="w-4 h-4 inline mr-1" />
-                    Expected Delivery
-                  </label>
-                  <input
-                    type="date"
-                    value={expectedDeliveryDate}
-                    onChange={(e) => setExpectedDeliveryDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Priority
-                  </label>
-                  <select
-                    value={priority}
-                    onChange={(e) => setPriority(e.target.value as any)}
-                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${getPriorityColor(priority)}`}
-                  >
-                    <option value="normal">Normal</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+        <div className="space-y-3">
+          <section className="bg-white rounded-lg border border-gray-200 p-4">
+            <h2 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+              <Calculator className="w-4 h-4 text-blue-600" /> Summary
+            </h2>
+            <dl className="space-y-2 text-sm">
+              <div className="flex justify-between"><dt className="text-gray-500">Subtotal</dt><dd>₹{money(totals.gross)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Discount</dt><dd className="text-orange-600">-₹{money(totals.discount)}</dd></div>
+              <div className="flex justify-between"><dt className="text-gray-500">Tax</dt><dd>₹{money(totals.tax)}</dd></div>
+              <div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd className="text-blue-700">₹{money(totals.total)}</dd></div>
+            </dl>
+            <p className="text-xs text-gray-500 mt-3">
+              Confirming needs the customer&apos;s PO number and a delivery address; the order then waits for approval by another user before production and billing.
+            </p>
+          </section>
 
-            {/* Customer Selection */}
-            <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <User className="w-5 h-5 text-blue-600" />
-                Customer Information
-              </h2>
-
-              {!selectedCustomer ? (
-                <div className="relative">
-                  <div className="flex gap-2">
-                    <div className="flex-1 relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                      <input
-                        type="text"
-                        placeholder="Search customer by name, company, or email..."
-                        value={customerSearchTerm}
-                        onChange={(e) => {
-                          setCustomerSearchTerm(e.target.value);
-                          setShowCustomerSearch(true);
-                        }}
-                        onFocus={() => setShowCustomerSearch(true)}
-                        className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <button className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                      <Plus className="w-4 h-4 text-gray-600" />
-                      <span className="text-gray-700">Add</span>
-                    </button>
-                  </div>
-
-                  {showCustomerSearch && customerSearchTerm && (
-                    <div className="absolute z-10 w-full mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
-                      {customersLoading && (
-                        <div className="p-4 text-center text-gray-500 text-sm">Loading customers…</div>
-                      )}
-                      {!customersLoading && filteredCustomers.map((customer) => (
-                        <div
-                          key={customer.id}
-                          onClick={() => {
-                            setSelectedCustomer(customer);
-                            setShowCustomerSearch(false);
-                            setCustomerSearchTerm('');
-                          }}
-                          className="p-4 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0"
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                              {customer.name.charAt(0)}
-                            </div>
-                            <div className="flex-1">
-                              <p className="font-semibold text-gray-900">{customer.name}</p>
-                              <p className="text-sm text-gray-600">{customer.company}</p>
-                              <p className="text-xs text-gray-500 mt-1">{customer.email}</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                      {!customersLoading && filteredCustomers.length === 0 && (
-                        <div className="p-4 text-center text-gray-500">
-                          No customers found
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-3 flex-1">
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-lg">
-                        {selectedCustomer.name.charAt(0)}
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-semibold text-gray-900">{selectedCustomer.name}</p>
-                        <p className="text-sm text-gray-700 flex items-center gap-1 mt-1">
-                          <Building2 className="w-4 h-4" />
-                          {selectedCustomer.company}
-                        </p>
-                        <p className="text-sm text-gray-600 mt-2">{selectedCustomer.email}</p>
-                        <p className="text-sm text-gray-600">{selectedCustomer.phone}</p>
-                        <div className="mt-3 space-y-2">
-                          <div>
-                            <p className="text-xs font-medium text-gray-600">Billing Address</p>
-                            <p className="text-xs text-gray-600 mt-1">{selectedCustomer.billingAddress}</p>
-                          </div>
-                          <div>
-                            <p className="text-xs font-medium text-gray-600">Shipping Address</p>
-                            <p className="text-xs text-gray-600 mt-1">{selectedCustomer.shippingAddress}</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setSelectedCustomer(null)}
-                      className="p-2 hover:bg-white/50 rounded-lg transition-colors"
-                    >
-                      <X className="w-5 h-5 text-gray-600" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Line Items */}
-            <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <Package className="w-5 h-5 text-blue-600" />
-                  Order Items
-                </h2>
-                <button
-                  onClick={addItem}
-                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </button>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left text-xs font-semibold text-gray-600 pb-3 px-2">Product</th>
-                      <th className="text-left text-xs font-semibold text-gray-600 pb-3 px-2">Description</th>
-                      <th className="text-center text-xs font-semibold text-gray-600 pb-3 px-2">Qty</th>
-                      <th className="text-right text-xs font-semibold text-gray-600 pb-3 px-2">Unit Price</th>
-                      <th className="text-right text-xs font-semibold text-gray-600 pb-3 px-2">Discount</th>
-                      <th className="text-right text-xs font-semibold text-gray-600 pb-3 px-2">Tax %</th>
-                      <th className="text-right text-xs font-semibold text-gray-600 pb-3 px-2">Total</th>
-                      <th className="pb-3 px-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((item, index) => (
-                      <tr key={item.id} className="border-b border-gray-100">
-                        <td className="py-3 px-2">
-                          <input
-                            type="text"
-                            placeholder="Product name"
-                            value={item.productName}
-                            onChange={(e) => updateItem(index, 'productName', e.target.value)}
-                            className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          />
-                        </td>
-                        <td className="py-3 px-2">
-                          <input
-                            type="text"
-                            placeholder="Description"
-                            value={item.description}
-                            onChange={(e) => updateItem(index, 'description', e.target.value)}
-                            className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          />
-                        </td>
-                        <td className="py-3 px-2">
-                          <input
-                            type="number"
-                            min="1"
-                            value={item.quantity}
-                            onChange={(e) => updateItem(index, 'quantity', parseInt(e.target.value) || 1)}
-                            className="w-20 px-2 py-1.5 border border-gray-300 rounded text-sm text-center focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          />
-                        </td>
-                        <td className="py-3 px-2">
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={item.unitPrice}
-                            onChange={(e) => updateItem(index, 'unitPrice', parseFloat(e.target.value) || 0)}
-                            className="w-28 px-2 py-1.5 border border-gray-300 rounded text-sm text-right focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          />
-                        </td>
-                        <td className="py-3 px-2">
-                          <div className="flex items-center gap-1">
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={item.discount}
-                              onChange={(e) => updateItem(index, 'discount', parseFloat(e.target.value) || 0)}
-                              className="w-20 px-2 py-1.5 border border-gray-300 rounded text-sm text-right focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
-                            <select
-                              value={item.discountType}
-                              onChange={(e) => updateItem(index, 'discountType', e.target.value)}
-                              className="px-2 py-1.5 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            >
-                              <option value="percent">%</option>
-                              <option value="amount">₹</option>
-                            </select>
-                          </div>
-                        </td>
-                        <td className="py-3 px-2">
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={item.tax}
-                            onChange={(e) => updateItem(index, 'tax', parseFloat(e.target.value) || 0)}
-                            className="w-20 px-2 py-1.5 border border-gray-300 rounded text-sm text-right focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          />
-                        </td>
-                        <td className="py-3 px-2 text-right">
-                          <span className="font-semibold text-gray-900">
-                            ₹{item.lineTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                          </span>
-                        </td>
-                        <td className="py-3 px-2">
-                          <button
-                            onClick={() => removeItem(index)}
-                            disabled={items.length === 1}
-                            className="p-2 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-                          >
-                            <Trash2 className="w-4 h-4 text-red-600" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Additional Terms */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <CreditCard className="w-5 h-5 text-blue-600" />
-                  Payment
-                </h2>
-                <select
-                  value={paymentTerms}
-                  onChange={(e) => setPaymentTerms(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                >
-                  <option value="immediate">Immediate Payment</option>
-                  <option value="net_7">Net 7 Days</option>
-                  <option value="net_15">Net 15 Days</option>
-                  <option value="net_30">Net 30 Days</option>
-                  <option value="net_45">Net 45 Days</option>
-                  <option value="net_60">Net 60 Days</option>
-                  <option value="custom">Custom Terms</option>
-                </select>
-              </div>
-
-              <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                  <Truck className="w-5 h-5 text-blue-600" />
-                  Delivery
-                </h2>
-                <input
-                  type="text"
-                  placeholder="e.g., FOB, CIF, Ex-Works"
-                  value={deliveryTerms}
-                  onChange={(e) => setDeliveryTerms(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Shipping Method</h2>
-                <input
-                  type="text"
-                  placeholder="e.g., Standard, Express"
-                  value={shippingMethod}
-                  onChange={(e) => setShippingMethod(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            {/* Notes & Terms */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Internal Notes</h2>
-                <textarea
-                  placeholder="Add any internal notes for this order..."
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-
-              <div className="bg-white rounded-lg border border-gray-200 p-3">
-                <h2 className="text-lg font-semibold text-gray-900 mb-2">Terms & Conditions</h2>
-                <textarea
-                  placeholder="Enter terms and conditions..."
-                  value={termsAndConditions}
-                  onChange={(e) => setTermsAndConditions(e.target.value)}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-            </div>
-
-            {/* Document Upload Section */}
-            <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Upload className="w-5 h-5 text-blue-600" />
-                Document Upload
-              </h2>
-
-              {uploadErrors.length > 0 && (
-                <div className="mb-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                  {uploadErrors.map((error, idx) => (
-                    <p key={idx} className="text-sm text-red-700">{error}</p>
-                  ))}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {/* PO Document */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Purchase Order (PO) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 hover:border-blue-400 transition-colors">
-                    {!documents.po ? (
-                      <label className="cursor-pointer">
-                        <input
-                          type="file"
-                          accept=".pdf,.doc,.docx"
-                          onChange={(e) => handleFileUpload('po', e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <div className="text-center">
-                          <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                          <p className="text-sm text-gray-600">Click to upload PO</p>
-                          <p className="text-xs text-gray-500 mt-1">PDF, DOC, DOCX</p>
-                        </div>
-                      </label>
-                    ) : (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-5 h-5 text-blue-600" />
-                          <span className="text-sm text-gray-700 truncate">{documents.po.name}</span>
-                        </div>
-                        <button
-                          onClick={() => removeDocument('po')}
-                          className="p-1 hover:bg-red-50 rounded"
-                        >
-                          <X className="w-4 h-4 text-red-600" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Specs Document */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Technical Specifications
-                  </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 hover:border-blue-400 transition-colors">
-                    {!documents.specs ? (
-                      <label className="cursor-pointer">
-                        <input
-                          type="file"
-                          accept=".pdf,.doc,.docx"
-                          onChange={(e) => handleFileUpload('specs', e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <div className="text-center">
-                          <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                          <p className="text-sm text-gray-600">Click to upload specs</p>
-                          <p className="text-xs text-gray-500 mt-1">PDF, DOC, DOCX</p>
-                        </div>
-                      </label>
-                    ) : (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-5 h-5 text-blue-600" />
-                          <span className="text-sm text-gray-700 truncate">{documents.specs.name}</span>
-                        </div>
-                        <button
-                          onClick={() => removeDocument('specs')}
-                          className="p-1 hover:bg-red-50 rounded"
-                        >
-                          <X className="w-4 h-4 text-red-600" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Drawings Document */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Technical Drawings
-                  </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 hover:border-blue-400 transition-colors">
-                    {!documents.drawings ? (
-                      <label className="cursor-pointer">
-                        <input
-                          type="file"
-                          accept=".pdf,.dwg,.dxf"
-                          onChange={(e) => handleFileUpload('drawings', e.target.files?.[0] || null)}
-                          className="hidden"
-                        />
-                        <div className="text-center">
-                          <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                          <p className="text-sm text-gray-600">Click to upload drawings</p>
-                          <p className="text-xs text-gray-500 mt-1">PDF, DWG, DXF</p>
-                        </div>
-                      </label>
-                    ) : (
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <FileText className="w-5 h-5 text-blue-600" />
-                          <span className="text-sm text-gray-700 truncate">{documents.drawings.name}</span>
-                        </div>
-                        <button
-                          onClick={() => removeDocument('drawings')}
-                          className="p-1 hover:bg-red-50 rounded"
-                        >
-                          <X className="w-4 h-4 text-red-600" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Other Documents */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Other Documents
-                  </label>
-                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-3 hover:border-blue-400 transition-colors">
-                    <label className="cursor-pointer">
-                      <input
-                        type="file"
-                        accept=".pdf,.doc,.docx,.jpg,.png"
-                        onChange={(e) => handleFileUpload('others', e.target.files?.[0] || null)}
-                        className="hidden"
-                      />
-                      <div className="text-center">
-                        <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                        <p className="text-sm text-gray-600">Click to upload</p>
-                        <p className="text-xs text-gray-500 mt-1">Any file type</p>
-                      </div>
-                    </label>
-                    {documents.others.length > 0 && (
-                      <div className="mt-3 space-y-2">
-                        {documents.others.map((file, idx) => (
-                          <div key={idx} className="flex items-center justify-between bg-gray-50 p-2 rounded">
-                            <div className="flex items-center gap-2">
-                              <FileText className="w-4 h-4 text-blue-600" />
-                              <span className="text-xs text-gray-700 truncate">{file.name}</span>
-                            </div>
-                            <button
-                              onClick={() => removeDocument('others', idx)}
-                              className="p-1 hover:bg-red-50 rounded"
-                            >
-                              <X className="w-3 h-3 text-red-600" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <p className="text-xs text-gray-500 mt-4">
-                <span className="text-red-500">*</span> PO document is mandatory to confirm the order
-              </p>
-            </div>
-          </div>
-
-          {/* Summary - Right Side */}
-          <div className="space-y-2">
-            <div className="bg-white rounded-lg border border-gray-200 p-3 sticky top-4">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Calculator className="w-5 h-5 text-blue-600" />
-                Order Summary
-              </h2>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Subtotal</span>
-                  <span className="font-semibold text-gray-900">
-                    ₹{calculateSubtotal().toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Total Discount</span>
-                  <span className="font-semibold text-orange-600">
-                    -₹{calculateTotalDiscount().toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Total Tax</span>
-                  <span className="font-semibold text-gray-900">
-                    ₹{calculateTotalTax().toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </span>
-                </div>
-
-                <div className="border-t border-gray-200 pt-3 mt-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-base font-semibold text-gray-900">Grand Total</span>
-                    <span className="text-2xl font-bold text-blue-600">
-                      ₹{calculateGrandTotal().toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 rounded-lg p-3 mt-4">
-                  <p className="text-xs text-blue-800 font-medium">
-                    Total Items: {items.length}
-                  </p>
-                  <p className="text-xs text-blue-700 mt-1">
-                    Total Quantity: {items.reduce((sum, item) => sum + item.quantity, 0)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Actions */}
-            <div className="bg-white rounded-lg border border-gray-200 p-3">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">Quick Actions</h3>
-              <div className="space-y-2">
-                <button className="w-full flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                  <Copy className="w-4 h-4" />
-                  Copy from Quotation
-                </button>
-                <button className="w-full flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                  <Upload className="w-4 h-4" />
-                  Import Items
-                </button>
-                <button className="w-full flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm">
-                  <Download className="w-4 h-4" />
-                  Export PDF
-                </button>
-              </div>
-            </div>
-          </div>
+          <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
+            <h3 className="text-xs font-bold text-gray-500 uppercase">Tools</h3>
+            <button type="button" onClick={() => setFromQuotation(true)} className="w-full flex items-center justify-center gap-2 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs">
+              <Copy className="w-3.5 h-3.5" /> Copy from Quotation
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) importCsv(f);
+                e.target.value = '';
+              }}
+            />
+            <button type="button" onClick={() => fileRef.current?.click()} className="w-full flex items-center justify-center gap-2 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs" title="CSV with columns code, name, quantity, price, discount, tax">
+              <Upload className="w-3.5 h-3.5" /> Import Items (CSV)
+            </button>
+            <button
+              type="button"
+              disabled={filled.length === 0}
+              onClick={() =>
+                exportToCsv(`order-draft-${orderDate}`, filled, [
+                  { key: 'productCode', label: 'code' },
+                  { key: 'productName', label: 'name' },
+                  { key: 'description', label: 'description' },
+                  { key: 'quantity', label: 'quantity' },
+                  { key: 'unit', label: 'unit' },
+                  { key: 'unitPrice', label: 'price' },
+                  { key: 'discountPercent', label: 'discount' },
+                  { key: 'taxRate', label: 'tax' },
+                ])
+              }
+              className="w-full flex items-center justify-center gap-2 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-xs disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" /> Export Items (CSV)
+            </button>
+          </section>
         </div>
       </div>
+      {fromQuotation && <FromQuotationDialog onClose={() => setFromQuotation(false)} />}
     </div>
   );
 }

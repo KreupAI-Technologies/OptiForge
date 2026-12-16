@@ -1,24 +1,14 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Put,
-  Delete,
-  Body,
-  Param,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { CreateSalesTargetDto, UpdateSalesTargetDto } from '../dto/sales-target.dto';
 import { SalesTargetService } from '../services/sales-target.service';
-import { SalesTarget } from '../entities/sales-target.entity';
 
-import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/analytics/targets')
 export class SalesTargetController {
   constructor(private readonly service: SalesTargetService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string) {
-    return this.service.findAll(companyId);
+  findAll() {
+    return this.service.findAll();
   }
 
   @Get(':id')
@@ -26,14 +16,20 @@ export class SalesTargetController {
     return this.service.findOne(id);
   }
 
+  /** The booked orders counted towards the target. */
+  @Get(':id/orders')
+  contributions(@Param('id') id: string) {
+    return this.service.contributions(id);
+  }
+
   @Post()
-  create(@Body(new EntityBodyPipe(SalesTarget)) data: Partial<SalesTarget>) {
-    return this.service.create(data);
+  create(@Body() dto: CreateSalesTargetDto) {
+    return this.service.create(dto);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body(new EntityBodyPipe(SalesTarget)) data: Partial<SalesTarget>) {
-    return this.service.update(id, data);
+  update(@Param('id') id: string, @Body() dto: UpdateSalesTargetDto) {
+    return this.service.update(id, dto);
   }
 
   @Delete(':id')

@@ -4,6 +4,23 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Edit, Truck, Package, MapPin, Clock, DollarSign, CheckCircle, AlertTriangle, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService, ShippingMethodDto } from '@/services/sales-config.service'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+
+const SHIPPING_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'carrier', label: 'Carrier' },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: ['standard', 'express', 'same-day', 'freight', 'hand-delivery'].map((v) => ({ value: v, label: v })) },
+  { key: 'deliveryDays', label: 'Delivery time', placeholder: '3-5 days' },
+  { key: 'baseRate', label: 'Base rate (₹)', type: 'number', required: true, min: 0 },
+  { key: 'perKgRate', label: 'Rate per kg (₹)', type: 'number', min: 0 },
+  { key: 'minWeight', label: 'Min weight (kg)', type: 'number', min: 0 },
+  { key: 'maxWeight', label: 'Max weight (kg)', type: 'number', min: 0 },
+  { key: 'freeShippingThreshold', label: 'Free shipping above (₹)', type: 'number', min: 0 },
+  { key: 'zones', label: 'Zones', type: 'list', wide: true, placeholder: 'North, South' },
+  { key: 'applicableProducts', label: 'Applicable products', type: 'list', wide: true },
+  { key: 'insuranceIncluded', label: 'Insurance included', type: 'checkbox' },
+  { key: 'trackingAvailable', label: 'Tracking available', type: 'checkbox' },
+]
 
 interface ShippingMethod {
   id: string
@@ -31,6 +48,19 @@ export default function ShippingSettingsPage() {
   const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: ShippingMethod } | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const toggle = async (m: ShippingMethod) => {
+    setActionError(null)
+    try {
+      await salesConfigService.updateShippingMethod(m.id, { status: m.status === 'active' ? 'inactive' : 'active' })
+      setReloadKey((k) => k + 1)
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not change the status')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -72,7 +102,7 @@ export default function ShippingSettingsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const _seed: ShippingMethod[] = ([
     {
@@ -313,7 +343,7 @@ export default function ShippingSettingsPage() {
             <p className="text-sm text-gray-600 mt-1">Configure shipping methods and rates for kitchen products</p>
           </div>
         </div>
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Add Shipping Method
         </button>
@@ -502,11 +532,11 @@ export default function ShippingSettingsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
+                <button onClick={() => setDialog({ row: method })} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2">
                   <Edit className="h-4 w-4" />
                   Edit
                 </button>
-                <button className={`flex-1 px-4 py-2 rounded-lg ${
+                <button onClick={() => toggle(method)} className={`flex-1 px-4 py-2 rounded-lg ${
                   method.status === 'active'
                     ? 'bg-red-100 text-red-700 hover:bg-red-200'
                     : 'bg-green-100 text-green-700 hover:bg-green-200'
@@ -524,6 +554,22 @@ export default function ShippingSettingsPage() {
           <Truck className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No shipping methods found for selected zone</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New shipping method'}
+          fields={SHIPPING_FIELDS}
+          initial={dialog.row ?? { type: 'standard', trackingAvailable: true }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            const body = values as Partial<ShippingMethodDto>
+            if (dialog.row) await salesConfigService.updateShippingMethod(dialog.row.id, body)
+            else await salesConfigService.createShippingMethod({ ...body, status: 'active' })
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
       )}
     </div>
   )

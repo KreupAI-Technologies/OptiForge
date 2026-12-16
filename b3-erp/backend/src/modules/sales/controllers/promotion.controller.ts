@@ -21,6 +21,12 @@ export class PromotionController {
     return this.service.findAll(companyId);
   }
 
+  /** Booked sales of the promoted products during the promotion. */
+  @Get(':id/performance')
+  performance(@Param('id') id: string) {
+    return this.service.performance(id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

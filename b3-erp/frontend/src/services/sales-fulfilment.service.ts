@@ -21,7 +21,7 @@ export type OrderStatus =
   | 'completed'
   | 'cancelled';
 
-export type OrderStep = 'start-production' | 'ready' | 'ship' | 'deliver' | 'complete' | 'cancel';
+export type OrderStep = 'confirm' | 'approve' | 'start-production' | 'ready' | 'ship' | 'deliver' | 'complete' | 'cancel';
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   draft: 'Draft',
@@ -56,6 +56,8 @@ export function stageIndex(status: OrderStatus): number {
 
 /** Steps each status may take, mirroring the backend's ORDER_STEPS. */
 const STEP_FROM: Record<OrderStep, OrderStatus[]> = {
+  confirm: ['draft'],
+  approve: ['confirmed'],
   'start-production': ['approved', 'handover_accepted'],
   ready: ['approved', 'handover_accepted', 'in_production'],
   ship: ['ready_for_dispatch'],
@@ -73,6 +75,8 @@ const STEP_FROM: Record<OrderStep, OrderStatus[]> = {
 };
 
 export const STEP_LABEL: Record<OrderStep, string> = {
+  confirm: 'Confirm order',
+  approve: 'Approve order',
   'start-production': 'Start production',
   ready: 'Mark ready for dispatch',
   ship: 'Ship',
@@ -148,6 +152,8 @@ export interface TimelineEntry {
 }
 
 export interface StepDetails {
+  /** Customer PO number, for confirm. */
+  poNumber?: string;
   carrier?: string;
   trackingNumber?: string;
   shippingMethod?: string;

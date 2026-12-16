@@ -1,19 +1,24 @@
-// Sales module config/analytics service.
-// Talks directly to the NestJS domain backend (port 3001, prefix /api/v1).
+// Sales settings, pricing masters, targets, reports and analytics over the
+// NestJS backend. Errors carry the backend's own message.
+import apiClient from '@/lib/api-client';
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+function apiError(err: any, fallback: string): Error {
+  const data = err?.response?.data;
+  const msg = Array.isArray(data?.message) ? data.message.join('; ') : data?.message;
+  return new Error(msg || err?.message || fallback);
+}
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...init,
-  });
-  if (!res.ok) {
-    throw new Error(`Request failed (${res.status}): ${path}`);
+async function request<T>(path: string, init?: { method?: string; body?: string }): Promise<T> {
+  try {
+    const res = await apiClient.request<T>({
+      url: path,
+      method: (init?.method ?? 'GET') as any,
+      data: init?.body ? JSON.parse(init.body) : undefined,
+    });
+    return res.data;
+  } catch (err) {
+    throw apiError(err, `Request failed: ${path}`);
   }
-  return res.json() as Promise<T>;
 }
 
 // ============== Shipping Methods ==============
@@ -39,6 +44,24 @@ export interface ShippingMethodDto {
 }
 
 export const salesConfigService = {
+  // Payment terms (settings/payment-terms)
+  getPaymentTerms: () => request<PaymentTermsDto[]>('/sales/settings/payment-terms'),
+  createPaymentTerms: (data: Partial<PaymentTermsDto>) =>
+    request<PaymentTermsDto>('/sales/settings/payment-terms', { method: 'POST', body: JSON.stringify(data) }),
+  updatePaymentTerms: (id: string, data: Partial<PaymentTermsDto>) =>
+    request<PaymentTermsDto>(`/sales/settings/payment-terms/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  setDefaultPaymentTerms: (id: string) =>
+    request<PaymentTermsDto>(`/sales/settings/payment-terms/${id}/default`, { method: 'POST', body: '{}' }),
+  deletePaymentTerms: (id: string) =>
+    request<{ deleted: boolean }>(`/sales/settings/payment-terms/${id}`, { method: 'DELETE' }),
+
+  /** Prices document lines from the price list, special prices, discounts and promotions. */
+  priceLines: (customerId: string, lines: { productCode: string; quantity: number }[], date?: string, customerName?: string) =>
+    request<PricedLineDto[]>('/sales/pricing/price-lines', {
+      method: 'POST',
+      body: JSON.stringify({ customerId: customerId || undefined, customerName: customerName || undefined, lines, date }),
+    }),
+
   // Shipping
   getShippingMethods: (companyId?: string) =>
     request<ShippingMethodDto[]>(
@@ -210,19 +233,16 @@ export const salesConfigService = {
       method: 'DELETE',
     }),
 
-  // Sales reports (analytics/reports)
-  getSalesReports: (companyId?: string) =>
-    request<SalesReportDto[]>(
-      `/sales/analytics/reports${companyId ? `?companyId=${encodeURIComponent(companyId)}` : ''}`,
-    ),
-  createSalesReport: (data: Partial<SalesReportDto>) =>
+  /** The booked orders counted towards a target. */
+  getSalesTargetOrders: (id: string) =>
+    request<TargetContributionDto[]>(`/sales/analytics/targets/${id}/orders`),
+
+  // Sales reports (analytics/reports), generated from booked orders
+  getSalesReports: () => request<SalesReportDto[]>('/sales/analytics/reports'),
+  getSalesReport: (id: string) => request<SalesReportDto>(`/sales/analytics/reports/${id}`),
+  generateSalesReport: (data: { type: string; fromDate: string; toDate: string; name?: string }) =>
     request<SalesReportDto>('/sales/analytics/reports', {
       method: 'POST',
-      body: JSON.stringify(data),
-    }),
-  updateSalesReport: (id: string, data: Partial<SalesReportDto>) =>
-    request<SalesReportDto>(`/sales/analytics/reports/${id}`, {
-      method: 'PUT',
       body: JSON.stringify(data),
     }),
   deleteSalesReport: (id: string) =>
@@ -268,6 +288,48 @@ export interface SalesTargetDto {
   daysRemaining: number;
 }
 
+export interface PaymentTermsDto {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  dueDays: number;
+  discountPercent: number;
+  discountDays: number;
+  advancePercent: number;
+  balancePercent: number;
+  balanceCondition?: string;
+  status: 'active' | 'inactive';
+  isSystem: boolean;
+  isDefault: boolean;
+  usageCount: number;
+}
+
+export interface PricedLineDto {
+  productCode: string;
+  quantity: number;
+  priced: boolean;
+  message?: string;
+  productName?: string;
+  unit?: string;
+  itemId?: string;
+  unitCost?: number;
+  listPrice?: number;
+  netPrice?: number;
+  discountPercent?: number;
+  breakdown?: { component: string; value: number; type: 'addition' | 'deduction' }[];
+}
+
+export interface TargetContributionDto {
+  orderId: string;
+  orderNumber: string;
+  orderDate: string;
+  customerName: string;
+  salesPerson: string;
+  region: string;
+  value: number;
+}
+
 export interface SalesReportDto {
   id: string;
   companyId?: string;
@@ -281,6 +343,9 @@ export interface SalesReportDto {
   format: string;
   keyMetrics: { label: string; value: string }[];
   status: string;
+  fromDate?: string;
+  toDate?: string;
+  data?: { columns: { key: string; label: string }[]; rows: Record<string, string | number>[] } | null;
 }
 
 export interface ProductAnalyticsDto {
@@ -313,6 +378,7 @@ export interface CustomerAnalyticsDto {
   lastOrderDate: string;
   status: string;
   trend: number;
+  customerId?: string;
 }
 
 export interface ForecastDto {
@@ -320,6 +386,7 @@ export interface ForecastDto {
   predicted: number;
   actual: number;
   orders: number;
+  isForecast: boolean;
 }
 
 export interface TermsTemplateDto {

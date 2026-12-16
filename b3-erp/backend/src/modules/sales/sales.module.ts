@@ -59,6 +59,9 @@ import { InventoryModule } from '../inventory/inventory.module';
 import { ProjectManagementModule } from '../project-management/project-management.module';
 import { SalesReturnService } from './services/sales-return.service';
 import { SalesReturnController } from './controllers/sales-return.controller';
+import { PricingController } from './controllers/pricing.controller';
+import { PaymentTermsController } from './controllers/payment-terms.controller';
+import { PaymentTermsService } from './services/payment-terms.service';
 
 @Module({
   imports: [
@@ -106,6 +109,8 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     PriceListItemController,
     HandoverController,
     DeliveryNoteController,
+    PricingController,
+    PaymentTermsController,
   ],
   providers: [
     RFPService,
@@ -114,6 +119,7 @@ import { SalesReturnController } from './controllers/sales-return.controller';
     SalesMastersService,
     ApprovalWorkflowService,
     PricingService,
+    PaymentTermsService,
     PaymentTermsSeederService,
     DiscountService,
     SalesAnalyticsService,

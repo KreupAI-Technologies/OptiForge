@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { PriceListItemService } from '../services/price-list-item.service';
 import { PriceListItem } from '../entities/price-list-item.entity';
+import { BulkPriceUpdateDto } from '../dto/pricing.dto';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 @Controller('sales/pricing/lists')
@@ -19,6 +20,12 @@ export class PriceListItemController {
   @Get()
   findAll(@Query('companyId') companyId?: string) {
     return this.service.findAll(companyId);
+  }
+
+  /** Raises or lowers the active prices (of one category, or all) by a percentage. */
+  @Post('bulk-update')
+  bulkUpdate(@Body() dto: BulkPriceUpdateDto) {
+    return this.service.bulkUpdate(dto);
   }
 
   @Get(':id')
