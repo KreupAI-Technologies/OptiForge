@@ -34,6 +34,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'common/numbering/next-sequential-number.ts':
     'advisory lock + MAX of a document number; no rows returned',
   'common/numbering/next-sequential-number-prisma.ts': 'same, for Prisma transactions, per company',
+  'common/numbering/document-sequence.ts':
+    "document_sequences counters keyed by the caller's companyId; MAX over the target table filtered by it",
   'common/seeding/company-provisioning.service.ts':
     'lists active companies (core_companies is global)',
   'common/persistence/document-store.ts': 'row lock by primary key inside a scoped repository',

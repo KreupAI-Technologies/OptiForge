@@ -12,6 +12,7 @@ import {
     CreateReorderRuleDto,
     CreateReplenishmentRequestDto,
 } from '../dto/replenishment.dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ReplenishmentService {
@@ -112,7 +113,9 @@ export class ReplenishmentService {
     async createRequest(
         dto: CreateReplenishmentRequestDto,
     ): Promise<ReplenishmentRequest> {
-        const requestNumber = `RPL-${Date.now()}`;
+        const requestNumber = await nextDocumentNumber(this.requestRepo, 'requestNumber', {
+            format: (next) => `RPL-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
+        });
         const request = this.requestRepo.create({
             ...dto,
             requestNumber,

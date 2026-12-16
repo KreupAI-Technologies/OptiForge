@@ -15,6 +15,7 @@ import {
   UpdateStockTransferDto,
   StockTransferResponseDto,
 } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class StockTransferService {
@@ -269,8 +270,11 @@ export class StockTransferService {
 
   private async generateTransferNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.stockTransferRepository.count();
-    return `ST-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumber(this.stockTransferRepository, 'transferNumber', {
+      format: (next) => {
+        return `ST-${year}-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 
   private mapToResponseDto(transfer: StockTransfer): StockTransferResponseDto {

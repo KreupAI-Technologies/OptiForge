@@ -17,6 +17,7 @@ import {
   UpdatePurchaseInvoiceDto,
   PurchaseInvoiceResponseDto,
 } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PurchaseInvoiceService {
@@ -280,9 +281,12 @@ export class PurchaseInvoiceService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.invoiceRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `PINV-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.invoiceRepository, 'internalInvoiceNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `PINV-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(invoice: PurchaseInvoice): PurchaseInvoiceResponseDto {

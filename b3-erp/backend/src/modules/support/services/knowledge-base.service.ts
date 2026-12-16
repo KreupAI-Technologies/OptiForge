@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class KnowledgeBaseService {
@@ -127,10 +128,10 @@ export class KnowledgeBaseService {
         companyId: string;
     }) {
         // Generate article number
-        const count = await this.prisma.crmKnowledgeArticle.count({
-            where: { companyId: data.companyId },
+        const articleNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmKnowledgeArticle', 'articleNumber', {
+            companyId: data.companyId,
+            format: (next) => `KB-${String(next).padStart(5, '0')}`,
         });
-        const articleNumber = `KB-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.crmKnowledgeArticle.create({
             data: {

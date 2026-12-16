@@ -16,6 +16,7 @@ import { GoodsReceiptItem, GRNItemStatus } from '../entities/goods-receipt-item.
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
 import { CreateGoodsReceiptDto, UpdateGoodsReceiptDto, GoodsReceiptResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 /** Line value at the unit price for what was received, plus its tax, unless given. */
 const lineAmounts = (item: any) => {
@@ -307,9 +308,12 @@ export class GoodsReceiptService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.grnRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `GRN-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.grnRepository, 'grnNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `GRN-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(grn: GoodsReceipt): GoodsReceiptResponseDto {

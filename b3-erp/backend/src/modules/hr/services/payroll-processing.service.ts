@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class PayrollProcessingService {
@@ -123,10 +124,9 @@ export class PayrollProcessingService {
             throw new BadRequestException('Cannot create run for closed period');
         }
 
-        const count = await this.prisma.payrollRun.count({
-            where: { periodId: data.periodId },
+        const runCode = await nextDocumentNumberPrisma(this.prisma, 'PayrollRun', 'runCode', {
+            format: (next) => this.generateRunCode(period.year, period.month, next),
         });
-        const runCode = this.generateRunCode(period.year, period.month, count + 1);
 
         return this.prisma.payrollRun.create({
             data: {
@@ -274,10 +274,9 @@ export class PayrollProcessingService {
             const netPayable = grossEarnings - grossDeductions;
 
             // Create payslip
-            const payslipCount = await this.prisma.paySlip.count({
-                where: { payrollRunId: runId },
+            const payslipNumber = await nextDocumentNumberPrisma(this.prisma, 'PaySlip', 'payslipNumber', {
+                format: (next) => this.generatePayslipNumber(period.year, period.month, next),
             });
-            const payslipNumber = this.generatePayslipNumber(period.year, period.month, payslipCount + 1);
 
             await this.prisma.paySlip.create({
                 data: {

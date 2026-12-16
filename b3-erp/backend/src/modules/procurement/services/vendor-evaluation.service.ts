@@ -6,6 +6,7 @@ import { CreateVendorEvaluationDto, UpdateVendorEvaluationDto, VendorEvaluationR
 import { PurchaseOrder } from '../entities/purchase-order.entity';
 import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem } from '../entities/goods-receipt-item.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class VendorEvaluationService {
@@ -254,9 +255,12 @@ export class VendorEvaluationService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.evaluationRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `VE-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.evaluationRepository, 'evaluationNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `VE-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(evaluation: VendorEvaluation): VendorEvaluationResponseDto {

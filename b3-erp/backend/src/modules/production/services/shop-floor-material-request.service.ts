@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ShopFloorMaterialRequest } from '../entities/shop-floor-material-request.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ShopFloorMaterialRequestService {
@@ -54,8 +55,11 @@ export class ShopFloorMaterialRequestService {
   }
 
   private async generateRequestNumber(): Promise<string> {
-    const count = await this.repo.count();
-    const seq = String(count + 1).padStart(4, '0');
-    return `MRQ-${new Date().getFullYear()}-${seq}`;
+    return nextDocumentNumber(this.repo, 'requestNumber', {
+      format: (next) => {
+        const seq = String(next).padStart(4, '0');
+        return `MRQ-${new Date().getFullYear()}-${seq}`;
+      },
+    });
   }
 }

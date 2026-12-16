@@ -15,6 +15,7 @@ import {
   UpdateStockAdjustmentDto,
   StockAdjustmentResponseDto,
 } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class StockAdjustmentService {
@@ -232,8 +233,11 @@ export class StockAdjustmentService {
 
   private async generateAdjustmentNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.stockAdjustmentRepository.count();
-    return `ADJ-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumber(this.stockAdjustmentRepository, 'adjustmentNumber', {
+      format: (next) => {
+        return `ADJ-${year}-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 
   private mapToResponseDto(

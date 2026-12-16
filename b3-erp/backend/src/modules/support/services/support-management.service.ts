@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { SupportAgent } from '../entities/support-agent.entity';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class SupportManagementService {
@@ -97,7 +98,8 @@ export class SupportManagementService {
     ticketType?: string;
   }) {
     const ticketNumber = await this.generateTicketNumber(data.companyId);
-    const ticketCode = `TKT-${Date.now()}`;
+    // Kept equal to the ticket number: one series, no clock-based codes.
+    const ticketCode = ticketNumber;
 
     return this.prisma.supportTicket.create({
       data: {
@@ -202,8 +204,12 @@ export class SupportManagementService {
   }
 
   private async generateTicketNumber(companyId: string): Promise<string> {
-    const count = await this.prisma.supportTicket.count({ where: { companyId } });
-    return `TKT-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumberPrisma(this.prisma, 'SupportTicket', 'ticketNumber', {
+      companyId,
+      format: (next) => {
+        return `TKT-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 
   // ============================================

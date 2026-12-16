@@ -5,6 +5,7 @@ import { Repository, LessThanOrEqual } from 'typeorm';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { WorkflowEventType } from '../../workflow/events/event-types';
 import { VendorContract, ContractStatus, ContractType } from '../entities/vendor-contract.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 export interface ContractItem {
   id: string;
@@ -394,8 +395,11 @@ export class ContractService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.contractRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `CTR-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.contractRepository, 'contractNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `CTR-${year}${month}-${sequence}`;
+      },
+    });
   }
 }

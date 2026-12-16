@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { ProcurementInspection } from '../entities/procurement-inspection.entity';
 import { ProcurementInspectionTemplate } from '../entities/procurement-inspection-template.entity';
 import { ProcurementNcr } from '../entities/procurement-ncr.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 const DEFAULT_COMPANY = 'company-001';
 
@@ -158,7 +159,10 @@ export class ProcurementQualityService {
   ): Promise<ProcurementNcr> {
     const ncrNumber =
       data.ncrNumber ??
-      `NCR-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
+      (await nextDocumentNumber(this.ncrRepo, 'ncrNumber', {
+        companyId,
+        format: (next) => `NCR-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
+      }));
     const entity = this.ncrRepo.create({
       ...data,
       ncrNumber,

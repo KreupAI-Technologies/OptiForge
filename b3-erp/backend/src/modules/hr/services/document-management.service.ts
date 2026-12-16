@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class DocumentManagementService {
@@ -36,10 +37,10 @@ export class DocumentManagementService {
         renewalReminderDays?: number;
         companyId: string;
     }) {
-        const count = await this.prisma.employeeDocument.count({
-            where: { companyId: data.companyId },
+        const documentNumber = await nextDocumentNumberPrisma(this.prisma, 'EmployeeDocument', 'documentNumber', {
+            companyId: data.companyId,
+            format: (next) => `DOC-${String(next).padStart(6, '0')}`,
         });
-        const documentNumber = `DOC-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.employeeDocument.create({
             data: {
@@ -164,10 +165,10 @@ export class DocumentManagementService {
         fileUrl?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.complianceDocument.count({
-            where: { companyId: data.companyId },
+        const documentCode = await nextDocumentNumberPrisma(this.prisma, 'ComplianceDocument', 'documentCode', {
+            companyId: data.companyId,
+            format: (next) => `COMP-${String(next).padStart(6, '0')}`,
         });
-        const documentCode = `COMP-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.complianceDocument.create({
             data: {
@@ -244,10 +245,10 @@ export class DocumentManagementService {
         acknowledgmentDeadline?: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.hRPolicy.count({
-            where: { companyId: data.companyId },
+        const policyCode = await nextDocumentNumberPrisma(this.prisma, 'HRPolicy', 'policyCode', {
+            companyId: data.companyId,
+            format: (next) => `POL-${String(next).padStart(5, '0')}`,
         });
-        const policyCode = `POL-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.hRPolicy.create({
             data: {
@@ -424,10 +425,10 @@ export class DocumentManagementService {
         uploadedByName: string;
         companyId: string;
     }) {
-        const count = await this.prisma.documentRepository.count({
-            where: { companyId: data.companyId },
+        const documentCode = await nextDocumentNumberPrisma(this.prisma, 'DocumentRepository', 'documentCode', {
+            companyId: data.companyId,
+            format: (next) => `REPO-${String(next).padStart(6, '0')}`,
         });
-        const documentCode = `REPO-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.documentRepository.create({
             data: {
@@ -528,10 +529,10 @@ export class DocumentManagementService {
         deliveryMethod?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.certificateRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'CertificateRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `CERT-${String(next).padStart(6, '0')}`,
         });
-        const requestNumber = `CERT-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.certificateRequest.create({
             data: {
@@ -666,10 +667,10 @@ export class DocumentManagementService {
         submittedDate?: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.documentComplianceTracking.count({
-            where: { companyId: data.companyId },
+        const trackingCode = await nextDocumentNumberPrisma(this.prisma, 'DocumentComplianceTracking', 'trackingCode', {
+            companyId: data.companyId,
+            format: (next) => `TRK-${String(next).padStart(6, '0')}`,
         });
-        const trackingCode = `TRK-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.documentComplianceTracking.create({
             data: {

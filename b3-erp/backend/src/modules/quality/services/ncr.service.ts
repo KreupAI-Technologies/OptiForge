@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { NCR, NCRStatus } from '../entities/ncr.entity';
 import { CreateNCRDto, UpdateNCRDto, NCRResponseDto } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class NCRService {
@@ -12,8 +13,9 @@ export class NCRService {
     ) { }
 
     async create(createDto: CreateNCRDto): Promise<NCRResponseDto> {
-        const count = await this.ncrRepository.count();
-        const ncrNumber = `NCR-${new Date().getFullYear()}-${(count + 1).toString().padStart(3, '0')}`;
+        const ncrNumber = await nextDocumentNumber(this.ncrRepository, 'ncrNumber', {
+            format: (next) => `NCR-${new Date().getFullYear()}-${(next).toString().padStart(3, '0')}`,
+        });
 
         const ncr = this.ncrRepository.create({
             ...createDto,

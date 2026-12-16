@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupportFaq } from '../entities/support-faq.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class SupportFaqService {
@@ -35,10 +36,10 @@ export class SupportFaqService {
     data: Partial<SupportFaq> & { companyId: string },
   ): Promise<SupportFaq> {
     if (!data.faqId) {
-      const count = await this.repo.count({
-        where: { companyId: data.companyId },
+      data.faqId = await nextDocumentNumber(this.repo, 'faqId', {
+        companyId: data.companyId,
+        format: (next) => `FAQ-${String(next).padStart(3, '0')}`,
       });
-      data.faqId = `FAQ-${String(count + 1).padStart(3, '0')}`;
     }
     const entity = this.repo.create(data);
     return this.repo.save(entity);

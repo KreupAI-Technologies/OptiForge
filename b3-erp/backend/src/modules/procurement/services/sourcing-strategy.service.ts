@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class SourcingStrategyService {
@@ -74,8 +75,12 @@ export class SourcingStrategyService {
   }
 
   private async generateCode(companyId: string): Promise<string> {
-    const count = await this.strategyRepository.count({ where: { companyId } });
-    const seq = String(count + 1).padStart(4, '0');
-    return `SS-${seq}`;
+    return nextDocumentNumber(this.strategyRepository, 'strategyCode', {
+      companyId,
+      format: (next) => {
+        const seq = String(next).padStart(4, '0');
+        return `SS-${seq}`;
+      },
+    });
   }
 }

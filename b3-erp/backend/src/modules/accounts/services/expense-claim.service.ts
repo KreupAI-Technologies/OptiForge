@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ExpenseClaim } from '../entities/expense-claim.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ExpenseClaimService {
@@ -79,7 +80,10 @@ export class ExpenseClaimService {
     }
 
     private async generateClaimNumber(): Promise<string> {
-        const count = await this.expenseClaimRepository.count();
-        return `EXP-${new Date().getFullYear()}-${String(count + 1).padStart(5, '0')}`;
+        return nextDocumentNumber(this.expenseClaimRepository, 'claimNumber', {
+          format: (next) => {
+            return `EXP-${new Date().getFullYear()}-${String(next).padStart(5, '0')}`;
+          },
+        });
     }
 }

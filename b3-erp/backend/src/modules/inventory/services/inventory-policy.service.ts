@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 const COMPANY = 'default-company-id';
 
@@ -27,9 +28,15 @@ export class InventoryPolicyService {
     }
 
     async create(data: any) {
+        const policyCode =
+            data.policyCode ??
+            (await nextDocumentNumberPrisma(this.prisma, 'InventoryPolicy', 'policyCode', {
+                prefix: 'POL-',
+                width: 5,
+            }));
         return this.prisma.inventoryPolicy.create({
             data: {
-                policyCode: data.policyCode ?? `POL-${Date.now()}`,
+                policyCode,
                 policyName: data.policyName,
                 policyType: data.policyType ?? 'reorder',
                 category: data.category ?? null,

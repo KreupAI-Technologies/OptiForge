@@ -11,6 +11,7 @@ import {
   ProposalStatus,
   ProposalTemplate,
 } from '../entities/proposal-contract.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ProposalContractService {
@@ -628,14 +629,22 @@ export class ProposalContractService {
 
   // Helpers
   private async generateProposalNumber(companyId: string): Promise<string> {
-    const count = await this.proposalRepository.count({ where: { companyId } });
-    const year = new Date().getFullYear();
-    return `PR-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.proposalRepository, 'proposalNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `PR-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 
   private async generateContractNumber(companyId: string): Promise<string> {
-    const count = await this.contractRepository.count({ where: { companyId } });
-    const year = new Date().getFullYear();
-    return `CT-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.contractRepository, 'contractNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `CT-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 }

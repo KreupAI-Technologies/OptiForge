@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 const COMPANY = 'default-company-id';
 
@@ -28,9 +29,15 @@ export class KittingService {
 
     async createKit(data: any) {
         const components = data.components ?? [];
+        const kitNumber =
+            data.kitNumber ??
+            (await nextDocumentNumberPrisma(this.prisma, 'InventoryKit', 'kitNumber', {
+                prefix: 'KIT-',
+                width: 5,
+            }));
         return this.prisma.inventoryKit.create({
             data: {
-                kitNumber: data.kitNumber ?? `KIT-${Date.now()}`,
+                kitNumber,
                 kitName: data.kitName,
                 category: data.category ?? null,
                 components,

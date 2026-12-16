@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class ProbationService {
@@ -24,10 +25,10 @@ export class ProbationService {
         duration?: number;
         companyId: string;
     }) {
-        const count = await this.prisma.probationPeriod.count({
-            where: { companyId: data.companyId },
+        const probationNumber = await nextDocumentNumberPrisma(this.prisma, 'ProbationPeriod', 'probationNumber', {
+            companyId: data.companyId,
+            format: (next) => `PRB-${String(next).padStart(5, '0')}`,
         });
-        const probationNumber = `PRB-${String(count + 1).padStart(5, '0')}`;
 
         const durationDays = data.duration || 90;
         const probationEndDate = new Date(data.probationStartDate);

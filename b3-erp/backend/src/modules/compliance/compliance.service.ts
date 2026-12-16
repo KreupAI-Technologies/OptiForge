@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../common/numbering';
 
 const DEFAULT_COMPANY = 'default-company-id';
 
@@ -50,10 +51,17 @@ export class ComplianceService {
     notes?: string;
     companyId?: string;
   }) {
+    const companyId = data.companyId || DEFAULT_COMPANY;
+    const reference =
+      data.reference ||
+      (await nextDocumentNumberPrisma(this.prisma, 'ComplianceDataRequest', 'reference', {
+        companyId,
+        format: (next) => `DSR-${new Date().getFullYear()}-${String(next).padStart(5, '0')}`,
+      }));
     return this.prisma.complianceDataRequest.create({
       data: {
-        company_id: data.companyId || DEFAULT_COMPANY,
-        reference: data.reference || `DSR-${Date.now()}`,
+        company_id: companyId,
+        reference,
         subject_name: data.subjectName,
         subject_email: data.subjectEmail,
         request_type: data.requestType || 'data_export',

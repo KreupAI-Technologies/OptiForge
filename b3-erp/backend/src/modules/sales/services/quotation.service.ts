@@ -6,6 +6,7 @@ import { CreateQuotationDto, UpdateQuotationDto } from '../dto/quotation.dto';
 import { PricingService } from './pricing.service';
 import { Item } from '../../core/entities/item.entity';
 import { TaxMaster } from '../../finance/entities/tax.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class QuotationService {
@@ -131,7 +132,10 @@ export class QuotationService {
         const date = new Date();
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
-        const count = await this.quotationRepository.count();
-        return `QTN-${year}${month}-${String(count + 1).padStart(4, '0')}`;
+        return nextDocumentNumber(this.quotationRepository, 'quotationNumber', {
+          format: (next) => {
+            return `QTN-${year}${month}-${String(next).padStart(4, '0')}`;
+          },
+        });
     }
 }

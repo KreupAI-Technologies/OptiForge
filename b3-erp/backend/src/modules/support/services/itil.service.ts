@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class ITILService {
@@ -27,10 +28,10 @@ export class ITILService {
         companyId: string;
     }) {
         // Generate incident number
-        const count = await this.prisma.iTILIncident.count({
-            where: { companyId: data.companyId },
+        const incidentNumber = await nextDocumentNumberPrisma(this.prisma, 'ITILIncident', 'incidentNumber', {
+            companyId: data.companyId,
+            format: (next) => `INC${String(next).padStart(6, '0')}`,
         });
-        const incidentNumber = `INC${String(count + 1).padStart(6, '0')}`;
 
         // Calculate priority based on impact and urgency
         const priority = this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
@@ -224,10 +225,10 @@ export class ITILService {
         relatedIncidents?: string[];
         companyId: string;
     }) {
-        const count = await this.prisma.iTILProblem.count({
-            where: { companyId: data.companyId },
+        const problemNumber = await nextDocumentNumberPrisma(this.prisma, 'ITILProblem', 'problemNumber', {
+            companyId: data.companyId,
+            format: (next) => `PRB${String(next).padStart(6, '0')}`,
         });
-        const problemNumber = `PRB${String(count + 1).padStart(6, '0')}`;
 
         const priority = this.calculatePriority(data.impact || 'medium', data.urgency || 'medium');
 
@@ -380,10 +381,10 @@ export class ITILService {
         affectedCIs?: string[];
         companyId: string;
     }) {
-        const count = await this.prisma.iTILChange.count({
-            where: { companyId: data.companyId },
+        const changeNumber = await nextDocumentNumberPrisma(this.prisma, 'ITILChange', 'changeNumber', {
+            companyId: data.companyId,
+            format: (next) => `CHG${String(next).padStart(6, '0')}`,
         });
-        const changeNumber = `CHG${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.iTILChange.create({
             data: {

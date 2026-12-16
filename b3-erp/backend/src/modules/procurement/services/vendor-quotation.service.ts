@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { VendorQuotation, QuotationStatus } from '../entities/vendor-quotation.entity';
 import { CreateVendorQuotationDto, UpdateVendorQuotationDto, VendorQuotationResponseDto } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class VendorQuotationService {
@@ -116,9 +117,12 @@ export class VendorQuotationService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.quotationRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `QUOT-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.quotationRepository, 'quotationNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `QUOT-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(quotation: VendorQuotation): VendorQuotationResponseDto {

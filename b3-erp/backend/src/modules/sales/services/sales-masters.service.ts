@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class SalesMastersService {
@@ -68,8 +69,10 @@ export class SalesMastersService {
     }
 
     async createInvoice(data: any) {
-        const count = await this.prisma.salesInvoice.count({ where: { companyId: data.companyId } });
-        const invoiceNumber = this.generateNumber('INV', count + 1);
+        const invoiceNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesInvoice', 'invoiceNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('INV', next),
+        });
 
         // Calculate line items
         const items = data.items?.map((item: any, index: number) => {
@@ -201,8 +204,10 @@ export class SalesMastersService {
     async recordPayment(invoiceId: string, paymentData: any) {
         const invoice = await this.findInvoiceById(invoiceId);
 
-        const count = await this.prisma.invoicePayment.count({ where: { companyId: paymentData.companyId } });
-        const paymentNumber = this.generateNumber('PAY', count + 1);
+        const paymentNumber = await nextDocumentNumberPrisma(this.prisma, 'InvoicePayment', 'paymentNumber', {
+            companyId: paymentData.companyId,
+            format: (next) => this.generateNumber('PAY', next),
+        });
 
         const payment = await this.prisma.invoicePayment.create({
             data: {
@@ -305,8 +310,10 @@ export class SalesMastersService {
     }
 
     async createDeliveryNote(data: any) {
-        const count = await this.prisma.deliveryNote.count({ where: { companyId: data.companyId } });
-        const deliveryNoteNumber = this.generateNumber('DN', count + 1);
+        const deliveryNoteNumber = await nextDocumentNumberPrisma(this.prisma, 'DeliveryNote', 'deliveryNoteNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('DN', next),
+        });
 
         const items = data.items?.map((item: any, index: number) => ({
             lineNumber: index + 1,
@@ -417,8 +424,10 @@ export class SalesMastersService {
     }
 
     async createShipment(data: any) {
-        const count = await this.prisma.shipment.count({ where: { companyId: data.companyId } });
-        const shipmentNumber = this.generateNumber('SHP', count + 1);
+        const shipmentNumber = await nextDocumentNumberPrisma(this.prisma, 'Shipment', 'shipmentNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('SHP', next),
+        });
 
         return this.prisma.shipment.create({
             data: {
@@ -508,9 +517,14 @@ export class SalesMastersService {
     }
 
     async createReturn(data: any) {
-        const count = await this.prisma.salesReturn.count({ where: { companyId: data.companyId } });
-        const returnNumber = this.generateNumber('RET', count + 1);
-        const raNumber = this.generateNumber('RA', count + 1);
+        const returnNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesReturn', 'returnNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('RET', next),
+        });
+        const raNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesReturn', 'raNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('RA', next),
+        });
 
         const items = data.items?.map((item: any, index: number) => ({
             lineNumber: index + 1,
@@ -837,8 +851,10 @@ export class SalesMastersService {
     }
 
     async createQuotationPrisma(data: any) {
-        const count = await this.prisma.salesQuotation.count({ where: { companyId: data.companyId } });
-        const quotationNumber = this.generateNumber('QT', count + 1);
+        const quotationNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesQuotation', 'quotationNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('QT', next),
+        });
 
         const items = data.items?.map((item: any, index: number) => {
             const lineTotal = item.quantity * item.unitPrice;
@@ -940,8 +956,10 @@ export class SalesMastersService {
     }
 
     async createOrderPrisma(data: any) {
-        const count = await this.prisma.salesOrder.count({ where: { companyId: data.companyId } });
-        const orderNumber = this.generateNumber('SO', count + 1);
+        const orderNumber = await nextDocumentNumberPrisma(this.prisma, 'SalesOrder', 'orderNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('SO', next),
+        });
 
         const items = data.items?.map((item: any, index: number) => {
             const lineTotal = item.quantity * item.unitPrice;

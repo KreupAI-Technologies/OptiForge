@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PurchaseReturn, PurchaseReturnStatus } from '../entities/purchase-return.entity';
 import { CreatePurchaseReturnDto, UpdatePurchaseReturnDto, PurchaseReturnResponseDto } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PurchaseReturnService {
@@ -80,9 +81,12 @@ export class PurchaseReturnService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.returnRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `PRN-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.returnRepository, 'returnNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `PRN-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(purchaseReturn: PurchaseReturn): PurchaseReturnResponseDto {

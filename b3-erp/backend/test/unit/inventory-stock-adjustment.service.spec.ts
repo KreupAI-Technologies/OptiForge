@@ -10,6 +10,15 @@ import {
 } from '../../src/modules/inventory/entities/stock-adjustment.entity';
 import { createMockRepository } from '../utils/test-setup';
 
+// Numbering talks to the database; these unit tests only need a number.
+jest.mock('../../src/common/numbering/document-sequence', () => ({
+    ...jest.requireActual('../../src/common/numbering/document-sequence'),
+    nextDocumentNumber: jest.fn(async (_repo: unknown, _col: string, opts: any) =>
+        'format' in opts ? opts.format(5) : `${opts.prefix}${'5'.padStart(opts.width, '0')}`,
+    ),
+}));
+
+
 function makeQb(rows: any[]) {
   return {
     andWhere: jest.fn().mockReturnThis(),
@@ -44,7 +53,6 @@ describe('StockAdjustmentService', () => {
 
   describe('create', () => {
     it('generates a number, computes variance and persists header + lines', async () => {
-      repo.count.mockResolvedValue(4); // -> ADJ-<year>-000005
       const manager = {
         create: jest.fn((_e: any, data: any) => data),
         save: jest.fn(async (_e: any, data: any) => data),
