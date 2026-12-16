@@ -10,6 +10,8 @@ import {
   MaxLength,
   IsDateString,
   IsISO8601,
+  Min,
+  Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -84,6 +86,26 @@ export class CreateShipmentDto {
   @IsOptional()
   @MaxLength(100)
   trackingNumber?: string;
+
+  @ApiPropertyOptional({ description: 'Project the shipment delivers to' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(36)
+  projectId?: string;
+
+  @ApiPropertyOptional({ description: 'Destination latitude, for GPS arrival detection' })
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  destinationLatitude?: number;
+
+  @ApiPropertyOptional({ description: 'Destination longitude, for GPS arrival detection' })
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  destinationLongitude?: number;
 
   @ApiProperty({ enum: ShipmentType })
   @IsEnum(ShipmentType)

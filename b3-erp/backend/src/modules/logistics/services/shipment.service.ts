@@ -64,6 +64,10 @@ export class ShipmentService {
       });
     }
 
+    if (filters?.projectId) {
+      query.andWhere('shipment.projectId = :projectId', { projectId: filters.projectId });
+    }
+
     if (filters?.destinationCity) {
       query.andWhere('shipment.destinationCity = :city', {
         city: filters.destinationCity,

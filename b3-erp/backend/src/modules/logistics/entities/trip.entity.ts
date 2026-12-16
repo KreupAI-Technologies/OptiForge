@@ -251,6 +251,10 @@ export class Trip {
   @Column({ default: false })
   isOnTime: boolean;
 
+  /** When a GPS fix first came within the destination radius. */
+  @Column({ type: 'timestamp', nullable: true })
+  arrivedAt: Date | null;
+
   // Tracking
   @Column({ type: 'decimal', precision: 10, scale: 8, nullable: true })
   currentLatitude: number;

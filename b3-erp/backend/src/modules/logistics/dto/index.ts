@@ -42,3 +42,4 @@ export * from './freight-charge-response.dto';
 export * from './create-transport-company.dto';
 export * from './update-transport-company.dto';
 export * from './transport-company-response.dto';
+export * from './gps-tracking.dto';
