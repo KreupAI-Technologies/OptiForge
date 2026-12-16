@@ -10,6 +10,16 @@ export enum RFPStatus {
   WITHDRAWN = 'withdrawn',
 }
 
+/** Where our bid stands with the customer, after internal approval. */
+export enum BidStatus {
+  PREPARING = 'preparing',
+  SUBMITTED = 'submitted',
+  SHORTLISTED = 'shortlisted',
+  WON = 'won',
+  LOST = 'lost',
+  NO_BID = 'no_bid',
+}
+
 export enum RFPPriority {
   LOW = 'low',
   MEDIUM = 'medium',
@@ -136,6 +146,20 @@ export interface RFP {
   internalComments?: string;
   competitorAnalysis?: string;
   winProbability?: number;
+
+  // Bid outcome (our response to the customer's RFP)
+  bidStatus?: BidStatus;
+  /** Unit price bid per RFP item id. */
+  bidPrices?: Record<string, number>;
+  bidNotes?: string;
+  shortlistedAt?: string;
+  shortlistNotes?: string;
+  decisionDate?: string;
+  awardedValue?: number;
+  customerPoNumber?: string;
+  lostReason?: string;
+  winningCompetitor?: string;
+  relatedOrderNumber?: string;
 
   // Related Records
   relatedQuotationId?: string;

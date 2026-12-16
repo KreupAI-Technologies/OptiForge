@@ -14,6 +14,7 @@ import { CreateRFPDto } from './dto/create-rfp.dto';
 import { UpdateRFPDto } from './dto/update-rfp.dto';
 import { RFPStatus } from './entities/rfp.entity';
 
+import { LostBidDto, NoBidDto, ShortlistBidDto, SubmitBidDto, WonBidDto } from './dto/rfp-bid.dto';
 @Controller('sales/rfp')
 export class RFPController {
   constructor(private readonly rfpService: RFPService) {}
@@ -26,6 +27,7 @@ export class RFPController {
   @Get()
   findAll(
     @Query('status') status?: RFPStatus,
+    @Query('bidStatus') bidStatus?: string,
     @Query('priority') priority?: string,
     @Query('type') type?: string,
     @Query('customerId') customerId?: string,
@@ -36,6 +38,7 @@ export class RFPController {
   ) {
     return this.rfpService.findAll({
       status,
+      bidStatus,
       priority,
       type,
       customerId,
@@ -129,5 +132,32 @@ export class RFPController {
     @Req() req: any,
   ) {
     return this.rfpService.reject(id, req.user?.username ?? req.user?.id, body.comments);
+  }
+
+  // Bid outcome ------------------------------------------------------------
+
+  @Post(':id/bid/submit')
+  submitBid(@Param('id') id: string, @Body() body: SubmitBidDto) {
+    return this.rfpService.submitBid(id, body);
+  }
+
+  @Post(':id/bid/shortlisted')
+  shortlist(@Param('id') id: string, @Body() body: ShortlistBidDto) {
+    return this.rfpService.shortlist(id, body?.notes);
+  }
+
+  @Post(':id/bid/won')
+  won(@Param('id') id: string, @Body() body: WonBidDto) {
+    return this.rfpService.markWon(id, body ?? {});
+  }
+
+  @Post(':id/bid/lost')
+  lost(@Param('id') id: string, @Body() body: LostBidDto) {
+    return this.rfpService.markLost(id, body);
+  }
+
+  @Post(':id/bid/no-bid')
+  noBid(@Param('id') id: string, @Body() body: NoBidDto) {
+    return this.rfpService.noBid(id, body.reason);
   }
 }

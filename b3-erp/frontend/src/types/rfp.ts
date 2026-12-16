@@ -10,6 +10,15 @@ export enum RFPStatus {
   WITHDRAWN = 'withdrawn',
 }
 
+export enum BidStatus {
+  PREPARING = 'preparing',
+  SUBMITTED = 'submitted',
+  SHORTLISTED = 'shortlisted',
+  WON = 'won',
+  LOST = 'lost',
+  NO_BID = 'no_bid',
+}
+
 export enum RFPPriority {
   LOW = 'low',
   MEDIUM = 'medium',
@@ -140,6 +149,19 @@ export interface RFP {
   // Related Records
   relatedQuotationId?: string;
   relatedOrderId?: string;
+  relatedOrderNumber?: string;
+
+  // Bid outcome
+  bidStatus?: BidStatus;
+  bidPrices?: Record<string, number>;
+  bidNotes?: string;
+  shortlistedAt?: string;
+  shortlistNotes?: string;
+  decisionDate?: string;
+  awardedValue?: number;
+  customerPoNumber?: string;
+  lostReason?: string;
+  winningCompetitor?: string;
   relatedOpportunityId?: string;
 
   // Audit Fields

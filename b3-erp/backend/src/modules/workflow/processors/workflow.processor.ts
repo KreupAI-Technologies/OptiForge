@@ -3,9 +3,7 @@ import { Logger } from '@nestjs/common';
 import { Job } from 'bull';
 import { EventBusService } from '../services/event-bus.service';
 import { WorkflowEventType } from '../events/event-types';
-import { RFPService } from '../../sales/rfp.service';
 import { OrderService } from '../../sales/services/order.service';
-import { RFPStatus } from '../../sales/entities/rfp.entity';
 import { StockBalanceService } from '../../inventory/services/stock-balance.service';
 import { WorkOrderService } from '../../production/services/work-order.service';
 import { ProductionScheduleService } from '../../production/services/production-schedule.service';
@@ -24,7 +22,6 @@ export class WorkflowProcessor {
 
   constructor(
     private readonly eventBus: EventBusService,
-    private readonly rfpService: RFPService,
     private readonly orderService: OrderService,
     private readonly stockBalanceService: StockBalanceService,
     private readonly workOrderService: WorkOrderService,
@@ -34,38 +31,6 @@ export class WorkflowProcessor {
     private readonly ncrService: NCRService,
     private readonly notificationService: NotificationService,
   ) { }
-
-  @Process('create-order-from-rfp')
-  @TenantJob()
-  async createOrderFromRFP(job: Job): Promise<void> {
-    const { rfpId, rfpNumber, customerId, customerName, userId } = job.data;
-    this.logger.log(`Processing job: create-order-from-rfp for RFP ${rfpNumber}`);
-
-    try {
-      // 1. Fetch RFP to ensure it exists and is approved
-      const rfp = await this.rfpService.findOne(rfpId);
-      if (!rfp) {
-        throw new Error(`RFP ${rfpId} not found`);
-      }
-
-      if (rfp.status !== RFPStatus.APPROVED) {
-        this.logger.warn(`RFP ${rfpNumber} is not approved (Status: ${rfp.status}). Skipping order creation.`);
-        return;
-      }
-
-      // 2. Create Sales Order from RFP
-      this.logger.log(`Creating sales order from RFP ${rfpNumber} for customer ${customerName}`);
-      const order = await this.orderService.createFromRFP(rfpId, userId);
-
-      // 3. Update RFP with the created Order ID (if the entity supported it, for now we just log)
-      this.logger.log(`Successfully created Sales Order ${order.orderNumber} from RFP ${rfpNumber}`);
-
-      // 4. Emit custom completion event if needed (OrderService already emits ORDER_CREATED_FROM_RFP)
-    } catch (error) {
-      this.logger.error(`Failed to create order from RFP ${rfpNumber}: ${error.message}`, error.stack);
-      throw error;
-    }
-  }
 
   @Process('create-work-orders-from-order')
   @TenantJob()
