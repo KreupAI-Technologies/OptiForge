@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -138,10 +139,6 @@ export default function MyCoursesPage() {
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
             />
           </div>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </button>
         </div>
       </div>
 
@@ -169,9 +166,9 @@ export default function MyCoursesPage() {
         <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-gray-900">Pick up where you left off</h2>
-            <button className="text-sm text-purple-600 font-medium hover:text-purple-800 flex items-center">
+            <Link href="/hr/training/elearning/progress" className="text-sm text-purple-600 font-medium hover:text-purple-800 flex items-center">
               View All <ArrowRight className="w-4 h-4 ml-1" />
-            </button>
+            </Link>
           </div>
 
           <div className="space-y-2">

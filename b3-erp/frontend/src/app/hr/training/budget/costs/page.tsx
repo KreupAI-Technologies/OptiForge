@@ -1,4 +1,5 @@
 'use client';
+import { exportToCsv } from '@/lib/export';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -113,7 +114,7 @@ export default function CostsPage() {
             <option>Last Quarter</option>
             <option>Last Year</option>
           </select>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+          <button type="button" onClick={() => exportToCsv('training-vendor-spend', vendorSpendData.map(({ name, value }) => ({ vendor: name, spend: value })))} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
             <Download className="w-4 h-4 mr-2" />
             Export Data
           </button>

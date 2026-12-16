@@ -1,4 +1,6 @@
 'use client';
+import { printCurrentView } from '@/lib/export';
+import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -87,10 +89,6 @@ export default function CertificationsPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
-          </button>
         </div>
       </div>
 
@@ -142,7 +140,7 @@ export default function CertificationsPage() {
 
       {/* Certificates Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        {certifications.map((cert) => (
+        {certifications.filter((c) => !searchTerm || `${c.title} ${c.issuer} ${c.credentialId}`.toLowerCase().includes(searchTerm.toLowerCase())).map((cert) => (
           <div key={cert.id} className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden group">
             <div className={`h-32 ${cert.image} relative p-3 flex flex-col justify-between`}>
               <div className="flex justify-between items-start">
@@ -184,15 +182,9 @@ export default function CertificationsPage() {
               </div>
 
               <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-                <button className="flex-1 flex items-center justify-center px-3 py-2 bg-purple-50 text-purple-700 text-sm font-medium rounded-lg hover:bg-purple-100 transition-colors">
+                <button type="button" onClick={() => printCurrentView()} className="flex-1 flex items-center justify-center px-3 py-2 bg-purple-50 text-purple-700 text-sm font-medium rounded-lg hover:bg-purple-100 transition-colors">
                   <Download className="w-4 h-4 mr-2" />
                   PDF
-                </button>
-                <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                  <Share2 className="w-4 h-4" />
-                </button>
-                <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                  <ExternalLink className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -208,9 +200,9 @@ export default function CertificationsPage() {
           <p className="text-sm text-gray-500 max-w-xs mb-3">
             Upload an external certification to add it to your employee profile.
           </p>
-          <button className="px-5 py-2 bg-white border border-gray-300 shadow-sm text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">
+          <Link href="/hr/training/skills/certifications" className="px-5 py-2 bg-white border border-gray-300 shadow-sm text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors">
             Upload Certificate
-          </button>
+          </Link>
         </div>
       </div>
     </div>

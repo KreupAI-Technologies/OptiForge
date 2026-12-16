@@ -5,6 +5,11 @@ import { TrainingEnrollment } from '../entities/training-enrollment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+
+/** Seat, decision and outcome move only through /hr/training/* (TrainingWorkflowService). */
+const WORKFLOW_OWNED = {
+  deny: ['status', 'score', 'passed', 'certification', 'certificateId', 'decidedBy', 'decidedAt', 'decisionNote', 'completedAt', 'attendance', 'progress', 'programId', 'scheduleId'],
+};
 @ApiTags('HR - TrainingEnrollment')
 @Controller('hr/training-enrollments')
 export class TrainingEnrollmentController {
@@ -25,7 +30,7 @@ export class TrainingEnrollmentController {
 
   @Post()
   create(
-    @Body(new EntityBodyPipe(TrainingEnrollment)) body: Partial<TrainingEnrollment> & { companyId: string },
+    @Body(new EntityBodyPipe(TrainingEnrollment, WORKFLOW_OWNED)) body: Partial<TrainingEnrollment> & { companyId: string },
   ): Promise<TrainingEnrollment> {
     return this.service.create({
       ...body,
@@ -36,7 +41,7 @@ export class TrainingEnrollmentController {
   @Put(':id')
   update(
     @Param('id') id: string,
-    @Body(new EntityBodyPipe(TrainingEnrollment)) body: Partial<TrainingEnrollment>,
+    @Body(new EntityBodyPipe(TrainingEnrollment, WORKFLOW_OWNED)) body: Partial<TrainingEnrollment>,
   ): Promise<TrainingEnrollment> {
     return this.service.update(id, body);
   }

@@ -13,6 +13,7 @@ import {
  */
 @Entity('hr_training_enrollments')
 @Index('IDX_hr_training_enrollments_companyId', ['companyId'])
+@Index('IDX_hr_training_enrollments_program', ['companyId', 'programId'])
 export class TrainingEnrollment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -50,6 +51,32 @@ export class TrainingEnrollment {
   certification: boolean;
   @Column({ type: 'varchar', default: 'upcoming' })
   status: string;
+
+  /** GAP-23 training workflow: which program / batch the seat is held on (text: shared with the Prisma model). */
+  @Column({ type: 'text', nullable: true })
+  programId: string | null;
+  @Column({ type: 'text', nullable: true })
+  scheduleId: string | null;
+  @Column({ type: 'text', nullable: true })
+  employeeCode: string | null;
+  @Column({ type: 'text', nullable: true })
+  department: string | null;
+  @Column({ type: 'text', nullable: true })
+  justification: string | null;
+  @Column({ type: 'numeric', precision: 5, scale: 2, nullable: true })
+  score: number | null;
+  @Column({ type: 'boolean', nullable: true })
+  passed: boolean | null;
+  @Column({ type: 'varchar', nullable: true })
+  certificateId: string | null;
+  @Column({ type: 'varchar', nullable: true })
+  decidedBy: string | null;
+  @Column({ type: 'timestamp', nullable: true })
+  decidedAt: Date | null;
+  @Column({ type: 'text', nullable: true })
+  decisionNote: string | null;
+  @Column({ type: 'timestamp', nullable: true })
+  completedAt: Date | null;
 
   @CreateDateColumn()
   createdAt: Date;

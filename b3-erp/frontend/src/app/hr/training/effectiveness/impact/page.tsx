@@ -1,4 +1,6 @@
 'use client';
+import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
 
 import React, { useState, useEffect } from 'react';
 import {
@@ -11,7 +13,8 @@ import {
   ArrowUpRight,
   Target,
   BarChart2,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { HrPagesService } from '@/services/hr-pages.service';
 import {
@@ -113,9 +116,9 @@ export default function ImpactPage() {
             <option>Engineering</option>
             <option>Support</option>
           </select>
-          <button className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
-            <Filter className="w-4 h-4 mr-2" />
-            Filter
+          <button type="button" onClick={() => exportToCsv('training-roi', roiData)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+            <Download className="w-4 h-4 mr-2" />
+            Export
           </button>
         </div>
       </div>
@@ -228,9 +231,9 @@ export default function ImpactPage() {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-gray-900">Department Breakdown</h2>
-          <button className="text-sm text-purple-600 font-medium hover:text-purple-800 flex items-center">
+          <Link href="/hr/training/reports/department" className="text-sm text-purple-600 font-medium hover:text-purple-800 flex items-center">
             View Full Report <ArrowUpRight className="w-4 h-4 ml-1" />
-          </button>
+          </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm text-gray-600">

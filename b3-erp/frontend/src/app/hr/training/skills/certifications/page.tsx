@@ -373,9 +373,6 @@ export default function CertificationsPage() {
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 w-full sm:w-64"
               />
             </div>
-            <button className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-500">
-              <Filter className="w-4 h-4" />
-            </button>
           </div>
         </div>
         <div className="overflow-x-auto">
