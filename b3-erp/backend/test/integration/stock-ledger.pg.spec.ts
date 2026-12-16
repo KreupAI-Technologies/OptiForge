@@ -27,6 +27,11 @@ import { StockEntryType } from '../../src/modules/inventory/entities/stock-entry
 import { StockEntryService } from '../../src/modules/inventory/services/stock-entry.service';
 import { StockValuationService } from '../../src/modules/inventory/services/stock-valuation.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
+import { StockMovementOutboxService } from '../../src/modules/inventory/outbox/stock-movement-outbox.service';
+import { GoodsReceipt } from '../../src/modules/procurement/entities/goods-receipt.entity';
+import { GoodsReceiptItem } from '../../src/modules/procurement/entities/goods-receipt-item.entity';
+import { PurchaseInvoice } from '../../src/modules/procurement/entities/purchase-invoice.entity';
+import { GoodsReceiptService } from '../../src/modules/procurement/services/goods-receipt.service';
 
 /**
  * GAP-14 part 2: stock movements (Prisma) reach the general ledger (TypeORM)
@@ -54,6 +59,8 @@ describePg('Stock movements to the general ledger', () => {
   let prisma: PrismaService;
   let stock: StockEntryService;
   let outbox: LedgerOutboxService;
+  let movements: StockMovementOutboxService;
+  let receipts: GoodsReceiptService;
   let n = 0;
   const url = () => {
     const u = new URL(baseUrl!);
@@ -146,8 +153,18 @@ describePg('Stock movements to the general ledger', () => {
       new LedgerPostingService(accounts, journals),
       ds.getRepository(LedgerOutboxEntry),
     );
-    // The test drives the queue itself.
+    movements = new StockMovementOutboxService(prisma, stock);
+    receipts = new GoodsReceiptService(
+      ds.getRepository(GoodsReceipt),
+      ds.getRepository(GoodsReceiptItem),
+      ds.getRepository(PurchaseInvoice),
+      { emitGoodsReceived: jest.fn() } as any,
+      ds,
+      new LedgerPostingService(accounts, journals),
+    );
+    // The test drives the queues itself.
     jest.spyOn(outbox, 'kick').mockImplementation(() => undefined);
+    jest.spyOn(movements, 'kick').mockImplementation(() => undefined);
 
     // June open, May closed, for both companies.
     for (const c of [A, B]) {
@@ -344,5 +361,125 @@ describePg('Stock movements to the general ledger', () => {
     );
     expect(rows).toHaveLength(6);
     expect(rows.every((r: any) => r.n === 1)).toBe(true);
+  });
+
+  it('a goods receipt adds its accepted quantities to stock once, with one journal', async () => {
+    const it1 = item();
+    const grn = await as(A, async () => {
+      const g = await ds.getRepository(GoodsReceipt).save({
+        grnNumber: `GRN-${it1}`,
+        grnDate: day as any,
+        receiptDateTime: new Date(day),
+        vendorId: 'v1',
+        vendorName: 'Steel Co',
+        vendorCode: 'V1',
+        warehouseName: 'Main',
+        receivedBy: 'u1',
+        receivedByName: 'Store keeper',
+        qualityCheckPassed: true,
+        warehouseId: WH,
+      } as any);
+      await ds.getRepository(GoodsReceiptItem).save([
+        {
+          goodsReceiptId: g.id,
+          lineNumber: 1,
+          itemId: it1,
+          itemCode: it1,
+          itemName: 'Steel sheet',
+          uom: 'kg',
+          receivedQuantity: 12,
+          acceptedQuantity: 10,
+          unitPrice: 40,
+          lineTotal: 480,
+          totalAmount: 480,
+        },
+      ] as any);
+      return g;
+    });
+    await as(A, () => receipts.postToInventory(grn.id));
+    expect(await gl(grn.id)).toEqual({}); // keyed by stock entry; the receipt's own journal:
+    const [journal] = await ds.query(
+      `SELECT count(*)::int AS n FROM journal_entries WHERE "sourceType" = 'Goods Receipt' AND "sourceId" = $1`,
+      [grn.id],
+    );
+    expect(journal.n).toBe(1);
+
+    expect(await movements.processDue()).toBe(1);
+    const [row] = await ds.query(`SELECT * FROM stock_movement_outbox WHERE "sourceId" = $1`, [
+      grn.id,
+    ]);
+    expect(row).toMatchObject({ status: 'POSTED', companyId: A });
+    const balance = await as(A, () =>
+      prisma.stockBalance.findFirst({ where: { itemId: it1, warehouseId: WH } }),
+    );
+    expect(Number(balance!.availableQuantity)).toBe(10);
+    expect(Number(balance!.valuationRate)).toBe(40);
+
+    // The stock entry queued no second journal: the receipt already carries the value.
+    expect(await queued(row.stockEntryId)).toBeUndefined();
+
+    // Replaying the row reuses the entry: stock stays at 10.
+    await ds.query(`UPDATE stock_movement_outbox SET status = 'PENDING' WHERE id = $1`, [row.id]);
+    await movements.processDue();
+    const again = await as(A, () =>
+      prisma.stockBalance.findFirst({ where: { itemId: it1, warehouseId: WH } }),
+    );
+    expect(Number(again!.availableQuantity)).toBe(10);
+    const entries = await ds.query(
+      `SELECT count(*)::int AS n FROM stock_entries WHERE "referenceId" = $1`,
+      [grn.id],
+    );
+    expect(entries[0].n).toBe(1);
+  });
+
+  it('a movement inventory refuses is retried, then lands after the cause is fixed', async () => {
+    const it1 = item();
+    // An issue for stock that isn't there yet, queued the way another module would.
+    const [row] = await ds.query(
+      `INSERT INTO stock_movement_outbox ("companyId", "sourceType", "sourceId", reference, document)
+       VALUES ($1, 'Test', $2, 'T-1', $3) RETURNING id`,
+      [
+        A,
+        it1,
+        JSON.stringify({
+          entryType: 'Material Issue',
+          postingDate: day,
+          referenceType: 'Test',
+          referenceId: it1,
+          referenceNumber: 'T-1',
+          lines: [
+            {
+              itemId: it1,
+              itemCode: it1,
+              itemName: it1,
+              quantity: 2,
+              uom: 'pcs',
+              rate: 0,
+              fromLocationId: WH,
+            },
+          ],
+        }),
+      ],
+    );
+    await movements.processDue();
+    let [state] = await ds.query(`SELECT * FROM stock_movement_outbox WHERE id = $1`, [row.id]);
+    expect(state).toMatchObject({ status: 'PENDING', attempts: 1 });
+    expect(state.lastError).toMatch(/Insufficient stock/);
+    // Nothing half-done: no stock entry was left behind.
+    expect(
+      (
+        await ds.query(`SELECT count(*)::int AS n FROM stock_entries WHERE "referenceId" = $1`, [
+          it1,
+        ])
+      )[0].n,
+    ).toBe(0);
+
+    await move(A, StockEntryType.MATERIAL_RECEIPT, [{ item: it1, qty: 5, rate: 10, to: WH }]);
+    await as(A, () => movements.retry(row.id));
+    await movements.processDue();
+    [state] = await ds.query(`SELECT * FROM stock_movement_outbox WHERE id = $1`, [row.id]);
+    expect(state.status).toBe('POSTED');
+    expect((await as(A, () => movements.list('POSTED'))).map((r) => r.id)).toContain(row.id);
+    expect((await as(B, () => movements.list())).map((r) => r.id)).not.toContain(row.id);
   });
 });

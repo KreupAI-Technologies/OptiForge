@@ -1,15 +1,28 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { TransactionType } from '../../finance/entities/general-ledger.entity';
 import { LedgerPostingService } from '../../finance/posting/ledger-posting.service';
 import { PostingKey } from '../../finance/posting/posting-keys';
+import { StockEntryType } from '../../inventory/entities/stock-entry.entity';
+import {
+  STOCK_MOVEMENT_OUTBOX_EVENT,
+  StockMovementOutboxEntry,
+} from '../../inventory/outbox/stock-movement-outbox.entity';
 import { GoodsReceipt, GRNStatus } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem, GRNItemStatus } from '../entities/goods-receipt-item.entity';
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
 import { CreateGoodsReceiptDto, UpdateGoodsReceiptDto, GoodsReceiptResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
+
+/** Line value at the unit price for what was received, plus its tax, unless given. */
+const lineAmounts = (item: any) => {
+  const lineTotal =
+    item.lineTotal ?? Number(item.receivedQuantity ?? 0) * Number(item.unitPrice ?? 0);
+  return { lineTotal, totalAmount: item.totalAmount ?? lineTotal + Number(item.taxAmount ?? 0) };
+};
 
 @Injectable()
 export class GoodsReceiptService {
@@ -23,13 +36,18 @@ export class GoodsReceiptService {
     private readonly eventBus: EventBusService,
     private readonly dataSource: DataSource,
     private readonly ledger: LedgerPostingService,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async create(createDto: CreateGoodsReceiptDto): Promise<GoodsReceiptResponseDto> {
     const grnNumber = await this.generateGRNNumber();
 
+    // Lines are saved below with their amounts; left on the header they would
+    // cascade-insert as given.
+    const { items: _lines, ...header } = createDto;
     const grn = this.grnRepository.create({
-      ...createDto,
+      ...header,
+      vendorCode: createDto.vendorCode || createDto.vendorId,
       grnNumber,
       receiptDateTime: new Date(),
       status: GRNStatus.DRAFT,
@@ -43,6 +61,7 @@ export class GoodsReceiptService {
         this.grnItemRepository.create({
           goodsReceiptId: savedGRN.id,
           ...item,
+          ...lineAmounts(item),
           status: GRNItemStatus.PENDING_INSPECTION,
         } as any) as unknown as GoodsReceiptItem,
     );
@@ -126,10 +145,13 @@ export class GoodsReceiptService {
   /**
    * Books accepted goods into stock value (GAP-14): Dr Inventory, Cr Goods
    * Received Not Invoiced at the purchase price, in the same transaction that
-   * marks the receipt posted. The supplier invoice later clears GRNI.
+   * marks the receipt posted. The supplier invoice later clears GRNI. The
+   * accepted quantities are queued for the inventory module in the same
+   * transaction (stock_movement_outbox) and land in stock right after commit.
    */
   async postToInventory(id: string): Promise<GoodsReceiptResponseDto> {
     const actor = TenantContext.current()?.username ?? 'system';
+    let queued = false;
     await this.dataSource.transaction(async (manager) => {
       const grn = await manager.findOne(GoodsReceipt, {
         where: { id },
@@ -169,6 +191,47 @@ export class GoodsReceiptService {
           postedBy: actor,
         });
       }
+      // The accepted quantities go into stock through the inventory module
+      // (Prisma), queued in this transaction; the journal above already
+      // carries their value, so that stock entry posts no second one.
+      const accepted = items.filter((i) => Number(i.acceptedQuantity ?? 0) > 0);
+      if (accepted.length) {
+        const unplaced = accepted.filter((i) => !(i.warehouseId || grn.warehouseId));
+        if (unplaced.length) {
+          throw new BadRequestException(
+            `Choose a warehouse for ${unplaced.map((i) => i.itemCode).join(', ')} before posting`,
+          );
+        }
+        await manager.save(
+          manager.create(StockMovementOutboxEntry, {
+            companyId: grn.companyId ?? null,
+            sourceType: 'Goods Receipt',
+            sourceId: grn.id,
+            reference: grn.grnNumber,
+            document: {
+              entryType: StockEntryType.PURCHASE_RECEIPT,
+              postingDate: new Date(grn.grnDate ?? Date.now()).toISOString().slice(0, 10),
+              referenceType: 'Goods Receipt',
+              referenceId: grn.id,
+              referenceNumber: grn.grnNumber,
+              supplierId: grn.vendorId,
+              supplierName: grn.vendorName,
+              remarks: `Goods receipt ${grn.grnNumber}`,
+              createdBy: actor,
+              lines: accepted.map((i) => ({
+                itemId: i.itemId,
+                itemCode: i.itemCode,
+                itemName: i.itemName,
+                quantity: Number(i.acceptedQuantity),
+                uom: i.uom,
+                rate: Number(i.unitPrice ?? 0),
+                toLocationId: i.warehouseId || grn.warehouseId,
+              })),
+            },
+          }),
+        );
+        queued = true;
+      }
       await manager.update(
         GoodsReceipt,
         { id },
@@ -179,6 +242,7 @@ export class GoodsReceiptService {
         },
       );
     });
+    if (queued) this.events?.emit(STOCK_MOVEMENT_OUTBOX_EVENT);
     return this.findOne(id);
   }
 

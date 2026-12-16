@@ -70,6 +70,9 @@ import { ReplenishmentService } from './services/replenishment.service';
 import { BarcodeController } from './controllers/barcode.controller';
 import { BarcodeService } from './services/barcode.service';
 
+import { StockMovementOutboxController } from './outbox/stock-movement-outbox.controller';
+import { StockMovementOutboxService } from './outbox/stock-movement-outbox.service';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -96,6 +99,7 @@ import { BarcodeService } from './services/barcode.service';
     NotificationsModule,
   ],
   controllers: [
+    StockMovementOutboxController,
     WarehouseController,
     StockLocationController,
     StockEntryController,
@@ -114,6 +118,7 @@ import { BarcodeService } from './services/barcode.service';
     BarcodeController,
   ],
   providers: [
+    StockMovementOutboxService,
     InventoryPolicyService,
     KittingService,
     WarehouseService,
@@ -137,6 +142,7 @@ import { BarcodeService } from './services/barcode.service';
     AuditLogger,
   ],
   exports: [
+    StockMovementOutboxService,
     WarehouseService,
     StockLocationService,
     StockEntryService,

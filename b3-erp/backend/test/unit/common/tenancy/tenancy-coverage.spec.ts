@@ -40,6 +40,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/collaboration/services/collaboration.service.ts': 'filters by companyId',
   'modules/finance/posting/ledger-outbox.service.ts':
     'claims queue rows by status; each is posted inside its own company context',
+  'modules/inventory/outbox/stock-movement-outbox.service.ts':
+    'claims queue rows by status; each is applied inside its own company context',
   'modules/inventory/services/stock-balance.service.ts':
     "row locks by item, warehouse and the caller's companyId",
   'modules/inventory/services/stock-entry.service.ts':
