@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { ReviewCycle } from '../entities/review-cycle.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ReviewCycleService {
@@ -31,7 +32,11 @@ export class ReviewCycleService {
   ): Promise<ReviewCycle> {
     const entity = this.repo.create(data);
     if (!entity.cycleCode) {
-      entity.cycleCode = `CYCLE-${Date.now().toString(36).toUpperCase()}`;
+      entity.cycleCode = await nextDocumentNumber(this.repo, 'cycleCode', {
+        companyId: data.companyId,
+        prefix: 'CYCLE-',
+        width: 5,
+      });
     }
     if (!entity.cycleType) entity.cycleType = 'annual';
     if (!entity.fiscalYear) {

@@ -5,6 +5,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SystemHealthCheck, HealthCheckStatus } from '../entities/system-health-check.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class SystemHealthCheckService {
@@ -64,9 +65,13 @@ export class SystemHealthCheckService {
     const overallHealthScore = componentStatuses.reduce((sum, c) => sum + c.healthScore, 0) / componentStatuses.length;
     const overallStatus: HealthCheckStatus = overallHealthScore >= 90 ? 'healthy' : overallHealthScore >= 70 ? 'degraded' : 'unhealthy';
 
+    const checkNumber = await nextDocumentNumber(this.systemHealthCheckRepository, 'checkNumber', {
+      companyId,
+      format: (next) => `CHK-${new Date().getFullYear()}-${String(next).padStart(6, '0')}`,
+    });
     const healthCheck = this.systemHealthCheckRepository.create({
       companyId,
-      checkNumber: `CHK-${Date.now()}`,
+      checkNumber,
       checkTimestamp: new Date(),
       overallStatus,
       overallHealthScore,

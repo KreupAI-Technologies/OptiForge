@@ -4,6 +4,7 @@ import { Repository, DataSource } from 'typeorm';
 import { Payroll, PayrollStatus } from '../entities/payroll.entity';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
 import { Employee } from '../entities/employee.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PayrollService {
@@ -209,14 +210,20 @@ export class PayrollService {
 
   private async generatePayrollNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.repository.count();
-    return `PAY-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumber(this.repository, 'payrollNumber', {
+      format: (next) => {
+        return `PAY-${year}-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 
   private async generateSlipNumber(payrollId: string): Promise<string> {
-    const count = await this.salarySlipRepository.count({ where: { payrollId } });
-    const year = new Date().getFullYear();
-    return `SLIP-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumber(this.salarySlipRepository, 'slipNumber', {
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `SLIP-${year}-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 
   private calculateStatutoryDeductions(grossSalary: number): { pf: number, esi: number, tds: number, total: number } {

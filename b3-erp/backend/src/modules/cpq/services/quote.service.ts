@@ -8,6 +8,7 @@ import {
   QuoteTemplate,
   QuoteVersion,
 } from '../entities/quote.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class QuoteService {
@@ -498,8 +499,12 @@ export class QuoteService {
   }
 
   private async generateQuoteNumber(companyId: string): Promise<string> {
-    const count = await this.quoteRepository.count({ where: { companyId } });
-    const year = new Date().getFullYear();
-    return `QT-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.quoteRepository, 'quoteNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `QT-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 }

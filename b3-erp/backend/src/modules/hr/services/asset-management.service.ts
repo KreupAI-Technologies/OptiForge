@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class AssetManagementService {
@@ -72,10 +73,10 @@ export class AssetManagementService {
         chassisNumber?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.asset.count({
-            where: { companyId: data.companyId },
+        const assetCode = await nextDocumentNumberPrisma(this.prisma, 'Asset', 'assetCode', {
+            companyId: data.companyId,
+            format: (next) => `AST-${String(next).padStart(6, '0')}`,
         });
-        const assetCode = `AST-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.asset.create({
             data: {
@@ -182,10 +183,10 @@ export class AssetManagementService {
         remarks?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.assetAllocation.count({
-            where: { companyId: data.companyId },
+        const allocationNumber = await nextDocumentNumberPrisma(this.prisma, 'AssetAllocation', 'allocationNumber', {
+            companyId: data.companyId,
+            format: (next) => `ALN-${String(next).padStart(6, '0')}`,
         });
-        const allocationNumber = `ALN-${String(count + 1).padStart(6, '0')}`;
 
         // Update asset status
         await this.prisma.asset.update({
@@ -296,10 +297,10 @@ export class AssetManagementService {
         requiredByDate?: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.assetRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'AssetRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `REQ-${String(next).padStart(6, '0')}`,
         });
-        const requestNumber = `REQ-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.assetRequest.create({
             data: {
@@ -406,10 +407,10 @@ export class AssetManagementService {
         initiatedBy: string;
         companyId: string;
     }) {
-        const count = await this.prisma.assetTransfer.count({
-            where: { companyId: data.companyId },
+        const transferNumber = await nextDocumentNumberPrisma(this.prisma, 'AssetTransfer', 'transferNumber', {
+            companyId: data.companyId,
+            format: (next) => `TRF-${String(next).padStart(6, '0')}`,
         });
-        const transferNumber = `TRF-${String(count + 1).padStart(6, '0')}`;
 
         const asset = await this.prisma.asset.findUnique({ where: { id: data.assetId } });
 
@@ -503,10 +504,10 @@ export class AssetManagementService {
         expectedCompletionDate?: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.maintenanceRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'MaintenanceRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `MNT-${String(next).padStart(6, '0')}`,
         });
-        const requestNumber = `MNT-${String(count + 1).padStart(6, '0')}`;
 
         if (data.requestType === 'breakdown' || data.requestType === 'repair') {
             await this.prisma.asset.update({
@@ -649,10 +650,10 @@ export class AssetManagementService {
         notifyEmails?: string[];
         companyId: string;
     }) {
-        const count = await this.prisma.preventiveMaintenance.count({
-            where: { companyId: data.companyId },
+        const scheduleCode = await nextDocumentNumberPrisma(this.prisma, 'PreventiveMaintenance', 'scheduleCode', {
+            companyId: data.companyId,
+            format: (next) => `PM-${String(next).padStart(5, '0')}`,
         });
-        const scheduleCode = `PM-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.preventiveMaintenance.create({
             data: {
@@ -696,10 +697,10 @@ export class AssetManagementService {
         contractDocument?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.aMCContract.count({
-            where: { companyId: data.companyId },
+        const contractNumber = await nextDocumentNumberPrisma(this.prisma, 'AMCContract', 'contractNumber', {
+            companyId: data.companyId,
+            format: (next) => `AMC-${String(next).padStart(5, '0')}`,
         });
-        const contractNumber = `AMC-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.aMCContract.create({
             data: {
@@ -749,10 +750,10 @@ export class AssetManagementService {
         reorderQuantity?: number;
         companyId: string;
     }) {
-        const count = await this.prisma.assetStock.count({
-            where: { companyId: data.companyId },
+        const stockCode = await nextDocumentNumberPrisma(this.prisma, 'AssetStock', 'stockCode', {
+            companyId: data.companyId,
+            format: (next) => `STK-${String(next).padStart(5, '0')}`,
         });
-        const stockCode = `STK-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.assetStock.create({
             data: {
@@ -801,10 +802,10 @@ export class AssetManagementService {
             throw new NotFoundException(`Stock ${stockId} not found`);
         }
 
-        const count = await this.prisma.assetStockMovement.count({
-            where: { companyId: data.companyId },
+        const movementNumber = await nextDocumentNumberPrisma(this.prisma, 'AssetStockMovement', 'movementNumber', {
+            companyId: data.companyId,
+            format: (next) => `MOV-${String(next).padStart(6, '0')}`,
         });
-        const movementNumber = `MOV-${String(count + 1).padStart(6, '0')}`;
 
         const newQuantity = data.movementType === 'stock_in'
             ? stock.totalQuantity + data.quantity
@@ -847,10 +848,10 @@ export class AssetManagementService {
         requiredByDate?: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.stockRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'StockRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `SREQ-${String(next).padStart(6, '0')}`,
         });
-        const requestNumber = `SREQ-${String(count + 1).padStart(6, '0')}`;
 
         return this.prisma.stockRequest.create({
             data: {
@@ -934,10 +935,10 @@ export class AssetManagementService {
         auditTeam?: any;
         companyId: string;
     }) {
-        const count = await this.prisma.stockAudit.count({
-            where: { companyId: data.companyId },
+        const auditNumber = await nextDocumentNumberPrisma(this.prisma, 'StockAudit', 'auditNumber', {
+            companyId: data.companyId,
+            format: (next) => `AUD-${String(next).padStart(5, '0')}`,
         });
-        const auditNumber = `AUD-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.stockAudit.create({
             data: {

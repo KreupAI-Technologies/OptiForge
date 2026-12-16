@@ -8,6 +8,7 @@ import {
   UpdatePurchaseOrderDto,
   PurchaseOrderResponseDto,
 } from '../dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PurchaseOrderService {
@@ -361,9 +362,12 @@ export class PurchaseOrderService {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0');
-    const count = await this.poRepository.count();
-    const sequence = String(count + 1).padStart(5, '0');
-    return `PO-${year}${month}-${sequence}`;
+    return nextDocumentNumber(this.poRepository, 'poNumber', {
+      format: (next) => {
+        const sequence = String(next).padStart(5, '0');
+        return `PO-${year}${month}-${sequence}`;
+      },
+    });
   }
 
   private mapToResponse(po: PurchaseOrder): PurchaseOrderResponseDto {

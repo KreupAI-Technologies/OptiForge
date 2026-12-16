@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { KpiMaster } from '../entities/kpi-master.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class KpiMasterService {
@@ -31,7 +32,11 @@ export class KpiMasterService {
   ): Promise<KpiMaster> {
     const entity = this.repo.create(data);
     if (!entity.kpiCode) {
-      entity.kpiCode = `KPI-${Date.now().toString(36).toUpperCase()}`;
+      entity.kpiCode = await nextDocumentNumber(this.repo, 'kpiCode', {
+        companyId: data.companyId,
+        prefix: 'KPI-',
+        width: 5,
+      });
     }
     return this.repo.save(entity);
   }

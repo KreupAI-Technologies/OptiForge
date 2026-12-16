@@ -10,6 +10,7 @@ import {
 } from '../entities/bank-reconciliation.entity';
 import { BankAccount } from '../entities/bank-account.entity';
 import { GeneralLedger } from '../entities/general-ledger.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class BankReconciliationService {
@@ -63,9 +64,14 @@ export class BankReconciliationService {
     const bankAccount = await this.bankAccountRepository.findOne({ where: { id: bankAccountId } });
     if (!bankAccount) throw new NotFoundException('Bank account not found');
 
+    const reconciliationNumber = await nextDocumentNumber(
+      this.reconciliationRepository,
+      'reconciliationNumber',
+      { format: (next) => `REC-${new Date().getFullYear()}-${String(next).padStart(5, '0')}` },
+    );
     const reconciliation = this.reconciliationRepository.create({
       bankAccountId,
-      reconciliationNumber: `REC-${Date.now()}`,
+      reconciliationNumber,
       reconciliationDate: new Date(),
       statementStartDate: new Date(periodStart),
       statementEndDate: new Date(periodEnd),

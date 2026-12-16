@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class OffboardingService {
@@ -27,10 +28,10 @@ export class OffboardingService {
         resignationLetterUrl?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.resignationRequest.count({
-            where: { companyId: data.companyId },
+        const resignationNumber = await nextDocumentNumberPrisma(this.prisma, 'ResignationRequest', 'resignationNumber', {
+            companyId: data.companyId,
+            format: (next) => `RES-${String(next).padStart(5, '0')}`,
         });
-        const resignationNumber = `RES-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.resignationRequest.create({
             data: {
@@ -172,8 +173,10 @@ export class OffboardingService {
         });
         if (!resignation) throw new NotFoundException(`Resignation ${resignationId} not found`);
 
-        const count = await this.prisma.exitClearance.count({ where: { companyId } });
-        const clearanceNumber = `CLR-${String(count + 1).padStart(5, '0')}`;
+        const clearanceNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitClearance', 'clearanceNumber', {
+            companyId,
+            format: (next) => `CLR-${String(next).padStart(5, '0')}`,
+        });
 
         return this.prisma.exitClearance.create({
             data: {
@@ -349,8 +352,10 @@ export class OffboardingService {
         });
         if (!resignation) throw new NotFoundException(`Resignation ${data.resignationId} not found`);
 
-        const count = await this.prisma.exitInterview.count({ where: { companyId: data.companyId } });
-        const interviewNumber = `EXI-${String(count + 1).padStart(5, '0')}`;
+        const interviewNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitInterview', 'interviewNumber', {
+            companyId: data.companyId,
+            format: (next) => `EXI-${String(next).padStart(5, '0')}`,
+        });
 
         return this.prisma.exitInterview.create({
             data: {
@@ -435,8 +440,10 @@ export class OffboardingService {
         });
         if (!resignation) throw new NotFoundException(`Resignation ${resignationId} not found`);
 
-        const count = await this.prisma.fullFinalSettlement.count({ where: { companyId } });
-        const settlementNumber = `FNF-${String(count + 1).padStart(5, '0')}`;
+        const settlementNumber = await nextDocumentNumberPrisma(this.prisma, 'FullFinalSettlement', 'settlementNumber', {
+            companyId,
+            format: (next) => `FNF-${String(next).padStart(5, '0')}`,
+        });
 
         return this.prisma.fullFinalSettlement.create({
             data: {
@@ -584,8 +591,10 @@ export class OffboardingService {
         });
         if (!resignation) throw new NotFoundException(`Resignation ${data.resignationId} not found`);
 
-        const count = await this.prisma.exitDocument.count({ where: { companyId: data.companyId } });
-        const documentNumber = `DOC-${String(count + 1).padStart(5, '0')}`;
+        const documentNumber = await nextDocumentNumberPrisma(this.prisma, 'ExitDocument', 'documentNumber', {
+            companyId: data.companyId,
+            format: (next) => `DOC-${String(next).padStart(5, '0')}`,
+        });
 
         return this.prisma.exitDocument.create({
             data: {
@@ -650,10 +659,10 @@ export class OffboardingService {
         rehireRestriction?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.alumniRecord.count({
-            where: { companyId: data.companyId },
+        const alumniNumber = await nextDocumentNumberPrisma(this.prisma, 'AlumniRecord', 'alumniNumber', {
+            companyId: data.companyId,
+            format: (next) => `ALM-${String(next).padStart(5, '0')}`,
         });
-        const alumniNumber = `ALM-${String(count + 1).padStart(5, '0')}`;
 
         // Calculate tenure
         const tenure = (data.exitDate.getTime() - data.joiningDate.getTime()) / (365.25 * 24 * 60 * 60 * 1000);

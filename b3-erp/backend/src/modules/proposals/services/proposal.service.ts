@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { Proposal, ProposalStatus, ProposalType } from '../entities/proposal.entity';
 import { CreateProposalDto } from '../dto/create-proposal.dto';
 import { UpdateProposalDto } from '../dto/update-proposal.dto';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 export interface ProposalFilters {
   search?: string;
@@ -188,7 +189,10 @@ export class ProposalService {
 
   private async generateProposalNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.proposalRepository.count();
-    return `PROP-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.proposalRepository, 'proposalNumber', {
+      format: (next) => {
+        return `PROP-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 }

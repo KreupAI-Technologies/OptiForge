@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BOQ, BOQItem, BOQStatus } from '../entities/boq.entity';
 import { BOQTemplate } from '../entities/estimate-template.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class BOQService {
@@ -349,8 +350,11 @@ export class BOQService {
   }
 
   private async generateBOQNumber(): Promise<string> {
-    const count = await this.boqRepository.count();
-    const year = new Date().getFullYear();
-    return `BOQ-${year}-${String(count + 1).padStart(4, '0')}`;
+    return nextDocumentNumber(this.boqRepository, 'boqNumber', {
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `BOQ-${year}-${String(next).padStart(4, '0')}`;
+      },
+    });
   }
 }

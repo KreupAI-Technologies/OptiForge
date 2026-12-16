@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { LeaveApplication, LeaveApplicationStatus } from '../entities/leave-application.entity';
 import { LeaveBalance } from '../entities/leave-balance.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class LeaveApplicationService {
@@ -169,7 +170,10 @@ export class LeaveApplicationService {
 
   private async generateApplicationNumber(): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await this.repository.count();
-    return `LA-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextDocumentNumber(this.repository, 'applicationNumber', {
+      format: (next) => {
+        return `LA-${year}-${String(next).padStart(6, '0')}`;
+      },
+    });
   }
 }

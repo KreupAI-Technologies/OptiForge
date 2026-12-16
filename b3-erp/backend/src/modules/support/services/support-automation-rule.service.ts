@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupportAutomationRule } from '../entities/support-automation-rule.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class SupportAutomationRuleService {
@@ -33,10 +34,10 @@ export class SupportAutomationRuleService {
     data: Partial<SupportAutomationRule> & { companyId: string },
   ): Promise<SupportAutomationRule> {
     if (!data.ruleId) {
-      const count = await this.repo.count({
-        where: { companyId: data.companyId },
+      data.ruleId = await nextDocumentNumber(this.repo, 'ruleId', {
+        companyId: data.companyId,
+        format: (next) => `AUT-${String(next).padStart(3, '0')}`,
       });
-      data.ruleId = `AUT-${String(count + 1).padStart(3, '0')}`;
     }
     const entity = this.repo.create(data);
     return this.repo.save(entity);

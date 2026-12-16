@@ -12,6 +12,7 @@ import {
   renderReport,
   ReportFormat,
 } from '../../../common/utils/report-render.util';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class CostEstimateService {
@@ -526,10 +527,12 @@ export class CostEstimateService {
   }
 
   private async generateEstimateNumber(companyId: string): Promise<string> {
-    const count = await this.costEstimateRepository.count({
-      where: { companyId },
+    return nextDocumentNumber(this.costEstimateRepository, 'estimateNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `EST-${year}-${String(next).padStart(5, '0')}`;
+      },
     });
-    const year = new Date().getFullYear();
-    return `EST-${year}-${String(count + 1).padStart(5, '0')}`;
   }
 }

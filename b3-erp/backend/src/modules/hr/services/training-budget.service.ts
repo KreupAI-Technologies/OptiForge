@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { TrainingBudget } from '../entities/training-budget.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class TrainingBudgetService {
@@ -32,7 +33,11 @@ export class TrainingBudgetService {
   ): Promise<TrainingBudget> {
     const entity = this.repo.create(data);
     if (!entity.budgetCode) {
-      entity.budgetCode = `BUD-${Date.now().toString(36).toUpperCase()}`;
+      entity.budgetCode = await nextDocumentNumber(this.repo, 'budgetCode', {
+        companyId: data.companyId,
+        prefix: 'BUD-',
+        width: 5,
+      });
     }
     if (!entity.budgetType) entity.budgetType = 'company';
     if (entity.periodStart == null) entity.periodStart = new Date();

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class LoanService {
@@ -104,8 +105,10 @@ export class LoanService {
     }
 
     async createLoan(data: any) {
-        const count = await this.prisma.employeeLoan.count({ where: { companyId: data.companyId } });
-        const loanNumber = this.generateLoanNumber(data.companyId, count + 1);
+        const loanNumber = await nextDocumentNumberPrisma(this.prisma, 'EmployeeLoan', 'loanNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateLoanNumber(data.companyId, next),
+        });
 
         const loanType = await this.findLoanTypeById(data.loanTypeId);
 

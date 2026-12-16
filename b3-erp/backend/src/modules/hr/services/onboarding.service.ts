@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
+import { nextDocumentNumberPrisma } from '../../../common/numbering';
 
 @Injectable()
 export class OnboardingService {
@@ -22,10 +23,10 @@ export class OnboardingService {
         expectedJoiningDate: Date;
         companyId: string;
     }) {
-        const count = await this.prisma.onboardingProcess.count({
-            where: { companyId: data.companyId },
+        const onboardingNumber = await nextDocumentNumberPrisma(this.prisma, 'OnboardingProcess', 'onboardingNumber', {
+            companyId: data.companyId,
+            format: (next) => `ONB-${String(next).padStart(5, '0')}`,
         });
-        const onboardingNumber = `ONB-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.onboardingProcess.create({
             data: {
@@ -152,10 +153,10 @@ export class OnboardingService {
         createdBy?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.offerManagement.count({
-            where: { companyId: data.companyId },
+        const offerNumber = await nextDocumentNumberPrisma(this.prisma, 'OfferManagement', 'offerNumber', {
+            companyId: data.companyId,
+            format: (next) => `OFR-${String(next).padStart(5, '0')}`,
         });
-        const offerNumber = `OFR-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.offerManagement.create({
             data: {
@@ -390,10 +391,10 @@ export class OnboardingService {
         requestReason?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.iDCardRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'IDCardRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `IDC-${String(next).padStart(5, '0')}`,
         });
-        const requestNumber = `IDC-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.iDCardRequest.create({
             data: {
@@ -436,10 +437,10 @@ export class OnboardingService {
         requestedBy?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.systemAccessRequest.count({
-            where: { companyId: data.companyId },
+        const requestNumber = await nextDocumentNumberPrisma(this.prisma, 'SystemAccessRequest', 'requestNumber', {
+            companyId: data.companyId,
+            format: (next) => `SAR-${String(next).padStart(5, '0')}`,
         });
-        const requestNumber = `SAR-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.systemAccessRequest.create({
             data: {
@@ -484,10 +485,10 @@ export class OnboardingService {
         deliveryAddress?: string;
         companyId: string;
     }) {
-        const count = await this.prisma.welcomeKit.count({
-            where: { companyId: data.companyId },
+        const kitNumber = await nextDocumentNumberPrisma(this.prisma, 'WelcomeKit', 'kitNumber', {
+            companyId: data.companyId,
+            format: (next) => `WK-${String(next).padStart(5, '0')}`,
         });
-        const kitNumber = `WK-${String(count + 1).padStart(5, '0')}`;
 
         return this.prisma.welcomeKit.create({
             data: {

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CostEstimate } from '../entities/cost-estimate.entity';
 import { MarkupRule, Pricing, PricingStatus } from '../entities/pricing.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class PricingService {
@@ -394,8 +395,12 @@ export class PricingService {
   }
 
   private async generatePricingNumber(companyId: string): Promise<string> {
-    const count = await this.pricingRepository.count({ where: { companyId } });
-    const year = new Date().getFullYear();
-    return `PRC-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.pricingRepository, 'pricingNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `PRC-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 }

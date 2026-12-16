@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository } from 'typeorm';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmCampaign } from './entities/crm-campaign.entity';
+import { nextDocumentNumberPrisma } from '../../common/numbering';
 
 @Injectable()
 export class CrmMastersService {
@@ -162,8 +163,10 @@ export class CrmMastersService {
     }
 
     async createOpportunity(data: any) {
-        const count = await this.prisma.crmOpportunity.count({ where: { companyId: data.companyId } });
-        const opportunityNumber = this.generateNumber('OPP', count + 1);
+        const opportunityNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmOpportunity', 'opportunityNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('OPP', next),
+        });
 
         return this.prisma.crmOpportunity.create({
             data: {
@@ -507,8 +510,10 @@ export class CrmMastersService {
     }
 
     async createQuote(data: any) {
-        const count = await this.prisma.crmQuote.count({ where: { companyId: data.companyId } });
-        const quoteNumber = this.generateNumber('QT', count + 1);
+        const quoteNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmQuote', 'quoteNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('QT', next),
+        });
 
         return this.prisma.crmQuote.create({
             data: {
@@ -608,8 +613,10 @@ export class CrmMastersService {
     }
 
     async createContract(data: any) {
-        const count = await this.prisma.crmContract.count({ where: { companyId: data.companyId } });
-        const contractNumber = this.generateNumber('CNT', count + 1);
+        const contractNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmContract', 'contractNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('CNT', next),
+        });
 
         return this.prisma.crmContract.create({
             data: {
@@ -689,8 +696,10 @@ export class CrmMastersService {
     }
 
     async createTicket(data: any) {
-        const count = await this.prisma.crmSupportTicket.count({ where: { companyId: data.companyId } });
-        const ticketNumber = this.generateNumber('TKT', count + 1);
+        const ticketNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmSupportTicket', 'ticketNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('TKT', next),
+        });
 
         return this.prisma.crmSupportTicket.create({
             data: {
@@ -898,8 +907,10 @@ export class CrmMastersService {
     }
 
     async createKnowledgeArticle(data: any) {
-        const count = await this.prisma.crmKnowledgeArticle.count({ where: { companyId: data.companyId } });
-        const articleNumber = this.generateNumber('KB', count + 1);
+        const articleNumber = await nextDocumentNumberPrisma(this.prisma, 'CrmKnowledgeArticle', 'articleNumber', {
+            companyId: data.companyId,
+            format: (next) => this.generateNumber('KB', next),
+        });
 
         return this.prisma.crmKnowledgeArticle.create({
             data: {

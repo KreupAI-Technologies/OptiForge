@@ -10,6 +10,7 @@ import {
   ProductConfiguration,
   ProductOption,
 } from '../entities/product-configuration.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class ProductConfigurationService {
@@ -509,8 +510,12 @@ export class ProductConfigurationService {
   }
 
   private async generateConfigurationNumber(companyId: string): Promise<string> {
-    const count = await this.configurationRepository.count({ where: { companyId } });
-    const year = new Date().getFullYear();
-    return `CFG-${year}-${String(count + 1).padStart(5, '0')}`;
+    return nextDocumentNumber(this.configurationRepository, 'configurationNumber', {
+      companyId,
+      format: (next) => {
+        const year = new Date().getFullYear();
+        return `CFG-${year}-${String(next).padStart(5, '0')}`;
+      },
+    });
   }
 }

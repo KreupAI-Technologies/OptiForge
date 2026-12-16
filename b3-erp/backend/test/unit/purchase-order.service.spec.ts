@@ -8,6 +8,15 @@ import { PurchaseOrderItem } from '../../src/modules/procurement/entities/purcha
 import { ProcurementFactory } from '../factories/procurement.factory';
 import { createMockRepository } from '../utils/test-setup';
 
+// Numbering talks to the database; these unit tests only need a number.
+jest.mock('../../src/common/numbering/document-sequence', () => ({
+    ...jest.requireActual('../../src/common/numbering/document-sequence'),
+    nextDocumentNumber: jest.fn(async (_repo: unknown, _col: string, opts: any) =>
+        'format' in opts ? opts.format(5) : `${opts.prefix}${'5'.padStart(opts.width, '0')}`,
+    ),
+}));
+
+
 describe('PurchaseOrderService', () => {
     let service: PurchaseOrderService;
     let poRepository: jest.Mocked<Repository<PurchaseOrder>>;
