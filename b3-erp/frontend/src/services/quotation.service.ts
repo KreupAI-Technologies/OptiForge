@@ -181,13 +181,31 @@ class QuotationService {
     return response.data;
   }
 
-  async convertToOrder(id: string): Promise<{ quotation: Quotation; orderId: string }> {
+  /** Clears a critical-margin quotation for sending. */
+  async approveQuotation(id: string): Promise<Quotation> {
+    return (await apiClient.post<Quotation>(`/sales/quotations/${id}/approve`, {})).data;
+  }
+
+  async acceptQuotation(id: string, customerReference?: string): Promise<Quotation> {
+    return (await apiClient.post<Quotation>(`/sales/quotations/${id}/accept`, { customerReference })).data;
+  }
+
+  async rejectQuotation(id: string, reason: string): Promise<Quotation> {
+    return (await apiClient.post<Quotation>(`/sales/quotations/${id}/reject`, { reason })).data;
+  }
+
+  /** New draft revision of an expired or rejected quotation. */
+  async reviseQuotation(id: string): Promise<Quotation> {
+    return (await apiClient.post<Quotation>(`/sales/quotations/${id}/revise`, {})).data;
+  }
+
+  async convertToOrder(id: string): Promise<{ quotation: Quotation; orderId: string; orderNumber: string }> {
     if (USE_MOCK_DATA) {
       // ... mock implementation
       throw new Error('Mock not implemented');
     }
 
-    const response = await apiClient.post<{ quotation: Quotation; orderId: string }>(
+    const response = await apiClient.post<{ quotation: Quotation; orderId: string; orderNumber: string }>(
       `/sales/quotations/${id}/convert`,
       {}
     );

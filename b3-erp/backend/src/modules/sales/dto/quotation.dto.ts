@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsArray, IsNumber, IsDateString, ValidateNested } from 'class-validator';
+import { MaxLength, IsString, IsOptional, IsEnum, IsArray, IsNumber, IsDateString, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 import { QuotationStatus } from '../entities/quotation.entity';
 
@@ -86,4 +86,18 @@ export class UpdateQuotationDto extends (CreateQuotationDto) {
     @IsEnum(QuotationStatus)
     @IsOptional()
     status?: QuotationStatus;
+}
+
+
+export class AcceptQuotationDto {
+    @IsOptional()
+    @IsString()
+    @MaxLength(100)
+    customerReference?: string;
+}
+
+export class RejectQuotationDto {
+    @IsString()
+    @MaxLength(1000)
+    reason: string;
 }

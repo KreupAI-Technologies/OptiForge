@@ -391,7 +391,7 @@ export class OrderService {
       paymentTerms: rfp.paymentTerms || 'Net 30',
       requestedDeliveryDate: rfp.expectedCompletionDate || '',
       items: rfp.items.map((it, i) => ({
-        id: `${i + 1}`,
+        id: '', // new line: the order assigns its own id
         itemId: '',
         itemCode: '',
         itemName: it.itemName,

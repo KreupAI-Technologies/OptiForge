@@ -380,7 +380,7 @@ export class SalesReturnService {
           paymentTerms: 'No charge',
           specialInstructions: `Replacement for return ${r.returnNumber} (order ${r.orderNumber ?? ''})`,
           items: received.map((i, n) => ({
-            id: `${n + 1}`,
+            id: '', // new line: the order assigns its own id
             itemId: i.productId ?? '',
             itemCode: i.productCode ?? '',
             itemName: i.productName,

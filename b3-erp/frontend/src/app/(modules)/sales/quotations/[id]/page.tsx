@@ -44,6 +44,27 @@ export default function QuotationDetailPage() {
     }, [quoteId]);
 
     const handleBack = () => router.push('/sales/quotations');
+    const [acting, setActing] = useState(false);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const status = String(quote?.status ?? '').toLowerCase().replace(/ /g, '_');
+
+    const act = async (fn: () => Promise<void>) => {
+        setActing(true);
+        setActionError(null);
+        try {
+            await fn();
+        } catch (e) {
+            setActionError(e instanceof Error ? e.message : 'Failed');
+        } finally {
+            setActing(false);
+        }
+    };
+    const send = () => act(async () => setQuote(await quotationService.sendQuotation(quoteId)));
+    const convert = () =>
+        act(async () => {
+            const r = await quotationService.convertToOrder(quoteId);
+            router.push(`/sales/orders/${r.orderId}`);
+        });
 
     if (loading) {
         return (
@@ -80,28 +101,36 @@ export default function QuotationDetailPage() {
                     <div className="flex items-center gap-3">
                         <h1 className="text-2xl font-black text-gray-900">{quote.quotationNumber}</h1>
                         <Badge className={`
-                          ${quote.status === 'Draft' ? 'bg-gray-100 text-gray-700' :
-                                quote.status === 'Sent' ? 'bg-blue-100 text-blue-700' :
-                                    quote.status === 'Accepted' ? 'bg-green-100 text-green-700' :
+                          ${status === 'draft' ? 'bg-gray-100 text-gray-700' :
+                                status === 'sent' ? 'bg-blue-100 text-blue-700' :
+                                    status === 'accepted' || status === 'converted' ? 'bg-green-100 text-green-700' :
                                         'bg-red-100 text-red-700'} border-none px-3 py-1 font-bold
                         `}>
-                            {quote.status.toUpperCase()}
+                            {status.replace(/_/g, ' ').toUpperCase()}
                         </Badge>
                     </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" className="border-gray-200">
-                        <Download className="mr-2 h-4 w-4" /> PDF
+                    <Button variant="outline" className="border-gray-200" onClick={() => window.print()}>
+                        <Download className="mr-2 h-4 w-4" /> Print / PDF
                     </Button>
-                    <Button variant="outline" className="border-gray-200">
-                        <Mail className="mr-2 h-4 w-4" /> Send
-                    </Button>
-                    {quote.status !== 'Converted' && (
-                        <Button className="bg-blue-600 hover:bg-blue-700 font-bold">
+                    {status === 'draft' && (
+                        <Button variant="outline" className="border-gray-200" disabled={acting} onClick={send}>
+                            <Mail className="mr-2 h-4 w-4" /> Send
+                        </Button>
+                    )}
+                    {status === 'accepted' && (
+                        <Button className="bg-blue-600 hover:bg-blue-700 font-bold" disabled={acting} onClick={convert}>
                             Convert to Order
                         </Button>
                     )}
+                    {status === 'converted' && (quote as any).convertedToOrderId && (
+                        <Button variant="outline" onClick={() => router.push(`/sales/orders/${(quote as any).convertedToOrderId}`)}>
+                            Open Order
+                        </Button>
+                    )}
+                    {actionError && <p className="w-full text-sm text-red-600">{actionError}</p>}
                 </div>
             </div>
 
