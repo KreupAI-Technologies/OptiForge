@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { exportToCsv } from '@/lib/export';
-import { projectManagementService, PmChangeOrder } from '@/services/ProjectManagementService';
+import { changeOrdersService, ChangeOrderRecord } from '@/services/project-change-orders.service';
 import { FileEdit, Plus, CheckCircle, Clock, XCircle, AlertTriangle, DollarSign, Calendar, Eye, Download, Edit, History, Upload, TrendingUp, Settings, Users, BarChart3 } from 'lucide-react';
 import {
  CreateChangeOrderModal,
@@ -19,33 +19,7 @@ import {
  StakeholderNotificationModal,
 } from '@/components/project-management/ChangeOrderModals';
 
-interface ChangeOrder {
- id: string;
- changeOrderNumber: string;
- projectId: string;
- projectName: string;
- requestDate: string;
- requestedBy: string;
- requestedByRole: 'Client' | 'Project Manager' | 'Engineer' | 'Site Supervisor';
- changeType: 'Scope Change' | 'Design Change' | 'Material Change' | 'Schedule Change' | 'Other';
- priority: 'Critical' | 'High' | 'Medium' | 'Low';
- title: string;
- description: string;
- reason: string;
- impactOnCost: number;
- impactOnSchedule: number;
- originalBudget: number;
- revisedBudget: number;
- originalEndDate: string;
- revisedEndDate: string;
- status: 'Pending' | 'Under Review' | 'Approved' | 'Rejected' | 'In Progress' | 'Completed';
- approvedBy: string;
- approvalDate: string;
- implementationDate: string;
- completionDate: string;
- attachments: number;
- remarks: string;
-}
+type ChangeOrder = ChangeOrderRecord;
 
 export default function ChangeOrdersPage() {
  const [searchQuery, setSearchQuery] = useState('');
@@ -74,57 +48,39 @@ export default function ChangeOrdersPage() {
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState<string | null>(null);
 
- useEffect(() => {
-  let mounted = true;
-  (async () => {
-   try {
-    setLoading(true);
-    const rows = await projectManagementService.listChangeOrders();
-    if (!mounted) return;
-    const mapped: ChangeOrder[] = (Array.isArray(rows) ? rows : []).map((r: PmChangeOrder) => ({
-     id: r.id,
-     changeOrderNumber: r.changeOrderNumber ?? '',
-     projectId: r.projectId ?? '',
-     projectName: r.projectName ?? '',
-     requestDate: r.requestDate ?? '',
-     requestedBy: r.requestedBy ?? '',
-     requestedByRole: (r.requestedByRole as ChangeOrder['requestedByRole']) ?? 'Project Manager',
-     changeType: (r.changeType as ChangeOrder['changeType']) ?? 'Other',
-     priority: (r.priority as ChangeOrder['priority']) ?? 'Medium',
-     title: r.title ?? '',
-     description: r.description ?? '',
-     reason: r.reason ?? '',
-     impactOnCost: Number(r.impactOnCost ?? 0),
-     impactOnSchedule: Number(r.impactOnSchedule ?? 0),
-     originalBudget: Number(r.originalBudget ?? 0),
-     revisedBudget: Number(r.revisedBudget ?? 0),
-     originalEndDate: r.originalEndDate ?? '',
-     revisedEndDate: r.revisedEndDate ?? '',
-     status: (r.status as ChangeOrder['status']) ?? 'Pending',
-     approvedBy: r.approvedBy ?? '',
-     approvalDate: r.approvalDate ?? '',
-     implementationDate: r.implementationDate ?? '',
-     completionDate: r.completionDate ?? '',
-     attachments: Number(r.attachments ?? 0),
-     remarks: r.remarks ?? '',
-    }));
-    setChangeOrders(mapped);
-   } catch (e) {
-    if (!mounted) return;
-    setError('Failed to load change orders');
-    setChangeOrders([]);
-   } finally {
-    if (mounted) setLoading(false);
-   }
-  })();
-  return () => { mounted = false; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+ const [notice, setNotice] = useState<string | null>(null);
+
+ const reload = useCallback(async () => {
+  try {
+   setLoading(true);
+   setError(null);
+   setChangeOrders(await changeOrdersService.list());
+  } catch (e) {
+   setError((e as Error).message || 'Failed to load change orders');
+   setChangeOrders([]);
+  } finally {
+   setLoading(false);
+  }
  }, []);
+
+ useEffect(() => {
+  reload();
+  // /project-management/change-orders?new=1 opens the create dialog (linked from execution pages).
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('new') === '1') {
+   setShowCreateModal(true);
+  }
+ }, [reload]);
+
+ /** Replaces one row (and the open dialog's copy) after an action. */
+ const replace = (row: ChangeOrder) => {
+  setChangeOrders((prev) => prev.map((o) => (o.id === row.id ? row : o)));
+  setSelectedOrder((prev) => (prev && prev.id === row.id ? row : prev));
+ };
 
  const stats = {
   totalOrders: changeOrders.length,
-  pending: changeOrders.filter(o => o.status === 'Pending').length,
-  underReview: changeOrders.filter(o => o.status === 'Under Review').length,
+  pending: changeOrders.filter(o => o.status === 'Draft').length,
+  underReview: changeOrders.filter(o => o.status === 'Submitted').length,
   approved: changeOrders.filter(o => o.status === 'Approved').length,
   rejected: changeOrders.filter(o => o.status === 'Rejected').length,
   totalCostImpact: changeOrders.reduce((sum, o) => sum + o.impactOnCost, 0),
@@ -149,9 +105,9 @@ export default function ChangeOrdersPage() {
 
  const getStatusColor = (status: string) => {
   switch (status) {
-   case 'Pending':
+   case 'Draft':
     return 'bg-yellow-100 text-yellow-800';
-   case 'Under Review':
+   case 'Submitted':
     return 'bg-blue-100 text-blue-800';
    case 'Approved':
     return 'bg-green-100 text-green-800';
@@ -188,8 +144,8 @@ export default function ChangeOrdersPage() {
     return <CheckCircle className="h-5 w-5 text-green-600" />;
    case 'Rejected':
     return <XCircle className="h-5 w-5 text-red-600" />;
-   case 'Under Review':
-   case 'Pending':
+   case 'Submitted':
+   case 'Draft':
     return <Clock className="h-5 w-5 text-blue-600" />;
    case 'In Progress':
     return <AlertTriangle className="h-5 w-5 text-purple-600" />;
@@ -198,44 +154,55 @@ export default function ChangeOrdersPage() {
   }
  };
 
- // Modal handlers
- const handleCreateOrder = (data: any) => {
-  console.log('Creating change order:', data);
-  // Implementation would go here
+ // Modal handlers: each calls the change-order API and refreshes the row.
+ const handleCreateOrder = async (data: Parameters<typeof changeOrdersService.create>[0]) => {
+  const row = await changeOrdersService.create(data);
+  setChangeOrders((prev) => [row, ...prev]);
+  setNotice(`${row.changeOrderNumber} ${row.status === 'Submitted' ? 'submitted for approval' : 'saved as draft'}`);
  };
 
- const handleUpdateOrder = (data: any) => {
-  console.log('Updating change order:', data);
-  // Implementation would go here
+ const handleUpdateOrder = async (id: string, data: Parameters<typeof changeOrdersService.update>[1]) => {
+  replace(await changeOrdersService.update(id, data));
  };
 
- const handleApproval = (data: any) => {
-  console.log('Approval decision:', data);
-  // Implementation would go here
+ const handleSubmitOrder = async (id: string) => {
+  replace(await changeOrdersService.submit(id));
  };
 
- const handleImplementationUpdate = (data: any) => {
-  console.log('Implementation update:', data);
-  // Implementation would go here
+ const handleApproval = async (id: string, decision: 'Approved' | 'Rejected', remarks: string) => {
+  const row = decision === 'Approved'
+   ? await changeOrdersService.approve(id, remarks)
+   : await changeOrdersService.reject(id, remarks);
+  replace(row);
+  setNotice(decision === 'Approved'
+   ? `${row.changeOrderNumber} approved: project budget is now ₹${row.revisedBudget.toLocaleString('en-IN')}`
+   : `${row.changeOrderNumber} rejected`);
  };
 
- const handleBulkAction = (action: string, orders: string[]) => {
-  console.log('Bulk action:', action, orders);
-  // Implementation would go here
+ const handleImplementationUpdate = async (id: string, progress: number, notes: string) => {
+  replace(await changeOrdersService.implementation(id, progress, notes));
  };
 
- const handleUploadAttachments = (files: File[]) => {
-  console.log('Uploading attachments:', files);
-  // Implementation would go here
+ const handleBulkAction = async (action: 'submit' | 'approve' | 'reject' | 'delete', ids: string[], remarks: string) => {
+  const res = await changeOrdersService.bulk(action, ids, remarks);
+  await reload();
+  const num = (id: string) => changeOrders.find((o) => o.id === id)?.changeOrderNumber ?? id;
+  return [
+   `${res.done.length} done.`,
+   ...res.failed.map((f) => `${num(f.id)}: ${f.error}`),
+  ].join('\n');
  };
 
  const handleExport = (format: string, options: any) => {
-  exportToCsv('change-orders', filteredOrders as unknown as Record<string, unknown>[]);
+  exportToCsv('change-orders', filteredOrders.map(({ history, ...o }) => o) as unknown as Record<string, unknown>[]);
  };
 
- const handleSendNotification = (data: any) => {
-  console.log('Sending notification:', data);
-  // Implementation would go here
+ const handleSendNotification = async (id: string, data: { recipients: string[]; subject: string; message: string; includeDetails: boolean }) => {
+  const res = await changeOrdersService.notify(id, data);
+  replace(await changeOrdersService.get(id));
+  return res.failed.length
+   ? `Sent to ${res.sent.length}; could not send to ${res.failed.join(', ')} (check the mail settings).`
+   : `Sent to ${res.sent.join(', ')}.`;
  };
 
  // Helper functions to open modals with specific order
@@ -282,6 +249,12 @@ export default function ChangeOrdersPage() {
     )}
     {error && (
      <div className="text-sm text-red-600">{error}</div>
+    )}
+    {notice && (
+     <div className="flex justify-between text-sm bg-green-50 border border-green-200 text-green-800 rounded px-3 py-2">
+      <span>{notice}</span>
+      <button onClick={() => setNotice(null)} className="text-green-700">✕</button>
+     </div>
     )}
     {/* Header Actions */}
     <div className="flex justify-between mb-2">
@@ -338,7 +311,7 @@ export default function ChangeOrdersPage() {
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
-       <p className="text-sm text-gray-600">Pending</p>
+       <p className="text-sm text-gray-600">Drafts</p>
        <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
       </div>
       <Clock className="h-8 w-8 text-yellow-600" />
@@ -347,7 +320,7 @@ export default function ChangeOrdersPage() {
     <div className="bg-white p-3 rounded-lg border border-gray-200">
      <div className="flex items-center justify-between">
       <div>
-       <p className="text-sm text-gray-600">Under Review</p>
+       <p className="text-sm text-gray-600">Awaiting Approval</p>
        <p className="text-2xl font-bold text-blue-600">{stats.underReview}</p>
       </div>
       <AlertTriangle className="h-8 w-8 text-blue-600" />
@@ -412,8 +385,8 @@ export default function ChangeOrdersPage() {
        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
       >
        <option value="all">All Status</option>
-       <option value="Pending">Pending</option>
-       <option value="Under Review">Under Review</option>
+       <option value="Draft">Draft</option>
+       <option value="Submitted">Submitted</option>
        <option value="Approved">Approved</option>
        <option value="Rejected">Rejected</option>
        <option value="In Progress">In Progress</option>
@@ -746,7 +719,10 @@ export default function ChangeOrdersPage() {
 
        {/* Actions */}
        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
+        <button
+         onClick={() => openAttachments(selectedOrder)}
+         className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+        >
          <Download className="h-4 w-4" />
          <span>Download ({selectedOrder.attachments})</span>
         </button>
@@ -780,7 +756,8 @@ export default function ChangeOrdersPage() {
     isOpen={showApprovalModal}
     onClose={() => setShowApprovalModal(false)}
     order={selectedOrder}
-    onApprove={handleApproval}
+    onSubmit={handleSubmitOrder}
+    onDecide={handleApproval}
    />
 
    <ImpactAnalysisModal
@@ -805,6 +782,7 @@ export default function ChangeOrdersPage() {
    <BulkChangeOrderModal
     isOpen={showBulkActions}
     onClose={() => setShowBulkActions(false)}
+    orders={changeOrders}
     onBulkAction={handleBulkAction}
    />
 
@@ -812,7 +790,7 @@ export default function ChangeOrdersPage() {
     isOpen={showAttachments}
     onClose={() => setShowAttachments(false)}
     order={selectedOrder}
-    onUpload={handleUploadAttachments}
+    onChanged={async () => selectedOrder && replace(await changeOrdersService.get(selectedOrder.id))}
    />
 
    <FinancialImpactDashboardModal
