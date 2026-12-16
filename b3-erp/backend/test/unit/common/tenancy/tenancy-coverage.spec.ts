@@ -11,9 +11,9 @@ import { getMetadataArgsStorage } from 'typeorm';
  *    runs raw SQL is listed here after review; a new one fails until someone
  *    checks it filters by company (or touches no company data) and adds it.
  * 2. A TypeORM table without a companyId column is shared by every company.
- *    The tables that still lack one are recorded in
- *    tables-without-company.json (being worked down in GAP-32). A new table
- *    must have companyId, and a table that gains one must leave the list.
+ *    Since GAP-32 only platform tables are (tables-without-company.json:
+ *    companies, roles and permissions, per-user settings and sessions,
+ *    system configuration). Any other new table must have companyId.
  */
 const SRC = path.resolve(__dirname, '../../../../src');
 
@@ -41,8 +41,7 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/logistics/services/consolidation.service.ts': 'document numbering only',
   'modules/portal/services/portal-document.service.ts': 'filters by companyId',
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
-  'modules/production/services/simulation-scenario.service.ts':
-    'work_orders has no companyId yet: company filter added with GAP-32',
+  'modules/production/services/simulation-scenario.service.ts': "filters work_orders by the caller's companyId",
 };
 
 describe('company isolation ratchets', () => {

@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export enum TaxType {
   GST = 'GST',
@@ -28,6 +22,11 @@ export enum TaxCategory {
 
 @Entity('tax_masters')
 export class TaxMaster {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -91,6 +90,11 @@ export class TaxMaster {
 
 @Entity('gst_transactions')
 export class GSTTransaction {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -188,6 +192,11 @@ export class GSTTransaction {
 
 @Entity('tds_transactions')
 export class TDSTransaction {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -300,6 +309,11 @@ export class TDSTransaction {
 
 @Entity('gstr_periods')
 export class GSTRPeriod {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

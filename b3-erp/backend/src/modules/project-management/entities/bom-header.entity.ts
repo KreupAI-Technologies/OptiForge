@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, Index } from 'typeorm';
 import { Project } from '../../project/entities/project.entity';
 import { BOMDetail } from './bom-detail.entity';
 
@@ -11,6 +11,11 @@ export enum BOMStatus {
 
 @Entity('bom_headers')
 export class BOMHeader {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

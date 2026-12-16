@@ -1,5 +1,5 @@
 
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
 import { Project } from './project.entity';
 
 export enum AttachmentCategory {
@@ -13,6 +13,11 @@ export enum AttachmentCategory {
 
 @Entity('project_attachments')
 export class ProjectAttachment {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

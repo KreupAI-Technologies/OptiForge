@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  Unique,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, Unique, Index } from 'typeorm';
 
 /**
  * A "like" placed by a user on a CRM activity record. One row per
@@ -14,6 +8,11 @@ import {
 @Entity('crm_activity_likes')
 @Unique('UQ_crm_activity_like_activity_user', ['activityId', 'userId'])
 export class CrmActivityLike {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

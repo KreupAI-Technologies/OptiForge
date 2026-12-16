@@ -1,12 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from 'typeorm';
 import { Shipment } from './shipment.entity';
 
 export enum ShipmentItemStatus {
@@ -21,6 +13,10 @@ export enum ShipmentItemStatus {
 
 @Entity('logistics_shipment_items')
 export class ShipmentItem {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Column({ type: 'text', nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

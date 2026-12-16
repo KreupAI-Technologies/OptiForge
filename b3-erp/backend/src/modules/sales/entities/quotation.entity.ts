@@ -1,13 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-  OneToMany,
-  ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
 
 export enum QuotationStatus {
   DRAFT = 'draft',
@@ -27,6 +18,10 @@ export enum MarginStatus {
 
 @Entity('sales_quotations')
 export class Quotation {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Column({ type: 'text', nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -115,6 +110,11 @@ export class Quotation {
 
 @Entity('sales_quotation_items')
 export class QuotationItem {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 

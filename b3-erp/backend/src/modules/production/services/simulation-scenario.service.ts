@@ -7,6 +7,7 @@ import {
   SimulationType,
 } from '../entities/simulation-scenario.entity';
 import { HistoricalRates, missingInputs, resolveInputs, simulate } from './simulation-model';
+import { TenantContext } from '../../../common/tenancy';
 
 /** Completed work orders from this many days back set cost, lead time and on-time rates. */
 const HISTORY_DAYS = 180;
@@ -135,8 +136,9 @@ export class SimulationScenarioService {
                 FILTER (WHERE "actualEndDate" IS NOT NULL) AS ontime
          FROM work_orders
         WHERE status::text IN ('Completed', 'Closed')
-          AND COALESCE("completedAt", "actualEndDate"::timestamp) >= NOW() - ($1 || ' days')::interval`,
-      [String(HISTORY_DAYS)],
+          AND COALESCE("completedAt", "actualEndDate"::timestamp) >= NOW() - ($1 || ' days')::interval
+          AND ($2::text IS NULL OR "companyId" = $2 OR "companyId" IS NULL)`,
+      [String(HISTORY_DAYS), TenantContext.companyId() ?? null],
     );
     const n = Number(r?.n) || 0;
     const produced = Number(r?.produced) || 0;

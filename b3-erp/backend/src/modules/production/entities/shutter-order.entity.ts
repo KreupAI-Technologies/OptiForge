@@ -1,10 +1,4 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 
 export type ShutterType = 'Glass' | 'Wood' | 'Steel';
 export type ShutterStatus = 'Pending' | 'In Production' | 'Ready' | 'Installed';
@@ -12,6 +6,11 @@ export type ShutterStatus = 'Pending' | 'In Production' | 'Ready' | 'Installed';
 // Net-new orphan list entity backing /production/shutter-orders.
 @Entity('production_shutter_orders')
 export class ShutterOrder {
+  /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
+  @Index()
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  companyId: string | null;
+
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
