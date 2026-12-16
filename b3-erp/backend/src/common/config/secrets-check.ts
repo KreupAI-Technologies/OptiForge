@@ -1,4 +1,5 @@
 import { DEMO_DEPLOYMENT_ENV } from './demo-mode';
+import { authCookieProblems } from '../../modules/auth/auth-cookies';
 
 /**
  * Startup check for secrets. A production deployment (NODE_ENV=production,
@@ -112,6 +113,10 @@ export function checkSecrets(env: Env = process.env): SecretsReport {
   } else if (production && /^redis:\/\//.test(env.REDIS_URL ?? '') && !/@/.test(env.REDIS_URL!)) {
     warnings.push('REDIS_URL has no password; use rediss:// with a password outside a private network');
   }
+
+  const cookies = authCookieProblems(env, production);
+  errors.push(...cookies.errors);
+  warnings.push(...cookies.warnings);
 
   return { errors, warnings };
 }

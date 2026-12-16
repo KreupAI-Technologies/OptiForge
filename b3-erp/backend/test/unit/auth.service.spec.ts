@@ -7,6 +7,7 @@ import * as bcrypt from 'bcryptjs';
 import { AuthService } from '../../src/modules/auth/auth.service';
 import { UserService } from '../../src/modules/it-admin/services/user.service';
 import { UserFactory } from '../factories/user.factory';
+import { UserStatus } from '../../src/modules/it-admin/entities/user.entity';
 import { createMockService } from '../utils/test-setup';
 
 jest.mock('bcryptjs');
@@ -65,6 +66,26 @@ describe('AuthService', () => {
             expect(result.username).toBe(user.username);
             expect(userService.findByUsername).toHaveBeenCalledWith(user.username);
             expect(bcrypt.compare).toHaveBeenCalledWith('password123', 'hashedPassword');
+        });
+
+        it.each([UserStatus.INACTIVE, UserStatus.SUSPENDED, UserStatus.LOCKED])(
+            'refuses a %s account even with the right password',
+            async (status) => {
+                const user = UserFactory.create({ passwordHash: 'hashedPassword', status });
+                userService.findByUsername.mockResolvedValue(user as any);
+                (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+                expect(await service.validateUser(user.username, 'password123')).toBeNull();
+                expect(userService.recordSuccessfulLogin).not.toHaveBeenCalled();
+            },
+        );
+
+        it('lets a Pending Activation account sign in (first sign-in)', async () => {
+            const user = UserFactory.create({ passwordHash: 'h', status: UserStatus.PENDING_ACTIVATION });
+            userService.findByUsername.mockResolvedValue(user as any);
+            (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+            expect(await service.validateUser(user.username, 'pw')).not.toBeNull();
         });
 
         it('should return null if password does not match', async () => {
@@ -241,5 +262,45 @@ describe('AuthService', () => {
             expect(result.refresh_token).toBe('rotated-token');
             expect(result.user.username).toBe('testuser');
         });
+
+        it('ends the session of an account deactivated since sign-in', async () => {
+            jwtService.verify.mockReturnValue({ sub: 'uuid-1', username: 'testuser', type: 'refresh' } as any);
+            userService.findOne.mockResolvedValue(
+                UserFactory.create({ id: 'uuid-1', status: UserStatus.SUSPENDED }) as any,
+            );
+
+            await expect(service.refreshTokens('valid-refresh')).rejects.toThrow(UnauthorizedException);
+            expect(jwtService.sign).not.toHaveBeenCalled();
+        });
+
+        it('rejects a refresh token for a deleted user with 401, not 404', async () => {
+            jwtService.verify.mockReturnValue({ sub: 'gone', username: 'x', type: 'refresh' } as any);
+            userService.findOne.mockRejectedValue(new NotFoundException());
+
+            await expect(service.refreshTokens('valid-refresh')).rejects.toThrow(UnauthorizedException);
+        });
+    });
+
+    describe('login', () => {
+        it('refuses to issue tokens to a deactivated account (MFA path signs in by id)', async () => {
+            userService.findOne.mockResolvedValue(
+                UserFactory.create({ id: 'uuid-1', status: UserStatus.INACTIVE }) as any,
+            );
+
+            await expect(service.login({ id: 'uuid-1' })).rejects.toThrow(UnauthorizedException);
+        });
+    });
+});
+
+describe('tokenPermissions', () => {
+    const { tokenPermissions } = jest.requireActual('../../src/modules/auth/auth.service');
+
+    it('keeps only the wildcard grants for an administrator', () => {
+        expect(tokenPermissions(['HR_VIEW', '*', 'SALES_EDIT', 'SUPER_ADMIN'])).toEqual(['*', 'SUPER_ADMIN']);
+    });
+
+    it('keeps a normal user list as is and drops junk', () => {
+        expect(tokenPermissions(['HR_VIEW', 3, 'SALES_*'])).toEqual(['HR_VIEW', 'SALES_*']);
+        expect(tokenPermissions(undefined)).toEqual([]);
     });
 });

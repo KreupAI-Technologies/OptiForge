@@ -9,6 +9,10 @@ RUN npm ci
 # Set environment variables for build
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Optional same-origin API proxy (next.config.js rewrites); compose uses the
+# edge nginx service instead.
+ARG API_PROXY_TARGET=
+ENV API_PROXY_TARGET=$API_PROXY_TARGET
 
 COPY . .
 RUN npm run build

@@ -30,7 +30,12 @@ ARG NEXT_PUBLIC_DEMO_MODE=false
 # Tenant scoping: the B3 MACBIS company row. Used by the shared client's
 # x-company-id header and companyId query params so seeded data is visible.
 ARG NEXT_PUBLIC_DEFAULT_COMPANY_ID=b3000000-0000-4000-8000-000000000001
+# Optional same-origin API proxy (next.config.js rewrites), read at build time.
+ARG API_PROXY_TARGET=
+ARG API_PROXY_TIMEOUT_MS=
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} \
+    API_PROXY_TARGET=${API_PROXY_TARGET} \
+    API_PROXY_TIMEOUT_MS=${API_PROXY_TIMEOUT_MS} \
     NEXT_PUBLIC_DOMAIN_API_URL=${NEXT_PUBLIC_DOMAIN_API_URL} \
     NEXT_PUBLIC_DEMO_MODE=${NEXT_PUBLIC_DEMO_MODE} \
     NEXT_PUBLIC_DEFAULT_COMPANY_ID=${NEXT_PUBLIC_DEFAULT_COMPANY_ID} \

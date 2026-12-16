@@ -43,6 +43,10 @@ A new feature starts as a brainstorm, matures into a PRD, gets sequenced into a 
 
 - [**ADR Index**](./adr/README.md) — start here. Explains the ADR format and lists every decision recorded so far.
 
+### Deployment
+
+- [**Auth cookies and domain layout**](./deployment/auth-and-domains.md) — how to serve UI and API so sign-in works on each host.
+
 ### Runbooks
 
 - [**Phase 1 kickoff checklist**](./runbooks/phase-1-kickoff-checklist.md) — must be completed before P1-01 is picked up.

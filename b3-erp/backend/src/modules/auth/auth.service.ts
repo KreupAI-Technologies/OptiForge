@@ -3,6 +3,25 @@ import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UserService } from '../it-admin/services/user.service';
 import * as bcrypt from 'bcryptjs';
+import { UserStatus } from '../it-admin/entities/user.entity';
+
+/** Accounts an administrator has switched off. They can neither sign in nor
+ * keep a session going with a refresh token. Pending Activation stays
+ * allowed: it is the state of a newly created account's first sign-in. */
+export const BLOCKED_USER_STATUSES: ReadonlySet<string> = new Set([
+    UserStatus.INACTIVE,
+    UserStatus.SUSPENDED,
+    UserStatus.LOCKED,
+]);
+
+/** Browsers drop a cookie over 4096 bytes, and proxies cap header size, so
+ * the access token carries no more than it needs: a wildcard grant stands
+ * for every permission (see hasPermission), so the list is cut to it. */
+export function tokenPermissions(permissions: unknown): string[] {
+    const list = Array.isArray(permissions) ? permissions.filter((p) => typeof p === 'string') : [];
+    const wildcards = list.filter((p) => p === '*' || p === 'SUPER_ADMIN');
+    return wildcards.length ? wildcards : list;
+}
 
 @Injectable()
 export class AuthService {
@@ -73,6 +92,11 @@ export class AuthService {
             return null;
         }
 
+        if (BLOCKED_USER_STATUSES.has(user.status)) {
+            this.logger.warn(`Login refused for ${user.status} account ${user.id}`);
+            return null;
+        }
+
         await this.userService.recordSuccessfulLogin(user.id);
         const { passwordHash, ...result } = user;
         return result;
@@ -80,6 +104,10 @@ export class AuthService {
 
     async login(user: any) {
         const fullUser = await this.getProfile(user.id);
+        // Also covers the MFA steps, which sign in by id after a challenge.
+        if (BLOCKED_USER_STATUSES.has(fullUser.status)) {
+            throw new UnauthorizedException('Account is not active');
+        }
         const payload = {
             username: fullUser.username,
             sub: fullUser.id,
@@ -102,9 +130,14 @@ export class AuthService {
     private issueTokens(payload: Record<string, any>) {
         const { type, iat, exp, ...identity } = payload;
         return {
-            access_token: this.jwtService.sign(identity),
+            access_token: this.jwtService.sign({
+                ...identity,
+                permissions: tokenPermissions(identity.permissions),
+            }),
+            // The refresh token only names the user: refreshTokens() reloads
+            // everything else from the database.
             refresh_token: this.jwtService.sign(
-                { ...identity, type: 'refresh' },
+                { sub: identity.sub, username: identity.username, type: 'refresh' },
                 { secret: this.refreshSecret, expiresIn: this.refreshExpiresIn },
             ),
         };
@@ -128,8 +161,18 @@ export class AuthService {
             throw new UnauthorizedException('Provided token is not a refresh token');
         }
 
-        // Re-hydrate current identity so permission changes take effect on refresh.
-        const fullUser = await this.getProfile(decoded.sub);
+        // Re-hydrate current identity so permission changes take effect on
+        // refresh, and a deactivated account loses its session within one
+        // access-token lifetime.
+        let fullUser: Awaited<ReturnType<AuthService['getProfile']>>;
+        try {
+            fullUser = await this.getProfile(decoded.sub);
+        } catch {
+            throw new UnauthorizedException('Invalid or expired refresh token');
+        }
+        if (BLOCKED_USER_STATUSES.has(fullUser.status)) {
+            throw new UnauthorizedException('Account is not active');
+        }
         const payload = {
             username: decoded.username,
             sub: decoded.sub,
@@ -187,6 +230,7 @@ export class AuthService {
             roles,
             permissions: Array.from(permissions),
             mustChangePassword: !!user.mustChangePassword,
+            status: user.status,
         };
     }
 }
