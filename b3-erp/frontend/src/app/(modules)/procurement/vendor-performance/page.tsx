@@ -59,6 +59,7 @@ import {
   RadialBar
 } from 'recharts'
 import { VendorScorecard } from '@/components/procurement/VendorScorecard'
+import { exportToCsv } from '@/lib/export'
 import { ContractHealth } from '@/components/procurement/ContractHealth'
 import {
   procurementOperationsService,
@@ -264,7 +265,29 @@ export default function VendorPerformancePage() {
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(`vendor-performance-${new Date().toISOString().slice(0, 10)}`, vendorMetrics, [
+                { key: 'vendorCode', label: 'Vendor Code' },
+                { key: 'vendorName', label: 'Vendor' },
+                { key: 'category', label: 'Category' },
+                { key: 'overallScore', label: 'Overall Score' },
+                { key: 'qualityScore', label: 'Quality' },
+                { key: 'deliveryScore', label: 'Delivery' },
+                { key: 'priceScore', label: 'Price' },
+                { key: 'serviceScore', label: 'Service' },
+                { key: 'complianceScore', label: 'Compliance' },
+                { key: 'onTimeDeliveryRate', label: 'On-time Delivery %' },
+                { key: 'defectRate', label: 'Defect Rate %' },
+                { key: 'orderVolume', label: 'Orders' },
+                { key: 'totalSpend', label: 'Total Spend' },
+                { key: 'riskLevel', label: 'Risk' },
+                { key: 'trend', label: 'Trend' },
+              ])
+            }
+            disabled={vendorMetrics.length === 0}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-60"
+          >
             <Download className="h-4 w-4" />
             Export Report
           </button>

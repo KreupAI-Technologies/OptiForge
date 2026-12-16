@@ -97,7 +97,7 @@ interface PurchaseOrder {
   poNumber: string;
   date: string;
   amount: number;
-  status: 'draft' | 'sent' | 'acknowledged' | 'in_progress' | 'delivered' | 'completed' | 'cancelled';
+  status: string;
   items: number;
   deliveryDate: string;
 }
@@ -108,6 +108,7 @@ interface Payment {
   date: string;
   amount: number;
   status: 'pending' | 'processing' | 'paid' | 'overdue';
+  balance: number;
   dueDate: string;
   paidDate?: string;
 }
@@ -167,7 +168,7 @@ interface Vendor {
   cinNumber: string;
   msmeRegistration: string;
   rating: number;
-  status: 'active' | 'inactive' | 'blacklisted' | 'on_hold';
+  status: string;
   contactPersons: ContactPerson[];
   addresses: Address[];
   bankDetails: BankDetails;
@@ -280,6 +281,53 @@ const emptyVendor: Vendor = {
   },
 };
 
+/** Certifications come as { iso9001, ... } flags or as a list of names. */
+function toCertifications(value: unknown, raw: Record<string, unknown>): Vendor['certifications'] {
+  if (Array.isArray(value)) {
+    const names = value.map((c) => (typeof c === 'string' ? c : String((c as { name?: string })?.name ?? ''))).filter(Boolean);
+    const has = (re: RegExp) => names.some((n) => re.test(n));
+    return {
+      iso9001: has(/9001/) || raw.isISO9001Certified === true,
+      iso14001: has(/14001/) || raw.isISO14001Certified === true,
+      ohsas18001: has(/18001|45001/),
+      other: names.filter((n) => !/9001|14001|18001|45001/.test(n)),
+    };
+  }
+  const c = (value ?? {}) as Partial<Vendor['certifications']>;
+  return {
+    iso9001: !!c.iso9001 || raw.isISO9001Certified === true,
+    iso14001: !!c.iso14001 || raw.isISO14001Certified === true,
+    ohsas18001: !!c.ohsas18001,
+    other: Array.isArray(c.other) ? c.other : [],
+  };
+}
+
+/** Uploaded documents and document requests, as the vendor record keeps them. */
+function toDocuments(value: unknown): Document[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((d: Record<string, any>, i: number): Document[] => {
+    if (d?.type === 'document_request') {
+      const names: string[] = Array.isArray(d.documents) && d.documents.length ? d.documents : ['Documents'];
+      return names.map((name, j) => ({
+        id: `req-${i}-${j}`,
+        name: String(name),
+        type: 'Requested',
+        uploadDate: String(d.requestedAt ?? '').slice(0, 10),
+        size: d.dueDate ? `Due ${String(d.dueDate).slice(0, 10)}` : '',
+        url: '',
+      }));
+    }
+    return [{
+      id: String(d?.id ?? `doc-${i}`),
+      name: String(d?.name ?? d?.fileName ?? 'Document'),
+      type: String(d?.type ?? ''),
+      uploadDate: String(d?.uploadDate ?? d?.uploadedAt ?? '').slice(0, 10),
+      size: String(d?.size ?? ''),
+      url: String(d?.url ?? d?.fileUrl ?? ''),
+    }];
+  });
+}
+
 export default function VendorViewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
@@ -289,6 +337,12 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // ?tab=transactions (the vendor list's Orders link) opens that tab.
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'overview' || tab === 'performance' || tab === 'transactions') setActiveTab(tab);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -322,8 +376,8 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             paymentTerms: raw.paymentTerms ?? prev.paymentTerms,
             categories: raw.categories ?? prev.categories,
             specificMaterials: raw.specificMaterials ?? prev.specificMaterials,
-            certifications: raw.certifications ?? prev.certifications,
-            documents: raw.documents ?? prev.documents,
+            certifications: toCertifications(raw.certifications, raw),
+            documents: toDocuments(raw.documents),
             totalPOs: raw.totalPOs != null ? Number(raw.totalPOs) : prev.totalPOs,
             totalSpendYTD: raw.totalSpendYTD != null ? Number(raw.totalSpendYTD) : prev.totalSpendYTD,
             registeredDate: raw.registeredDate ? String(raw.registeredDate).slice(0, 10) : prev.registeredDate,
@@ -331,6 +385,50 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             notes: raw.notes ?? prev.notes,
           }));
         }
+        // Orders and supplier invoices carry this vendor's id (one vendor master).
+        const [orders, invoices] = await Promise.all([
+          vendorService.getVendorPurchaseOrders(id).catch(() => []),
+          vendorService.getVendorInvoices(id).catch(() => []),
+        ]);
+        if (cancelled) return;
+        const today = new Date().toISOString().slice(0, 10);
+        setVendor((prev) => ({
+          ...prev,
+          purchaseOrders: orders.map((po) => ({
+            id: po.id,
+            poNumber: po.poNumber,
+            date: String(po.poDate ?? po.orderDate ?? '').slice(0, 10),
+            amount: Number(po.totalAmount ?? po.grandTotal ?? 0),
+            status: String(po.status ?? '').toLowerCase().replace(/\s+/g, '_'),
+            items: Array.isArray(po.items) ? po.items.length : 0,
+            deliveryDate: String(po.deliveryDate ?? po.expectedDeliveryDate ?? '').slice(0, 10),
+          })),
+          payments: invoices.map((inv) => {
+            const balance = Number(inv.balanceAmount ?? 0);
+            const due = String(inv.dueDate ?? '').slice(0, 10);
+            const st = String(inv.status ?? '').toLowerCase();
+            const status: Payment['status'] =
+              st === 'paid' || (balance <= 0 && Number(inv.paidAmount ?? 0) > 0)
+                ? 'paid'
+                : st.includes('partial')
+                  ? 'processing'
+                  : due && due < today
+                    ? 'overdue'
+                    : 'pending';
+            return {
+              id: inv.id,
+              invoiceNumber: inv.vendorInvoiceNumber
+                ? `${inv.internalInvoiceNumber ?? ''} (${inv.vendorInvoiceNumber})`
+                : inv.internalInvoiceNumber ?? '',
+              date: String(inv.invoiceDate ?? '').slice(0, 10),
+              amount: Number(inv.totalAmount ?? 0),
+              balance,
+              status,
+              dueDate: due,
+              paidDate: inv.lastPaymentDate ? String(inv.lastPaymentDate).slice(0, 10) : undefined,
+            };
+          }),
+        }));
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load vendor');
       } finally {
@@ -341,21 +439,49 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
     return () => { cancelled = true; };
   }, [id, reloadKey]);
 
-  const statusColors = {
+  const statusColors: Record<string, string> = {
     active: 'bg-green-100 text-green-700 border-green-200',
+    onboarded: 'bg-green-100 text-green-700 border-green-200',
     inactive: 'bg-gray-100 text-gray-700 border-gray-200',
+    prospective: 'bg-blue-100 text-blue-700 border-blue-200',
+    documentation_pending: 'bg-blue-100 text-blue-700 border-blue-200',
     blacklisted: 'bg-red-100 text-red-700 border-red-200',
+    suspended: 'bg-yellow-100 text-yellow-700 border-yellow-200',
     on_hold: 'bg-yellow-100 text-yellow-700 border-yellow-200',
   };
 
-  const statusIcons = {
+  const statusIcons: Record<string, typeof CheckCircle> = {
     active: CheckCircle,
+    onboarded: CheckCircle,
     inactive: XCircle,
+    prospective: Clock,
+    documentation_pending: Clock,
     blacklisted: Ban,
+    suspended: PauseCircle,
     on_hold: PauseCircle,
   };
 
-  const poStatusColors = {
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionMessage, setActionMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const changeStatus = async (status: 'active' | 'on_hold' | 'blacklisted', label: string) => {
+    if (status === 'blacklisted' && !window.confirm(`Blacklist ${vendor.tradeName || vendor.legalName}? New orders to this vendor should stop.`)) {
+      return;
+    }
+    setActionBusy(true);
+    setActionMessage(null);
+    try {
+      const updated = (await vendorService.setVendorStatus(id, status)) as unknown as { status?: string };
+      setVendor((prev) => ({ ...prev, status: updated?.status ?? status }));
+      setActionMessage({ ok: true, text: `Vendor ${label}.` });
+    } catch (err) {
+      setActionMessage({ ok: false, text: err instanceof Error ? err.message : `Could not update the vendor` });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const poStatusColors: Record<string, string> = {
     draft: 'bg-gray-100 text-gray-700',
     sent: 'bg-blue-100 text-blue-700',
     acknowledged: 'bg-cyan-100 text-cyan-700',
@@ -396,7 +522,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
     D: 'bg-red-500',
   };
 
-  const StatusIcon = statusIcons[vendor.status];
+  const StatusIcon = statusIcons[vendor.status] ?? Clock;
 
   const renderStars = (rating: number) => {
     return (
@@ -472,10 +598,10 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <div className="flex items-center space-x-3 mb-2">
                 <h1 className="text-3xl font-bold text-gray-900">{vendor.tradeName}</h1>
                 <span
-                  className={`px-3 py-1 text-sm font-semibold rounded-full border flex items-center space-x-1 ${statusColors[vendor.status]}`}
+                  className={`px-3 py-1 text-sm font-semibold rounded-full border flex items-center space-x-1 ${statusColors[vendor.status] ?? statusColors.inactive}`}
                 >
                   <StatusIcon className="h-4 w-4" />
-                  <span className="capitalize">{vendor.status.replace('_', ' ')}</span>
+                  <span className="capitalize">{vendor.status.replace(/_/g, ' ')}</span>
                 </span>
               </div>
               <p className="text-gray-600 mb-2">{vendor.legalName}</p>
@@ -501,32 +627,75 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               <Edit className="h-4 w-4" />
               <span>Edit</span>
             </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
-              <Send className="h-4 w-4" />
-              <span>Send Email</span>
-            </button>
-            <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            {primaryContact?.email ? (
+              <a
+                href={`mailto:${primaryContact.email}?subject=${encodeURIComponent(`${vendor.vendorCode} ${vendor.tradeName || vendor.legalName}`)}`}
+                className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                <Send className="h-4 w-4" />
+                <span>Send Email</span>
+              </a>
+            ) : (
+              <button
+                disabled
+                title="No contact email on file"
+                className="flex items-center space-x-2 px-4 py-2 border border-gray-200 text-gray-400 rounded-lg cursor-not-allowed"
+              >
+                <Send className="h-4 w-4" />
+                <span>Send Email</span>
+              </button>
+            )}
+            <button
+              onClick={() => router.push('/procurement/purchase-orders/create')}
+              disabled={vendor.status === 'blacklisted'}
+              title={vendor.status === 'blacklisted' ? 'Blacklisted vendors cannot get new orders' : undefined}
+              className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            >
               <Package className="h-4 w-4" />
               <span>Create PO</span>
             </button>
-            {vendor.status === 'active' ? (
-              <button className="flex items-center space-x-2 px-4 py-2 border border-yellow-300 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100">
+            {vendor.status === 'active' || vendor.status === 'onboarded' ? (
+              <button
+                onClick={() => changeStatus('on_hold', 'put on hold')}
+                disabled={actionBusy}
+                className="flex items-center space-x-2 px-4 py-2 border border-yellow-300 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 disabled:opacity-50"
+              >
                 <PauseCircle className="h-4 w-4" />
                 <span>Put On Hold</span>
               </button>
             ) : (
-              <button className="flex items-center space-x-2 px-4 py-2 border border-green-300 bg-green-50 text-green-700 rounded-lg hover:bg-green-100">
+              <button
+                onClick={() => changeStatus('active', 'activated')}
+                disabled={actionBusy}
+                className="flex items-center space-x-2 px-4 py-2 border border-green-300 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 disabled:opacity-50"
+              >
                 <CheckCircle className="h-4 w-4" />
                 <span>Activate</span>
               </button>
             )}
-            <button className="flex items-center space-x-2 px-4 py-2 border border-red-300 bg-red-50 text-red-700 rounded-lg hover:bg-red-100">
-              <Ban className="h-4 w-4" />
-              <span>Blacklist</span>
-            </button>
+            {vendor.status !== 'blacklisted' && (
+              <button
+                onClick={() => changeStatus('blacklisted', 'blacklisted')}
+                disabled={actionBusy}
+                className="flex items-center space-x-2 px-4 py-2 border border-red-300 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 disabled:opacity-50"
+              >
+                <Ban className="h-4 w-4" />
+                <span>Blacklist</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {actionMessage && (
+        <div
+          className={`mb-3 rounded-lg border px-3 py-2 text-sm ${
+            actionMessage.ok ? 'border-green-200 bg-green-50 text-green-700' : 'border-red-200 bg-red-50 text-red-700'
+          }`}
+        >
+          {actionMessage.text}
+        </div>
+      )}
 
       {/* Quick Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
@@ -983,15 +1152,29 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     <span>{doc.uploadDate}</span>
                     <span>{doc.size}</span>
                   </div>
-                  <div className="flex items-center space-x-2 mt-3">
-                    <button className="flex-1 flex items-center justify-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700">
-                      <Download className="h-3.5 w-3.5" />
-                      <span>Download</span>
-                    </button>
-                    <button className="flex items-center justify-center px-3 py-1.5 border border-gray-300 rounded text-xs font-medium hover:bg-gray-50">
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  {doc.url ? (
+                    <div className="flex items-center space-x-2 mt-3">
+                      <a
+                        href={doc.url}
+                        download
+                        className="flex-1 flex items-center justify-center space-x-1 px-3 py-1.5 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Download</span>
+                      </a>
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open in a new tab"
+                        className="flex items-center justify-center px-3 py-1.5 border border-gray-300 rounded text-xs font-medium hover:bg-gray-50"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-gray-500">Requested from the vendor; no file uploaded yet.</p>
+                  )}
                 </div>
               ))}
             </div>
@@ -1222,12 +1405,15 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                       <td className="px-4 py-3 text-sm text-gray-600">{po.items} items</td>
                       <td className="px-4 py-3 text-sm text-gray-600">{po.deliveryDate}</td>
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${poStatusColors[po.status]}`}>
-                          {po.status.replace('_', ' ').toUpperCase()}
+                        <span className={`px-2 py-1 text-xs font-semibold rounded-full ${poStatusColors[po.status] ?? 'bg-gray-100 text-gray-700'}`}>
+                          {po.status.replace(/_/g, ' ').toUpperCase()}
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <button className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center space-x-1">
+                        <button
+                          onClick={() => router.push(`/procurement/purchase-orders/view/${po.id}`)}
+                          className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center space-x-1"
+                        >
                           <Eye className="h-4 w-4" />
                           <span>View</span>
                         </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   Building2,
   Plus,
@@ -26,7 +27,7 @@ interface Vendor {
   email: string;
   phone: string;
   rating: number;
-  status: 'Active' | 'Inactive' | 'Blacklisted';
+  status: string;
   balance: number;
 }
 
@@ -41,18 +42,21 @@ const RATING_SCORE: Record<string, number> = {
 
 // Defensive transform from the raw API/ORM vendor shape to the page's Vendor model.
 function mapVendor(raw: any): Vendor {
-  const status = raw?.status;
-  const normalizedStatus: Vendor['status'] =
-    status === 'Active' || status === 'Inactive' || status === 'Blacklisted' ? status : 'Inactive';
+  // The procurement API sends snake_case statuses (active, on_hold, documentation_pending, ...).
+  const normalizedStatus = String(raw?.status ?? 'inactive')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
   const rating =
-    raw?.averageRating != null
-      ? Number(raw.averageRating)
-      : RATING_SCORE[raw?.overallRating as string] ?? 0;
+    Number(raw?.rating) > 0
+      ? Number(raw.rating)
+      : raw?.averageRating != null
+        ? Number(raw.averageRating)
+        : RATING_SCORE[raw?.overallRating as string] ?? 0;
   return {
     id: String(raw?.id ?? ''),
     code: raw?.vendorCode ?? raw?.code ?? '',
-    name: raw?.vendorName ?? raw?.name ?? '',
-    category: raw?.category ?? '',
+    name: raw?.tradeName || raw?.legalName || raw?.vendorName || raw?.name || '',
+    category: raw?.category ?? (Array.isArray(raw?.categories) ? String(raw.categories[0] ?? '') : ''),
     contactPerson: raw?.contactPerson ?? '',
     email: raw?.email ?? '',
     phone: raw?.phone ?? '',
@@ -98,6 +102,8 @@ export default function VendorManagementPage() {
     };
   }, []);
 
+  const categories = Array.from(new Set(vendors.map((v) => v.category).filter(Boolean))).sort();
+
   const filteredVendors = vendors.filter(vendor => {
     const matchesSearch = vendor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       vendor.code.toLowerCase().includes(searchTerm.toLowerCase());
@@ -107,7 +113,12 @@ export default function VendorManagementPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'Active': return 'bg-green-500/20 text-green-400';
+      case 'Active':
+      case 'Onboarded': return 'bg-green-500/20 text-green-400';
+      case 'On Hold':
+      case 'Suspended': return 'bg-yellow-500/20 text-yellow-400';
+      case 'Prospective':
+      case 'Documentation Pending': return 'bg-blue-500/20 text-blue-400';
       case 'Inactive': return 'bg-gray-500/20 text-gray-400';
       case 'Blacklisted': return 'bg-red-500/20 text-red-400';
       default: return 'bg-gray-500/20 text-gray-400';
@@ -127,10 +138,13 @@ export default function VendorManagementPage() {
             </h1>
             <p className="text-gray-400 mt-1">Manage suppliers, track performance, and handle procurements.</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors shadow-lg shadow-orange-900/20">
+          <Link
+            href="/procurement/vendors/add"
+            className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors shadow-lg shadow-orange-900/20"
+          >
             <Plus className="w-4 h-4" />
             Add Vendor
-          </button>
+          </Link>
         </div>
 
         {/* Filters */}
@@ -153,10 +167,9 @@ export default function VendorManagementPage() {
               className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               <option value="all">All Categories</option>
-              <option value="Raw Materials">Raw Materials</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Office Supplies">Office Supplies</option>
-              <option value="Logistics">Logistics</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -191,13 +204,19 @@ export default function VendorManagementPage() {
                       <Building2 className="w-6 h-6 text-orange-400" />
                     </div>
                     <div>
+                      <Link href={`/procurement/vendors/view/${vendor.id}`}>
                       <h3 className="text-lg font-semibold text-white group-hover:text-orange-400 transition-colors">{vendor.name}</h3>
+                    </Link>
                       <p className="text-sm text-gray-400">{vendor.code}</p>
                     </div>
                   </div>
-                  <button className="text-gray-400 hover:text-white">
+                  <Link
+                    href={`/procurement/vendors/view/${vendor.id}`}
+                    title="Open vendor"
+                    className="text-gray-400 hover:text-white"
+                  >
                     <MoreVertical className="w-5 h-5" />
-                  </button>
+                  </Link>
                 </div>
 
                 <div className="space-y-3 mb-3">
@@ -221,19 +240,26 @@ export default function VendorManagementPage() {
                   </span>
                   <div className="text-right">
                     <p className="text-xs text-gray-500">Outstanding</p>
-                    <p className="text-sm font-bold text-white">${vendor.balance.toLocaleString()}</p>
+                    <p className="text-sm font-bold text-white">₹{vendor.balance.toLocaleString('en-IN')}</p>
                   </div>
                 </div>
               </div>
               <div className="bg-gray-900/50 px-3 py-2 border-t border-gray-700 flex justify-between items-center">
-                <button className="text-sm text-gray-400 hover:text-white flex items-center gap-2">
+                <Link
+                  href={`/procurement/vendors/view/${vendor.id}?tab=transactions`}
+                  className="text-sm text-gray-400 hover:text-white flex items-center gap-2"
+                >
                   <FileText className="w-4 h-4" />
                   Orders
-                </button>
-                <button className="text-sm text-gray-400 hover:text-white flex items-center gap-2">
+                </Link>
+                {/* Same vendor id in finance: one vendor master (GAP-23). */}
+                <Link
+                  href="/finance/payments/add"
+                  className="text-sm text-gray-400 hover:text-white flex items-center gap-2"
+                >
                   <DollarSign className="w-4 h-4" />
                   Pay
-                </button>
+                </Link>
               </div>
             </div>
           ))}
