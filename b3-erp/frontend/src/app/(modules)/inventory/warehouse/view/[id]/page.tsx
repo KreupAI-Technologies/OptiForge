@@ -10,6 +10,7 @@ import {
   PieChart, Target, Zap, Layers, Box, TrendingDown, Eye
 } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
+import { exportToCsv } from '@/lib/export';
 
 interface Warehouse {
   id: string;
@@ -302,7 +303,22 @@ export default function WarehouseViewPage({ params: paramsPromise }: { params: P
           </div>
         </div>
         <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button
+            onClick={() =>
+              exportToCsv(
+                `warehouse-${warehouse.warehouseCode || params.id}-locations`,
+                zones.map((z) => ({
+                  warehouse: warehouse.warehouseCode,
+                  zone: z.zone,
+                  location: z.name,
+                  capacity: z.capacity,
+                  used: z.utilized,
+                  utilizationPercent: z.utilizationPercentage,
+                })),
+              )
+            }
+            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+          >
             <Download className="w-4 h-4" />
             Export
           </button>
