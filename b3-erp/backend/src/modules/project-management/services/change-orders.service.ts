@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChangeOrderEntity } from '../entities/change-order.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ChangeOrdersService {
@@ -10,7 +11,7 @@ export class ChangeOrdersService {
     private readonly repo: Repository<ChangeOrderEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<ChangeOrderEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<ChangeOrderEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class ChangeOrdersService {
   }
 
   async create(data: Partial<ChangeOrderEntity>): Promise<ChangeOrderEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 

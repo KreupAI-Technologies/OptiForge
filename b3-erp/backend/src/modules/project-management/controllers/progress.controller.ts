@@ -3,13 +3,14 @@ import { ProgressService } from '../services/progress.service';
 import { ProgressEntryEntity } from '../entities/progress-entry.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/progress')
 export class ProgressController {
   constructor(private readonly service: ProgressService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

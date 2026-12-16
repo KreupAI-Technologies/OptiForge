@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmMrpMaterialEntity } from '../entities/pm-mrp-material.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmMrpService {
@@ -10,7 +11,7 @@ export class PmMrpService {
     private readonly repo: Repository<PmMrpMaterialEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<PmMrpMaterialEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmMrpMaterialEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class PmMrpService {
   }
 
   async create(data: Partial<PmMrpMaterialEntity>): Promise<PmMrpMaterialEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 
@@ -40,7 +41,7 @@ export class PmMrpService {
   }
 
   // Aggregated MRP report across all materials for a company.
-  async report(companyId = 'default') {
+  async report(companyId = companyOr(undefined, 'default')) {
     const rows = await this.repo.find({ where: { companyId } });
     const num = (v: any) => Number(v ?? 0);
     const byStatus: Record<string, number> = {};

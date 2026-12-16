@@ -3,13 +3,14 @@ import { PmWbsService } from '../services/pm-wbs.service';
 import { PmWbsNodeEntity } from '../entities/pm-wbs-node.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/wbs')
 export class PmWbsController {
   constructor(private readonly service: PmWbsService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

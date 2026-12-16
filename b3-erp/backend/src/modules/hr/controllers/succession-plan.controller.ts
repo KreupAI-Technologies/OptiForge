@@ -13,6 +13,7 @@ import { SuccessionPlanService } from '../services/succession-plan.service';
 import { SuccessionPlan } from '../entities/succession-plan.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Succession Plans')
 @Controller('hr/succession-plans')
 export class SuccessionPlanController {
@@ -23,13 +24,13 @@ export class SuccessionPlanController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<SuccessionPlan[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   /** Computed analytics — must be declared before the ':id' route. */
   @Get('analytics')
   analytics(@Query('companyId') companyId: string) {
-    return this.service.analytics(companyId || 'company-1');
+    return this.service.analytics(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -43,7 +44,7 @@ export class SuccessionPlanController {
   ): Promise<SuccessionPlan> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
       recordType: body.recordType || 'plan',
     });
   }

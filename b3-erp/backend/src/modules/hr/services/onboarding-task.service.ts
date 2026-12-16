@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { OnboardingTask } from '../entities/onboarding-task.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class OnboardingTaskService {
@@ -22,7 +23,7 @@ export class OnboardingTaskService {
       .orderBy('task.createdAt', 'DESC');
 
     qb.where('task.companyId = :companyId', {
-      companyId: filters?.companyId || 'company-1',
+      companyId: companyOr(filters?.companyId, 'company-1'),
     });
 
     if (filters?.feature) {
@@ -57,7 +58,7 @@ export class OnboardingTaskService {
   ): Promise<OnboardingTask> {
     const entity = this.repo.create({
       ...data,
-      companyId: data.companyId || 'company-1',
+      companyId: companyOr(data.companyId, 'company-1'),
     });
     return this.repo.save(entity);
   }

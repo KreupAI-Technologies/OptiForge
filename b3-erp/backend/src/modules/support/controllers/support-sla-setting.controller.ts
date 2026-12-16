@@ -4,6 +4,7 @@ import { SupportSlaSettingService } from '../services/support-sla-setting.servic
 import { SupportSlaSetting } from '../entities/support-sla-setting.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support SLA Settings')
 @Controller('support/sla/settings')
 export class SupportSlaSettingController {
@@ -13,13 +14,13 @@ export class SupportSlaSettingController {
   findByCompany(
     @Query('companyId') companyId: string,
   ): Promise<SupportSlaSetting> {
-    return this.service.findByCompany(companyId || 'company-1');
+    return this.service.findByCompany(companyOr(companyId, 'company-1'));
   }
 
   @Put()
   upsert(
     @Body(new EntityBodyPipe(SupportSlaSetting)) body: Partial<SupportSlaSetting> & { companyId?: string },
   ): Promise<SupportSlaSetting> {
-    return this.service.upsert(body.companyId || 'company-1', body);
+    return this.service.upsert(companyOr(body.companyId, 'company-1'), body);
   }
 }

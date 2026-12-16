@@ -13,6 +13,7 @@ import { AlumniService } from '../services/alumni.service';
 import { Alumni } from '../entities/alumni.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Alumni')
 @Controller('hr/alumni')
 export class AlumniController {
@@ -24,7 +25,7 @@ export class AlumniController {
     @Query('kind') kind?: string,
     @Query('status') status?: string,
   ): Promise<Alumni[]> {
-    return this.service.findAll(companyId || 'company-1', { kind, status });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { kind, status });
   }
 
   @Get(':id')
@@ -38,7 +39,7 @@ export class AlumniController {
   ): Promise<Alumni> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

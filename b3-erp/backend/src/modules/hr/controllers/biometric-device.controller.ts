@@ -13,6 +13,7 @@ import { BiometricDeviceService } from '../services/biometric-device.service';
 import { BiometricDevice } from '../entities/biometric-device.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Biometric Devices')
 @Controller('hr/biometric-devices')
 export class BiometricDeviceController {
@@ -23,7 +24,7 @@ export class BiometricDeviceController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<BiometricDevice[]> {
-    return this.service.findAll(companyId || 'company-1', { status });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { status });
   }
 
   @Get(':id')
@@ -35,7 +36,7 @@ export class BiometricDeviceController {
   create(
     @Body(new EntityBodyPipe(BiometricDevice)) body: Partial<BiometricDevice> & { companyId?: string },
   ): Promise<BiometricDevice> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

@@ -13,6 +13,7 @@ import { ComplianceAuditService } from '../services/compliance-audit.service';
 import { ComplianceAudit } from '../entities/compliance-audit.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Compliance Audits')
 @Controller('hr/compliance-audits')
 export class ComplianceAuditController {
@@ -20,12 +21,12 @@ export class ComplianceAuditController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<ComplianceAudit[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get('summary')
   summary(@Query('companyId') companyId: string) {
-    return this.service.summary(companyId || 'company-1');
+    return this.service.summary(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -39,7 +40,7 @@ export class ComplianceAuditController {
   ): Promise<ComplianceAudit> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

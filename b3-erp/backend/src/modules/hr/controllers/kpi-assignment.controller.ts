@@ -13,6 +13,7 @@ import { KpiAssignmentService } from '../services/kpi-assignment.service';
 import { KpiAssignment } from '../entities/kpi-assignment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - KPI Assignments')
 @Controller('hr/kpi-assignments')
 export class KpiAssignmentController {
@@ -25,7 +26,7 @@ export class KpiAssignmentController {
     @Query('kpiMasterId') kpiMasterId?: string,
     @Query('status') status?: string,
   ): Promise<KpiAssignment[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       employeeId,
       kpiMasterId,
       status,
@@ -41,7 +42,7 @@ export class KpiAssignmentController {
   create(
     @Body(new EntityBodyPipe(KpiAssignment)) body: Partial<KpiAssignment> & { companyId?: string },
   ): Promise<KpiAssignment> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

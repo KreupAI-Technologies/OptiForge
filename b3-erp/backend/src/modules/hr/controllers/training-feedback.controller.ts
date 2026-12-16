@@ -12,6 +12,7 @@ import { TrainingFeedbackService } from '../services/training-feedback.service';
 import { TrainingFeedback } from '../entities/training-feedback.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Training Feedback')
 @Controller('hr/training-feedback')
 export class TrainingFeedbackController {
@@ -24,7 +25,7 @@ export class TrainingFeedbackController {
     @Query('programId') programId?: string,
     @Query('employeeId') employeeId?: string,
   ): Promise<TrainingFeedback[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       scheduleId,
       programId,
       employeeId,
@@ -37,7 +38,7 @@ export class TrainingFeedbackController {
   ): Promise<TrainingFeedback> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

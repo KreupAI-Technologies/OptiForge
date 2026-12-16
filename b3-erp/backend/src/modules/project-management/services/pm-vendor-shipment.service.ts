@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmVendorShipmentEntity } from '../entities/pm-vendor-shipment.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmVendorShipmentService {
@@ -35,7 +36,7 @@ export class PmVendorShipmentService {
   }
 
   async create(data: Partial<PmVendorShipmentEntity>): Promise<PmVendorShipmentEntity> {
-    const row = this.repo.create({ companyId: 'default', status: 'Pending', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), status: 'Pending', ...data });
     return this.repo.save(row);
   }
 

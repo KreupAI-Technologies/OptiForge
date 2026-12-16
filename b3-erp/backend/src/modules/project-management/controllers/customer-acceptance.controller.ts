@@ -3,13 +3,14 @@ import { CustomerAcceptanceService } from '../services/customer-acceptance.servi
 import { CustomerAcceptanceEntity } from '../entities/customer-acceptance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/customer-acceptance')
 export class CustomerAcceptanceController {
   constructor(private readonly service: CustomerAcceptanceService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('overallStatus') overallStatus?: string) {
-    return this.service.findAll(companyId || 'default', overallStatus);
+    return this.service.findAll(companyOr(companyId, 'default'), overallStatus);
   }
 
   @Get(':id')

@@ -14,6 +14,7 @@ import { SupportCustomReport } from '../entities/support-custom-report.entity';
 import { SupportCustomReportService } from '../services/support-custom-report.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Custom Reports')
 @Controller('support/custom-reports')
 export class SupportCustomReportController {
@@ -24,7 +25,7 @@ export class SupportCustomReportController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(SupportCustomReport)) data: Partial<SupportCustomReport>,
   ): Promise<SupportCustomReport> {
-    return this.service.create(companyId || 'company-1', data);
+    return this.service.create(companyOr(companyId, 'company-1'), data);
   }
 
   @Get()
@@ -33,7 +34,7 @@ export class SupportCustomReportController {
     @Query('dataSource') dataSource?: string,
     @Query('isShared') isShared?: string,
   ): Promise<SupportCustomReport[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       dataSource,
       isShared: isShared === undefined ? undefined : isShared === 'true',
     });
@@ -44,7 +45,7 @@ export class SupportCustomReportController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<SupportCustomReport> {
-    return this.service.findOne(companyId || 'company-1', id);
+    return this.service.findOne(companyOr(companyId, 'company-1'), id);
   }
 
   @Patch(':id')
@@ -53,7 +54,7 @@ export class SupportCustomReportController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(SupportCustomReport)) data: Partial<SupportCustomReport>,
   ): Promise<SupportCustomReport> {
-    return this.service.update(companyId || 'company-1', id, data);
+    return this.service.update(companyOr(companyId, 'company-1'), id, data);
   }
 
   @Delete(':id')
@@ -61,6 +62,6 @@ export class SupportCustomReportController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<void> {
-    return this.service.delete(companyId || 'company-1', id);
+    return this.service.delete(companyOr(companyId, 'company-1'), id);
   }
 }

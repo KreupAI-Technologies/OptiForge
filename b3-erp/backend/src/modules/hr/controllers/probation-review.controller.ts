@@ -13,6 +13,7 @@ import { ProbationReviewService } from '../services/probation-review.service';
 import { ProbationReview } from '../entities/probation-review.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Probation Reviews')
 @Controller('hr/probation-reviews')
 export class ProbationReviewController {
@@ -23,7 +24,7 @@ export class ProbationReviewController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<ProbationReview[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class ProbationReviewController {
   ): Promise<ProbationReview> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
       recordType: body.recordType || 'tracking',
     });
   }

@@ -11,6 +11,7 @@ import { DocumentRepositoryService } from '../services/document-repository.servi
 import { HrDocument } from '../entities/hr-document.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Document Repository')
 @Controller('hr/document-repository')
 export class DocumentRepositoryController {
@@ -23,7 +24,7 @@ export class DocumentRepositoryController {
     @Query('documentType') documentType?: string,
     @Query('status') status?: string,
   ): Promise<HrDocument[]> {
-    return this.service.browse(companyId || 'company-1', {
+    return this.service.browse(companyOr(companyId, 'company-1'), {
       category: documentCategory,
       documentType,
       status,
@@ -35,12 +36,12 @@ export class DocumentRepositoryController {
     @Query('companyId') companyId: string,
     @Query('q') q: string,
   ): Promise<HrDocument[]> {
-    return this.service.search(companyId || 'company-1', q || '');
+    return this.service.search(companyOr(companyId, 'company-1'), q || '');
   }
 
   @Get('archived')
   archived(@Query('companyId') companyId: string): Promise<HrDocument[]> {
-    return this.service.listArchived(companyId || 'company-1');
+    return this.service.listArchived(companyOr(companyId, 'company-1'));
   }
 
   @Post()
@@ -49,7 +50,7 @@ export class DocumentRepositoryController {
   ): Promise<HrDocument> {
     return this.service.upload({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

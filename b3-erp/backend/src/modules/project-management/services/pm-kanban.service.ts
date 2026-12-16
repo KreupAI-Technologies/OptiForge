@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmKanbanCardEntity } from '../entities/pm-kanban-card.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmKanbanService {
@@ -10,7 +11,7 @@ export class PmKanbanService {
     private readonly repo: Repository<PmKanbanCardEntity>,
   ) {}
 
-  async findAll(companyId = 'default', column?: string): Promise<PmKanbanCardEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), column?: string): Promise<PmKanbanCardEntity[]> {
     const where: any = { companyId };
     if (column) where.column = column;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class PmKanbanService {
   }
 
   async create(data: Partial<PmKanbanCardEntity>): Promise<PmKanbanCardEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 

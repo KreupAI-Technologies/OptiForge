@@ -328,6 +328,8 @@ model Warehouse {
 
 model StockBalance {
   id                     String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId              String?   @db.VarChar(36)
   itemId                 String
   itemCode               String
   itemName               String
@@ -436,6 +438,8 @@ enum StockEntryStatus {
 
 model StockEntry {
   id                 String                 @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?                @db.VarChar(36)
   entryNumber        String                 @unique
   entryType          StockEntryType
   movementDirection  StockMovementDirection
@@ -488,6 +492,7 @@ model StockEntry {
 }
 
 model StockEntryLine {
+  /// Child row: scoped through its parent, which carries the company (GAP-32).
   id                   String     @id @default(uuid())
   stockEntryId         String
   stockEntry           StockEntry @relation(fields: [stockEntryId], references: [id], onDelete: Cascade)
@@ -2462,6 +2467,7 @@ model SalesQuotation {
 }
 
 model SalesQuotationItem {
+  /// Child row: scoped through its parent, which carries the company (GAP-32).
   id String @id @default(uuid())
 
   quotationId String
@@ -15246,6 +15252,8 @@ model NotificationPreference {
 
 model AsKnowledgeFaqs {
   id        String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId String?  @db.VarChar(36)
   question  String
   answer    String
   category  String
@@ -15262,6 +15270,8 @@ model AsKnowledgeFaqs {
 
 model AsKnowledgeManuals {
   id            String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId     String?   @db.VarChar(36)
   title         String
   productModel  String?
   description   String?
@@ -16176,6 +16186,8 @@ model EstimationOverheadCosts {
 
 model JobCostSheets {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   costSheetNumber    String
   jobNumber          String
   jobName            String
@@ -16201,6 +16213,8 @@ model JobCostSheets {
 
 model Budgets {
   id                    String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId             String?   @db.VarChar(36)
   budgetCode            String
   budgetName            String
   financialYearId       String?
@@ -16238,6 +16252,8 @@ model Budgets {
 
 model FixedAssets {
   id                      String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId               String?   @db.VarChar(36)
   assetCode               String
   assetName               String
   description             String?
@@ -16294,6 +16310,8 @@ model FixedAssets {
 
 model CostCenters {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   costCenterCode     String
   costCenterName     String
   description        String?
@@ -16314,6 +16332,8 @@ model CostCenters {
 
 model TaxMasters {
   id                     String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId              String?   @db.VarChar(36)
   taxCode                String
   taxName                String
   taxType                String
@@ -16336,6 +16356,8 @@ model TaxMasters {
 
 model CashFlowTransactions {
   id                String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId         String?  @db.VarChar(36)
   transactionNumber String
   periodId          String
   transactionDate   DateTime @db.Date
@@ -17311,6 +17333,8 @@ model HrTimesheets {
 
 model AdjustmentReasons {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   code               String
   name               String
   description        String?
@@ -17335,6 +17359,8 @@ model AdjustmentReasons {
 
 model CycleCountPlans {
   id            String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId     String?  @db.VarChar(36)
   planNumber    String
   title         String
   status        String
@@ -17354,6 +17380,7 @@ model CycleCountPlans {
 }
 
 model CycleCountItems {
+  /// Child row: scoped through its parent, which carries the company (GAP-32).
   id             String    @id @default(uuid())
   planId         String
   itemId         String
@@ -17759,6 +17786,8 @@ model ItSystemMonitor {
 
 model LogisticsDeliveryCoordinations {
   id                  String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId           String?   @db.VarChar(36)
   woNumber            String
   customerName        String
   siteAddress         String?
@@ -17786,6 +17815,8 @@ model LogisticsDeliveryCoordinations {
 
 model ProductionFloorActivities {
   id                String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId         String?  @db.VarChar(36)
   activityId        String?  @map("activity_id")
   workOrderId       String?  @map("work_order_id")
   startTime         String?  @map("start_time")
@@ -17797,6 +17828,8 @@ model ProductionFloorActivities {
 
 model ProductionBomVerifications {
   id         String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId  String?  @db.VarChar(36)
   bomCode    String?  @map("bom_code")
   status     String?
   created_at DateTime @default(now())
@@ -17806,6 +17839,8 @@ model ProductionBomVerifications {
 
 model ProductionGanttTasks {
   id         String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId  String?  @db.VarChar(36)
   name       String?
   priority   String?
   created_at DateTime @default(now())
@@ -17815,6 +17850,8 @@ model ProductionGanttTasks {
 
 model ProductionMachineTimelines {
   id           String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId    String?  @db.VarChar(36)
   machineCode  String?  @map("machine_code")
   currentShift String?  @map("current_shift")
   created_at   DateTime @default(now())
@@ -17824,6 +17861,8 @@ model ProductionMachineTimelines {
 
 model ProductionAndonLines {
   id         String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId  String?  @db.VarChar(36)
   lineName   String?  @map("line_name")
   target     Int?
   operator   String?
@@ -17834,6 +17873,8 @@ model ProductionAndonLines {
 
 model FinanceApVendorAccount {
   id              String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId       String?   @db.VarChar(36)
   vendorId        String?
   vendorCategory  String?
   dueThisWeek     Float?
@@ -17851,6 +17892,8 @@ model FinanceApVendorAccount {
 
 model FinanceArCustomerAccount {
   id                 String    @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?   @db.VarChar(36)
   customerId         String?
   customerCategory   String?
   dueThisWeek        Float?
@@ -18051,6 +18094,8 @@ model ProcurementVendors {
 
 model ProductionRoutingTemplates {
   id               String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId        String?  @db.VarChar(36)
   code             String
   name             String
   product_code     String?
@@ -18073,6 +18118,8 @@ model ProductionRoutingTemplates {
 
 model ProductionLineConfigs {
   id             String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId      String?  @db.VarChar(36)
   code           String
   name           String
   department     String?
@@ -18094,6 +18141,8 @@ model ProductionLineConfigs {
 
 model ProductionShiftDefinitions {
   id                   String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId            String?  @db.VarChar(36)
   code                 String
   name                 String
   shift_type           String
@@ -18116,6 +18165,8 @@ model ProductionShiftDefinitions {
 
 model ProductionDieToolAssets {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   asset_code         String
   name               String
   type               String
@@ -18132,6 +18183,8 @@ model ProductionDieToolAssets {
 
 model ProductionShutterOrders {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   wo_number          String?
   product_name       String?
   shutter_type       String
@@ -18152,6 +18205,8 @@ model ProductionShutterOrders {
 
 model ProductionTrialInstallations {
   id                String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId         String?  @db.VarChar(36)
   wo_number         String?
   product_name      String?
   installation_type String
@@ -18172,6 +18227,8 @@ model ProductionTrialInstallations {
 
 model ProductionOperationTasks {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   wo_number          String?
   product_name       String?
   operation_type     String?
@@ -18191,6 +18248,8 @@ model ProductionOperationTasks {
 
 model ProductionSpareParts {
   id                      String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId               String?  @db.VarChar(36)
   part_number             String?
   part_name               String?
   category                String
@@ -18214,6 +18273,8 @@ model ProductionSpareParts {
 
 model ProductionPreventiveMaintenance {
   id                 String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId          String?  @db.VarChar(36)
   equipment_code     String?
   equipment_name     String?
   task_type          String
@@ -18234,6 +18295,8 @@ model ProductionPreventiveMaintenance {
 
 model ProductionMaintenanceRequests {
   id              String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId       String?  @db.VarChar(36)
   request_number  String?
   equipment_code  String?
   equipment_name  String?
@@ -18257,6 +18320,8 @@ model ProductionMaintenanceRequests {
 
 model ProductionNcrs {
   id                  String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId           String?  @db.VarChar(36)
   ncr_number          String?
   title               String?
   product_code        String?
@@ -18290,6 +18355,8 @@ model ProductionNcrs {
 
 model ProductionQualityPlans {
   id                  String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId           String?  @db.VarChar(36)
   plan_number         String?
   plan_name           String?
   product_code        String?
@@ -18315,6 +18382,8 @@ model ProductionQualityPlans {
 
 model ProductionScheduleLines {
   id            String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId     String?  @db.VarChar(36)
   schedule_code String?
   work_order_id String?
   product_name  String?
@@ -19363,6 +19432,8 @@ model PmEarnedValue {
 
 model QualityReworkItems {
   id         String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId  String?  @db.VarChar(36)
   reworkCode String?
   defectId   String?
   projectId  String?
@@ -19928,6 +19999,8 @@ model WorkflowConfigTemplates {
 
 model WorkflowBuilderGraphs {
   id          String   @id @default(uuid())
+  /// Owning company (GAP-32); the Prisma tenant scope filters and stamps it.
+  companyId   String?  @db.VarChar(36)
   name        String
   description String?
   nodes       Json?

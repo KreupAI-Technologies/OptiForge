@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { AdvancedFeaturesService } from './services/advanced-features.service';
+import { companyOr } from '../../common/tenancy/tenant-context';
 
 /**
  * Advanced Features read-side API.
@@ -17,22 +18,22 @@ export class AdvancedFeaturesController {
   constructor(private readonly service: AdvancedFeaturesService) {}
 
   @Get('ai-insights')
-  listInsights(@Query('companyId') companyId = 'test') {
+  listInsights(@Query('companyId') companyId = companyOr(undefined, 'test')) {
     return this.service.listInsights(companyId);
   }
 
   @Get('ai-insights/stats')
-  insightStats(@Query('companyId') companyId = 'test') {
+  insightStats(@Query('companyId') companyId = companyOr(undefined, 'test')) {
     return this.service.insightStats(companyId);
   }
 
   @Get('ocr-documents')
-  listOcrDocuments(@Query('companyId') companyId = 'test') {
+  listOcrDocuments(@Query('companyId') companyId = companyOr(undefined, 'test')) {
     return this.service.listOcrDocuments(companyId);
   }
 
   @Get('ocr-documents/stats')
-  ocrStats(@Query('companyId') companyId = 'test') {
+  ocrStats(@Query('companyId') companyId = companyOr(undefined, 'test')) {
     return this.service.ocrStats(companyId);
   }
 }

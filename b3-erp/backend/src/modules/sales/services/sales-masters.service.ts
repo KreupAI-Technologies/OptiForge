@@ -326,6 +326,8 @@ export class SalesMastersService {
     }
 
     async updateDeliveryNote(id: string, data: any) {
+        // Lines carry no company: check the parent is ours before touching them.
+        await this.findDeliveryNoteById(id);
         const { items, ...noteData } = data;
 
         if (items) {
@@ -441,6 +443,7 @@ export class SalesMastersService {
         notes?: string;
         updatedBy?: string;
     }) {
+        await this.findShipmentById(shipmentId); // tracking rows carry no company
         const tracking = await this.prisma.shipmentTracking.create({
             data: {
                 shipmentId,
@@ -534,6 +537,8 @@ export class SalesMastersService {
     }
 
     async updateReturn(id: string, data: any) {
+        // Lines carry no company: check the parent is ours before touching them.
+        await this.findReturnById(id);
         const { items, ...returnData } = data;
 
         if (items) {

@@ -3,13 +3,14 @@ import { PmReportTemplatesService } from '../services/pm-report-templates.servic
 import { PmReportTemplateEntity } from '../entities/pm-report-template.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/report-templates')
 export class PmReportTemplatesController {
   constructor(private readonly service: PmReportTemplatesService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string) {
-    return this.service.findAll(companyId || 'default');
+    return this.service.findAll(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

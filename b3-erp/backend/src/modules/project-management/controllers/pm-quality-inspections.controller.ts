@@ -3,13 +3,14 @@ import { PmQualityInspectionsService } from '../services/pm-quality-inspections.
 import { PmQualityInspectionEntity } from '../entities/pm-quality-inspection.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/quality-inspection')
 export class PmQualityInspectionsController {
   constructor(private readonly service: PmQualityInspectionsService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

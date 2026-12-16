@@ -13,6 +13,7 @@ import { ComplianceRegisterService } from '../services/compliance-register.servi
 import { ComplianceRegister } from '../entities/compliance-register.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Compliance Registers')
 @Controller('hr/compliance-registers')
 export class ComplianceRegisterController {
@@ -23,7 +24,7 @@ export class ComplianceRegisterController {
     @Query('companyId') companyId: string,
     @Query('entryType') entryType?: string,
   ): Promise<ComplianceRegister[]> {
-    return this.service.findAll(companyId || 'company-1', entryType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), entryType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class ComplianceRegisterController {
   ): Promise<ComplianceRegister> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

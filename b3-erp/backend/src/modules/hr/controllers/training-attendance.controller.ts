@@ -13,6 +13,7 @@ import { TrainingAttendanceService } from '../services/training-attendance.servi
 import { TrainingAttendance } from '../entities/training-attendance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Training Attendance')
 @Controller('hr/training-attendance')
 export class TrainingAttendanceController {
@@ -25,7 +26,7 @@ export class TrainingAttendanceController {
     @Query('enrollmentId') enrollmentId?: string,
     @Query('date') date?: string,
   ): Promise<TrainingAttendance[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       scheduleId,
       enrollmentId,
       date,
@@ -38,7 +39,7 @@ export class TrainingAttendanceController {
   ): Promise<TrainingAttendance> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

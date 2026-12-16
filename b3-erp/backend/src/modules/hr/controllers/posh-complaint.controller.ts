@@ -4,6 +4,7 @@ import { PoshComplaintService } from '../services/posh-complaint.service';
 import { PoshComplaint } from '../entities/posh-complaint.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - POSH Complaints')
 @Controller('hr/posh-complaints')
 export class PoshComplaintController {
@@ -14,7 +15,7 @@ export class PoshComplaintController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<PoshComplaint[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -28,7 +29,7 @@ export class PoshComplaintController {
   ): Promise<PoshComplaint> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

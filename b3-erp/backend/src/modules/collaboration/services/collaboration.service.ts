@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 /**
  * Resilient read service for collaboration features (files, folders, channels,
@@ -29,7 +30,7 @@ export class CollaborationService {
   }
 
   async findFolders(companyId?: string): Promise<any[]> {
-    const cid = companyId || 'test';
+    const cid = companyOr(companyId, 'test');
     return this.safeQuery(
       `SELECT * FROM collab_folders WHERE "companyId" = $1 ORDER BY "updatedAt" DESC LIMIT 500`,
       [cid],
@@ -37,7 +38,7 @@ export class CollaborationService {
   }
 
   async findFiles(companyId?: string): Promise<any[]> {
-    const cid = companyId || 'test';
+    const cid = companyOr(companyId, 'test');
     return this.safeQuery(
       `SELECT * FROM collab_files WHERE "companyId" = $1 ORDER BY "updatedAt" DESC LIMIT 500`,
       [cid],
@@ -45,7 +46,7 @@ export class CollaborationService {
   }
 
   async findChannels(companyId?: string): Promise<any[]> {
-    const cid = companyId || 'test';
+    const cid = companyOr(companyId, 'test');
     return this.safeQuery(
       `SELECT * FROM collab_channels WHERE "companyId" = $1 ORDER BY "lastMessageAt" DESC NULLS LAST, "updatedAt" DESC LIMIT 500`,
       [cid],
@@ -53,7 +54,7 @@ export class CollaborationService {
   }
 
   async findMessages(companyId?: string, channelId?: string): Promise<any[]> {
-    const cid = companyId || 'test';
+    const cid = companyOr(companyId, 'test');
     if (channelId) {
       return this.safeQuery(
         `SELECT * FROM collab_messages WHERE "companyId" = $1 AND "channelId" = $2 ORDER BY "sentAt" ASC, "createdAt" ASC LIMIT 500`,

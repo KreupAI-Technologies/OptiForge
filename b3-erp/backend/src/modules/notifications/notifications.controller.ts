@@ -22,6 +22,17 @@ import {
     ApiBearerAuth,
 } from '@nestjs/swagger';
 import { NotificationService, CreateNotificationDto } from './services/notification.service';
+import { ForbiddenException } from '@nestjs/common';
+import { TenantContext } from '../../common/tenancy/tenant-context';
+
+/** A user reads and changes only their own notifications (a system admin may act for anyone). */
+function own(userId: string): string {
+    const ctx = TenantContext.current();
+    if (ctx && !ctx.isSystemAdmin && ctx.userId !== userId) {
+        throw new ForbiddenException('You can only access your own notifications');
+    }
+    return userId;
+}
 
 @ApiTags('Notifications')
 @ApiBearerAuth()
@@ -55,7 +66,7 @@ export class NotificationsController {
         @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
         @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number,
     ) {
-        return this.notificationService.getUserNotifications(userId, page, limit);
+        return this.notificationService.getUserNotifications(own(userId), page, limit);
     }
 
     /**
@@ -67,7 +78,7 @@ export class NotificationsController {
     @ApiParam({ name: 'userId', description: 'User UUID' })
     @ApiResponse({ status: 200, description: 'List of unread notifications' })
     findUnread(@Param('userId') userId: string) {
-        return this.notificationService.getUnreadNotifications(userId);
+        return this.notificationService.getUnreadNotifications(own(userId));
     }
 
     /**
@@ -79,7 +90,7 @@ export class NotificationsController {
     @ApiParam({ name: 'userId', description: 'User UUID' })
     @ApiResponse({ status: 200, description: 'Unread count' })
     async getUnreadCount(@Param('userId') userId: string) {
-        const count = await this.notificationService.getUnreadCount(userId);
+        const count = await this.notificationService.getUnreadCount(own(userId));
         return { count };
     }
 
@@ -95,7 +106,7 @@ export class NotificationsController {
         @Param('id') id: string,
         @Body() body: { userId: string },
     ) {
-        return this.notificationService.markAsRead(id, body.userId);
+        return this.notificationService.markAsRead(id, own(body.userId));
     }
 
     /**
@@ -107,7 +118,7 @@ export class NotificationsController {
     @ApiParam({ name: 'userId', description: 'User UUID' })
     @ApiResponse({ status: 200, description: 'All notifications marked as read' })
     markAllAsRead(@Param('userId') userId: string) {
-        return this.notificationService.markAllAsRead(userId);
+        return this.notificationService.markAllAsRead(own(userId));
     }
 
     /**
@@ -119,7 +130,7 @@ export class NotificationsController {
     @ApiParam({ name: 'userId', description: 'User identifier' })
     @ApiResponse({ status: 200, description: 'User notification preferences' })
     getPreferences(@Param('userId') userId: string) {
-        return this.notificationService.getPreferences(userId);
+        return this.notificationService.getPreferences(own(userId));
     }
 
     /**
@@ -134,7 +145,7 @@ export class NotificationsController {
         @Param('userId') userId: string,
         @Body() body: { preferences: Record<string, any> },
     ) {
-        return this.notificationService.savePreferences(userId, body?.preferences ?? {});
+        return this.notificationService.savePreferences(own(userId), body?.preferences ?? {});
     }
 
     /**
@@ -149,6 +160,10 @@ export class NotificationsController {
     cleanup(
         @Query('daysOld', new DefaultValuePipe(30), ParseIntPipe) daysOld: number,
     ) {
+        // Notifications carry no company, so a cleanup spans every tenant.
+        if (TenantContext.current() && !TenantContext.current()?.isSystemAdmin) {
+            throw new ForbiddenException('Only a system admin can clean up notifications');
+        }
         return this.notificationService.cleanupOldNotifications(daysOld).then((count) => ({
             message: `Removed ${count} old notifications`,
             count,

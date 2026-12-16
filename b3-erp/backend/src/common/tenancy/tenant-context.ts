@@ -34,3 +34,14 @@ export const TenantContext = {
     return storage.getStore()?.companyId ?? undefined;
   },
 };
+
+/**
+ * The signed-in user's company. Code that used to fall back to a made-up id
+ * ('default', 'company-1', 'test') when the client sent no companyId calls this
+ * instead, so a missing query parameter no longer means "another company".
+ * The fallback is kept only for callers with no company context (scripts,
+ * a system admin who picked no company).
+ */
+export function companyOr(value: string | null | undefined, fallback: string): string {
+  return TenantContext.companyId() ?? (value || fallback);
+}

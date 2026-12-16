@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PackagingMaterialRequest } from '../entities/packaging-material-request.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PackagingMaterialRequestService {
@@ -34,7 +35,7 @@ export class PackagingMaterialRequestService {
 
   async create(data: Partial<PackagingMaterialRequest>): Promise<PackagingMaterialRequest> {
     const entity = this.repo.create({
-      companyId: data.companyId || 'default',
+      companyId: companyOr(data.companyId, 'default'),
       projectId: data.projectId ?? undefined,
       materialId: data.materialId,
       materialName: data.materialName,

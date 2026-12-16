@@ -13,6 +13,7 @@ import { CertificateRequestService } from '../services/certificate-request.servi
 import { CertificateRequest } from '../entities/certificate-request.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Certificate Requests')
 @Controller('hr/certificate-requests')
 export class CertificateRequestController {
@@ -23,7 +24,7 @@ export class CertificateRequestController {
     @Query('companyId') companyId: string,
     @Query('recordType') recordType?: string,
   ): Promise<CertificateRequest[]> {
-    return this.service.findAll(companyId || 'company-1', recordType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), recordType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class CertificateRequestController {
   ): Promise<CertificateRequest> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

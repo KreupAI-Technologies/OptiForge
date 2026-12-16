@@ -14,6 +14,7 @@ import { Vendor } from '../entities/vendor.entity';
 import { VendorService } from '../services/vendor.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('procurement/vendors')
 export class VendorController {
   constructor(private readonly vendorService: VendorService) {}
@@ -23,7 +24,7 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
-    return this.vendorService.create(companyId || 'default', data);
+    return this.vendorService.create(companyOr(companyId, 'default'), data);
   }
 
   @Get()
@@ -32,7 +33,7 @@ export class VendorController {
     @Query('status') status?: string,
     @Query('search') search?: string,
   ): Promise<{ data: Vendor[]; total: number }> {
-    return this.vendorService.findAll(companyId || 'default', {
+    return this.vendorService.findAll(companyOr(companyId, 'default'), {
       status,
       search,
     });
@@ -43,7 +44,7 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<Vendor> {
-    return this.vendorService.findOne(companyId || 'default', id);
+    return this.vendorService.findOne(companyOr(companyId, 'default'), id);
   }
 
   @Put(':id')
@@ -52,7 +53,7 @@ export class VendorController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
-    return this.vendorService.update(companyId || 'default', id, data);
+    return this.vendorService.update(companyOr(companyId, 'default'), id, data);
   }
 
   @Patch(':id')
@@ -61,7 +62,7 @@ export class VendorController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(Vendor)) data: Partial<Vendor>,
   ): Promise<Vendor> {
-    return this.vendorService.update(companyId || 'default', id, data);
+    return this.vendorService.update(companyOr(companyId, 'default'), id, data);
   }
 
   @Post(':id/approve')
@@ -69,7 +70,7 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<Vendor> {
-    return this.vendorService.approve(companyId || 'default', id);
+    return this.vendorService.approve(companyOr(companyId, 'default'), id);
   }
 
   @Post(':id/request-documents')
@@ -85,7 +86,7 @@ export class VendorController {
     },
   ): Promise<Vendor> {
     return this.vendorService.requestDocuments(
-      companyId || 'default',
+      companyOr(companyId, 'default'),
       id,
       data || {},
     );
@@ -98,7 +99,7 @@ export class VendorController {
     @Body() data: { completedBy?: string; notes?: string },
   ): Promise<Vendor> {
     return this.vendorService.completeOnboarding(
-      companyId || 'default',
+      companyOr(companyId, 'default'),
       id,
       data || {},
     );
@@ -109,6 +110,6 @@ export class VendorController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<void> {
-    return this.vendorService.delete(companyId || 'default', id);
+    return this.vendorService.delete(companyOr(companyId, 'default'), id);
   }
 }

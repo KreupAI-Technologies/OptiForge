@@ -13,6 +13,7 @@ import { StationeryService } from '../services/stationery.service';
 import { Stationery } from '../entities/stationery.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Stationery')
 @Controller('hr/stationery')
 export class StationeryController {
@@ -23,7 +24,7 @@ export class StationeryController {
     @Query('companyId') companyId: string,
     @Query('category') category?: string,
   ): Promise<Stationery[]> {
-    return this.service.findAll(companyId || 'company-1', category);
+    return this.service.findAll(companyOr(companyId, 'company-1'), category);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class StationeryController {
   ): Promise<Stationery> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

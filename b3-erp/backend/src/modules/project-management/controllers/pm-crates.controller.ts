@@ -3,13 +3,14 @@ import { PmCratesService } from '../services/pm-crates.service';
 import { PmCrateEntity } from '../entities/pm-crate.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/crates')
 export class PmCratesController {
   constructor(private readonly service: PmCratesService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

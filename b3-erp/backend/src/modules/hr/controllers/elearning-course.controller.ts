@@ -4,6 +4,7 @@ import { ElearningCourseService } from '../services/elearning-course.service';
 import { ElearningCourse } from '../entities/elearning-course.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - ElearningCourse')
 @Controller('hr/elearning-courses')
 export class ElearningCourseController {
@@ -14,7 +15,7 @@ export class ElearningCourseController {
     @Query('companyId') companyId: string,
     @Query('status') status?: string,
   ): Promise<ElearningCourse[]> {
-    return this.service.findAll(companyId || 'company-1', status);
+    return this.service.findAll(companyOr(companyId, 'company-1'), status);
   }
 
   @Get(':id')
@@ -26,7 +27,7 @@ export class ElearningCourseController {
   create(@Body(new EntityBodyPipe(ElearningCourse)) body: Partial<ElearningCourse> & { companyId: string }): Promise<ElearningCourse> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -13,6 +13,7 @@ import { SupportKnownErrorService } from '../services/support-known-error.servic
 import { SupportKnownError } from '../entities/support-known-error.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Known Errors')
 @Controller('support/problems/known-errors')
 export class SupportKnownErrorController {
@@ -20,7 +21,7 @@ export class SupportKnownErrorController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<SupportKnownError[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -32,7 +33,7 @@ export class SupportKnownErrorController {
   create(
     @Body(new EntityBodyPipe(SupportKnownError)) body: Partial<SupportKnownError> & { companyId: string },
   ): Promise<SupportKnownError> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

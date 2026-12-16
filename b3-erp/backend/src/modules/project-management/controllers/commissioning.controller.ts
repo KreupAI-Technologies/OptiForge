@@ -3,13 +3,14 @@ import { CommissioningService } from '../services/commissioning.service';
 import { CommissioningActivityEntity } from '../entities/commissioning-activity.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/commissioning')
 export class CommissioningController {
   constructor(private readonly service: CommissioningService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

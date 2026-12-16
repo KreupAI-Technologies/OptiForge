@@ -3,13 +3,14 @@ import { PmBomItemsService } from '../services/pm-bom-items.service';
 import { PmBomItemEntity } from '../entities/pm-bom-item.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/bom-items')
 export class PmBomItemsController {
   constructor(private readonly service: PmBomItemsService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   @Get(':id')

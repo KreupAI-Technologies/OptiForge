@@ -16,6 +16,7 @@ import {
 } from '../services/procurement-calendar-event.service';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { ProcurementCalendarEvent } from '../entities/procurement-calendar-event.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Controller('procurement/calendar-events')
 export class ProcurementCalendarEventController {
@@ -24,7 +25,7 @@ export class ProcurementCalendarEventController {
   @Get()
   @HttpCode(HttpStatus.OK)
   async findAll(
-    @Query('companyId') companyId = 'default',
+    @Query('companyId') companyId = companyOr(undefined, 'default'),
     @Query('type') type?: string,
   ) {
     return this.service.findAll(companyId, type);
@@ -33,7 +34,7 @@ export class ProcurementCalendarEventController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async create(@Body() dto: UpsertCalendarEventDto) {
-    return this.service.create({ ...dto, companyId: dto.companyId || 'default' });
+    return this.service.create({ ...dto, companyId: companyOr(dto.companyId, 'default') });
   }
 
   @Put(':id')

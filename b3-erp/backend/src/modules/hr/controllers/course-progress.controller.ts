@@ -10,6 +10,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { CourseProgressService } from '../services/course-progress.service';
 import { CourseProgress } from '../entities/course-progress.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @ApiTags('HR - E-Learning Progress')
 @Controller('hr/elearning-progress')
@@ -23,7 +24,7 @@ export class CourseProgressController {
     @Query('employeeId') employeeId?: string,
     @Query('status') status?: string,
   ): Promise<CourseProgress[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       courseId,
       employeeId,
       status,
@@ -43,7 +44,7 @@ export class CourseProgressController {
   ): Promise<CourseProgress> {
     return this.service.enroll(courseId, {
       ...body,
-      companyId: body?.companyId || 'company-1',
+      companyId: companyOr(body?.companyId, 'company-1'),
     });
   }
 

@@ -13,6 +13,7 @@ import { VehicleService } from '../services/vehicle.service';
 import { Vehicle } from '../entities/vehicle.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Vehicles')
 @Controller('hr/vehicles')
 export class VehicleController {
@@ -20,7 +21,7 @@ export class VehicleController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<Vehicle[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class VehicleController {
   ): Promise<Vehicle> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

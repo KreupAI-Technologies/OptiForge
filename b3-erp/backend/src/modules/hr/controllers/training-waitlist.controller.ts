@@ -13,6 +13,7 @@ import { TrainingWaitlistService } from '../services/training-waitlist.service';
 import { TrainingWaitlist } from '../entities/training-waitlist.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Training Waitlist')
 @Controller('hr/training-waitlist')
 export class TrainingWaitlistController {
@@ -25,7 +26,7 @@ export class TrainingWaitlistController {
     @Query('scheduleId') scheduleId?: string,
     @Query('status') status?: string,
   ): Promise<TrainingWaitlist[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       programId,
       scheduleId,
       status,
@@ -38,7 +39,7 @@ export class TrainingWaitlistController {
   ): Promise<TrainingWaitlist> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -3,13 +3,14 @@ import { ProjectTemplatesService } from '../services/project-templates.service';
 import { ProjectTemplateEntity } from '../entities/project-template.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/templates')
 export class ProjectTemplatesController {
   constructor(private readonly templatesService: ProjectTemplatesService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string) {
-    return this.templatesService.findAll(companyId || 'default');
+    return this.templatesService.findAll(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

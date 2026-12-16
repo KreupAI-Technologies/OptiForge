@@ -14,6 +14,7 @@ import { Recognition } from '../entities/recognition.entity';
 import { RecognitionComment } from '../entities/recognition-comment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Recognitions')
 @Controller('hr/recognitions')
 export class RecognitionController {
@@ -25,7 +26,7 @@ export class RecognitionController {
     @Query('toEmployeeId') toEmployeeId?: string,
     @Query('fromEmployeeId') fromEmployeeId?: string,
   ): Promise<Recognition[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       toEmployeeId,
       fromEmployeeId,
     });
@@ -40,7 +41,7 @@ export class RecognitionController {
   create(
     @Body(new EntityBodyPipe(Recognition)) body: Partial<Recognition> & { companyId?: string },
   ): Promise<Recognition> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

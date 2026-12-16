@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectCostEntity } from '../entities/project-cost.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class ProjectCostingService {
@@ -10,7 +11,7 @@ export class ProjectCostingService {
     private readonly repo: Repository<ProjectCostEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<ProjectCostEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<ProjectCostEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -24,7 +25,7 @@ export class ProjectCostingService {
 
   async create(data: Partial<ProjectCostEntity>): Promise<ProjectCostEntity> {
     const costBreakdown = Array.isArray(data.costBreakdown) ? data.costBreakdown : [];
-    const row = this.repo.create({ companyId: 'default', ...data, costBreakdown });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data, costBreakdown });
     return this.repo.save(row);
   }
 

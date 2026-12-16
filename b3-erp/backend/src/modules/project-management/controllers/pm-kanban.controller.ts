@@ -3,13 +3,14 @@ import { PmKanbanService } from '../services/pm-kanban.service';
 import { PmKanbanCardEntity } from '../entities/pm-kanban-card.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/kanban')
 export class PmKanbanController {
   constructor(private readonly service: PmKanbanService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('column') column?: string) {
-    return this.service.findAll(companyId || 'default', column);
+    return this.service.findAll(companyOr(companyId, 'default'), column);
   }
 
   @Get(':id')

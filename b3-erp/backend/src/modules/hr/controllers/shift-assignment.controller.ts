@@ -13,6 +13,7 @@ import { ShiftAssignmentService } from '../services/shift-assignment.service';
 import { ShiftAssignment } from '../entities/shift-assignment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Shift Assignments')
 @Controller('hr/shift-assignments')
 export class ShiftAssignmentController {
@@ -20,7 +21,7 @@ export class ShiftAssignmentController {
 
   @Get()
   findAll(@Query('companyId') companyId: string): Promise<ShiftAssignment[]> {
-    return this.service.findAll(companyId || 'company-1');
+    return this.service.findAll(companyOr(companyId, 'company-1'));
   }
 
   @Get(':id')
@@ -34,7 +35,7 @@ export class ShiftAssignmentController {
   ): Promise<ShiftAssignment> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

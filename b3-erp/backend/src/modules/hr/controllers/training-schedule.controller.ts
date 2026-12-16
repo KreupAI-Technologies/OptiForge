@@ -13,6 +13,7 @@ import { TrainingScheduleService } from '../services/training-schedule.service';
 import { TrainingSchedule } from '../entities/training-schedule.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Training Schedules')
 @Controller('hr/training-schedules')
 export class TrainingScheduleController {
@@ -24,7 +25,7 @@ export class TrainingScheduleController {
     @Query('programId') programId?: string,
     @Query('status') status?: string,
   ): Promise<TrainingSchedule[]> {
-    return this.service.findAll(companyId || 'company-1', { programId, status });
+    return this.service.findAll(companyOr(companyId, 'company-1'), { programId, status });
   }
 
   @Get(':id')
@@ -38,7 +39,7 @@ export class TrainingScheduleController {
   ): Promise<TrainingSchedule> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

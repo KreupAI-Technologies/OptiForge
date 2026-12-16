@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PayrollDisbursement } from '../entities/payroll-disbursement.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PayrollDisbursementService {
@@ -20,7 +21,7 @@ export class PayrollDisbursementService {
     const qb = this.repo
       .createQueryBuilder('row')
       .where('row.companyId = :companyId', {
-        companyId: filters?.companyId || 'company-1',
+        companyId: companyOr(filters?.companyId, 'company-1'),
       })
       .orderBy('row.createdAt', 'DESC');
 
@@ -53,7 +54,7 @@ export class PayrollDisbursementService {
   ): Promise<PayrollDisbursement> {
     const entity = this.repo.create({
       ...data,
-      companyId: data.companyId || 'company-1',
+      companyId: companyOr(data.companyId, 'company-1'),
     });
     return this.repo.save(entity);
   }

@@ -13,6 +13,7 @@ import { PerformanceImprovementPlanService } from '../services/performance-impro
 import { PerformanceImprovementPlan } from '../entities/performance-improvement-plan.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Performance Improvement Plans')
 @Controller('hr/performance-pips')
 export class PerformanceImprovementPlanController {
@@ -25,7 +26,7 @@ export class PerformanceImprovementPlanController {
     @Query('managerId') managerId?: string,
     @Query('status') status?: string,
   ): Promise<PerformanceImprovementPlan[]> {
-    return this.service.findAll(companyId || 'company-1', {
+    return this.service.findAll(companyOr(companyId, 'company-1'), {
       employeeId,
       managerId,
       status,
@@ -41,7 +42,7 @@ export class PerformanceImprovementPlanController {
   create(
     @Body(new EntityBodyPipe(PerformanceImprovementPlan)) body: Partial<PerformanceImprovementPlan> & { companyId?: string },
   ): Promise<PerformanceImprovementPlan> {
-    return this.service.create({ ...body, companyId: body.companyId || 'company-1' });
+    return this.service.create({ ...body, companyId: companyOr(body.companyId, 'company-1') });
   }
 
   @Put(':id')

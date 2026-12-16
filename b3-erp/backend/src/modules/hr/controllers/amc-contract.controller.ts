@@ -13,6 +13,7 @@ import { AmcContractService } from '../services/amc-contract.service';
 import { AmcContract } from '../entities/amc-contract.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - AMC Contracts')
 @Controller('hr/amc-contracts')
 export class AmcContractController {
@@ -23,7 +24,7 @@ export class AmcContractController {
     @Query('companyId') companyId: string,
     @Query('assetCategory') assetCategory?: string,
   ): Promise<AmcContract[]> {
-    return this.service.findAll(companyId || 'company-1', assetCategory);
+    return this.service.findAll(companyOr(companyId, 'company-1'), assetCategory);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class AmcContractController {
   ): Promise<AmcContract> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

@@ -13,6 +13,7 @@ import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { SourcingStrategyService } from '../services/sourcing-strategy.service';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('procurement/sourcing-strategies')
 export class SourcingStrategyController {
   constructor(
@@ -24,7 +25,7 @@ export class SourcingStrategyController {
     @Headers('x-company-id') companyId: string,
     @Body(new EntityBodyPipe(SourcingStrategy)) data: Partial<SourcingStrategy>,
   ): Promise<SourcingStrategy> {
-    return this.sourcingStrategyService.create(companyId || 'default', data);
+    return this.sourcingStrategyService.create(companyOr(companyId, 'default'), data);
   }
 
   @Get()
@@ -34,7 +35,7 @@ export class SourcingStrategyController {
     @Query('strategyType') strategyType?: string,
     @Query('category') category?: string,
   ): Promise<SourcingStrategy[]> {
-    return this.sourcingStrategyService.findAll(companyId || 'default', {
+    return this.sourcingStrategyService.findAll(companyOr(companyId, 'default'), {
       status,
       strategyType,
       category,
@@ -46,7 +47,7 @@ export class SourcingStrategyController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<SourcingStrategy> {
-    return this.sourcingStrategyService.findOne(companyId || 'default', id);
+    return this.sourcingStrategyService.findOne(companyOr(companyId, 'default'), id);
   }
 
   @Patch(':id')
@@ -55,7 +56,7 @@ export class SourcingStrategyController {
     @Param('id') id: string,
     @Body(new EntityBodyPipe(SourcingStrategy)) data: Partial<SourcingStrategy>,
   ): Promise<SourcingStrategy> {
-    return this.sourcingStrategyService.update(companyId || 'default', id, data);
+    return this.sourcingStrategyService.update(companyOr(companyId, 'default'), id, data);
   }
 
   @Delete(':id')
@@ -63,6 +64,6 @@ export class SourcingStrategyController {
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
   ): Promise<void> {
-    return this.sourcingStrategyService.delete(companyId || 'default', id);
+    return this.sourcingStrategyService.delete(companyOr(companyId, 'default'), id);
   }
 }

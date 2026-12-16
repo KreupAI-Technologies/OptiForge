@@ -3,20 +3,21 @@ import { PmScheduleService } from '../services/pm-schedule.service';
 import { PmScheduleTaskEntity } from '../entities/pm-schedule-task.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @Controller('project-management/schedule')
 export class PmScheduleController {
   constructor(private readonly service: PmScheduleService) {}
 
   @Get()
   findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyId || 'default', status);
+    return this.service.findAll(companyOr(companyId, 'default'), status);
   }
 
   // Phase-level rollup derived from schedule tasks.
   // Declared before ':id' so 'phases' is not captured as an id param.
   @Get('phases')
   getPhases(@Query('companyId') companyId?: string) {
-    return this.service.getPhases(companyId || 'default');
+    return this.service.getPhases(companyOr(companyId, 'default'));
   }
 
   @Get(':id')

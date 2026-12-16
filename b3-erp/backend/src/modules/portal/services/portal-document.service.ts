@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 /**
  * Resilient read service for customer-portal documents. Uses parameterized raw
@@ -29,7 +30,7 @@ export class PortalDocumentService {
   }
 
   async findDocuments(companyId?: string, customerId?: string): Promise<any[]> {
-    const cid = companyId || 'test';
+    const cid = companyOr(companyId, 'test');
     if (customerId) {
       return this.safeQuery(
         `SELECT * FROM portal_documents WHERE "companyId" = $1 AND "customerId" = $2 ORDER BY "docType" ASC, "updatedAt" DESC LIMIT 500`,

@@ -13,6 +13,7 @@ import { HrGrievanceService } from '../services/hr-grievance.service';
 import { HrGrievance } from '../entities/hr-grievance.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Grievances')
 @Controller('hr/grievances')
 export class HrGrievanceController {
@@ -23,7 +24,7 @@ export class HrGrievanceController {
     @Query('companyId') companyId: string,
     @Query('caseType') caseType?: string,
   ): Promise<HrGrievance[]> {
-    return this.service.findAll(companyId || 'company-1', caseType);
+    return this.service.findAll(companyOr(companyId, 'company-1'), caseType);
   }
 
   @Get(':id')
@@ -37,7 +38,7 @@ export class HrGrievanceController {
   ): Promise<HrGrievance> {
     return this.service.create({
       ...body,
-      companyId: body.companyId || 'company-1',
+      companyId: companyOr(body.companyId, 'company-1'),
     });
   }
 

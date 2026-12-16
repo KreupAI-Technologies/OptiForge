@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmMachineStatusEntity } from '../entities/pm-machine-status.entity';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class PmMachineStatusService {
@@ -10,7 +11,7 @@ export class PmMachineStatusService {
     private readonly repo: Repository<PmMachineStatusEntity>,
   ) {}
 
-  async findAll(companyId = 'default', status?: string): Promise<PmMachineStatusEntity[]> {
+  async findAll(companyId = companyOr(undefined, 'default'), status?: string): Promise<PmMachineStatusEntity[]> {
     const where: any = { companyId };
     if (status) where.status = status;
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
@@ -23,7 +24,7 @@ export class PmMachineStatusService {
   }
 
   async create(data: Partial<PmMachineStatusEntity>): Promise<PmMachineStatusEntity> {
-    const row = this.repo.create({ companyId: 'default', ...data });
+    const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }
 
