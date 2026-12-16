@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { isProductionDeployment } from '../config/secrets-check';
 import {
   existsSync,
   mkdirSync,
@@ -36,6 +37,19 @@ const LOCAL_DIR = 'uploads';
 /** Key prefixes used to route reads/deletes back to the right backend. */
 const S3_PREFIX = 's3:';
 const LOCAL_PREFIX = 'local:';
+
+/**
+ * Whether a failed S3 write may land on local disk instead. Off in
+ * production: with several instances, or containers that are replaced on
+ * deploy, a file written to one instance's disk is lost or unreadable from
+ * the others. STORAGE_LOCAL_FALLBACK=true|false overrides.
+ */
+export function localFallbackAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  const raw = (env.STORAGE_LOCAL_FALLBACK ?? '').trim().toLowerCase();
+  if (raw === 'true') return true;
+  if (raw === 'false') return false;
+  return !isProductionDeployment(env);
+}
 
 /**
  * StorageService — pluggable object storage with automatic local-disk fallback.
@@ -149,6 +163,10 @@ export class StorageService {
         );
         return { storageKey: `${S3_PREFIX}${key}`, provider: 's3' };
       } catch (err) {
+        if (!localFallbackAllowed()) {
+          this.logger.error(`S3 put failed for "${key}": ${(err as Error).message}`);
+          throw new ServiceUnavailableException('File storage is unavailable; try again shortly.');
+        }
         this.logger.warn(
           `S3 put failed for "${key}" (${(err as Error).message}); ` +
             'falling back to local disk.',

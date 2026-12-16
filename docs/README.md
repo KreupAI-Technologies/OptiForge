@@ -45,13 +45,15 @@ A new feature starts as a brainstorm, matures into a PRD, gets sequenced into a 
 
 ### Deployment
 
+- [**Deploying ManufacturingOS**](./deployment/README.md) — components, settings, releases, and recipes for on-prem, Azure, AWS and the Render demo.
+- [**Backup, restore and disaster recovery**](./deployment/backup-and-restore.md) — targets, what to back up, restore steps and drills.
 - [**Auth cookies and domain layout**](./deployment/auth-and-domains.md) — how to serve UI and API so sign-in works on each host.
 
 ### Runbooks
 
 - [**Phase 1 kickoff checklist**](./runbooks/phase-1-kickoff-checklist.md) — must be completed before P1-01 is picked up.
 
-_More runbooks (pack activation, tenant provisioning, incident response, restore from backup, migration reversal) arrive in Phase 5 per the PRD._
+The operator, DR, rollback and mode-pair runbooks described the retired Django platform and were removed (they remain on the `archive/django-backend` branch). Operations for the live system are in [Deployment](#deployment).
 
 ## Conventions
 

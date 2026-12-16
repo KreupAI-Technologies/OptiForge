@@ -1,0 +1,10 @@
+# Keep the build context small and free of host artefacts and secrets.
+node_modules
+dist
+coverage
+uploads
+.env
+.env.*
+!.env.example
+*.log
+.git

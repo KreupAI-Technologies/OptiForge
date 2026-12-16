@@ -24,6 +24,8 @@
     "migration:run": "npm run typeorm -- migration:run -d src/database/data-source.ts",
     "migration:revert": "npm run typeorm -- migration:revert -d src/database/data-source.ts",
     "migration:status": "npm run typeorm -- migration:show -d src/database/data-source.ts",
+    "migration:run:dist": "typeorm migration:run -d dist/database/data-source.js",
+    "migration:status:dist": "typeorm migration:show -d dist/database/data-source.js",
     "migration:check": "ts-node -P tsconfig.json scripts/migrations/check-drift.ts",
     "migration:baseline:mark": "ts-node -P tsconfig.json scripts/migrations/mark-baseline.ts",
     "db:manual": "ts-node prisma/manual/run-manual-migrations.ts",

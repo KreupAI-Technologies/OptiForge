@@ -8,6 +8,9 @@ const goodProd = {
   MFA_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
   DATABASE_URL: 'postgres://app:Xk3%40vR9qL2mZp7@db.example.org:5432/erp',
   REDIS_URL: 'rediss://:Rk7pQ2xLm9@cache.example.org:6380/0',
+  S3_BUCKET: 'erp-files',
+  S3_ACCESS_KEY_ID: 'AKIA0000EXAMPLEKEY',
+  S3_SECRET_ACCESS_KEY: 'k9Vq3XwT7rLmN2pB8sJdF4hG6zYcA1eU0oIiR5tW',
 };
 
 describe('startup secrets check', () => {

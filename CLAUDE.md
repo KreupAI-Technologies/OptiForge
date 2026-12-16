@@ -81,4 +81,5 @@ Phases 1–6 have merged into `main`. See the PR list for detail: [`feat(phase-1
 
 - [README.md](README.md) — overview + getting-started
 - [ADR-0005: One backend](docs/adr/0005-retire-django-backend.md) — why Django was retired
+- [docs/deployment/](docs/deployment/README.md) — deploying, auth/domain layout, backup and disaster recovery
 - [docs/README.md](docs/README.md) — index of all project documentation
