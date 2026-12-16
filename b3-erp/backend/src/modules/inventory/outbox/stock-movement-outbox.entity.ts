@@ -11,6 +11,16 @@ import {
 /** Emitted after a transaction that queued stock movements commits. */
 export const STOCK_MOVEMENT_OUTBOX_EVENT = 'stock.outbox.enqueued';
 
+/** Emitted after a queued movement has been posted to stock (committed). */
+export const STOCK_MOVEMENT_POSTED_EVENT = 'stock.outbox.posted';
+
+export interface StockMovementPostedEvent {
+  companyId: string | null;
+  sourceType: string;
+  sourceId: string;
+  stockEntryId: string;
+}
+
 export enum StockMovementOutboxStatus {
   PENDING = 'PENDING',
   POSTED = 'POSTED',

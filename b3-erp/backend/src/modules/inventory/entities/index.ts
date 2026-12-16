@@ -9,3 +9,4 @@ export * from './batch-number.entity';
 export * from './adjustment-reason.entity';
 export * from './cycle-count-plan.entity';
 export * from './replenishment.entity';
+export * from './warehouse-task.entity';

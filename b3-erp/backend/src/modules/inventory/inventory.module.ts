@@ -24,6 +24,8 @@ import {
   AutoReplenishmentConfig,
   ReorderRule,
   ReplenishmentRequest,
+  WarehouseTask,
+  WarehouseBinStock,
 } from './entities';
 
 // Controllers
@@ -72,6 +74,9 @@ import { BarcodeService } from './services/barcode.service';
 
 import { StockMovementOutboxController } from './outbox/stock-movement-outbox.controller';
 import { StockMovementOutboxService } from './outbox/stock-movement-outbox.service';
+import { StockMovementOutboxEntry } from './outbox/stock-movement-outbox.entity';
+import { WarehouseTaskController } from './controllers/warehouse-task.controller';
+import { WarehouseTaskService } from './services/warehouse-task.service';
 
 @Module({
   imports: [
@@ -93,6 +98,9 @@ import { StockMovementOutboxService } from './outbox/stock-movement-outbox.servi
       AutoReplenishmentConfig,
       ReorderRule,
       ReplenishmentRequest,
+      WarehouseTask,
+      WarehouseBinStock,
+      StockMovementOutboxEntry,
     ]),
     forwardRef(() => WorkflowModule),
     PrismaModule,
@@ -116,6 +124,7 @@ import { StockMovementOutboxService } from './outbox/stock-movement-outbox.servi
     KittingController,
     ReplenishmentController,
     BarcodeController,
+    WarehouseTaskController,
   ],
   providers: [
     StockMovementOutboxService,
@@ -139,6 +148,7 @@ import { StockMovementOutboxService } from './outbox/stock-movement-outbox.servi
     CycleCountService,
     ReplenishmentService,
     BarcodeService,
+    WarehouseTaskService,
     AuditLogger,
   ],
   exports: [
@@ -158,6 +168,7 @@ import { StockMovementOutboxService } from './outbox/stock-movement-outbox.servi
     StockValuationService,
     InventoryAnalyticsService,
     CycleCountService,
+    WarehouseTaskService,
   ],
 })
 export class InventoryModule { }
