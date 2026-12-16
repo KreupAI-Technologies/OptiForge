@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import {
     Camera,
     Clipboard,
@@ -16,7 +16,15 @@ import {
     CheckCircle2,
     Loader2
 } from 'lucide-react';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, pmSiteSurvey, type SiteSurveyRecord } from '@/services/pm-execution.service';
+
+const DEFAULT_DIMENSIONS: SurveyField[] = [
+    { label: 'Left Wall Length (mm)', value: '' },
+    { label: 'Right Wall Length (mm)', value: '' },
+    { label: 'Ceiling Height (mm)', value: '' },
+    { label: 'Window Sill Height (mm)', value: '' },
+];
 
 interface SurveyField {
     label: string;
@@ -35,57 +43,126 @@ export default function SiteAssessmentPage() {
         { id: 'photos', label: 'Site Photos', icon: Camera },
     ];
 
-    const [surveys, setSurveys] = useState<any[]>([]);
+    const router = useRouter();
+    const [survey, setSurvey] = useState<SiteSurveyRecord | null>(null);
+    const [dimensions, setDimensions] = useState<SurveyField[]>(DEFAULT_DIMENSIONS);
+    const [points, setPoints] = useState<Array<{ label: string; location: string }>>([]);
+    const [photoIds, setPhotoIds] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const photoInput = useRef<HTMLInputElement>(null);
+    const readOnly = survey?.status === 'submitted';
+
+    const apply = (s: SiteSurveyRecord | null) => {
+        setSurvey(s);
+        const dims = s?.measurements?.dimensions;
+        setDimensions(Array.isArray(dims) && dims.length ? dims.map((d) => ({ label: d.label, value: String(d.value ?? '') })) : DEFAULT_DIMENSIONS);
+        setPoints(Array.isArray(s?.measurements?.plumbingPoints) ? s!.measurements.plumbingPoints! : []);
+        setPhotoIds(s?.photoIds ?? []);
+    };
 
     useEffect(() => {
         let cancelled = false;
-        const load = async () => {
+        (async () => {
             if (!projectId) { setIsLoading(false); return; }
             setIsLoading(true);
             setLoadError(null);
             try {
-                const raw = await projectManagementService.getDesignVerificationSurveys(projectId);
-                if (!cancelled) setSurveys(raw || []);
+                const rows = await pmSiteSurvey.list(projectId);
+                // Continue the open draft if there is one, else show the latest submitted survey.
+                const current = rows.find((r) => r.status === 'draft') ?? rows[0] ?? null;
+                if (!cancelled) apply(current);
             } catch (e) {
-                if (!cancelled) {
-                    setLoadError(e instanceof Error ? e.message : 'Failed to load');
-                    setSurveys([]);
-                }
+                if (!cancelled) setLoadError(apiErrorMessage(e, 'Failed to load'));
             } finally {
                 if (!cancelled) setIsLoading(false);
             }
-        };
-        load();
+        })();
         return () => { cancelled = true; };
     }, [projectId]);
 
-    // Derive editable dimension fields from the first fetched survey (if any),
-    // otherwise fall back to the standard boundary template.
-    const dimensionFields = useMemo<SurveyField[]>(() => {
-        const first: any = surveys[0];
-        const dims = first?.dimensions ?? first?.measurements ?? first?.fields;
-        if (Array.isArray(dims) && dims.length > 0) {
-            return dims.map((d: any) => ({
-                label: d.label ?? d.name ?? 'Measurement',
-                value: String(d.value ?? d.measurement ?? ''),
-            }));
+    const payload = (ids = photoIds) => ({
+        measurements: { dimensions, plumbingPoints: points },
+        photoIds: ids,
+    });
+
+    /** Save the draft, creating it on first save. Returns the saved record. */
+    const saveDraft = async (ids = photoIds): Promise<SiteSurveyRecord | null> => {
+        setSaving(true);
+        setLoadError(null);
+        try {
+            const saved = survey && survey.status === 'draft'
+                ? await pmSiteSurvey.save(survey.id, payload(ids))
+                : await pmSiteSurvey.createDraft({ projectId, ...payload(ids) });
+            apply(saved);
+            setNotice('Draft saved.');
+            return saved;
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Save failed'));
+            return null;
+        } finally {
+            setSaving(false);
         }
-        return [
-            { label: 'Left Wall Length (mm)', value: '' },
-            { label: 'Right Wall Length (mm)', value: '' },
-            { label: 'Ceiling Height (mm)', value: '' },
-            { label: 'Window Sill Height (mm)', value: '' },
-        ];
-    }, [surveys]);
+    };
+
+    const submit = async () => {
+        const saved = await saveDraft();
+        if (!saved) return;
+        setSaving(true);
+        try {
+            apply(await pmSiteSurvey.submit(saved.id));
+            setNotice('Survey submitted.');
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Submit failed'));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const startNew = () => { apply(null); setNotice(null); };
+
+    const addDimension = () => {
+        const label = window.prompt('Measurement name (e.g. Back Wall Length (mm))');
+        if (label?.trim()) setDimensions((d) => [...d, { label: label.trim(), value: '' }]);
+    };
+
+    const addPoint = () => {
+        const label = window.prompt('Plumbing point (e.g. Main Drain Inlet)');
+        if (!label?.trim()) return;
+        const location = window.prompt('Location / offset (e.g. 450mm from CNR-1)') ?? '';
+        setPoints((p) => [...p, { label: label.trim(), location: location.trim() }]);
+    };
+
+    const uploadPhoto = async (files: FileList | null) => {
+        const file = files?.[0];
+        if (!file) return;
+        setSaving(true);
+        try {
+            const stored = await AttachmentsService.upload(file, 'site-survey', projectId);
+            await saveDraft([...photoIds, stored.id]);
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Photo upload failed'));
+        } finally {
+            setSaving(false);
+            if (photoInput.current) photoInput.current.value = '';
+        }
+    };
+
+    const removePhoto = async (photoId: string) => {
+        if (!window.confirm('Remove this photo?')) return;
+        const next = photoIds.filter((p) => p !== photoId);
+        const saved = await saveDraft(next);
+        if (saved) AttachmentsService.remove(photoId).catch(() => undefined);
+    };
 
     return (
         <div className="w-full bg-slate-50 min-h-screen pb-20">
             {/* Mobile Header */}
             <div className="bg-slate-900 p-4 sticky top-0 z-10 safe-top">
                 <div className="flex items-center gap-3">
-                    <button className="text-white hover:bg-white/10 p-2 rounded-lg"><ArrowLeft className="w-5 h-5" /></button>
+                    <button onClick={() => router.back()} className="text-white hover:bg-white/10 p-2 rounded-lg"><ArrowLeft className="w-5 h-5" /></button>
                     <div>
                         <h1 className="text-lg font-black text-white italic uppercase tracking-tighter leading-none">Site Survey</h1>
                         <p className="text-[10px] text-blue-300 font-bold mt-1 uppercase tracking-widest">{id}</p>
@@ -115,25 +192,32 @@ export default function SiteAssessmentPage() {
                         <label className="text-[8px] font-black text-gray-400 uppercase tracking-widest block">Engineer</label>
                         <div className="flex items-center gap-2">
                             <User className="w-3.5 h-3.5 text-blue-500" />
-                            <span className="text-xs font-bold text-gray-700">John Engineer</span>
+                            <span className="text-xs font-bold text-gray-700">{survey?.performedBy || 'You (on save)'}</span>
                         </div>
                     </div>
                     <div className="space-y-1">
                         <label className="text-[8px] font-black text-gray-400 uppercase tracking-widest block">Survey Date</label>
                         <div className="flex items-center gap-2">
                             <Calendar className="w-3.5 h-3.5 text-blue-500" />
-                            <span className="text-xs font-bold text-gray-700">06 Feb 2026</span>
+                            <span className="text-xs font-bold text-gray-700">{survey?.date ? new Date(survey.date).toLocaleDateString() : 'Today'}</span>
                         </div>
                     </div>
                 </div>
 
+                {notice && <div className="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-xl p-3 text-[10px] font-black uppercase tracking-widest">{notice}</div>}
+                {readOnly && (
+                    <div className="bg-blue-50 border border-blue-100 text-blue-700 rounded-xl p-3 text-[10px] font-black uppercase tracking-widest flex items-center justify-between">
+                        <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4" /> Submitted survey (read-only)</span>
+                        <button onClick={startNew} className="underline">Start new survey</button>
+                    </div>
+                )}
                 {/* Section Content */}
                 {activeSection === 'dimensions' && (
                     <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                             <div className="p-4 bg-gray-50/50 border-b border-gray-100 flex items-center justify-between">
                                 <h3 className="text-xs font-black uppercase tracking-widest text-slate-800">Critical Boundaries</h3>
-                                <Plus className="w-4 h-4 text-blue-600" />
+                                <button onClick={addDimension} disabled={readOnly} title="Add measurement" className="disabled:opacity-30"><Plus className="w-4 h-4 text-blue-600" /></button>
                             </div>
                             <div className="p-4 space-y-4">
                                 {isLoading && (
@@ -146,11 +230,13 @@ export default function SiteAssessmentPage() {
                                         {loadError}
                                     </div>
                                 )}
-                                {dimensionFields.map((field, idx) => (
+                                {dimensions.map((field, idx) => (
                                     <div key={idx} className="relative">
                                         <input
                                             type="number"
-                                            defaultValue={field.value}
+                                            value={field.value}
+                                            disabled={readOnly}
+                                            onChange={(e) => setDimensions((d) => d.map((f, i) => (i === idx ? { ...f, value: e.target.value } : f)))}
                                             className="w-full bg-slate-50 border border-gray-200 rounded-xl p-4 text-sm font-bold pt-6 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
                                         />
                                         <span className="absolute top-2 left-4 text-[8px] font-black text-gray-400 uppercase tracking-widest">{field.label}</span>
@@ -166,17 +252,20 @@ export default function SiteAssessmentPage() {
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
                             <h3 className="text-xs font-black uppercase tracking-widest text-slate-800 mb-4">Plumbing Points</h3>
                             <div className="space-y-3">
-                                <div className="p-3 bg-blue-50/50 border border-blue-100 rounded-xl flex items-center justify-between">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-black text-xs">P1</div>
-                                        <div>
-                                            <div className="text-xs font-bold text-gray-900">Main Drain Inlet</div>
-                                            <div className="text-[9px] text-gray-500 mt-0.5">Verified at 450mm from CNR-1</div>
+                                {points.length === 0 && <p className="text-[10px] font-bold text-gray-400 text-center">No plumbing points recorded.</p>}
+                                {points.map((pt, i) => (
+                                    <div key={i} className="p-3 bg-blue-50/50 border border-blue-100 rounded-xl flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-black text-xs">P{i + 1}</div>
+                                            <div>
+                                                <div className="text-xs font-bold text-gray-900">{pt.label}</div>
+                                                <div className="text-[9px] text-gray-500 mt-0.5">{pt.location}</div>
+                                            </div>
                                         </div>
+                                        <button onClick={() => setPoints((p) => p.filter((_, j) => j !== i))} disabled={readOnly} title="Remove" className="disabled:opacity-30"><Trash2 className="w-4 h-4 text-gray-300" /></button>
                                     </div>
-                                    <Trash2 className="w-4 h-4 text-gray-300" />
-                                </div>
-                                <button className="w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:border-blue-300 hover:text-blue-500 transition-all">
+                                ))}
+                                <button onClick={addPoint} disabled={readOnly} className="disabled:opacity-40 w-full py-4 border-2 border-dashed border-gray-200 rounded-2xl flex items-center justify-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest hover:border-blue-300 hover:text-blue-500 transition-all">
                                     <Plus className="w-4 h-4" />
                                     Add Plumbing Point
                                 </button>
@@ -187,21 +276,25 @@ export default function SiteAssessmentPage() {
 
                 {activeSection === 'photos' && (
                     <div className="grid grid-cols-2 gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                        <div className="aspect-square bg-slate-200 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2 text-gray-500 cursor-pointer hover:bg-slate-300 transition-all">
+                        <input ref={photoInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => uploadPhoto(e.target.files)} />
+                        <button
+                            onClick={() => photoInput.current?.click()}
+                            disabled={readOnly || saving}
+                            className="aspect-square bg-slate-200 rounded-2xl border-2 border-dashed border-gray-300 flex flex-col items-center justify-center gap-2 text-gray-500 hover:bg-slate-300 transition-all disabled:opacity-50"
+                        >
                             <Camera className="w-8 h-8" />
-                            <span className="text-[10px] font-black uppercase tracking-widest">Take Photo</span>
-                        </div>
-                        {[1, 2, 3].map(i => (
-                            <div key={i} className="aspect-square bg-white rounded-2xl border border-gray-100 shadow-sm p-1 group relative">
-                                <img
-                                    src={`https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=300&q=80`}
-                                    className="w-full h-full object-cover rounded-xl"
-                                />
-                                <div className="absolute top-2 right-2 flex gap-1">
-                                    <button className="p-1.5 bg-white/90 backdrop-blur rounded-lg shadow-sm text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
-                                </div>
+                            <span className="text-[10px] font-black uppercase tracking-widest">{saving ? 'Uploading…' : 'Take Photo'}</span>
+                        </button>
+                        {photoIds.map((pid, i) => (
+                            <div key={pid} className="aspect-square bg-white rounded-2xl border border-gray-100 shadow-sm p-1 group relative">
+                                <img src={AttachmentsService.downloadUrl(pid)} alt={`Site photo ${i + 1}`} className="w-full h-full object-cover rounded-xl" />
+                                {!readOnly && (
+                                    <div className="absolute top-2 right-2 flex gap-1">
+                                        <button onClick={() => removePhoto(pid)} title="Remove photo" className="p-1.5 bg-white/90 backdrop-blur rounded-lg shadow-sm text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                                    </div>
+                                )}
                                 <div className="absolute bottom-1.5 left-1.5 right-1.5 p-1.5 bg-black/60 backdrop-blur rounded-lg text-[8px] font-black text-white uppercase tracking-widest text-center truncate">
-                                    Survey Wall Side A
+                                    Photo {i + 1}
                                 </div>
                             </div>
                         ))}
@@ -211,10 +304,10 @@ export default function SiteAssessmentPage() {
 
             {/* Mobile Footer Action */}
             <div className="fixed bottom-0 left-0 right-0 p-4 bg-white/80 backdrop-blur border-t border-gray-200 flex gap-3 safe-bottom min-w-full">
-                <button className="flex-1 bg-slate-100 text-slate-700 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-gray-200">
+                <button onClick={() => saveDraft()} disabled={readOnly || saving} className="flex-1 bg-slate-100 text-slate-700 py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-gray-200 disabled:opacity-50">
                     Draft Save
                 </button>
-                <button className="flex-[2] bg-blue-600 text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
+                <button onClick={submit} disabled={readOnly || saving} className="disabled:opacity-50 flex-[2] bg-blue-600 text-white py-4 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
                     <Save className="w-4 h-4" />
                     Submit Survey
                 </button>

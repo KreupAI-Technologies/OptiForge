@@ -17,70 +17,71 @@ import {
     ClipboardCheck
 } from 'lucide-react';
 import { useParams } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { apiErrorMessage, pmClosure, type ClosureStatus as ClosureState } from '@/services/pm-execution.service';
 
-interface ClosureCheck {
-    id: string;
-    title: string;
-    status: string;
-    icon: React.ReactNode;
-}
-
-interface ClosureStatus {
-    snagClearance: boolean;
-    billingCleared: boolean;
-    handoverReady: boolean;
-}
+const ICONS: Record<string, React.ReactNode> = {
+    installation: <Hammer className="w-4 h-4" />,
+    snags: <ClipboardCheck className="w-4 h-4" />,
+    tasks: <Award className="w-4 h-4" />,
+    billing: <DollarSign className="w-4 h-4" />,
+};
 
 export default function ProjectClosureDashboard() {
     const params = useParams();
     const id = String(params?.id ?? '');
     const projectId = id;
-    const [isSigned, setIsSigned] = useState(false);
-
-    const [checks, setChecks] = useState<ClosureCheck[]>([]);
-    const [closureStatus, setClosureStatus] = useState<ClosureStatus | null>(null);
+    const [state, setState] = useState<ClosureState | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [signatory, setSignatory] = useState('');
+    const [title, setTitle] = useState('');
 
-    useEffect(() => {
-        let cancelled = false;
-        const load = async () => {
-            setIsLoading(true);
+    const load = async () => {
+        setIsLoading(true);
+        try {
+            setState(await pmClosure.status(projectId));
             setLoadError(null);
-            try {
-                const raw = await projectManagementService.getPmDeliverablesRaw();
-                const mapped: ClosureCheck[] = (raw || []).map((r: any, idx: number) => ({
-                    id: String(r.id ?? r.deliverableId ?? idx + 1),
-                    title: r.title ?? r.name ?? r.deliverable ?? r.label ?? 'Deliverable',
-                    status: r.status ?? 'Pending',
-                    icon: <ClipboardCheck className="w-4 h-4" />,
-                }));
-                if (!cancelled) setChecks(mapped);
-                if (projectId) {
-                    try {
-                        const status = await projectManagementService.getProjectClosureStatus(projectId);
-                        if (!cancelled && status) {
-                            setClosureStatus({
-                                snagClearance: !!(status.snagClearance ?? status.snagCleared ?? false),
-                                billingCleared: !!(status.billingCleared ?? status.billingComplete ?? false),
-                                handoverReady: !!(status.handoverReady ?? status.readyForHandover ?? false),
-                            });
-                        }
-                    } catch { /* closure status optional */ }
-                }
-            } catch (e) {
-                if (!cancelled) {
-                    setLoadError(e instanceof Error ? e.message : 'Failed to load');
-                    setChecks([]);
-                }
-            } finally {
-                if (!cancelled) setIsLoading(false);
-            }
-        };
-        load();
-        return () => { cancelled = true; };
-    }, [projectId]);
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Failed to load'));
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => { if (projectId) load(); }, [projectId]);
+
+    const cert = state?.certificate ?? null;
+    const isSigned = cert?.status === 'signed' || state?.projectStatus === 'completed';
+
+    const act = async (fn: () => Promise<unknown>) => {
+        setBusy(true);
+        setLoadError(null);
+        try {
+            await fn();
+            await load();
+        } catch (e) {
+            setLoadError(apiErrorMessage(e));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    /** Start the handover: the server refuses while any item is still open. */
+    const initiate = () => act(() => pmClosure.initiate(projectId));
+
+    /** Client signs: certificate signed and the project is closed (status completed). */
+    const sign = () => {
+        if (!signatory.trim() || !title.trim()) { setLoadError('Enter the signatory name and title.'); return; }
+        act(async () => {
+            const c = cert && cert.status !== 'signed' ? cert : await pmClosure.initiate(projectId);
+            await pmClosure.sign(c!.id, signatory, title);
+        });
+    };
+
+    const printCertificate = () => window.print();
+
+    const checks = state?.openItems ?? [];
 
     return (
         <div className="w-full max-w-4xl mx-auto space-y-6 px-3 py-4">
@@ -98,7 +99,7 @@ export default function ProjectClosureDashboard() {
                 {!isSigned ? (
                     <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 rounded-xl border border-amber-100">
                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>
-                        <span className="text-[10px] font-black text-amber-600 uppercase">Ready for Closure</span>
+                        <span className="text-[10px] font-black text-amber-600 uppercase">{state?.handoverReady ? "Ready for Closure" : "Open Items Remaining"}</span>
                     </div>
                 ) : (
                     <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 rounded-xl border border-emerald-100">
@@ -126,23 +127,18 @@ export default function ProjectClosureDashboard() {
                                     {loadError}
                                 </div>
                             )}
-                            {!isLoading && !loadError && checks.length === 0 && (
-                                <div className="text-slate-400 rounded-2xl p-4 text-center text-[10px] font-black uppercase tracking-widest">
-                                    No deliverables found
-                                </div>
-                            )}
                             {checks.map(check => {
-                                const passed = /pass|complete|clear|done|approved/i.test(check.status);
+                                const passed = check.open === 0;
                                 return (
-                                <div key={check.id} className="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-gray-50 group">
+                                <div key={check.key} className="flex items-center justify-between p-4 bg-slate-50/50 rounded-2xl border border-gray-50 group">
                                     <div className="flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-lg bg-white border border-gray-100 flex items-center justify-center text-slate-400 group-hover:text-indigo-500 transition-colors">
-                                            {check.icon}
+                                            {ICONS[check.key] ?? <ClipboardCheck className="w-4 h-4" />}
                                         </div>
-                                        <span className="text-xs font-black text-slate-700 uppercase italic tracking-tight">{check.title}</span>
+                                        <span className="text-xs font-black text-slate-700 uppercase italic tracking-tight">{check.label}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${passed ? 'text-emerald-600 bg-emerald-50' : 'text-amber-600 bg-amber-50'}`}>{check.status}</span>
+                                        <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded ${passed ? 'text-emerald-600 bg-emerald-50' : 'text-amber-600 bg-amber-50'}`}>{passed ? 'Clear' : `${check.open} open`}</span>
                                         {passed
                                             ? <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                                             : <AlertCircle className="w-4 h-4 text-amber-500" />}
@@ -158,19 +154,27 @@ export default function ProjectClosureDashboard() {
                             <div className="space-y-1">
                                 <h3 className="text-sm font-black uppercase italic tracking-widest">Handover Certificate</h3>
                                 <p className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">
-                                    {closureStatus
-                                        ? (closureStatus.handoverReady ? 'Ready for Handover' : 'Handover Pending')
-                                        : 'Standard DIN-EN Form F.04'}
+                                    {isSigned
+                                        ? `Signed by ${cert?.clientSignatory ?? ''}`
+                                        : cert
+                                            ? 'Handover started - awaiting client signature'
+                                            : state?.handoverReady ? 'Ready for Handover' : 'Blocked: clear open items first'}
                                 </p>
                             </div>
-                            <button className="p-2 hover:bg-slate-800 rounded-lg text-slate-400">
+                            <button onClick={printCertificate} disabled={!isSigned} title={isSigned ? 'Print / save the certificate' : 'Available once signed'} className="p-2 hover:bg-slate-800 rounded-lg text-slate-400 disabled:opacity-40">
                                 <Download className="w-4 h-4" />
                             </button>
                         </div>
-                        <div className="mt-8 relative z-10 text-center py-8 border border-dashed border-slate-700 rounded-2xl bg-white/5 group hover:bg-white/10 transition-all cursor-pointer">
+                        <button
+                            onClick={initiate}
+                            disabled={busy || !!cert || !state?.handoverReady}
+                            className="w-full mt-8 relative z-10 text-center py-8 border border-dashed border-slate-700 rounded-2xl bg-white/5 group hover:bg-white/10 transition-all disabled:cursor-not-allowed disabled:opacity-60"
+                        >
                             <FileSignature className="w-8 h-8 mx-auto text-slate-500 group-hover:text-white transition-colors" />
-                            <p className="text-[10px] font-black text-slate-500 mt-4 uppercase tracking-[0.2em] group-hover:text-slate-300">Click to Initialize Sign-off</p>
-                        </div>
+                            <p className="text-[10px] font-black text-slate-500 mt-4 uppercase tracking-[0.2em] group-hover:text-slate-300">
+                                {cert ? 'Sign-off initialized' : 'Click to Initialize Sign-off'}
+                            </p>
+                        </button>
                     </div>
                 </div>
 
@@ -187,15 +191,16 @@ export default function ProjectClosureDashboard() {
                             <div className="mt-8 space-y-4">
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Signatory Name</label>
-                                    <input type="text" className="w-full bg-slate-50 border border-gray-100 rounded-xl p-3 text-xs font-bold outline-none focus:border-indigo-500" placeholder="e.g. John Doe" />
+                                    <input type="text" value={signatory} onChange={(e) => setSignatory(e.target.value)} className="w-full bg-slate-50 border border-gray-100 rounded-xl p-3 text-xs font-bold outline-none focus:border-indigo-500" placeholder="e.g. John Doe" />
                                 </div>
                                 <div className="space-y-1">
                                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Official Title</label>
-                                    <input type="text" className="w-full bg-slate-50 border border-gray-100 rounded-xl p-3 text-xs font-bold outline-none focus:border-indigo-500" placeholder="e.g. Operations Manager" />
+                                    <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-slate-50 border border-gray-100 rounded-xl p-3 text-xs font-bold outline-none focus:border-indigo-500" placeholder="e.g. Operations Manager" />
                                 </div>
                                 <button
-                                    onClick={() => setIsSigned(true)}
-                                    className="w-full py-4 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-slate-200 mt-6 hover:scale-[1.02] transition-all"
+                                    onClick={sign}
+                                    disabled={busy || !state?.handoverReady}
+                                    className="disabled:opacity-50 disabled:cursor-not-allowed w-full py-4 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg shadow-slate-200 mt-6 hover:scale-[1.02] transition-all"
                                 >
                                     <FileSignature className="w-4 h-4" /> Generate Final Sign-off
                                 </button>
@@ -211,24 +216,28 @@ export default function ProjectClosureDashboard() {
                                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-emerald-100">Project Officially Closed</p>
                             </div>
                             <div className="pt-6 space-y-3">
-                                <button className="w-full py-4 bg-white text-emerald-600 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-emerald-50 transition-all">
+                                <button onClick={printCertificate} className="w-full py-4 bg-white text-emerald-600 rounded-2xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-emerald-50 transition-all">
                                     <Printer className="w-4 h-4" /> Print Handover Certificate
                                 </button>
-                                <button onClick={() => setIsSigned(false)} className="text-[8px] font-black text-emerald-200 uppercase underline">Reset Application</button>
+                                {cert?.signedAt && (
+                                    <p className="text-[8px] font-black text-emerald-100 uppercase">
+                                        Signed {new Date(cert.signedAt).toLocaleString()} by {cert.clientSignatory}, {cert.signatoryTitle}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     )}
 
                     <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Project Metrics Summary</h4>
+                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Closure Summary</h4>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <div className="text-[8px] font-black text-slate-400 uppercase">Cycle Time</div>
-                                <div className="text-lg font-black italic tracking-tighter">42 <span className="text-[10px]"> Days</span></div>
+                                <div className="text-[8px] font-black text-slate-400 uppercase">Open Items</div>
+                                <div className="text-lg font-black italic tracking-tighter">{checks.reduce((n, c) => n + c.open, 0)}</div>
                             </div>
                             <div>
-                                <div className="text-[8px] font-black text-slate-400 uppercase">Quality Score</div>
-                                <div className="text-lg font-black italic tracking-tighter">98.4<span className="text-[10px]"> %</span></div>
+                                <div className="text-[8px] font-black text-slate-400 uppercase">Project Status</div>
+                                <div className="text-lg font-black italic tracking-tighter uppercase">{state?.projectStatus ?? '-'}</div>
                             </div>
                         </div>
                     </div>

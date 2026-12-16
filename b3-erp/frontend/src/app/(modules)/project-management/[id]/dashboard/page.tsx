@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { use } from 'react';
 
 import { useState, useEffect } from 'react'
@@ -336,14 +337,14 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
           </p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <Link href="/project-management/schedule" className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
             <Calendar className="h-4 w-4" />
             Schedule
-          </button>
-          <button className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          </Link>
+          <Link href={`/project-management/edit/${encodeURIComponent(params.id)}`} className="px-4 py-2 text-white bg-blue-600 rounded-lg hover:bg-blue-700 flex items-center gap-2">
             <LayoutDashboard className="h-4 w-4" />
             Project Settings
-          </button>
+          </Link>
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { apiErrorMessage, pmCrates } from '@/services/pm-execution.service';
 import {
     Package,
     Weight,
@@ -31,32 +31,78 @@ export default function PackingDashboard() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
-        let active = true;
-        (async () => {
-            try {
-                setLoading(true);
-                const rows = await projectManagementService.listCrates();
-                if (!active) return;
-                if (rows && rows.length > 0) {
-                    setCrates(rows.map((r) => ({
-                        id: r.id,
-                        number: r.number || '',
-                        items: r.items ?? 0,
-                        designWeight: r.designWeight ?? 0,
-                        actualWeight: r.actualWeight,
-                        status: (r.status as Crate['status']) || 'Open',
-                    })));
-                }
-                setError(null);
-            } catch (e) {
-                if (active) setError('Failed to load crates');
-            } finally {
-                if (active) setLoading(false);
-            }
-        })();
-        return () => { active = false; };
-    }, [params?.id]);
+    const projectId = String(params?.id ?? '');
+    const [busy, setBusy] = useState(false);
+    const [editing, setEditing] = useState<{ crate: Crate; items: string; actualWeight: string } | null>(null);
+
+    const load = async () => {
+        try {
+            setLoading(true);
+            const rows = await pmCrates.list(projectId);
+            setCrates(rows.map((r) => ({
+                id: r.id,
+                number: r.number || '',
+                items: Number(r.items) || 0,
+                designWeight: Number(r.designWeight) || 0,
+                actualWeight: r.actualWeight != null ? Number(r.actualWeight) : undefined,
+                status: r.status || 'Open',
+            })));
+            setError(null);
+        } catch (e) {
+            setError(apiErrorMessage(e, 'Failed to load crates'));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => { if (projectId) load(); }, [projectId]);
+
+    const act = async (fn: () => Promise<unknown>) => {
+        setBusy(true);
+        setError(null);
+        try {
+            await fn();
+            await load();
+            return true;
+        } catch (e) {
+            setError(apiErrorMessage(e));
+            return false;
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const addCrate = () => {
+        const w = window.prompt('Design weight of the new crate (kg)');
+        if (w === null) return;
+        const weight = Number(w);
+        if (!Number.isFinite(weight) || weight <= 0) { setError('Enter a positive design weight.'); return; }
+        act(() => pmCrates.create(projectId, weight));
+    };
+
+    const saveContents = async () => {
+        if (!editing) return;
+        const ok = await act(() => pmCrates.update(editing.crate.id, {
+            items: Number(editing.items) || 0,
+            actualWeight: editing.actualWeight === '' ? null : Number(editing.actualWeight),
+        }));
+        if (ok) setEditing(null);
+    };
+
+    const seal = async () => {
+        if (!editing) return;
+        const ok = await act(async () => {
+            await pmCrates.update(editing.crate.id, {
+                items: Number(editing.items) || 0,
+                actualWeight: editing.actualWeight === '' ? null : Number(editing.actualWeight),
+            });
+            await pmCrates.seal(editing.crate.id);
+        });
+        if (ok) setEditing(null);
+    };
+
+    const totalWeight = crates.reduce((n, c) => n + (c.actualWeight ?? c.designWeight), 0);
+    const sealed = crates.filter((c) => c.status === 'Sealed').length;
 
     return (
         <div className="w-full space-y-4 px-3 py-2">
@@ -78,11 +124,11 @@ export default function PackingDashboard() {
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <button className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 transition-all border-b-2 border-slate-950 flex items-center gap-2">
+                    <button onClick={addCrate} disabled={busy} className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-800 transition-all border-b-2 border-slate-950 flex items-center gap-2 disabled:opacity-50">
                         <Boxes className="w-4 h-4" />
                         Add New Crate
                     </button>
-                    <button className="p-2 hover:bg-slate-100 rounded-lg transition-all border border-gray-200">
+                    <button onClick={() => window.print()} title="Print crate list / labels" className="p-2 hover:bg-slate-100 rounded-lg transition-all border border-gray-200">
                         <Printer className="w-5 h-5 text-slate-400" />
                     </button>
                 </div>
@@ -138,8 +184,12 @@ export default function PackingDashboard() {
                             </div>
                         )}
 
-                        <button className="w-full py-3 bg-white border border-gray-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white transition-all">
-                            Manage Contents
+                        <button
+                            onClick={() => setEditing({ crate, items: String(crate.items), actualWeight: crate.actualWeight != null ? String(crate.actualWeight) : '' })}
+                            disabled={crate.status === 'Sealed'}
+                            className="w-full py-3 bg-white border border-gray-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white transition-all disabled:opacity-50"
+                        >
+                            {crate.status === 'Sealed' ? 'Sealed' : 'Manage Contents'}
                         </button>
                     </div>
                 ))}
@@ -155,16 +205,16 @@ export default function PackingDashboard() {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative z-10">
                     <div className="space-y-2">
                         <h2 className="text-2xl font-black uppercase italic tracking-tighter leading-none">Project Dispatch Readiness</h2>
-                        <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">74% of Items QC-Passed and Crating ongoing</p>
+                        <p className="text-xs text-slate-400 font-bold uppercase tracking-widest">{sealed} of {crates.length} crates sealed</p>
                     </div>
                     <div className="flex gap-12">
                         <div>
                             <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Weight</div>
-                            <div className="text-2xl font-black italic">1,420 <span className="text-xs">KG</span></div>
+                            <div className="text-2xl font-black italic">{totalWeight.toLocaleString()} <span className="text-xs">KG</span></div>
                         </div>
                         <div>
                             <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Crates</div>
-                            <div className="text-2xl font-black italic">12 <span className="text-xs">Units</span></div>
+                            <div className="text-2xl font-black italic">{crates.length} <span className="text-xs">Units</span></div>
                         </div>
                     </div>
                 </div>
@@ -172,6 +222,25 @@ export default function PackingDashboard() {
                     <Package className="w-32 h-32" />
                 </div>
             </div>
+            {editing && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+                    <div className="bg-white rounded-2xl w-full max-w-sm p-5 space-y-3">
+                        <h2 className="text-sm font-black text-slate-900 uppercase">Crate {editing.crate.number}</h2>
+                        {error && <p className="text-xs text-rose-600 font-bold">{error}</p>}
+                        <label className="block text-xs font-bold text-slate-600">Items packed
+                            <input type="number" min="0" value={editing.items} onChange={(e) => setEditing({ ...editing, items: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2" />
+                        </label>
+                        <label className="block text-xs font-bold text-slate-600">Actual weight (kg) · design {editing.crate.designWeight} kg
+                            <input type="number" min="0" step="0.1" value={editing.actualWeight} onChange={(e) => setEditing({ ...editing, actualWeight: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2" />
+                        </label>
+                        <div className="flex justify-end gap-2">
+                            <button onClick={() => setEditing(null)} className="px-3 py-2 border border-gray-200 rounded-lg text-xs font-bold">Cancel</button>
+                            <button onClick={saveContents} disabled={busy} className="px-3 py-2 bg-slate-900 text-white rounded-lg text-xs font-bold disabled:opacity-50">Save</button>
+                            <button onClick={seal} disabled={busy} className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold disabled:opacity-50">Save & Seal</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

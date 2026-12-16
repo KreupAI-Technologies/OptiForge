@@ -3,6 +3,13 @@
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import {
+ apiErrorMessage,
+ downloadInspectionReport,
+ listProjectRefs,
+ pmInspections,
+ type ProjectRef,
+} from '@/services/pm-execution.service';
 import { ClipboardCheck, CheckCircle, XCircle, AlertTriangle, Plus, Download, Eye, Camera, Edit, FileText, Upload, Users, TrendingUp, Calendar, Shield } from 'lucide-react';
 import {
  ScheduleInspectionModal,
@@ -197,10 +204,59 @@ export default function QualityInspectionPage() {
  const handleScheduleReInspection = (data: any) => saveInspection(data, () => setShowReInspectionModal(false), 'create');
  // NEEDS BACKEND: no photo-upload or PDF report endpoint yet — these remain client-only.
  const handleUploadPhotos = (_data: any) => { setShowPhotosModal(false); setSelectedInspection(null); };
- const handleGenerateReport = (_data: any) => { setShowReportModal(false); setSelectedInspection(null); };
+ const handleGenerateReport = (_data: any) => {
+  const targets = selectedInspection ? [selectedInspection] : filteredInspections;
+  targets.forEach((i) => downloadInspectionReport(i as any));
+  setShowReportModal(false);
+  setSelectedInspection(null);
+ };
  const handleExport = (_data: any) => { exportToCsv('quality-inspections', filteredInspections as unknown as Record<string, unknown>[]); setShowExportModal(false); };
- const handleAddCorrective = (data: any) => { console.log('Corrective:', data); setShowCorrectiveModal(false); setSelectedInspection(null); };
- const handleScheduleNext = (data: any) => { console.log('Next:', data); setShowNextInspectionModal(false); setSelectedInspection(null); };
+ /** Corrective action = an open site issue on the inspection's project (tracked until resolved). */
+ const handleAddCorrective = async (data: { description: string; responsibleParty?: string; targetDate?: string }) => {
+  if (!selectedInspection || !data?.description?.trim()) return;
+  setSavingInspection(true);
+  try {
+   const r = await pmInspections.addCorrectiveAction(String((selectedInspection as any).id), {
+    description: data.description.trim(),
+    responsibleParty: data.responsibleParty || undefined,
+    targetDate: data.targetDate || undefined,
+   });
+   await reloadInspections();
+   setShowCorrectiveModal(false);
+   setSelectedInspection(null);
+   setPageNotice(`Corrective action raised as site issue ${r.issue.issueNumber}.`);
+  } catch (err) {
+   setPageNotice(apiErrorMessage(err, 'Could not raise the corrective action'));
+  } finally {
+   setSavingInspection(false);
+  }
+ };
+ const handleScheduleNext = (data: { nextDate?: string }) => {
+  if (!data?.nextDate) return;
+  return saveInspection({ nextInspectionDate: data.nextDate }, () => setShowNextInspectionModal(false), 'update');
+ };
+
+ // New inspection form (Add Inspection modal)
+ const [projects, setProjects] = useState<ProjectRef[]>([]);
+ const [pageNotice, setPageNotice] = useState<string | null>(null);
+ const [newInspection, setNewInspection] = useState({ projectId: '', inspectionDate: '', inspectionType: 'Pre-Installation', phase: '', workPackage: '', inspectorName: '', inspectorId: '' });
+ useEffect(() => { listProjectRefs().then(setProjects).catch(() => setProjects([])); }, []);
+ const createInspection = async () => {
+  const project = projects.find((p) => p.id === newInspection.projectId);
+  if (!project || !newInspection.inspectionDate) { setPageNotice('Choose a project and an inspection date.'); return; }
+  setSavingInspection(true);
+  try {
+   await pmInspections.create({ ...newInspection, projectName: project.name, overallStatus: 'Pending', checklist: [] });
+   await reloadInspections();
+   setShowAddModal(false);
+   setNewInspection({ projectId: '', inspectionDate: '', inspectionType: 'Pre-Installation', phase: '', workPackage: '', inspectorName: '', inspectorId: '' });
+   setPageNotice('Inspection created.');
+  } catch (err) {
+   setPageNotice(apiErrorMessage(err, 'Could not create the inspection'));
+  } finally {
+   setSavingInspection(false);
+  }
+ };
 
  // Helper functions to open modals
  const openEditModal = (i: QualityInspection) => { setSelectedInspection(i); setShowEditModal(true); };
@@ -241,7 +297,7 @@ export default function QualityInspectionPage() {
       <span>Export</span>
      </button>
      <button
-      onClick={() => setShowScheduleModal(true)}
+      onClick={() => setShowAddModal(true)}
       className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
      >
       <Plus className="h-5 w-5" />
@@ -249,6 +305,13 @@ export default function QualityInspectionPage() {
      </button>
     </div>
    </div>
+
+   {pageNotice && (
+    <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm px-4 py-2 rounded-lg flex justify-between">
+     <span>{pageNotice}</span>
+     <button onClick={() => setPageNotice(null)} aria-label="Dismiss">✕</button>
+    </div>
+   )}
 
    {/* Statistics Cards */}
    <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
@@ -608,11 +671,11 @@ export default function QualityInspectionPage() {
 
        {/* Actions */}
        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200">
-        <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
+        <button onClick={() => downloadInspectionReport(selectedInspection as any)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
          <Download className="h-4 w-4" />
          <span>Download Report</span>
         </button>
-        <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
+        <button onClick={() => setShowPhotosModal(true)} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
          <Camera className="h-4 w-4" />
          <span>View Photos ({selectedInspection.photos})</span>
         </button>
@@ -663,23 +726,21 @@ export default function QualityInspectionPage() {
        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-1">Project</label>
-         <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-          <option>Select Project</option>
-          <option>PRJ-2025-001 - Taj Hotels</option>
-          <option>PRJ-2025-002 - BigBasket</option>
-          <option>PRJ-2025-003 - L&T Campus</option>
+         <select value={newInspection.projectId} onChange={(e) => setNewInspection({ ...newInspection, projectId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          <option value="">Select Project</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.projectCode ? `${p.projectCode} - ` : ''}{p.name}</option>)}
          </select>
         </div>
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Date</label>
          <input
           type="date"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectionDate} onChange={(e) => setNewInspection({ ...newInspection, inspectionDate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
          />
         </div>
         <div>
          <label className="block text-sm font-medium text-gray-700 mb-1">Inspection Type</label>
-         <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+         <select value={newInspection.inspectionType} onChange={(e) => setNewInspection({ ...newInspection, inspectionType: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
           <option>Pre-Installation</option>
           <option>During Installation</option>
           <option>Post-Installation</option>
@@ -692,7 +753,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., Equipment Installation"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.phase} onChange={(e) => setNewInspection({ ...newInspection, phase: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
          />
         </div>
         <div className="md:col-span-2">
@@ -700,7 +761,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., WP-001 - Cooking Equipment"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.workPackage} onChange={(e) => setNewInspection({ ...newInspection, workPackage: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
          />
         </div>
         <div>
@@ -708,7 +769,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="QC engineer name"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectorName} onChange={(e) => setNewInspection({ ...newInspection, inspectorName: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
          />
         </div>
         <div>
@@ -716,7 +777,7 @@ export default function QualityInspectionPage() {
          <input
           type="text"
           placeholder="e.g., EMP-QC-001"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          value={newInspection.inspectorId} onChange={(e) => setNewInspection({ ...newInspection, inspectorId: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
          />
         </div>
        </div>
@@ -728,7 +789,7 @@ export default function QualityInspectionPage() {
         >
          Cancel
         </button>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+        <button onClick={createInspection} disabled={savingInspection} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50">
          Create Inspection
         </button>
        </div>

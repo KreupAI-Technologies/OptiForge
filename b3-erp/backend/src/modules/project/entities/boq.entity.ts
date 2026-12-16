@@ -35,6 +35,15 @@ export class BOQ {
     @Column({ type: 'varchar', nullable: true })
     createdBy: string;
 
+    @Column({ type: 'varchar', nullable: true })
+    approvedBy: string | null;
+
+    @Column({ type: 'timestamp', nullable: true })
+    approvedAt: Date | null;
+
+    @Column({ type: 'text', nullable: true })
+    rejectionReason: string | null;
+
     @CreateDateColumn()
     createdAt: Date;
 

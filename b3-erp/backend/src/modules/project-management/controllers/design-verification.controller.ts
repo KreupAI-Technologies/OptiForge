@@ -48,6 +48,16 @@ export class DesignVerificationController {
     return this.service.createSurvey(data);
   }
 
+  @Patch('surveys/:id')
+  updateSurvey(@Param('id') id: string, @Body(new EntityBodyPipe(SiteSurvey, { deny: ['status', 'projectId'] })) data: any) {
+    return this.service.updateSurvey(id, data);
+  }
+
+  @Post('surveys/:id/submit')
+  submitSurvey(@Param('id') id: string) {
+    return this.service.submitSurvey(id);
+  }
+
   @Post('approvals/request')
   createApprovalRequest(
     @Body() data: { projectId: string; attachmentId: string; clientEmail: string },

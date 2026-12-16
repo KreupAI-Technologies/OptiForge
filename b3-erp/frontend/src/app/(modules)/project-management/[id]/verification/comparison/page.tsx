@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { designVerificationService, Discrepancy } from '@/services/DesignVerificationService';
 import { boqService, BOQ } from '@/services/BOQService';
+import { apiErrorMessage, createDesignerQuery } from '@/services/pm-execution.service';
 
 export default function ComparisonToolsPage() {
     const { id } = useParams() as { id: string };
@@ -58,15 +59,33 @@ export default function ComparisonToolsPage() {
         }
     };
 
-    const handleResolve = async (issueId: string) => {
+    const [notice, setNotice] = useState<string | null>(null);
+
+    const handleResolve = async (issueId: string, notes = 'Resolved after BOQ / drawing review') => {
         try {
-            await designVerificationService.resolveDiscrepancy(issueId, {
-                resolvedBy: 'Current User',
-                notes: 'Resolved via Comparison Tool'
-            });
+            await designVerificationService.resolveDiscrepancy(issueId, { resolvedBy: '', notes });
             await loadData();
-        } catch (error) {
-            console.error('Resolution failed:', error);
+        } catch (err) {
+            setError(apiErrorMessage(err, 'Resolution failed'));
+        }
+    };
+
+    /** Accept the difference as-is (with a recorded reason). */
+    const handleWaive = (issueId: string) => {
+        const reason = window.prompt('Why is this difference acceptable? (recorded on the discrepancy)');
+        if (reason?.trim()) handleResolve(issueId, `Accepted as-is: ${reason.trim()}`);
+    };
+
+    /** Raise a designer task so the designer answers the discrepancy. */
+    const handleQueryDesigner = async (issue: Discrepancy) => {
+        const assignee = window.prompt('Designer to query (name)');
+        if (assignee === null) return;
+        try {
+            const due = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+            await createDesignerQuery({ name: `Query: ${issue.description}`.slice(0, 250), project: id, assignee: assignee || undefined, targetDate: due });
+            setNotice(`Designer query raised${assignee ? ` for ${assignee}` : ''}; it appears in the designer task list.`);
+        } catch (err) {
+            setError(apiErrorMessage(err, 'Could not raise the query'));
         }
     };
     const getSeverityBadge = (severity: string) => {
@@ -98,6 +117,9 @@ export default function ComparisonToolsPage() {
                 </div>
             </div>
 
+            {notice && (
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2 rounded-lg">{notice}</div>
+            )}
             {error && (
                 <div className="bg-white rounded-xl shadow-sm border border-rose-200 p-4 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-rose-700">
@@ -193,7 +215,7 @@ export default function ComparisonToolsPage() {
                                         <div className={`px-2 py-0.5 rounded text-[8px] font-black uppercase border mb-2 inline-block ${getSeverityBadge(issue.severity)}`}>
                                             {issue.severity}
                                         </div>
-                                        <button className="text-gray-300 hover:text-blue-500"><MoreHorizontal className="w-4 h-4" /></button>
+                                        <button onClick={() => handleWaive(issue.id)} title="Accept difference as-is" className="text-gray-300 hover:text-blue-500"><MoreHorizontal className="w-4 h-4" /></button>
                                     </div>
                                     <h3 className="text-xs font-bold text-gray-900 leading-relaxed mb-1">{issue.description}</h3>
                                     <div className="text-[10px] text-gray-400 font-bold flex items-center gap-2">
@@ -207,9 +229,9 @@ export default function ComparisonToolsPage() {
                                             className="flex-1 flex items-center justify-center gap-2 bg-emerald-600 text-white py-2 rounded-lg text-[10px] font-black uppercase tracking-wider hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-100"
                                         >
                                             <Check className="w-3.5 h-3.5" />
-                                            Update BOQ Qty
+                                            Mark Resolved
                                         </button>
-                                        <button className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border border-gray-200 hover:bg-gray-50 transition-all">
+                                        <button onClick={() => handleQueryDesigner(issue)} className="flex-1 flex items-center justify-center gap-2 bg-white text-slate-700 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border border-gray-200 hover:bg-gray-50 transition-all">
                                             <MessageSquare className="w-3.5 h-3.5" />
                                             Query Designer
                                         </button>

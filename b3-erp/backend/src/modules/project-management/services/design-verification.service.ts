@@ -1,5 +1,6 @@
 import * as crypto from 'crypto';
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { BOQItem } from '../../project/entities/boq-item.entity';
@@ -84,7 +85,7 @@ export class DesignVerificationService {
     }
 
     log.status = DiscrepancyStatus.RESOLVED;
-    log.resolvedBy = resolvedBy;
+    log.resolvedBy = this.actor() !== 'system' ? this.actor() : resolvedBy || 'system';
     log.resolvedAt = new Date();
     log.resolutionNotes = notes;
 
@@ -101,7 +102,44 @@ export class DesignVerificationService {
   }
 
   async createSurvey(data: Partial<SiteSurvey>): Promise<SiteSurvey> {
-    const survey = this.surveyRepository.create(data);
+    const survey = this.surveyRepository.create({
+      ...data,
+      measurements: data.measurements ?? {},
+      date: data.date ?? new Date(),
+      performedBy: data.performedBy || this.actor(),
+      status: data.status === 'draft' ? 'draft' : 'submitted',
+    });
+    return this.surveyRepository.save(survey);
+  }
+
+  private actor(): string {
+    const c = TenantContext.current();
+    return c?.username ?? c?.userId ?? 'system';
+  }
+
+  /** Save a draft survey (measurements, MEP points, photo ids, notes). */
+  async updateSurvey(id: string, data: Partial<SiteSurvey>): Promise<SiteSurvey> {
+    const survey = await this.surveyRepository.findOne({ where: { id } });
+    if (!survey) throw new NotFoundException(`Survey ${id} not found`);
+    if (survey.status === 'submitted') {
+      throw new ConflictException('This survey was submitted and can no longer be changed.');
+    }
+    for (const k of ['measurements', 'notes', 'photoIds', 'performedBy', 'date'] as const) {
+      if (data[k] !== undefined) (survey as any)[k] = data[k];
+    }
+    return this.surveyRepository.save(survey);
+  }
+
+  /** Submit: the survey becomes read-only and feeds discrepancy detection. */
+  async submitSurvey(id: string): Promise<SiteSurvey> {
+    const survey = await this.surveyRepository.findOne({ where: { id } });
+    if (!survey) throw new NotFoundException(`Survey ${id} not found`);
+    if (survey.status === 'submitted') throw new ConflictException('Survey already submitted.');
+    const dims = (survey.measurements?.dimensions ?? []) as Array<{ value?: unknown }>;
+    if (!dims.some((d) => d.value !== '' && d.value !== null && d.value !== undefined)) {
+      throw new BadRequestException('Enter at least one measurement before submitting.');
+    }
+    survey.status = 'submitted';
     return this.surveyRepository.save(survey);
   }
 

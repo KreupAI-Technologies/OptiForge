@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
+import { printJobCard } from '@/services/pm-execution.service';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -303,7 +304,7 @@ export default function ShutterWorkPage() {
                               {savingId === job.id ? 'Saving…' : job.status === 'Pending' ? 'Start' : 'Complete'}
                             </Button>
                           )}
-                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0" title="Print job card" onClick={() => printJobCard(`Shutter Work job card`, job)}>
                             <Printer className="h-4 w-4" />
                           </Button>
                         </div>

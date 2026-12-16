@@ -1,13 +1,19 @@
 import { Controller, Get, Post, Patch, Body, Param, Query } from '@nestjs/common';
 import { ProductionService } from '../services/production.service';
+import { AddNestingAssetDto, LogProductionOperationDto, NestingStatusDto } from '../dto/pm-execution.dto';
 
 @Controller('api/production')
 export class ProductionController {
     constructor(private readonly service: ProductionService) { }
 
     @Post('log')
-    logOperation(@Body() data: any) {
-        return this.service.logOperation(data);
+    logOperation(@Body() data: LogProductionOperationDto) {
+        return this.service.logOperation(data as any);
+    }
+
+    @Get('logs/:projectId')
+    getLogs(@Param('projectId') projectId: string) {
+        return this.service.getLogs(projectId);
     }
 
     @Get('oee/:machineId')
@@ -18,6 +24,17 @@ export class ProductionController {
     @Get('nesting/:projectId')
     getNesting(@Param('projectId') projectId: string) {
         return this.service.getNestingAssets(projectId);
+    }
+
+    /** Register an uploaded nesting / fabrication file (same name = next revision). */
+    @Post('nesting/:projectId')
+    addNesting(@Param('projectId') projectId: string, @Body() dto: AddNestingAssetDto) {
+        return this.service.addNestingAsset(projectId, dto);
+    }
+
+    @Patch('nesting/:id/status')
+    setNestingStatus(@Param('id') id: string, @Body() dto: NestingStatusDto) {
+        return this.service.setNestingStatus(id, dto.status);
     }
 
     @Post('trial/:projectId')

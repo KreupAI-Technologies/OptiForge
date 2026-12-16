@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     FileText,
     Download,
@@ -12,8 +12,10 @@ import {
     Scissors,
     Loader2
 } from 'lucide-react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, pmNesting } from '@/services/pm-execution.service';
 
 interface NestingAsset {
     id: string;
@@ -22,6 +24,7 @@ interface NestingAsset {
     date: string;
     status: string;
     rev: string;
+    attachmentId?: string;
 }
 
 export default function NestingGallery() {
@@ -32,6 +35,53 @@ export default function NestingGallery() {
     const [assets, setAssets] = useState<NestingAsset[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [reload, setReload] = useState(0);
+    const [busy, setBusy] = useState(false);
+    const [historyOf, setHistoryOf] = useState<string | null>(null);
+    const fileInput = useRef<HTMLInputElement>(null);
+    const router = useRouter();
+
+    const fileType = (name: string) => {
+        const ext = name.split('.').pop()?.toLowerCase() ?? '';
+        if (['dxf', 'nc', 'lst', 'json', 'geo'].includes(ext)) return 'Laser Nesting';
+        if (['dwg', 'pdf', 'step', 'stp'].includes(ext)) return 'Fabrication Drawing';
+        return ext.toUpperCase() || 'File';
+    };
+
+    const upload = async (files: FileList | null) => {
+        const file = files?.[0];
+        if (!file) return;
+        setBusy(true);
+        try {
+            const stored = await AttachmentsService.upload(file, 'pm-nesting', projectId);
+            await pmNesting.add(projectId, { fileName: file.name, fileType: fileType(file.name), attachmentId: stored.id });
+            setReload((n) => n + 1);
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Upload failed'));
+        } finally {
+            setBusy(false);
+            if (fileInput.current) fileInput.current.value = '';
+        }
+    };
+
+    const open = (asset: NestingAsset, download: boolean) => {
+        if (!asset.attachmentId) return;
+        const url = AttachmentsService.downloadUrl(asset.attachmentId);
+        if (!download) { window.open(url, '_blank', 'noopener'); return; }
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = asset.name;
+        link.click();
+    };
+
+    const approve = async (asset: NestingAsset) => {
+        try {
+            await pmNesting.setStatus(asset.id, 'approved');
+            setReload((n) => n + 1);
+        } catch (e) {
+            setLoadError(apiErrorMessage(e, 'Could not approve'));
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -48,6 +98,7 @@ export default function NestingGallery() {
                     date: r.date ?? r.uploadedAt ?? r.createdAt ?? '',
                     status: r.status ?? 'In Rev',
                     rev: String(r.rev ?? r.revision ?? r.version ?? '1.0'),
+                    attachmentId: r.metadata?.attachmentId,
                 }));
                 if (!cancelled) setAssets(mapped);
             } catch (e) {
@@ -61,12 +112,15 @@ export default function NestingGallery() {
         };
         load();
         return () => { cancelled = true; };
-    }, [projectId]);
+    }, [projectId, reload]);
+
+    const visible = assets.filter((a) => a.status !== 'obsolete');
+    const history = historyOf ? assets.filter((a) => a.name === historyOf) : [];
 
     return (
         <div className="w-full space-y-4 px-3 py-4">
             <div className="flex items-center gap-4 mb-2">
-                <button className="p-2 hover:bg-slate-100 rounded-full transition-all">
+                <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-full transition-all">
                     <ArrowLeft className="w-5 h-5 text-slate-600" />
                 </button>
                 <div>
@@ -85,14 +139,14 @@ export default function NestingGallery() {
                     {loadError}
                 </div>
             )}
-            {!isLoading && !loadError && assets.length === 0 && (
+            {!isLoading && !loadError && visible.length === 0 && (
                 <div className="bg-slate-50 border border-gray-100 text-slate-400 rounded-2xl p-6 text-center text-[10px] font-black uppercase tracking-widest">
                     No manufacturing assets found
                 </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {assets.map((asset) => (
+                {visible.map((asset) => (
                     <div key={asset.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-xl hover:shadow-slate-100 transition-all group">
                         <div className="w-16 h-16 bg-slate-900 rounded-2xl flex items-center justify-center text-white shrink-0 group-hover:scale-110 transition-transform">
                             {asset.type.includes('Laser') ? <Scissors className="w-8 h-8" /> : <Layers className="w-8 h-8" />}
@@ -109,13 +163,18 @@ export default function NestingGallery() {
                             </div>
 
                             <div className="flex gap-2">
-                                <button className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
+                                <button onClick={() => open(asset, false)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all disabled:opacity-40">
                                     <Eye className="w-3.5 h-3.5" /> View
                                 </button>
-                                <button className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
+                                <button onClick={() => open(asset, true)} disabled={!asset.attachmentId} className="flex-1 py-2 bg-slate-50 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all disabled:opacity-40">
                                     <Download className="w-3.5 h-3.5" /> Download
                                 </button>
-                                <button className="w-10 h-10 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center hover:bg-slate-100 transition-all">
+                                {asset.status === 'pending' && (
+                                    <button onClick={() => approve(asset)} title="Approve for production" className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center hover:bg-emerald-100 transition-all">
+                                        <CheckCircle2 className="w-4 h-4" />
+                                    </button>
+                                )}
+                                <button onClick={() => setHistoryOf(asset.name)} title="Revision history" className="w-10 h-10 bg-slate-50 text-slate-400 rounded-lg flex items-center justify-center hover:bg-slate-100 transition-all">
                                     <History className="w-4 h-4" />
                                 </button>
                             </div>
@@ -127,13 +186,33 @@ export default function NestingGallery() {
             {/* Sync Alert */}
             <div className="bg-indigo-600 p-6 rounded-3xl text-white shadow-xl shadow-indigo-100 flex items-center justify-between">
                 <div className="space-y-1">
-                    <h4 className="text-sm font-black uppercase italic tracking-tighter">Nesting Software Integration</h4>
-                    <p className="text-[10px] text-indigo-100 font-bold uppercase tracking-widest">Automatic sync enabled for SIGMANEST / TRUMPF JSON schemas.</p>
+                    <h4 className="text-sm font-black uppercase italic tracking-tighter">Nesting Programs</h4>
+                    <p className="text-[10px] text-indigo-100 font-bold uppercase tracking-widest">Upload the nesting / fabrication file exported from the nesting station. Same file name = next revision.</p>
                 </div>
-                <button className="px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
-                    Link Station
+                <input ref={fileInput} type="file" className="hidden" onChange={(e) => upload(e.target.files)} />
+                <button onClick={() => fileInput.current?.click()} disabled={busy} className="px-6 py-3 bg-white/20 hover:bg-white/30 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-50">
+                    {busy ? 'Uploading…' : 'Upload File'}
                 </button>
             </div>
+            {historyOf && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+                    <div className="bg-white rounded-2xl w-full max-w-md p-4 space-y-3">
+                        <div className="flex justify-between items-center">
+                            <h2 className="text-sm font-black text-slate-900 uppercase">Revisions of {historyOf}</h2>
+                            <button onClick={() => setHistoryOf(null)} className="text-slate-400">✕</button>
+                        </div>
+                        {history.map((h) => (
+                            <div key={h.id} className="flex items-center justify-between text-xs font-bold border-t border-gray-100 pt-2">
+                                <span>Rev {h.rev} · {h.status}</span>
+                                <span className="flex items-center gap-3 text-slate-400">
+                                    {h.date ? new Date(h.date).toLocaleDateString() : ''}
+                                    <button onClick={() => open(h, true)} disabled={!h.attachmentId} className="text-indigo-600 disabled:opacity-40"><Download className="w-4 h-4" /></button>
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

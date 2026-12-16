@@ -16,7 +16,31 @@ import {
     Filter,
 } from 'lucide-react';
 import { boqService, BOQ, BOQItem } from '@/services/BOQService';
-import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+import { apiErrorMessage, pmBoq, type BoqLineInput } from '@/services/pm-execution.service';
+
+const EMPTY_LINE = { description: '', quantity: '1', unit: 'PCS', rate: '0', category: '', specifications: '', itemCode: '' };
+
+/** Map a spreadsheet row (any common header spelling) to a BOQ line. */
+function rowToLine(row: Record<string, string>): BoqLineInput | null {
+    const get = (...keys: string[]) => {
+        for (const k of Object.keys(row)) {
+            if (keys.includes(k.toLowerCase().replace(/[^a-z]/g, ''))) return String(row[k] ?? '').trim();
+        }
+        return '';
+    };
+    const description = get('description', 'item', 'itemdescription', 'name');
+    if (!description) return null;
+    return {
+        description,
+        quantity: Number(get('quantity', 'qty')) || 0,
+        rate: Number(get('rate', 'unitprice', 'price')) || 0,
+        unit: get('unit', 'uom') || 'PCS',
+        category: get('category') || undefined,
+        specifications: get('specifications', 'specs', 'remarks') || undefined,
+        itemCode: get('itemcode', 'code', 'sku') || undefined,
+    };
+}
 
 export default function BOQManagementPage() {
     const { id } = useParams() as { id: string };
@@ -24,6 +48,82 @@ export default function BOQManagementPage() {
     const [selectedBOQ, setSelectedBOQ] = useState<BOQ | null>(null);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState<'items' | 'history'>('items');
+    const [error, setError] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [lineForm, setLineForm] = useState<typeof EMPTY_LINE | null>(null);
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const editable = !!selectedBOQ && (selectedBOQ.status === 'draft' || selectedBOQ.status === 'rejected');
+
+    const act = async (fn: () => Promise<unknown>, done?: string) => {
+        setBusy(true);
+        setError(null);
+        try {
+            await fn();
+            if (done) setNotice(done);
+            await loadBOQs();
+            return true;
+        } catch (e) {
+            setError(apiErrorMessage(e));
+            return false;
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const createBOQ = () => {
+        const name = window.prompt('Name for the new BOQ version', `BOQ v${boqs.length + 1}`);
+        if (!name) return;
+        act(async () => {
+            const created = await pmBoq.create(id, name);
+            setSelectedBOQ(created);
+        }, 'BOQ created.');
+    };
+
+    const openLine = (item?: BOQItem) => {
+        setEditingId(item?.id ?? null);
+        setLineForm(item ? {
+            description: item.description,
+            quantity: String(item.quantity),
+            unit: item.unit,
+            rate: String(item.rate),
+            category: item.category || '',
+            specifications: item.specifications || '',
+            itemCode: item.itemCode || '',
+        } : EMPTY_LINE);
+    };
+
+    const saveLine = async () => {
+        if (!selectedBOQ || !lineForm) return;
+        if (!lineForm.description.trim()) { setError('Description is required.'); return; }
+        const payload = {
+            description: lineForm.description.trim(),
+            quantity: Number(lineForm.quantity) || 0,
+            unit: lineForm.unit || 'PCS',
+            rate: Number(lineForm.rate) || 0,
+            category: lineForm.category || undefined,
+            specifications: lineForm.specifications || undefined,
+            itemCode: lineForm.itemCode || undefined,
+        };
+        const ok = await act(() => editingId
+            ? boqService.updateItem(editingId, payload)
+            : boqService.addItem(selectedBOQ.id, payload), editingId ? 'Line updated.' : 'Line added.');
+        if (ok) { setLineForm(null); setEditingId(null); }
+    };
+
+    const removeLine = (item: BOQItem) => {
+        if (!window.confirm(`Remove "${item.description}" from the BOQ?`)) return;
+        act(() => boqService.removeItem(item.id), 'Line removed.');
+    };
+
+    const submitBOQ = () => selectedBOQ && act(() => pmBoq.submit(selectedBOQ.id), 'BOQ sent for approval.');
+    const approveBOQ = () => selectedBOQ && act(() => pmBoq.approve(selectedBOQ.id), 'BOQ approved.');
+    const rejectBOQ = () => {
+        if (!selectedBOQ) return;
+        const reason = window.prompt('Reason for rejecting this BOQ');
+        if (!reason?.trim()) return;
+        act(() => pmBoq.reject(selectedBOQ.id, reason), 'BOQ rejected and returned for changes.');
+    };
 
     useEffect(() => {
         loadBOQs();
@@ -32,13 +132,15 @@ export default function BOQManagementPage() {
     const loadBOQs = async () => {
         setLoading(true);
         try {
-            const data = await boqService.getProjectBOQs(id);
+            const data = (await boqService.getProjectBOQs(id)).map((b) => ({
+                ...b,
+                totalAmount: Number(b.totalAmount) || 0,
+                items: (b.items || []).map((i) => ({ ...i, rate: Number(i.rate) || 0, amount: Number(i.amount) || 0 })),
+            }));
             setBoqs(data);
-            if (data.length > 0 && !selectedBOQ) {
-                setSelectedBOQ(data[0]);
-            }
+            setSelectedBOQ((prev) => data.find((b) => b.id === prev?.id) ?? data[0] ?? null);
         } catch (error) {
-            console.error('Failed to load BOQs:', error);
+            setError(apiErrorMessage(error, 'Failed to load BOQs'));
         } finally {
             setLoading(false);
         }
@@ -46,25 +148,20 @@ export default function BOQManagementPage() {
 
     const handleSync = async () => {
         if (!selectedBOQ) return;
-        try {
-            await boqService.syncWithInventory(selectedBOQ.id);
-            await loadBOQs();
-        } catch (error) {
-            console.error('Sync failed:', error);
-        }
+        await act(() => boqService.syncWithInventory(selectedBOQ.id), 'Lines linked to inventory items where a match was found.');
     };
 
     const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (!file || !selectedBOQ) return;
 
-        try {
-            const parsedItems = await boqService.parseBOQFile(file);
-            await boqService.bulkCreateItems(selectedBOQ.id, parsedItems);
-            await loadBOQs();
-        } catch (error) {
-            console.error('File upload failed:', error);
-        }
+        await act(async () => {
+            const { rows } = await AttachmentsService.parseSpreadsheet(file);
+            const items = rows.map(rowToLine).filter((l): l is BoqLineInput => !!l);
+            if (!items.length) throw new Error('No lines found. Use columns Description, Quantity, Unit, Rate.');
+            await pmBoq.bulkAdd(selectedBOQ.id, items);
+        }, 'Spreadsheet imported.');
+        event.target.value = '';
     };
 
     const getStatusBadge = (status: string) => {
@@ -76,10 +173,15 @@ export default function BOQManagementPage() {
         }
     };
 
-    if (loading) return <div className="p-8 text-center">Loading BOQ Data...</div>;
+    if (loading && boqs.length === 0) return <div className="p-8 text-center">Loading BOQ Data...</div>;
 
     return (
         <div className="w-full space-y-4 px-3 py-2">
+            {error && <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold px-4 py-2 rounded-lg">{error}</div>}
+            {notice && <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold px-4 py-2 rounded-lg">{notice}</div>}
+            {selectedBOQ?.status === 'rejected' && (selectedBOQ as any).rejectionReason && (
+                <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-4 py-2 rounded-lg">Rejected: {(selectedBOQ as any).rejectionReason}</div>
+            )}
             {/* Header */}
             <div className="flex items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-gray-100">
                 <div>
@@ -95,13 +197,27 @@ export default function BOQManagementPage() {
                         onChange={handleFileUpload}
                     />
                     <button
+                        onClick={createBOQ}
+                        disabled={busy}
+                        className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition-all"
+                    >
+                        <Plus className="w-4 h-4" />
+                        New BOQ
+                    </button>
+                    <button
                         onClick={() => document.getElementById('boq-upload')?.click()}
-                        className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all"
+                        disabled={!editable || busy}
+                        title={editable ? 'Import lines from .xlsx / .csv' : 'Select a draft BOQ first'}
+                        className="disabled:opacity-50 flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all"
                     >
                         <Upload className="w-4 h-4" />
                         Upload Excel
                     </button>
-                    <button className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition-all">
+                    <button
+                        onClick={() => openLine()}
+                        disabled={!editable || busy}
+                        className="flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-50 transition-all disabled:opacity-50"
+                    >
                         <Plus className="w-4 h-4" />
                         New Line Item
                     </button>
@@ -164,10 +280,23 @@ export default function BOQManagementPage() {
                                         <RefreshCw className="w-3.5 h-3.5" />
                                         Sync Inventory
                                     </button>
-                                    <button className="flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition-all">
-                                        <Save className="w-3.5 h-3.5" />
-                                        Approve BOQ
-                                    </button>
+                                    {editable && (
+                                        <button onClick={submitBOQ} disabled={busy} className="flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition-all disabled:opacity-50">
+                                            <Save className="w-3.5 h-3.5" />
+                                            Submit for Approval
+                                        </button>
+                                    )}
+                                    {selectedBOQ.status === 'pending_approval' && (
+                                        <>
+                                            <button onClick={approveBOQ} disabled={busy} className="flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-100 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-100 transition-all disabled:opacity-50">
+                                                <CheckCircle className="w-3.5 h-3.5" />
+                                                Approve BOQ
+                                            </button>
+                                            <button onClick={rejectBOQ} disabled={busy} className="flex items-center gap-2 bg-rose-50 text-rose-700 border border-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-100 transition-all disabled:opacity-50">
+                                                Reject
+                                            </button>
+                                        </>
+                                    )}
                                 </div>
                             </div>
 
@@ -185,7 +314,7 @@ export default function BOQManagementPage() {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-100">
-                                        {selectedBOQ.items.map((item) => (
+                                        {activeTab === 'items' && selectedBOQ.items.map((item) => (
                                             <tr key={item.id} className="hover:bg-gray-50 group transition-all">
                                                 <td className="px-4 py-3">
                                                     <div className="text-sm font-bold text-gray-900">{item.description}</div>
@@ -222,10 +351,20 @@ export default function BOQManagementPage() {
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
                                                     <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <button className="p-1.5 text-blue-600 hover:bg-blue-50 rounded"><RefreshCw className="w-3.5 h-3.5" /></button>
-                                                        <button className="p-1.5 text-gray-400 hover:bg-gray-100 rounded"><Trash2 className="w-3.5 h-3.5" /></button>
+                                                        <button onClick={() => openLine(item)} disabled={!editable} title="Edit line" className="p-1.5 text-blue-600 hover:bg-blue-50 rounded disabled:opacity-40"><RefreshCw className="w-3.5 h-3.5" /></button>
+                                                        <button onClick={() => removeLine(item)} disabled={!editable} title="Remove line" className="p-1.5 text-gray-400 hover:bg-gray-100 rounded disabled:opacity-40"><Trash2 className="w-3.5 h-3.5" /></button>
                                                     </div>
                                                 </td>
+                                            </tr>
+                                        ))}
+                                        {activeTab === 'history' && boqs.map((b) => (
+                                            <tr key={b.id} className="text-xs">
+                                                <td className="px-4 py-3 font-bold">{b.name}</td>
+                                                <td className="px-4 py-3 uppercase">{b.status.replace('_', ' ')}</td>
+                                                <td className="px-4 py-3 text-right">{b.items.length} lines</td>
+                                                <td className="px-4 py-3 text-right">{new Date(b.createdAt).toLocaleDateString()}</td>
+                                                <td className="px-4 py-3 text-right font-black">₹{b.totalAmount.toLocaleString()}</td>
+                                                <td colSpan={2} className="px-4 py-3 text-gray-500">{(b as any).approvedBy ? `Approved by ${(b as any).approvedBy}` : ''}</td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -248,6 +387,42 @@ export default function BOQManagementPage() {
                     )}
                 </div>
             </div>
+            {lineForm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
+                    <div className="bg-white rounded-xl w-full max-w-lg p-4 space-y-3">
+                        <h2 className="text-lg font-black text-gray-900">{editingId ? 'Edit Line Item' : 'New Line Item'}</h2>
+                        {error && <p className="text-xs text-rose-600 font-bold">{error}</p>}
+                        <div className="grid grid-cols-2 gap-3 text-xs font-bold text-gray-600">
+                            <label className="col-span-2">Description
+                                <input value={lineForm.description} onChange={(e) => setLineForm({ ...lineForm, description: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Quantity
+                                <input type="number" min="0" value={lineForm.quantity} onChange={(e) => setLineForm({ ...lineForm, quantity: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Unit
+                                <input value={lineForm.unit} onChange={(e) => setLineForm({ ...lineForm, unit: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Rate (₹)
+                                <input type="number" min="0" step="0.01" value={lineForm.rate} onChange={(e) => setLineForm({ ...lineForm, rate: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Category
+                                <input value={lineForm.category} onChange={(e) => setLineForm({ ...lineForm, category: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Item code
+                                <input value={lineForm.itemCode} onChange={(e) => setLineForm({ ...lineForm, itemCode: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                            <label>Specifications
+                                <input value={lineForm.specifications} onChange={(e) => setLineForm({ ...lineForm, specifications: e.target.value })} className="mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" />
+                            </label>
+                        </div>
+                        <p className="text-xs text-gray-500">Line total: ₹{((Number(lineForm.quantity) || 0) * (Number(lineForm.rate) || 0)).toLocaleString()}</p>
+                        <div className="flex justify-end gap-2">
+                            <button onClick={() => { setLineForm(null); setEditingId(null); }} className="px-4 py-2 border border-gray-200 rounded-lg text-sm font-bold">Cancel</button>
+                            <button onClick={saveLine} disabled={busy} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold disabled:opacity-50">Save</button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

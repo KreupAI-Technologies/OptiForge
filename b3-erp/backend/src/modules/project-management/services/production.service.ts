@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProductionLog, OperationType } from '../entities/production-log.entity';
-import { NestingAsset } from '../entities/nesting-asset.entity';
+import { NestingAsset, NestingStatus } from '../entities/nesting-asset.entity';
 import { TrialReport } from '../entities/trial-report.entity';
 
 @Injectable()
@@ -34,8 +34,22 @@ export class ProductionService {
             }
         }
 
-        const log = this.logRepository.create(data);
+        if (!Object.values(OperationType).includes(data.operationType as OperationType)) {
+            throw new BadRequestException(`Unknown operation ${data.operationType}`);
+        }
+        const log = this.logRepository.create({
+            ...data,
+            startTime: data.startTime ? new Date(data.startTime) : new Date(),
+            endTime: data.endTime ? new Date(data.endTime) : undefined,
+            yieldCount: data.yieldCount ?? 0,
+            rejectCount: data.rejectCount ?? 0,
+        });
         return this.logRepository.save(log);
+    }
+
+    /** Latest operations logged against a project. */
+    async getLogs(projectId: string): Promise<ProductionLog[]> {
+        return this.logRepository.find({ where: { projectId }, order: { createdAt: 'DESC' }, take: 100 });
     }
 
     // --- OEE Calculation Logic ---
@@ -70,6 +84,41 @@ export class ProductionService {
 
     async getNestingAssets(projectId: string): Promise<NestingAsset[]> {
         return this.nestingRepository.find({ where: { projectId }, order: { revision: 'DESC' } });
+    }
+
+    /** New file, or the next revision of a file with the same name (older revisions become obsolete). */
+    async addNestingAsset(
+        projectId: string,
+        dto: { fileName: string; fileType: string; attachmentId: string },
+    ): Promise<NestingAsset> {
+        const previous = await this.nestingRepository.find({ where: { projectId, fileName: dto.fileName } });
+        const revision = previous.length ? Math.max(...previous.map((p) => p.revision ?? 1)) + 1 : 1;
+        for (const p of previous) {
+            if (p.status !== NestingStatus.OBSOLETE) {
+                p.status = NestingStatus.OBSOLETE;
+                await this.nestingRepository.save(p);
+            }
+        }
+        return this.nestingRepository.save(
+            this.nestingRepository.create({
+                projectId,
+                fileName: dto.fileName,
+                fileType: dto.fileType,
+                revision,
+                status: NestingStatus.PENDING,
+                metadata: { attachmentId: dto.attachmentId },
+            }),
+        );
+    }
+
+    async setNestingStatus(id: string, status: string): Promise<NestingAsset> {
+        if (!Object.values(NestingStatus).includes(status as NestingStatus)) {
+            throw new BadRequestException(`Unknown status ${status}`);
+        }
+        const asset = await this.nestingRepository.findOne({ where: { id } });
+        if (!asset) throw new NotFoundException('Nesting asset not found');
+        asset.status = status as NestingStatus;
+        return this.nestingRepository.save(asset);
     }
 
     // --- Trial Reports ---

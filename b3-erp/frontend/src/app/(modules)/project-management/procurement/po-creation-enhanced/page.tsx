@@ -31,6 +31,8 @@ import {
 } from '@/components/ui/FormUX';
 import { SearchableSelect } from '@/components/ui/SearchableSelect';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { useAuth } from '@/context/AuthContext';
+import { apiErrorMessage, pmRequisitions } from '@/services/pm-execution.service';
 import { PrintPreview } from '@/components/print/PrintPreview';
 import { POTemplate, CompanyInfo } from '@/components/print/PDFTemplates';
 
@@ -210,6 +212,8 @@ export default function POCreationEnhancedPage() {
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [showPrintPreview, setShowPrintPreview] = useState(false);
 
@@ -396,18 +400,57 @@ export default function POCreationEnhancedPage() {
   const goToPrevStep = () => setCurrentStep(prev => Math.max(prev - 1, 0));
 
   // Submit
+  // A PO is issued from an approved requisition in the Procurement module:
+  // raise that requisition for the project with the vendor, prices and terms.
   const handleSubmit = async () => {
+    if (!user) return;
+    if (!formData.projectId) {
+      setSubmitError('Select the project this purchase is for.');
+      return;
+    }
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      console.log('PO Created:', formData);
+      const requiredBy = formData.expectedDelivery || new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      const pr = await pmRequisitions.create({
+        projectId: formData.projectId,
+        requesterId: user.id,
+        requesterName: user.fullName || user.username,
+        requiredByDate: requiredBy,
+        priority: 'Medium',
+        purpose: [
+          `Purchase for ${formData.projectName || formData.projectId}`,
+          formData.vendorName ? `vendor ${formData.vendorName}` : '',
+          formData.quotationRef ? `quotation ${formData.quotationRef}` : '',
+          formData.paymentTerms ? `payment ${formData.paymentTerms}` : '',
+        ].filter(Boolean).join(' - '),
+        lines: formData.items.map((i) => ({
+          itemId: i.itemCode || i.id,
+          itemCode: i.itemCode || i.id,
+          itemName: i.description,
+          uom: i.unit,
+          quantity: Number(i.quantity),
+          unitPrice: Number(i.unitPrice) || 0,
+        })),
+      });
+      await pmRequisitions.submit(pr.id);
       clearDraft();
-      router.push('/project-management/procurement/vendor-tracking');
+      router.push(`/project-management/${formData.projectId}/procurement`);
     } catch (error) {
-      console.error('Error creating PO:', error);
+      setSubmitError(apiErrorMessage(error, 'Could not raise the requisition'));
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleDownloadDraft = () => {
+    const blob = new Blob([JSON.stringify(formData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `po-draft-${formData.projectId || 'unassigned'}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   // Render step content
@@ -820,7 +863,8 @@ export default function POCreationEnhancedPage() {
             </div>
 
             <div className="flex gap-3">
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700">
+              {submitError && <p className="text-sm text-red-600 self-center">{submitError}</p>}
+              <button onClick={handleDownloadDraft} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700">
                 <Download className="w-4 h-4" />
                 Download Draft
               </button>
@@ -917,12 +961,12 @@ export default function POCreationEnhancedPage() {
                   {isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Issuing...
+                      Sending...
                     </>
                   ) : (
                     <>
                       <Send className="w-5 h-5" />
-                      Issue PO
+                      Send to Procurement
                     </>
                   )}
                 </button>
