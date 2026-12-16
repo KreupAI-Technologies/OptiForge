@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, TrendingUp, Calendar, Download, RefreshCw, BarChart3, AlertCircle, LineChart } from 'lucide-react';
 import { inventoryService } from '@/services/InventoryService';
@@ -30,6 +31,7 @@ export default function ForecastOptimizationPage() {
   // Derived from GET /inventory/reorder/analysis (demand analytics per item).
   const [forecastData, setForecastData] = useState<ForecastData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [reloadKey, setReloadKey] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function ForecastOptimizationPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredData = forecastData.filter(item => {
     const matchesSearch = item.itemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -155,11 +157,23 @@ export default function ForecastOptimizationPage() {
           </div>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
+          <button onClick={() => setReloadKey((k) => k + 1)} disabled={isLoading} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
             <RefreshCw className="w-4 h-4" />
             <span>Recalculate</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+          <button
+            onClick={() =>
+              exportToCsv(
+                'demand-forecast',
+                filteredData.map(({ actualDemand, forecastDemand, ...rest }) => ({
+                  ...rest,
+                  actualDemand: actualDemand.join(' '),
+                  forecastDemand: forecastDemand.join(' '),
+                })),
+              )
+            }
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+          >
             <Download className="w-4 h-4" />
             <span>Export Forecast</span>
           </button>

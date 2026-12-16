@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
 import {
@@ -140,7 +141,7 @@ const EOQPage = () => {
                     <p className="text-gray-600">Determine the optimal order quantity to minimize total inventory costs</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
+                    <button onClick={() => exportToCsv('eoq-analysis', simulationItems)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
                         <Download className="w-4 h-4" />
                         Export
                     </button>

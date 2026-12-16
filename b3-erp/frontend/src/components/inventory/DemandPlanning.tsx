@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import {
   TrendingUp,
   TrendingDown,
@@ -225,12 +226,16 @@ export default function DemandPlanning() {
           <p className="text-gray-500">AI-driven forecasting and accuracy analysis</p>
         </div>
         <div className="flex gap-3">
-          <Button variant="outline" size="sm" className="gap-2">
-            <Sliders className="w-4 h-4" /> Parameters
-          </Button>
-          <Button size="sm" className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
-            <Target className="w-4 h-4" /> Run Forecast
-          </Button>
+          <Link href="/inventory/optimization/reorder">
+            <Button variant="outline" size="sm" className="gap-2">
+              <Sliders className="w-4 h-4" /> Parameters
+            </Button>
+          </Link>
+          <Link href="/inventory/optimization/forecast">
+            <Button size="sm" className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+              <Target className="w-4 h-4" /> Run Forecast
+            </Button>
+          </Link>
         </div>
       </div>
 

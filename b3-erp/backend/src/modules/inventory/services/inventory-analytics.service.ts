@@ -120,6 +120,8 @@ export class InventoryAnalyticsService {
             const totalValue = this.num(b.stockValue) || qty * unitValue;
             return {
                 id: b.id,
+                /** Item master id, for updating its reorder parameters. */
+                itemId: b.itemId,
                 itemCode: b.itemCode,
                 itemName: b.itemName,
                 category: b.itemCategory || 'Uncategorized',

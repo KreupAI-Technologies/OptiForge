@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { inventoryService } from '@/services/InventoryService';
+import { useToast } from '@/hooks/use-toast';
+import { apiErrorMessage } from '@/services/warehouse-task.service';
 import {
     ArrowLeft,
     Search,
@@ -21,6 +23,7 @@ import {
 
 interface MinMaxSetting {
     id: string;
+    itemId?: string;
     itemCode: string;
     itemName: string;
     category: string;
@@ -53,6 +56,7 @@ const MinMaxPlanningPage = () => {
                 const avgDailyUsage = annualDemand > 0 ? Math.round(annualDemand / 365) : 0;
                 return {
                     id: String(row?.id ?? idx),
+                    itemId: row?.itemId ?? undefined,
                     itemCode: row?.itemCode ?? '',
                     itemName: row?.itemName ?? '',
                     category: row?.category ?? '',
@@ -90,12 +94,74 @@ const MinMaxPlanningPage = () => {
         });
     };
 
-    const handleSave = (id: string) => {
-        setItems(items.map(item =>
-            item.id === id ? { ...item, ...editValues } : item
-        ));
-        setEditingId(null);
-        setEditValues({});
+    const { toast } = useToast();
+    const fileInput = React.useRef<HTMLInputElement>(null);
+
+    /** Writes min/max levels to the item master (reorder parameters). */
+    const saveLevels = (item: MinMaxSetting, v: Partial<MinMaxSetting>) => {
+        if (!item.itemId) throw new Error(`${item.itemCode} has no item master record`);
+        return inventoryService.updateReorderParameters(item.itemId, {
+            safetyStock: v.safetyStock ?? v.minLevel,
+            maximumStock: v.maxLevel,
+            reorderPoint: v.reorderPoint,
+        });
+    };
+
+    const handleSave = async (id: string) => {
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+        try {
+            await saveLevels(item, editValues);
+            toast({ title: `Levels of ${item.itemCode} saved`, variant: 'success' });
+            setEditingId(null);
+            setEditValues({});
+            await loadItems();
+        } catch (err) {
+            toast({ title: `Could not save ${item.itemCode}`, description: apiErrorMessage(err), variant: 'destructive' });
+        }
+    };
+
+    /** CSV with columns itemCode, minLevel, maxLevel, reorderPoint, safetyStock (header row required). */
+    const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        const [header, ...lines] = (await file.text()).split(/\r?\n/).filter((l) => l.trim());
+        const cols = (header ?? '').split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+        const at = (name: string) => cols.findIndex((c) => c.toLowerCase() === name.toLowerCase());
+        if (at('itemCode') < 0) {
+            toast({ title: 'The file needs an itemCode column', variant: 'destructive' });
+            return;
+        }
+        let saved = 0;
+        const missing: string[] = [];
+        for (const line of lines) {
+            const cells = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+            const code = cells[at('itemCode')];
+            const item = items.find((i) => i.itemCode === code);
+            if (!item) {
+                missing.push(code);
+                continue;
+            }
+            const val = (name: string) => (at(name) >= 0 && cells[at(name)] !== '' ? Number(cells[at(name)]) : undefined);
+            try {
+                await saveLevels(item, {
+                    minLevel: val('minLevel'),
+                    maxLevel: val('maxLevel'),
+                    reorderPoint: val('reorderPoint'),
+                    safetyStock: val('safetyStock'),
+                });
+                saved++;
+            } catch (err) {
+                missing.push(`${code} (${apiErrorMessage(err)})`);
+            }
+        }
+        toast({
+            title: `${saved} item(s) updated`,
+            description: missing.length ? `Not updated: ${missing.slice(0, 5).join(', ')}` : undefined,
+            variant: missing.length ? 'destructive' : 'success',
+        });
+        await loadItems();
     };
 
     const handleCancel = () => {
@@ -144,7 +210,12 @@ const MinMaxPlanningPage = () => {
                     <p className="text-gray-600">Configure safety stock, reorder points, and maximum inventory levels</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all">
+                    <input ref={fileInput} type="file" accept=".csv,text/csv" className="hidden" onChange={handleImport} />
+                    <button
+                        onClick={() => fileInput.current?.click()}
+                        title="CSV columns: itemCode, minLevel, maxLevel, reorderPoint, safetyStock"
+                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700 bg-white shadow-sm transition-all"
+                    >
                         <Upload className="w-4 h-4" />
                         Import
                     </button>
