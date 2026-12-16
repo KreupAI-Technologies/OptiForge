@@ -10,11 +10,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CAPAPriority, CAPAType } from '../entities/capa.entity';
 
 export class CreateCAPADto {
-  @ApiProperty({ description: 'CAPA number', maxLength: 50 })
+  @ApiPropertyOptional({ description: 'CAPA number; generated when omitted', maxLength: 50 })
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   @MaxLength(50)
-  capaNumber: string;
+  capaNumber?: string;
 
   @ApiProperty({ description: 'Title', maxLength: 255 })
   @IsString()
@@ -41,6 +41,12 @@ export class CreateCAPADto {
   @IsString()
   @IsOptional()
   ncrId?: string;
+
+  @ApiPropertyOptional({ description: 'Number of the NCR this CAPA addresses' })
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  ncrNumber?: string;
 
   @ApiProperty({ description: 'Problem statement' })
   @IsString()

@@ -8,6 +8,7 @@ const API_BASE_URL =
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    credentials: 'include',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -41,6 +42,22 @@ export interface ReworkItemDto {
 }
 
 export class QualityService {
+  /** Raise a rework item, e.g. from a reported defect (the backend numbers it). */
+  static async createReworkItem(data: {
+    component: string;
+    defectId?: string;
+    projectId?: string;
+    defectType?: string;
+    priority?: 'High' | 'Medium' | 'Low';
+    assignedTo?: string;
+    notes?: string;
+  }): Promise<ReworkItemDto> {
+    return request<ReworkItemDto>('/quality/rework-items', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
   static async getReworkItems(filters?: {
     status?: string;
     priority?: string;

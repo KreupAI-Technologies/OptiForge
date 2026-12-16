@@ -127,7 +127,9 @@ export default function QCApprovalsPage() {
                 // Backend returns raw Inspection ORM shape; map each inspection to
                 // the page's QCApproval model (an approval gate per inspection).
                 const raw = (await InspectionService.getAllInspections()) as any[];
-                const list = Array.isArray(raw) ? raw : [];
+                // Only inspections with a recorded result reach the approval gate.
+                const list = (Array.isArray(raw) ? raw : []).filter((insp: any) =>
+                    ['pending_review', 'approved', 'rejected'].includes(String(insp?.status ?? '')));
                 const mapped: QCApproval[] = list.map((insp: any, idx: number) => ({
                     id: String(insp?.id ?? insp?.inspectionNumber ?? idx),
                     woNumber: insp?.workOrderNumber ?? insp?.workOrderId ?? '-',
@@ -140,7 +142,7 @@ export default function QCApprovalsPage() {
                     manager: insp?.reviewerName ?? insp?.approvedBy ?? insp?.reviewerId ?? 'Unassigned',
                     approvalDate: toDateString(insp?.approvedAt),
                     certificateNumber: insp?.certificateNumber ?? undefined,
-                    remarks: insp?.notes ?? undefined,
+                    remarks: insp?.status === 'rejected' ? insp?.rejectionReason ?? insp?.notes : insp?.notes ?? undefined,
                 }));
                 if (!cancelled) setApprovals(mapped);
             } catch (error) {
@@ -289,7 +291,7 @@ export default function QCApprovalsPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                             Select Project
                                         </Button>
                                     </CardFooter>

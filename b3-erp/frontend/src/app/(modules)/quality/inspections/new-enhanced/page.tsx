@@ -271,8 +271,8 @@ export default function NewInspectionEnhancedPage() {
     totalQuantity: Number(formData.lotQuantity) || 0,
     sampledQuantity: Number(formData.sampleSize) || 0,
     scheduledDate: new Date(`${formData.scheduledDate}T${formData.scheduledTime || '09:00'}`),
-    inspectorId: 'default-user-id',
-    inspectorName: formData.assignedTo || 'Unassigned',
+    inspectorId: '',
+    inspectorName: formData.assignedTo || '',
     workstation: formData.workCenter || undefined,
     notes: formData.specialInstructions || undefined,
   });

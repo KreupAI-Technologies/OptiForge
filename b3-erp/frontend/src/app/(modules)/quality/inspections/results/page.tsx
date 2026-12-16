@@ -215,7 +215,7 @@ export default function InspectionResultsPage() {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
+                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-green-600 hover:bg-green-700">
                       View Results
                     </Button>
                   </CardFooter>

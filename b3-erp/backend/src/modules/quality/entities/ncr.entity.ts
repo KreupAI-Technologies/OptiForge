@@ -6,10 +6,23 @@ export enum NCRSeverity {
     MINOR = 'minor',
 }
 
+/**
+ * NCR workflow stages. 'in-progress' is the original catch-all stage kept for
+ * older rows; new work moves through review, containment, root cause,
+ * disposition and CAPA before verification and closure.
+ */
 export enum NCRStatus {
     OPEN = 'open',
     IN_PROGRESS = 'in-progress',
+    UNDER_REVIEW = 'under_review',
+    CONTAINMENT = 'containment',
+    ROOT_CAUSE = 'root_cause',
+    DISPOSITION = 'disposition',
+    CAPA_REQUIRED = 'capa_required',
+    CAPA_IN_PROGRESS = 'capa_in_progress',
+    VERIFICATION = 'verification',
     CLOSED = 'closed',
+    REJECTED = 'rejected',
 }
 
 @Unique('UQ_ncrs_company_ncrNumber', ['companyId', 'ncrNumber'])

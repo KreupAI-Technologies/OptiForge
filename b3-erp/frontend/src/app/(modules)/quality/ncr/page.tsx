@@ -19,7 +19,7 @@ import {
     DialogFooter,
 } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import { ncrService as NCRService, NCR, NCRStatus } from '@/services/ncr.service';
+import { ncrService as NCRService, NCR } from '@/services/ncr.service';
 import {
     AlertCircle,
     CheckCircle2,
@@ -164,8 +164,12 @@ export default function NCRPage() {
         p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
     );
 
+    const IN_WORK = ['open', 'closed', 'rejected'];
     const filteredNCRs = ncrs.filter((ncr) => {
-        const matchesStatus = filterStatus === 'all' || ncr.status === filterStatus;
+        const matchesStatus =
+            filterStatus === 'all' ||
+            ncr.status === filterStatus ||
+            (filterStatus === 'in-work' && !IN_WORK.includes(ncr.status));
         const matchesSeverity = filterSeverity === 'all' || ncr.severity === filterSeverity;
         return matchesStatus && matchesSeverity;
     });
@@ -174,11 +178,18 @@ export default function NCRPage() {
         switch (status) {
             case 'closed':
                 return 'bg-green-100 text-green-800 border-green-300';
-            case 'in-progress':
+            case 'under_review':
+            case 'containment':
+            case 'root_cause':
+            case 'disposition':
                 return 'bg-blue-100 text-blue-800 border-blue-300';
             case 'open':
                 return 'bg-red-100 text-red-800 border-red-300';
-            case 'pending-review':
+            case 'rejected':
+                return 'bg-gray-100 text-gray-600 border-gray-300';
+            case 'verification':
+            case 'capa_required':
+            case 'capa_in_progress':
                 return 'bg-yellow-100 text-yellow-800 border-yellow-300';
             default:
                 return 'bg-gray-100 text-gray-800 border-gray-300';
@@ -201,7 +212,7 @@ export default function NCRPage() {
     const stats = {
         total: ncrs.length,
         open: ncrs.filter((n) => n.status === 'open').length,
-        inProgress: ncrs.filter((n) => n.status === NCRStatus.UNDER_REVIEW).length,
+        inProgress: ncrs.filter((n) => !['open', 'closed', 'rejected'].includes(n.status)).length,
         closed: ncrs.filter((n) => n.status === 'closed').length,
     };
 
@@ -261,7 +272,7 @@ export default function NCRPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                                        <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                                             Select Project
                                         </Button>
                                     </CardFooter>
@@ -357,9 +368,10 @@ export default function NCRPage() {
                                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
                                     <option value="all">All Status</option>
                                     <option value="open">Open</option>
-                                    <option value="in-progress">In Progress</option>
-                                    <option value="pending-review">Pending Review</option>
+                                    <option value="in-work">In Progress (any stage)</option>
+                                    <option value="verification">Verification</option>
                                     <option value="closed">Closed</option>
+                                    <option value="rejected">Rejected</option>
                                 </select>
                                 <select value={filterSeverity} onChange={(e) => setFilterSeverity(e.target.value)} className="px-4 py-2 border rounded-lg">
                                     <option value="all">All Severity</option>
@@ -389,7 +401,7 @@ export default function NCRPage() {
                                                         {ncr.severity}
                                                     </span>
                                                     <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(ncr.status)}`}>
-                                                        {ncr.status}
+                                                        {String(ncr.status).replace(/_/g, ' ')}
                                                     </span>
                                                 </div>
                                             </div>

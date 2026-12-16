@@ -2,6 +2,7 @@
 // Handles CAPA operations for the Quality Module
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { capaFromApi, capaCreateToApi, capaStatusFromApi, capaTypeFromApi, rekey } from './quality-normalize';
 const USE_MOCK_DATA = false;
 
 // ==================== ENUMS ====================
@@ -1136,7 +1137,8 @@ export class CAPAService {
     }
 
     const queryString = params.toString();
-    return this.request<CAPA[]>(`/quality/capa${queryString ? `?${queryString}` : ''}`);
+    const rows = await this.request<any[]>(`/quality/capa${queryString ? `?${queryString}` : ''}`);
+    return (Array.isArray(rows) ? rows : []).map((r) => capaFromApi<CAPA>(r));
   }
 
   // Create a CAPA matching the backend CreateCAPADto (quality/capa POST).
@@ -1153,11 +1155,9 @@ export class CAPAService {
     targetDate: string;
     notes?: string;
   }): Promise<CAPA> {
-    const capaNumber = `CAPA-${new Date().getFullYear()}-${Date.now().toString().slice(-6)}`;
-    return this.request<CAPA>('/quality/capa', {
+    return capaFromApi<CAPA>(await this.request<any>('/quality/capa', {
       method: 'POST',
       body: JSON.stringify({
-        capaNumber,
         title: data.title,
         description: data.description,
         problemStatement: data.problemStatement,
@@ -1168,7 +1168,7 @@ export class CAPAService {
         ...(data.capaType ? { capaType: data.capaType } : {}),
         ...(data.notes ? { notes: data.notes } : {}),
       }),
-    });
+    }));
   }
 
   // Get CAPA by ID
@@ -1181,7 +1181,7 @@ export class CAPAService {
       }
       return capa;
     }
-    return this.request<CAPA>(`/quality/capa/${id}`);
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}`));
   }
 
   // Create a new CAPA
@@ -1232,10 +1232,10 @@ export class CAPAService {
       return newCAPA;
     }
 
-    return this.request<CAPA>('/quality/capa', {
+    return capaFromApi<CAPA>(await this.request<any>('/quality/capa', {
       method: 'POST',
-      body: JSON.stringify(data),
-    });
+      body: JSON.stringify(capaCreateToApi(data)),
+    }));
   }
 
   // Update a CAPA
@@ -1268,10 +1268,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
-    });
+    }));
   }
 
   // Initiate a CAPA (move to initiated status)
@@ -1293,10 +1293,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/initiate`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/initiate`, {
       method: 'POST',
       body: JSON.stringify({ initiatedBy: initiatorId }),
-    });
+    }));
   }
 
   // Move CAPA to implementation phase
@@ -1317,10 +1317,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/implement`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/implement`, {
       method: 'POST',
       body: JSON.stringify({ implementedBy }),
-    });
+    }));
   }
 
   // Move CAPA to verification phase
@@ -1341,10 +1341,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/verify`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/verify`, {
       method: 'POST',
       body: JSON.stringify({ verifiedBy, isEffective }),
-    });
+    }));
   }
 
   // Close a CAPA
@@ -1379,10 +1379,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/close`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/close`, {
       method: 'POST',
-      body: JSON.stringify(closureData),
-    });
+      body: JSON.stringify({ closedBy: (closureData as any)?.closedByName ?? (closureData as any)?.closedBy }),
+    }));
   }
 
   // Add action to CAPA
@@ -1412,10 +1412,10 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/actions`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/actions`, {
       method: 'POST',
       body: JSON.stringify(action),
-    });
+    }));
   }
 
   // Add effectiveness review
@@ -1448,13 +1448,45 @@ export class CAPAService {
       return MOCK_CAPAS[index];
     }
 
-    return this.request<CAPA>(`/quality/capa/${id}/effectiveness-review`, {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/effectiveness-review`, {
       method: 'POST',
       body: JSON.stringify(review),
-    });
+    }));
   }
 
   // Delete CAPA
+  // Approve a CAPA that was submitted for approval.
+  static async approveCAPA(id: string, approvedBy?: string): Promise<CAPA> {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(approvedBy ? { approvedBy } : {}),
+    }));
+  }
+
+  // Reject a submitted CAPA; a reason is required.
+  static async rejectCAPA(id: string, reason: string): Promise<CAPA> {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }));
+  }
+
+  // The owner starts work on an approved CAPA.
+  static async startCAPA(id: string): Promise<CAPA> {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/start`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }));
+  }
+
+  // Actions done: hand the CAPA to quality for verification.
+  static async submitForVerification(id: string): Promise<CAPA> {
+    return capaFromApi<CAPA>(await this.request<any>(`/quality/capa/${id}/submit-verification`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }));
+  }
+
   static async deleteCAPA(id: string): Promise<void> {
     if (USE_MOCK_DATA) {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -1546,7 +1578,18 @@ export class CAPAService {
       };
     }
 
-    return this.request('/quality/capa/statistics');
+    const s = await this.request<any>('/quality/capa/statistics');
+    return {
+      total: Number(s?.total ?? 0),
+      open: Number(s?.open ?? 0),
+      closed: Number(s?.closed ?? 0),
+      overdue: Number(s?.overdue ?? 0),
+      byStatus: rekey(s?.byStatus, capaStatusFromApi) as Record<CAPAStatus, number>,
+      byType: rekey(s?.byType, capaTypeFromApi) as Record<CAPAType, number>,
+      byPriority: rekey(s?.byPriority, (k) => k.toLowerCase()) as Record<CAPAPriority, number>,
+      avgCompletionDays: Number(s?.avgCompletionDays ?? 0),
+      effectivenessRate: Number(s?.effectivenessRate ?? 0),
+    };
   }
 }
 

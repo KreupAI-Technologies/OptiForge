@@ -28,6 +28,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { RecordInspectionResultDialog } from '@/components/quality/RecordInspectionResultDialog';
 
 interface ProjectInfo {
   id: string;
@@ -35,6 +36,17 @@ interface ProjectInfo {
   clientName: string;
   status: string;
 }
+
+const OPEN_STATUSES: string[] = [InspectionStatus.DRAFT, InspectionStatus.SCHEDULED, InspectionStatus.IN_PROGRESS];
+const STATUS_LABEL: Record<string, string> = {
+  [InspectionStatus.DRAFT]: 'Draft',
+  [InspectionStatus.SCHEDULED]: 'Scheduled',
+  [InspectionStatus.IN_PROGRESS]: 'In Progress',
+  [InspectionStatus.PENDING_REVIEW]: 'Awaiting Approval',
+  [InspectionStatus.APPROVED]: 'Approved',
+  [InspectionStatus.REJECTED]: 'Rejected',
+  [InspectionStatus.CANCELLED]: 'Cancelled',
+};
 
 export default function InspectionsPage() {
   const router = useRouter();
@@ -52,6 +64,7 @@ export default function InspectionsPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [loading, setLoading] = useState(false);
+  const [recordTarget, setRecordTarget] = useState<Inspection | null>(null);
 
   // Load projects
   useEffect(() => {
@@ -122,15 +135,15 @@ export default function InspectionsPage() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'passed':
+      case InspectionStatus.APPROVED:
         return 'bg-green-100 text-green-800 border-green-300';
-      case 'failed':
+      case InspectionStatus.REJECTED:
         return 'bg-red-100 text-red-800 border-red-300';
-      case 'in-progress':
+      case InspectionStatus.IN_PROGRESS:
         return 'bg-blue-100 text-blue-800 border-blue-300';
-      case 'pending':
+      case InspectionStatus.PENDING_REVIEW:
         return 'bg-yellow-100 text-yellow-800 border-yellow-300';
-      case 'conditional':
+      case InspectionStatus.SCHEDULED:
         return 'bg-orange-100 text-orange-800 border-orange-300';
       default:
         return 'bg-gray-100 text-gray-800 border-gray-300';
@@ -141,7 +154,7 @@ export default function InspectionsPage() {
     switch (type) {
       case 'incoming':
         return 'bg-purple-100 text-purple-800 border-purple-300';
-      case 'in-process':
+      case 'in_process':
         return 'bg-blue-100 text-blue-800 border-blue-300';
       case 'final':
         return 'bg-green-100 text-green-800 border-green-300';
@@ -217,7 +230,7 @@ export default function InspectionsPage() {
                     </div>
                   </CardContent>
                   <CardFooter>
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                    <Button onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }} className="w-full bg-blue-600 hover:bg-blue-700">
                       Select Project
                     </Button>
                   </CardFooter>
@@ -308,19 +321,21 @@ export default function InspectionsPage() {
               <div className="flex gap-2">
                 <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="px-4 py-2 border rounded-lg">
                   <option value="all">All Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="passed">Passed</option>
-                  <option value="failed">Failed</option>
-                  <option value="conditional">Conditional</option>
+                  <option value={InspectionStatus.DRAFT}>Draft</option>
+                  <option value={InspectionStatus.SCHEDULED}>Scheduled</option>
+                  <option value={InspectionStatus.IN_PROGRESS}>In Progress</option>
+                  <option value={InspectionStatus.PENDING_REVIEW}>Awaiting Approval</option>
+                  <option value={InspectionStatus.APPROVED}>Approved</option>
+                  <option value={InspectionStatus.REJECTED}>Rejected</option>
                 </select>
                 <select value={filterType} onChange={(e) => setFilterType(e.target.value)} className="px-4 py-2 border rounded-lg">
                   <option value="all">All Types</option>
                   <option value="incoming">Incoming</option>
-                  <option value="in-process">In-Process</option>
+                  <option value="in_process">In-Process</option>
                   <option value="final">Final</option>
-                  <option value="dimensional">Dimensional</option>
-                  <option value="visual">Visual</option>
+                  <option value="first_article">First Article</option>
+                  <option value="periodic">Periodic</option>
+                  <option value="supplier">Supplier</option>
                 </select>
               </div>
             </div>
@@ -341,10 +356,10 @@ export default function InspectionsPage() {
                         </div>
                         <div className="flex gap-2">
                           <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getTypeColor(inspection.type)}`}>
-                            {inspection.type}
+                            {String(inspection.type).replace(/_/g, ' ')}
                           </span>
                           <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getStatusColor(inspection.status)}`}>
-                            {inspection.status}
+                            {STATUS_LABEL[inspection.status] ?? inspection.status}
                           </span>
                         </div>
                       </div>
@@ -367,7 +382,7 @@ export default function InspectionsPage() {
                           <p className="text-xs text-gray-500">Work Order</p>
                           <p className="font-medium flex items-center gap-1">
                             <Package className="w-3 h-3" />
-                            {inspection.workOrderId}
+                            {inspection.workOrderId || '-'}
                           </p>
                         </div>
                         <div>
@@ -381,10 +396,18 @@ export default function InspectionsPage() {
                         </div>
                       )}
                       <div className="flex gap-2 mt-3">
-                        <Button variant="outline" size="sm" onClick={() => router.push(`/quality/inspections/${inspection.id}?projectId=${selectedProject.id}`)}>
-                          <Eye className="w-4 h-4 mr-1" />
-                          View Details
-                        </Button>
+                        {OPEN_STATUSES.includes(inspection.status) && (
+                          <Button variant="outline" size="sm" onClick={() => setRecordTarget(inspection)}>
+                            <ClipboardCheck className="w-4 h-4 mr-1" />
+                            Record Result
+                          </Button>
+                        )}
+                        {inspection.status === InspectionStatus.PENDING_REVIEW && (
+                          <Button variant="outline" size="sm" onClick={() => router.push(`/quality/approvals?projectId=${selectedProject.id}`)}>
+                            <Eye className="w-4 h-4 mr-1" />
+                            Go to Approval
+                          </Button>
+                        )}
                         {inspection.status === InspectionStatus.REJECTED && (
                           <Button variant="outline" size="sm" className="text-red-600 border-red-300" onClick={() => router.push(`/quality/ncr/new?inspectionId=${inspection.id}&projectId=${selectedProject.id}`)}>
                             <AlertTriangle className="w-4 h-4 mr-1" />
@@ -400,6 +423,11 @@ export default function InspectionsPage() {
           </>
         )}
       </div>
+      <RecordInspectionResultDialog
+        inspection={recordTarget}
+        onClose={() => setRecordTarget(null)}
+        onRecorded={() => { setRecordTarget(null); loadInspections(); }}
+      />
     </div>
   );
 }
