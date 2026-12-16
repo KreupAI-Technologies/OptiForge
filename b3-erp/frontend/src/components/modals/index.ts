@@ -3,8 +3,6 @@
 export { default as TaskModal } from './TaskModal';
 export type { Task } from './TaskModal';
 
-export { default as NoteModal } from './NoteModal';
-export type { Note } from './NoteModal';
 
 export { default as CommentModal } from './CommentModal';
 export type { Comment } from './CommentModal';
