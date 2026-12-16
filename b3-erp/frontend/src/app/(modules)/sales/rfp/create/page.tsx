@@ -1,605 +1,304 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { MasterDataService, MDVendor } from '@/services/master-data.service';
-import {
-  ArrowLeft,
-  Plus,
-  X,
-  Calendar,
-  FileText,
-  Users,
-  Building,
-  Mail,
-  Phone,
-  Upload,
-  Save,
-  Send,
-  AlertCircle,
-  CheckCircle,
-  Paperclip
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Building, Calendar, Eye, FileText, Plus, Save, Send, Trash2, X } from 'lucide-react';
+import { RFPService } from '@/services/rfp.service';
+import CustomerPicker from '@/components/sales/document/CustomerPicker';
+import { DocCustomer, useSalesMasters } from '@/components/sales/document/useSalesMasters';
 
-interface RFPItem {
-  id: string;
+interface ItemRow {
+  key: string;
   itemName: string;
   description: string;
   quantity: number;
   unit: string;
   specifications: string;
-  targetPrice?: number;
+  estimatedCost?: number;
 }
 
-interface Vendor {
-  id: string;
-  name: string;
-  email: string;
-  contactPerson: string;
-  phone: string;
-}
+const TYPES = [
+  ['new_project', 'New project'],
+  ['product', 'Product supply'],
+  ['service', 'Service'],
+  ['maintenance', 'Maintenance'],
+  ['consulting', 'Consulting'],
+  ['custom', 'Custom'],
+];
+const today = () => new Date().toISOString().slice(0, 10);
+let seq = 0;
+const newItem = (): ItemRow => ({ key: `i${++seq}`, itemName: '', description: '', quantity: 1, unit: 'Nos', specifications: '' });
+const esc = (v: unknown) =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
-export default function CreateRFPPage() {
-  const availableVendorsSeed: Vendor[] = [
-    {
-      id: '1',
-      name: 'Tata Steel Limited',
-      email: 'sales@tatasteel.com',
-      contactPerson: 'Rajesh Kumar',
-      phone: '+91 98765 43210'
-    },
-    {
-      id: '2',
-      name: 'JSW Steel',
-      email: 'business@jswsteel.in',
-      contactPerson: 'Amit Sharma',
-      phone: '+91 98765 43211'
-    },
-    {
-      id: '3',
-      name: 'Hindalco Industries',
-      email: 'procurement@hindalco.com',
-      contactPerson: 'Priya Patel',
-      phone: '+91 98765 43212'
-    },
-    {
-      id: '4',
-      name: 'Bharat Forge',
-      email: 'sales@bharatforge.com',
-      contactPerson: 'Vikram Singh',
-      phone: '+91 98765 43213'
-    },
-    {
-      id: '5',
-      name: 'L&T Heavy Engineering',
-      email: 'rfp@lntheavy.com',
-      contactPerson: 'Suresh Menon',
-      phone: '+91 98765 43214'
-    },
-    {
-      id: '6',
-      name: 'Thermax Limited',
-      email: 'business@thermaxglobal.com',
-      contactPerson: 'Neha Desai',
-      phone: '+91 98765 43215'
-    }
-  ];
-
-  const [availableVendors, setAvailableVendors] = useState<Vendor[]>(availableVendorsSeed);
-  const [vendorsLoading, setVendorsLoading] = useState(false);
-
-  const [rfpTitle, setRfpTitle] = useState('');
-  const [rfpDescription, setRfpDescription] = useState('');
-  const [issueDate, setIssueDate] = useState(new Date().toISOString().split('T')[0]);
-  const [dueDate, setDueDate] = useState('');
-  const [category, setCategory] = useState('manufacturing');
-  const [priority, setPriority] = useState<'normal' | 'high' | 'urgent'>('normal');
-
-  const [items, setItems] = useState<RFPItem[]>([
-    {
-      id: '1',
-      itemName: '',
-      description: '',
-      quantity: 0,
-      unit: 'pieces',
-      specifications: '',
-      targetPrice: undefined
-    }
-  ]);
-
-  const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
-  const [attachments, setAttachments] = useState<string[]>([]);
+/**
+ * Registers an RFP a customer sent us: what they ask for, by when, and the
+ * lines to price. The response (bid) is then prepared, approved and
+ * submitted from the RFP's own page.
+ */
+export default function RegisterCustomerRFPPage() {
+  const router = useRouter();
+  const masters = useSalesMasters();
+  const [customer, setCustomer] = useState<DocCustomer | null>(null);
+  const [contactPerson, setContactPerson] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [type, setType] = useState('product');
+  const [priority, setPriority] = useState('medium');
+  const [issueDate, setIssueDate] = useState(today());
+  const [deadline, setDeadline] = useState('');
+  const [startDate, setStartDate] = useState('');
+  const [completionDate, setCompletionDate] = useState('');
+  const [scope, setScope] = useState('');
+  const [deliverables, setDeliverables] = useState('');
+  const [techSpecs, setTechSpecs] = useState('');
+  const [criteria, setCriteria] = useState('');
+  const [budget, setBudget] = useState('');
   const [paymentTerms, setPaymentTerms] = useState('');
-  const [deliveryTerms, setDeliveryTerms] = useState('');
-  const [evaluationCriteria, setEvaluationCriteria] = useState('');
+  const [salesPerson, setSalesPerson] = useState('');
+  const [items, setItems] = useState<ItemRow[]>([newItem()]);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
 
-  useEffect(() => {
-    setVendorsLoading(true);
-    MasterDataService.getVendors().then((live) => {
-      if (live.length > 0) {
-        setAvailableVendors(live.map((v: MDVendor): Vendor => ({
-          id: v.id,
-          name: v.vendorName || v.name || v.vendorCode || v.id,
-          email: v.email || '',
-          contactPerson: v.vendorName || v.name || '',
-          phone: '',
-        })));
-      }
-      setVendorsLoading(false);
+  const pickCustomer = (c: DocCustomer | null) => {
+    setCustomer(c);
+    setContactPerson(c?.contactPerson ?? '');
+    setContactEmail(c?.email ?? '');
+    setContactPhone(c?.phone ?? '');
+  };
+  const update = (key: string, patch: Partial<ItemRow>) => setItems((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const list = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
+  const filled = items.filter((i) => i.itemName.trim());
+
+  const validate = () => {
+    const e: string[] = [];
+    if (!customer) e.push('Pick the customer who sent the RFP');
+    if (!title.trim()) e.push('Give the RFP title');
+    if (!deadline) e.push('Give the submission deadline');
+    if (deadline && deadline < issueDate) e.push('The deadline must be on or after the issue date');
+    if (completionDate && startDate && completionDate < startDate) e.push('Completion must be on or after the start');
+    if (!scope.trim()) e.push('Describe the project scope');
+    if (!filled.length) e.push('Add at least one line the customer asks for');
+    filled.forEach((i, n) => {
+      if (!(i.quantity > 0)) e.push(`Line ${n + 1}: quantity must be above zero`);
     });
-  }, []);
-
-  const addItem = () => {
-    const newItem: RFPItem = {
-      id: Date.now().toString(),
-      itemName: '',
-      description: '',
-      quantity: 0,
-      unit: 'pieces',
-      specifications: '',
-      targetPrice: undefined
-    };
-    setItems([...items, newItem]);
+    if (contactEmail && !/^\S+@\S+\.\S+$/.test(contactEmail)) e.push('The contact email is not valid');
+    return e;
   };
 
-  const removeItem = (id: string) => {
-    if (items.length > 1) {
-      setItems(items.filter(item => item.id !== id));
+  const save = async (status: 'draft' | 'in_progress') => {
+    const e = validate();
+    setErrors(e);
+    if (e.length) return;
+    setSaving(status);
+    try {
+      const rfp = await RFPService.createRFP({
+        title: title.trim(),
+        description: description.trim() || title.trim(),
+        type,
+        priority,
+        status,
+        customerId: customer!.id,
+        customerName: customer!.name,
+        contactPerson: contactPerson || undefined,
+        contactEmail: contactEmail || undefined,
+        contactPhone: contactPhone || undefined,
+        issueDate,
+        submissionDeadline: deadline,
+        expectedStartDate: startDate || undefined,
+        expectedCompletionDate: completionDate || undefined,
+        projectScope: scope.trim(),
+        deliverables: list(deliverables),
+        technicalSpecifications: techSpecs || undefined,
+        evaluationCriteria: list(criteria),
+        estimatedBudget: budget ? Number(budget) : undefined,
+        currency: 'INR',
+        paymentTerms: paymentTerms || undefined,
+        salesPerson: salesPerson || undefined,
+        items: filled.map((i) => ({
+          itemName: i.itemName.trim(),
+          description: i.description.trim() || i.itemName.trim(),
+          quantity: Number(i.quantity),
+          unit: i.unit || 'Nos',
+          specifications: i.specifications || undefined,
+          estimatedCost: i.estimatedCost,
+        })),
+      } as any);
+      router.push(`/sales/rfp/view/${rfp.id}`);
+    } catch (err) {
+      setErrors([err instanceof Error ? err.message : 'Could not save the RFP']);
+      setSaving(null);
     }
   };
 
-  const updateItem = (id: string, field: keyof RFPItem, value: any) => {
-    setItems(items.map(item =>
-      item.id === id ? { ...item, [field]: value } : item
-    ));
-  };
-
-  const toggleVendor = (vendorId: string) => {
-    if (selectedVendors.includes(vendorId)) {
-      setSelectedVendors(selectedVendors.filter(id => id !== vendorId));
-    } else {
-      setSelectedVendors([...selectedVendors, vendorId]);
+  const preview = () => {
+    const w = window.open('', '_blank', 'width=900,height=1100');
+    if (!w) {
+      setErrors(['The browser blocked the preview window; allow pop-ups for this site']);
+      return;
     }
+    w.document.write(`<!doctype html><html><head><title>RFP ${esc(title)}</title><style>body{font-family:Arial;font-size:12px;margin:32px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}pre{white-space:pre-wrap;font-family:inherit}</style></head><body>
+<h1>${esc(title || 'Untitled RFP')}</h1><p><b>${esc(customer?.name ?? '(no customer)')}</b> ${esc(contactPerson)} ${esc(contactEmail)}</p>
+<p>Issued ${esc(issueDate)} · Response due ${esc(deadline)} · ${esc(TYPES.find((t) => t[0] === type)?.[1])} · Priority ${esc(priority)}</p>
+<h3>Scope</h3><pre>${esc(scope)}</pre>${deliverables ? `<h3>Deliverables</h3><pre>${esc(deliverables)}</pre>` : ''}
+<h3>Lines</h3><table><tr><th>Item</th><th>Qty</th><th>Specifications</th></tr>${filled
+      .map((i) => `<tr><td>${esc(i.itemName)}<br><small>${esc(i.description)}</small></td><td>${esc(i.quantity)} ${esc(i.unit)}</td><td>${esc(i.specifications)}</td></tr>`)
+      .join('')}</table>${techSpecs ? `<h3>Technical specifications</h3><pre>${esc(techSpecs)}</pre>` : ''}${criteria ? `<h3>Evaluation criteria</h3><pre>${esc(criteria)}</pre>` : ''}
+</body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
   };
 
-  const getPriorityColor = (p: string) => {
-    switch (p) {
-      case 'urgent': return 'bg-red-100 text-red-700 border-red-300';
-      case 'high': return 'bg-orange-100 text-orange-700 border-orange-300';
-      default: return 'bg-blue-100 text-blue-700 border-blue-300';
-    }
-  };
-
+  const input = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm';
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-pink-50 px-3 py-2">
-      <div className="space-y-3">
-        {/* Inline Header */}
-        <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={() => window.history.back()}
-            className="p-2 hover:bg-white/50 rounded-lg transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5 text-gray-700" />
+    <div className="w-full min-h-screen px-4 py-2 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
+          <ArrowLeft className="w-5 h-5 text-gray-700" />
+        </button>
+        <div className="mr-auto">
+          <h1 className="text-xl font-bold text-gray-900">Register customer RFP</h1>
+          <p className="text-xs text-gray-500">Record an RFP a customer sent; prepare and submit the bid from its page.</p>
+        </div>
+        <button onClick={preview} className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2">
+          <Eye className="w-4 h-4" /> Preview
+        </button>
+        <button onClick={() => save('draft')} disabled={saving !== null} className="px-4 py-2 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 text-sm flex items-center gap-2 disabled:opacity-50">
+          <Save className="w-4 h-4" /> {saving === 'draft' ? 'Saving…' : 'Save as Draft'}
+        </button>
+        <button onClick={() => save('in_progress')} disabled={saving !== null} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-2 disabled:opacity-50">
+          <Send className="w-4 h-4" /> {saving === 'in_progress' ? 'Saving…' : 'Register & Start Response'}
+        </button>
+      </div>
+
+      {(errors.length > 0 || masters.errors.length > 0) && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex justify-between gap-2">
+          <ul className="list-disc pl-4">
+            {[...errors, ...masters.errors].map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+          <button onClick={() => setErrors([])} aria-label="Dismiss" className="self-start">
+            <X className="w-4 h-4" />
           </button>
-          <div className="flex items-center gap-3 ml-auto">
-            <button className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors flex items-center gap-2">
-              <Save className="w-4 h-4" />
-              Save as Draft
-            </button>
-            <button className="px-4 py-2 text-gray-700 bg-white hover:bg-gray-50 border border-gray-200 rounded-lg transition-colors">
-              Preview
-            </button>
-            <button className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-colors flex items-center gap-2">
-              <Send className="w-4 h-4" />
-              Send RFP
-            </button>
-          </div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <div className="lg:col-span-2 space-y-3">
+          <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
+            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+              <FileText className="w-4 h-4 text-blue-600" /> RFP
+            </h2>
+            <input className={input} placeholder="Title, as the customer gave it" value={title} onChange={(e) => setTitle(e.target.value)} />
+            <textarea className={input} rows={2} placeholder="Summary" value={description} onChange={(e) => setDescription(e.target.value)} />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <label>
+                <span className="text-xs text-gray-600">Type</span>
+                <select className={input} value={type} onChange={(e) => setType(e.target.value)}>
+                  {TYPES.map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Priority</span>
+                <select className={input} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                  {['low', 'medium', 'high', 'urgent'].map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Issued on</span>
+                <input type="date" className={input} value={issueDate} onChange={(e) => setIssueDate(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Response due</span>
+                <input type="date" className={input} value={deadline} min={issueDate} onChange={(e) => setDeadline(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Expected start</span>
+                <input type="date" className={input} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Expected completion</span>
+                <input type="date" className={input} value={completionDate} onChange={(e) => setCompletionDate(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Customer budget ₹</span>
+                <input type="number" min={0} className={input} value={budget} onChange={(e) => setBudget(e.target.value)} />
+              </label>
+              <label>
+                <span className="text-xs text-gray-600">Payment terms asked</span>
+                <input className={input} value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} />
+              </label>
+            </div>
+            <textarea className={input} rows={3} placeholder="Project scope" value={scope} onChange={(e) => setScope(e.target.value)} />
+            <textarea className={input} rows={2} placeholder="Deliverables, one per line" value={deliverables} onChange={(e) => setDeliverables(e.target.value)} />
+          </section>
+
+          <section className="bg-white rounded-lg border border-gray-200 p-3 text-sm">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="font-semibold text-gray-900">Lines requested</h2>
+              <button type="button" onClick={() => setItems((r) => [...r, newItem()])} className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs">
+                <Plus className="w-3.5 h-3.5" /> Add line
+              </button>
+            </div>
+            <div className="space-y-2">
+              {items.map((i) => (
+                <div key={i.key} className="grid grid-cols-12 gap-2 border border-gray-100 rounded-lg p-2">
+                  <input className={`${input} col-span-4`} placeholder="Item" value={i.itemName} onChange={(e) => update(i.key, { itemName: e.target.value })} />
+                  <input className={`${input} col-span-4`} placeholder="Description" value={i.description} onChange={(e) => update(i.key, { description: e.target.value })} />
+                  <input type="number" min={0} className={`${input} col-span-2`} value={i.quantity} onChange={(e) => update(i.key, { quantity: Number(e.target.value) })} aria-label="Quantity" />
+                  <input className={`${input} col-span-1`} value={i.unit} onChange={(e) => update(i.key, { unit: e.target.value })} aria-label="Unit" />
+                  <button type="button" aria-label="Remove line" disabled={items.length === 1} onClick={() => setItems((r) => r.filter((x) => x.key !== i.key))} className="col-span-1 flex items-center justify-center rounded hover:bg-red-50 disabled:opacity-30">
+                    <Trash2 className="w-4 h-4 text-red-500" />
+                  </button>
+                  <input className={`${input} col-span-12`} placeholder="Specifications" value={i.specifications} onChange={(e) => update(i.key, { specifications: e.target.value })} />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-white rounded-lg border border-gray-200 p-3 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+            <label>
+              <span className="font-semibold text-gray-800">Technical specifications</span>
+              <textarea className={`${input} mt-1`} rows={4} value={techSpecs} onChange={(e) => setTechSpecs(e.target.value)} />
+            </label>
+            <label>
+              <span className="font-semibold text-gray-800">Evaluation criteria (one per line)</span>
+              <textarea className={`${input} mt-1`} rows={4} value={criteria} onChange={(e) => setCriteria(e.target.value)} />
+            </label>
+          </section>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          {/* Main Form - Left Column */}
-          <div className="lg:col-span-2 space-y-3">
-            {/* Basic Information */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-purple-600" />
-                RFP Basic Information
-              </h2>
-
-              <div className="space-y-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    RFP Title <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={rfpTitle}
-                    onChange={(e) => setRfpTitle(e.target.value)}
-                    placeholder="e.g., Industrial Machinery Components Manufacturing"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Description <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    value={rfpDescription}
-                    onChange={(e) => setRfpDescription(e.target.value)}
-                    placeholder="Provide detailed description of the requirements..."
-                    rows={4}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Category
-                    </label>
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    >
-                      <option value="manufacturing">Manufacturing</option>
-                      <option value="raw_materials">Raw Materials</option>
-                      <option value="machinery">Machinery</option>
-                      <option value="components">Components</option>
-                      <option value="services">Services</option>
-                      <option value="equipment">Equipment</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Priority
-                    </label>
-                    <select
-                      value={priority}
-                      onChange={(e) => setPriority(e.target.value as 'normal' | 'high' | 'urgent')}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    >
-                      <option value="normal">Normal</option>
-                      <option value="high">High</option>
-                      <option value="urgent">Urgent</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Issue Date
-                    </label>
-                    <input
-                      type="date"
-                      value={issueDate}
-                      onChange={(e) => setIssueDate(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Response Due Date <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Items/Requirements */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-purple-600" />
-                  Items & Requirements
-                </h2>
-                <button
-                  onClick={addItem}
-                  className="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2 text-sm"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Item
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {items.map((item, index) => (
-                  <div key={item.id} className="border border-gray-200 rounded-lg p-3 space-y-3">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-700">Item #{index + 1}</span>
-                      {items.length > 1 && (
-                        <button
-                          onClick={() => removeItem(item.id)}
-                          className="text-red-600 hover:text-red-700 p-1"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Item Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={item.itemName}
-                          onChange={(e) => updateItem(item.id, 'itemName', e.target.value)}
-                          placeholder="e.g., CNC Machined Components"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Description
-                        </label>
-                        <textarea
-                          value={item.description}
-                          onChange={(e) => updateItem(item.id, 'description', e.target.value)}
-                          placeholder="Detailed description..."
-                          rows={2}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Quantity <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="number"
-                          value={item.quantity || ''}
-                          onChange={(e) => updateItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Unit
-                        </label>
-                        <select
-                          value={item.unit}
-                          onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        >
-                          <option value="pieces">Pieces</option>
-                          <option value="kg">Kilograms</option>
-                          <option value="tons">Tons</option>
-                          <option value="meters">Meters</option>
-                          <option value="liters">Liters</option>
-                          <option value="boxes">Boxes</option>
-                          <option value="sets">Sets</option>
-                        </select>
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Technical Specifications
-                        </label>
-                        <textarea
-                          value={item.specifications}
-                          onChange={(e) => updateItem(item.id, 'specifications', e.target.value)}
-                          placeholder="Technical specifications, standards, certifications required..."
-                          rows={2}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Target Price (₹) <span className="text-gray-500 text-xs">(Optional)</span>
-                        </label>
-                        <input
-                          type="number"
-                          value={item.targetPrice || ''}
-                          onChange={(e) => updateItem(item.id, 'targetPrice', parseFloat(e.target.value) || undefined)}
-                          placeholder="0.00"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Terms & Conditions */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <FileText className="w-5 h-5 text-purple-600" />
-                Terms & Conditions
-              </h2>
-
-              <div className="space-y-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Payment Terms
-                  </label>
-                  <textarea
-                    value={paymentTerms}
-                    onChange={(e) => setPaymentTerms(e.target.value)}
-                    placeholder="e.g., 30% advance, 70% on delivery..."
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Delivery Terms
-                  </label>
-                  <textarea
-                    value={deliveryTerms}
-                    onChange={(e) => setDeliveryTerms(e.target.value)}
-                    placeholder="e.g., FOB, CIF, delivery location, expected timeline..."
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Evaluation Criteria
-                  </label>
-                  <textarea
-                    value={evaluationCriteria}
-                    onChange={(e) => setEvaluationCriteria(e.target.value)}
-                    placeholder="e.g., Price (40%), Quality (30%), Delivery Time (20%), Past Performance (10%)..."
-                    rows={3}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Attachments */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Paperclip className="w-5 h-5 text-purple-600" />
-                Attachments
-              </h2>
-
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-purple-400 transition-colors cursor-pointer">
-                <Upload className="w-12 h-12 text-gray-400 mb-3" />
-                <p className="text-gray-600 mb-1">Click to upload or drag and drop</p>
-                <p className="text-sm text-gray-500">PDF, DOC, XLS, images (max 10MB each)</p>
-              </div>
-
-              {attachments.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  {attachments.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between bg-gray-50 px-4 py-2 rounded-lg">
-                      <div className="flex items-center gap-2">
-                        <Paperclip className="w-4 h-4 text-gray-400" />
-                        <span className="text-sm text-gray-700">{file}</span>
-                      </div>
-                      <button className="text-red-600 hover:text-red-700">
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Vendor Selection - Right Column */}
-          <div className="space-y-3">
-            {/* Summary Card */}
-            <div className="bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl shadow-lg p-3 text-white">
-              <h3 className="text-lg font-semibold mb-2">RFP Summary</h3>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-purple-100">Total Items</span>
-                  <span className="font-bold text-xl">{items.length}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-purple-100">Selected Vendors</span>
-                  <span className="font-bold text-xl">{selectedVendors.length}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-purple-100">Priority</span>
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getPriorityColor(priority)} bg-white`}>
-                    {priority.toUpperCase()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Vendor Selection */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2 flex items-center gap-2">
-                <Users className="w-5 h-5 text-purple-600" />
-                Select Vendors
-              </h2>
-
-              <div className="space-y-3">
-                {vendorsLoading && (
-                  <div className="p-3 text-center text-gray-500 text-sm">Loading vendors…</div>
-                )}
-                {!vendorsLoading && availableVendors.map((vendor) => (
-                  <div
-                    key={vendor.id}
-                    onClick={() => toggleVendor(vendor.id)}
-                    className={`border-2 rounded-lg p-3 cursor-pointer transition-all ${
-                      selectedVendors.includes(vendor.id)
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 hover:border-purple-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
-                        selectedVendors.includes(vendor.id)
-                          ? 'border-purple-600 bg-purple-600'
-                          : 'border-gray-300'
-                      }`}>
-                        {selectedVendors.includes(vendor.id) && (
-                          <CheckCircle className="w-4 h-4 text-white" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-gray-900 text-sm">{vendor.name}</h4>
-                        <p className="text-xs text-gray-600 mt-1">{vendor.contactPerson}</p>
-                        <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
-                          <Mail className="w-3 h-3" />
-                          <span className="truncate">{vendor.email}</span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
-                          <Phone className="w-3 h-3" />
-                          <span>{vendor.phone}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {selectedVendors.length === 0 && (
-                <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3 flex items-start gap-2">
-                  <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-sm text-yellow-800">
-                    Please select at least one vendor to send the RFP.
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Quick Tips */}
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-5">
-              <h3 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
-                <AlertCircle className="w-5 h-5" />
-                Quick Tips
-              </h3>
-              <ul className="space-y-2 text-sm text-blue-800">
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">•</span>
-                  <span>Provide clear and detailed specifications</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">•</span>
-                  <span>Set realistic response deadlines (min 7 days)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">•</span>
-                  <span>Include evaluation criteria for transparency</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-600 mt-0.5">•</span>
-                  <span>Attach technical drawings or samples if needed</span>
-                </li>
-              </ul>
-            </div>
-          </div>
+        <div className="space-y-3">
+          <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
+            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+              <Building className="w-4 h-4 text-blue-600" /> Customer
+            </h2>
+            <CustomerPicker customers={masters.customers} value={customer} onChange={pickCustomer} />
+            <input className={input} placeholder="Contact person" value={contactPerson} onChange={(e) => setContactPerson(e.target.value)} />
+            <input className={input} placeholder="Contact email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+            <input className={input} placeholder="Contact phone" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
+          </section>
+          <section className="bg-white rounded-lg border border-gray-200 p-3 space-y-2 text-sm">
+            <h2 className="font-semibold text-gray-900 flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-blue-600" /> Our team
+            </h2>
+            <input className={input} placeholder="Sales person responsible" value={salesPerson} onChange={(e) => setSalesPerson(e.target.value)} />
+            <p className="text-xs text-gray-500">
+              {deadline ? `${Math.max(0, Math.ceil((new Date(deadline).getTime() - Date.now()) / 86_400_000))} days to respond.` : 'Set the response deadline.'}
+            </p>
+          </section>
         </div>
       </div>
     </div>

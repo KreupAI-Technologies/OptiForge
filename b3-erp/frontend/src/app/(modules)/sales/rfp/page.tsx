@@ -278,6 +278,12 @@ export default function RFPPage() {
           <Download className="w-4 h-4" />
           <span>Export</span>
         </button>
+        <button
+          onClick={() => router.push('/sales/rfp/create')}
+          className="flex items-center space-x-2 px-4 py-3 border border-blue-600 text-blue-700 bg-white rounded-lg hover:bg-blue-50 transition-colors h-fit flex-shrink-0"
+        >
+          <span>Register RFP</span>
+        </button>
       </div>
 
       {/* Filters */}
