@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   MaxLength,
   IsISO8601,
+  IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -100,4 +101,48 @@ export class CreateTrackingEventDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  // Exceptions (delay, damage, accident...) reported against a shipment and
+  // resolved by the logistics desk.
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  isException?: boolean;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  @MaxLength(100)
+  exceptionType?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  exceptionReason?: string;
+
+  @ApiPropertyOptional()
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  delayMinutes?: number;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  status?: string;
+
+  @ApiPropertyOptional()
+  @IsBoolean()
+  @IsOptional()
+  isResolved?: boolean;
+
+  @ApiPropertyOptional()
+  @IsISO8601()
+  @IsOptional()
+  resolvedAt?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  resolutionAction?: string;
 }

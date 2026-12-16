@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Navigation,
   Plus,
@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { TRIP_FIELDS } from '@/components/logistics/record-fields';
 interface TripDetails {
   id: number;
   tripId: string;
@@ -57,6 +59,9 @@ interface TripDetails {
 
 export default function TripTrackingPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
 
@@ -74,30 +79,30 @@ export default function TripTrackingPage() {
         const list = Array.isArray(raw) ? raw : [];
         const mapped: TripDetails[] = list.map((r, idx) => ({
           id: idx + 1,
-          tripId: r?.tripId ?? r?.tripNumber ?? '',
+          tripId: r?.tripNumber ?? r?.tripId ?? '',
           dispatchId: r?.dispatchId ?? '',
           vehicleNumber: r?.vehicleNumber ?? '',
           driverName: r?.driverName ?? '',
           routeCode: r?.routeCode ?? '',
-          origin: r?.origin ?? '',
-          destination: r?.destination ?? '',
-          departureDate: r?.departureDate ?? '',
-          departureTime: r?.departureTime ?? '',
-          arrivalDate: r?.arrivalDate ?? '',
-          arrivalTime: r?.arrivalTime ?? '',
-          actualDeparture: r?.actualDeparture ?? null,
-          actualArrival: r?.actualArrival ?? null,
-          distance: Number(r?.distance ?? 0),
+          origin: r?.originName ?? r?.origin ?? '',
+          destination: r?.destinationName ?? r?.destination ?? '',
+          departureDate: r?.plannedStartTime ? String(r.plannedStartTime).slice(0, 10) : (r?.departureDate ?? ''),
+          departureTime: r?.plannedStartTime ? String(r.plannedStartTime).slice(11, 16) : (r?.departureTime ?? ''),
+          arrivalDate: r?.plannedEndTime ? String(r.plannedEndTime).slice(0, 10) : (r?.arrivalDate ?? ''),
+          arrivalTime: r?.plannedEndTime ? String(r.plannedEndTime).slice(11, 16) : (r?.arrivalTime ?? ''),
+          actualDeparture: r?.actualStartTime ?? r?.actualDeparture ?? null,
+          actualArrival: r?.actualEndTime ?? r?.actualArrival ?? null,
+          distance: Number(r?.plannedDistance ?? r?.distance ?? 0),
           estimatedDuration: Number(r?.estimatedDuration ?? 0),
           actualDuration: r?.actualDuration != null ? Number(r.actualDuration) : null,
           fuelConsumed: Number(r?.fuelConsumed ?? 0),
           averageSpeed: Number(r?.averageSpeed ?? 0),
           stops: Number(r?.stops ?? 0),
           delays: Number(r?.delays ?? 0),
-          currentStatus: (r?.currentStatus ?? r?.status ?? 'scheduled') as TripDetails['currentStatus'],
+          currentStatus: String(r?.status ?? r?.currentStatus ?? 'scheduled').toLowerCase().replace(' ', '-').replace('planned', 'scheduled') as TripDetails['currentStatus'],
           currentLocation: r?.currentLocation ?? '',
           completionPercentage: Number(r?.completionPercentage ?? 0),
-          shipments: Number(r?.shipments ?? 0),
+          shipments: Number(r?.numberOfShipments ?? r?.shipments ?? 0),
           totalWeight: Number(r?.totalWeight ?? 0),
           deliveredShipments: Number(r?.deliveredShipments ?? 0),
           remainingShipments: Number(r?.remainingShipments ?? 0),
@@ -108,6 +113,7 @@ export default function TripTrackingPage() {
           totalCost: Number(r?.totalCost ?? 0),
           remarks: r?.remarks ?? '',
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setTrips(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -122,7 +128,7 @@ export default function TripTrackingPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -176,7 +182,7 @@ export default function TripTrackingPage() {
           <p className="text-gray-600 mt-1">Monitor and track trip progress in real-time</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Create Trip</span>
           </button>
@@ -383,11 +389,11 @@ export default function TripTrackingPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(trip) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(trip) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
@@ -453,6 +459,14 @@ export default function TripTrackingPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="trips"
+        noun="Trip"
+        fields={TRIP_FIELDS}
+      />
     </div>
   );
 }

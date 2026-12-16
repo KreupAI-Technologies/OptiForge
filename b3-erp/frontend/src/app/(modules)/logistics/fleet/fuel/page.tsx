@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Fuel,
   Plus,
@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { FUEL_FIELDS } from '@/components/logistics/record-fields';
 interface FuelRecord {
   id: number;
   fuelId: string;
@@ -54,6 +56,9 @@ interface FuelRecord {
 
 export default function FleetFuelPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedVehicle, setSelectedVehicle] = useState('all');
   const [selectedFuelType, setSelectedFuelType] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
@@ -101,6 +106,7 @@ export default function FleetFuelPage() {
           efficiencyVariance: Number(r?.efficiencyVariance ?? 0),
           anomalyDetected: !!r?.anomalyDetected,
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setFuelRecords(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -115,7 +121,7 @@ export default function FleetFuelPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -172,7 +178,7 @@ export default function FleetFuelPage() {
           <p className="text-gray-600 mt-1">Track fuel consumption, costs, and efficiency</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Add Fuel Record</span>
           </button>
@@ -378,18 +384,15 @@ export default function FleetFuelPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(record) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(record) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
-                        <FileText className="w-4 h-4 text-gray-600" />
-                        <span className="text-gray-700">Document</span>
-                      </button>
+                      
                     </div>
                   </td>
                 </tr>
@@ -457,6 +460,14 @@ export default function FleetFuelPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="fuel-records"
+        noun="Fuel record"
+        fields={FUEL_FIELDS}
+      />
     </div>
   );
 }

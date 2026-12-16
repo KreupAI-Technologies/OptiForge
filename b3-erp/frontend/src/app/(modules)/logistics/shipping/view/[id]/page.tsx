@@ -10,6 +10,7 @@ import {
   CheckCircle, XCircle, AlertTriangle, TrendingUp, DollarSign
 } from 'lucide-react';
 
+import { exportReport } from '@/lib/report-export';
 interface Shipment {
   id: string;
   shipmentNumber: string;
@@ -242,7 +243,7 @@ export default function ShippingViewPage({ params: paramsPromise }: { params: Pr
           </div>
         </div>
         <div className="flex gap-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button onClick={() => exportReport(`Shipment ${shipment.id}`, { ...shipment, items: shipment.items, trackingEvents })} className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
             <Download className="w-4 h-4" />
             Export
           </button>

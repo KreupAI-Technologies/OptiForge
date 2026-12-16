@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Truck,
   Plus,
@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { fleetService, Vehicle, Driver } from '@/services/fleet.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 interface VehicleTracking {
   id: number;
   vehicleId: string;
@@ -107,6 +109,8 @@ export default function FleetTrackingPage() {
   const [vehicles, setVehicles] = useState<VehicleTracking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
 
   // Load vehicles and drivers from service
   useEffect(() => {
@@ -125,6 +129,7 @@ export default function FleetTrackingPage() {
 
       // Map service data to UI format
       const mappedVehicles = serviceVehicles.map(v => mapServiceVehicleToUI(v, drivers));
+      mappedVehicles.forEach((m, i) => rawOf.current.set(m, serviceVehicles[i] as unknown as Record<string, unknown>));
       setVehicles(mappedVehicles);
     } catch (error) {
       console.error('Error loading fleet data:', error);
@@ -218,7 +223,7 @@ export default function FleetTrackingPage() {
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Loading...' : 'Refresh'}</span>
           </button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Add Vehicle</span>
           </button>
@@ -443,11 +448,11 @@ export default function FleetTrackingPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(vehicle) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(vehicle) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
@@ -513,6 +518,14 @@ export default function FleetTrackingPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => loadFleetData()}
+        resource="vehicles"
+        noun="Vehicle"
+        fields={VEHICLE_FIELDS}
+      />
     </div>
   );
 }

@@ -10,6 +10,12 @@ export class GatePassService {
         this.gatePasses = store.collection<any>('logistics.gate-passes');
     }
 
+    /** Gate passes of the caller's company, newest first. */
+    async listGatePasses(): Promise<any[]> {
+        const all = await this.gatePasses.all();
+        return all.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    }
+
     async createGatePass(data: {
         type: 'returnable' | 'non-returnable';
         referenceId: string; // Shipment ID or Transfer ID
@@ -18,6 +24,12 @@ export class GatePassService {
         items: any[];
         issuedBy: string;
     }): Promise<any> {
+        if (!['returnable', 'non-returnable'].includes(data.type)) {
+            throw new BadRequestException('Gate pass type must be returnable or non-returnable');
+        }
+        if (!data.vehicleNumber?.trim() || !data.driverName?.trim()) {
+            throw new BadRequestException('Vehicle and driver are required');
+        }
         const gatePass = {
             id: `GP-${String(await this.gatePasses.nextNumber()).padStart(6, '0')}`,
             ...data,

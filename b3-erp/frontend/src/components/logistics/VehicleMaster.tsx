@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Truck, Plus, Search, Edit2, Trash2, CheckCircle2, XCircle, Calendar, Wrench, Gauge, Eye, Download, Filter, AlertTriangle, X } from 'lucide-react';
 import { fleetService, Vehicle as ServiceVehicle } from '@/services/fleet.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
 interface Vehicle {
   id: string;
   code: string;
@@ -27,6 +29,9 @@ interface Vehicle {
 
 export default function VehicleMaster() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
@@ -67,6 +72,7 @@ export default function VehicleMaster() {
           averageSpeed: 0,
           totalTrips: 0,
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         setVehicles(mapped);
       } catch (error) {
         console.error('Failed to load vehicles:', error);
@@ -74,7 +80,7 @@ export default function VehicleMaster() {
       }
     };
     loadVehicles();
-  }, []);
+  }, [reloadKey]);
 
   const filteredVehicles = vehicles.filter(vehicle => {
     const matchesSearch =
@@ -139,7 +145,7 @@ export default function VehicleMaster() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+            <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
               <Plus className="h-4 w-4" />
               Add Vehicle
             </button>
@@ -244,7 +250,7 @@ export default function VehicleMaster() {
                     <Download className="h-4 w-4" />
                     Export
                   </button>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                  <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
                     <Plus className="h-4 w-4" />
                     Add Vehicle
                   </button>
@@ -361,7 +367,7 @@ export default function VehicleMaster() {
                             <Eye className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">View</span>
                           </button>
-                          <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                          <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(vehicle) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                             <Edit2 className="h-4 w-4 text-gray-600" />
                             <span className="text-gray-700">Edit</span>
                           </button>
@@ -491,7 +497,7 @@ export default function VehicleMaster() {
                 >
                   Close
                 </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button onClick={() => (setShowViewModal(false), setDialog({ mode: "edit", record: selectedVehicle ? rawOf.current.get(selectedVehicle) : undefined }))} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   Edit Vehicle
                 </button>
               </div>
@@ -507,6 +513,14 @@ export default function VehicleMaster() {
           </div>
         )}
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="vehicles"
+        noun="Vehicle"
+        fields={VEHICLE_FIELDS}
+      />
     </div>
   );
 }

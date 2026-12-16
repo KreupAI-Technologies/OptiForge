@@ -8,6 +8,8 @@ const API_BASE_URL =
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    // The session cookie scopes every call to the signed-in user's company.
+    credentials: 'include',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -15,9 +17,19 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
-    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    let message = `API Error: ${response.status} ${response.statusText}`;
+    try {
+      const body = await response.json();
+      const m = body?.message;
+      if (Array.isArray(m)) message = m.join('; ');
+      else if (typeof m === 'string' && m) message = m;
+    } catch {
+      // not JSON
+    }
+    throw new Error(message);
   }
-  return response.json();
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 // ============================================================================
@@ -85,7 +97,74 @@ export interface FuelRecordDto {
   updatedAt?: string;
 }
 
+export interface GatePassDto {
+  id: string;
+  type: 'returnable' | 'non-returnable';
+  referenceId?: string;
+  vehicleNumber: string;
+  driverName: string;
+  status: 'Issued' | 'Checked Out' | 'Returned';
+  issuedBy?: string;
+  checkOutTime?: string | null;
+  checkInTime?: string | null;
+  createdAt?: string;
+}
+
 export class LogisticsService {
+  // Gate passes live under /api/logistics/gate-pass (controller path keeps the
+  // historical "api/" segment) and answer { success, data }.
+  static async listGatePasses(): Promise<GatePassDto[]> {
+    const res = await request<{ data?: GatePassDto[] }>('/api/logistics/gate-pass');
+    return Array.isArray(res?.data) ? res.data : [];
+  }
+
+  static async createGatePass(data: {
+    type: 'returnable' | 'non-returnable';
+    vehicle: string;
+    driver: string;
+    referenceId?: string;
+    items?: unknown[];
+  }): Promise<GatePassDto> {
+    const res = await request<{ data: GatePassDto }>('/api/logistics/gate-pass', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+    return res.data;
+  }
+
+  static async gatePassCheckOut(id: string): Promise<GatePassDto> {
+    const res = await request<{ data: GatePassDto }>(`/api/logistics/gate-pass/${id}/check-out`, { method: 'POST', body: '{}' });
+    return res.data;
+  }
+
+  static async gatePassCheckIn(id: string): Promise<GatePassDto> {
+    const res = await request<{ data: GatePassDto }>(`/api/logistics/gate-pass/${id}/check-in`, { method: 'POST', body: '{}' });
+    return res.data;
+  }
+
+  /** POST /logistics/<resource>: create a record. */
+  static async createRecord<T = any>(resource: string, data: unknown): Promise<T> {
+    return request<T>(`/logistics/${resource}`, { method: 'POST', body: JSON.stringify(data) });
+  }
+
+  /** PUT /logistics/<resource>/:id: update a record. */
+  static async updateRecord<T = any>(resource: string, id: string, data: unknown): Promise<T> {
+    return request<T>(`/logistics/${resource}/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+  }
+
+  /** DELETE /logistics/<resource>/:id. */
+  static async deleteRecord(resource: string, id: string): Promise<void> {
+    await request<void>(`/logistics/${resource}/${id}`, { method: 'DELETE' });
+  }
+
+  /** POST /logistics/<resource>/:id/<action>, e.g. trips/:id/start. */
+  static async recordAction<T = any>(resource: string, id: string, action: string, data?: unknown): Promise<T> {
+    return request<T>(`/logistics/${resource}/${id}/${action}`, {
+      method: 'POST',
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+  }
+
   static async getDeliveryCoordinations(filters?: {
     status?: string;
     transportMethod?: string;

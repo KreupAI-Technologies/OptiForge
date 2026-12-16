@@ -606,13 +606,8 @@ class RouteService {
      * Get all routes
      */
     async getAllRoutes(): Promise<Route[]> {
-        try {
-            const response = await apiClient.get<Route[]>('/logistics/routes');
-            return response.data;
-        } catch (error) {
-            console.error('API Error fetching routes, using mock data:', error);
-            return [...this.mockRoutes];
-        }
+        const response = await apiClient.get<Route[]>('/logistics/routes');
+        return response.data;
     }
 
     /**

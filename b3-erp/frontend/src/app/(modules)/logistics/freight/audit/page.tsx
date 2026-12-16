@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 // Mock Audit Data
 const auditStats = {
     totalAudited: 342,
@@ -54,6 +55,17 @@ export default function FreightAuditPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [auditRecords, setAuditRecords] = useState<AuditRecord[]>([]);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [details, setDetails] = useState<Record<string, unknown> | null>(null);
+    const approve = async (id: string) => {
+        setLoadError(null);
+        try {
+            await LogisticsService.recordAction('freight-charges', id, 'approve');
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setLoadError(e instanceof Error ? e.message : 'Could not approve the charge');
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -74,7 +86,7 @@ export default function FreightAuditPage() {
                         auditedAmount: audited,
                         variance: Number(r.variance ?? (audited - original)),
                         varianceType: r.varianceType ?? (audited > original ? 'Undercharge' : audited < original ? 'Overcharge' : 'Correct'),
-                        status: r.status ?? 'Pending',
+                        status: r.isApproved ? 'Approved' : 'Pending Review',
                         auditDate: r.auditDate ?? r.createdAt ?? '',
                         category: r.category ?? 'N/A',
                     };
@@ -84,7 +96,7 @@ export default function FreightAuditPage() {
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
     const getStatusColor = (status: string) => {
         switch (status) {
@@ -131,7 +143,7 @@ export default function FreightAuditPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
+                    <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
                         <RefreshCw className="w-4 h-4" /> Run Audit
                     </button>
                     <button onClick={() => exportToCsv('freight-audit', filteredRecords)} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
@@ -307,11 +319,11 @@ export default function FreightAuditPage() {
                                     </td>
                                     <td className="px-3 py-2 text-right">
                                         <div className="flex items-center gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
+                                            <button onClick={() => setDetails(record as unknown as Record<string, unknown>)} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
                                                 <Eye className="w-3 h-3" />
                                             </button>
                                             {record.status === 'Pending Review' && (
-                                                <button className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors">
+                                                <button onClick={() => approve(record.id)} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors">
                                                     <CheckCircle2 className="w-3 h-3" />
                                                 </button>
                                             )}
@@ -359,6 +371,7 @@ export default function FreightAuditPage() {
                     </ul>
                 </div>
             </div>
+            {details && <RecordDetailsDialog title="Freight audit" record={details} onClose={() => setDetails(null)} />}
         </div>
     );
 }

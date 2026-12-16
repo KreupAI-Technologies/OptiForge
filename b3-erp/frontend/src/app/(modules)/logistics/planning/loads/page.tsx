@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
   Package,
@@ -17,6 +17,8 @@ import {
   Calendar
 } from 'lucide-react';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { LOAD_PLAN_FIELDS } from '@/components/logistics/record-fields';
 interface LoadDetails {
   id: number;
   loadId: string;
@@ -42,6 +44,9 @@ interface LoadDetails {
 
 export default function LoadPlanningPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedPriority, setSelectedPriority] = useState('all');
 
@@ -73,13 +78,14 @@ export default function LoadPlanningPage() {
           specialRequirements: Array.isArray(row.specialRequirements) ? row.specialRequirements : [],
           totalValue: row.totalValue ?? 0,
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, (rows || [])[i] as unknown as Record<string, unknown>));
         setLoads(mapped);
       } catch (error) {
         setLoads([]);
       }
     };
     loadLoadPlans();
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -135,7 +141,7 @@ export default function LoadPlanningPage() {
           <p className="text-gray-600 mt-1">Optimize vehicle loading and cargo consolidation</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
+          <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center space-x-2">
             <Plus className="w-4 h-4" />
             <span>Create Load</span>
           </button>
@@ -321,11 +327,11 @@ export default function LoadPlanningPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(load) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(load) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Edit2 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Edit</span>
                       </button>
@@ -391,6 +397,14 @@ export default function LoadPlanningPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="management/load-plans"
+        noun="Load plan"
+        fields={LOAD_PLAN_FIELDS}
+      />
     </div>
   );
 }

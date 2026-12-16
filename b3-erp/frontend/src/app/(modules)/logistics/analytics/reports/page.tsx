@@ -21,6 +21,9 @@ import {
   RefreshCw
 } from 'lucide-react';
 
+import { exportReport } from '@/lib/report-export';
+import { fetchReportDataset } from '@/services/reports-management.service';
+import { useRouter } from 'next/navigation';
 interface Report {
   id: number;
   reportName: string;
@@ -45,6 +48,20 @@ interface ReportCategory {
 }
 
 export default function ReportsPage() {
+  const router = useRouter();
+  // Logistics reports open / download the live shipping or fleet report.
+  const liveReportKey = (r: Report) =>
+    /fleet|vehicle|fuel|driver/i.test(`${r.category} ${r.reportName}`) ? 'logistics.fleet' : 'logistics.shipping';
+  const liveReportHref = (r: Report) => `/reports/${liveReportKey(r).replace('.', '/')}`;
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const downloadReport = async (r: Report) => {
+    setDownloadError(null);
+    try {
+      exportReport(r.reportName, (await fetchReportDataset(liveReportKey(r))) ?? {});
+    } catch (e) {
+      setDownloadError(e instanceof Error ? e.message : 'Download failed');
+    }
+  };
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedFrequency, setSelectedFrequency] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -351,7 +368,7 @@ export default function ReportsPage() {
           <p className="text-gray-600 mt-1">Scheduled and on-demand reports for comprehensive logistics analysis</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
+          <button onClick={() => router.push('/reports/custom?new=1')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2">
             <FileText className="w-4 h-4" />
             <span>Create Custom Report</span>
           </button>
@@ -416,7 +433,7 @@ export default function ReportsPage() {
             <option value="on-demand">On-Demand</option>
           </select>
 
-          <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2">
+          <button onClick={() => router.push('/reports/advanced-features?tab=export')} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 flex items-center justify-center space-x-2">
             <Calendar className="w-4 h-4" />
             <span>Schedule</span>
           </button>
@@ -424,7 +441,8 @@ export default function ReportsPage() {
       </div>
 
       {/* Reports Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      {downloadError && <p className="mb-2 text-sm text-red-600">{downloadError}</p>}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {filteredReports.map((report) => (
           <div key={report.id} className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow">
             <div className="p-6">
@@ -499,20 +517,13 @@ export default function ReportsPage() {
               </div>
 
               <div className="flex items-center space-x-2 pt-4 border-t border-gray-200">
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2">
+                <button onClick={() => downloadReport(report)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center space-x-2">
                   <Download className="w-4 h-4" />
                   <span>Download</span>
                 </button>
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
+                <button onClick={() => router.push(liveReportHref(report))} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
                   <Eye className="w-4 h-4" />
                   <span>View</span>
-                </button>
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2">
-                  <Send className="w-4 h-4" />
-                  <span>Send</span>
-                </button>
-                <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
-                  <RefreshCw className="w-4 h-4" />
                 </button>
               </div>
             </div>

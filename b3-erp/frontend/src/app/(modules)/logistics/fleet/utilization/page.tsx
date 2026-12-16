@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   TrendingUp,
   Plus,
@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { VEHICLE_FIELDS } from '@/components/logistics/record-fields';
+import { useRouter } from 'next/navigation';
 interface VehicleUtilization {
   id: number;
   vehicleId: string;
@@ -51,7 +54,11 @@ interface VehicleUtilization {
 }
 
 export default function FleetUtilizationPage() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [selectedType, setSelectedType] = useState('all');
   const [selectedPerformance, setSelectedPerformance] = useState('all');
@@ -98,6 +105,7 @@ export default function FleetUtilizationPage() {
           performanceRating: (r?.performanceRating ?? 'average') as VehicleUtilization['performanceRating'],
           recommendations: Array.isArray(r?.recommendations) ? r.recommendations : [],
         }));
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         if (!cancelled) setUtilizationData(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -112,7 +120,7 @@ export default function FleetUtilizationPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const getStatusColor = (status: string) => {
     const colors: { [key: string]: string } = {
@@ -174,7 +182,7 @@ export default function FleetUtilizationPage() {
           <p className="text-gray-600 mt-1">Analyze vehicle utilization, revenue, and profitability</p>
         </div>
         <div className="flex items-center space-x-3">
-          <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
+          <button onClick={() => router.push('/reports/logistics/fleet')} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
             <BarChart3 className="w-4 h-4" />
             <span>View Analytics</span>
           </button>
@@ -368,11 +376,11 @@ export default function FleetUtilizationPage() {
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap text-sm">
                     <div className="flex items-center space-x-2">
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(vehicle) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <Eye className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">View</span>
                       </button>
-                      <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                      <button onClick={() => router.push('/reports/logistics/fleet')} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                         <BarChart3 className="w-4 h-4 text-gray-600" />
                         <span className="text-gray-700">Analytics</span>
                       </button>
@@ -438,6 +446,14 @@ export default function FleetUtilizationPage() {
           </div>
         </div>
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="vehicles"
+        noun="Vehicle"
+        fields={VEHICLE_FIELDS}
+      />
     </div>
   );
 }

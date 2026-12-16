@@ -244,7 +244,7 @@ export default function SiteNotificationPage() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button className="w-full bg-orange-600 hover:bg-orange-700" onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}>Select Project</Button>
                                     </CardFooter>
                                 </Card>
                             ))}

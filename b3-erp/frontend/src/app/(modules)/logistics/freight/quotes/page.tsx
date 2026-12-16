@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     FileText,
     Search,
@@ -26,6 +26,8 @@ import {
 import { exportToCsv } from '@/lib/export';
 import { LogisticsService } from '@/services/logistics.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { FREIGHT_CHARGE_FIELDS } from '@/components/logistics/record-fields';
 interface FreightQuote {
     id: string;
     customer: string;
@@ -44,6 +46,9 @@ interface FreightQuote {
 
 export default function FreightQuotesPage() {
     const [filter, setFilter] = useState('all');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
     const [searchQuery, setSearchQuery] = useState('');
 
     const [quotes, setQuotes] = useState<FreightQuote[]>([]);
@@ -68,11 +73,12 @@ export default function FreightQuotesPage() {
                     requestDate: r?.requestDate ?? '',
                     validUntil: r?.validUntil ?? '',
                     amount: Number(r?.amount ?? r?.totalAmount ?? 0),
-                    status: r?.status ?? 'Pending',
+                    status: r?.isApproved ? 'Approved' : (r?.status ?? 'Pending'),
                     carrier: r?.carrier ?? '',
                     transitTime: r?.transitTime ?? '',
                     rejectionReason: r?.rejectionReason ?? undefined,
                 }));
+                mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
                 if (!cancelled) setQuotes(mapped);
             } catch (err) {
                 if (!cancelled) {
@@ -87,7 +93,7 @@ export default function FreightQuotesPage() {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [reloadKey]);
 
     const quoteStats = {
         total: quotes.length,
@@ -117,6 +123,16 @@ export default function FreightQuotesPage() {
         }
     };
 
+    const approve = async (id: string) => {
+        setLoadError(null);
+        try {
+            await LogisticsService.recordAction('freight-charges', id, 'approve');
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setLoadError(e instanceof Error ? e.message : 'Could not approve the quote');
+        }
+    };
+
     const filteredQuotes = quotes.filter(quote => {
         if (filter === 'all') return true;
         if (filter === 'pending') return quote.status === 'Pending';
@@ -142,7 +158,7 @@ export default function FreightQuotesPage() {
                     <button onClick={() => exportToCsv('freight-quotes', filteredQuotes)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
                         <Download className="w-4 h-4" /> Export
                     </button>
-                    <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+                    <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
                         <Plus className="w-4 h-4" /> Request Quote
                     </button>
                 </div>
@@ -332,14 +348,14 @@ export default function FreightQuotesPage() {
                                     </td>
                                     <td className="px-3 py-2 text-right">
                                         <div className="flex items-center gap-2 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
+                                            <button onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(quote) })} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors">
                                                 <Eye className="w-3 h-3" />
                                             </button>
-                                            <button className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
+                                            <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(quote) })} className="p-1.5 bg-blue-100 rounded-lg text-blue-600 hover:bg-blue-200 transition-colors">
                                                 <Edit className="w-3 h-3" />
                                             </button>
                                             {quote.status === 'Pending' && (
-                                                <button className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors">
+                                                <button onClick={() => approve(quote.id)} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors">
                                                     <CheckCircle2 className="w-3 h-3" />
                                                 </button>
                                             )}
@@ -361,9 +377,9 @@ export default function FreightQuotesPage() {
                     <div>
                         <h4 className="text-xs font-black text-yellow-800 uppercase tracking-widest mb-1">Pending Review</h4>
                         <p className="text-[11px] text-yellow-700">
-                            12 quotes awaiting customer approval. Follow up on quotes older than 3 days.
+                            {quotes.filter((q) => q.status === 'Pending').length} quotes are waiting for approval.
                         </p>
-                        <button className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
+                        <button onClick={() => setFilter('pending')} className="mt-2 text-[10px] font-black text-yellow-800 uppercase tracking-widest flex items-center gap-1 hover:text-yellow-900">
                             Review Pending <ChevronRight className="w-3 h-3" />
                         </button>
                     </div>
@@ -376,14 +392,19 @@ export default function FreightQuotesPage() {
                     <div>
                         <h4 className="text-xs font-black text-orange-800 uppercase tracking-widest mb-1">Expiring Soon</h4>
                         <p className="text-[11px] text-orange-700">
-                            3 quotes will expire in the next 7 days. Contact customers to confirm or extend.
+                            Quotes past their validity date should be re-quoted before approval.
                         </p>
-                        <button className="mt-2 text-[10px] font-black text-orange-800 uppercase tracking-widest flex items-center gap-1 hover:text-orange-900">
-                            View Expiring <ChevronRight className="w-3 h-3" />
-                        </button>
                     </div>
                 </div>
             </div>
-        </div>
+          <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="freight-charges"
+        noun="Freight quote"
+        fields={FREIGHT_CHARGE_FIELDS}
+      />
+    </div>
     );
 }

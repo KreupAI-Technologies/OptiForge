@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LogisticsService } from '@/services/logistics.service';
 import {
     AlertTriangle,
@@ -24,6 +24,8 @@ import {
     User
 } from 'lucide-react';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { TRACKING_EXCEPTION_FIELDS } from '@/components/logistics/record-fields';
 // Mock Exception Data
 const exceptionStats = {
     total: 12,
@@ -56,6 +58,10 @@ export default function TrackingExceptionsPage() {
     const [selectedException, setSelectedException] = useState<LogisticsException | null>(null);
     const [exceptions, setExceptions] = useState<LogisticsException[]>([]);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [dialog, setDialog] = useState<DialogState>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
 
     useEffect(() => {
         let cancelled = false;
@@ -64,28 +70,52 @@ export default function TrackingExceptionsPage() {
                 const res = await LogisticsService.getTrackingEvents();
                 const list = Array.isArray(res) ? res : ((res as any)?.data ?? (res as any)?.items ?? []);
                 if (cancelled) return;
-                setExceptions((list as any[]).map((r, i) => ({
+                const events = (list as any[]).filter(
+                    (r) => r.isException || ['Exception', 'Delayed', 'On Hold', 'Delivery Attempted', 'Returned'].includes(r.eventType),
+                );
+                const rows: LogisticsException[] = events.map((r, i) => ({
                     id: String(r.id ?? r.eventId ?? i),
                     shipmentId: r.shipmentId ?? r.shipmentNumber ?? '',
-                    type: r.type ?? r.eventType ?? r.exceptionType ?? '',
+                    type: r.exceptionType ?? r.type ?? r.eventType ?? '',
                     severity: r.severity ?? 'Warning',
-                    status: r.status ?? 'Open',
+                    status: r.isResolved ? 'Resolved' : r.status === 'In Progress' ? 'In Progress' : 'Open',
                     description: r.description ?? r.notes ?? '',
-                    location: r.location ?? '',
-                    reportedAt: r.reportedAt ?? r.eventTime ?? r.timestamp ?? r.createdAt ?? '',
-                    estimatedDelay: r.estimatedDelay ?? 'N/A',
+                    location: r.locationName ?? r.location ?? '',
+                    reportedAt: r.eventTimestamp ? new Date(r.eventTimestamp).toLocaleString() : (r.reportedAt ?? r.createdAt ?? ''),
+                    estimatedDelay: r.delayMinutes ? `${r.delayMinutes} min delay` : (r.estimatedDelay ?? 'N/A'),
                     driver: r.driver ?? r.driverName ?? '',
                     driverPhone: r.driverPhone ?? '',
                     customer: r.customer ?? r.customerName ?? '',
                     assignedTo: r.assignedTo ?? '',
                     resolvedAt: r.resolvedAt ?? undefined,
-                })));
+                }));
+                rows.forEach((m, i) => rawOf.current.set(m, events[i] as unknown as Record<string, unknown>));
+                setExceptions(rows);
             } catch (e) {
                 if (!cancelled) setLoadError(e instanceof Error ? e.message : 'Failed to load exceptions');
             }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
+
+    const resolve = async (exc: LogisticsException) => {
+        const raw = rawOf.current.get(exc);
+        if (!raw?.id) return;
+        setBusyId(exc.id);
+        setLoadError(null);
+        try {
+            await LogisticsService.updateRecord('tracking-events', String(raw.id), {
+                isResolved: true,
+                resolvedAt: new Date().toISOString(),
+                status: 'Resolved',
+            });
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setLoadError(e instanceof Error ? e.message : 'Could not resolve the exception');
+        } finally {
+            setBusyId(null);
+        }
+    };
 
     const getSeverityColor = (severity: string) => {
         switch (severity) {
@@ -144,10 +174,10 @@ export default function TrackingExceptionsPage() {
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
+                    <button onClick={() => setReloadKey((k) => k + 1)} className="px-4 py-2 border border-gray-200 bg-white text-gray-600 rounded-lg font-black uppercase text-[10px] tracking-widest hover:bg-gray-50 transition-colors flex items-center gap-2">
                         <RefreshCw className="w-4 h-4" /> Refresh
                     </button>
-                    <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+                    <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
                         <AlertTriangle className="w-4 h-4" /> Report Exception
                     </button>
                 </div>
@@ -295,15 +325,19 @@ export default function TrackingExceptionsPage() {
                                             <p className="text-[10px] font-black text-orange-600">{exception.estimatedDelay}</p>
                                             <p className="text-[10px] text-gray-400 mt-1">{exception.customer}</p>
                                             <div className="flex items-center gap-2 mt-2 justify-end">
-                                                <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">
+                                                <button title="Details" onClick={() => setDialog({ mode: 'view', record: rawOf.current.get(exception) })} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">
                                                     <Eye className="w-3 h-3" />
                                                 </button>
-                                                <button className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100">
-                                                    <MessageSquare className="w-3 h-3" />
-                                                </button>
-                                                <button className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors opacity-0 group-hover:opacity-100">
-                                                    <Phone className="w-3 h-3" />
-                                                </button>
+                                                {exception.status !== 'Resolved' && (
+                                                    <button title="Mark resolved" disabled={busyId === exception.id} onClick={() => resolve(exception)} className="p-1.5 bg-gray-100 rounded-lg text-gray-500 hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-50">
+                                                        <CheckCircle2 className="w-3 h-3" />
+                                                    </button>
+                                                )}
+                                                {exception.driverPhone && (
+                                                    <a title={`Call ${exception.driver}`} href={`tel:${exception.driverPhone}`} className="p-1.5 bg-green-100 rounded-lg text-green-600 hover:bg-green-200 transition-colors opacity-0 group-hover:opacity-100">
+                                                        <Phone className="w-3 h-3" />
+                                                    </a>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -321,9 +355,9 @@ export default function TrackingExceptionsPage() {
                         <AlertTriangle className="w-4 h-4" /> Critical Actions Required
                     </h4>
                     <p className="text-[11px] text-red-700">
-                        3 critical exceptions require immediate attention. Vehicle breakdown and temperature excursion are top priority.
+                        {exceptions.filter((e) => e.severity === 'Critical' && e.status !== 'Resolved').length} critical exceptions are unresolved.
                     </p>
-                    <button className="mt-3 text-[10px] font-black text-red-800 uppercase tracking-widest flex items-center gap-1 hover:text-red-900">
+                    <button onClick={() => setFilter('critical')} className="mt-3 text-[10px] font-black text-red-800 uppercase tracking-widest flex items-center gap-1 hover:text-red-900">
                         View Critical <ChevronRight className="w-3 h-3" />
                     </button>
                 </div>
@@ -333,10 +367,10 @@ export default function TrackingExceptionsPage() {
                         <Clock className="w-4 h-4" /> Pending Resolution
                     </h4>
                     <p className="text-[11px] text-blue-700">
-                        5 exceptions are currently in progress. Average resolution time is 2.4 hours.
+                        {exceptions.filter((e) => e.status !== 'Resolved').length} exceptions are open or in progress.
                     </p>
-                    <button className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
-                        View In Progress <ChevronRight className="w-3 h-3" />
+                    <button onClick={() => setFilter('open')} className="mt-3 text-[10px] font-black text-blue-800 uppercase tracking-widest flex items-center gap-1 hover:text-blue-900">
+                        View Open <ChevronRight className="w-3 h-3" />
                     </button>
                 </div>
 
@@ -345,13 +379,26 @@ export default function TrackingExceptionsPage() {
                         <CheckCircle2 className="w-4 h-4" /> Recently Resolved
                     </h4>
                     <p className="text-[11px] text-green-700">
-                        4 exceptions resolved in the last 24 hours. Customer rescheduling and traffic delays addressed.
+                        {exceptions.filter((e) => e.status === 'Resolved').length} exceptions have been resolved.
                     </p>
-                    <button className="mt-3 text-[10px] font-black text-green-800 uppercase tracking-widest flex items-center gap-1 hover:text-green-900">
+                    <button onClick={() => setFilter('resolved')} className="mt-3 text-[10px] font-black text-green-800 uppercase tracking-widest flex items-center gap-1 hover:text-green-900">
                         View History <ChevronRight className="w-3 h-3" />
                     </button>
                 </div>
             </div>
+            <RecordDialogHost
+                state={dialog}
+                setState={setDialog}
+                onSaved={() => setReloadKey((k) => k + 1)}
+                resource="tracking-events"
+                noun="Exception"
+                fields={TRACKING_EXCEPTION_FIELDS}
+                save={(v, record) =>
+                    record?.id
+                        ? LogisticsService.updateRecord('tracking-events', String(record.id), v)
+                        : LogisticsService.createRecord('tracking-events', { ...v, isException: true, isResolved: false })
+                }
+            />
         </div>
     );
 }

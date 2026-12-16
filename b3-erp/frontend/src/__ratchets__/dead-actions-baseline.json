@@ -15,7 +15,6 @@
   "app/(modules)/hr/leave/edit/[id]/page.tsx": 1,
   "app/(modules)/inventory/warehouse/locations/page.tsx": 1,
   "app/(modules)/inventory/warehouse/zones/page.tsx": 1,
-  "app/(modules)/logistics/tracking/view/[id]/page.tsx": 1,
   "app/(modules)/production/digital-twin/page.tsx": 8,
   "app/(modules)/production/real-time-monitoring/page.tsx": 5,
   "app/(modules)/production/smart-analytics/page.tsx": 8,

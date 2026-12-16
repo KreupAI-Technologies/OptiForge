@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Plus, Search, Edit2, Trash2, Navigation, Clock, Eye, Download, Filter, Truck, Train, Plane, Ship, X } from 'lucide-react';
 import { routeService } from '@/services/route.service';
 
+import { RecordDialogHost, type DialogState } from '@/components/logistics/RecordDialogs';
+import { ROUTE_FIELDS } from '@/components/logistics/record-fields';
 interface RouteData {
   id: string;
   code: string;
@@ -21,6 +23,9 @@ interface RouteData {
 
 export default function RouteMaster() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const rawOf = useRef(new WeakMap<object, Record<string, unknown>>());
   const [modeFilter, setModeFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
@@ -58,6 +63,7 @@ export default function RouteMaster() {
             status,
           };
         });
+        mapped.forEach((m: object, i: number) => rawOf.current.set(m, list[i] as unknown as Record<string, unknown>));
         setRoutes(mapped);
       } catch (error) {
         console.error('Error loading routes:', error);
@@ -65,7 +71,7 @@ export default function RouteMaster() {
       }
     };
     loadRoutes();
-  }, []);
+  }, [reloadKey]);
 
   const filteredRoutes = routes.filter(route => {
     const matchesSearch =
@@ -129,7 +135,7 @@ export default function RouteMaster() {
               <Download className="h-4 w-4" />
               Export
             </button>
-            <button className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
+            <button onClick={() => setDialog({ mode: 'create' })} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 flex items-center gap-2 shadow-md font-black uppercase text-[10px] tracking-widest">
               <Plus className="h-4 w-4" />
               Add Route
             </button>
@@ -335,7 +341,7 @@ export default function RouteMaster() {
                               <Eye className="h-4 w-4 text-gray-600" />
                               <span className="text-gray-700">View</span>
                             </button>
-                            <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                            <button onClick={() => setDialog({ mode: 'edit', record: rawOf.current.get(route) })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                               <Edit2 className="h-4 w-4 text-gray-600" />
                               <span className="text-gray-700">Edit</span>
                             </button>
@@ -445,7 +451,7 @@ export default function RouteMaster() {
                 >
                   Close
                 </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button onClick={() => (setShowViewModal(false), setDialog({ mode: "edit", record: selectedRoute ? rawOf.current.get(selectedRoute) : undefined }))} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   Edit Route
                 </button>
               </div>
@@ -461,6 +467,14 @@ export default function RouteMaster() {
           </div>
         )}
       </div>
+      <RecordDialogHost
+        state={dialog}
+        setState={setDialog}
+        onSaved={() => setReloadKey((k) => k + 1)}
+        resource="routes"
+        noun="Route"
+        fields={ROUTE_FIELDS}
+      />
     </div>
   );
 }

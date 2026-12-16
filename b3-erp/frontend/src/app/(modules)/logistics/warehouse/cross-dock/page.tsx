@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { LogisticsService } from '@/services/logistics.service';
 import { ArrowLeft, Search, Package, Truck, ArrowRight, Clock, CheckCircle, AlertTriangle, TrendingUp, Filter } from 'lucide-react';
 
+import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 interface CrossDockOperation {
   id: string;
   operationNo: string;
@@ -31,6 +32,7 @@ interface CrossDockOperation {
 
 export default function CrossDockPage() {
   const router = useRouter();
+  const [details, setDetails] = useState<Record<string, unknown> | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
@@ -380,7 +382,7 @@ export default function CrossDockPage() {
               <p className="text-sm text-yellow-900">{op.notes}</p>
             </div>
 
-            <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
+            <button onClick={() => setDetails(op as unknown as Record<string, unknown>)} className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm">
               View Operation Details
             </button>
           </div>
@@ -406,6 +408,7 @@ export default function CrossDockPage() {
           <div><span className="font-medium">Target:</span> Complete cross-dock within target dwell time</div>
         </div>
       </div>
-    </div>
+      {details && <RecordDetailsDialog title="Cross-dock operation" record={details} onClose={() => setDetails(null)} />}
+      </div>
   );
 }

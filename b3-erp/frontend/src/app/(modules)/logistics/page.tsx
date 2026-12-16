@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   Truck,
   Package,
@@ -87,6 +88,7 @@ const calculateProgress = (status: ServiceShipment['status']): number => {
 }
 
 export default function LogisticsDashboard() {
+  const router = useRouter()
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [stats, setStats] = useState<LogisticsStats>({
@@ -236,7 +238,7 @@ export default function LogisticsDashboard() {
               <Navigation className={`h-5 w-5 ${isOptimizing ? 'animate-spin' : ''}`} />
               {isOptimizing ? 'Optimizing...' : 'Optimize Routes'}
             </button>
-            <button className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 text-white rounded-lg hover:from-amber-700 hover:to-yellow-700 transition-all shadow-md">
+            <button onClick={() => router.push('/logistics/shipping/add')} className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-600 to-yellow-600 text-white rounded-lg hover:from-amber-700 hover:to-yellow-700 transition-all shadow-md">
               <Truck className="h-5 w-5" />
               New Shipment
             </button>
@@ -290,7 +292,7 @@ export default function LogisticsDashboard() {
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold text-gray-900">Active Shipments</h2>
-                <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+                <button onClick={() => router.push('/logistics/shipping')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
                   View All
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
