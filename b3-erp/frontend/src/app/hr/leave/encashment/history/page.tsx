@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import { History, Search, Filter, X, Download, DollarSign, Calendar, TrendingUp, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -218,7 +219,12 @@ export default function EncashmentHistoryPage() {
           </h1>
           <p className="text-gray-600 mt-1">Complete history of your leave encashment transactions</p>
         </div>
-        <button className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+        <button
+          type="button"
+          onClick={() => exportToCsv('leave-encashment-history.csv', filteredData)}
+          disabled={!filteredData.length}
+          className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+        >
           <Download className="w-4 h-4" />
           Export
         </button>

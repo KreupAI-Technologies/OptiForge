@@ -23,6 +23,7 @@ import {
   UpdateLeaveApplicationDto,
   LeaveApplicationResponseDto,
 } from '../dto';
+import { LeaveReasonDto, LeaveRemarksDto } from '../dto/leave-action.dto';
 
 @ApiTags('HR - Leave Application')
 @Controller('hr/leave-applications')
@@ -147,8 +148,9 @@ export class LeaveApplicationController {
     status: HttpStatus.OK,
     description: 'Leave application approved successfully',
   })
-  async approve(@Param('id') id: string, @Body() data: { approverId: string; remarks?: string }): Promise<any> {
-    return this.service.approve(id, data.approverId, data.remarks);
+  async approve(@Param('id') id: string, @Body() data: LeaveRemarksDto): Promise<any> {
+    // The approver is the signed-in user, never a body field.
+    return this.service.approve(id, data?.remarks);
   }
 
   @Post(':id/reject')
@@ -158,8 +160,8 @@ export class LeaveApplicationController {
     status: HttpStatus.OK,
     description: 'Leave application rejected successfully',
   })
-  async reject(@Param('id') id: string, @Body() data: { rejectedBy: string; reason: string }): Promise<any> {
-    return this.service.reject(id, data.rejectedBy, data.reason);
+  async reject(@Param('id') id: string, @Body() data: LeaveReasonDto): Promise<any> {
+    return this.service.reject(id, data.reason);
   }
 
   @Post(':id/cancel')
@@ -169,7 +171,7 @@ export class LeaveApplicationController {
     status: HttpStatus.OK,
     description: 'Leave application cancelled successfully',
   })
-  async cancel(@Param('id') id: string, @Body() data: { cancelledBy: string; reason: string }): Promise<any> {
-    return this.service.cancel(id, data.cancelledBy, data.reason);
+  async cancel(@Param('id') id: string, @Body() data: LeaveRemarksDto): Promise<any> {
+    return this.service.cancel(id, data?.reason ?? data?.remarks);
   }
 }

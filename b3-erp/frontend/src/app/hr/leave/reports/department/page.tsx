@@ -1,5 +1,6 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
 import React, { useState, useMemo, useEffect } from 'react';
 import { Building, Users, TrendingUp, Calendar, Download, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '@/components/ui/DataTable';
@@ -253,7 +254,12 @@ export default function DepartmentReportPage() {
             <option value="ytd">Year to Date</option>
             <option value="last_quarter">Last Quarter</option>
           </select>
-          <button className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+          <button
+            type="button"
+            onClick={() => exportToCsv('leave-by-department.csv', departmentData)}
+            disabled={!departmentData.length}
+            className="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+          >
             <Download className="w-4 h-4" />
             Export
           </button>

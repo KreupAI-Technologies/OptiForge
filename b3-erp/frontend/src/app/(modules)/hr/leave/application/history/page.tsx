@@ -13,17 +13,20 @@ import {
     Eye,
     Download
 } from 'lucide-react';
+import Link from 'next/link';
 import { LeaveService } from '@/services/leave.service';
+import { exportToCsv } from '@/lib/export';
 
 const capitalize = (s: string) => s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s;
 
 interface LeaveHistory {
     id: string;
+    uuid: string;
     leaveType: string;
     startDate: string;
     endDate: string;
     days: number;
-    status: 'Approved' | 'Rejected' | 'Pending' | 'Cancelled';
+    status: 'Approved' | 'Rejected' | 'Pending' | 'Cancelled' | 'Draft';
     reason: string;
     appliedDate: string;
     approvedBy: string;
@@ -34,11 +37,27 @@ interface LeaveHistory {
 export default function MyLeaveHistoryPage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
-    const [yearFilter, setYearFilter] = useState('2025');
+    const [yearFilter, setYearFilter] = useState(String(new Date().getFullYear()));
 
     const [leaveHistory, setLeaveHistory] = useState<LeaveHistory[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
+    const [busyId, setBusyId] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+
+    const act = async (id: string, fn: () => Promise<unknown>) => {
+        setBusyId(id);
+        setActionError(null);
+        try {
+            await fn();
+            setReloadKey((k) => k + 1);
+        } catch (e) {
+            setActionError(e instanceof Error ? e.message : 'Action failed');
+        } finally {
+            setBusyId(null);
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
@@ -50,18 +69,21 @@ export default function MyLeaveHistoryPage() {
         (async () => {
             setIsLoading(true); setLoadError(null);
             try {
-                const raw = await LeaveService.getAllLeaveApplicationsRaw();
+                const [raw, types] = await Promise.all([LeaveService.getAllLeaveApplicationsRaw(), LeaveService.getAllLeaveTypesRaw()]);
+                const typeName = new Map((types as any[]).map((t) => [t.id, t.name]));
+                const STATUS: Record<string, LeaveHistory['status']> = { Submitted: 'Pending', 'On Hold': 'Pending' };
                 const mapped: LeaveHistory[] = (raw as any[]).map((r, i) => ({
                     id: String(r?.applicationNumber ?? r?.id ?? i),
-                    leaveType: r?.leaveTypeName ?? r?.leaveType ?? '',
-                    startDate: fmtDate(r?.startDate),
-                    endDate: fmtDate(r?.endDate),
-                    days: r?.totalDays ?? r?.days ?? 0,
-                    status: (capitalize(String(r?.status ?? 'Pending')) as LeaveHistory['status']),
+                    uuid: String(r?.id ?? ''),
+                    leaveType: typeName.get(r?.leaveTypeId) ?? r?.leaveTypeName ?? r?.leaveType ?? '',
+                    startDate: fmtDate(r?.fromDate ?? r?.startDate),
+                    endDate: fmtDate(r?.toDate ?? r?.endDate),
+                    days: Number(r?.totalDays ?? r?.days ?? 0),
+                    status: STATUS[r?.status] ?? (capitalize(String(r?.status ?? 'Pending')) as LeaveHistory['status']),
                     reason: r?.reason ?? '',
-                    appliedDate: fmtDate(r?.appliedAt ?? r?.appliedDate),
-                    approvedBy: r?.approverName ?? r?.approvedBy ?? '',
-                    approvedDate: fmtDate(r?.approvedAt ?? r?.approvedDate),
+                    appliedDate: fmtDate(r?.applicationDate ?? r?.appliedAt ?? r?.appliedDate),
+                    approvedBy: r?.finalApproverName ?? r?.rejectedBy ?? r?.approverName ?? r?.approvedBy ?? '',
+                    approvedDate: fmtDate(r?.finalApprovalDate ?? r?.rejectedDate ?? r?.approvedAt ?? r?.approvedDate),
                     remarks: r?.rejectionReason ?? r?.remarks ?? '',
                 }));
                 if (!cancelled) setLeaveHistory(mapped);
@@ -70,7 +92,7 @@ export default function MyLeaveHistoryPage() {
             } finally { if (!cancelled) setIsLoading(false); }
         })();
         return () => { cancelled = true; };
-    }, []);
+    }, [reloadKey]);
 
     const filteredHistory = leaveHistory.filter(leave => {
         const matchesSearch = leave.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -111,6 +133,7 @@ export default function MyLeaveHistoryPage() {
         <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 p-3">
             <div className="w-full space-y-3">
                 {isLoading && (<div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-300">Loading…</div>)}
+                {actionError && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{actionError}</div>)}
                 {loadError && !isLoading && (<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">{loadError}</div>)}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                     <div>
@@ -120,7 +143,12 @@ export default function MyLeaveHistoryPage() {
                         </h1>
                         <p className="text-gray-400 mt-1">View your past leave requests</p>
                     </div>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                    <button
+                        type="button"
+                        onClick={() => exportToCsv('leave-history.csv', filteredHistory.map(({ uuid: _u, ...r }) => r))}
+                        disabled={!filteredHistory.length}
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 text-white rounded-lg transition-colors"
+                    >
                         <Download className="w-4 h-4" />
                         Export
                     </button>
@@ -168,15 +196,16 @@ export default function MyLeaveHistoryPage() {
                             <option value="Pending">Pending</option>
                             <option value="Rejected">Rejected</option>
                             <option value="Cancelled">Cancelled</option>
+                            <option value="Draft">Draft</option>
                         </select>
                         <select
                             value={yearFilter}
                             onChange={(e) => setYearFilter(e.target.value)}
                             className="px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         >
-                            <option value="2025">2025</option>
-                            <option value="2024">2024</option>
-                            <option value="2023">2023</option>
+                            {[0, 1, 2, 3].map((d) => new Date().getFullYear() + 1 - d).map((y) => (
+                                <option key={y} value={String(y)}>{y}</option>
+                            ))}
                         </select>
                     </div>
                 </div>
@@ -223,11 +252,29 @@ export default function MyLeaveHistoryPage() {
                                         </p>
                                     )}
                                     <div className="flex gap-2 mt-2">
-                                        <button className="flex items-center gap-1 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm">
+                                        <Link href={`/hr/leave/view/${leave.uuid}`} className="flex items-center gap-1 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm">
                                             <Eye className="w-4 h-4" /> View
-                                        </button>
-                                        {leave.status === 'Pending' && (
-                                            <button className="flex items-center gap-1 px-3 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-sm">
+                                        </Link>
+                                        {(leave.status === 'Draft' || leave.status === 'Rejected') && (
+                                            <button
+                                                type="button"
+                                                disabled={busyId === leave.uuid}
+                                                onClick={() => act(leave.uuid, () => LeaveService.submitLeave(leave.uuid))}
+                                                className="flex items-center gap-1 px-3 py-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white rounded text-sm"
+                                            >
+                                                <CheckCircle className="w-4 h-4" /> {leave.status === 'Draft' ? 'Submit' : 'Resubmit'}
+                                            </button>
+                                        )}
+                                        {(leave.status === 'Pending' || leave.status === 'Draft' || (leave.status === 'Approved' && leave.startDate > new Date().toISOString().slice(0, 10))) && (
+                                            <button
+                                                type="button"
+                                                disabled={busyId === leave.uuid}
+                                                onClick={() => {
+                                                    const reason = window.prompt(`Cancel ${leave.id}? Reason (optional):`);
+                                                    if (reason !== null) act(leave.uuid, () => LeaveService.withdrawLeave(leave.uuid, reason || undefined));
+                                                }}
+                                                className="flex items-center gap-1 px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded text-sm"
+                                            >
                                                 <XCircle className="w-4 h-4" /> Cancel
                                             </button>
                                         )}

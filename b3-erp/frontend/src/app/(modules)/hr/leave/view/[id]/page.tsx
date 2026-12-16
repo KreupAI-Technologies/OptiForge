@@ -101,7 +101,7 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
       handoverTo: app.handoverTo ?? '',
       handoverNotes: app.handoverNotes ?? '',
       attachments: Array.isArray(app.attachments)
-        ? app.attachments
+        ? app.attachments.map((a: any) => (typeof a === 'string' ? a : a?.url ?? a?.name ?? '')).filter(Boolean)
         : app.attachmentUrl
           ? [app.attachmentUrl]
           : [],
@@ -540,9 +540,14 @@ export default function ViewLeavePage({ params: paramsPromise }: { params: Promi
                           <FileText className="w-5 h-5 text-blue-600" />
                           <span className="font-semibold text-gray-900">{doc}</span>
                         </div>
-                        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm">
-                          Download
-                        </button>
+                        <a
+                          href={doc}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                        >
+                          Open
+                        </a>
                       </div>
                     ))}
                   </div>

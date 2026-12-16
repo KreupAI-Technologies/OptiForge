@@ -12,7 +12,6 @@
   "app/(modules)/crm/advanced-features/workflow-automation/page.tsx": 1,
   "app/(modules)/crm/contracts/view/[id]/page.tsx": 1,
   "app/(modules)/finance/accounting/add/page.tsx": 1,
-  "app/(modules)/hr/leave/edit/[id]/page.tsx": 1,
   "app/(modules)/inventory/warehouse/locations/page.tsx": 1,
   "app/(modules)/inventory/warehouse/zones/page.tsx": 1,
   "app/(modules)/production/digital-twin/page.tsx": 8,

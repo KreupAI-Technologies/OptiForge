@@ -1,5 +1,7 @@
 'use client';
 
+import { exportToCsv } from '@/lib/export';
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Search, Filter, Download, CalendarDays, CheckCircle, Clock, XCircle, Loader2 } from 'lucide-react';
 import {
@@ -361,7 +363,12 @@ export default function LeavePage() {
             </div>
           </div>
           <div className="flex justify-end mt-4">
-            <button className="flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all">
+            <button
+              type="button"
+              onClick={() => exportToCsv('leave-requests.csv', filteredLeaveRequests)}
+              disabled={!filteredLeaveRequests.length}
+              className="flex items-center px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all disabled:opacity-50"
+            >
               <Download className="w-4 h-4 mr-2" />
               Export Report
             </button>
@@ -434,9 +441,9 @@ export default function LeavePage() {
                       {getStatusBadge(request.status)}
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap text-sm">
-                      <button className="text-blue-600 hover:text-blue-800 font-medium mr-3">
+                      <Link href={`/hr/leave/view/${request.id}`} className="text-blue-600 hover:text-blue-800 font-medium mr-3">
                         View
-                      </button>
+                      </Link>
                       {request.status === 'pending' && (
                         <>
                           <button
