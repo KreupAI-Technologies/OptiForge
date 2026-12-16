@@ -4,8 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Index,
 } from 'typeorm';
 
+@Index('IDX_pm_change_orders_company_project', ['companyId', 'projectId'])
 @Entity('pm_change_orders')
 export class ChangeOrderEntity {
   @PrimaryGeneratedColumn('uuid')

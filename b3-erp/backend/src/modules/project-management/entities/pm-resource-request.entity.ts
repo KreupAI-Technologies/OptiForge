@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  Index,
 } from 'typeorm';
 
 /**
@@ -11,6 +12,7 @@ import {
  * allocation (project_resources) — a request is a pending demand that is later
  * approved and turned into an allocation.
  */
+@Index('IDX_pm_resource_requests_company_status', ['companyId', 'status'])
 @Entity('pm_resource_requests')
 export class PmResourceRequest {
   @PrimaryGeneratedColumn('uuid')
