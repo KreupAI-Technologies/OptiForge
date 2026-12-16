@@ -1,16 +1,14 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
-import { Payment, PaymentStatus } from '../entities/payment.entity';
-import {
-  CreatePaymentDto,
-  UpdatePaymentDto,
-  PaymentResponseDto,
-} from '../dto';
+import { Repository, DataSource, EntityManager } from 'typeorm';
+import { nextSequentialNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { BankAccount } from '../entities/bank-account.entity';
+import { TransactionType } from '../entities/general-ledger.entity';
+import { Payment, PaymentStatus, PaymentType } from '../entities/payment.entity';
+import { LedgerPostingService, PostingLine } from '../posting/ledger-posting.service';
+import { PostingKey } from '../posting/posting-keys';
+import { CreatePaymentDto, UpdatePaymentDto, PaymentResponseDto } from '../dto';
 
 @Injectable()
 export class PaymentService {
@@ -18,24 +16,25 @@ export class PaymentService {
     @InjectRepository(Payment)
     private readonly paymentRepository: Repository<Payment>,
     private readonly dataSource: DataSource,
+    private readonly ledger: LedgerPostingService,
   ) {}
 
   async create(createDto: CreatePaymentDto): Promise<PaymentResponseDto> {
-    const paymentNumber = await this.generatePaymentNumber(
-      createDto.paymentType,
-    );
+    const savedPayment = await this.dataSource.transaction(async (manager) => {
+      const paymentNumber = await this.generatePaymentNumber(manager, createDto.paymentType);
 
-    const payment = this.paymentRepository.create({
-      ...createDto,
-      paymentNumber,
-      baseCurrencyAmount: createDto.amount * (createDto.exchangeRate || 1),
-      status: PaymentStatus.DRAFT,
-      isPosted: false,
-      isReconciled: false,
-      isBounced: false,
+      const payment = manager.create(Payment, {
+        ...createDto,
+        paymentNumber,
+        baseCurrencyAmount: createDto.amount * (createDto.exchangeRate || 1),
+        status: PaymentStatus.DRAFT,
+        isPosted: false,
+        isReconciled: false,
+        isBounced: false,
+      });
+
+      return manager.save(Payment, payment);
     });
-
-    const savedPayment = await this.paymentRepository.save(payment);
     return this.mapToResponseDto(savedPayment);
   }
 
@@ -81,20 +80,22 @@ export class PaymentService {
 
   // Verification queue for the payment-verification page. Aggregates payments
   // into WO/customer-oriented verification records with derived status.
-  async getVerificationQueue(): Promise<Array<{
-    id: string;
-    woNumber: string;
-    customerName: string;
-    totalAmount: number;
-    paidAmount: number;
-    paymentStatus: string;
-    paymentMethod?: string;
-    receiptNumber?: string;
-    status: string;
-    verifiedBy?: string;
-    verificationDate?: string;
-    notes?: string;
-  }>> {
+  async getVerificationQueue(): Promise<
+    Array<{
+      id: string;
+      woNumber: string;
+      customerName: string;
+      totalAmount: number;
+      paidAmount: number;
+      paymentStatus: string;
+      paymentMethod?: string;
+      receiptNumber?: string;
+      status: string;
+      verifiedBy?: string;
+      verificationDate?: string;
+      notes?: string;
+    }>
+  > {
     const payments = await this.paymentRepository
       .createQueryBuilder('payment')
       .orderBy('payment.paymentDate', 'DESC')
@@ -103,16 +104,12 @@ export class PaymentService {
 
     return payments.map((p) => {
       const alloc = Array.isArray(p.invoiceAllocations) ? p.invoiceAllocations : [];
-      const totalAmount = alloc.reduce((s, a) => s + Number(a.invoiceAmount || 0), 0) || Number(p.amount) || 0;
+      const totalAmount =
+        alloc.reduce((s, a) => s + Number(a.invoiceAmount || 0), 0) || Number(p.amount) || 0;
       const paidAmount = Number(p.amount) || 0;
       const isFull = paidAmount >= totalAmount && totalAmount > 0;
-      const paymentStatus = totalAmount === 0
-        ? 'Pending'
-        : isFull
-          ? 'Paid'
-          : paidAmount > 0
-            ? 'Partial'
-            : 'Pending';
+      const paymentStatus =
+        totalAmount === 0 ? 'Pending' : isFull ? 'Paid' : paidAmount > 0 ? 'Partial' : 'Pending';
       const st = p.status;
       const verifStatus =
         st === PaymentStatus.RECONCILED || st === PaymentStatus.PROCESSED
@@ -134,7 +131,9 @@ export class PaymentService {
         receiptNumber: ref || undefined,
         status: verifStatus,
         verifiedBy: p.approvedBy || undefined,
-        verificationDate: p.approvedAt ? new Date(p.approvedAt).toISOString().slice(0, 10) : undefined,
+        verificationDate: p.approvedAt
+          ? new Date(p.approvedAt).toISOString().slice(0, 10)
+          : undefined,
         notes: undefined,
       };
     });
@@ -255,10 +254,7 @@ export class PaymentService {
     return `${currency} ${value.toLocaleString('en-IN')}`;
   }
 
-  async update(
-    id: string,
-    updateDto: UpdatePaymentDto,
-  ): Promise<PaymentResponseDto> {
+  async update(id: string, updateDto: UpdatePaymentDto): Promise<PaymentResponseDto> {
     const payment = await this.paymentRepository.findOne({ where: { id } });
     if (!payment) {
       throw new NotFoundException(`Payment with ID ${id} not found`);
@@ -292,29 +288,91 @@ export class PaymentService {
       throw new NotFoundException(`Payment with ID ${id} not found`);
     }
 
+    if (![PaymentStatus.DRAFT, PaymentStatus.SUBMITTED].includes(payment.status)) {
+      throw new BadRequestException(`Cannot approve a payment in status ${payment.status}`);
+    }
     payment.status = PaymentStatus.APPROVED;
     payment.approvedAt = new Date();
     await this.paymentRepository.save(payment);
     return this.mapToResponseDto(payment);
   }
 
-  async postToGL(id: string): Promise<PaymentResponseDto> {
-    const payment = await this.paymentRepository.findOne({ where: { id } });
-    if (!payment) {
-      throw new NotFoundException(`Payment with ID ${id} not found`);
+  /** Posts an approved payment or receipt to the ledger (GAP-14), exactly once. */
+  async postToGL(id: string, postedBy?: string): Promise<PaymentResponseDto> {
+    const actor = postedBy ?? TenantContext.current()?.username ?? 'system';
+    await this.dataSource.transaction(async (manager) => {
+      const payment = await manager.findOne(Payment, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!payment) {
+        throw new NotFoundException(`Payment with ID ${id} not found`);
+      }
+      if (payment.isPosted) {
+        throw new BadRequestException('Payment already posted');
+      }
+      if (payment.status !== PaymentStatus.APPROVED) {
+        throw new BadRequestException(
+          `Only an approved payment can be posted (this one is ${payment.status})`,
+        );
+      }
+      const journal = await this.ledger.post(manager, {
+        sourceType: 'Payment',
+        sourceId: payment.id,
+        reference: payment.paymentNumber,
+        date: new Date(payment.paymentDate),
+        description: `${payment.paymentType} ${payment.paymentNumber} - ${payment.partyName}`,
+        transactionType:
+          payment.paymentType === PaymentType.RECEIPT
+            ? TransactionType.RECEIPT
+            : TransactionType.PAYMENT,
+        lines: await this.postingLines(manager, payment),
+        postedBy: actor,
+      });
+      await manager.update(
+        Payment,
+        { id },
+        {
+          isPosted: true,
+          journalEntryId: journal.id,
+          postedAt: new Date(),
+          postedBy: actor,
+          status: PaymentStatus.PROCESSED,
+        },
+      );
+    });
+    return this.findOne(id);
+  }
+
+  /** Bank against receivables (receipt) or payables (payment), with TDS on its own account. */
+  async postingLines(manager: EntityManager, payment: Payment): Promise<PostingLine[]> {
+    // Base-currency amounts: the ledger is kept in the company's currency.
+    const rate = Number(payment.exchangeRate || 1);
+    const cash = Number(payment.amount) * rate;
+    const tds = payment.hasTDS ? Number(payment.tdsAmount || 0) * rate : 0;
+    const party = {
+      partyId: payment.partyId,
+      partyName: payment.partyName,
+      partyType: payment.partyType,
+    };
+    const bankAccount = payment.bankAccountId
+      ? await manager.findOne(BankAccount, { where: { id: payment.bankAccountId } })
+      : null;
+    const bank: PostingLine = bankAccount?.glAccountId
+      ? { accountId: bankAccount.glAccountId }
+      : { key: PostingKey.BANK };
+    if (payment.paymentType === PaymentType.RECEIPT) {
+      return [
+        { ...bank, debit: cash, description: `Received from ${payment.partyName}` },
+        { key: PostingKey.TDS_RECEIVABLE, debit: tds, description: 'TDS deducted by customer' },
+        { key: PostingKey.ACCOUNTS_RECEIVABLE, credit: cash + tds, ...party },
+      ];
     }
-
-    if (payment.isPosted) {
-      throw new BadRequestException('Payment already posted');
-    }
-
-    // Placeholder for GL posting logic
-    payment.isPosted = true;
-    payment.postedAt = new Date();
-    payment.status = PaymentStatus.PROCESSED;
-    await this.paymentRepository.save(payment);
-
-    return this.mapToResponseDto(payment);
+    return [
+      { key: PostingKey.ACCOUNTS_PAYABLE, debit: cash + tds, ...party },
+      { ...bank, credit: cash, description: `Paid to ${payment.partyName}` },
+      { key: PostingKey.TDS_PAYABLE, credit: tds, description: 'TDS deducted' },
+    ];
   }
 
   async reconcile(id: string): Promise<PaymentResponseDto> {
@@ -367,25 +425,19 @@ export class PaymentService {
     }
 
     // Only allow refunds on completed/posted payments.
-    const refundable = [
-      PaymentStatus.PROCESSED,
-      PaymentStatus.RECONCILED,
-    ];
+    const refundable = [PaymentStatus.PROCESSED, PaymentStatus.RECONCILED];
     if (!refundable.includes(payment.status)) {
       throw new BadRequestException(
         `Cannot refund a payment in status "${payment.status}". Payment must be processed or reconciled.`,
       );
     }
 
-    const amount =
-      body?.amount != null ? Number(body.amount) : Number(payment.amount);
+    const amount = body?.amount != null ? Number(body.amount) : Number(payment.amount);
     if (isNaN(amount) || amount <= 0) {
       throw new BadRequestException('Refund amount must be a positive number');
     }
     if (amount > Number(payment.amount)) {
-      throw new BadRequestException(
-        'Refund amount cannot exceed the original payment amount',
-      );
+      throw new BadRequestException('Refund amount cannot exceed the original payment amount');
     }
 
     payment.refundAmount = amount;
@@ -398,21 +450,14 @@ export class PaymentService {
     return this.mapToResponseDto(payment);
   }
 
-  async markFailed(
-    id: string,
-    reason?: string,
-  ): Promise<PaymentResponseDto> {
+  async markFailed(id: string, reason?: string): Promise<PaymentResponseDto> {
     const payment = await this.paymentRepository.findOne({ where: { id } });
     if (!payment) {
       throw new NotFoundException(`Payment with ID ${id} not found`);
     }
 
     // Only allow marking as failed from pending/processing states.
-    const failable = [
-      PaymentStatus.DRAFT,
-      PaymentStatus.SUBMITTED,
-      PaymentStatus.APPROVED,
-    ];
+    const failable = [PaymentStatus.DRAFT, PaymentStatus.SUBMITTED, PaymentStatus.APPROVED];
     if (!failable.includes(payment.status)) {
       throw new BadRequestException(
         `Cannot mark a payment in status "${payment.status}" as failed. Payment must be pending or processing.`,
@@ -452,17 +497,18 @@ export class PaymentService {
       bankName: payment.bankName ?? null,
       chequeNumber: payment.chequeNumber ?? null,
       description: payment.description ?? null,
-      refundAmount:
-        payment.refundAmount != null ? Number(payment.refundAmount) : null,
+      refundAmount: payment.refundAmount != null ? Number(payment.refundAmount) : null,
       refundDate: payment.refundDate ?? null,
     };
   }
 
-  private async generatePaymentNumber(paymentType: string): Promise<string> {
+  private generatePaymentNumber(manager: EntityManager, paymentType: string): Promise<string> {
     const prefix = paymentType === 'Receipt' ? 'RCT' : 'PAY';
     const year = new Date().getFullYear();
-    const count = await this.paymentRepository.count();
-    return `${prefix}-${year}-${String(count + 1).padStart(6, '0')}`;
+    return nextSequentialNumber(manager, Payment, 'paymentNumber', {
+      prefix: `${prefix}-${year}-`,
+      width: 6,
+    });
   }
 
   private mapToResponseDto(payment: Payment): PaymentResponseDto {

@@ -342,11 +342,17 @@ export class JournalEntryService {
     return this.findOne(id);
   }
 
-  /** Writes GL lines and marks the journal posted, inside `manager`'s transaction. */
-  private async postWithin(
+  /** Writes GL lines and marks the journal posted, inside `manager`'s transaction (also used by LedgerPostingService). */
+  async postWithin(
     manager: EntityManager,
     journalEntry: JournalEntry,
     postedBy: string,
+    source?: {
+      transactionType: TransactionType;
+      referenceType: string;
+      referenceId: string;
+      referenceNumber: string;
+    },
   ): Promise<void> {
     journalEntry.lines = await manager.find(JournalEntryLine, {
       where: { journalEntryId: journalEntry.id },
@@ -359,16 +365,16 @@ export class JournalEntryService {
         accountId: line.accountId,
         periodId: journalEntry.periodId,
         transactionNumber: await this.generateTransactionNumber(manager),
-        transactionType: TransactionType.JOURNAL_ENTRY,
+        transactionType: source?.transactionType ?? TransactionType.JOURNAL_ENTRY,
         postingDate: journalEntry.postingDate,
         transactionDate: journalEntry.journalDate,
         debitAmount: line.debitAmount,
         creditAmount: line.creditAmount,
         netAmount: line.debitAmount - line.creditAmount,
         description: line.description,
-        referenceNumber: journalEntry.journalNumber,
-        referenceType: 'Journal Entry',
-        referenceId: journalEntry.id,
+        referenceNumber: source?.referenceNumber ?? journalEntry.journalNumber,
+        referenceType: source?.referenceType ?? 'Journal Entry',
+        referenceId: source?.referenceId ?? journalEntry.id,
         costCenter: line.costCenter,
         department: line.department,
         project: line.project,

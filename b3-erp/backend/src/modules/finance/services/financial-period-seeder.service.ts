@@ -8,6 +8,8 @@ import {
   PeriodStatus,
 } from '../entities/financial-period.entity';
 import { CompanySeeder } from '../../../common/seeding';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { Company } from '../../core/entities/company.entity';
 
 interface FinancialYearSeed {
   yearCode: string;
@@ -16,31 +18,48 @@ interface FinancialYearSeed {
   endDate: Date;
   isCurrent: boolean;
   status: PeriodStatus;
+  /** 0-based month the year starts in. */
+  startMonth: number;
 }
 
-const FINANCIAL_YEARS: FinancialYearSeed[] = [
-  {
-    yearCode: 'FY2024-25',
-    yearName: 'Financial Year 2024-2025',
-    startDate: new Date('2024-04-01'),
-    endDate: new Date('2025-03-31'),
-    isCurrent: false,
-    status: PeriodStatus.OPEN,
-  },
-  {
-    yearCode: 'FY2025-26',
-    yearName: 'Financial Year 2025-2026',
-    startDate: new Date('2025-04-01'),
-    endDate: new Date('2026-03-31'),
-    isCurrent: true, // Current FY is ACTIVE
-    status: PeriodStatus.OPEN,
-  },
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
-const MONTH_NAMES = [
-  'April', 'May', 'June', 'July', 'August', 'September',
-  'October', 'November', 'December', 'January', 'February', 'March'
-];
+/**
+ * The previous, current and next financial year around `now`, starting in
+ * `startMonth` (0-based; April, the Indian financial year, by default). Used
+ * to be two fixed years (FY2024-25, FY2025-26), so nothing could be posted
+ * once the calendar moved past March 2026 (GAP-14).
+ */
+export function financialYearsAround(now: Date, startMonth = 3): FinancialYearSeed[] {
+  const currentStart =
+    now.getUTCMonth() >= startMonth ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  return [currentStart - 1, currentStart, currentStart + 1].map((y) => {
+    const crosses = startMonth !== 0;
+    const label = crosses ? `${y}-${String((y + 1) % 100).padStart(2, '0')}` : `${y}`;
+    return {
+      yearCode: `FY${label}`,
+      yearName: crosses ? `Financial Year ${y}-${y + 1}` : `Financial Year ${y}`,
+      startDate: new Date(Date.UTC(y, startMonth, 1)),
+      endDate: new Date(Date.UTC(y + 1, startMonth, 0)),
+      isCurrent: y === currentStart,
+      status: PeriodStatus.OPEN,
+      startMonth,
+    };
+  });
+}
 
 @CompanySeeder('reference', 10)
 @Injectable()
@@ -55,22 +74,24 @@ export class FinancialPeriodSeederService {
   ) {}
 
   /**
-   * Automatically seeds financial periods on module initialization
-   * This is idempotent - only creates periods if none exist
+   * Keeps the previous, current and next financial year open for the company.
+   * Runs at company set-up and on every boot, so a new year appears as the
+   * calendar reaches it; existing years and periods are left as they are.
    */
   async seedCompany(): Promise<void> {
-    this.logger.log('FinancialPeriodSeederService initializing...');
-    try {
-      const existingCount = await this.financialYearRepository.count();
-      if (existingCount === 0) {
-        this.logger.log('No financial years found. Seeding default financial periods...');
-        await this.seed();
-      } else {
-        this.logger.log(`Financial years already has ${existingCount} records. Skipping auto-seed.`);
-      }
-    } catch (error) {
-      this.logger.error(`Failed to auto-seed financial periods: ${error.message}`);
+    await this.seed();
+  }
+
+  /** Month the company's financial year starts in (from its fiscalYearStart; April otherwise). */
+  private async startMonth(): Promise<number> {
+    const companyId = TenantContext.companyId();
+    if (!companyId) {
+      return 3;
     }
+    const company = await this.financialYearRepository.manager.findOne(Company, {
+      where: { id: companyId },
+    });
+    return company?.fiscalYearStart ? new Date(company.fiscalYearStart).getUTCMonth() : 3;
   }
 
   /**
@@ -93,7 +114,7 @@ export class FinancialPeriodSeederService {
     };
 
     try {
-      for (const fyData of FINANCIAL_YEARS) {
+      for (const fyData of financialYearsAround(new Date(), await this.startMonth())) {
         try {
           // Check if financial year already exists
           const existingYear = await this.financialYearRepository.findOne({
@@ -114,7 +135,7 @@ export class FinancialPeriodSeederService {
             endDate: fyData.endDate,
             isCurrent: fyData.isCurrent,
             status: fyData.status,
-            description: `Indian Financial Year from April to March`,
+            description: `Financial year from ${MONTH_NAMES[fyData.startMonth]}`,
             createdBy: 'SYSTEM',
           });
 
@@ -125,7 +146,6 @@ export class FinancialPeriodSeederService {
           // Create monthly periods for this financial year
           const periodsCreated = await this.createMonthlyPeriods(savedYear, fyData);
           result.periodsCreated += periodsCreated;
-
         } catch (error) {
           this.logger.error(`Error creating financial year ${fyData.yearCode}: ${error.message}`);
           result.errors++;
@@ -152,25 +172,21 @@ export class FinancialPeriodSeederService {
   ): Promise<number> {
     let periodsCreated = 0;
     const currentDate = new Date();
-    const startYear = fyData.startDate.getFullYear();
+    const startYear = fyData.startDate.getUTCFullYear();
 
     for (let i = 0; i < 12; i++) {
-      // Calculate the month (April = 3 in 0-indexed, then May = 4, etc.)
-      const monthIndex = (3 + i) % 12; // 3=April, 4=May, ... 11=December, 0=January, 1=February, 2=March
-      const year = monthIndex >= 3 ? startYear : startYear + 1; // April-Dec = startYear, Jan-Mar = startYear+1
+      const monthIndex = (fyData.startMonth + i) % 12;
+      const year = monthIndex >= fyData.startMonth ? startYear : startYear + 1;
 
       const periodNumber = i + 1; // 1-12
       const periodCode = `${financialYear.yearCode}-P${String(periodNumber).padStart(2, '0')}`;
-      const periodName = `${MONTH_NAMES[i]} ${year}`;
+      const periodName = `${MONTH_NAMES[monthIndex]} ${year}`;
 
-      // Calculate start and end dates for the month
-      const startDate = new Date(year, monthIndex, 1);
-      const endDate = new Date(year, monthIndex + 1, 0); // Last day of month
+      const startDate = new Date(Date.UTC(year, monthIndex, 1));
+      const endDate = new Date(Date.UTC(year, monthIndex + 1, 0)); // Last day of month
 
       // Determine if this is the current period
-      const isCurrent = fyData.isCurrent &&
-        currentDate >= startDate &&
-        currentDate <= endDate;
+      const isCurrent = fyData.isCurrent && currentDate >= startDate && currentDate <= endDate;
 
       try {
         // Check if period already exists

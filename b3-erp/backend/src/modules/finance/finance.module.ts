@@ -111,6 +111,10 @@ import {
 import { BankReconciliationService } from './services/bank-reconciliation.service';
 import { ConsolidationService } from './services/consolidation.service';
 import { FinanceSeederService } from './services/finance-seeder.service';
+import { LedgerPostingService } from './posting/ledger-posting.service';
+import { PostingAccount } from './posting/posting-account.entity';
+import { PostingAccountsController } from './posting/posting-accounts.controller';
+import { PostingAccountsService } from './posting/posting-accounts.service';
 import { AdvancedAnalyticsService } from './services/advanced-analytics.service';
 import { ApVendorAccountService } from './services/ap-vendor-account.service';
 import { ArCustomerAccountService } from './services/ar-customer-account.service';
@@ -141,6 +145,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     TypeOrmModule.forFeature([
       // Core Accounting
       ChartOfAccounts,
+      PostingAccount,
       GeneralLedger,
       Company,
 
@@ -239,6 +244,7 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     NotificationsModule,
   ],
   controllers: [
+    PostingAccountsController,
     ChartOfAccountsController,
     ChartOfAccountsSeederController,
     JournalEntryController,
@@ -272,6 +278,8 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     ChartOfAccountsService,
     ChartOfAccountsSeederService,
     JournalEntryService,
+    LedgerPostingService,
+    PostingAccountsService,
     InvoiceService,
     PaymentService,
     FinancialReportsService,
@@ -308,6 +316,8 @@ import { ProfitLossExportController } from './controllers/profit-loss-export.con
     ChartOfAccountsService,
     ChartOfAccountsSeederService,
     JournalEntryService,
+    LedgerPostingService,
+    PostingAccountsService,
     InvoiceService,
     PaymentService,
     FinancialReportsService,

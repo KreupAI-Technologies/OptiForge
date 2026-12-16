@@ -1,6 +1,10 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { TransactionType } from '../../finance/entities/general-ledger.entity';
+import { LedgerPostingService } from '../../finance/posting/ledger-posting.service';
+import { PostingKey } from '../../finance/posting/posting-keys';
 import { GoodsReceipt, GRNStatus } from '../entities/goods-receipt.entity';
 import { GoodsReceiptItem, GRNItemStatus } from '../entities/goods-receipt-item.entity';
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
@@ -17,7 +21,9 @@ export class GoodsReceiptService {
     @InjectRepository(PurchaseInvoice)
     private readonly invoiceRepository: Repository<PurchaseInvoice>,
     private readonly eventBus: EventBusService,
-  ) { }
+    private readonly dataSource: DataSource,
+    private readonly ledger: LedgerPostingService,
+  ) {}
 
   async create(createDto: CreateGoodsReceiptDto): Promise<GoodsReceiptResponseDto> {
     const grnNumber = await this.generateGRNNumber();
@@ -32,12 +38,13 @@ export class GoodsReceiptService {
     const savedGRN = await this.grnRepository.save(grn);
 
     // Create GRN items
-    const grnItems = createDto.items.map((item: any) =>
-      this.grnItemRepository.create({
-        goodsReceiptId: savedGRN.id,
-        ...item,
-        status: GRNItemStatus.PENDING_INSPECTION,
-      } as any) as unknown as GoodsReceiptItem
+    const grnItems = createDto.items.map(
+      (item: any) =>
+        this.grnItemRepository.create({
+          goodsReceiptId: savedGRN.id,
+          ...item,
+          status: GRNItemStatus.PENDING_INSPECTION,
+        } as any) as unknown as GoodsReceiptItem,
     );
 
     await this.grnItemRepository.save(grnItems);
@@ -50,7 +57,7 @@ export class GoodsReceiptService {
       poNumber: savedGRN.purchaseOrderNumber,
       vendorId: savedGRN.vendorId,
       warehouseId: savedGRN.warehouseId,
-      items: grnItems.map(item => ({
+      items: grnItems.map((item) => ({
         itemId: item.itemId,
         itemName: item.itemName,
         orderedQty: item.orderedQuantity,
@@ -69,7 +76,7 @@ export class GoodsReceiptService {
     const grns = await this.grnRepository.find({
       order: { createdAt: 'DESC' },
     });
-    return grns.map(grn => this.mapToResponse(grn));
+    return grns.map((grn) => this.mapToResponse(grn));
   }
 
   async findOne(id: string): Promise<GoodsReceiptResponseDto> {
@@ -116,22 +123,63 @@ export class GoodsReceiptService {
     return this.mapToResponse(updated);
   }
 
+  /**
+   * Books accepted goods into stock value (GAP-14): Dr Inventory, Cr Goods
+   * Received Not Invoiced at the purchase price, in the same transaction that
+   * marks the receipt posted. The supplier invoice later clears GRNI.
+   */
   async postToInventory(id: string): Promise<GoodsReceiptResponseDto> {
-    const grn = await this.grnRepository.findOne({ where: { id } });
-    if (!grn) {
-      throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
-    }
-
-    if (!grn.qualityCheckPassed) {
-      throw new BadRequestException('Quality check must pass before posting to inventory');
-    }
-
-    grn.isPostedToInventory = true;
-    grn.inventoryPostedAt = new Date();
-    grn.status = GRNStatus.POSTED;
-
-    const updated = await this.grnRepository.save(grn);
-    return this.mapToResponse(updated);
+    const actor = TenantContext.current()?.username ?? 'system';
+    await this.dataSource.transaction(async (manager) => {
+      const grn = await manager.findOne(GoodsReceipt, {
+        where: { id },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!grn) {
+        throw new NotFoundException(`Goods Receipt with ID ${id} not found`);
+      }
+      if (grn.isPostedToInventory) {
+        throw new BadRequestException('Goods receipt is already posted');
+      }
+      if (!grn.qualityCheckPassed) {
+        throw new BadRequestException('Quality check must pass before posting to inventory');
+      }
+      const items = await manager.find(GoodsReceiptItem, { where: { goodsReceiptId: id } });
+      const value = (i: GoodsReceiptItem) =>
+        Number(i.acceptedQuantity ?? 0) * Number(i.unitPrice ?? 0);
+      const total = items.reduce((sum, i) => sum + value(i), 0);
+      if (total > 0) {
+        const party = { partyId: grn.vendorId, partyName: grn.vendorName, partyType: 'Vendor' };
+        await this.ledger.post(manager, {
+          sourceType: 'Goods Receipt',
+          sourceId: grn.id,
+          reference: grn.grnNumber,
+          date: new Date(grn.grnDate ?? Date.now()),
+          description: `Goods receipt ${grn.grnNumber} - ${grn.vendorName ?? ''}`.trim(),
+          transactionType: TransactionType.INVENTORY,
+          lines: [
+            ...items.map((i) => ({
+              key: PostingKey.INVENTORY,
+              debit: value(i),
+              description: `${i.itemCode ?? ''} ${i.itemName ?? ''} x ${i.acceptedQuantity}`.trim(),
+              project: i.project ?? undefined,
+            })),
+            { key: PostingKey.GRNI, credit: total, ...party },
+          ],
+          postedBy: actor,
+        });
+      }
+      await manager.update(
+        GoodsReceipt,
+        { id },
+        {
+          isPostedToInventory: true,
+          inventoryPostedAt: new Date(),
+          status: GRNStatus.POSTED,
+        },
+      );
+    });
+    return this.findOne(id);
   }
 
   async matchInvoice(
@@ -177,13 +225,10 @@ export class GoodsReceiptService {
 
   async getPendingReceipts(): Promise<any[]> {
     const grns = await this.grnRepository.find({
-      where: [
-        { status: GRNStatus.QUALITY_CHECK_PENDING },
-        { status: GRNStatus.DRAFT },
-      ],
+      where: [{ status: GRNStatus.QUALITY_CHECK_PENDING }, { status: GRNStatus.DRAFT }],
     });
 
-    return grns.map(grn => ({
+    return grns.map((grn) => ({
       id: grn.id,
       grnNumber: grn.grnNumber,
       grnDate: grn.grnDate,

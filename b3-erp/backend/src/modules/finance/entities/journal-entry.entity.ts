@@ -21,6 +21,7 @@ export enum JournalStatus {
 }
 
 @Unique('UQ_journal_entries_company_journalNumber', ['companyId', 'journalNumber'])
+@Unique('UQ_journal_entries_company_source', ['companyId', 'sourceType', 'sourceId'])
 @Entity('journal_entries')
 export class JournalEntry {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -59,6 +60,13 @@ export class JournalEntry {
 
   @Column({ nullable: true, length: 100 })
   referenceNumber: string;
+
+  /** Document an automatic posting came from (e.g. 'Invoice'); one entry per document (GAP-14). */
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  sourceType: string | null;
+
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  sourceId: string | null;
 
   @Column({
     type: 'enum',
