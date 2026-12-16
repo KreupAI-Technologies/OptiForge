@@ -31,7 +31,6 @@
   "app/(modules)/project-management/resources/page.tsx": 1,
   "app/(modules)/project-management/wbs/page.tsx": 8,
   "app/(modules)/sales/orders/create/page.tsx": 1,
-  "app/hr/payroll/tax/reports/page.tsx": 1,
   "components/cpq/PlaybookModals.tsx": 1,
   "components/cpq/QuestionnaireModals.tsx": 1,
   "components/cpq/RecommendationModals.tsx": 2,
