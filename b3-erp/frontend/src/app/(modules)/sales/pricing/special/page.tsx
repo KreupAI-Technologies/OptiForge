@@ -4,6 +4,23 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Star, Building2, TrendingDown, Package, Calendar, Award } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import apiClient from '@/lib/api-client'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+
+const SPECIAL_FIELDS: Field[] = [
+  { key: 'customerName', label: 'Customer', required: true, help: 'As named on the customer master' },
+  { key: 'customerType', label: 'Customer type', type: 'select', required: true, options: ['contractor', 'dealer', 'builder', 'vip', 'institutional'].map((v) => ({ value: v, label: v })) },
+  { key: 'productCode', label: 'Product code', required: true, help: 'Must match the price list' },
+  { key: 'productName', label: 'Product name' },
+  { key: 'category', label: 'Category' },
+  { key: 'standardPrice', label: 'Standard price ₹', type: 'number', required: true, min: 0 },
+  { key: 'specialPrice', label: 'Special price ₹', type: 'number', required: true, min: 0.01 },
+  { key: 'minOrderQty', label: 'Minimum order qty', type: 'number', min: 0, step: 1 },
+  { key: 'validFrom', label: 'Valid from', type: 'date', required: true },
+  { key: 'validTo', label: 'Valid to', type: 'date', required: true },
+  { key: 'contractRef', label: 'Contract reference', wide: true },
+]
 
 interface SpecialPrice {
   id: string
@@ -33,6 +50,21 @@ export default function SpecialPricingPage() {
   const [specialPrices, setSpecialPrices] = useState<SpecialPrice[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: SpecialPrice } | null>(null)
+  const [viewing, setViewing] = useState<SpecialPrice | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const approve = async (p: SpecialPrice) => {
+    setActionError(null)
+    try {
+      await apiClient.post(`/sales/pricing/special/${p.id}/approve`, {})
+      setReloadKey((k) => k + 1)
+    } catch (err: any) {
+      const m = err?.response?.data?.message
+      setActionError(Array.isArray(m) ? m.join('; ') : m || err?.message || 'Could not approve')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -69,7 +101,7 @@ export default function SpecialPricingPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const customerTypes = ['all', 'contractor', 'dealer', 'builder', 'vip', 'institutional']
 
@@ -135,7 +167,7 @@ export default function SpecialPricingPage() {
     <div className="w-full h-full px-4 py-2">
       {/* Inline Header */}
       <div className="flex items-center justify-end mb-3">
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Create Special Price
         </button>
@@ -317,10 +349,15 @@ export default function SpecialPricingPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <button onClick={() => setViewing(price)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                   View Contract
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                {price.status === 'pending_approval' && (
+                  <button onClick={() => approve(price)} className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                    Approve
+                  </button>
+                )}
+                <button onClick={() => setDialog({ row: price })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   Edit
                 </button>
               </div>
@@ -334,6 +371,39 @@ export default function SpecialPricingPage() {
           <Award className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No special pricing found matching your criteria</p>
         </div>
+      )}
+      {actionError && <p className="mt-2 text-sm text-red-600">{actionError}</p>}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit special price for ${dialog.row.customerName}` : 'New special price'}
+          subtitle="New and repriced contract prices need approval before quotations use them"
+          fields={SPECIAL_FIELDS}
+          initial={dialog.row ?? { customerType: 'dealer', validFrom: new Date().toISOString().slice(0, 10) }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (dialog.row) await salesConfigService.updateSpecialPrice(dialog.row.id, values)
+            else await salesConfigService.createSpecialPrice(values)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {viewing && (
+        <ViewDialog title={`${viewing.customerName}: ${viewing.productName || viewing.productCode}`} subtitle={viewing.contractRef || 'No contract reference'} onClose={() => setViewing(null)}>
+          <DetailRows
+            rows={[
+              ['Customer type', viewing.customerType],
+              ['Product', `${viewing.productCode} ${viewing.productName}`],
+              ['Standard price', `₹${viewing.standardPrice.toLocaleString('en-IN')}`],
+              ['Special price', `₹${viewing.specialPrice.toLocaleString('en-IN')} (${viewing.discountPercent}% off)`],
+              ['Minimum order qty', viewing.minOrderQty || ''],
+              ['Valid', `${String(viewing.validFrom).slice(0, 10)} to ${String(viewing.validTo).slice(0, 10)}`],
+              ['Status', viewing.status.replace(/_/g, ' ')],
+              ['Approved by', viewing.approvedBy],
+              ['Orders', viewing.orderCount],
+            ]}
+          />
+        </ViewDialog>
       )}
     </div>
   )

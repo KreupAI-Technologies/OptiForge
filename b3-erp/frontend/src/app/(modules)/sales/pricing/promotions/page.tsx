@@ -4,6 +4,36 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Plus, Search, Filter, Megaphone, Gift, Sparkles, Calendar, Package, Target, TrendingUp, Users } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { salesConfigService } from '@/services/sales-config.service'
+import apiClient from '@/lib/api-client'
+import RecordDialog, { Field } from '@/components/sales/RecordDialog'
+import ViewDialog, { DetailRows } from '@/components/sales/ViewDialog'
+
+const PROMO_FIELDS: Field[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'code', label: 'Promo code' },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: ['festival', 'clearance', 'combo', 'seasonal', 'launch', 'bundle'].map((v) => ({ value: v, label: v })) },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['scheduled', 'active', 'paused', 'ended'].map((v) => ({ value: v, label: v })), help: 'Pricing applies active and scheduled promotions within their dates' },
+  { key: 'discountType', label: 'Discount type', type: 'select', required: true, options: [{ value: 'percentage', label: 'Percentage' }, { value: 'fixed', label: 'Fixed amount' }] },
+  { key: 'discountValue', label: 'Discount value', type: 'number', required: true, min: 0 },
+  { key: 'startDate', label: 'Starts', type: 'date', required: true },
+  { key: 'endDate', label: 'Ends', type: 'date', required: true },
+  { key: 'minPurchase', label: 'Minimum line value ₹', type: 'number', min: 0 },
+  { key: 'maxDiscount', label: 'Maximum discount ₹', type: 'number', min: 0 },
+  { key: 'category', label: 'Category', help: 'Applies to this price-list category when no products are listed' },
+  { key: 'targetAudience', label: 'Target audience' },
+  { key: 'targetCount', label: 'Target claims', type: 'number', min: 0, step: 1 },
+  { key: 'applicableProducts', label: 'Product codes', type: 'list', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+]
+
+interface Performance {
+  from: string
+  to: string
+  orders: number
+  units: number
+  revenue: number
+  products: { code: string; name: string; units: number; revenue: number }[]
+}
 
 interface Promotion {
   id: string
@@ -35,6 +65,20 @@ export default function PromotionsPage() {
   const [promotions, setPromotions] = useState<Promotion[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [dialog, setDialog] = useState<{ row?: Promotion } | null>(null)
+  const [analytics, setAnalytics] = useState<{ promo: Promotion; data?: Performance; error?: string } | null>(null)
+
+  const openAnalytics = async (promo: Promotion) => {
+    setAnalytics({ promo })
+    try {
+      const res = await apiClient.get<Performance>(`/sales/pricing/promotions/${promo.id}/performance`)
+      setAnalytics({ promo, data: res.data })
+    } catch (err: any) {
+      const m = err?.response?.data?.message
+      setAnalytics({ promo, error: (Array.isArray(m) ? m.join('; ') : m) || err?.message || 'Could not load the analytics' })
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -73,7 +117,7 @@ export default function PromotionsPage() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [reloadKey])
 
   const promotionTypes = ['all', 'festival', 'clearance', 'combo', 'seasonal', 'launch']
 
@@ -145,7 +189,7 @@ export default function PromotionsPage() {
     <div className="w-full h-full px-4 py-2">
       {/* Inline Header */}
       <div className="flex items-center justify-end mb-3">
-        <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+        <button onClick={() => setDialog({})} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2">
           <Plus className="h-5 w-5" />
           Create Promotion
         </button>
@@ -349,10 +393,10 @@ export default function PromotionsPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
+                <button onClick={() => openAnalytics(promo)} className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50">
                   View Analytics
                 </button>
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <button onClick={() => setDialog({ row: promo })} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                   Edit Campaign
                 </button>
               </div>
@@ -366,6 +410,62 @@ export default function PromotionsPage() {
           <Megaphone className="h-12 w-12 text-gray-400 mb-2" />
           <p className="text-gray-600">No promotions found matching your criteria</p>
         </div>
+      )}
+      {dialog && (
+        <RecordDialog
+          title={dialog.row ? `Edit ${dialog.row.name}` : 'New promotion'}
+          fields={PROMO_FIELDS}
+          initial={dialog.row ?? { type: 'seasonal', status: 'scheduled', discountType: 'percentage' }}
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            if (values.startDate && values.endDate && values.endDate < values.startDate) throw new Error('The promotion must end on or after it starts')
+            if (values.discountType === 'percentage' && Number(values.discountValue) > 100) throw new Error('A percentage discount cannot exceed 100%')
+            if (dialog.row) await salesConfigService.updatePromotion(dialog.row.id, values)
+            else await salesConfigService.createPromotion(values)
+            setDialog(null)
+            setReloadKey((k) => k + 1)
+          }}
+        />
+      )}
+      {analytics && (
+        <ViewDialog title={`${analytics.promo.name}: performance`} subtitle="Booked orders for the promoted products during the promotion" onClose={() => setAnalytics(null)} wide>
+          {analytics.error ? (
+            <p className="text-red-600">{analytics.error}</p>
+          ) : !analytics.data ? (
+            <p className="text-gray-500">Loading…</p>
+          ) : (
+            <>
+              <DetailRows
+                rows={[
+                  ['Period', `${analytics.data.from} to ${analytics.data.to}`],
+                  ['Orders', analytics.data.orders],
+                  ['Units', analytics.data.units.toLocaleString('en-IN')],
+                  ['Net sales', `₹${analytics.data.revenue.toLocaleString('en-IN')}`],
+                ]}
+              />
+              {analytics.data.products.length > 0 && (
+                <table className="w-full text-sm mt-4">
+                  <thead>
+                    <tr className="text-left text-gray-500">
+                      <th className="py-1">Product</th>
+                      <th className="py-1 text-right">Units</th>
+                      <th className="py-1 text-right">Net sales</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analytics.data.products.map((p) => (
+                      <tr key={p.code} className="border-t">
+                        <td className="py-1">{p.code} {p.name}</td>
+                        <td className="py-1 text-right">{p.units.toLocaleString('en-IN')}</td>
+                        <td className="py-1 text-right">₹{p.revenue.toLocaleString('en-IN')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </>
+          )}
+        </ViewDialog>
       )}
     </div>
   )
