@@ -10,6 +10,10 @@ import { OrderStatus } from '../../src/modules/sales/entities/order.entity';
 import { OrderService } from '../../src/modules/sales/services/order.service';
 import { AppDocument, AppDocumentCounter, DocumentStore } from '../../src/common/persistence';
 import { RFPService } from '../../src/modules/sales/rfp.service';
+import { QuotationService } from '../../src/modules/sales/services/quotation.service';
+import { Quotation, QuotationItem, QuotationStatus } from '../../src/modules/sales/entities/quotation.entity';
+import { Item } from '../../src/modules/core/entities/item.entity';
+import { TaxMaster } from '../../src/modules/finance/entities/tax.entity';
 import { BidStatus, RFPPriority, RFPStatus, RFPType } from '../../src/modules/sales/entities/rfp.entity';
 
 /**
@@ -31,6 +35,7 @@ describePg('Sales order fulfilment', () => {
   let prisma: PrismaService;
   let orders: OrderService;
   let rfps: RFPService;
+  let quotes: QuotationService;
   let n = 0;
   const url = () => {
     const u = new URL(baseUrl!);
@@ -93,6 +98,14 @@ describePg('Sales order fulfilment', () => {
     rfps = new RFPService(
       events,
       new DocumentStore(ds.getRepository(AppDocument), ds.getRepository(AppDocumentCounter)),
+      orders,
+    );
+    quotes = new QuotationService(
+      ds.getRepository(Quotation),
+      ds.getRepository(QuotationItem),
+      ds.getRepository(Item),
+      ds.getRepository(TaxMaster),
+      {} as any,
       orders,
     );
   });
@@ -241,5 +254,51 @@ describePg('Sales order fulfilment', () => {
     expect(declined.bidStatus).toBe(BidStatus.NO_BID);
     await expect(as(() => rfps.submitBid(b.id, { prices: { [b.items[0].id]: 1 } }))).rejects.toThrow(/no bid/);
     expect((await as(() => rfps.findAll({ bidStatus: 'lost,no_bid' }))).map((r) => r.id).sort()).toEqual([a.id, b.id].sort());
+  });
+  const quote = (validUntil = '2099-12-31') =>
+    as(() =>
+      quotes.create({
+        customerId: '33333333-3333-4333-8333-333333333333',
+        customerName: 'Hotel Grand',
+        quotationDate: new Date().toISOString().slice(0, 10),
+        validUntil,
+        currency: 'INR',
+        paymentTerms: 'Net 15',
+        items: [
+          { productId: '44444444-4444-4444-8444-444444444444', productCode: 'TBL', productName: 'Work table', quantity: 3, unitPrice: 20000, discountPercentage: 5, taxRate: 18 },
+        ],
+      } as any),
+    );
+
+  it('runs a quotation from draft to a converted sales order', async () => {
+    const q = await quote();
+    // No cost on file, so the margin is healthy (100%) and it goes straight out.
+    await expect(as(() => quotes.accept(q.id))).rejects.toThrow(/draft; you cannot accept/);
+    const sent = await as(() => quotes.send(q.id));
+    expect(sent.status).toBe(QuotationStatus.SENT);
+    await expect(as(() => quotes.update(q.id, { ...q, items: [] } as any))).rejects.toThrow(/only drafts can be edited/);
+    await as(() => quotes.accept(q.id, { customerReference: 'HG-77' }));
+    const { orderId, orderNumber, quotation } = await as(() => quotes.convert(q.id));
+    expect(quotation.status).toBe(QuotationStatus.CONVERTED);
+    expect(quotation.convertedToOrderId).toBe(orderId);
+    expect(orderNumber).toBeTruthy();
+    const order = await as(() => orders.findOne(orderId));
+    expect(order).toMatchObject({ status: OrderStatus.DRAFT, quotationId: q.id, customerName: 'Hotel Grand' });
+    expect(order.items[0]).toMatchObject({ quantity: 3, unitPrice: 20000, discount: 5, taxRate: 18 });
+    await expect(as(() => quotes.convert(q.id))).rejects.toThrow(/only accepted/);
+  });
+
+  it('expires lapsed quotations and revises them into a new draft', async () => {
+    const q = await quote();
+    await as(() => quotes.send(q.id));
+    await ds.query(`UPDATE sales_quotations SET "validUntil" = current_date - 1 WHERE id = $1`, [q.id]);
+    const expired = await as(() => quotes.findAll({ status: 'Expired' }));
+    expect(expired.map((x) => x.id)).toContain(q.id);
+    const rev = await as(() => quotes.revise(q.id));
+    expect(rev).toMatchObject({ status: QuotationStatus.DRAFT, revision: 2, quotationNumber: `${q.quotationNumber}-R2` });
+    expect(rev.items).toHaveLength(1);
+    await expect(as(() => quotes.reject(rev.id, 'x'))).rejects.toThrow(/draft; you cannot reject/);
+    const dup = await as(() => quotes.duplicate(rev.id));
+    expect(dup.quotationNumber).not.toBe(rev.quotationNumber);
   });
 });
