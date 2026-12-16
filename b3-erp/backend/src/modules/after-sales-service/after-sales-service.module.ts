@@ -20,6 +20,7 @@ import { SlaPolicy } from './entities/sla-policy.entity';
 import { FieldServiceJobRecord } from './entities/field-service-job.entity';
 import { Technician } from './entities/technician.entity';
 import { WarrantyRecord } from './entities/warranty-record.entity';
+import { InstallationRecord } from './entities/installation-record.entity';
 import { WarrantyClaimRecord } from './entities/warranty-claim-record.entity';
 import { ServiceContractRecord } from './entities/service-contract-record.entity';
 import { ServiceInvoiceRecord } from './entities/service-invoice-record.entity';
@@ -98,6 +99,7 @@ import { AfterSalesController } from './after-sales.controller';
       FieldServiceJobRecord,
       Technician,
       WarrantyRecord,
+      InstallationRecord,
       WarrantyClaimRecord,
       ServiceContractRecord,
       ServiceInvoiceRecord,

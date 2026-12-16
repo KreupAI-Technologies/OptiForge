@@ -1,169 +1,90 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+  CancelInstallationDto,
+  CompleteInstallationDto,
+  CreateInstallationDto,
+  HandoverInstallationDto,
+  InstallationProgressDto,
+  ScheduleInstallationDto,
+  SiteSurveyDto,
+  UpdateInstallationDto,
+} from '../dto/installation.dto';
 import { InstallationsService } from './installations.service';
-import { CreateInstallationJobDto } from '../dto/create-installation-job.dto';
-import { UpdateInstallationJobDto } from '../dto/update-installation-job.dto';
 
+/** Equipment installations. The acting user always comes from the session. */
 @Controller('after-sales/installations')
 export class InstallationsController {
-  constructor(private readonly installationsService: InstallationsService) {}
+  constructor(private readonly service: InstallationsService) {}
 
   @Post()
-  create(@Body() createInstallationJobDto: CreateInstallationJobDto) {
-    return this.installationsService.create(createInstallationJobDto);
+  create(@Body() body: CreateInstallationDto) {
+    return this.service.create(body);
   }
 
+  /** status: comma separated; from/to (YYYY-MM-DD) filter the scheduled date. */
   @Get()
   findAll(
     @Query('status') status?: string,
     @Query('customerId') customerId?: string,
-    @Query('teamLeaderId') teamLeaderId?: string,
+    @Query('search') search?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
   ) {
-    return this.installationsService.findAll({
-      status,
-      customerId,
-      teamLeaderId,
-    });
-  }
-
-  @Get('scheduled')
-  getScheduledJobs(@Query('startDate') startDate?: string, @Query('endDate') endDate?: string) {
-    return this.installationsService.getScheduledJobs(
-      startDate ? new Date(startDate) : undefined,
-      endDate ? new Date(endDate) : undefined,
-    );
+    return this.service.findAll({ status, customerId, search, from, to });
   }
 
   @Get('statistics')
-  getStatistics() {
-    return this.installationsService.getStatistics();
+  statistics() {
+    return this.service.statistics();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.installationsService.findOne(id);
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateInstallationJobDto: UpdateInstallationJobDto,
-  ) {
-    return this.installationsService.update(id, updateInstallationJobDto);
+  update(@Param('id') id: string, @Body() body: UpdateInstallationDto) {
+    return this.service.update(id, body);
   }
 
   @Post(':id/site-survey')
-  completeSiteSurvey(
-    @Param('id') id: string,
-    @Body()
-    surveyData: {
-      surveyedBy: string;
-      siteReadiness: Record<string, any>;
-      recommendations: string[];
-    },
-  ) {
-    return this.installationsService.completeSiteSurvey(
-      id,
-      surveyData.surveyedBy,
-      surveyData.siteReadiness,
-      surveyData.recommendations,
-    );
+  siteSurvey(@Param('id') id: string, @Body() body: SiteSurveyDto) {
+    return this.service.siteSurvey(id, body);
   }
 
   @Post(':id/schedule')
-  scheduleInstallation(
-    @Param('id') id: string,
-    @Body()
-    scheduleData: {
-      scheduledDate: Date;
-      estimatedDuration: number;
-      teamLeaderId: string;
-      teamLeaderName: string;
-      teamMembers: string[];
-      updatedBy: string;
-    },
-  ) {
-    return this.installationsService.scheduleInstallation(
-      id,
-      scheduleData.scheduledDate,
-      scheduleData.estimatedDuration,
-      scheduleData.teamLeaderId,
-      scheduleData.teamLeaderName,
-      scheduleData.teamMembers,
-      scheduleData.updatedBy,
-    );
+  schedule(@Param('id') id: string, @Body() body: ScheduleInstallationDto) {
+    return this.service.schedule(id, body);
   }
 
   @Post(':id/start')
-  startInstallation(
-    @Param('id') id: string,
-    @Body() body: { startedBy: string },
-  ) {
-    return this.installationsService.startInstallation(id, body.startedBy);
+  start(@Param('id') id: string) {
+    return this.service.start(id);
+  }
+
+  @Post(':id/progress')
+  progress(@Param('id') id: string, @Body() body: InstallationProgressDto) {
+    return this.service.progress(id, body);
   }
 
   @Post(':id/complete')
-  completeInstallation(
-    @Param('id') id: string,
-    @Body()
-    completionData: {
-      completedBy: string;
-      testResults?: Record<string, any>;
-      commissioningNotes?: string;
-      trainingProvided?: boolean;
-      documentationHandedOver?: string[];
-    },
-  ) {
-    return this.installationsService.completeInstallation(
-      id,
-      completionData.completedBy,
-      completionData.testResults,
-      completionData.commissioningNotes,
-      completionData.trainingProvided,
-      completionData.documentationHandedOver,
-    );
+  complete(@Param('id') id: string, @Body() body: CompleteInstallationDto) {
+    return this.service.complete(id, body);
   }
 
   @Post(':id/handover')
-  handoverToCustomer(
-    @Param('id') id: string,
-    @Body()
-    handoverData: {
-      customerSignature: string;
-      customerFeedback?: string;
-      handedOverBy: string;
-    },
-  ) {
-    return this.installationsService.handoverToCustomer(
-      id,
-      handoverData.customerSignature,
-      handoverData.customerFeedback,
-      handoverData.handedOverBy,
-    );
+  handover(@Param('id') id: string, @Body() body: HandoverInstallationDto) {
+    return this.service.handover(id, body);
   }
 
   @Post(':id/cancel')
-  cancelInstallation(
-    @Param('id') id: string,
-    @Body() body: { cancellationReason: string; cancelledBy: string },
-  ) {
-    return this.installationsService.cancelInstallation(
-      id,
-      body.cancellationReason,
-      body.cancelledBy,
-    );
+  cancel(@Param('id') id: string, @Body() body: CancelInstallationDto) {
+    return this.service.cancel(id, body);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.installationsService.remove(id);
+    return this.service.remove(id);
   }
 }
