@@ -3369,6 +3369,20 @@ class ProjectManagementService {
         return this.pmModulePost<any>('/api/logistics-installation/dispatch', data);
     }
 
+    /** Dispatch the installation kit to site (vehicle + driver). Surfaces the readiness gate message. */
+    async dispatchInstallTools(data: {
+        projectId: string;
+        vehicleNo: string;
+        driverName: string;
+        driverPhone?: string;
+    }): Promise<any> {
+        return (await apiClient.post<any>('/api/logistics-installation/dispatch', {
+            ...data,
+            status: 'dispatched',
+            dispatchedAt: new Date().toISOString(),
+        })) as any;
+    }
+
     /** Issue a single tool to a project site (tool-management). */
     issueInstallTool(data: { toolId: string; projectId: string; condition: string; issuedBy?: string }): Promise<any> {
         return this.pmModulePost<any>('/project-management/tools/issue', data);

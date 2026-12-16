@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { toolDeploymentService, ToolDeployment } from '@/services/ToolDeploymentService';
 import {
     ArrowLeft,
     ArrowRight,
@@ -40,6 +41,18 @@ function ToolDispatchPageContent() {
 
     const [dispatched, setDispatched] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [siteTools, setSiteTools] = useState<ToolDeployment[]>([]);
+    const [form, setForm] = useState({ vehicleNo: '', driverName: '', driverPhone: '' });
+    const [formError, setFormError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!selectedProject) { setSiteTools([]); return; }
+        setDispatched(false);
+        toolDeploymentService
+            .getDeployedTools(selectedProject.id)
+            .then((rows) => setSiteTools(rows.filter((d) => d.status === 'ISSUED')))
+            .catch(() => setSiteTools([]));
+    }, [selectedProject]);
 
     useEffect(() => {
         loadProjects();
@@ -82,26 +95,29 @@ function ToolDispatchPageContent() {
 
     const handleDispatch = async () => {
         if (!selectedProject) return;
+        if (!form.vehicleNo.trim() || !form.driverName.trim()) {
+            setFormError('Enter the vehicle number and driver name.');
+            return;
+        }
+        setFormError(null);
         setIsSubmitting(true);
         try {
-            await projectManagementService.createInstallDispatch({
+            await projectManagementService.dispatchInstallTools({
                 projectId: selectedProject.id,
-                destination: selectedProject.clientName,
-                notes: 'Installation tools dispatched to site',
+                vehicleNo: form.vehicleNo.trim(),
+                driverName: form.driverName.trim(),
+                driverPhone: form.driverPhone.trim() || undefined,
             });
             setDispatched(true);
             toast({
                 title: 'Tools Dispatched',
-                description: 'Tools have been dispatched to the site.',
+                description: `${siteTools.length} tool(s) dispatched to site in ${form.vehicleNo.trim()}.`,
             });
             router.push(`/installation/team-assignment?projectId=${selectedProject.id}`);
         } catch (error) {
-            console.error('Error dispatching tools:', error);
-            toast({
-                variant: 'destructive',
-                title: 'Dispatch Failed',
-                description: 'Could not dispatch tools. Ensure all site readiness checks are complete, then try again.',
-            });
+            const msg = error instanceof Error && error.message ? error.message : 'Could not dispatch tools.';
+            setFormError(msg);
+            toast({ variant: 'destructive', title: 'Dispatch Failed', description: msg });
         } finally {
             setIsSubmitting(false);
         }
@@ -160,7 +176,12 @@ function ToolDispatchPageContent() {
                                         </div>
                                     </CardContent>
                                     <CardFooter>
-                                        <Button className="w-full bg-orange-600 hover:bg-orange-700">Select Project</Button>
+                                        <Button
+                                            className="w-full bg-orange-600 hover:bg-orange-700"
+                                            onClick={(e) => { e.stopPropagation(); handleProjectSelect(project); }}
+                                        >
+                                            Select Project
+                                        </Button>
                                     </CardFooter>
                                 </Card>
                             ))}
@@ -192,7 +213,7 @@ function ToolDispatchPageContent() {
                     </Button>
                     <Button
                         onClick={handleDispatch}
-                        disabled={dispatched || isSubmitting}
+                        disabled={dispatched || isSubmitting || siteTools.length === 0}
                     >
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {dispatched ? 'Dispatched' : 'Confirm Dispatch'}
@@ -215,17 +236,48 @@ function ToolDispatchPageContent() {
                             </div>
                         </div>
                         <div className="flex items-start gap-3">
-                            <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
-                            <div>
-                                <div className="font-medium">Expected Arrival</div>
-                                <div className="text-sm text-muted-foreground">Dec 19, 2024 - 09:00 AM</div>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-3">
                             <PackageCheck className="h-5 w-5 text-muted-foreground mt-0.5" />
                             <div>
                                 <div className="font-medium">Items</div>
-                                <div className="text-sm text-muted-foreground">4 Tools Selected</div>
+                                {siteTools.length === 0 ? (
+                                    <div className="text-sm text-muted-foreground">
+                                        No tools issued to this site yet. Prepare tools first.
+                                    </div>
+                                ) : (
+                                    <ul className="text-sm text-muted-foreground list-disc pl-4">
+                                        {siteTools.map((t) => (
+                                            <li key={t.id}>{t.toolId}{t.toolName ? ` · ${t.toolName}` : ''}</li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-3">
+                            <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <div className="grid gap-2 w-full">
+                                <div className="font-medium">Vehicle &amp; Driver</div>
+                                <input
+                                    placeholder="Vehicle number"
+                                    value={form.vehicleNo}
+                                    onChange={(e) => setForm({ ...form, vehicleNo: e.target.value })}
+                                    className="border rounded-md px-3 py-2 text-sm"
+                                    disabled={dispatched}
+                                />
+                                <input
+                                    placeholder="Driver name"
+                                    value={form.driverName}
+                                    onChange={(e) => setForm({ ...form, driverName: e.target.value })}
+                                    className="border rounded-md px-3 py-2 text-sm"
+                                    disabled={dispatched}
+                                />
+                                <input
+                                    placeholder="Driver phone (optional)"
+                                    value={form.driverPhone}
+                                    onChange={(e) => setForm({ ...form, driverPhone: e.target.value })}
+                                    className="border rounded-md px-3 py-2 text-sm"
+                                    disabled={dispatched}
+                                />
+                                {formError && <p className="text-sm text-red-600">{formError}</p>}
                             </div>
                         </div>
                     </CardContent>

@@ -77,6 +77,7 @@ import { SiteReadiness } from './entities/site-readiness.entity';
 import { InstallationTask } from './entities/installation-task.entity';
 import { HandoverCertificate } from './entities/handover-certificate.entity';
 import { ToolDeployment } from './entities/tool-deployment.entity';
+import { InstallationTool } from './entities/installation-tool.entity';
 import { DailyInstallReport } from './entities/daily-install-report.entity';
 import { SitePhotoEntity } from './entities/site-photo.entity';
 import { InstallationTeamAssignment } from './entities/installation-team-assignment.entity';
@@ -309,6 +310,7 @@ import { NotificationsModule } from '../notifications/notifications.module';
         InstallationTask,
         HandoverCertificate,
         ToolDeployment,
+        InstallationTool,
         DailyInstallReport,
         SitePhotoEntity,
         InstallationTeamAssignment,
