@@ -50,6 +50,28 @@ export class PerformanceReview {
   @Column()
   employeeId: string;
 
+  /** Columns shared with the Prisma model (already in the table as text/numeric). */
+  @Column({ type: 'text', nullable: true })
+  reviewCycleId: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  employeeName: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  employeeCode: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  department: string | null;
+
+  @Column({ type: 'numeric', precision: 65, scale: 30, nullable: true })
+  calibratedRating: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  calibrationNotes: string | null;
+
+  @Column({ type: 'timestamp', precision: 3, nullable: true })
+  completedDate: Date | null;
+
   @ManyToOne(() => Employee)
   @JoinColumn({ name: 'employeeId' })
   employee: Employee;

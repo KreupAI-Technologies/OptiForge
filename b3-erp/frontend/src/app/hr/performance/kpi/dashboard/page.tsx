@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { BarChart3, TrendingUp, Users, Target, ArrowUp, ArrowDown } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -199,9 +200,9 @@ export default function KPIDashboardPage() {
               </div>
             ))}
           </div>
-          <button className="w-full mt-6 py-2 text-sm text-purple-600 font-medium hover:bg-purple-50 rounded-lg transition-colors">
+          <Link href="/hr/performance/kpi/tracking" className="w-full mt-6 py-2 text-sm text-purple-600 font-medium hover:bg-purple-50 rounded-lg transition-colors">
             View All Employees
-          </button>
+          </Link>
         </div>
       </div>
 
