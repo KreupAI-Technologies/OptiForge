@@ -3,11 +3,11 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type MasterScheduleStatus = 'draft' | 'released' | 'frozen' | 'closed';
 
+@Unique('UQ_production_master_schedules_company_scheduleNumber', ['companyId', 'scheduleNumber'])
 @Entity('production_master_schedules')
 export class MasterSchedule {
   @PrimaryGeneratedColumn('uuid')
@@ -16,7 +16,7 @@ export class MasterSchedule {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'schedule_number', unique: true })
+  @Column({ name: 'schedule_number'})
   scheduleNumber: string;
 
   @Column()

@@ -1,7 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 // Net-new entity backing assembly/BOM templates used by /production/bom/add.
 // A template is a reusable set of component rows the user can start a new BOM from.
+@Unique('UQ_production_bom_templates_company_code', ['companyId', 'code'])
 @Entity('production_bom_templates')
 export class BomTemplate {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -12,7 +13,7 @@ export class BomTemplate {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', unique: true })
+  @Column({ type: 'varchar'})
   code: string;
 
   @Column({ type: 'varchar' })

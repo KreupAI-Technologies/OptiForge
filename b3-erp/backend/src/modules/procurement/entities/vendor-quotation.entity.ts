@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum QuotationStatus {
   DRAFT = 'Draft',
@@ -11,6 +11,7 @@ export enum QuotationStatus {
   WITHDRAWN = 'Withdrawn',
 }
 
+@Unique('UQ_vendor_quotations_company_quotationNumber', ['companyId', 'quotationNumber'])
 @Entity('vendor_quotations')
 export class VendorQuotation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -21,7 +22,7 @@ export class VendorQuotation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   quotationNumber: string;
 
   @Column({ type: 'date' })

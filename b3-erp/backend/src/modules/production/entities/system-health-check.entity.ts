@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type HealthCheckStatus = 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
 export type ComponentType = 'database' | 'api' | 'integration' | 'service' | 'hardware' | 'network';
 
+@Unique('UQ_production_system_health_checks_company_checkNumber', ['companyId', 'checkNumber'])
 @Entity('production_system_health_checks')
 export class SystemHealthCheck {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class SystemHealthCheck {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'check_number', unique: true })
+  @Column({ name: 'check_number'})
   checkNumber: string;
 
   @Column({ name: 'check_timestamp', type: 'timestamp' })

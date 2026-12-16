@@ -11,6 +11,7 @@ export enum SalarySlipStatus {
   CANCELLED = 'Cancelled',
 }
 
+@Unique('UQ_hr_salary_slips_company_slipNumber', ['companyId', 'slipNumber'])
 @Entity('hr_salary_slips')
 @Unique(['payrollId', 'employeeId'])
 export class SalarySlip {
@@ -22,7 +23,7 @@ export class SalarySlip {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   slipNumber: string;
 
   @Column()

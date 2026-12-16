@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Unique } from 'typeorm';
 import { Trip } from './trip.entity';
 
 export enum RouteStatus {
@@ -15,6 +15,7 @@ export enum RouteType {
   SCHEDULED = 'Scheduled',
 }
 
+@Unique('UQ_logistics_routes_company_routeCode', ['companyId', 'routeCode'])
 @Entity('logistics_routes')
 export class Route {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -25,7 +26,7 @@ export class Route {
   id: string;
 
   // Route Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   routeCode: string;
 
   @Column({ length: 200 })

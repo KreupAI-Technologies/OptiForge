@@ -4,8 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
-} from 'typeorm';
+  OneToMany, Unique} from 'typeorm';
 import { StockLocation } from './stock-location.entity';
 
 export enum WarehouseType {
@@ -25,12 +24,13 @@ export enum WarehouseStatus {
   CLOSED = 'Closed',
 }
 
+@Unique('UQ_core_warehouses_company_warehouseCode', ['companyId', 'warehouseCode'])
 @Entity('core_warehouses')
 export class Warehouse {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   warehouseCode: string;
 
   @Column({ length: 255 })

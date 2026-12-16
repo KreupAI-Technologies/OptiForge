@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum PurchaseInvoiceStatus {
   DRAFT = 'Draft',
@@ -33,6 +33,7 @@ export enum MatchingStatus {
   TOLERANCE_EXCEEDED = 'Tolerance Exceeded',
 }
 
+@Unique('UQ_purchase_invoices_company_internalInvoiceNumber', ['companyId', 'internalInvoiceNumber'])
 @Entity('purchase_invoices')
 export class PurchaseInvoice {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -43,7 +44,7 @@ export class PurchaseInvoice {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   internalInvoiceNumber: string;
 
   @Column({ length: 50 })

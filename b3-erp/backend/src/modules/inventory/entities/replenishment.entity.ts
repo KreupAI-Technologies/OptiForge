@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 /**
  * Persistent backing for the inventory replenishment pages:
@@ -131,6 +131,7 @@ export type ReplenishmentRequestStatus =
     | 'ordered'
     | 'cancelled';
 
+@Unique('UQ_replenishment_requests_company_requestNumber', ['companyId', 'requestNumber'])
 @Entity('replenishment_requests')
 export class ReplenishmentRequest {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -141,7 +142,7 @@ export class ReplenishmentRequest {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ unique: true, length: 50 })
+    @Column({ length: 50 })
     requestNumber: string;
 
     @Column({ length: 100 })

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum UOMType {
   QUANTITY = 'Quantity',
@@ -10,6 +10,7 @@ export enum UOMType {
   TEMPERATURE = 'Temperature',
 }
 
+@Unique('UQ_unit_of_measures_company_uomCode', ['companyId', 'uomCode'])
 @Entity('unit_of_measures')
 export class UnitOfMeasure {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -20,7 +21,7 @@ export class UnitOfMeasure {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   uomCode: string;
 
   @Column({ length: 255 })

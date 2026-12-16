@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { InspectionResult } from './inspection-result.entity';
 export { InspectionResult } from './inspection-result.entity';
 
@@ -40,6 +40,7 @@ export enum InspectionPriority {
   CRITICAL = 'Critical',
 }
 
+@Unique('UQ_inspections_company_inspectionNumber', ['companyId', 'inspectionNumber'])
 @Entity('inspections')
 export class Inspection {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -50,7 +51,7 @@ export class Inspection {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   inspectionNumber: string;
 
   @Column({ length: 255 })

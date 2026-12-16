@@ -4,8 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  Index,
-} from 'typeorm';
+  Index, Unique} from 'typeorm';
 
 export enum SourcingRuleType {
   PREFERRED_VENDOR = 'preferred_vendor',
@@ -33,6 +32,7 @@ export enum SourcingRuleStatus {
   EXPIRED = 'expired',
 }
 
+@Unique('UQ_sourcing_rules_company_ruleCode', ['companyId', 'ruleCode'])
 @Entity('sourcing_rules')
 @Index(['companyId', 'status'])
 @Index(['ruleType', 'status'])
@@ -43,7 +43,7 @@ export class SourcingRule {
   @Column({ length: 100 })
   companyId: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   ruleCode: string;
 
   @Column({ length: 255 })

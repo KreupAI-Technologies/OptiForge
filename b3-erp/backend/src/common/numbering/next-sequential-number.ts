@@ -1,4 +1,5 @@
 import { EntityManager, EntityTarget, ObjectLiteral } from 'typeorm';
+import { TenantContext } from '../tenancy/tenant-context';
 
 export interface SequentialNumberOptions {
   /** Fixed text in front of the counter, such as `JE-2026-`. */
@@ -19,6 +20,10 @@ export interface SequentialNumberOptions {
  * held until that transaction ends, so a second caller waits until the first
  * has committed (or rolled back) and then sees its number. Gaps from deleted
  * rows are not reused. Call it inside `dataSource.transaction(...)`.
+ *
+ * Tables with a company column number each company separately (invoices
+ * must run consecutively per legal entity, e.g. for GST), using the signed-in
+ * user's company; rows without a company form their own series.
  */
 export async function nextSequentialNumber<T extends ObjectLiteral>(
   manager: EntityManager,
@@ -36,7 +41,9 @@ export async function nextSequentialNumber<T extends ObjectLiteral>(
     .map((p) => `"${p}"`)
     .join('.');
   const name = `"${col.databaseName}"`;
-  const series = `${meta.tableName}.${col.databaseName}:${prefix}`;
+  const companyCol = meta.findColumnWithPropertyName('companyId');
+  const companyId = companyCol ? (TenantContext.companyId() ?? null) : null;
+  const series = `${meta.tableName}.${col.databaseName}:${prefix}:${companyId ?? ''}`;
 
   await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [series]);
 
@@ -46,8 +53,12 @@ export async function nextSequentialNumber<T extends ObjectLiteral>(
     `SELECT MAX(CAST(SUBSTRING(${name} FROM $2::int) AS BIGINT)) AS max
        FROM ${table}
       WHERE LEFT(${name}, $1::int) = $3
-        AND SUBSTRING(${name} FROM $2::int) ~ '^[0-9]+$'`,
-    [prefix.length, prefix.length + 1, prefix],
+        AND SUBSTRING(${name} FROM $2::int) ~ '^[0-9]+$'${
+          companyCol ? `\n        AND "${companyCol.databaseName}" IS NOT DISTINCT FROM $4` : ''
+        }`,
+    companyCol
+      ? [prefix.length, prefix.length + 1, prefix, companyId]
+      : [prefix.length, prefix.length + 1, prefix],
   );
   const next = Number(rows[0]?.max ?? 0) + 1;
   return `${prefix}${String(next).padStart(width, '0')}`;

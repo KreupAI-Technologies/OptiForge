@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum WorkCenterType {
   MACHINE = 'Machine',
@@ -21,6 +21,7 @@ export enum WorkCenterStatus {
   INACTIVE = 'Inactive',
 }
 
+@Unique('UQ_work_centers_company_workCenterCode', ['companyId', 'workCenterCode'])
 @Entity('work_centers')
 export class WorkCenter {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -31,7 +32,7 @@ export class WorkCenter {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   workCenterCode: string;
 
   @Column({ length: 255 })

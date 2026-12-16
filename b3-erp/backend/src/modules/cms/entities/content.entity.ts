@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum ContentStatus {
   DRAFT = 'draft',
@@ -15,6 +15,7 @@ export enum ContentType {
   DOCUMENTATION = 'documentation',
 }
 
+@Unique('UQ_cms_contents_company_slug', ['companyId', 'slug'])
 @Entity('cms_contents')
 export class Content {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -28,7 +29,7 @@ export class Content {
   @Column({ length: 255 })
   title: string;
 
-  @Column({ length: 255, unique: true })
+  @Column({ length: 255})
   slug: string;
 
   @Column({ type: 'text', nullable: true })

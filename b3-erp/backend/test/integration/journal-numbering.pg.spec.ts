@@ -1,7 +1,9 @@
 import 'reflect-metadata';
 import { BadRequestException } from '@nestjs/common';
-import { DataSource, EntitySubscriberInterface, EventSubscriber, InsertEvent } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { nextSequentialNumber } from '../../src/common/numbering';
+import { TenantContext } from '../../src/common/tenancy/tenant-context';
+import { TenantSubscriber } from '../../src/common/tenancy/tenant.subscriber';
 import { Company } from '../../src/modules/core/entities/company.entity';
 import { ChartOfAccounts } from '../../src/modules/finance/entities/chart-of-accounts.entity';
 import {
@@ -25,17 +27,6 @@ const url = process.env.TENANT_TEST_DATABASE_URL;
 const describePg = url ? describe : describe.skip;
 
 const COMPANY = '00000000-0000-0000-0000-0000000000c1';
-
-/** Stands in for the request-scoped tenant stamping (GAP-01) in this test. */
-@EventSubscriber()
-class StampCompany implements EntitySubscriberInterface<GeneralLedger> {
-  listenTo() {
-    return GeneralLedger;
-  }
-  beforeInsert(event: InsertEvent<GeneralLedger>) {
-    event.entity.companyId ??= COMPANY;
-  }
-}
 
 describePg('Journal numbering and posting on a real PostgreSQL', () => {
   let ds: DataSource;
@@ -70,7 +61,7 @@ describePg('Journal numbering and posting on a real PostgreSQL', () => {
         JournalEntry,
         JournalEntryLine,
       ],
-      subscribers: [StampCompany],
+      subscribers: [TenantSubscriber],
       synchronize: true,
       dropSchema: true,
       extra: { max: 12 },
@@ -84,12 +75,25 @@ describePg('Journal numbering and posting on a real PostgreSQL', () => {
           EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', r.t, r.conname);
         END LOOP;
       END $$;`);
-    service = new JournalEntryService(
+    const real = new JournalEntryService(
       ds.getRepository(JournalEntry),
       ds.getRepository(JournalEntryLine),
       ds.getRepository(GeneralLedger),
       ds,
     );
+    // Every call runs as a user of COMPANY, as TenantInterceptor would arrange,
+    // so per-company number series see the rows stamped above.
+    service = new Proxy(real, {
+      get(target, prop, receiver) {
+        const value = Reflect.get(target, prop, receiver);
+        return typeof value === 'function'
+          ? (...args: unknown[]) =>
+              TenantContext.run({ companyId: COMPANY, isSystemAdmin: false }, () =>
+                value.apply(target, args),
+              )
+          : value;
+      },
+    });
   });
 
   afterAll(async () => {
@@ -146,9 +150,12 @@ describePg('Journal numbering and posting on a real PostgreSQL', () => {
       journalDate: new Date(),
       postingDate: new Date(),
       description: 'opening balance',
+      companyId: COMPANY,
     } as any);
-    const next = await ds.transaction((m) =>
-      nextSequentialNumber(m, JournalEntry, 'journalNumber', { prefix: `JE-${year}-`, width: 6 }),
+    const next = await TenantContext.run({ companyId: COMPANY, isSystemAdmin: false }, () =>
+      ds.transaction((m) =>
+        nextSequentialNumber(m, JournalEntry, 'journalNumber', { prefix: `JE-${year}-`, width: 6 }),
+      ),
     );
     expect(next).toBe(`JE-${year}-000004`);
   });

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { AuditFindings } from './audit-findings.entity';
 
 export enum AuditType {
@@ -34,6 +34,7 @@ export enum AuditPriority {
   CRITICAL = 'Critical',
 }
 
+@Unique('UQ_audit_plans_company_auditNumber', ['companyId', 'auditNumber'])
 @Entity('audit_plans')
 export class AuditPlan {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -44,7 +45,7 @@ export class AuditPlan {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   auditNumber: string;
 
   @Column({ length: 255 })

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum PaymentType {
   RECEIPT = 'Receipt',
@@ -31,6 +31,7 @@ export enum PaymentStatus {
   FAILED = 'Failed',
 }
 
+@Unique('UQ_payments_company_paymentNumber', ['companyId', 'paymentNumber'])
 @Entity('payments')
 export class Payment {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -41,7 +42,7 @@ export class Payment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   paymentNumber: string;
 
   @Column({

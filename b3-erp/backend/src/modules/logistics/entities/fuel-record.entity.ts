@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Unique } from 'typeorm';
 
 export enum FuelRecordStatus {
   VERIFIED = 'verified',
@@ -7,6 +7,7 @@ export enum FuelRecordStatus {
   APPROVED = 'approved',
 }
 
+@Unique('UQ_logistics_fuel_records_company_fuelId', ['companyId', 'fuelId'])
 @Entity('logistics_fuel_records')
 export class FuelRecord {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -16,7 +17,7 @@ export class FuelRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ nullable: true, unique: true, length: 50 })
+  @Column({ nullable: true,  length: 50 })
   fuelId: string;
 
   @Column({ nullable: true, length: 50 })

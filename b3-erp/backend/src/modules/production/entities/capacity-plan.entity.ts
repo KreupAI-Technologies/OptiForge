@@ -5,13 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+  JoinColumn, Unique} from 'typeorm';
 import { WorkCenter } from './work-center.entity';
 
 export type CapacityPlanStatus = 'draft' | 'active' | 'completed' | 'cancelled';
 export type CapacityPlanType = 'rough_cut' | 'detailed' | 'finite' | 'infinite';
 
+@Unique('UQ_production_capacity_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('production_capacity_plans')
 export class CapacityPlan {
   @PrimaryGeneratedColumn('uuid')
@@ -20,7 +20,7 @@ export class CapacityPlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number', unique: true })
+  @Column({ name: 'plan_number'})
   planNumber: string;
 
   @Column()

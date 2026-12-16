@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum PurchaseReturnStatus {
   DRAFT = 'Draft',
@@ -23,6 +23,7 @@ export enum ReturnReason {
   OTHER = 'Other',
 }
 
+@Unique('UQ_purchase_returns_company_returnNumber', ['companyId', 'returnNumber'])
 @Entity('purchase_returns')
 export class PurchaseReturn {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -33,7 +34,7 @@ export class PurchaseReturn {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   returnNumber: string;
 
   @Column({ type: 'date' })

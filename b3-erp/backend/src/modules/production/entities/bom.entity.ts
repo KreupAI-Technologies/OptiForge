@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { BOMItem } from './bom-item.entity';
 
 export enum BOMType {
@@ -17,6 +17,7 @@ export enum BOMStatus {
   OBSOLETE = 'Obsolete',
 }
 
+@Unique('UQ_boms_company_bomCode', ['companyId', 'bomCode'])
 @Entity('boms')
 export class BOM {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -27,7 +28,7 @@ export class BOM {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   bomCode: string;
 
   @Column({ length: 255 })

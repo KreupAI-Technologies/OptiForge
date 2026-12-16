@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type ShiftStatus = 'active' | 'inactive';
 export type ShiftType = 'day' | 'evening' | 'night' | 'rotating' | 'flexible';
 
+@Unique('UQ_production_shifts_company_code', ['companyId', 'code'])
 @Entity('production_shifts')
 export class Shift {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class Shift {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { SalarySlip } from './salary-slip.entity';
 
 export enum PayrollStatus {
@@ -19,6 +19,7 @@ export enum PayrollPeriod {
   SEMIMONTHLY = 'Semi-monthly',
 }
 
+@Unique('UQ_hr_payrolls_company_payrollNumber', ['companyId', 'payrollNumber'])
 @Entity('hr_payrolls')
 export class Payroll {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -29,7 +30,7 @@ export class Payroll {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   payrollNumber: string;
 
   @Column({ length: 100 })

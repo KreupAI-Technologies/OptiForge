@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Unique } from 'typeorm';
 import { Department } from './department.entity';
 import { Designation } from './designation.entity';
 import { LeaveBalance } from './leave-balance.entity';
@@ -47,6 +47,8 @@ export enum BloodGroup {
   O_NEGATIVE = 'O-',
 }
 
+@Unique('UQ_hr_employees_company_employeeCode', ['companyId', 'employeeCode'])
+@Unique('UQ_hr_employees_company_companyEmail', ['companyId', 'companyEmail'])
 @Entity('hr_employees')
 export class Employee {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -57,7 +59,7 @@ export class Employee {
   id: string;
 
   // Employee Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   employeeCode: string;
 
   @Column({ type: 'varchar', nullable: true })
@@ -116,7 +118,7 @@ export class Employee {
   @Column({ type: 'varchar', length: 100, nullable: true })
   personalEmail: string | null;
 
-  @Column({ unique: true, length: 100, nullable: true })
+  @Column({ length: 100, nullable: true })
   companyEmail: string;
 
   @Column({ type: 'varchar', length: 20, nullable: true })

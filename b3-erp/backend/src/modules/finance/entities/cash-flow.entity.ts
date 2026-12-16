@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { FinancialPeriod } from './financial-period.entity';
 
 export enum CashFlowCategory {
@@ -18,6 +18,7 @@ export enum TransactionSource {
   BUDGET = 'Budget',
 }
 
+@Unique('UQ_cash_flow_transactions_company_transactionNumber', ['companyId', 'transactionNumber'])
 @Entity('cash_flow_transactions')
 export class CashFlowTransaction {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -28,7 +29,7 @@ export class CashFlowTransaction {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   transactionNumber: string;
 
   @Column()
@@ -126,6 +127,7 @@ export class CashFlowTransaction {
   updatedAt: Date;
 }
 
+@Unique('UQ_anticipated_receipts_company_receiptNumber', ['companyId', 'receiptNumber'])
 @Entity('anticipated_receipts')
 export class AnticipatedReceipt {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -136,7 +138,7 @@ export class AnticipatedReceipt {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   receiptNumber: string;
 
   @Column({ type: 'date' })
@@ -212,6 +214,7 @@ export class AnticipatedReceipt {
   updatedAt: Date;
 }
 
+@Unique('UQ_anticipated_payments_company_paymentNumber', ['companyId', 'paymentNumber'])
 @Entity('anticipated_payments')
 export class AnticipatedPayment {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -222,7 +225,7 @@ export class AnticipatedPayment {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   paymentNumber: string;
 
   @Column({ type: 'date' })

@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type DowntimeStatus = 'ongoing' | 'resolved' | 'pending_analysis';
 export type DowntimeType = 'planned' | 'unplanned';
 export type DowntimeRecordCategory = 'breakdown' | 'setup' | 'changeover' | 'maintenance' | 'material_shortage' | 'quality_issue' | 'operator_unavailable' | 'other';
 
+@Unique('UQ_production_downtime_records_company_downtimeNumber', ['companyId', 'downtimeNumber'])
 @Entity('production_downtime_records')
 export class DowntimeRecord {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class DowntimeRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'downtime_number', unique: true })
+  @Column({ name: 'downtime_number'})
   downtimeNumber: string;
 
   @Column({ type: 'varchar', length: 20, default: 'ongoing' })

@@ -1,10 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ServiceTypeStatus {
   ACTIVE = 'active',
   INACTIVE = 'inactive',
 }
 
+@Unique('UQ_after_sales_service_types_company_code', ['companyId', 'code'])
 @Entity('after_sales_service_types')
 export class ServiceType {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -15,7 +16,7 @@ export class ServiceType {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

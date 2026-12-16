@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum JobCostSheetStatus {
   DRAFT = 'Draft',
@@ -12,6 +12,7 @@ export enum JobCostSheetStatus {
  * Net-new configuration/tracking table (additive only). Backs the finance
  * costing page which previously rendered a hardcoded mock array.
  */
+@Unique('UQ_job_cost_sheets_company_costSheetNumber', ['companyId', 'costSheetNumber'])
 @Entity('job_cost_sheets')
 export class JobCostSheet {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -22,7 +23,7 @@ export class JobCostSheet {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   costSheetNumber: string;
 
   @Column({ length: 50 })

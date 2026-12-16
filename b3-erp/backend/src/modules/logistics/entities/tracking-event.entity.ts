@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { Shipment } from './shipment.entity';
 import { Trip } from './trip.entity';
 
@@ -30,6 +30,7 @@ export enum EventSeverity {
   CRITICAL = 'Critical',
 }
 
+@Unique('UQ_logistics_tracking_events_company_eventNumber', ['companyId', 'eventNumber'])
 @Entity('logistics_tracking_events')
 export class TrackingEvent {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -41,7 +42,7 @@ export class TrackingEvent {
   id: string;
 
   // Event Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   eventNumber: string;
 
   @Column({

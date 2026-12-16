@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, Index, Unique } from 'typeorm';
 
 export enum PeriodType {
   MONTH = 'Month',
@@ -13,6 +13,7 @@ export enum PeriodStatus {
   LOCKED = 'Locked',
 }
 
+@Unique('UQ_financial_years_company_yearCode', ['companyId', 'yearCode'])
 @Entity('financial_years')
 export class FinancialYear {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -23,7 +24,7 @@ export class FinancialYear {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   yearCode: string; // e.g., "FY2024-25"
 
   @Column({ length: 100 })
@@ -70,6 +71,7 @@ export class FinancialYear {
   periods: FinancialPeriod[];
 }
 
+@Unique('UQ_financial_periods_company_periodCode', ['companyId', 'periodCode'])
 @Entity('financial_periods')
 export class FinancialPeriod {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -89,7 +91,7 @@ export class FinancialPeriod {
   @JoinColumn({ name: 'financialYearId' })
   financialYear: FinancialYear;
 
-  @Column({ length: 50, unique: true })
+  @Column({ length: 50})
   periodCode: string; // e.g., "FY2024-P01", "FY2024-Q1"
 
   @Column({ length: 100 })

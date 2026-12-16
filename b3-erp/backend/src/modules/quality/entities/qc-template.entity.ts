@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { QCParameter } from './qc-parameter.entity';
 
 export enum QCTemplateType {
@@ -17,6 +17,7 @@ export enum QCTemplateStatus {
   OBSOLETE = 'Obsolete',
 }
 
+@Unique('UQ_qc_templates_company_templateCode', ['companyId', 'templateCode'])
 @Entity('qc_templates')
 export class QCTemplate {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -27,7 +28,7 @@ export class QCTemplate {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   templateCode: string;
 
   @Column({ length: 255 })

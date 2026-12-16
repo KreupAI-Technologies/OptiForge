@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum SerialNumberStatus {
   AVAILABLE = 'Available',
@@ -15,8 +15,8 @@ export enum SerialNumberStatus {
   EXPIRED = 'Expired',
 }
 
+@Unique('UQ_serial_numbers_company_serialNumber', ['companyId', 'serialNumber'])
 @Entity('serial_numbers')
-@Index(['serialNumber'], { unique: true })
 @Index(['itemId', 'status'])
 @Index(['warehouseId', 'status'])
 export class SerialNumber {
@@ -28,7 +28,7 @@ export class SerialNumber {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 100 })
+  @Column({ length: 100 })
   serialNumber: string;
 
   // Item details

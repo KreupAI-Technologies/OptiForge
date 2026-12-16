@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { Employee } from './employee.entity';
 import { LeaveType } from './leave-type.entity';
 
@@ -17,6 +17,7 @@ export enum LeavePeriod {
   SECOND_HALF = 'Second Half',
 }
 
+@Unique('UQ_hr_leave_applications_company_applicationNumber', ['companyId', 'applicationNumber'])
 @Entity('hr_leave_applications')
 export class LeaveApplication {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -27,7 +28,7 @@ export class LeaveApplication {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   applicationNumber: string;
 
   @Column()

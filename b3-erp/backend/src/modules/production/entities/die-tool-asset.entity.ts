@@ -1,7 +1,8 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 // Net-new orphan settings entity backing /production/die-tool-assets.
 // Additive only — distinct table from anything used by DiesToolsService.
+@Unique('UQ_production_die_tool_assets_company_assetCode', ['companyId', 'assetCode'])
 @Entity('production_die_tool_assets')
 export class DieToolAsset {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -12,7 +13,7 @@ export class DieToolAsset {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'asset_code', unique: true })
+  @Column({ name: 'asset_code'})
   assetCode: string;
 
   @Column()

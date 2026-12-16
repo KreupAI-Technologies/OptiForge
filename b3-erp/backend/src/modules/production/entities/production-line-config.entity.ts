@@ -1,9 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export type ProductionLineConfigStatus = 'operational' | 'idle' | 'maintenance' | 'offline';
 
 // Net-new orphan settings entity backing /production/line-configs.
 // Additive only — distinct table, does not touch the existing `production_lines` table.
+@Unique('UQ_production_line_configs_company_code', ['companyId', 'code'])
 @Entity('production_line_configs')
 export class ProductionLineConfig {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -14,7 +15,7 @@ export class ProductionLineConfig {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   code: string;
 
   @Column()

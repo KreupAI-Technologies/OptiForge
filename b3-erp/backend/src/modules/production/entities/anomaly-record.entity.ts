@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type AnomalyStatus = 'detected' | 'investigating' | 'resolved' | 'false_positive';
 export type AnomalySeverity = 'critical' | 'high' | 'medium' | 'low';
 export type AnomalyType = 'statistical' | 'pattern' | 'threshold' | 'contextual' | 'collective';
 
+@Unique('UQ_production_anomaly_records_company_anomalyNumber', ['companyId', 'anomalyNumber'])
 @Entity('production_anomaly_records')
 export class AnomalyRecord {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class AnomalyRecord {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'anomaly_number', unique: true })
+  @Column({ name: 'anomaly_number'})
   anomalyNumber: string;
 
   @Column()

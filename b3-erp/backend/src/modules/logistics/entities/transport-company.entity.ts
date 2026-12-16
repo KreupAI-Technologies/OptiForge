@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum TransportCompanyStatus {
   ACTIVE = 'Active',
@@ -26,6 +26,7 @@ export enum ServiceType {
   MULTIMODAL = 'Multimodal',
 }
 
+@Unique('UQ_logistics_transport_companies_company_companyCode', ['companyId', 'companyCode'])
 @Entity('logistics_transport_companies')
 export class TransportCompany {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -37,7 +38,7 @@ export class TransportCompany {
   id: string;
 
   // Company Identification
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   companyCode: string;
 
   @Column({ length: 200 })

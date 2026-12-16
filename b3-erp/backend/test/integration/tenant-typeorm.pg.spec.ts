@@ -152,4 +152,33 @@ describePg('tenant isolation on a real PostgreSQL', () => {
     expect(await asCompany(null, () => ds.getRepository(Probe).count())).toBe(3);
     expect(await ds.getRepository(Probe).count()).toBe(3);
   });
+
+  it('lets company users read shared rows but not change or delete them', async () => {
+    const repo = ds.getRepository(Probe);
+    // By criteria: the UPDATE/DELETE simply does not reach the shared row.
+    await asCompany(A, () => repo.update({ id: ids.shared }, { name: 'changed' }));
+    await asCompany(A, () => repo.delete({ id: ids.shared }));
+    expect((await repo.findOneBy({ id: ids.shared }))?.name).toBe('shared');
+
+    // Loaded and saved or removed: refused outright.
+    const row = await asCompany(A, () => repo.findOneByOrFail({ id: ids.shared }));
+    row.name = 'changed';
+    await expect(asCompany(A, () => repo.save(row))).rejects.toThrow('read-only');
+    await expect(asCompany(A, () => repo.remove(row))).rejects.toThrow('read-only');
+
+    // Own rows still update and delete normally.
+    await asCompany(A, () => repo.update({ id: ids.a }, { name: 'a2' }));
+    const own = await asCompany(A, () => repo.findOneByOrFail({ id: ids.a }));
+    expect(own.name).toBe('a2');
+    await asCompany(A, () => repo.remove(own));
+    expect(await repo.findOneBy({ id: ids.a })).toBeNull();
+  });
+
+  it('lets a system admin maintain shared rows', async () => {
+    const repo = ds.getRepository(Probe);
+    await TenantContext.run({ companyId: A, isSystemAdmin: true }, () =>
+      repo.update({ id: ids.shared }, { name: 'platform default' }),
+    );
+    expect((await repo.findOneBy({ id: ids.shared }))?.name).toBe('platform default');
+  });
 });

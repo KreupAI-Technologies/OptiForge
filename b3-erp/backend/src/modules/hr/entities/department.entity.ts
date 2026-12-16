@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { Employee } from './employee.entity';
 
 export enum DepartmentStatus {
@@ -6,6 +6,7 @@ export enum DepartmentStatus {
   INACTIVE = 'Inactive',
 }
 
+@Unique('UQ_hr_departments_company_code', ['companyId', 'code'])
 @Entity('hr_departments')
 export class Department {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -16,7 +17,7 @@ export class Department {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   code: string;
 
   @Column({ length: 100 })

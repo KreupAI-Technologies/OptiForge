@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum ProductionPlanStatus {
   DRAFT = 'Draft',
@@ -18,6 +18,7 @@ export enum PlanningMethod {
   ASSEMBLE_TO_ORDER = 'Assemble to Order',
 }
 
+@Unique('UQ_production_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('production_plans')
 export class ProductionPlan {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -28,7 +29,7 @@ export class ProductionPlan {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   planNumber: string;
 
   @Column({ length: 255 })

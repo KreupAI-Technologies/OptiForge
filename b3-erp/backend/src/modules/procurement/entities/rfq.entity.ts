@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 export enum RFQStatus {
   DRAFT = 'Draft',
@@ -18,6 +18,7 @@ export enum RFQType {
   EMERGENCY = 'Emergency',
 }
 
+@Unique('UQ_rfqs_company_rfqNumber', ['companyId', 'rfqNumber'])
 @Entity('rfqs')
 export class RFQ {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -28,7 +29,7 @@ export class RFQ {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   rfqNumber: string;
 
   @Column({ type: 'date' })

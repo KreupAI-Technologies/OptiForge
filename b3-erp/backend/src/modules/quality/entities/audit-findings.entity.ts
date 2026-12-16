@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 import { AuditPlan } from './audit-plan.entity';
 
 export enum FindingType {
@@ -26,6 +26,7 @@ export enum FindingStatus {
   REJECTED = 'Rejected',
 }
 
+@Unique('UQ_audit_findings_company_findingNumber', ['companyId', 'findingNumber'])
 @Entity('audit_findings')
 export class AuditFindings {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -39,7 +40,7 @@ export class AuditFindings {
   @Column()
   auditPlanId: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   findingNumber: string;
 
   @Column({ length: 255 })

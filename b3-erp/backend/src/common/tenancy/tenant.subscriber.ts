@@ -4,6 +4,8 @@ import {
   EventSubscriber,
   InsertEvent,
   LoadEvent,
+  RemoveEvent,
+  SoftRemoveEvent,
   UpdateEvent,
 } from 'typeorm';
 import { TenantContext } from './tenant-context';
@@ -73,5 +75,43 @@ export class TenantSubscriber implements EntitySubscriberInterface<any> {
     if ((current && current !== companyId) || (next && next !== companyId)) {
       throw new ForbiddenException('Cannot modify a record of another company');
     }
+    if (event.databaseEntity && COMPANY_PROPERTY in event.databaseEntity && current == null) {
+      assertMayChangeShared();
+    }
+  }
+
+  beforeRemove(event: RemoveEvent<any>): void {
+    this.checkRemove(event);
+  }
+
+  beforeSoftRemove(event: SoftRemoveEvent<any>): void {
+    this.checkRemove(event);
+  }
+
+  private checkRemove(event: RemoveEvent<any> | SoftRemoveEvent<any>): void {
+    const companyId = TenantContext.companyId();
+    if (!companyId || !hasCompanyColumn(event.metadata)) {
+      return;
+    }
+    const row = event.databaseEntity ?? event.entity;
+    // A partial entity (remove({ id })) says nothing about its owner; the
+    // query filter still limits the DELETE to the caller's own rows.
+    if (!row || !(COMPANY_PROPERTY in row)) {
+      return;
+    }
+    const owner = row[COMPANY_PROPERTY];
+    if (owner && owner !== companyId) {
+      throw new ForbiddenException('Cannot modify a record of another company');
+    }
+    if (owner == null) {
+      assertMayChangeShared();
+    }
+  }
+}
+
+/** Shared rows (no company) are platform defaults: only a system admin may change them. */
+function assertMayChangeShared(): void {
+  if (!TenantContext.current()?.isSystemAdmin) {
+    throw new ForbiddenException('Shared records are read-only; create your own copy instead');
   }
 }

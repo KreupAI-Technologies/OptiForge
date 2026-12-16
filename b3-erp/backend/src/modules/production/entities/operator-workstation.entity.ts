@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type WorkstationStatus = 'active' | 'idle' | 'maintenance' | 'offline';
 export type WorkstationType = 'assembly' | 'machining' | 'inspection' | 'packaging' | 'testing';
 
+@Unique('UQ_production_operator_workstations_company_workstationCode', ['companyId', 'workstationCode'])
 @Entity('production_operator_workstations')
 export class OperatorWorkstation {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class OperatorWorkstation {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'workstation_code', unique: true })
+  @Column({ name: 'workstation_code'})
   workstationCode: string;
 
   @Column({ name: 'workstation_name' })

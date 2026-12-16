@@ -5,13 +5,13 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  JoinColumn,
-} from 'typeorm';
+  JoinColumn, Unique} from 'typeorm';
 import { MRPRun } from './mrp-run.entity';
 
 export type PlannedOrderStatus = 'planned' | 'firmed' | 'released' | 'cancelled';
 export type PlannedOrderType = 'production' | 'purchase' | 'transfer';
 
+@Unique('UQ_production_planned_orders_company_orderNumber', ['companyId', 'orderNumber'])
 @Entity('production_planned_orders')
 export class PlannedOrder {
   @PrimaryGeneratedColumn('uuid')
@@ -20,7 +20,7 @@ export class PlannedOrder {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'order_number', unique: true })
+  @Column({ name: 'order_number'})
   orderNumber: string;
 
   @Column({ name: 'mrp_run_id', type: 'varchar', nullable: true })

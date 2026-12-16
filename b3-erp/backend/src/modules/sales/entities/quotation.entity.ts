@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum QuotationStatus {
   DRAFT = 'draft',
@@ -16,6 +16,7 @@ export enum MarginStatus {
   CRITICAL = 'critical',
 }
 
+@Unique('UQ_sales_quotations_company_quotationNumber', ['companyId', 'quotationNumber'])
 @Entity('sales_quotations')
 export class Quotation {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -25,7 +26,7 @@ export class Quotation {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true })
+  @Column({})
   quotationNumber: string;
 
   @Column({ type: 'varchar', nullable: true })

@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 
 export enum BankAccountType {
   SAVINGS = 'Savings',
@@ -15,6 +15,7 @@ export enum AccountStatus {
   FROZEN = 'Frozen',
 }
 
+@Unique('UQ_bank_accounts_company_accountCode', ['companyId', 'accountCode'])
 @Entity('bank_accounts')
 export class BankAccount {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -25,7 +26,7 @@ export class BankAccount {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   accountCode: string;
 
   @Column({ length: 255 })

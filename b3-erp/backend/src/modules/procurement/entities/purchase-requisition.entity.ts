@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, Index, Unique } from 'typeorm';
 
 export enum PRStatus {
   DRAFT = 'Draft',
@@ -24,6 +24,7 @@ export enum PRType {
   SERVICE = 'Service',
 }
 
+@Unique('UQ_purchase_requisitions_company_prNumber', ['companyId', 'prNumber'])
 @Entity('purchase_requisitions')
 export class PurchaseRequisition {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -34,7 +35,7 @@ export class PurchaseRequisition {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   prNumber: string;
 
   @Column({ type: 'date' })

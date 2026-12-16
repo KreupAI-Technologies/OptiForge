@@ -3,13 +3,13 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type IntegrationStatus = 'active' | 'inactive' | 'error' | 'maintenance' | 'pending';
 export type IntegrationType = 'mes' | 'scada' | 'plc' | 'erp' | 'wms' | 'qms';
 export type CommunicationProtocol = 'opc_ua' | 'mqtt' | 'rest_api' | 'modbus' | 'profinet' | 'ethernet_ip';
 
+@Unique('UQ_production_mes_integrations_company_integrationCode', ['companyId', 'integrationCode'])
 @Entity('production_mes_integrations')
 export class MESIntegration {
   @PrimaryGeneratedColumn('uuid')
@@ -18,7 +18,7 @@ export class MESIntegration {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'integration_code', unique: true })
+  @Column({ name: 'integration_code'})
   integrationCode: string;
 
   @Column({ name: 'integration_name' })

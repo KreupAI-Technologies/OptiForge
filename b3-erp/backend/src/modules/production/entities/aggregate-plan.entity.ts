@@ -3,12 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+  UpdateDateColumn, Unique} from 'typeorm';
 
 export type AggregatePlanStatus = 'draft' | 'active' | 'approved' | 'archived';
 export type PlanningStrategy = 'chase' | 'level' | 'hybrid';
 
+@Unique('UQ_production_aggregate_plans_company_planNumber', ['companyId', 'planNumber'])
 @Entity('production_aggregate_plans')
 export class AggregatePlan {
   @PrimaryGeneratedColumn('uuid')
@@ -17,7 +17,7 @@ export class AggregatePlan {
   @Column({ name: 'company_id' })
   companyId: string;
 
-  @Column({ name: 'plan_number', unique: true })
+  @Column({ name: 'plan_number'})
   planNumber: string;
 
   @Column()

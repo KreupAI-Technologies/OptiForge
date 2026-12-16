@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { PurchaseOrderItem } from './purchase-order-item.entity';
 
 export enum POStatus {
@@ -42,6 +42,7 @@ export enum DeliveryTerms {
   DDP = 'DDP',
 }
 
+@Unique('UQ_purchase_orders_company_poNumber', ['companyId', 'poNumber'])
 @Entity('purchase_orders')
 export class PurchaseOrder {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -52,7 +53,7 @@ export class PurchaseOrder {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ unique: true, length: 50 })
+  @Column({ length: 50 })
   poNumber: string;
 
   @Column({ type: 'date' })

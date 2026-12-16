@@ -1,5 +1,5 @@
 
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, Index, Unique } from 'typeorm';
 import { ProjectPhase } from '../../workflow/entities/project-phase.entity';
 import { WorkflowDocument } from '../../workflow/entities/workflow-document.entity';
 import { QualityGate } from '../../workflow/entities/quality-gate.entity';
@@ -29,6 +29,7 @@ export enum HandoverStatus {
     NA = 'n/a',
 }
 
+@Unique('UQ_projects_company_projectCode', ['companyId', 'projectCode'])
 @Entity('projects')
 export class Project {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -66,7 +67,7 @@ export class Project {
     @Column('jsonb', { nullable: true })
     metadata: any;
 
-    @Column({ name: 'project_code', nullable: true, unique: true })
+    @Column({ name: 'project_code', nullable: true})
     projectCode: string;
 
     @Column({ name: 'planned_start', type: 'date', nullable: true })
