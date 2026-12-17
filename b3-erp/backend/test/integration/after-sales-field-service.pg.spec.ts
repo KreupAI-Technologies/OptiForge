@@ -110,6 +110,9 @@ describePg('After-sales field service dispatch and routing', () => {
       fs.createJob({ serviceRequestId: sr.id, scheduledDate: day, scheduledTimeSlot: '10:00-12:00', city: 'Kochi', gpsCoordinates: '9.98,76.29' }),
     );
     expect(job).toMatchObject({ status: 'scheduled', customerName: 'Harbour Grill', serviceAddress: 'Kochi', priority: 'high', createdBy: 'desk' });
+    // The booked day comes back as that day, whatever the server's time zone.
+    expect(job.scheduledDate).toBe(day);
+    expect((await desk(() => fs.findOneJob(job.id))).scheduledDate).toBe(day);
     expect(job.jobNumber).toMatch(/^FSJ-\d{4}-00001$/);
 
     // Ravi is the better match: skill, area, nearest.

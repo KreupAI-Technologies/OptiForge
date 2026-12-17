@@ -236,5 +236,38 @@ describePg('Workflow logic', () => {
     await inA(() => ds.getRepository(WorkflowDefinition).update({ id: def.id }, { metadata: { slaHours: 4 } as any }));
     const v3 = await inA(() => svc.createVersion(def.id, 'Tighter SLA'));
     expect(v3.changelog).toEqual([expect.objectContaining({ component: 'Settings' })]);
+    await inA(() => svc.deploy(v3.id));
+
+    // The designer holds an active workflow's edits in metadata.draftSteps: the next version
+    // publishes those steps, and deploying it clears the held-back copy.
+    await inA(() =>
+      ds.getRepository(WorkflowDefinition).update(
+        { id: def.id },
+        { metadata: { slaHours: 4, draftSteps: [{ id: 's1', name: 'Inspect', actions: [] }, { id: 's3', name: 'Label', actions: [] }] } as any },
+      ),
+    );
+    const v4 = await inA(() => svc.createVersion(def.id, 'Add labelling'));
+    expect((v4.snapshot.steps ?? []).map((s: any) => s.name)).toEqual(['Inspect', 'Label']);
+    expect(v4.snapshot.metadata).toEqual({ slaHours: 4 });
+    expect(v4.changelog).toEqual([expect.objectContaining({ type: 'added', component: 'Step Label' })]);
+    await inA(() => svc.deploy(v4.id));
+    const live = await inA(() => ds.getRepository(WorkflowDefinition).findOneByOrFail({ id: def.id }));
+    expect((live.steps as any[]).map((s) => s.name)).toEqual(['Inspect', 'Label']);
+    expect(live.metadata).toEqual({ slaHours: 4 });
+  });
+
+  it('lists failures even when many healthy executions ran more recently', async () => {
+    const def = await inA(() => ds.getRepository(WorkflowDefinition).save({ name: 'Busy flow', status: WorkflowStatus.ACTIVE }));
+    const failed = await inA(() =>
+      ds.getRepository(WorkflowInstance).save({ instanceNumber: 'WF-BUSY-F', definitionId: def.id, status: InstanceStatus.FAILED, errorMessage: 'boom' }),
+    );
+    await inA(() =>
+      ds.getRepository(WorkflowInstance).save(
+        Array.from({ length: 210 }, (_, n) => ({ instanceNumber: `WF-BUSY-${n}`, definitionId: def.id, status: InstanceStatus.RUNNING })),
+      ),
+    );
+    const list = await inA(() => svc.failures());
+    expect(list.map((f) => f.id)).toContain(failed.id);
+    expect(list.every((f) => f.status !== InstanceStatus.RUNNING || f.retryCount > 0)).toBe(true);
   });
 });

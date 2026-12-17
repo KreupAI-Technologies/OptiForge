@@ -338,24 +338,33 @@ export class ServiceBillingService {
       ? [await this.load(id)]
       : await this.repo.find({ where: { status: In(['posted', 'partially_paid']), isActive: true } });
     let updated = 0;
-    for (const inv of rows) {
-      if (!inv.financeInvoiceId) continue;
+    let latest: ServiceInvoiceRecord | undefined = rows[0];
+    for (const row of rows) {
+      if (!row.financeInvoiceId) continue;
       let f: any;
       try {
-        f = await this.finance.findOne(inv.financeInvoiceId);
+        f = await this.finance.findOne(row.financeInvoiceId);
       } catch {
         continue;
       }
-      const paid = Number(f.paidAmount ?? 0);
-      const next =
-        f.status === InvoiceStatus.CANCELLED || f.status === InvoiceStatus.VOID
-          ? 'cancelled'
-          : f.status === InvoiceStatus.PAID
-            ? 'paid'
-            : paid > 0
-              ? 'partially_paid'
-              : 'posted';
-      if (next !== inv.status || f.status !== inv.financeStatus || money(paid) !== inv.amountPaid) {
+      // Apply under a row lock so a concurrent cancel/payment cannot interleave, and so releasing
+      // the contract's billed amount (which locks the contract row) runs inside a transaction.
+      const changed = await this.repo.manager.transaction(async (m) => {
+        const repo = m.getRepository(ServiceInvoiceRecord);
+        const inv = await repo.findOne({ where: { id: row.id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+        if (!inv) return false;
+        if (id) latest = inv;
+        if (inv.status === 'cancelled') return false;
+        const paid = Number(f.paidAmount ?? 0);
+        const next =
+          f.status === InvoiceStatus.CANCELLED || f.status === InvoiceStatus.VOID
+            ? 'cancelled'
+            : f.status === InvoiceStatus.PAID
+              ? 'paid'
+              : paid > 0
+                ? 'partially_paid'
+                : 'posted';
+        if (next === inv.status && f.status === inv.financeStatus && money(paid) === inv.amountPaid) return false;
         inv.financeStatus = f.status;
         inv.amountPaid = money(paid);
         inv.balanceDue = money(Math.max(0, Number(f.totalAmount ?? inv.grandTotal) - paid));
@@ -363,14 +372,16 @@ export class ServiceBillingService {
         if (next !== inv.status) {
           pushEvent(inv, next === 'cancelled' ? 'cancelled_in_finance' : next, `Finance: ${f.status}`);
           if (next === 'paid') inv.paidAt = new Date();
-          if (next === 'cancelled') await this.release(inv);
+          if (next === 'cancelled') await this.release(inv, m);
           inv.status = next;
         }
-        await this.repo.save(inv);
-        updated++;
-      }
+        const saved = await repo.save(inv);
+        if (id) latest = saved;
+        return true;
+      });
+      if (changed) updated++;
     }
-    return id ? this.view(rows[0]) : { updated };
+    return id ? this.view(latest!) : { updated };
   }
 
   /** A draft, or a posted invoice whose Finance invoice is still a draft (cancelled there too). */

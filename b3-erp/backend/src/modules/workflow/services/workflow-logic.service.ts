@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, In } from 'typeorm';
+import { DataSource, In, Raw } from 'typeorm';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { WorkflowDefinition, WorkflowStatus } from '../entities/workflow-definition.entity';
 import { HistoryEventType, HistorySeverity, WorkflowHistory } from '../entities/workflow-history.entity';
@@ -247,13 +247,24 @@ export function diffSnapshots(prev: DefinitionSnapshot | null, next: DefinitionS
   return out;
 }
 
+/** Metadata without the designer's held-back step edits (metadata.draftSteps). */
+const withoutDraft = (metadata: Record<string, any> | null | undefined) => {
+  if (!metadata) return metadata ?? null;
+  const { draftSteps: _held, ...rest } = metadata;
+  return rest;
+};
+
+/**
+ * The definition as a version: an active workflow's designer edits are saved apart in
+ * metadata.draftSteps, so those (when present) are the steps the new version publishes.
+ */
 const snapshotOf = (d: WorkflowDefinition): DefinitionSnapshot => ({
   name: d.name,
   description: d.description ?? null,
   type: d.type,
   triggers: (d.triggers as unknown[]) ?? null,
-  steps: (d.steps as unknown as DefinitionSnapshot['steps']) ?? null,
-  metadata: d.metadata ?? null,
+  steps: ((d.metadata?.draftSteps ?? d.steps) as unknown as DefinitionSnapshot['steps']) ?? null,
+  metadata: withoutDraft(d.metadata),
 });
 
 /**
@@ -502,7 +513,17 @@ export class WorkflowLogicService {
   async failures() {
     const [rows, policies] = await Promise.all([
       this.ds.getRepository(WorkflowInstance).find({
-        where: { status: In([InstanceStatus.FAILED, InstanceStatus.CANCELLED, InstanceStatus.PENDING, InstanceStatus.RUNNING]) },
+        // Failed ones, plus others only once they carry retry/resolution history: healthy
+        // running work must not fill the window before the limit applies.
+        where: [
+          { status: InstanceStatus.FAILED },
+          {
+            status: In([InstanceStatus.CANCELLED, InstanceStatus.PENDING, InstanceStatus.RUNNING]),
+            errorDetails: Raw(
+              (c) => `(${c} ->> 'resolved' = 'true' OR COALESCE(NULLIF(${c} ->> 'retryCount', ''), '0') NOT IN ('0', 'false'))`,
+            ),
+          },
+        ],
         relations: ['definition'],
         order: { updatedAt: 'DESC' },
         take: 200,
@@ -677,12 +698,17 @@ export class WorkflowLogicService {
         live.status = previousBecomes;
         await repo.save(live);
       }
+      // Held-back designer edits are published by this version, so they are cleared; edits
+      // that differ from what goes live (e.g. on a rollback) stay held back.
+      const pending = d.metadata?.draftSteps;
+      const keep = pending !== undefined && stable(pending) !== stable(v.snapshot.steps);
+      const metadata = withoutDraft(v.snapshot.metadata);
       Object.assign(d, {
         name: v.snapshot.name,
         description: v.snapshot.description,
         triggers: v.snapshot.triggers,
         steps: v.snapshot.steps,
-        metadata: v.snapshot.metadata,
+        metadata: keep ? { ...(metadata ?? {}), draftSteps: pending } : metadata,
         ...(v.snapshot.type ? { type: v.snapshot.type } : {}),
         version: v.version,
         status: WorkflowStatus.ACTIVE,
