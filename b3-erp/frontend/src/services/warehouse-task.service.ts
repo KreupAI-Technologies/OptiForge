@@ -121,7 +121,20 @@ export const warehouseTaskService = {
     const { data } = await apiClient.get<BinStockRow[]>(`${BASE}/bin-stock`, { params: filters });
     return data ?? [];
   },
+  /** Distinct items and total quantity held in each location (every location with stock). */
+  async binStockSummary(warehouseId?: string): Promise<BinStockSummaryRow[]> {
+    const { data } = await apiClient.get<BinStockSummaryRow[]>(`${BASE}/bin-stock/summary`, {
+      params: warehouseId ? { warehouseId } : {},
+    });
+    return data ?? [];
+  },
 };
+
+export interface BinStockSummaryRow {
+  locationId: string;
+  items: number;
+  quantity: number;
+}
 
 /** The message the backend sent with an error, or a fallback. */
 export function apiErrorMessage(err: unknown, fallback = 'Request failed'): string {

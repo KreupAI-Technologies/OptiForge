@@ -44,6 +44,8 @@ export interface VendorPurchaseOrder {
     grandTotal?: number | string;
     status: string;
     items?: unknown[];
+    /** Lines on the order (sent by the list endpoint). */
+    itemCount?: number;
 }
 
 export interface VendorInvoice {

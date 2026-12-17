@@ -55,25 +55,26 @@ export interface StockLocation {
   description: string | null;
 }
 
+/** Optional fields sent as null are cleared on update. */
 export interface StockLocationInput {
   warehouseId: string;
   locationCode: string;
   locationName: string;
   locationType?: StockLocationType;
-  zone?: string;
-  aisle?: string;
-  rack?: string;
-  shelf?: string;
-  bin?: string;
-  maxCapacity?: number;
+  zone?: string | null;
+  aisle?: string | null;
+  rack?: string | null;
+  shelf?: string | null;
+  bin?: string | null;
+  maxCapacity?: number | null;
   pickingSequence?: number;
   putawaySequence?: number;
   isMixedItemAllowed?: boolean;
   isFixedLocation?: boolean;
-  fixedItemId?: string;
-  fixedItemName?: string;
+  fixedItemId?: string | null;
+  fixedItemName?: string | null;
   isTemperatureControlled?: boolean;
-  description?: string;
+  description?: string | null;
 }
 
 export interface WarehouseOption {

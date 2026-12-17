@@ -12,6 +12,13 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApprovalService } from '../services/approval.service';
 import { documentFileFilter } from '../../../common/utils/file-upload.util';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+/** The signed-in user (id and username), when the request has one. */
+const me = (): string[] => {
+    const ctx = TenantContext.current();
+    return [ctx?.userId, ctx?.username].filter((v): v is string => !!v);
+};
 
 @Controller('workflow/approvals')
 export class ApprovalController {
@@ -38,6 +45,24 @@ export class ApprovalController {
         );
     }
 
+    /** ?scope=mine (raised by me), to_me (waiting on me) or all; ?status=, ?approvalType=. */
+    @Get()
+    async listApprovals(
+        @Query('scope') scope?: 'mine' | 'to_me' | 'all',
+        @Query('status') status?: string,
+        @Query('approvalType') approvalType?: string,
+    ) {
+        return this.approvalService.listApprovals(me(), { scope, status, approvalType });
+    }
+
+    @Get('history')
+    async getApprovalHistory(
+        @Query('referenceId') referenceId: string,
+        @Query('approvalType') approvalType: string,
+    ) {
+        return this.approvalService.getApprovalHistory(referenceId, approvalType);
+    }
+
     @Post(':id/action')
     async processAction(
         @Param('id') id: string,
@@ -45,7 +70,8 @@ export class ApprovalController {
         @Body('action') action: 'approve' | 'reject',
         @Body('comments') comments?: string,
     ) {
-        return this.approvalService.processAction(id, userId, action, comments);
+        // A signed-in user acts as themselves, whatever the body says.
+        return this.approvalService.processAction(id, TenantContext.current()?.userId ?? userId, action, comments);
     }
 
     @Post(':id/delegate')
@@ -92,13 +118,5 @@ export class ApprovalController {
     @Get(':id')
     async getApproval(@Param('id') id: string) {
         return this.approvalService.getApproval(id);
-    }
-
-    @Get('history')
-    async getApprovalHistory(
-        @Query('referenceId') referenceId: string,
-        @Query('approvalType') approvalType: string,
-    ) {
-        return this.approvalService.getApprovalHistory(referenceId, approvalType);
     }
 }
