@@ -33,8 +33,6 @@
   "app/(modules)/support/problems/rca/page.tsx": 1,
   "app/(modules)/support/reports/page.tsx": 7,
   "app/(modules)/support/team/skills/page.tsx": 4,
-  "components/after-sales-service/CustomerFeedbackLoop.tsx": 7,
-  "components/after-sales-service/SparePartsIntegration.tsx": 5,
   "components/crm/AccountContactManagement.tsx": 1,
   "components/crm/CollaborationIntelligence.tsx": 3,
   "components/crm/CollaborativeTimeline.tsx": 1,
