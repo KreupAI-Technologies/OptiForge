@@ -4,13 +4,12 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, DollarSign, Target, Calendar, User, Building2, ChevronLeft, ChevronRight, Phone, Mail, FileText, Video, CheckCircle, X, Download, Upload, Filter, Save, UserPlus, FileSpreadsheet, ArrowUpDown, Check, Trophy, ThumbsDown, MessageSquare } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
-import { OpportunityService, Opportunity, MOCK_OPPORTUNITIES } from '@/services/opportunity.service';
+import { OpportunityService, Opportunity } from '@/services/opportunity.service';
+import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 import { parseCsv } from '@/lib/import';
 import { AttachmentsService } from '@/services/attachments.service';
 import { crmService } from '@/services/crm.service';
-
-// Using MOCK_OPPORTUNITIES from service as fallback
 
 const stageColors = {
   prospecting: 'bg-blue-100 text-blue-700',
@@ -171,12 +170,11 @@ export default function OpportunitiesPage() {
       } catch (err) {
         console.error('Failed to fetch opportunities:', err);
         setError(err instanceof Error ? err : new Error('Failed to fetch opportunities'));
-        // Fallback to mock data
-        setOpportunities(MOCK_OPPORTUNITIES);
+        setOpportunities([]);
         addToast({
-          title: 'Connection Error',
-          message: 'Using cached data. Unable to connect to server.',
-          variant: 'warning'
+          title: 'Could not load opportunities',
+          message: err instanceof Error ? err.message : 'Unable to connect to server.',
+          variant: 'error'
         });
       } finally {
         setIsLoading(false);
@@ -283,17 +281,52 @@ export default function OpportunitiesPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDeleteOpportunity = () => {
-    if (opportunityToDelete) {
-      setOpportunities(opportunities.filter((o) => o.id !== opportunityToDelete.id));
+  const failToast = (title: string, err: unknown) =>
+    addToast({ title, message: err instanceof Error ? err.message : 'The server refused the change.', variant: 'error' });
+
+  const confirmDeleteOpportunity = async () => {
+    if (!opportunityToDelete) return;
+    const target = opportunityToDelete;
+    try {
+      await OpportunityService.deleteOpportunity(target.id);
+      setOpportunities((list) => list.filter((o) => o.id !== target.id));
+      addToast({ title: 'Opportunity Deleted', message: `${target.name} has been deleted.`, variant: 'success' });
+    } catch (err) {
+      failToast('Delete failed', err);
+    } finally {
       setShowDeleteDialog(false);
       setOpportunityToDelete(null);
-      addToast({
-        title: 'Opportunity Deleted',
-        message: `${opportunityToDelete.name} has been successfully deleted.`,
-        variant: 'success'
-      });
     }
+  };
+
+  /** Applies `fn` to every selected opportunity; keeps the ones that failed selected. */
+  const runBulk = async (fn: (id: string) => Promise<unknown>) => {
+    const ids = Array.from(selectedOpportunityIds);
+    const results = await Promise.allSettled(ids.map(fn));
+    const failed = ids.filter((_, i) => results[i].status === 'rejected');
+    setSelectedOpportunityIds(new Set(failed));
+    return { done: ids.length - failed.length, failed: failed.length };
+  };
+
+  const reportBulk = (title: string, { done, failed }: { done: number; failed: number }) =>
+    addToast({
+      title,
+      message: failed ? `${done} updated, ${failed} failed.` : `${done} opportunit${done === 1 ? 'y' : 'ies'} updated.`,
+      variant: failed ? 'warning' : 'success'
+    });
+
+  // Quick-action activity logging (call / meeting) against the opportunity.
+  const [activityFor, setActivityFor] = useState<{ opp: Opportunity; type: ActivityKind } | null>(null);
+  const saveOpportunityActivity = async (data: ActivityRecordInput) => {
+    if (!activityFor) return;
+    await crmService.activityRecords.create({
+      ...data,
+      relatedType: 'opportunity',
+      relatedId: activityFor.opp.id,
+      relatedTo: activityFor.opp.name,
+    });
+    addToast({ title: 'Activity saved', message: `${data.subject} logged on ${activityFor.opp.name}.`, variant: 'success' });
+    setActivityFor(null);
   };
 
   // Bulk Operations Handlers
@@ -315,48 +348,37 @@ export default function OpportunitiesPage() {
     }
   };
 
-  const handleBulkDelete = () => {
-    setOpportunities(opportunities.filter(o => !selectedOpportunityIds.has(o.id)));
+  const handleBulkDelete = async () => {
     setShowBulkDeleteDialog(false);
-    addToast({
-      title: 'Opportunities Deleted',
-      message: `${selectedOpportunityIds.size} opportunities have been successfully deleted.`,
-      variant: 'success'
+    const deleted = new Set<string>();
+    const result = await runBulk(async (id) => {
+      await OpportunityService.deleteOpportunity(id);
+      deleted.add(id);
     });
-    setSelectedOpportunityIds(new Set());
+    setOpportunities((list) => list.filter((o) => !deleted.has(o.id)));
+    reportBulk('Opportunities Deleted', result);
   };
 
-  const handleBulkAssign = () => {
+  const handleBulkAssign = async () => {
     if (!bulkAssignUser) return;
-
-    setOpportunities(opportunities.map(opp =>
-      selectedOpportunityIds.has(opp.id)
-        ? { ...opp, owner: bulkAssignUser }
-        : opp
-    ));
     setShowBulkAssignDialog(false);
-    addToast({
-      title: 'Opportunities Assigned',
-      message: `${selectedOpportunityIds.size} opportunities have been assigned to ${bulkAssignUser}.`,
-      variant: 'success'
+    const updated = new Map<string, Opportunity>();
+    const result = await runBulk(async (id) => {
+      updated.set(id, await OpportunityService.updateOpportunity(id, { owner: bulkAssignUser }));
     });
-    setSelectedOpportunityIds(new Set());
+    setOpportunities((list) => list.map((o) => updated.get(o.id) ?? o));
+    reportBulk(`Assigned to ${bulkAssignUser}`, result);
     setBulkAssignUser('');
   };
 
-  const handleBulkStageChange = () => {
-    setOpportunities(opportunities.map(opp =>
-      selectedOpportunityIds.has(opp.id)
-        ? { ...opp, stage: bulkStage }
-        : opp
-    ));
+  const handleBulkStageChange = async () => {
     setShowBulkStageDialog(false);
-    addToast({
-      title: 'Stage Updated',
-      message: `${selectedOpportunityIds.size} opportunities have been updated to ${stageLabels[bulkStage]}.`,
-      variant: 'success'
+    const updated = new Map<string, Opportunity>();
+    const result = await runBulk(async (id) => {
+      updated.set(id, await OpportunityService.updateOpportunity(id, { stage: bulkStage }));
     });
-    setSelectedOpportunityIds(new Set());
+    setOpportunities((list) => list.map((o) => updated.get(o.id) ?? o));
+    reportBulk(`Stage set to ${stageLabels[bulkStage]}`, result);
   };
 
   // Inline Stage Update with Reason Capture
@@ -372,23 +394,24 @@ export default function OpportunitiesPage() {
     }
   };
 
-  const handleStageChange = (opportunityId: string, newStage: Opportunity['stage'], reason?: string, comp?: string) => {
-    setOpportunities(opportunities.map(opp =>
-      opp.id === opportunityId
-        ? {
-            ...opp,
-            stage: newStage,
-            ...(newStage === 'closed_won' && reason ? { winReason: reason } : {}),
-            ...(newStage === 'closed_lost' && reason ? { lossReason: reason, competitor: comp } : {}),
-          }
-        : opp
-    ));
+  const handleStageChange = async (opportunityId: string, newStage: Opportunity['stage'], reason?: string, comp?: string) => {
     setStageDropdownOpen(null);
-    addToast({
-      title: 'Stage Updated',
-      message: `Opportunity stage has been updated to ${stageLabels[newStage]}.`,
-      variant: 'success'
-    });
+    try {
+      const saved = await OpportunityService.updateOpportunity(opportunityId, {
+        stage: newStage,
+        ...(newStage === 'closed_won' && reason ? { winReason: reason } : {}),
+        ...(newStage === 'closed_lost' && reason ? { lossReason: reason, competitor: comp || undefined } : {}),
+        ...(newStage === 'closed_won' ? { probability: 100 } : newStage === 'closed_lost' ? { probability: 0 } : {}),
+      });
+      setOpportunities((list) => list.map((o) => (o.id === opportunityId ? saved : o)));
+      addToast({
+        title: 'Stage Updated',
+        message: `Opportunity stage has been updated to ${stageLabels[newStage]}.`,
+        variant: 'success'
+      });
+    } catch (err) {
+      failToast('Stage update failed', err);
+    }
   };
 
   const confirmStageTransition = () => {
@@ -522,52 +545,26 @@ export default function OpportunitiesPage() {
   // Quick Actions
   const handleQuickCall = (opp: Opportunity, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Initiating Call',
-      message: `Calling contact for ${opp.name}`,
-      variant: 'info'
-    });
+    setActivityFor({ opp, type: 'call' });
   };
 
   const handleQuickEmail = (opp: Opportunity, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Opening Email',
-      message: `Composing email for ${opp.account}`,
-      variant: 'info'
-    });
+    setActivityFor({ opp, type: 'email' });
   };
 
   const handleViewQuote = (opp: Opportunity, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'View Quote',
-      message: `Opening quote for ${opp.name}`,
-      variant: 'info'
-    });
+    router.push(`/crm/opportunities/view/${opp.id}`);
   };
 
   const handleScheduleMeeting = (opp: Opportunity, e: React.MouseEvent) => {
     e.stopPropagation();
-    addToast({
-      title: 'Schedule Meeting',
-      message: `Scheduling meeting for ${opp.name}`,
-      variant: 'info'
-    });
+    setActivityFor({ opp, type: 'meeting' });
   };
 
   const handleViewOpportunity = (opp: Opportunity) => {
     router.push(`/crm/opportunities/view/${opp.id}`);
-  };
-
-  // Get impact analysis for delete
-  const getDeleteImpactAnalysis = (opp: Opportunity) => {
-    return [
-      { label: 'Activities', count: 5 },
-      { label: 'Quotes', count: 2 },
-      { label: 'Documents', count: 4 },
-      { label: 'Related Leads', count: 1 }
-    ];
   };
 
   // Refresh function
@@ -1135,8 +1132,18 @@ export default function OpportunitiesPage() {
         message={`Are you sure you want to delete ${opportunityToDelete?.name}? This action cannot be undone.`}
         confirmLabel="Delete Opportunity"
         variant="danger"
-        impactAnalysis={opportunityToDelete ? getDeleteImpactAnalysis(opportunityToDelete) : undefined}
       />
+
+      {activityFor && (
+        <ActivityRecordDialog
+          mode="create"
+          type={activityFor.type}
+          subtitle={activityFor.opp.name}
+          initial={{ subject: '', relatedType: 'opportunity', relatedTo: activityFor.opp.name, contactName: activityFor.opp.account, assignedTo: activityFor.opp.owner }}
+          onClose={() => setActivityFor(null)}
+          onSave={saveOpportunityActivity}
+        />
+      )}
 
       {/* Bulk Delete Dialog */}
       <ConfirmDialog

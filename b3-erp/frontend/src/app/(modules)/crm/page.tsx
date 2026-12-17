@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
 import { LeadService, Lead as ServiceLead, MOCK_LEADS } from '@/services/lead.service'
-import { OpportunityService, Opportunity as ServiceOpportunity, MOCK_OPPORTUNITIES } from '@/services/opportunity.service'
+import { OpportunityService, Opportunity as ServiceOpportunity } from '@/services/opportunity.service'
 import { ContactService, MOCK_CONTACTS } from '@/services/contact.service'
 
 interface CRMStats {
@@ -168,31 +168,13 @@ export default function CRMDashboard() {
           assignedTo: lead.assignedTo
         }))
 
-        const fallbackOpps: Opportunity[] = MOCK_OPPORTUNITIES
-          .filter(opp => !['closed_won', 'closed_lost'].includes(opp.stage))
-          .slice(0, 4)
-          .map(opp => ({
-            id: opp.id,
-            title: opp.name,
-            customer: opp.account,
-            value: opp.amount,
-            probability: opp.probability,
-            stage: opp.stage === 'prospecting' ? 'prospecting' :
-                   opp.stage === 'qualification' ? 'qualification' :
-                   opp.stage === 'proposal' ? 'proposal' :
-                   opp.stage === 'negotiation' ? 'negotiation' : 'closing',
-            expectedCloseDate: opp.expectedCloseDate,
-            owner: opp.owner,
-            daysOpen: 30
-          }))
-
         setStats({
           totalLeads: MOCK_LEADS.length,
           activeLeads: MOCK_LEADS.filter(l => !['won', 'lost'].includes(l.status)).length,
           convertedLeads: MOCK_LEADS.filter(l => l.status === 'won').length,
           totalCustomers: MOCK_CONTACTS.length,
-          activeOpportunities: MOCK_OPPORTUNITIES.filter(o => !['closed_won', 'closed_lost'].includes(o.stage)).length,
-          opportunityValue: MOCK_OPPORTUNITIES.reduce((sum, o) => sum + o.amount, 0),
+          activeOpportunities: 0,
+          opportunityValue: 0,
           conversionRate: 20,
           avgDealSize: 350000,
           interactionsThisMonth: 150,
@@ -200,7 +182,7 @@ export default function CRMDashboard() {
         })
 
         setRecentLeads(fallbackLeads)
-        setTopOpportunities(fallbackOpps)
+        setTopOpportunities([])
       } finally {
         setIsLoading(false)
       }
