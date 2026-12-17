@@ -1,11 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { FileText, Calendar, Clock, AlertCircle, Users, CheckCircle, Plus, X, Upload } from 'lucide-react'
-import { ITILService } from '@/services/support.service'
-
-const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
+import { itil } from '@/services/support-itil.service'
+import { supportAssets } from '@/services/support-assets.service'
 
 interface ChangeRequest {
   title: string
@@ -21,7 +20,6 @@ interface ChangeRequest {
   estimatedDuration: string
   affectedSystems: string[]
   affectedUsers: string
-  requester: string
   requestDate: string
   department: string
   businessJustification: string
@@ -31,7 +29,7 @@ interface ChangeRequest {
 interface SystemOption {
   id: string
   name: string
-  criticality: 'High' | 'Medium' | 'Low'
+  category: string
 }
 
 export default function CreateChange() {
@@ -54,23 +52,22 @@ export default function CreateChange() {
     estimatedDuration: '',
     affectedSystems: [],
     affectedUsers: '',
-    requester: 'John Smith',
     requestDate: new Date().toISOString().split('T')[0],
     department: '',
     businessJustification: '',
     attachments: []
   })
 
-  const systems: SystemOption[] = [
-    { id: 'erp', name: 'ERP System', criticality: 'High' },
-    { id: 'crm', name: 'CRM Platform', criticality: 'High' },
-    { id: 'email', name: 'Email Server', criticality: 'High' },
-    { id: 'db', name: 'Production Database', criticality: 'High' },
-    { id: 'web', name: 'Company Website', criticality: 'Medium' },
-    { id: 'vpn', name: 'VPN Gateway', criticality: 'Medium' },
-    { id: 'fileserver', name: 'File Server', criticality: 'Medium' },
-    { id: 'backup', name: 'Backup System', criticality: 'Low' }
-  ]
+  const [systems, setSystems] = useState<SystemOption[]>([])
+  const [systemsError, setSystemsError] = useState<string | null>(null)
+
+  useEffect(() => {
+    supportAssets.hardware.list()
+      .then(rows => setSystems(rows
+        .filter(a => !['Retired', 'Disposed'].includes(a.status))
+        .map(a => ({ id: a.id, name: a.assetTag ? `${a.name} (${a.assetTag})` : a.name, category: a.category }))))
+      .catch(e => setSystemsError(e instanceof Error ? e.message : 'Could not load configuration items'))
+  }, [])
 
   const categories = [
     'Infrastructure',
@@ -114,43 +111,56 @@ export default function CreateChange() {
     }))
   }
 
-  const handleSubmit = async () => {
+  const RISK: Record<ChangeRequest['priority'], string> = { P0: 'high', P1: 'high', P2: 'medium', P3: 'low' }
+
+  const save = async (submit: boolean) => {
     if (submitting) return
+    if (!formData.title.trim() || !formData.description.trim()) {
+      setSubmitError('A change needs at least a title and a description.')
+      return
+    }
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const scheduledStart = formData.implementationDate
-        ? (formData.implementationTime
-            ? `${formData.implementationDate}T${formData.implementationTime}`
-            : formData.implementationDate)
+      const start = formData.implementationDate
+        ? new Date(`${formData.implementationDate}T${formData.implementationTime || '00:00'}`).toISOString()
         : undefined
-      await ITILService.createChange({
-        companyId: COMPANY_ID,
-        title: formData.title,
-        description: formData.description,
-        type: formData.type.toLowerCase() as 'standard' | 'normal' | 'emergency',
-        category: formData.category,
-        priority: formData.priority,
-        impact: formData.impact,
-        affectedServices: formData.affectedSystems,
-        implementationPlan: formData.businessJustification || formData.reason,
-        backoutPlan: formData.rollbackPlan,
-        scheduledStart,
-      } as any)
+      const justification = [
+        formData.reason && `Reason: ${formData.reason}`,
+        formData.businessJustification && `Business justification: ${formData.businessJustification}`,
+        formData.department && `Department: ${formData.department}`,
+        formData.affectedUsers && `Affected users: ${formData.affectedUsers}`,
+        formData.estimatedDuration && `Estimated duration: ${formData.estimatedDuration}`,
+        formData.impact && `Impact: ${formData.impact}`,
+      ].filter(Boolean).join('\n')
+      await itil.changes.create({
+        title: formData.title.trim(),
+        description: formData.description.trim(),
+        changeType: formData.type.toLowerCase(),
+        category: formData.category || undefined,
+        riskLevel: RISK[formData.priority],
+        justification: justification || undefined,
+        plannedStartDate: start,
+        backoutPlan: formData.rollbackPlan || undefined,
+        affectedCIs: systems.filter(s => formData.affectedSystems.includes(s.id)).map(s => s.name),
+        submit,
+      })
       setSubmitSuccess(true)
-      router.push('/support/changes/scheduled')
+      router.push(submit ? '/support/changes/pending' : '/support/changes')
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to submit change request. Please try again.')
+      setSubmitError(err instanceof Error ? err.message : 'Could not save the change request.')
       setSubmitting(false)
     }
   }
+
+  const handleSubmit = () => save(true)
 
   const isStepValid = (step: number) => {
     switch (step) {
       case 1:
         return formData.title && formData.category && formData.description && formData.department
       case 2:
-        return formData.impact && formData.affectedSystems.length > 0 && formData.affectedUsers
+        return formData.impact && (formData.affectedSystems.length > 0 || systems.length === 0) && formData.affectedUsers
       case 3:
         return formData.implementationDate && formData.implementationTime && formData.rollbackPlan
       default:
@@ -167,7 +177,7 @@ export default function CreateChange() {
           <p className="text-gray-600 mt-1">Create a new change request following ITIL process</p>
         </div>
         <div className="flex gap-2">
-          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50">
+          <button onClick={() => save(false)} disabled={submitting} className="px-4 py-2 border rounded-lg hover:bg-gray-50 disabled:opacity-50">
             Save as Draft
           </button>
         </div>
@@ -342,8 +352,12 @@ export default function CreateChange() {
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium mb-2">
-                  Affected Systems <span className="text-red-500">*</span>
+                  Affected Configuration Items <span className="text-red-500">*</span>
                 </label>
+                {systemsError && <p className="text-sm text-red-600 mb-2">{systemsError}</p>}
+                {!systemsError && systems.length === 0 && (
+                  <p className="text-sm text-gray-500 mb-2">No configuration items in the asset register yet (Support → Assets → Hardware).</p>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   {systems.map(system => (
                     <div
@@ -368,14 +382,8 @@ export default function CreateChange() {
                           </div>
                           <span className="font-medium">{system.name}</span>
                         </div>
-                        <span className={`text-xs px-2 py-1 rounded ${
-                          system.criticality === 'High' 
-                            ? 'bg-red-100 text-red-700'
-                            : system.criticality === 'Medium'
-                            ? 'bg-yellow-100 text-yellow-700'
-                            : 'bg-green-100 text-green-700'
-                        }`}>
-                          {system.criticality}
+                        <span className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-700">
+                          {system.category}
                         </span>
                       </div>
                     </div>

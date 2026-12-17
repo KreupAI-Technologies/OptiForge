@@ -52,6 +52,9 @@ import {
   SupportAssetMovementController,
 } from './controllers/support-asset-lifecycle.controller';
 import { ITILController } from './controllers/itil.controller';
+import { ItilLifecycleController } from './controllers/itil-lifecycle.controller';
+import { ItilLifecycleService } from './services/itil-lifecycle.service';
+import { SupportItilNote } from './entities/support-itil-note.entity';
 import { SupportReportScheduleController } from './controllers/support-report-schedule.controller';
 import { SupportCustomReportController } from './controllers/support-custom-report.controller';
 import { SupportOnboardingTaskController } from './controllers/support-onboarding-task.controller';
@@ -95,6 +98,7 @@ import { SupportDeskService } from './services/support-desk.service';
     NotificationsModule,
     TypeOrmModule.forFeature([
       SupportAssignmentSettings,
+      SupportItilNote,
       SupportAutomationRule,
       SupportFaq,
       SupportTicketCategory,
@@ -149,6 +153,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportReportScheduleController,
     SupportCustomReportController,
     SupportOnboardingTaskController,
+    ItilLifecycleController,
     ITILController,
     SupportController,
   ],
@@ -186,6 +191,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportDeskService,
     SupportAssetLifecycleService,
     SupportAutomationEngineService,
+    ItilLifecycleService,
   ],
   exports: [
     SupportAutomationRuleService,

@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupportKnownError } from '../entities/support-known-error.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class SupportKnownErrorService {
@@ -23,10 +25,26 @@ export class SupportKnownErrorService {
     return found;
   }
 
-  create(
+  /** Numbers the error (KE-YYYY-NNNN) and stamps who documented it when the caller does not. */
+  async create(
     data: Partial<SupportKnownError> & { companyId: string },
   ): Promise<SupportKnownError> {
-    return this.repo.save(this.repo.create(data));
+    const today = new Date().toISOString().slice(0, 10);
+    const errorId =
+      data.errorId ||
+      (await nextDocumentNumber(this.repo, 'errorId', {
+        companyId: data.companyId,
+        format: (n) => `KE-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`,
+      }));
+    return this.repo.save(
+      this.repo.create({
+        ...data,
+        errorId,
+        documentedBy: data.documentedBy || TenantContext.current()?.username || null,
+        documentedDate: data.documentedDate || today,
+        lastUpdated: today,
+      } as Partial<SupportKnownError>),
+    );
   }
 
   async update(
@@ -34,7 +52,7 @@ export class SupportKnownErrorService {
     data: Partial<SupportKnownError>,
   ): Promise<SupportKnownError> {
     const found = await this.findOne(id);
-    Object.assign(found, data);
+    Object.assign(found, data, { lastUpdated: new Date().toISOString().slice(0, 10) });
     return this.repo.save(found);
   }
 
