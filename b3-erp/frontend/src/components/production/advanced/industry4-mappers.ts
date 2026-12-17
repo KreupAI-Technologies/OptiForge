@@ -237,25 +237,35 @@ const CATEGORY: Record<string, InsightCategory> = {
   safety: 'quality',
 };
 
+/** A JSON column as a list: arrays as they are, a single object as one entry, anything else as none. */
+function asList(v: unknown): any[] {
+  if (Array.isArray(v)) return v;
+  return v && typeof v === 'object' ? [v] : [];
+}
+
 export function toInsights(rows: any[]): MLPrediction[] {
   return rows
     .filter((r) => r.insightType !== 'recommendation' && r.status !== 'dismissed')
-    .map((r) => ({
-      id: r.id,
-      category: CATEGORY[r.category] ?? 'efficiency',
-      title: r.title,
-      description: r.description,
-      prediction: (r.predictedImpact ?? []).map((p: any) => `${p.metric}: ${p.currentValue} → ${p.predictedValue} (${p.timeframe})`).join('. ') || r.description,
-      confidence: Math.round(num(r.confidenceScore)),
-      impact: (r.recommendedActions ?? [])[0]?.expectedBenefit ?? '',
-      priority: (r.priority === 'critical' ? 'high' : r.priority) as MLPrediction['priority'],
-      trend: r.analysis?.trendDirection === 'increasing' ? 'up' : r.analysis?.trendDirection === 'decreasing' ? 'down' : 'stable',
-      timeframe: (r.predictedImpact ?? [])[0]?.timeframe ?? '',
-      metrics: (r.predictedImpact ?? []).slice(0, 2).map((p: any) => ({ label: p.metric, current: num(p.currentValue), predicted: num(p.predictedValue), unit: '' })),
-      actions: (r.recommendedActions ?? []).map((a: any) => a.action),
-      modelAccuracy: Math.round(num(r.confidenceScore)),
-      lastUpdated: date(r.generatedAt ?? r.updatedAt),
-    }));
+    .map((r) => {
+      // AIInsight.predictedImpact is one object (or null); older rows may hold a list.
+      const impacts = asList(r.predictedImpact);
+      return {
+        id: r.id,
+        category: CATEGORY[r.category] ?? 'efficiency',
+        title: r.title,
+        description: r.description,
+        prediction: impacts.map((p: any) => `${p.metric}: ${p.currentValue} → ${p.predictedValue} (${p.timeframe})`).join('. ') || r.description,
+        confidence: Math.round(num(r.confidenceScore)),
+        impact: asList(r.recommendedActions)[0]?.expectedBenefit ?? '',
+        priority: (r.priority === 'critical' ? 'high' : r.priority) as MLPrediction['priority'],
+        trend: r.analysis?.trendDirection === 'increasing' ? 'up' : r.analysis?.trendDirection === 'decreasing' ? 'down' : 'stable',
+        timeframe: impacts[0]?.timeframe ?? '',
+        metrics: impacts.slice(0, 2).map((p: any) => ({ label: p.metric, current: num(p.currentValue), predicted: num(p.predictedValue), unit: '' })),
+        actions: asList(r.recommendedActions).map((a: any) => a.action),
+        modelAccuracy: Math.round(num(r.confidenceScore)),
+        lastUpdated: date(r.generatedAt ?? r.updatedAt),
+      };
+    });
 }
 
 export function toRecommendations(rows: any[]): Recommendation[] {
@@ -264,21 +274,21 @@ export function toRecommendations(rows: any[]): Recommendation[] {
   return rows
     .filter((r) => r.insightType === 'recommendation')
     .map((r) => {
-      const first = (r.recommendedActions ?? [])[0];
+      const first = asList(r.recommendedActions)[0];
       return {
         id: r.id,
         type: TYPE[r.category] ?? 'efficiency',
         title: r.title,
         description: r.description,
-        rationale: (r.analysis?.factors ?? []).map((f: any) => f.factor).join(', ') || r.description,
+        rationale: asList(r.analysis?.factors).map((f: any) => f.factor).join(', ') || r.description,
         impact: (r.priority === 'critical' ? 'high' : r.priority === 'high' ? 'high' : r.priority === 'medium' ? 'medium' : 'low') as Recommendation['impact'],
         status: STATUS[r.status] ?? 'pending',
         estimatedSavings: first?.estimatedCost != null ? undefined : undefined,
         timeToImplement: first?.implementationTime ?? '',
         confidence: Math.round(num(r.confidenceScore)),
-        affectedItems: (r.relatedEntities ?? []).map((e: any) => e.entityName),
-        actions: (r.recommendedActions ?? []).length
-          ? (r.recommendedActions as any[]).map((a, i) => ({ label: a.action, primary: i === 0 }))
+        affectedItems: asList(r.relatedEntities).map((e: any) => e.entityName),
+        actions: asList(r.recommendedActions).length
+          ? asList(r.recommendedActions).map((a, i) => ({ label: a.action, primary: i === 0 }))
           : [{ label: 'Accept', primary: true }],
         generatedAt: date(r.generatedAt),
         expiresAt: r.expiresAt ? date(r.expiresAt) : undefined,
@@ -368,8 +378,15 @@ export function toVendors(risks: any[]): Vendor[] {
 export function toReorderSuggestions(risks: any[]): { suggestions: ReorderSuggestion[]; metrics: InventoryMetrics } {
   const suggestions: ReorderSuggestion[] = [];
   for (const r of risks) {
+    // Items whose reorder was already approved (requisitioned) or dismissed on the risk.
+    const settled = new Set(
+      (Array.isArray(r.mitigationActions) ? r.mitigationActions : [])
+        .map((a: any) => a?.reorderItemId)
+        .filter(Boolean),
+    );
     for (const item of r.affectedItems ?? []) {
       if (!['low', 'critical', 'stockout'].includes(item.stockStatus)) continue;
+      if (settled.has(item.itemId)) continue;
       const urgency: ReorderUrgency = item.stockStatus === 'stockout' ? 'critical' : item.stockStatus === 'critical' ? 'high' : 'medium';
       const qty = Math.max(1, num(item.reorderPoint) + num(item.bufferStock));
       suggestions.push({

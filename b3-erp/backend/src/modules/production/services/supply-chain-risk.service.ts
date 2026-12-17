@@ -1,17 +1,97 @@
 import {
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupplyChainRisk, RiskLevel, RiskCategory } from '../entities/supply-chain-risk.entity';
+import { ProductionPlanningActionsService } from './production-planning-actions.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+
+export interface ApproveReorderInput {
+  quantity: number;
+  itemCode?: string;
+  itemName?: string;
+  preferredVendor?: string;
+  description?: string;
+}
 
 @Injectable()
 export class SupplyChainRiskService {
   constructor(
     @InjectRepository(SupplyChainRisk)
     private readonly supplyChainRiskRepository: Repository<SupplyChainRisk>,
+    private readonly planningActions: ProductionPlanningActionsService,
   ) {}
+
+  /**
+   * Approves the reorder suggestion for one of a risk's affected items: raises
+   * a purchase requisition and records it on the risk, so the suggestion is
+   * settled for everyone and survives reloads. Runs under a lock on the risk
+   * row; a second approval (a double click, another user) finds the first
+   * one's requisition and raises nothing.
+   */
+  async approveReorder(
+    id: string,
+    itemId: string,
+    input: ApproveReorderInput,
+  ): Promise<{ created: boolean; requisitionId?: string; requisitionNumber?: string; risk: SupplyChainRisk }> {
+    const quantity = Number(input?.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      throw new BadRequestException('quantity must be a positive number');
+    }
+    return this.supplyChainRiskRepository.manager.transaction(async (m) => {
+      const risk = await m.getRepository(SupplyChainRisk).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!risk) throw new NotFoundException(`Supply Chain Risk with ID ${id} not found`);
+      const item = (risk.affectedItems ?? []).find((i) => i.itemId === itemId);
+      if (!item) throw new NotFoundException(`Item ${itemId} is not affected by this risk`);
+      const settled = (risk.mitigationActions ?? []).find((a) => a.reorderItemId === itemId);
+      if (settled) {
+        if (settled.effectiveness !== 'requisitioned') {
+          throw new BadRequestException(`The reorder of ${item.itemName} was already dismissed`);
+        }
+        return { created: false, requisitionId: settled.requisitionId, requisitionNumber: settled.requisitionNumber, risk };
+      }
+      const ctx = TenantContext.current();
+      const who = ctx?.username || ctx?.userId || 'system';
+      const [pr] = await this.planningActions.createBulkRequisitions(
+        {
+          items: [
+            {
+              itemId,
+              itemCode: input.itemCode || itemId,
+              itemName: input.itemName || item.itemName,
+              quantity,
+              preferredVendor: input.preferredVendor || undefined,
+              description: input.description,
+            },
+          ],
+          sourceReference: `Supply-chain risk: ${risk.riskName}`,
+          department: 'Production',
+          requesterId: ctx?.userId,
+          requesterName: ctx?.username,
+          createdBy: who,
+        },
+        m,
+      );
+      risk.mitigationActions = [
+        ...(risk.mitigationActions ?? []),
+        {
+          action: `Reorder of ${quantity} x ${item.itemName} raised as ${pr.prNumber}`,
+          owner: who,
+          dueDate: new Date(),
+          status: 'completed',
+          effectiveness: 'requisitioned',
+          reorderItemId: itemId,
+          requisitionId: pr.id,
+          requisitionNumber: pr.prNumber,
+        },
+      ];
+      const saved = await m.getRepository(SupplyChainRisk).save(risk);
+      return { created: true, requisitionId: pr.id, requisitionNumber: pr.prNumber, risk: saved };
+    });
+  }
 
   async create(createDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
     const record = this.supplyChainRiskRepository.create(createDto);

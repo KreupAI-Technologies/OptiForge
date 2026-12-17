@@ -72,6 +72,11 @@ export class SupplyChainRisk {
     dueDate: Date;
     status: 'pending' | 'in_progress' | 'completed';
     effectiveness: string;
+    /** Set when the action settles a reorder suggestion for this affected item. */
+    reorderItemId?: string;
+    /** The purchase requisition an approved reorder raised. */
+    requisitionId?: string;
+    requisitionNumber?: string;
   }[];
 
   @Column({ type: 'text', nullable: true })

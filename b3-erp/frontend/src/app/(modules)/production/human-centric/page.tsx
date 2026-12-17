@@ -41,7 +41,8 @@ function toJob(wo: any, station: any): CurrentJob {
     productName: wo.itemName ?? '',
     operationName: wo.operationName ?? '',
     targetQuantity: n(wo.plannedQuantity),
-    completedQuantity: n(wo.producedQuantity),
+    // producedQuantity counts every unit made, scrap included (as work-order screens read it).
+    completedQuantity: Math.max(0, n(wo.producedQuantity) - n(wo.rejectedQuantity)),
     scrapQuantity: n(wo.rejectedQuantity),
     startTime: wo.actualStartDate ? new Date(wo.actualStartDate) : undefined,
     status: JOB_STATUS[wo.status] ?? 'not_started',
@@ -184,7 +185,8 @@ export default function HumanCentricPage() {
   };
   const handleQuantity = async (good: number, scrap: number) => {
     if (!stationWo) throw new Error('No work order is running at this workstation');
-    await api.updateWorkOrderProgress(stationWo.id, n(stationWo.producedQuantity) + good, n(stationWo.rejectedQuantity) + scrap);
+    // Produced is the total made (good + scrap); rejected is the scrap within it.
+    await api.updateWorkOrderProgress(stationWo.id, n(stationWo.producedQuantity) + good + scrap, n(stationWo.rejectedQuantity) + scrap);
     await workOrders.reload();
   };
   const handleQuality = async (checks: QualityCheck[]) => {
