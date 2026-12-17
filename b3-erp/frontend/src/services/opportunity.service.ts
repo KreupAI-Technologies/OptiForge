@@ -20,6 +20,8 @@ export interface Opportunity {
   probability: number;
   expectedCloseDate: string;
   owner: string;
+  /** The sales team member the opportunity is assigned to, when picked from the list. */
+  ownerId?: string;
   createdAt: string;
   winReason?: string;
   lossReason?: string;
@@ -37,6 +39,7 @@ export interface CreateOpportunityDto {
 }
 
 export interface UpdateOpportunityDto extends Partial<CreateOpportunityDto> {
+  ownerId?: string;
   winReason?: string;
   lossReason?: string;
   competitor?: string;
@@ -70,6 +73,7 @@ export function toOpportunityPayload(data: UpdateOpportunityDto): Partial<CrmOpp
   if (data.name !== undefined) out.name = data.name;
   if (data.account !== undefined) out.customerName = data.account;
   if (data.owner !== undefined) out.ownerName = data.owner;
+  if (data.ownerId !== undefined) out.ownerId = data.ownerId;
   if (data.stage !== undefined) out.stage = data.stage;
   if (data.amount !== undefined) out.amount = data.amount;
   if (data.probability !== undefined) out.probability = data.probability;
@@ -93,6 +97,7 @@ export function fromCrmOpportunity(row: CrmOpportunity): Opportunity {
     probability: Number(row.probability ?? 0),
     expectedCloseDate: row.expectedCloseDate ? String(row.expectedCloseDate).slice(0, 10) : '',
     owner: row.ownerName ?? '',
+    ownerId: row.ownerId ?? undefined,
     createdAt: row.createdAt ? String(row.createdAt).slice(0, 10) : '',
     winReason: row.winReason ?? undefined,
     lossReason: row.lossReason ?? undefined,

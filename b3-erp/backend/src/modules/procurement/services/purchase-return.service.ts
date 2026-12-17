@@ -13,6 +13,7 @@ import {
   PurchaseReturnResponseDto,
   ReturnRejectedGoodsDto,
   UpdatePurchaseReturnDto,
+  VendorReceivedPurchaseReturnDto,
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -570,6 +571,28 @@ export class PurchaseReturnService {
     );
   }
 
+  /** The vendor confirmed the dispatched goods arrived at their end. */
+  async vendorReceived(id: string, dto: VendorReceivedPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
+    const r = await this.load(id);
+    this.expect(r, [PurchaseReturnStatus.DISPATCHED], 'marked received by the vendor');
+    const receivedDate = dto.receivedDate ? new Date(dto.receivedDate) : new Date();
+    if (Number.isNaN(receivedDate.getTime())) throw new BadRequestException('Invalid received date');
+    const day = (d: Date | string) => (typeof d === 'string' ? d : d.toISOString()).slice(0, 10);
+    if (r.dispatchDate && day(receivedDate) < day(r.dispatchDate)) {
+      throw new BadRequestException('The vendor cannot receive the goods before they were dispatched');
+    }
+    Object.assign(r, {
+      status: PurchaseReturnStatus.RECEIVED_BY_VENDOR,
+      isAcknowledgedByVendor: true,
+      vendorAcknowledgmentDate: receivedDate,
+      vendorAcknowledgmentReference: dto.reference?.trim() || null,
+      vendorAcknowledgmentRemarks: dto.remarks?.trim() || null,
+      vendorAcknowledgedBy: actor(),
+      vendorAcknowledgedAt: new Date(),
+    });
+    return this.mapToResponse(await this.returnRepository.save(r));
+  }
+
   /** The vendor's credit note closes the return. */
   async complete(id: string, dto: CompletePurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
     const r = await this.load(id);
@@ -683,6 +706,11 @@ export class PurchaseReturnService {
       lrNumber: purchaseReturn.lrNumber ?? null,
       eWayBillNumber: purchaseReturn.eWayBillNumber ?? null,
       inventoryAdjustedAt: purchaseReturn.inventoryAdjustedAt ?? null,
+      vendorAcknowledgmentDate: purchaseReturn.vendorAcknowledgmentDate ?? null,
+      vendorAcknowledgmentReference: purchaseReturn.vendorAcknowledgmentReference ?? null,
+      vendorAcknowledgmentRemarks: purchaseReturn.vendorAcknowledgmentRemarks ?? null,
+      vendorAcknowledgedBy: purchaseReturn.vendorAcknowledgedBy ?? null,
+      vendorAcknowledgedAt: purchaseReturn.vendorAcknowledgedAt ?? null,
       creditNoteDate: purchaseReturn.creditNoteDate ?? null,
     };
   }

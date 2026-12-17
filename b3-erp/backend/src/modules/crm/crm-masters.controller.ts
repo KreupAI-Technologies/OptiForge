@@ -14,6 +14,8 @@ import {
 import { CrmMastersService } from './crm-masters.service';
 import { ArticleFeedbackDto } from './dto/knowledge-article.dto';
 import { ResolveTicketDto } from './dto/resolve-ticket.dto';
+import { CreateCampaignDto, UpdateCampaignDto } from './dto/campaign.dto';
+import { companyOr } from '../../common/tenancy/tenant-context';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 // Default company ID for development
@@ -152,18 +154,20 @@ export class CrmMastersController {
 
     @Get('campaigns/:id')
     async findCampaignById(@Param('id') id: string) {
-        return this.crmMastersService.findCampaignById(id);
+        return this.crmMastersService.getCampaign(id);
     }
 
     @Post('campaigns')
     @HttpCode(HttpStatus.CREATED)
-    async createCampaign(@Body() data: any) {
-        if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
-        return this.crmMastersService.createCampaign(data);
+    async createCampaign(
+        @Body() data: CreateCampaignDto,
+        @Headers('x-company-id') headerCompanyId?: string,
+    ) {
+        return this.crmMastersService.createCampaign(data, companyOr(headerCompanyId, DEFAULT_COMPANY_ID));
     }
 
     @Put('campaigns/:id')
-    async updateCampaign(@Param('id') id: string, @Body() data: any) {
+    async updateCampaign(@Param('id') id: string, @Body() data: UpdateCampaignDto) {
         return this.crmMastersService.updateCampaign(id, data);
     }
 

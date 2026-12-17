@@ -166,6 +166,17 @@ export class PurchaseReturn {
   @Column({ type: 'text', nullable: true })
   vendorAcknowledgmentRemarks: string;
 
+  /** The vendor's own reference for the receipt (their GRN / inward number). */
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  vendorAcknowledgmentReference: string | null;
+
+  /** Who recorded that the vendor received the goods, and when. */
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  vendorAcknowledgedBy: string | null;
+
+  @Column({ type: 'timestamp', nullable: true })
+  vendorAcknowledgedAt: Date | null;
+
   // Credit Note Information
   @Column({ default: false })
   isCreditNoteReceived: boolean;

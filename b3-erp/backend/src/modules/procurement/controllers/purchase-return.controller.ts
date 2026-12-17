@@ -27,6 +27,7 @@ import {
   CreatePurchaseReturnDto,
   UpdatePurchaseReturnDto,
   PurchaseReturnResponseDto,
+  VendorReceivedPurchaseReturnDto,
 } from '../dto';
 
 @ApiTags('Procurement - Purchase Returns')
@@ -117,6 +118,15 @@ export class PurchaseReturnController {
   @ApiOperation({ summary: 'Record the goods leaving for the vendor' })
   dispatch(@Param('id') id: string, @Body() dto: DispatchPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
     return this.returnService.dispatch(id, dto);
+  }
+
+  @Post(':id/vendor-received')
+  @ApiOperation({ summary: 'Record that the vendor received the dispatched goods' })
+  vendorReceived(
+    @Param('id') id: string,
+    @Body() dto: VendorReceivedPurchaseReturnDto,
+  ): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.vendorReceived(id, dto);
   }
 
   @Post(':id/complete')

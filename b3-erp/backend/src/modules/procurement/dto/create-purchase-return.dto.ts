@@ -128,6 +128,11 @@ export class PurchaseReturnResponseDto {
   lrNumber?: string | null;
   eWayBillNumber?: string | null;
   inventoryAdjustedAt?: Date | null;
+  vendorAcknowledgmentDate?: Date | null;
+  vendorAcknowledgmentReference?: string | null;
+  vendorAcknowledgmentRemarks?: string | null;
+  vendorAcknowledgedBy?: string | null;
+  vendorAcknowledgedAt?: Date | null;
   creditNoteDate?: Date | null;
 }
 
@@ -193,6 +198,13 @@ export class DispatchPurchaseReturnDto {
   @IsOptional() @IsString() @MaxLength(255) transporterName?: string;
   @IsOptional() @IsString() @MaxLength(100) lrNumber?: string;
   @IsOptional() @IsString() @MaxLength(100) eWayBillNumber?: string;
+}
+
+/** The vendor confirmed the returned goods arrived (Dispatched → Received by Vendor). */
+export class VendorReceivedPurchaseReturnDto {
+  @IsOptional() @IsDateString() receivedDate?: string;
+  @IsOptional() @IsString() @MaxLength(100) reference?: string;
+  @IsOptional() @IsString() @MaxLength(2000) remarks?: string;
 }
 
 export class CompletePurchaseReturnDto {

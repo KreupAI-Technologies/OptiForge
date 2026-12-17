@@ -30,7 +30,11 @@ const stageLabels = {
 };
 
 const OPPORTUNITY_STAGES: Opportunity['stage'][] = ['prospecting', 'qualification', 'proposal', 'negotiation', 'closed_won', 'closed_lost'];
-const ASSIGNED_USERS = ['Sarah Johnson', 'Michael Chen', 'David Park', 'Emily Davis'];
+/** An active CRM sales team member an opportunity can be assigned to. */
+interface Assignee {
+  id: string;
+  name: string;
+}
 
 interface SavedFilter {
   id: string;
@@ -69,6 +73,9 @@ export default function OpportunitiesPage() {
   const [showBulkAssignDialog, setShowBulkAssignDialog] = useState(false);
   const [showBulkStageDialog, setShowBulkStageDialog] = useState(false);
   const [bulkAssignUser, setBulkAssignUser] = useState('');
+  const [assignees, setAssignees] = useState<Assignee[]>([]);
+  const [assigneesLoading, setAssigneesLoading] = useState(false);
+  const [assigneesError, setAssigneesError] = useState<string | null>(null);
   const [bulkStage, setBulkStage] = useState<Opportunity['stage']>('prospecting');
 
   // Inline Stage Update State
@@ -183,6 +190,30 @@ export default function OpportunitiesPage() {
     fetchOpportunities();
   }, []);
 
+  // Sales team members the opportunities can be assigned to (CRM settings / teams).
+  const loadAssignees = async () => {
+    setAssigneesLoading(true);
+    setAssigneesError(null);
+    try {
+      const rows = (await crmService.teamMembers.getAll()) ?? [];
+      setAssignees(
+        (Array.isArray(rows) ? rows : [])
+          .filter((m: { status?: string }) => (m.status ?? 'active') === 'active')
+          .map((m: { id: string; name: string }) => ({ id: String(m.id), name: String(m.name ?? '') }))
+          .filter((m) => m.name)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      );
+    } catch (err) {
+      setAssigneesError(err instanceof Error ? err.message : 'Could not load the sales team');
+    } finally {
+      setAssigneesLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAssignees();
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -216,6 +247,11 @@ export default function OpportunitiesPage() {
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
   }, [selectedOpportunityIds, opportunities, router]);
+
+  // Owners to filter by: the sales team plus anyone already owning an opportunity.
+  const ownerOptions = Array.from(
+    new Set([...assignees.map((a) => a.name), ...opportunities.map((o) => o.owner).filter(Boolean)]),
+  ).sort((a, b) => a.localeCompare(b));
 
   const filteredOpportunities = opportunities.filter((opp) => {
     const matchesSearch =
@@ -360,14 +396,15 @@ export default function OpportunitiesPage() {
   };
 
   const handleBulkAssign = async () => {
-    if (!bulkAssignUser) return;
+    const assignee = assignees.find((a) => a.id === bulkAssignUser);
+    if (!assignee) return;
     setShowBulkAssignDialog(false);
     const updated = new Map<string, Opportunity>();
     const result = await runBulk(async (id) => {
-      updated.set(id, await OpportunityService.updateOpportunity(id, { owner: bulkAssignUser }));
+      updated.set(id, await OpportunityService.updateOpportunity(id, { ownerId: assignee.id, owner: assignee.name }));
     });
     setOpportunities((list) => list.map((o) => updated.get(o.id) ?? o));
-    reportBulk(`Assigned to ${bulkAssignUser}`, result);
+    reportBulk(`Assigned to ${assignee.name}`, result);
     setBulkAssignUser('');
   };
 
@@ -794,8 +831,8 @@ export default function OpportunitiesPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Owners</option>
-                  {ASSIGNED_USERS.map(user => (
-                    <option key={user} value={user}>{user}</option>
+                  {ownerOptions.map(name => (
+                    <option key={name} value={name}>{name}</option>
                   ))}
                 </select>
               </div>
@@ -1169,11 +1206,22 @@ export default function OpportunitiesPage() {
               onChange={(e) => setBulkAssignUser(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
             >
-              <option value="">Select User...</option>
-              {ASSIGNED_USERS.map(user => (
-                <option key={user} value={user}>{user}</option>
+              <option value="">{assigneesLoading ? 'Loading sales team...' : 'Select User...'}</option>
+              {assignees.map(user => (
+                <option key={user.id} value={user.id}>{user.name}</option>
               ))}
             </select>
+            {assigneesError && (
+              <div className="text-sm text-red-700 mb-2 flex items-center gap-2">
+                {assigneesError}
+                <button onClick={loadAssignees} className="underline">Retry</button>
+              </div>
+            )}
+            {!assigneesLoading && !assigneesError && assignees.length === 0 && (
+              <p className="text-sm text-gray-500 mb-2">
+                No active sales team members. Add them under CRM settings, Teams.
+              </p>
+            )}
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => {

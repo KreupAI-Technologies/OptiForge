@@ -198,6 +198,15 @@ describePg('GRN inspection and purchase return', () => {
     await expect(
       as(() => returns.complete(ret.id, { creditNoteNumber: 'CN-1', creditNoteAmount: 999 })),
     ).rejects.toThrow(/exceeds/);
+    // The vendor confirms receipt; only a dispatched return can be marked so.
+    const received = await as(() => returns.vendorReceived(ret.id, { reference: 'VGRN-7', remarks: 'Counted' }));
+    expect(received).toMatchObject({
+      status: PurchaseReturnStatus.RECEIVED_BY_VENDOR,
+      vendorAcknowledgmentReference: 'VGRN-7',
+    });
+    expect(received.vendorAcknowledgedBy).toBeTruthy();
+    expect(received.vendorAcknowledgedAt).toBeTruthy();
+    await expect(as(() => returns.vendorReceived(ret.id, {}))).rejects.toThrow(/cannot be marked received/);
     const done = await as(() => returns.complete(ret.id, { creditNoteNumber: 'CN-1', creditNoteAmount: 354 }));
     expect(done).toMatchObject({ status: PurchaseReturnStatus.COMPLETED, isCreditNoteReceived: true, creditNoteNumber: 'CN-1' });
 

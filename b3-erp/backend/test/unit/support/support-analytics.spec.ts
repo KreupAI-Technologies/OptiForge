@@ -1,4 +1,12 @@
-import { bucketOf, bucketsBetween, computeAnalytics, TicketFacts } from '../../../src/modules/support/services/support-analytics.service';
+import {
+  bucketOf,
+  bucketsBetween,
+  computeAnalytics,
+  isOpenTicketStatus,
+  normalizeTicketStatus,
+  reportTable,
+  TicketFacts,
+} from '../../../src/modules/support/services/support-analytics.service';
 
 const t = (over: Partial<TicketFacts>): TicketFacts => ({
   id: Math.random().toString(36).slice(2),
@@ -24,6 +32,42 @@ const t = (over: Partial<TicketFacts>): TicketFacts => ({
 });
 
 describe('support analytics', () => {
+  it('normalises ticket statuses and treats open/new/in-progress variants as open', () => {
+    expect(normalizeTicketStatus(' In Progress ')).toBe('in_progress');
+    expect(normalizeTicketStatus('in-progress')).toBe('in_progress');
+    expect(normalizeTicketStatus('ON_HOLD')).toBe('on_hold');
+    for (const s of ['open', 'Open', 'new', 'NEW', 'assigned', 'in_progress', 'In Progress', 'pending', 'on_hold', 'reopened']) {
+      expect(isOpenTicketStatus(s)).toBe(true);
+    }
+    for (const s of ['resolved', 'Closed', 'cancelled', '', null, undefined]) {
+      expect(isOpenTicketStatus(s)).toBe(false);
+    }
+  });
+
+  it('counts `open` (the column default) and mixed-case statuses in the Open column', () => {
+    const tickets = [
+      t({ status: 'open' }),
+      t({ status: 'Open' }),
+      t({ status: 'In Progress' }),
+      t({ status: 'new' }),
+      t({ status: 'Closed', resolvedAt: new Date('2026-03-02T10:00:00Z') }),
+      t({ status: 'resolved', resolvedAt: new Date('2026-03-02T10:00:00Z') }),
+    ];
+    const a = computeAnalytics(
+      tickets,
+      { from: new Date('2026-03-01T00:00:00Z'), to: new Date('2026-03-03T23:59:59Z'), groupBy: 'day' },
+      { categories: new Map(), agents: new Map() },
+    );
+    expect(a.summary.open).toBe(4);
+    expect(a.summary.closed).toBe(1);
+    expect(a.byPriority[0].open).toBe(4);
+    // The scheduled / template report reads the same numbers.
+    const trend = reportTable(a, 'trend', 'Trend');
+    expect(trend.rows.reduce((s, r) => s + Number(r.open ?? 0), 0)).toBe(4);
+    const byPriority = reportTable(a, 'by_priority', 'By priority');
+    expect(byPriority.rows[0].open).toBe(4);
+  });
+
   it('buckets by week starting Monday and by month', () => {
     expect(bucketOf(new Date('2026-03-04T10:00:00Z'), 'week')).toBe('2026-03-02');
     expect(bucketOf(new Date('2026-03-04T10:00:00Z'), 'month')).toBe('2026-03');

@@ -114,6 +114,11 @@ export interface PurchaseReturn {
   lrNumber?: string | null;
   eWayBillNumber?: string | null;
   inventoryAdjustedAt?: string | null;
+  vendorAcknowledgmentDate?: string | null;
+  vendorAcknowledgmentReference?: string | null;
+  vendorAcknowledgmentRemarks?: string | null;
+  vendorAcknowledgedBy?: string | null;
+  vendorAcknowledgedAt?: string | null;
 }
 
 export interface PurchaseReturnFilters {
@@ -191,6 +196,12 @@ export interface DispatchPurchaseReturnInput {
   eWayBillNumber?: string;
 }
 
+export interface VendorReceivedPurchaseReturnInput {
+  receivedDate?: string;
+  reference?: string;
+  remarks?: string;
+}
+
 export interface CompletePurchaseReturnInput {
   creditNoteNumber: string;
   creditNoteAmount: number;
@@ -252,6 +263,11 @@ export const purchaseReturnService = {
     return call(apiClient.post<PurchaseReturn>(`${BASE}/${id(returnId)}/dispatch`, compact(input)));
   },
 
+  /** The vendor confirmed the dispatched goods arrived. */
+  vendorReceived(returnId: string, input: VendorReceivedPurchaseReturnInput): Promise<PurchaseReturn> {
+    return call(apiClient.post<PurchaseReturn>(`${BASE}/${id(returnId)}/vendor-received`, compact(input)));
+  },
+
   /** The vendor's credit note closes the return. */
   complete(returnId: string, input: CompletePurchaseReturnInput): Promise<PurchaseReturn> {
     return call(apiClient.post<PurchaseReturn>(`${BASE}/${id(returnId)}/complete`, compact(input)));
@@ -292,6 +308,7 @@ export function allowedReturnActions(status: PurchaseReturnStatus) {
     approve: status === 'Draft' || status === 'Submitted',
     reject: status === 'Submitted',
     dispatch: status === 'Approved',
+    vendorReceived: status === 'Dispatched',
     complete: status === 'Dispatched' || status === 'Received by Vendor',
     cancel: status === 'Draft' || status === 'Submitted' || status === 'Approved',
     remove: status === 'Draft',
