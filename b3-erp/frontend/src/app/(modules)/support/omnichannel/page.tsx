@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react'
 import { OmnichannelService, type OmnichannelInteraction } from '@/services/support.service'
+import { supportDesk, type Ticket } from '@/services/support-desk.service'
+import { AttachmentsService } from '@/services/attachments.service'
 import {
   ChannelSelector,
   UnifiedInbox,
@@ -12,17 +14,12 @@ import {
   TimelineView,
   Input,
   Textarea,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
   useToast,
   ToastProvider,
   PageToolbar
 } from '@/components/ui'
 import type { Channel, ConversationMessage, QueueItem, QueueStats, TimelineEvent } from '@/components/ui'
-import { Send, Paperclip, Phone, Video, MoreVertical, User, Tag as TagIcon } from 'lucide-react'
+import { Send, Paperclip, Phone, MoreVertical, User, Tag as TagIcon, X } from 'lucide-react'
 
 function OmnichannelSupportPageContent() {
   const [selectedChannel, setSelectedChannel] = useState<Channel>('all')
@@ -103,12 +100,56 @@ function OmnichannelSupportPageContent() {
     })
   }
 
-  const handleSendMessage = () => {
-    addToast({
-      title: 'Success',
-      message: 'Message sent',
-      variant: 'success'
-    })
+  const [replyMode, setReplyMode] = useState<'reply' | 'internal'>('reply')
+  const [replyText, setReplyText] = useState('')
+  const [replyFiles, setReplyFiles] = useState<File[]>([])
+  const [sending, setSending] = useState(false)
+  const [calling, setCalling] = useState(false)
+  const fileInput = React.useRef<HTMLInputElement>(null)
+
+  /** The desk ticket behind a conversation (its id or ticket number). */
+  const resolveTicket = async (ref: string | undefined): Promise<Ticket> => {
+    if (!ref) throw new Error('This conversation is not linked to a ticket')
+    const rows = await supportDesk.list({ search: ref })
+    const t = rows.find(r => r.id === ref || r.ticketNumber === ref)
+    if (!t) throw new Error(`Ticket ${ref} was not found`)
+    return t
+  }
+
+  const fail = (e: unknown, fallback: string) =>
+    addToast({ title: 'Error', message: e instanceof Error ? e.message : fallback, variant: 'error' })
+
+  const handleCallCustomer = async () => {
+    setCalling(true)
+    try {
+      const t = await resolveTicket(selectedConvData?.ticketId)
+      if (!t.customerPhone) throw new Error(`No phone number on ${t.ticketNumber}`)
+      window.location.href = `tel:${t.customerPhone.replace(/[^+\d]/g, '')}`
+    } catch (e) {
+      fail(e, 'Could not start the call')
+    } finally {
+      setCalling(false)
+    }
+  }
+
+  const handleSendMessage = async () => {
+    if (!replyText.trim() && !replyFiles.length) return
+    setSending(true)
+    try {
+      const t = await resolveTicket(selectedConvData?.ticketId)
+      const uploaded = await Promise.all(replyFiles.map(f => AttachmentsService.upload(f, 'support_ticket', t.id)))
+      const content = [replyText.trim(), uploaded.length ? `Attachments: ${uploaded.map(a => a.fileName).join(', ')}` : '']
+        .filter(Boolean)
+        .join('\n\n')
+      await supportDesk.comment(t.id, content, replyMode === 'internal')
+      setReplyText('')
+      setReplyFiles([])
+      addToast({ title: 'Sent', message: replyMode === 'internal' ? `Internal note added to ${t.ticketNumber}` : `Reply added to ${t.ticketNumber}`, variant: 'success' })
+    } catch (e) {
+      fail(e, 'Could not send the message')
+    } finally {
+      setSending(false)
+    }
   }
 
   const filteredConversations = selectedChannel === 'all'
@@ -325,14 +366,10 @@ function OmnichannelSupportPageContent() {
             {/* Quick Actions */}
             <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
               <h3 className="text-sm font-semibold text-gray-900 mb-3">Quick Actions</h3>
-              <div className="grid grid-cols-2 gap-2">
-                <button className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+              <div className="grid grid-cols-1 gap-2">
+                <button onClick={handleCallCustomer} disabled={calling} className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
                   <Phone className="h-4 w-4" />
                   Call Customer
-                </button>
-                <button className="flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                  <Video className="h-4 w-4" />
-                  Video Call
                 </button>
               </div>
             </div>
@@ -341,28 +378,46 @@ function OmnichannelSupportPageContent() {
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h3 className="text-sm font-semibold text-gray-900 mb-3">Send Reply</h3>
               <div className="space-y-3">
-                <Select value="reply">
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select action" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="reply">Reply to customer</SelectItem>
-                    <SelectItem value="internal">Internal note</SelectItem>
-                    <SelectItem value="forward">Forward to team</SelectItem>
-                  </SelectContent>
-                </Select>
+                <select
+                  value={replyMode}
+                  onChange={e => setReplyMode(e.target.value as 'reply' | 'internal')}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                >
+                  <option value="reply">Reply to customer</option>
+                  <option value="internal">Internal note</option>
+                </select>
                 <Textarea
                   placeholder="Type your message..."
                   rows={4}
+                  value={replyText}
+                  onChange={e => setReplyText(e.target.value)}
+                />
+                {replyFiles.length > 0 && (
+                  <div className="flex flex-wrap gap-1">
+                    {replyFiles.map((f, i) => (
+                      <span key={i} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
+                        {f.name}
+                        <button onClick={() => setReplyFiles(replyFiles.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}><X className="h-3 w-3" /></button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <input
+                  ref={fileInput}
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={e => { setReplyFiles([...replyFiles, ...Array.from(e.target.files ?? [])]); e.target.value = '' }}
                 />
                 <div className="flex items-center justify-between">
-                  <button className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900">
+                  <button onClick={() => fileInput.current?.click()} className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900">
                     <Paperclip className="h-4 w-4" />
                     Attach file
                   </button>
                   <button
                     onClick={handleSendMessage}
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+                    disabled={sending || (!replyText.trim() && !replyFiles.length)}
+                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
                   >
                     <Send className="h-4 w-4" />
                     Send
