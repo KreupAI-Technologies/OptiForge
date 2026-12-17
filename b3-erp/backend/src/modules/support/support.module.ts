@@ -82,6 +82,7 @@ import { SupportSoftwareAssetService } from './services/support-software-asset.s
 import { SupportScheduledChangeService } from './services/support-scheduled-change.service';
 import { OmnichannelInteractionService } from './services/omnichannel-interaction.service';
 import { SupportReportScheduleService } from './services/support-report-schedule.service';
+import { SupportReportSenderService } from './services/support-report-sender.service';
 import { SupportCustomReportService } from './services/support-custom-report.service';
 import { SupportOnboardingTaskService } from './services/support-onboarding-task.service';
 import { AIResponsesService } from './services/ai-responses.service';
@@ -186,6 +187,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportScheduledChangeService,
     OmnichannelInteractionService,
     SupportReportScheduleService,
+    SupportReportSenderService,
     SupportCustomReportService,
     SupportOnboardingTaskService,
     AIResponsesService,

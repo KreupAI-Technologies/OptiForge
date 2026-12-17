@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { FileText, Download, Calendar, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 import EmptyState from '@/components/ui/EmptyState'
-import { supportAnalytics, isoDay, daysAgo, type ReportTemplateRecord } from '@/services/support-analytics.service'
+import { supportAnalytics, isoDay, daysAgo, REPORT_DATASETS, type ReportTemplateRecord } from '@/services/support-analytics.service'
 import { TemplateSettingsModal, ViewReportModal } from '@/components/support/reports/ReportTemplateModals'
 
 interface Report {
@@ -29,7 +29,22 @@ interface ScheduledReport {
   format: string
   recipients: string[]
   isActive: boolean
+  dayOfWeek?: string | null
   nextRunAt?: string | null
+  lastRunAt?: string | null
+  lastRunStatus?: string | null
+  lastError?: string | null
+  lastDeliveredCount?: number | null
+  lastRowCount?: number | null
+}
+
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+const fmtWhen = (v?: string | null) => (v ? new Date(v).toLocaleString() : '—')
+const RUN_STATUS: Record<string, string> = {
+  success: 'bg-green-100 text-green-700',
+  partial: 'bg-yellow-100 text-yellow-800',
+  failed: 'bg-red-100 text-red-700',
+  running: 'bg-blue-100 text-blue-700',
 }
 
 interface CustomReport {
@@ -55,7 +70,10 @@ export default function SupportReports() {
   const [schedError, setSchedError] = useState<string | null>(null)
   const [showSchedForm, setShowSchedForm] = useState(false)
   const [schedSaving, setSchedSaving] = useState(false)
-  const [schedForm, setSchedForm] = useState({ reportName: '', frequency: 'weekly', format: 'pdf', recipients: '' })
+  const emptySchedForm = { reportName: '', reportType: 'summary', frequency: 'weekly', dayOfWeek: 'monday', time: '09:00', format: 'pdf', recipients: '' }
+  const [schedForm, setSchedForm] = useState(emptySchedForm)
+  const [runningId, setRunningId] = useState<string | null>(null)
+  const [runNotice, setRunNotice] = useState<string | null>(null)
 
   // --- Custom Reports state ---
   const [customReports, setCustomReports] = useState<CustomReport[]>([])
@@ -79,7 +97,13 @@ export default function SupportReports() {
             format: r?.format ?? 'pdf',
             recipients: Array.isArray(r?.recipients) ? r.recipients : [],
             isActive: Boolean(r?.isActive),
+            dayOfWeek: r?.dayOfWeek ?? null,
             nextRunAt: r?.nextRunAt ?? null,
+            lastRunAt: r?.lastRunAt ?? null,
+            lastRunStatus: r?.lastRunStatus ?? null,
+            lastError: r?.lastError ?? null,
+            lastDeliveredCount: r?.lastDeliveredCount ?? null,
+            lastRowCount: r?.lastRowCount ?? null,
           })),
         )
         setSchedError(null)
@@ -122,19 +146,22 @@ export default function SupportReports() {
     try {
       await supportPagesService.createReportSchedule({
         reportName: schedForm.reportName.trim(),
-        reportType: schedForm.reportName.trim(),
+        reportType: schedForm.reportType,
         frequency: schedForm.frequency,
+        dayOfWeek: schedForm.frequency === 'weekly' ? schedForm.dayOfWeek : null,
+        time: schedForm.time,
         format: schedForm.format,
         recipients: schedForm.recipients
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
       })
-      setSchedForm({ reportName: '', frequency: 'weekly', format: 'pdf', recipients: '' })
+      setSchedForm(emptySchedForm)
       setShowSchedForm(false)
+      setSchedError(null)
       loadSchedules()
-    } catch {
-      setSchedError('Failed to create schedule.')
+    } catch (e) {
+      setSchedError(e instanceof Error ? `Failed to create schedule: ${e.message}` : 'Failed to create schedule.')
     } finally {
       setSchedSaving(false)
     }
@@ -146,6 +173,23 @@ export default function SupportReports() {
       loadSchedules()
     } catch {
       setSchedError('Failed to update schedule.')
+    }
+  }
+
+  const handleRunSchedule = async (r: ScheduledReport) => {
+    setRunningId(r.id)
+    setRunNotice(null)
+    setSchedError(null)
+    try {
+      const res = await supportPagesService.runReportSchedule(r.id)
+      const o = res?.outcome
+      if (o?.status === 'success') setRunNotice(`"${r.reportName}" was emailed to ${o.delivered} recipient(s).`)
+      else setSchedError(`"${r.reportName}" ${o?.status === 'partial' ? 'was only partly sent' : 'was not sent'}: ${o?.error ?? 'unknown error'}`)
+    } catch (e) {
+      setSchedError(e instanceof Error ? `Could not run the report: ${e.message}` : 'Could not run the report.')
+    } finally {
+      setRunningId(null)
+      loadSchedules()
     }
   }
 
@@ -553,6 +597,9 @@ export default function SupportReports() {
             {schedError && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">{schedError}</div>
             )}
+            {runNotice && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-700">{runNotice}</div>
+            )}
 
             {showSchedForm && (
               <form onSubmit={handleCreateSchedule} className="bg-gray-50 border border-gray-200 rounded-lg p-3 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -565,6 +612,23 @@ export default function SupportReports() {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
                     placeholder="e.g. Weekly SLA Compliance"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Report</label>
+                  <select
+                    value={schedForm.reportType}
+                    onChange={(e) => setSchedForm({ ...schedForm, reportType: e.target.value })}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  >
+                    <optgroup label="Ticket analytics">
+                      {REPORT_DATASETS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </optgroup>
+                    {templates.length > 0 && (
+                      <optgroup label="Report templates">
+                        {templates.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                      </optgroup>
+                    )}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Frequency</label>
@@ -588,9 +652,30 @@ export default function SupportReports() {
                   >
                     <option value="pdf">PDF</option>
                     <option value="excel">Excel</option>
-                    <option value="powerpoint">PowerPoint</option>
                     <option value="csv">CSV</option>
                   </select>
+                </div>
+                {schedForm.frequency === 'weekly' && (
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">Day</label>
+                    <select
+                      value={schedForm.dayOfWeek}
+                      onChange={(e) => setSchedForm({ ...schedForm, dayOfWeek: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm capitalize"
+                    >
+                      {WEEKDAYS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                )}
+                <div>
+                  <label className="block text-xs text-gray-500 mb-1">Time (UTC)</label>
+                  <input
+                    type="time"
+                    value={schedForm.time}
+                    onChange={(e) => setSchedForm({ ...schedForm, time: e.target.value })}
+                    required
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 mb-1">Recipients (comma-separated)</label>
@@ -640,9 +725,19 @@ export default function SupportReports() {
                         {scheduled.isActive ? 'Active' : 'Paused'}
                       </span>
                     </div>
-                    <div className="text-sm text-gray-600 capitalize">{scheduled.frequency} at {scheduled.time}</div>
+                    <div className="text-sm text-gray-600 capitalize">
+                      {scheduled.frequency}{scheduled.frequency === 'weekly' && scheduled.dayOfWeek ? ` on ${scheduled.dayOfWeek}` : ''} at {scheduled.time} UTC
+                    </div>
                   </div>
                   <div className="flex gap-2">
+                    <button
+                      onClick={() => handleRunSchedule(scheduled)}
+                      disabled={runningId === scheduled.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-blue-300 rounded-lg hover:bg-blue-50 text-sm disabled:opacity-60"
+                    >
+                      {runningId === scheduled.id ? <Loader2 className="h-4 w-4 animate-spin text-blue-600" /> : <Play className="h-4 w-4 text-blue-600" />}
+                      <span className="text-blue-700">Run now</span>
+                    </button>
                     <button
                       onClick={() => handleToggleSchedule(scheduled)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
@@ -659,10 +754,27 @@ export default function SupportReports() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Next Run</div>
-                    <div className="text-sm font-medium text-blue-600">{scheduled.nextRunAt ?? '—'}</div>
+                    <div className="text-sm font-medium text-blue-600">{scheduled.isActive ? fmtWhen(scheduled.nextRunAt) : 'Paused'}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">Last Run</div>
+                    <div className="text-sm text-gray-900 flex items-center gap-2 flex-wrap">
+                      {fmtWhen(scheduled.lastRunAt)}
+                      {scheduled.lastRunStatus && (
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium capitalize ${RUN_STATUS[scheduled.lastRunStatus] ?? 'bg-gray-100 text-gray-600'}`}>
+                          {scheduled.lastRunStatus}
+                        </span>
+                      )}
+                    </div>
+                    {scheduled.lastRunStatus && scheduled.lastRunStatus !== 'running' && scheduled.lastDeliveredCount != null && (
+                      <div className="text-xs text-gray-500">
+                        {scheduled.lastDeliveredCount} email(s){scheduled.lastRowCount != null ? `, ${scheduled.lastRowCount} row(s)` : ''}
+                      </div>
+                    )}
+                    {scheduled.lastError && <div className="text-xs text-red-600">{scheduled.lastError}</div>}
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 mb-1">Format</div>

@@ -2,17 +2,20 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
 /**
  * Support Report Schedule
- * Backs the "Scheduled Reports" tab on the /support/reports page. Stores the
- * automated-delivery config (report, cadence, format, recipients) that the
- * scheduler would use to render + email reports.
+ * Backs the "Scheduled Reports" tab on the /support/reports page: which
+ * report (a dataset key or a report template id in reportType), cadence,
+ * format and recipients. SupportReportSenderService renders it from ticket
+ * data and emails it when nextRunAt passes, and records the outcome here.
  */
 @Entity('support_report_schedules')
+@Index('IDX_support_report_schedules_due', ['isActive', 'nextRunAt'])
 export class SupportReportSchedule {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -36,7 +39,7 @@ export class SupportReportSchedule {
   @Column({ type: 'varchar', default: '09:00' })
   time: string;
 
-  // pdf | excel | powerpoint | csv
+  // pdf | excel | csv (older rows may say powerpoint: sent as PDF)
   @Column({ type: 'varchar', default: 'pdf' })
   format: string;
 
@@ -51,6 +54,22 @@ export class SupportReportSchedule {
 
   @Column({ type: 'timestamp', nullable: true })
   nextRunAt: Date;
+
+  // running | success | partial | failed
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  lastRunStatus: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  lastError: string | null;
+
+  @Column({ type: 'int', nullable: true })
+  lastRowCount: number | null;
+
+  @Column({ type: 'int', nullable: true })
+  lastDeliveredCount: number | null;
+
+  @Column({ type: 'int', default: 0 })
+  runCount: number;
 
   @CreateDateColumn()
   createdAt: Date;
