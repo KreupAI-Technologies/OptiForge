@@ -2,7 +2,7 @@ import {
   Controller, Get, Post, Put, Delete, Body, Param, Query, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
-import { SupplyChainRiskService } from '../services/supply-chain-risk.service';
+import { ApproveReorderInput, SupplyChainRiskService } from '../services/supply-chain-risk.service';
 import { SupplyChainRisk, RiskLevel, RiskCategory } from '../entities/supply-chain-risk.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
@@ -67,6 +67,14 @@ export class SupplyChainRiskController {
   @ApiParam({ name: 'id' })
   async remove(@Param('id') id: string): Promise<void> {
     return this.supplyChainRiskService.remove(id);
+  }
+
+  @Post(':id/reorders/:itemId/approve')
+  @ApiOperation({ summary: 'Raise a purchase requisition for an affected item, once' })
+  @ApiParam({ name: 'id' })
+  @ApiParam({ name: 'itemId' })
+  async approveReorder(@Param('id') id: string, @Param('itemId') itemId: string, @Body() body: ApproveReorderInput) {
+    return this.supplyChainRiskService.approveReorder(id, itemId, body);
   }
 
   @Post(':id/mitigation')

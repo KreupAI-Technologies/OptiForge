@@ -6,7 +6,7 @@
  * every list here is loaded from the backend; actions call the API and
  * report the server's answer instead of a fake success alert.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 
 export function useApiList<T = any>(loader: () => Promise<T[]>, deps: React.DependencyList = []) {
@@ -33,7 +33,38 @@ export function useApiList<T = any>(loader: () => Promise<T[]>, deps: React.Depe
     reload();
   }, [reload]);
 
-  return { items, setItems, loading, error, reload };
+  /** Background refresh for polling: no loading state, and a failed poll keeps what is shown. */
+  const refresh = useCallback(async () => {
+    try {
+      const rows = await loader();
+      setItems(Array.isArray(rows) ? rows : []);
+    } catch {
+      // The next poll tries again.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+
+  return { items, setItems, loading, error, reload, refresh };
+}
+
+/**
+ * Calls `fn` every `ms` while the page is visible, and once when it becomes
+ * visible again, so lists other people change (chat, activity) stay current.
+ */
+export function usePolling(fn: () => unknown, ms: number) {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    const tick = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') ref.current();
+    };
+    const id = window.setInterval(tick, ms);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [ms]);
 }
 
 export interface Notice {
@@ -47,12 +78,12 @@ export function useActionRunner(onDone?: () => void | Promise<void>) {
   const [busy, setBusy] = useState<string | null>(null);
 
   const run = useCallback(
-    async (key: string, action: () => Promise<unknown>, success: string) => {
+    async (key: string, action: () => Promise<unknown>, success: string | (() => string)) => {
       setBusy(key);
       setNotice(null);
       try {
         await action();
-        setNotice({ kind: 'success', text: success });
+        setNotice({ kind: 'success', text: typeof success === 'function' ? success() : success });
         if (onDone) await onDone();
       } catch (e) {
         setNotice({ kind: 'error', text: e instanceof Error ? e.message : 'Action failed' });

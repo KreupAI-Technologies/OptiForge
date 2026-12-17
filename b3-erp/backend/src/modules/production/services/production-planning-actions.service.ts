@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, Repository } from 'typeorm';
 import {
   monthlyPrefix,
   nextPurchaseRequisitionNumber,
@@ -88,7 +88,11 @@ export class ProductionPlanningActionsService {
    * consolidateByVendor is set, one PR is created per preferred vendor,
    * otherwise a single PR carries every selected line.
    */
-  async createBulkRequisitions(input: CreateBulkRequisitionsInput): Promise<PurchaseRequisition[]> {
+  async createBulkRequisitions(
+    input: CreateBulkRequisitionsInput,
+    /** Run inside the caller's transaction instead of a new one. */
+    outer?: EntityManager,
+  ): Promise<PurchaseRequisition[]> {
     if (!input.items || input.items.length === 0) {
       throw new BadRequestException(
         'At least one item is required to create purchase requisitions',
@@ -109,7 +113,7 @@ export class ProductionPlanningActionsService {
       buckets.get(key)!.push(item);
     }
 
-    return this.dataSource.transaction(async (manager) => {
+    const inTransaction = async (manager: EntityManager) => {
       const created: PurchaseRequisition[] = [];
 
       for (const [vendorKey, items] of buckets) {
@@ -162,7 +166,8 @@ export class ProductionPlanningActionsService {
       }
 
       return created;
-    });
+    };
+    return outer ? inTransaction(outer) : this.dataSource.transaction(inTransaction);
   }
 
   /**

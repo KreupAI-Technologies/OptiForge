@@ -11,7 +11,7 @@ import {
 import type { ChatChannel, ChatMessage } from '@/components/industry4/TeamChatIntegration';
 import { useAuth } from '@/context/AuthContext';
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
-import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
+import { NoticeBar, useActionRunner, useApiList, usePolling } from '@/components/production/advanced/shared';
 import {
   DEFAULT_CHANNEL,
   MILESTONE_STATUS_BACK,
@@ -45,6 +45,8 @@ export default function CollaborationDashboardPage() {
 
   const activities = useApiList(() => api.getTeamActivities());
   const messages = useApiList(() => api.getTeamMessages());
+  // Messages others send arrive without a reload: poll while the page is open.
+  usePolling(() => messages.refresh(), 10_000);
   const handoffRows = useApiList(() => api.getShiftHandoffs());
   const portals = useApiList(() => api.getCustomerPortals());
   const { notice, setNotice } = useActionRunner();

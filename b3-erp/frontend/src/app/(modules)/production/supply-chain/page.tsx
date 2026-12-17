@@ -210,26 +210,28 @@ export default function SupplyChainPage() {
   const handleApproveReorder = (suggestionId: string) => {
     const s = reorder.suggestions.find((x) => x.id === suggestionId);
     if (!s) return;
+    const riskId = suggestionId.split(':')[0];
+    let message = `Purchase requisition raised for ${s.suggestedQuantity} × ${s.itemName}.`;
     run(
       suggestionId,
       async () => {
-        await api.createPurchaseRequisitions({
-          items: [
-            {
-              itemId: s.itemId,
-              itemCode: s.itemId,
-              itemName: s.itemName,
-              quantity: s.suggestedQuantity,
-              preferredVendor: s.preferredVendor || undefined,
-              description: s.aiRationale,
-            },
-          ],
-          sourceReference: 'Supply-chain risk register',
-          department: 'Production',
+        // Recorded on the risk, so the suggestion stays settled after a reload
+        // and a second approval raises nothing new.
+        const res = await api.approveRiskReorder(riskId, s.itemId, {
+          quantity: s.suggestedQuantity,
+          itemCode: s.itemId,
+          itemName: s.itemName,
+          preferredVendor: s.preferredVendor || undefined,
+          description: s.aiRationale,
         });
+        if (res && res.created === false) {
+          message = `Already requisitioned${res.requisitionNumber ? ` (${res.requisitionNumber})` : ''}.`;
+        } else if (res?.requisitionNumber) {
+          message = `Purchase requisition ${res.requisitionNumber} raised for ${s.suggestedQuantity} × ${s.itemName}.`;
+        }
         setHidden((prev) => new Set(prev).add(suggestionId));
       },
-      `Purchase requisition raised for ${s.suggestedQuantity} × ${s.itemName}.`,
+      () => message,
     );
   };
 
@@ -245,6 +247,7 @@ export default function SupplyChainPage() {
           dueDate: new Date().toISOString(),
           status: 'completed',
           effectiveness: 'dismissed',
+          reorderItemId: s?.itemId,
         });
         setHidden((prev) => new Set(prev).add(suggestionId));
       },

@@ -69,6 +69,8 @@ export default function PreventiveMaintenancePage() {
       const mapped = (Array.isArray(raw) ? raw : []).map((d: any, i: number) => ({
         ...d,
         id: String(d?.id ?? i),
+        // Older rows were saved as in_progress; the page uses in-progress.
+        status: typeof d?.status === 'string' ? d.status.replace(/_/g, '-') : d?.status,
       })) as unknown as PreventiveMaintenance[];
       setMaintenanceTasks(mapped);
     } catch (err: any) {
@@ -134,7 +136,7 @@ export default function PreventiveMaintenancePage() {
     setSubmitting(true);
     setActionError(null);
     try {
-      await ProductionOrphanService.updatePreventiveMaintenance(task.id, { status: 'in_progress' });
+      await ProductionOrphanService.updatePreventiveMaintenance(task.id, { status: 'in-progress' });
       await load();
     } catch (err: any) {
       setActionError(err?.message ?? 'Failed to start task');

@@ -7,6 +7,9 @@ import { ProductionAdvancedService as api } from '@/services/production/producti
 import { exportToCsv } from '@/lib/export';
 import { LoadState, NoticeBar, StatCard, StatusBadge, fmtDate, useActionRunner, useApiList } from './advanced/shared';
 
+/** Statuses are written both as in_progress and in-progress; compare one spelling. */
+const normStatus = (s: unknown) => String(s ?? '').replace(/_/g, '-');
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 /**
@@ -23,11 +26,14 @@ export default function MaintenanceCoordination() {
   });
 
   const openRequests = useMemo(
-    () => (requests.items as any[]).filter((r) => !['completed', 'rejected'].includes(String(r.status))),
+    () =>
+      (requests.items as any[])
+        .map((r) => ({ ...r, status: normStatus(r.status) }))
+        .filter((r) => !['completed', 'rejected'].includes(r.status)),
     [requests.items],
   );
   const overduePm = useMemo(
-    () => (preventive.items as any[]).filter((p) => p.nextDue && p.nextDue < today() && p.status !== 'completed'),
+    () => (preventive.items as any[]).filter((p) => p.nextDue && p.nextDue < today() && normStatus(p.status) !== 'completed'),
     [preventive.items],
   );
 
@@ -125,7 +131,7 @@ export default function MaintenanceCoordination() {
             <div key={p.id} className={`rounded border p-2 text-sm ${overduePm.includes(p) ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
               <div className="flex items-center justify-between">
                 <span className="font-medium">{p.equipmentName ?? p.equipmentCode} · {p.taskType}</span>
-                <StatusBadge status={overduePm.includes(p) ? 'overdue' : p.status} />
+                <StatusBadge status={overduePm.includes(p) ? 'overdue' : normStatus(p.status)} />
               </div>
               <p className="text-xs text-gray-500">Every {p.frequency} · next due {fmtDate(p.nextDue)} · last done {fmtDate(p.lastCompleted)}</p>
               <button

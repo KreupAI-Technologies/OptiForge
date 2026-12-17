@@ -114,8 +114,17 @@ export function OperatorWorkstation({
 
   useEffect(() => {
     setJob(initialJob ?? IDLE_JOB);
-    setSetupDone(new Set());
   }, [initialJob]);
+
+  // Drafts belong to one job: when the operator switches to another job (or
+  // workstation), start its setup checklist, quality checks and counts afresh
+  // so nothing entered for the last job is submitted against this one.
+  const jobKey = `${selectedWorkstationId ?? ''}:${initialJob?.id ?? ''}`;
+  useEffect(() => {
+    setSetupDone(new Set());
+    setQualityChecks(DEFAULT_QUALITY_CHECKS);
+    setCountInput({ good: 0, scrap: 0 });
+  }, [jobKey]);
 
   const run = useCallback(async (fn: () => Promise<void> | void, success: string) => {
     setBusy(true);

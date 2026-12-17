@@ -122,6 +122,9 @@ export const ProductionAdvancedService = {
   getSupplyChainRisks: () => list('/production/resilience/supply-chain-risks'),
   getBufferStockAlerts: () => list('/production/resilience/supply-chain-risks/buffer-stock-alerts'),
   addRiskMitigation: (id: string, body: any) => post(`/production/resilience/supply-chain-risks/${id}/mitigation`, body),
+  /** Raises the requisition for a reorder suggestion once and records it on the risk. */
+  approveRiskReorder: (id: string, itemId: string, body: any) =>
+    post<any>(`/production/resilience/supply-chain-risks/${id}/reorders/${encodeURIComponent(itemId)}/approve`, body),
   updateSupplyChainRisk: (id: string, body: any) => put(`/production/resilience/supply-chain-risks/${id}`, body),
   createPurchaseRequisitions: (body: any) => post<any[]>('/production/mrp/bulk-requisitions', body),
   getGreenSuppliers: () => list('/production/sustainability/green-suppliers'),
