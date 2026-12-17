@@ -97,6 +97,7 @@ export function planRoute<T extends { gpsCoordinates: string | null; scheduledTi
  * Visit dates follow the server's calendar: a date-only booking ("2026-12-16")
  * is stored at local midnight of that day, and day boundaries (board, routes,
  * capacity) are local days, so a visit always falls on the day it was booked.
+ * The API serves the day back as the same "YYYY-MM-DD" string (see view()).
  */
 export const parseDay = (date: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00`) : new Date(date);
@@ -837,6 +838,9 @@ export class FieldServiceService {
         : null;
     return {
       ...j,
+      // Served as the booked calendar day ("YYYY-MM-DD"), not an instant: local midnight
+      // serialized as UTC lands on the previous day on servers east of UTC.
+      scheduledDate: j.scheduledDate ? dayLabel(new Date(j.scheduledDate)) : j.scheduledDate,
       actualMinutes,
       isOverdue: ACTIVE.includes(j.status) && new Date(j.scheduledDate) < start,
     };

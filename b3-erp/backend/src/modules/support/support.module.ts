@@ -53,6 +53,12 @@ import {
 } from './controllers/support-asset-lifecycle.controller';
 import { ITILController } from './controllers/itil.controller';
 import { ItilLifecycleController } from './controllers/itil-lifecycle.controller';
+import { SupportAnalyticsController } from './controllers/support-analytics.controller';
+import { SupportTeamSkillsController } from './controllers/support-team-skills.controller';
+import { SupportTeamSkillsService } from './services/support-team-skills.service';
+import { SupportSkillRequirement } from './entities/support-skill-requirement.entity';
+import { SupportTrainingPlan } from './entities/support-training-plan.entity';
+import { SupportAnalyticsService } from './services/support-analytics.service';
 import { ItilLifecycleService } from './services/itil-lifecycle.service';
 import { SupportItilNote } from './entities/support-itil-note.entity';
 import { SupportReportScheduleController } from './controllers/support-report-schedule.controller';
@@ -99,6 +105,8 @@ import { SupportDeskService } from './services/support-desk.service';
     TypeOrmModule.forFeature([
       SupportAssignmentSettings,
       SupportItilNote,
+      SupportSkillRequirement,
+      SupportTrainingPlan,
       SupportAutomationRule,
       SupportFaq,
       SupportTicketCategory,
@@ -154,6 +162,8 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportCustomReportController,
     SupportOnboardingTaskController,
     ItilLifecycleController,
+    SupportAnalyticsController,
+    SupportTeamSkillsController,
     ITILController,
     SupportController,
   ],
@@ -192,6 +202,8 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportAssetLifecycleService,
     SupportAutomationEngineService,
     ItilLifecycleService,
+    SupportAnalyticsService,
+    SupportTeamSkillsService,
   ],
   exports: [
     SupportAutomationRuleService,

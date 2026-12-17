@@ -1,10 +1,1 @@
-{
-  "app/(modules)/support/analytics/csat/page.tsx": 2,
-  "app/(modules)/support/analytics/frt/page.tsx": 2,
-  "app/(modules)/support/analytics/resolution/page.tsx": 2,
-  "app/(modules)/support/analytics/tickets/page.tsx": 2,
-  "app/(modules)/support/omnichannel/page.tsx": 3,
-  "app/(modules)/support/onboarding/page.tsx": 2,
-  "app/(modules)/support/reports/page.tsx": 7,
-  "app/(modules)/support/team/skills/page.tsx": 4
-}
+{}

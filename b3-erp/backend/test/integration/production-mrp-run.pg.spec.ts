@@ -133,4 +133,25 @@ describePg('MRP run on a real PostgreSQL', () => {
     const shortages = await ds.getRepository(ShortageRecord).find({ where: { mrpRunId: run.id }, order: { itemCode: 'ASC' } });
     expect(shortages.map((x) => x.itemCode)).toEqual(['GLASS', 'PANEL']);
   });
+
+  it('does not let firmed supply due after the need date cover it: shortage plus reschedule-in', async () => {
+    const firmed = await ds.getRepository(PlannedOrder).findOneOrFail({ where: { itemCode: 'SCREW', status: 'firmed' } });
+    await ds.getRepository(PlannedOrder).update(firmed.id, { dueDate: new Date(Date.now() + 60 * 86400000) });
+
+    const run = await svc.create({});
+    const done = await svc.execute(run.id);
+    const screw = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    expect(screw.supplyType).toBe('purchase');
+    expect(Number(screw.netRequirement)).toBe(24);
+    expect(Number(screw.plannedOrderRelease)).toBe(0); // the late order is pulled in, not bought again
+    expect(await ds.getRepository(PlannedOrder).count({ where: { mrpRunId: run.id, itemCode: 'SCREW' } })).toBe(0);
+    const shortage = await ds.getRepository(ShortageRecord).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    expect(Number(shortage.shortageQuantity)).toBe(24);
+    expect(shortage.resolutionNotes).toMatch(/^Reschedule in: 24 PCS/);
+    expect(done.summary?.totalReschedulingActions).toBe(1);
+
+    const glass = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'GLASS' } });
+    expect(glass.supplyType).toBe('customer_provided');
+    expect(Number(glass.plannedOrderRelease)).toBe(0);
+  });
 });

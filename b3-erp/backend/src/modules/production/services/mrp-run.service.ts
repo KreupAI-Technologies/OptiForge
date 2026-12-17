@@ -15,7 +15,13 @@ import { ShortageRecord } from '../entities/shortage-record.entity';
 import { StockBalance } from '../../inventory/entities/stock-balance.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { computeMaterialRequirements, MrpDemandOrder, MrpSupplyType, shortageSeverity } from './mrp-engine';
+import {
+  computeMaterialRequirements,
+  MrpDemandOrder,
+  MrpScheduledReceipt,
+  MrpSupplyType,
+  shortageSeverity,
+} from './mrp-engine';
 
 /** The planned order an MRP run suggests for each kind of supply; customer-provided material gets none. */
 const PLANNED_ORDER_TYPE: Record<MrpSupplyType, PlannedOrder['orderType'] | null> = {
@@ -184,18 +190,26 @@ export class MRPRunService {
         // (only unfirmed output is replaced below), so they are supply already
         // on its way: net them, or every run suggests the same order again. A
         // released order stops counting once it is due, when its receipt is
-        // expected to show up as stock instead.
+        // expected to show up as stock instead. Receipts are time-phased:
+        // each covers only demand due on or after its due date (late supply
+        // leaves a shortage and a reschedule-in message), and only demand of
+        // its own supply type.
         const today = dateOnly(new Date());
         const retained = componentIds.length
           ? await manager.getRepository(PlannedOrder).find({
               where: { itemId: In(componentIds), status: In(['firmed', 'released']) },
             })
           : [];
-        const scheduledReceipts = new Map<string, number>();
+        const scheduledReceipts = new Map<string, MrpScheduledReceipt[]>();
         for (const po of retained) {
           if (po.status === 'released' && po.dueDate && new Date(po.dueDate) < today) continue;
-          const qty = Number(po.quantity) || 0;
-          scheduledReceipts.set(po.itemId, (scheduledReceipts.get(po.itemId) ?? 0) + qty);
+          const list = scheduledReceipts.get(po.itemId) ?? [];
+          list.push({
+            quantity: Number(po.quantity) || 0,
+            dueDate: po.dueDate ? new Date(po.dueDate) : null,
+            orderType: po.orderType,
+          });
+          scheduledReceipts.set(po.itemId, list);
         }
 
         const requirements = computeMaterialRequirements(demand, freeStock, { scheduledReceipts });
@@ -208,6 +222,7 @@ export class MRPRunService {
         const who = run.createdBy || actor();
         let plannedOrders = 0;
         let shortages = 0;
+        let reschedules = 0;
         for (const req of requirements) {
           await manager.getRepository(MaterialRequirement).save(
             manager.getRepository(MaterialRequirement).create({
@@ -217,14 +232,15 @@ export class MRPRunService {
               itemName: req.itemName,
               requirementType: 'dependent',
               requirementSource: 'work_order',
+              supplyType: req.supplyType,
               sourceDocumentNumber: req.pegging.map((p) => p.workOrderId).join(', ').slice(0, 250) || null,
               requiredDate: req.requiredDate,
               grossRequirement: req.grossRequirement,
               scheduledReceipts: req.scheduledReceipts,
               projectedAvailable: req.onHand + req.scheduledReceipts - req.grossRequirement,
               netRequirement: req.netRequirement,
-              plannedOrderReceipt: req.netRequirement,
-              plannedOrderRelease: req.netRequirement,
+              plannedOrderReceipt: PLANNED_ORDER_TYPE[req.supplyType] ? req.plannedOrderQuantity : 0,
+              plannedOrderRelease: PLANNED_ORDER_TYPE[req.supplyType] ? req.plannedOrderQuantity : 0,
               uom: req.uom || 'PCS',
               onHandQuantity: req.onHand,
               safetyStock: req.safetyStock,
@@ -232,9 +248,11 @@ export class MRPRunService {
             }),
           );
           if (req.netRequirement <= 0) continue;
+          if (req.lateReceipts > 0) reschedules++;
 
           const orderType = PLANNED_ORDER_TYPE[req.supplyType];
-          if (orderType) {
+          const dueDate = req.shortageDate ?? req.requiredDate;
+          if (orderType && req.plannedOrderQuantity > 0) {
             const orderNumber = await nextDocumentNumber(manager, PlannedOrder, 'orderNumber', {
               format: (n) => `PLO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
             });
@@ -247,26 +265,27 @@ export class MRPRunService {
                 itemId: req.itemId,
                 itemCode: req.itemCode,
                 itemName: req.itemName,
-                quantity: req.netRequirement,
+                quantity: req.plannedOrderQuantity,
                 uom: req.uom || 'PCS',
-                plannedStartDate: req.requiredDate,
-                plannedEndDate: req.requiredDate,
-                dueDate: req.requiredDate,
+                plannedStartDate: dueDate,
+                plannedEndDate: dueDate,
+                dueDate,
                 demandSources: req.pegging.map((p) => ({
                   type: 'work_order' as const,
                   sourceId: p.workOrderId,
                   quantity: p.quantity,
                   dueDate: req.requiredDate.toISOString().slice(0, 10),
                 })),
-                estimatedCost: req.unitCost ? Math.round(req.unitCost * req.netRequirement * 100) / 100 : null,
-                priority: shortageSeverity(req.requiredDate) === 'critical' ? 9 : 5,
+                estimatedCost: req.unitCost ? Math.round(req.unitCost * req.plannedOrderQuantity * 100) / 100 : null,
+                priority: shortageSeverity(dueDate) === 'critical' ? 9 : 5,
                 createdBy: who,
               }),
             );
             plannedOrders++;
           }
 
-          if (req.onHand + req.scheduledReceipts < req.grossRequirement) {
+          if (req.shortageQuantity > 0) {
+            const shortDate = req.shortageDate ?? req.requiredDate;
             const shortageNumber = await nextDocumentNumber(manager, ShortageRecord, 'shortageNumber', {
               format: (n) => `SHT-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
             });
@@ -275,14 +294,14 @@ export class MRPRunService {
                 shortageNumber,
                 mrpRunId: run.id,
                 status: 'open',
-                severity: shortageSeverity(req.requiredDate),
+                severity: shortageSeverity(shortDate),
                 itemId: req.itemId,
                 itemCode: req.itemCode,
                 itemName: req.itemName,
-                shortageDate: req.requiredDate,
+                shortageDate: shortDate,
                 requiredQuantity: req.grossRequirement,
-                availableQuantity: req.onHand + req.scheduledReceipts,
-                shortageQuantity: req.grossRequirement - req.onHand - req.scheduledReceipts,
+                availableQuantity: Math.max(0, req.grossRequirement - req.shortageQuantity),
+                shortageQuantity: req.shortageQuantity,
                 uom: req.uom || 'PCS',
                 affectedOrders: req.pegging.map((p) => ({
                   orderType: 'work_order' as const,
@@ -291,23 +310,27 @@ export class MRPRunService {
                   impactedQuantity: p.quantity,
                   dueDate: req.requiredDate.toISOString().slice(0, 10),
                 })),
+                resolutionNotes:
+                  req.lateReceipts > 0
+                    ? `Reschedule in: ${req.lateReceipts} ${req.uom || 'PCS'} of firmed/released supply is due after ${shortDate.toISOString().slice(0, 10)}`
+                    : null,
                 createdBy: who,
               } as Partial<ShortageRecord>),
             );
             shortages++;
           }
         }
-        return { workOrders: workOrders.length, requirements: requirements.length, plannedOrders, shortages };
+        return { workOrders: workOrders.length, requirements: requirements.length, plannedOrders, shortages, reschedules };
       });
 
       run.itemsProcessed = result.requirements;
       run.plannedOrdersCreated = result.plannedOrders;
-      run.actionMessagesGenerated = result.shortages;
+      run.actionMessagesGenerated = result.shortages + result.reschedules;
       run.summary = {
         totalRequirements: result.requirements,
         totalPlannedOrders: result.plannedOrders,
         totalPurchaseRequisitions: 0,
-        totalReschedulingActions: 0,
+        totalReschedulingActions: result.reschedules,
         totalCancellationActions: 0,
         exceptions: result.shortages,
       };

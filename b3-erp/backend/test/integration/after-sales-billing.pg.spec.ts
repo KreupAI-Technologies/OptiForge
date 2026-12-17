@@ -225,6 +225,18 @@ describePg('After-sales service billing', () => {
     expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('3000.00');
     await desk(() => bill.cancel(inv.id, 'Billing date moved'));
     expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('0.00');
+
+    // Posted, then cancelled directly in Finance: sync reads it back and releases the instalment.
+    const inv2 = await desk(() => bill.createFromContract(c.id, {}));
+    expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('3540.00');
+    const posted2 = await desk(() => bill.post(inv2.id));
+    await ds.query(`UPDATE invoices SET status = $1 WHERE id = $2`, [InvoiceStatus.CANCELLED, posted2.financeInvoiceId]);
+    const synced = await desk(() => bill.sync(inv2.id));
+    expect(synced).toMatchObject({ status: 'cancelled', financeStatus: InvoiceStatus.CANCELLED });
+    expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('0.00');
+    // A second sync is a no-op: the instalment is not released twice.
+    expect(await desk(() => bill.sync())).toEqual({ updated: 0 });
+    expect((await desk(() => cs.findOne(c.id))).amountBilled).toBe('0.00');
     const stats = await desk(() => bill.statistics());
     expect(stats.total).toBeGreaterThan(0);
   });
