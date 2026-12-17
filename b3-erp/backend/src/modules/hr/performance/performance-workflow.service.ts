@@ -88,6 +88,9 @@ export class PerformanceWorkflowService {
     if (isoDate(c.endDate)! < isoDate(c.startDate)!) throw new BadRequestException('The cycle ends before it starts');
 
     return this.dataSource.transaction(async (m) => {
+      // Lock the cycle so concurrent launches serialize: the second one sees the
+      // reviews the first created and skips those employees.
+      await m.getRepository(ReviewCycle).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
       const emps = m.getRepository(Employee);
       const people = dto.employeeIds?.length
         ? await emps.find({ where: { id: In(dto.employeeIds) }, relations: ['department'] })
@@ -149,10 +152,13 @@ export class PerformanceWorkflowService {
 
   async selfAssessment(id: string, dto: SelfAssessmentDto): Promise<PerformanceReview> {
     const r = await this.review(id);
-    this.expect(r, ReviewStatus.SELF_ASSESSMENT, 'the self-assessment');
+    // A review created directly (or before the workflow) starts at "Scheduled";
+    // the self-assessment is its entry step too.
+    const from = r.status === ReviewStatus.SCHEDULED ? ReviewStatus.SCHEDULED : ReviewStatus.SELF_ASSESSMENT;
+    this.expect(r, from, 'the self-assessment');
     if (!dto.comments?.trim()) throw new BadRequestException('Describe the period in your own words');
     await this.dataSource.transaction((m) =>
-      this.move(m, r, ReviewStatus.SELF_ASSESSMENT, {
+      this.move(m, r, from, {
         status: ReviewStatus.MANAGER_REVIEW,
         selfRating: dto.rating,
         selfComments: dto.comments.trim(),
@@ -169,7 +175,13 @@ export class PerformanceWorkflowService {
     this.expect(r, ReviewStatus.MANAGER_REVIEW, 'the manager review');
     if (!dto.comments?.trim()) throw new BadRequestException('Add the manager comments');
     const me = norm(actor());
-    if (me && (me === norm(r.employeeCode) || me === norm(r.employeeName))) throw new BadRequestException('You cannot review yourself');
+    const myEmployeeId = TenantContext.current()?.employeeId;
+    if (
+      (myEmployeeId && r.employeeId && myEmployeeId === r.employeeId) ||
+      (me && (me === norm(r.employeeCode) || me === norm(r.employeeName)))
+    ) {
+      throw new BadRequestException('You cannot review yourself');
+    }
     await this.dataSource.transaction((m) =>
       this.move(m, r, ReviewStatus.MANAGER_REVIEW, {
         status: ReviewStatus.HR_REVIEW,

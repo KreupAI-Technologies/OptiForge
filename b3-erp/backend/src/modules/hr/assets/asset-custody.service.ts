@@ -56,13 +56,15 @@ export class AssetCustodyService {
     return this.allocations.find({ where: { assetTag: it.assetTag }, order: { createdAt: 'DESC' } });
   }
 
-  async allocate(id: string, dto: AllocateAssetDto): Promise<AssetItem> {
-    const it = await this.item(id);
+  /** Pass `manager` to allocate inside the caller's transaction (it commits or rolls back with it). */
+  async allocate(id: string, dto: AllocateAssetDto, manager?: EntityManager): Promise<AssetItem> {
+    const it = manager ? await manager.getRepository(AssetItem).findOne({ where: { id } }) : await this.item(id);
+    if (!it) throw new NotFoundException('Asset not found');
     if (norm(it.status) !== 'available') throw new BadRequestException(`${this.label(it)} is ${it.status}; only an available asset can be allocated`);
     if (norm(it.condition) === 'damaged') throw new BadRequestException(`${this.label(it)} is damaged; send it for repair first`);
     if (!it.assetTag) throw new BadRequestException('Give the asset a tag before allocating it');
     if (dto.expectedReturnDate && dto.expectedReturnDate < today()) throw new BadRequestException('The expected return date is in the past');
-    await this.dataSource.transaction(async (m) => {
+    const run = async (m: EntityManager) => {
       await this.move(m, it, ['available'], {
         status: 'allocated',
         assignedTo: dto.employeeName.trim(),
@@ -92,7 +94,12 @@ export class AssetCustodyService {
           remarks: dto.remarks,
         }),
       );
-    });
+    };
+    if (manager) {
+      await run(manager);
+      return (await manager.getRepository(AssetItem).findOne({ where: { id } }))!;
+    }
+    await this.dataSource.transaction(run);
     return this.item(id);
   }
 

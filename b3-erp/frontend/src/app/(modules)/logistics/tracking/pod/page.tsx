@@ -61,14 +61,29 @@ function ProofOfDeliveryPageInner() {
   }, []);
 
   useEffect(() => {
-    load().then((q) => {
+    load().then(async (q) => {
       const id = params.get('shipmentId');
-      const s = id && q?.pending.find((x) => x.id === id);
-      if (s) startCapture(s);
-      const d = id && q?.delivered.find((x) => x.id === id);
-      if (d) {
+      if (!id) return;
+      // The queues are capped, so a requested shipment outside them is
+      // fetched by id rather than silently not opened.
+      let s: LogisticsShipment | null | undefined =
+        q?.pending.find((x) => x.id === id) ?? q?.delivered.find((x) => x.id === id);
+      if (!s) {
+        try {
+          s = await gpsTrackingService.shipment(id);
+        } catch (e: any) {
+          setError(e?.response?.data?.message || e?.message || 'Failed to load the shipment');
+          return;
+        }
+      }
+      if (!s) return;
+      if (['Delivered', 'Partially Delivered'].includes(s.status)) {
         setTab('delivered');
-        setDetail(d);
+        setDetail(s);
+      } else if (['Dispatched', 'In Transit', 'Out for Delivery'].includes(s.status)) {
+        startCapture(s);
+      } else {
+        setError(`${s.shipmentNumber} is ${s.status}; only a dispatched shipment can be delivered.`);
       }
     });
   }, [load, params, startCapture]);

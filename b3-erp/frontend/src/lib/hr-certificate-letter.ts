@@ -36,7 +36,11 @@ export async function findRequester(requestedBy?: string): Promise<Emp> {
     [e.employeeCode, e.companyEmail, e.personalEmail, e.fullName, `${e.firstName ?? ''} ${e.lastName ?? ''}`].some((x) => lc(x) === who),
   );
   if (!hit) throw new Error(`No employee record matches "${requestedBy}"`);
-  return hit;
+  // The list rows carry no department / designation; the detail record does.
+  if (!hit.id) return hit;
+  const detail = await apiClient.get(`/hr/employees/${hit.id}`);
+  const full: Emp = detail.data?.data ?? detail.data;
+  return full && typeof full === 'object' ? { ...hit, ...full } : hit;
 }
 
 export function certificateHtml(kind: CertificateKind, req: CertificateLetterRequest, e: Emp): string {

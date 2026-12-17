@@ -36,6 +36,7 @@ export default function DispatchControlPage() {
     const [trace, setTrace] = useState<Trace | null>(null);
     const [busy, setBusy] = useState(false);
     const [linking, setLinking] = useState<LogisticsShipment[] | null>(null);
+    const [newShipment, setNewShipment] = useState<{ originName: string; originAddress: string; destinationName: string; destinationAddress: string } | null>(null);
     const [proofs, setProofs] = useState<number>(0);
     const shipment = shipments.find((s) => s.id === shipmentId) ?? null;
     const status: 'LOADING' | 'IN_TRANSIT' | 'DELIVERED' =
@@ -78,7 +79,7 @@ export default function DispatchControlPage() {
         }
         setBusy(true);
         try {
-            if (['Draft', 'Confirmed'].includes(shipment.status)) await gpsTrackingService.dispatch(shipment.id);
+            if (['Draft', 'Confirmed'].includes(shipment.status)) await gpsTrackingService.confirmAndDispatch(shipment);
             else if (shipment.status === 'Dispatched') await gpsTrackingService.markInTransit(shipment.id);
             toast({ title: 'Transit updated' });
             await loadShipments(shipment.id);
@@ -98,6 +99,35 @@ export default function DispatchControlPage() {
             await loadShipments(id);
         } catch (e: any) {
             toast({ title: 'Could not link the shipment', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+        }
+    };
+
+    /** Creates a draft shipment already linked to this project. */
+    const createShipment = async () => {
+        if (!newShipment) return;
+        const f = newShipment;
+        if (![f.originName, f.originAddress, f.destinationName, f.destinationAddress].every((v) => v.trim())) {
+            toast({ title: 'Fill in where the shipment goes from and to', variant: 'destructive' });
+            return;
+        }
+        setBusy(true);
+        try {
+            const created = await gpsTrackingService.createShipment({
+                shipmentNumber: `SHP-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Date.now().toString(36).slice(-5).toUpperCase()}`,
+                projectId,
+                originName: f.originName.trim(),
+                originAddress: f.originAddress.trim(),
+                destinationName: f.destinationName.trim(),
+                destinationAddress: f.destinationAddress.trim(),
+            });
+            setNewShipment(null);
+            setLinking(null);
+            toast({ title: `Shipment ${created.shipmentNumber} created for this project` });
+            await loadShipments(created.id);
+        } catch (e: any) {
+            toast({ title: 'Could not create the shipment', description: e?.response?.data?.message || e?.message, variant: 'destructive' });
+        } finally {
+            setBusy(false);
         }
     };
 
@@ -320,7 +350,7 @@ export default function DispatchControlPage() {
                     <div className="w-full max-w-md space-y-3 rounded-xl bg-white p-5">
                         <h3 className="text-lg font-bold">Link a shipment to this project</h3>
                         {linking.length === 0 ? (
-                            <p className="text-sm text-gray-500">No unlinked open shipments. Create one in Logistics &gt; Shipping first.</p>
+                            <p className="text-sm text-gray-500">No unlinked open shipments. Create one for this project below.</p>
                         ) : (
                             <ul className="max-h-72 divide-y overflow-y-auto rounded-lg border">
                                 {linking.map((sh) => (
@@ -331,9 +361,40 @@ export default function DispatchControlPage() {
                                 ))}
                             </ul>
                         )}
+                        {newShipment && (
+                            <div className="space-y-2 rounded-lg border p-3">
+                                <p className="text-sm font-semibold">New draft shipment for this project</p>
+                                {([
+                                    ['originName', 'Ship from (name)'],
+                                    ['originAddress', 'Ship from (address)'],
+                                    ['destinationName', 'Deliver to (name)'],
+                                    ['destinationAddress', 'Deliver to (address)'],
+                                ] as const).map(([key, label]) => (
+                                    <input
+                                        key={key}
+                                        aria-label={label}
+                                        placeholder={label}
+                                        value={newShipment[key]}
+                                        onChange={(e) => setNewShipment({ ...newShipment, [key]: e.target.value })}
+                                        className="w-full rounded-lg border px-3 py-1.5 text-sm"
+                                    />
+                                ))}
+                                <div className="flex justify-end gap-2">
+                                    <button onClick={() => setNewShipment(null)} className="rounded-lg border px-3 py-1 text-xs">Cancel</button>
+                                    <button onClick={createShipment} disabled={busy} className="rounded-lg bg-indigo-600 px-3 py-1 text-xs font-bold text-white disabled:opacity-50">Create shipment</button>
+                                </div>
+                            </div>
+                        )}
                         <div className="flex justify-between">
-                            <Link href={`/logistics/shipping/add?projectId=${projectId}`} className="rounded-lg border px-4 py-2 text-sm">New shipment</Link>
-                            <button onClick={() => setLinking(null)} className="rounded-lg border px-4 py-2 text-sm">Close</button>
+                            {!newShipment && (
+                                <button
+                                    onClick={() => setNewShipment({ originName: '', originAddress: '', destinationName: '', destinationAddress: '' })}
+                                    className="rounded-lg border px-4 py-2 text-sm"
+                                >
+                                    New shipment
+                                </button>
+                            )}
+                            <button onClick={() => { setLinking(null); setNewShipment(null); }} className="rounded-lg border px-4 py-2 text-sm">Close</button>
                         </div>
                     </div>
                 </div>

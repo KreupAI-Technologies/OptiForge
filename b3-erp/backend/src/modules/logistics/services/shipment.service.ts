@@ -197,6 +197,26 @@ export class ShipmentService {
   }
 
   // Special Operations
+  /** Draft -> Confirmed: the step a draft needs before it can be dispatched. */
+  async confirm(id: string): Promise<ShipmentResponseDto> {
+    const shipment = await this.shipmentRepository.findOne({ where: { id } });
+    if (!shipment) {
+      throw new NotFoundException(`Shipment with ID ${id} not found`);
+    }
+    if (shipment.status !== ShipmentStatus.DRAFT) {
+      throw new BadRequestException('Only draft shipments can be confirmed');
+    }
+    const res = await this.shipmentRepository.update(
+      { id, status: ShipmentStatus.DRAFT },
+      { status: ShipmentStatus.CONFIRMED },
+    );
+    if (!res.affected) {
+      throw new BadRequestException('The shipment changed meanwhile; reload and try again');
+    }
+    shipment.status = ShipmentStatus.CONFIRMED;
+    return this.mapToResponseDto(shipment);
+  }
+
   async dispatch(id: string): Promise<ShipmentResponseDto> {
     const shipment = await this.shipmentRepository.findOne({ where: { id } });
 

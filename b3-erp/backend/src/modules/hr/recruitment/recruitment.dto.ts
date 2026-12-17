@@ -48,10 +48,11 @@ export class OptionalReasonDto {
 
 export class CreateCandidateDto {
   @IsString() @IsNotEmpty() requisitionId!: string;
-  @IsString() @IsNotEmpty() @MaxLength(60) firstName!: string;
-  @IsString() @IsNotEmpty() @MaxLength(60) lastName!: string;
-  @IsEmail() @MaxLength(120) email!: string;
-  @IsOptional() @IsString() @MaxLength(30) phone?: string;
+  // Limits match the Employee columns these are copied into on hire.
+  @IsString() @IsNotEmpty() @MaxLength(50) firstName!: string;
+  @IsString() @IsNotEmpty() @MaxLength(50) lastName!: string;
+  @IsEmail() @MaxLength(100) email!: string;
+  @IsOptional() @IsString() @MaxLength(20) phone?: string;
   @IsOptional() @IsIn(['Direct', 'Referral', 'Job Portal', 'LinkedIn', 'Agency', 'Campus', 'Walk-in', 'Other'])
   source?: string;
   @IsOptional() @IsString() @MaxLength(120) referredBy?: string;

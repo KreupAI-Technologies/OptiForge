@@ -12,7 +12,7 @@ interface PTReturn {
   rcNumber: string;
   dueDate: string;
   filingDate?: string;
-  status: 'draft' | 'filed' | 'overdue' | 'pending_approval';
+  status: 'draft' | 'filed' | 'filed_late' | 'overdue' | 'pending_approval';
   totalEmployees: number;
   coveredEmployees: number;
   totalPTDeducted: number;
@@ -118,7 +118,7 @@ export default function Page() {
       setItems(prev =>
         prev.map(r =>
           r.id === id
-            ? { ...r, status: 'filed', filingDate: updated.filingDate || new Date().toISOString().slice(0, 10) }
+            ? { ...r, status: (updated.status === 'filed_late' ? 'filed_late' : 'filed'), filingDate: updated.filingDate || new Date().toISOString().slice(0, 10) }
             : r,
         ),
       );
@@ -142,13 +142,14 @@ export default function Page() {
 
   const stats = {
     totalReturns: sourcePTReturns.length,
-    filed: sourcePTReturns.filter(r => r.status === 'filed').length,
+    filed: sourcePTReturns.filter(r => r.status === 'filed' || r.status === 'filed_late').length,
     pending: sourcePTReturns.filter(r => r.status === 'pending_approval' || r.status === 'draft').length,
     overdue: sourcePTReturns.filter(r => r.status === 'overdue').length
   };
 
   const statusColors = {
     filed: 'bg-green-100 text-green-700 border-green-300',
+    filed_late: 'bg-amber-100 text-amber-700 border-amber-300',
     draft: 'bg-gray-100 text-gray-700 border-gray-300',
     overdue: 'bg-red-100 text-red-700 border-red-300',
     pending_approval: 'bg-yellow-100 text-yellow-700 border-yellow-300'
@@ -156,6 +157,7 @@ export default function Page() {
 
   const statusIcons = {
     filed: CheckCircle,
+    filed_late: CheckCircle,
     draft: FileText,
     overdue: AlertCircle,
     pending_approval: Clock
@@ -275,6 +277,7 @@ export default function Page() {
             <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="all">All Status</option>
               <option value="filed">Filed</option>
+              <option value="filed_late">Filed late</option>
               <option value="pending_approval">Pending Approval</option>
               <option value="draft">Draft</option>
               <option value="overdue">Overdue</option>
@@ -286,7 +289,7 @@ export default function Page() {
       <div className="space-y-2">
         {filteredReturns.length > 0 ? (
           filteredReturns.map((ptReturn) => {
-            const StatusIcon = statusIcons[ptReturn.status];
+            const StatusIcon = statusIcons[ptReturn.status] ?? FileText;
             return (
               <div key={ptReturn.id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
                 <div className="flex items-start justify-between mb-2">

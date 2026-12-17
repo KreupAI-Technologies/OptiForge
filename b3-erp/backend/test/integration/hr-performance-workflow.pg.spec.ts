@@ -80,6 +80,9 @@ describePg('HR performance workflow', () => {
     const launched = await as(() => svc.launch(cyc.id, {}));
     expect([launched.created, launched.cycle.status]).toEqual([2, 'active']);
     expect((await as(() => svc.launch(cyc.id, {}))).created).toBe(0);
+    // Concurrent relaunches create nothing twice.
+    const again = await Promise.all([as(() => svc.launch(cyc.id, {})), as(() => svc.launch(cyc.id, {}))]);
+    expect(again.map((x) => x.created)).toEqual([0, 0]);
     const reviews = await as(() => svc.cycleReviews(cyc.id));
     const r = reviews.find((x) => x.employeeId === ravi.id)!;
     expect([r.status, r.employeeName, r.reviewerName]).toEqual([ReviewStatus.SELF_ASSESSMENT, 'Ravi K', 'Asha Boss']);
@@ -88,6 +91,12 @@ describePg('HR performance workflow', () => {
     await expect(as(() => svc.managerReview(r.id, { rating: 4, comments: 'x' }))).rejects.toThrow(/Self Assessment/);
     await as(() => svc.selfAssessment(r.id, { rating: 3, comments: 'Delivered the ERP rollout' }));
     await expect(as(() => svc.selfAssessment(r.id, { rating: 5, comments: 'again' }))).rejects.toThrow(/Manager Review/);
+    // The reviewed employee cannot rate themselves, whatever their login is called.
+    await expect(
+      TenantContext.run({ companyId: A, userId: 'u-ravi', username: 'rk.login', employeeId: ravi.id, isSystemAdmin: false } as any, () =>
+        svc.managerReview(r.id, { rating: 5, comments: 'Great' }),
+      ),
+    ).rejects.toThrow(/cannot review yourself/);
     await as(() => svc.managerReview(r.id, { rating: 4, comments: 'Solid year', strengths: ['Ownership'] }));
     await expect(as(() => svc.finalize(r.id, { calibratedRating: 5 }))).rejects.toThrow(/needs a note/);
     const done = await as(() => svc.finalize(r.id, {}));

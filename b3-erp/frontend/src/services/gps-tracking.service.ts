@@ -257,6 +257,27 @@ export const gpsTrackingService = {
   async updateShipment(id: string, body: Partial<LogisticsShipment>): Promise<LogisticsShipment> {
     return (await apiClient.put<LogisticsShipment>(`/logistics/shipments/${id}`, body)).data;
   },
+  /** New draft shipment (POST /logistics/shipments). */
+  async createShipment(body: {
+    shipmentNumber: string;
+    projectId?: string;
+    originName: string;
+    originAddress: string;
+    destinationName: string;
+    destinationAddress: string;
+    notes?: string;
+  }): Promise<LogisticsShipment> {
+    return (await apiClient.post<LogisticsShipment>('/logistics/shipments', body)).data;
+  },
+  /** Draft -> Confirmed (the backend only dispatches confirmed shipments). */
+  async confirm(id: string): Promise<LogisticsShipment> {
+    return (await apiClient.post<LogisticsShipment>(`/logistics/shipments/${id}/confirm`, {})).data;
+  },
+  /** Confirms a draft first, then dispatches. */
+  async confirmAndDispatch(shipment: { id: string; status: string }): Promise<LogisticsShipment> {
+    if (shipment.status === 'Draft') await this.confirm(shipment.id);
+    return this.dispatch(shipment.id);
+  },
   async dispatch(id: string): Promise<LogisticsShipment> {
     return (await apiClient.post<LogisticsShipment>(`/logistics/shipments/${id}/dispatch`, {})).data;
   },

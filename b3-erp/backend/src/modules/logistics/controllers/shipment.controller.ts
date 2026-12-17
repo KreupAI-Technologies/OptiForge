@@ -128,6 +128,14 @@ export class ShipmentController {
     return this.shipmentService.remove(id);
   }
 
+  @Post(':id/confirm')
+  @ApiOperation({ summary: 'Confirm a draft shipment so it can be dispatched' })
+  @ApiParam({ name: 'id', description: 'Shipment ID' })
+  @ApiResponse({ status: HttpStatus.OK, type: ShipmentResponseDto })
+  async confirm(@Param('id') id: string): Promise<ShipmentResponseDto> {
+    return this.shipmentService.confirm(id);
+  }
+
   @Post(':id/dispatch')
   @ApiOperation({ summary: 'Dispatch shipment' })
   @ApiParam({ name: 'id', description: 'Shipment ID' })

@@ -13,7 +13,7 @@ import { CertificateRequestService } from '../services/certificate-request.servi
 import { CertificateRequest } from '../entities/certificate-request.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
-import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('HR - Certificate Requests')
 @Controller('hr/certificate-requests')
 export class CertificateRequestController {
@@ -38,8 +38,6 @@ export class CertificateRequestController {
   ): Promise<CertificateRequest> {
     return this.service.create({
       ...body,
-      // The certificate is for whoever asked for it unless HR names someone.
-      requestedBy: body.requestedBy || TenantContext.current()?.username || undefined,
       companyId: companyOr(body.companyId, 'company-1'),
     });
   }
