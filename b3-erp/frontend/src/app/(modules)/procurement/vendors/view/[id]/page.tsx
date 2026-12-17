@@ -402,7 +402,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             date: String(po.poDate ?? po.orderDate ?? '').slice(0, 10),
             amount: Number(po.totalAmount ?? po.grandTotal ?? 0),
             status: String(po.status ?? '').toLowerCase().replace(/\s+/g, '_'),
-            items: Array.isArray(po.items) ? po.items.length : 0,
+            items: po.itemCount ?? (Array.isArray(po.items) ? po.items.length : 0),
             deliveryDate: String(po.deliveryDate ?? po.expectedDeliveryDate ?? '').slice(0, 10),
           })),
           payments: invoices.map((inv) => {

@@ -5,6 +5,10 @@ export class PurchaseOrderResponseDto {
   @ApiProperty()
   id: string;
 
+  /** Number of lines on the order (lists show it without the lines). */
+  @ApiPropertyOptional()
+  itemCount?: number;
+
   @ApiProperty()
   poNumber: string;
 

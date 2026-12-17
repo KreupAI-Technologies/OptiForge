@@ -30,6 +30,12 @@ export class WarehouseTaskController {
     return this.service.binStockList({ warehouseId, locationId, itemId });
   }
 
+  @Get('bin-stock/summary')
+  @ApiOperation({ summary: 'Items and quantity held in each storage location' })
+  binStockSummary(@Query('warehouseId') warehouseId?: string) {
+    return this.service.binStockSummary(warehouseId);
+  }
+
   @Post('putaway/sync')
   @ApiOperation({ summary: 'Create putaway tasks for posted goods receipts that have none' })
   sync() {

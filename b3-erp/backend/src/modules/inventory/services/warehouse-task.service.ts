@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { DataSource, EntityManager, In, MoreThan, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -91,13 +91,35 @@ export class WarehouseTaskService {
     return task;
   }
 
+  /**
+   * What is in stock per bin. Filter by location (one bin's contents) or item;
+   * an unfiltered list is capped, so use binStockSummary for counts.
+   */
   async binStockList(filters: { warehouseId?: string; locationId?: string; itemId?: string }) {
-    const where: Record<string, unknown> = {};
+    const where: Record<string, unknown> = { quantity: MoreThan(0) };
     if (filters.warehouseId) where.warehouseId = filters.warehouseId;
     if (filters.locationId) where.locationId = filters.locationId;
     if (filters.itemId) where.itemId = filters.itemId;
-    const rows = await this.binStock.find({ where, order: { updatedAt: 'DESC' }, take: 1000 });
-    return rows.filter((r) => num(r.quantity) > 0);
+    const narrowed = !!(filters.locationId || filters.itemId);
+    return this.binStock.find({
+      where,
+      order: { updatedAt: 'DESC' },
+      ...(narrowed ? {} : { take: 1000 }),
+    });
+  }
+
+  /** Items and quantity held in each bin (every bin with stock, no cap). */
+  async binStockSummary(warehouseId?: string) {
+    const qb = this.binStock
+      .createQueryBuilder('b')
+      .select('b.locationId', 'locationId')
+      .addSelect('COUNT(DISTINCT b.itemId)', 'items')
+      .addSelect('SUM(b.quantity)', 'quantity')
+      .where('b.quantity > 0')
+      .groupBy('b.locationId');
+    if (warehouseId) qb.andWhere('b.warehouseId = :warehouseId', { warehouseId });
+    const rows: Array<{ locationId: string; items: string; quantity: string }> = await qb.getRawMany();
+    return rows.map((r) => ({ locationId: r.locationId, items: num(r.items), quantity: num(r.quantity) }));
   }
 
   /** The bin the system proposes for a task right now. */

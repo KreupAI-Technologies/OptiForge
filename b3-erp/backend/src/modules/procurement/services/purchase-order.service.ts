@@ -679,6 +679,7 @@ export class PurchaseOrderService {
       sentTo: po.customFields?.sentTo,
       cancellationReason: po.customFields?.cancellationReason,
       items: po.items,
+      itemCount: Array.isArray(po.items) ? po.items.length : 0,
       deliveryAddress: po.deliveryAddress,
       deliveryTerms: po.deliveryTerms,
       currency: po.currency,
