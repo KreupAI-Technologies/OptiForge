@@ -16,6 +16,10 @@ export interface Kit {
   componentCount: number;
   outputQuantity: number;
   outputUOM: string | null;
+  /** The item the kit makes; completing an assembly receives it into stock. */
+  outputItemId: string | null;
+  outputItemCode: string | null;
+  outputItemName: string | null;
   status: string;
   assemblyCount: number;
   lastAssembled: string | null;
@@ -30,6 +34,8 @@ export interface KitInput {
   componentCount?: number;
   outputQuantity?: number;
   outputUOM?: string;
+  /** Item code of the item the kit makes; empty clears it. */
+  outputItemCode?: string;
   status?: string;
 }
 
@@ -53,6 +59,8 @@ export interface KittingOrder {
   startDate: string | null;
   completionDate: string | null;
   expectedDate: string | null;
+  /** The posted stock entry that moved the order's stock when it completed. */
+  stockEntryId: string | null;
 }
 
 export interface KittingOrderInput {

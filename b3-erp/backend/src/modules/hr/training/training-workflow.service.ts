@@ -119,13 +119,16 @@ export class TrainingWorkflowService {
     if (norm(p.status) !== 'active') throw new BadRequestException(`${p.title ?? 'The program'} is ${p.status}; enrolment is only open on an active program`);
     const name = dto.employeeName.trim();
     const who = dto.employeeCode?.trim() || dto.employeeId?.trim();
-    const holding = await this.enrollments.find({ where: { programId, status: In(SEAT_HOLDING) } });
-    const dup = holding.find((e) =>
-      who ? norm(e.employeeCode) === norm(who) || norm(e.employeeId) === norm(who) : norm(e.employeeName) === norm(name),
-    );
-    if (dup) throw new ConflictException(`${name} already holds a seat on ${p.title} (${dup.status})`);
 
     return this.dataSource.transaction(async (m) => {
+      // Lock the program row so two enrolments of the same person serialize:
+      // the second one sees the first one's seat in the duplicate check.
+      await m.getRepository(TrainingProgram).findOne({ where: { id: programId }, lock: { mode: 'pessimistic_write' } });
+      const holding = await m.getRepository(TrainingEnrollment).find({ where: { programId, status: In(SEAT_HOLDING) } });
+      const dup = holding.find((e) =>
+        who ? norm(e.employeeCode) === norm(who) || norm(e.employeeId) === norm(who) : norm(e.employeeName) === norm(name),
+      );
+      if (dup) throw new ConflictException(`${name} already holds a seat on ${p.title} (${dup.status})`);
       let schedule: TrainingSchedule | null = null;
       if (dto.scheduleId) {
         schedule = await m.getRepository(TrainingSchedule).findOne({ where: { id: dto.scheduleId } });
@@ -179,6 +182,13 @@ export class TrainingWorkflowService {
         attendance: 0,
         certification: false,
       }));
+      // A waitlisted employee who got a seat is no longer waiting for one.
+      const wl = m.getRepository(TrainingWaitlist);
+      const waiting = await wl.find({ where: { programId, status: In(['waiting', 'notified']) } });
+      const mine = waiting.filter((w) =>
+        who ? norm(w.employeeId) === norm(who) || norm(w.employeeName) === norm(name) : norm(w.employeeName) === norm(name),
+      );
+      if (mine.length) await wl.update({ id: In(mine.map((w) => w.id)) }, { status: 'enrolled' });
       return { outcome: 'enrolled' as const, enrollment };
     });
   }
@@ -233,6 +243,11 @@ export class TrainingWorkflowService {
     if (date > today()) throw new BadRequestException('Attendance cannot be recorded for a future date');
     if (e.startDate && date < String(e.startDate).slice(0, 10)) throw new BadRequestException(`The batch starts on ${e.startDate}`);
     await this.dataSource.transaction(async (m) => {
+      // Lock the enrolment so concurrent marks aggregate over a consistent set of rows.
+      const locked = await m.getRepository(TrainingEnrollment).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!locked || !['approved', 'in_progress'].includes(locked.status)) {
+        throw new ConflictException(`The enrolment of ${e.employeeName} changed in the meantime; reload it`);
+      }
       const repo = m.getRepository(TrainingAttendance);
       const existing = await repo.findOne({ where: { enrollmentId: id, date } });
       if (existing) {
@@ -268,10 +283,16 @@ export class TrainingWorkflowService {
     const e = await this.enrollment(id);
     if (!['approved', 'in_progress'].includes(e.status)) throw new BadRequestException(`The enrolment is ${e.status}; only an approved participant can be completed`);
     if (dto.certificateExpiry && dto.certificateExpiry.slice(0, 10) <= today()) throw new BadRequestException('The certificate expiry must be in the future');
-    const sessions = await this.attendance.count({ where: { enrollmentId: id } });
-    const attendancePct = sessions ? Number(e.attendance) : 100;
-    const passed = dto.score >= PASS_MARK && attendancePct >= MIN_ATTENDANCE;
     await this.dataSource.transaction(async (m) => {
+      // Lock the enrolment so attendance being marked concurrently is either
+      // fully in the percentage used here or rejected afterwards.
+      const locked = await m.getRepository(TrainingEnrollment).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!locked || !['approved', 'in_progress'].includes(locked.status)) {
+        throw new ConflictException(`The enrolment of ${e.employeeName} changed in the meantime; reload it`);
+      }
+      const sessions = await m.getRepository(TrainingAttendance).count({ where: { enrollmentId: id } });
+      const attendancePct = sessions ? Number(locked.attendance) : 100;
+      const passed = dto.score >= PASS_MARK && attendancePct >= MIN_ATTENDANCE;
       const p = e.programId ? await this.program(e.programId, m) : null;
       let certificateId: string | null = null;
       if (passed && p?.certification) {
