@@ -244,6 +244,8 @@ export function reportTable(a: ReturnType<typeof computeAnalytics>, dataset: Rep
   return { ...base, columns: cols, rows: source.map((r) => pick(r as unknown as Record<string, unknown>, cols)) };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const csvCell = (v: unknown) => {
   const s = v == null ? '' : v instanceof Date ? v.toISOString() : String(v);
   // Neutralise spreadsheet formulas and quote.
@@ -270,6 +272,25 @@ export class SupportAnalyticsService {
   async previewReport(id: string, q: AnalyticsQuery): Promise<ReportTable> {
     const t = await this.template(id);
     return reportTable(await this.analytics(q), datasetFor(t), t.name);
+  }
+
+  /**
+   * The report a schedule names for a period: reportType is a dataset key, or
+   * the id of one of the company's report templates (its dataset and name).
+   * Anything else (free text saved before reports were sent) is the summary.
+   */
+  async reportFor(reportType: string, title: string, from: Date, to: Date): Promise<ReportTable> {
+    let dataset: ReportDataset = 'summary';
+    let name = title;
+    if ((REPORT_DATASETS as readonly string[]).includes(reportType)) {
+      dataset = reportType as ReportDataset;
+    } else if (UUID.test(reportType)) {
+      const t = await this.templates.findOne({ where: { id: reportType } });
+      if (!t) throw new NotFoundException('The report template of this schedule no longer exists');
+      dataset = datasetFor(t);
+      name = title || t.name;
+    }
+    return reportTable(await this.analytics({ from: from.toISOString(), to: to.toISOString() }), dataset, name);
   }
 
   /** Runs a template: the report as CSV, and the template's last-generated date. */

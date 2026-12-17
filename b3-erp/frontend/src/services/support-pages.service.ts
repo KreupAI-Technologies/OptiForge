@@ -8,7 +8,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json', 'x-company-id': COMPANY_ID },
     ...init,
   });
-  if (!res.ok) throw new Error(`Request failed (${res.status}) for ${path}`);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    const msg = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+    throw new Error(msg || `Request failed (${res.status}) for ${path}`);
+  }
   if (res.status === 204) return undefined as unknown as T;
   return res.json() as Promise<T>;
 }
@@ -112,6 +116,10 @@ export const supportPagesService = {
   },
   async toggleReportSchedule(id: string, isActive: boolean): Promise<any> {
     return request(`/support/report-schedules/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive }) });
+  },
+  /** Sends the report for the period ending now; the schedule keeps its next run. */
+  async runReportSchedule(id: string): Promise<any> {
+    return request(`/support/report-schedules/${id}/run`, { method: 'POST' });
   },
   async deleteReportSchedule(id: string): Promise<void> {
     await request(`/support/report-schedules/${id}`, { method: 'DELETE' });

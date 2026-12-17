@@ -3,6 +3,13 @@ import * as nodemailer from 'nodemailer';
 import { Notification as PrismaNotification } from '@prisma/client';
 import { UserService } from '../../it-admin/services/user.service';
 
+/** A file sent with an email (e.g. a scheduled report). */
+export interface EmailAttachment {
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+}
+
 @Injectable()
 export class EmailService {
     private transporter: nodemailer.Transporter;
@@ -52,8 +59,15 @@ export class EmailService {
     /**
      * Send a generic transactional email (arbitrary recipient/subject/body).
      * Used by finance reminder delivery, scheduled reports, and automation rules.
+     * Attachments, when given, are sent as real MIME parts.
      */
-    async sendMail(to: string, subject: string, html: string, text?: string): Promise<boolean> {
+    async sendMail(
+        to: string,
+        subject: string,
+        html: string,
+        text?: string,
+        attachments?: EmailAttachment[],
+    ): Promise<boolean> {
         try {
             await this.transporter.sendMail({
                 from: process.env.SMTP_FROM || '"ERP System" <noreply@erp.com>',
@@ -61,6 +75,7 @@ export class EmailService {
                 subject,
                 html,
                 text,
+                ...(attachments?.length ? { attachments } : {}),
             });
 
             this.logger.log(`✅ Email sent to ${to} (subject: "${subject}")`);
