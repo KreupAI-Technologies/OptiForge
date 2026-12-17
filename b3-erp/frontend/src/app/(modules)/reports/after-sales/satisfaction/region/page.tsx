@@ -32,7 +32,7 @@ function SatisfactionRegionContent() {
                     customer: r.customerName ?? '',
                     region: r.region ?? r.serviceType ?? '',
                     category: r.category ?? '',
-                    rating: Number(r.rating ?? 0),
+                    rating: Number(r.score ?? r.rating ?? 0),
                     comment: r.comment ?? '',
                     date: r.date ? String(r.date).slice(0, 10) : (r.createdAt ? String(r.createdAt).slice(0, 10) : ''),
                 }));

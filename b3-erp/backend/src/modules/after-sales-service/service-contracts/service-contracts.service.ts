@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { CrmCustomer } from '../../crm/entities/crm-customer.entity';
 import { actor, daysBetween, money, periodEnd, pushEvent, startOfDay } from '../common/after-sales-util';
@@ -220,7 +220,8 @@ export class ServiceContractsService {
   /** Is the customer covered on that date, and for what? */
   async coverage(customerId: string, date?: string) {
     const at = date ? new Date(date) : new Date();
-    const rows = await this.repo.find({ where: { customerId, isActive: true, status: 'active' } });
+    // A contract renewed early keeps covering its own period; its renewal takes over from its start date.
+    const rows = await this.repo.find({ where: { customerId, isActive: true, status: In(['active', 'renewed']) } });
     const live = rows.filter((c) => new Date(c.startDate) <= at && new Date(c.endDate) >= at).map((c) => this.view(c));
     const usable = live.find((c) => c.visitsLeft == null || c.visitsLeft > 0);
     return {

@@ -8,7 +8,11 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * inserts rely on, and copies stored jobs over: survey and readiness states
  * become pending (scheduled when a date was set), testing becomes
  * in_progress, on_hold stays scheduled. Documents without a company stay
- * behind (companyId is required).
+ * behind (companyId is required). Execution times come from the keys the old
+ * service wrote (actualStartDate / actualCompletionDate), falling back to
+ * actualStartTime / actualEndTime. The source documents are left in
+ * app_documents as an archive. (Databases that ran an earlier revision of
+ * this migration lost those times and the documents.)
  */
 export class InstallationsTable1797470300000 implements MigrationInterface {
   name = 'InstallationsTable1797470300000';
@@ -69,8 +73,8 @@ export class InstallationsTable1797470300000 implements MigrationInterface {
         CASE WHEN d.data->>'estimatedDuration' ~ '^[0-9.]+$'
           THEN round((d.data->>'estimatedDuration')::numeric * 60)::int END,
         NULLIF(d.data->>'teamLeaderName', ''),
-        (d.data->>'actualStartTime')::timestamp,
-        (d.data->>'actualEndTime')::timestamp,
+        COALESCE(d.data->>'actualStartDate', d.data->>'actualStartTime')::timestamp,
+        COALESCE(d.data->>'actualCompletionDate', d.data->>'actualEndDate', d.data->>'actualEndTime')::timestamp,
         d.data->>'notes',
         COALESCE((d.data->>'functionalTestCompleted')::boolean, false),
         COALESCE((d.data->>'trainingProvided')::boolean, false),
@@ -93,9 +97,6 @@ export class InstallationsTable1797470300000 implements MigrationInterface {
           SELECT 1 FROM "installations" i
           WHERE i."companyId" = d."companyId" AND i."installationNumber" = COALESCE(d.data->>'installationNumber', d."docId")
         )`);
-    await q.query(
-      `DELETE FROM "app_documents" WHERE "collection" = 'after-sales.installations' AND "companyId" IS NOT NULL`,
-    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

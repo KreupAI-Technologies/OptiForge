@@ -148,6 +148,16 @@ describePg('After-sales warranties and service contracts', () => {
     expect(now).toMatchObject({ claimsUsed: 1, amountClaimed: '800.00', amountLeft: 200, claimsLeft: 1 });
     await desk(() => ws.closeClaim(claim.id, { resolutionType: 'replace', resolution: 'Motor replaced' }));
 
+    // Two approvals at once against the same allowance: one at a time, never past the cap.
+    const cap = await desk(() =>
+      ws.create({ customerId, productName: 'Fryer', serialNumber: 'FR-77', purchaseDate: monthsAgo(1), durationMonths: 12, coverageType: 'comprehensive', maxClaimAmount: 100 }),
+    );
+    const k1 = await desk(() => ws.createClaim(cap.id, { issueDescription: 'Element A', laborCost: 100 }));
+    const k2 = await desk(() => ws.createClaim(cap.id, { issueDescription: 'Element B', laborCost: 100 }));
+    const both = await Promise.allSettled([desk(() => ws.approveClaim(k1.id, { approvedAmount: 100 })), desk(() => ws.approveClaim(k2.id, { approvedAmount: 100 }))]);
+    expect(both.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(await desk(() => ws.findOne(cap.id))).toMatchObject({ claimsUsed: 1, amountClaimed: '100.00' });
+
     // Second claim: only 200 left under the cap.
     const c2 = await desk(() => ws.createClaim(w.id, { issueDescription: 'Door seal', partsReplaced: [{ description: 'Seal', quantity: 1, unitPrice: 500 }] }));
     expect((await desk(() => ws.approveClaim(c2.id, {}))).approvedAmount).toBe('200.00');
@@ -203,9 +213,10 @@ describePg('After-sales warranties and service contracts', () => {
     await expect(desk(() => cs.recordPayment(c.id, { amount: 20000 }))).rejects.toThrow(/Only 11800.00/);
     expect((await desk(() => cs.recordPayment(c.id, { amount: 5000 }))).outstanding).toBe(6800);
 
-    // A field visit for the customer goes under the contract and is not billable (labour covered).
+    // A field visit for the customer goes under the contract; labour is covered, so a visit
+    // with nothing else to charge is not billed (parts would still be).
     const job = await desk(() => fs.createJob({ customerId, scheduledDate: iso(new Date()) }));
-    expect(job).toMatchObject({ contractId: c.id, isBillable: false });
+    expect(job).toMatchObject({ contractId: c.id, isBillable: true });
     const tech = await desk(() => fs.createTechnician({ technicianName: 'Ravi', phone: '90000' }));
     await desk(() => fs.assignEngineer(job.id, { technicianId: tech.id }));
     await desk(() => fs.dispatchJob(job.id));
@@ -219,6 +230,8 @@ describePg('After-sales warranties and service contracts', () => {
     await expect(desk(() => cs.renew(c.id, {}))).rejects.toThrow(/already drafted/);
     await desk(() => cs.activate(next.id));
     expect((await desk(() => cs.findOne(c.id))).status).toBe('renewed');
+    // Renewed early: the current period still covers the customer until it ends.
+    expect(await desk(() => cs.coverage(customerId))).toMatchObject({ covered: true, contract: expect.objectContaining({ id: c.id }) });
     await expect(desk(() => cs.remove(next.id))).rejects.toThrow(/Only a draft/);
     const stats = await desk(() => cs.statistics());
     expect(stats.total).toBe(2);

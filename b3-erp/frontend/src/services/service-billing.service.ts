@@ -141,6 +141,10 @@ export const serviceBilling = {
   post(id: string) {
     return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/post`), 'Failed to post to Finance');
   },
+  /** A payment on an invoice sent before Finance existed (no Finance invoice behind it). */
+  legacyPayment(id: string, body: { amount: number; reference?: string }) {
+    return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/legacy-payment`, body), 'Failed to record the payment');
+  },
   sync(id: string) {
     return call<ServiceInvoice>(() => apiClient.post(`${base}/invoices/${id}/sync`), 'Failed to refresh from Finance');
   },
