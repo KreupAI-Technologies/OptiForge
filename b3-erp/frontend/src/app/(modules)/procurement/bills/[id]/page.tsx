@@ -150,7 +150,13 @@ export default function PurchaseBillDetailPage() {
 
                 <div className="flex gap-2">
                     {['Posted', 'Partially Paid', 'Overdue'].includes(bill.status) && bill.balanceDue > 0 && (
-                        <Button onClick={() => router.push('/finance/payments/add')}>
+                        <Button
+                            onClick={() =>
+                                router.push(
+                                    `/finance/payments/add?type=made&vendorId=${encodeURIComponent(bill.vendor.id)}&invoiceId=${encodeURIComponent(bill.id)}`,
+                                )
+                            }
+                        >
                             <DollarSign className="mr-2 h-4 w-4" />
                             Record Payment
                         </Button>
