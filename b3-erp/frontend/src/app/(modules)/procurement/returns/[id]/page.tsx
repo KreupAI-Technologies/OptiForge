@@ -12,6 +12,7 @@ import {
   Circle,
   FileText,
   Loader2,
+  PackageCheck,
   Send,
   Trash2,
   Truck,
@@ -27,7 +28,7 @@ import {
 } from '@/services/purchase-return.service'
 import { STATUS_STYLE, formatDay, formatMoney } from '@/components/procurement/purchase-returns/shared'
 
-type Panel = null | 'approve' | 'reject' | 'dispatch' | 'complete' | 'cancel' | 'delete'
+type Panel = null | 'approve' | 'reject' | 'dispatch' | 'vendorReceived' | 'complete' | 'cancel' | 'delete'
 
 const fmtTime = (v?: string | null) => (v ? new Date(v).toLocaleString('en-IN') : '')
 
@@ -65,6 +66,19 @@ function timeline(r: PurchaseReturn): TimelineStep[] {
       .filter(Boolean)
       .join(' · '),
     done: !!r.dispatchDate,
+  })
+  steps.push({
+    label: 'Received by vendor',
+    at: r.vendorAcknowledgedAt ?? r.vendorAcknowledgmentDate,
+    by: r.vendorAcknowledgedBy,
+    detail: [
+      r.vendorAcknowledgmentDate && `received ${formatDay(r.vendorAcknowledgmentDate)}`,
+      r.vendorAcknowledgmentReference && `ref ${r.vendorAcknowledgmentReference}`,
+      r.vendorAcknowledgmentRemarks,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    done: r.status === 'Received by Vendor' || r.status === 'Completed' || !!r.vendorAcknowledgedAt,
   })
   steps.push({
     label: 'Credit note received · completed',
@@ -121,6 +135,7 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
   const [actionError, setActionError] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [dispatch, setDispatch] = useState({ dispatchDate: '', transporterName: '', vehicleNumber: '', driverName: '', lrNumber: '', eWayBillNumber: '' })
+  const [received, setReceived] = useState({ receivedDate: '', reference: '', remarks: '' })
   const [credit, setCredit] = useState({ creditNoteNumber: '', creditNoteAmount: '', creditNoteDate: '' })
 
   const loadNote = useCallback(async () => {
@@ -238,6 +253,11 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
               <Truck className="w-4 h-4" /> Dispatch
             </button>
           )}
+          {can.vendorReceived && (
+            <button disabled={busy} onClick={() => setPanel('vendorReceived')} className={`${btn} bg-teal-600 text-white hover:bg-teal-700`}>
+              <PackageCheck className="w-4 h-4" /> Vendor received
+            </button>
+          )}
           {can.complete && (
             <button disabled={busy} onClick={() => setPanel('complete')} className={`${btn} bg-green-600 text-white hover:bg-green-700`}>
               <BookCheck className="w-4 h-4" /> Record credit note
@@ -302,6 +322,22 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
               </div>
             </>
           )}
+          {panel === 'vendorReceived' && (
+            <>
+              <h2 className="font-semibold">{ret.vendorName} received the goods</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <label className="text-xs text-gray-600">Received on
+                  <input type="date" value={received.receivedDate} min={ret.dispatchDate?.slice(0, 10)} onChange={(e) => setReceived({ ...received, receivedDate: e.target.value })} className={input} />
+                </label>
+                <label className="text-xs text-gray-600">Vendor reference (their GRN / inward no.)
+                  <input value={received.reference} maxLength={100} onChange={(e) => setReceived({ ...received, reference: e.target.value })} className={input} />
+                </label>
+                <label className="text-xs text-gray-600">Remarks
+                  <input value={received.remarks} maxLength={2000} onChange={(e) => setReceived({ ...received, remarks: e.target.value })} className={input} />
+                </label>
+              </div>
+            </>
+          )}
           {panel === 'complete' && (
             <>
               <h2 className="font-semibold">Record the vendor&apos;s credit note</h2>
@@ -332,6 +368,14 @@ export default function PurchaseReturnDetailPage({ params }: { params: Promise<{
                 if (panel === 'approve') run(() => purchaseReturnService.approve(ret.id, text.trim() || undefined))
                 else if (panel === 'reject') run(() => purchaseReturnService.reject(ret.id, text.trim()))
                 else if (panel === 'dispatch') run(() => purchaseReturnService.dispatch(ret.id, dispatch))
+                else if (panel === 'vendorReceived')
+                  run(() =>
+                    purchaseReturnService.vendorReceived(ret.id, {
+                      receivedDate: received.receivedDate || undefined,
+                      reference: received.reference.trim() || undefined,
+                      remarks: received.remarks.trim() || undefined,
+                    }),
+                  )
                 else if (panel === 'complete')
                   run(() =>
                     purchaseReturnService.complete(ret.id, {

@@ -4,6 +4,22 @@ import { ILike, Repository } from 'typeorm';
 import { PrismaService } from '../prisma/prisma.service';
 import { CrmCampaign } from './entities/crm-campaign.entity';
 import { nextDocumentNumberPrisma } from '../../common/numbering';
+import { CreateCampaignDto, UpdateCampaignDto } from './dto/campaign.dto';
+
+/**
+ * A campaign as the CRM screens read it: the crm_campaigns row plus the
+ * campaign-model names they use (assignedToName, objective, totalLeads,
+ * actualCost) taken from owner, goals, metrics and spent.
+ */
+export function campaignView(c: CrmCampaign) {
+    return {
+        ...c,
+        assignedToName: c.owner ?? null,
+        objective: (c.goals?.objective as string | undefined) ?? null,
+        totalLeads: Number(c.metrics?.totalLeads ?? 0),
+        actualCost: Number(c.spent ?? 0),
+    };
+}
 
 @Injectable()
 export class CrmMastersService {
@@ -264,10 +280,11 @@ export class CrmMastersService {
             ]
             : base;
 
-        return this.campaignRepo.find({
+        const rows = await this.campaignRepo.find({
             where,
             order: { createdAt: 'DESC' },
         });
+        return rows.map(campaignView);
     }
 
     async findCampaignById(id: string) {
@@ -278,36 +295,45 @@ export class CrmMastersService {
         return campaign;
     }
 
-    async createCampaign(data: any) {
-        // Only persist the fields that exist on the live crm_campaigns table.
-        const campaign = this.campaignRepo.create({
-            companyId: data.companyId,
-            name: data.name,
-            type: data.type,
-            status: data.status,
-            description: data.description,
-            startDate: data.startDate,
-            endDate: data.endDate,
-            budget: data.budget,
-            owner: data.owner,
-            tags: data.tags,
-        });
-        return this.campaignRepo.save(campaign);
+    async getCampaign(id: string) {
+        return campaignView(await this.findCampaignById(id));
     }
 
-    async updateCampaign(id: string, data: any) {
+    async createCampaign(data: CreateCampaignDto, companyId: string) {
+        const campaign = this.campaignRepo.create({ companyId, ...this.campaignPatch(data, null) });
+        return campaignView(await this.campaignRepo.save(campaign));
+    }
+
+    async updateCampaign(id: string, data: UpdateCampaignDto) {
         const campaign = await this.findCampaignById(id);
-        const allowed = [
-            'name', 'type', 'status', 'description', 'startDate', 'endDate',
-            'targetAudience', 'budget', 'spent', 'stages', 'metrics', 'goals',
-            'owner', 'tags',
-        ];
-        const patch: Record<string, any> = {};
-        for (const key of allowed) {
-            if (data[key] !== undefined) patch[key] = data[key];
+        this.campaignRepo.merge(campaign, this.campaignPatch(data, campaign));
+        return campaignView(await this.campaignRepo.save(campaign));
+    }
+
+    /**
+     * The crm_campaigns columns a body sets. Campaign-model names map onto
+     * the live columns: assignedToName -> owner, actualCost -> spent,
+     * objective -> goals.objective, totalLeads -> metrics.totalLeads.
+     */
+    private campaignPatch(data: UpdateCampaignDto, current: CrmCampaign | null): Partial<CrmCampaign> {
+        const patch: Partial<CrmCampaign> = {};
+        const direct = ['name', 'type', 'status', 'description', 'startDate', 'endDate', 'targetAudience', 'budget', 'stages', 'tags'] as const;
+        for (const key of direct) {
+            if (data[key] !== undefined) (patch as Record<string, unknown>)[key] = data[key];
         }
-        this.campaignRepo.merge(campaign, patch);
-        return this.campaignRepo.save(campaign);
+        const owner = data.assignedToName ?? data.owner;
+        if (owner !== undefined) patch.owner = owner;
+        const spent = data.actualCost ?? data.spent;
+        if (spent !== undefined) patch.spent = spent;
+        if (data.goals !== undefined || data.objective !== undefined) {
+            patch.goals = { ...(current?.goals ?? {}), ...(data.goals ?? {}) };
+            if (data.objective !== undefined) patch.goals.objective = data.objective;
+        }
+        if (data.metrics !== undefined || data.totalLeads !== undefined) {
+            patch.metrics = { ...(current?.metrics ?? {}), ...(data.metrics ?? {}) };
+            if (data.totalLeads !== undefined) patch.metrics.totalLeads = data.totalLeads;
+        }
+        return patch;
     }
 
     async deleteCampaign(id: string) {

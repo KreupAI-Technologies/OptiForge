@@ -41,7 +41,19 @@ export interface TicketFacts {
   reopenCount: number;
 }
 
-const OPEN = ['new', 'assigned', 'in_progress', 'pending'];
+/**
+ * Ticket statuses that count as open. The desk writes new/assigned/
+ * in_progress/pending, but the column defaults to `open` and older or
+ * imported rows use on_hold, reopened or title-case ("In Progress").
+ */
+const OPEN_STATUSES = new Set(['new', 'open', 'assigned', 'in_progress', 'pending', 'on_hold', 'reopened']);
+
+/** `In Progress`, `in-progress` and `IN_PROGRESS` all read as `in_progress`. */
+export const normalizeTicketStatus = (status: string | null | undefined): string =>
+  (status ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+
+export const isOpenTicketStatus = (status: string | null | undefined): boolean =>
+  OPEN_STATUSES.has(normalizeTicketStatus(status));
 const mins = (a: Date, b: Date) => (b.getTime() - a.getTime()) / 60_000;
 const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const round = (x: number | null, d = 1) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
@@ -110,9 +122,9 @@ export function computeAnalytics(
     const ress = nums(ts.map(res));
     return {
       total: ts.length,
-      open: ts.filter((t) => OPEN.includes(t.status)).length,
+      open: ts.filter((t) => isOpenTicketStatus(t.status)).length,
       resolved: resolved.length,
-      closed: ts.filter((t) => t.status === 'closed').length,
+      closed: ts.filter((t) => normalizeTicketStatus(t.status) === 'closed').length,
       resolutionRate: pct(resolved.length, ts.length),
       avgFirstResponseMinutes: round(avg(frts)),
       medianFirstResponseMinutes: round(median(frts)),
