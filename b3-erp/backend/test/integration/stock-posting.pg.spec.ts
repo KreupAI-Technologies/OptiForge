@@ -135,6 +135,28 @@ describePg('stock posting on a real PostgreSQL', () => {
     expect(await balance(item, WH2)).toEqual({ qty: 3, rate: 25, value: 75 });
   });
 
+  it('a repack (kit assembly) receives the output at the value it issued, with no journal', async () => {
+    const bolt = newItem();
+    const plate = newItem();
+    const kit = newItem();
+    const r = await submitted(StockEntryType.MATERIAL_RECEIPT, [
+      { item: bolt, qty: 40, rate: 2.5, to: WH },
+      { item: plate, qty: 10, rate: 30, to: WH },
+    ]);
+    await as(() => svc.post(r.id));
+    const rp = await submitted(StockEntryType.REPACK, [
+      { item: bolt, qty: 12, from: WH },
+      { item: plate, qty: 3, from: WH },
+      { item: kit, qty: 3, to: WH },
+    ]);
+    await as(() => svc.post(rp.id));
+    expect(await balance(bolt)).toEqual({ qty: 28, rate: 2.5, value: 70 });
+    expect(await balance(plate)).toEqual({ qty: 7, rate: 30, value: 210 });
+    // 12 x 2.5 + 3 x 30 = 120 for 3 kits.
+    expect(await balance(kit)).toEqual({ qty: 3, rate: 40, value: 120 });
+    expect(await raw.ledgerPostingOutbox.count({ where: { sourceId: rp.id } })).toBe(0);
+  });
+
   it('only posts submitted entries, once, and never cancels or edits a posted one', async () => {
     const item = newItem();
     const draft = await entry(StockEntryType.MATERIAL_RECEIPT, [{ item, qty: 1, rate: 1, to: WH }]);
