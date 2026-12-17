@@ -16,10 +16,6 @@
   "app/(modules)/support/analytics/frt/page.tsx": 2,
   "app/(modules)/support/analytics/resolution/page.tsx": 2,
   "app/(modules)/support/analytics/tickets/page.tsx": 2,
-  "app/(modules)/support/automation/assignment/page.tsx": 4,
-  "app/(modules)/support/automation/escalation/page.tsx": 1,
-  "app/(modules)/support/automation/responses/page.tsx": 4,
-  "app/(modules)/support/automation/rules/page.tsx": 5,
   "app/(modules)/support/changes/create/page.tsx": 1,
   "app/(modules)/support/changes/emergency/page.tsx": 2,
   "app/(modules)/support/changes/page.tsx": 1,
@@ -37,7 +33,5 @@
   "components/crm/CollaborationIntelligence.tsx": 3,
   "components/crm/CollaborativeTimeline.tsx": 1,
   "components/crm/PipelineKanban.tsx": 3,
-  "components/hr/AdvancedPayroll.tsx": 5,
-  "components/support/AIAssistedResponses.tsx": 4,
-  "components/support/OmnichannelRouting.tsx": 1
+  "components/hr/AdvancedPayroll.tsx": 5
 }
