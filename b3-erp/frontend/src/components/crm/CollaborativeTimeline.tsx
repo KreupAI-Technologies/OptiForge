@@ -256,9 +256,6 @@ const ActivityItem: React.FC<{
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
-                  <button className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded transition-colors">
-                    <MoreVertical className="h-4 w-4" />
-                  </button>
                 </div>
               )}
             </div>

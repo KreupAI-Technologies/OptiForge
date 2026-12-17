@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, Trash2, TrendingUp, DollarSign, Target, Calendar, User, Building2, ChevronLeft, ChevronRight, Phone, Mail, FileText, Video, CheckCircle, X, Download, Upload, Filter, Save, UserPlus, FileSpreadsheet, ArrowUpDown, Check, Trophy, ThumbsDown, MessageSquare } from 'lucide-react';
 import { ConfirmDialog, useToast } from '@/components/ui';
 import { OpportunityService, Opportunity, MOCK_OPPORTUNITIES } from '@/services/opportunity.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { parseCsv } from '@/lib/import';
+import { AttachmentsService } from '@/services/attachments.service';
+import { crmService } from '@/services/crm.service';
 
 // Using MOCK_OPPORTUNITIES from service as fallback
 
@@ -87,6 +90,65 @@ export default function OpportunitiesPage() {
 
   // Import/Export State
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const importInput = useRef<HTMLInputElement>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const [importResult, setImportResult] = useState<{ created: number; errors: string[] } | null>(null);
+
+  // Creates one opportunity per row of a CSV / Excel file.
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) return;
+    setImportBusy(true);
+    setImportResult(null);
+    try {
+      const rows: Record<string, string>[] = /\.csv$/i.test(file.name)
+        ? await parseCsv(file)
+        : (await AttachmentsService.parseSpreadsheet(file)).rows;
+      if (rows.length > 1000) throw new Error(`The file has ${rows.length} rows; the limit is 1000 per import.`);
+      const pick = (row: Record<string, string>, ...names: string[]) => {
+        const key = Object.keys(row).find((k) => names.includes(k.trim().toLowerCase().replace(/[_\s]+/g, ' ')));
+        return key ? String(row[key] ?? '').trim() : '';
+      };
+      const errors: string[] = [];
+      let created = 0;
+      for (const [i, row] of rows.entries()) {
+        const line = i + 2;
+        const name = pick(row, 'name', 'opportunity', 'opportunity name');
+        const stageText = pick(row, 'stage').toLowerCase().replace(/[\s-]+/g, '_');
+        const stage = (stageText || 'prospecting') as Opportunity['stage'];
+        const amount = Number(pick(row, 'amount', 'value').replace(/[,\s]/g, '') || 0);
+        const probabilityText = pick(row, 'probability').replace('%', '');
+        const probability = probabilityText ? Number(probabilityText) : 50;
+        const closeText = pick(row, 'expected close date', 'close date');
+        const close = closeText ? new Date(closeText) : null;
+        if (!name) { errors.push(`Row ${line}: name is required`); continue; }
+        if (!OPPORTUNITY_STAGES.includes(stage)) { errors.push(`Row ${line}: unknown stage "${pick(row, 'stage')}"`); continue; }
+        if (!Number.isFinite(amount) || amount < 0) { errors.push(`Row ${line}: amount must be a number`); continue; }
+        if (!Number.isInteger(probability) || probability < 0 || probability > 100) { errors.push(`Row ${line}: probability must be 0-100`); continue; }
+        if (close && isNaN(close.getTime())) { errors.push(`Row ${line}: bad expected close date "${closeText}"`); continue; }
+        try {
+          await crmService.opportunities.create({
+            name,
+            customerName: pick(row, 'account', 'customer', 'company') || undefined,
+            stage,
+            amount,
+            probability,
+            expectedCloseDate: close ? close.toISOString() : undefined,
+            ownerName: pick(row, 'owner') || undefined,
+          } as any);
+          created += 1;
+        } catch (e) {
+          errors.push(`Row ${line}: ${e instanceof Error ? e.message : 'could not be saved'}`);
+        }
+      }
+      setImportResult({ created, errors });
+      if (created) setOpportunities(await OpportunityService.getAllOpportunities());
+    } catch (e) {
+      setImportResult({ created: 0, errors: [e instanceof Error ? e.message : 'Could not read the file'] });
+    } finally {
+      setImportBusy(false);
+      if (importInput.current) importInput.current.value = '';
+    }
+  };
 
   // Stage Transition with Reason State
   const [showStageReasonDialog, setShowStageReasonDialog] = useState(false);
@@ -1219,10 +1281,34 @@ export default function OpportunitiesPage() {
               <p className="text-sm text-gray-600 mb-2">
                 Drag and drop your CSV or Excel file here, or click to browse
               </p>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                Choose File
+              <input
+                ref={importInput}
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                className="hidden"
+                onChange={(e) => handleImportFile(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                onClick={() => importInput.current?.click()}
+                disabled={importBusy}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              >
+                {importBusy ? 'Importing…' : 'Choose File'}
               </button>
             </div>
+            {importResult && (
+              <div className={`mt-4 rounded-lg border p-3 text-sm ${importResult.errors.length ? 'border-yellow-200 bg-yellow-50' : 'border-green-200 bg-green-50'}`}>
+                <p className="font-medium">{importResult.created} opportunit{importResult.created === 1 ? 'y' : 'ies'} imported.</p>
+                {importResult.errors.length > 0 && (
+                  <ul className="mt-2 max-h-40 overflow-y-auto list-disc pl-5 text-yellow-800">
+                    {importResult.errors.map((err) => (
+                      <li key={err}>{err}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900 font-medium mb-2">Import Requirements:</p>
               <ul className="text-sm text-blue-700 space-y-1">

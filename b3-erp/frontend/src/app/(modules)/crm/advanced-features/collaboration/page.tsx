@@ -23,7 +23,7 @@ export default function CollaborationIntelligencePage() {
         <div className="bg-white rounded-lg border border-gray-200 p-3">
           <h2 className="text-xl font-bold text-gray-900 mb-2">Collaboration & Intelligence</h2>
           <p className="text-gray-600 mb-2">
-            Team collaboration tools with AI-powered insights, recommendations, and shared knowledge base.
+            Open team tasks with quick actions to pick them up, finish or dismiss them.
           </p>
           <CollaborationIntelligence />
         </div>

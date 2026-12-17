@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import { leadService } from '@/services/lead.service';
 import {
   XCircle,
   TrendingDown,
@@ -52,6 +53,22 @@ export default function LostOpportunitiesPage() {
   const router = useRouter();
   const { addToast } = useToast();
   const [opportunities, setOpportunities] = useState<LostOpportunity[]>([]);
+  const [reopeningId, setReopeningId] = useState<string | null>(null);
+
+  // Lost opportunities are leads with status "lost"; reopening puts the lead back to qualified.
+  const handleReopen = async (opp: LostOpportunity) => {
+    if (!window.confirm(`Reopen "${opp.name}"? It goes back into the pipeline as qualified.`)) return;
+    setReopeningId(opp.id);
+    try {
+      await leadService.updateLead(opp.id, { status: 'qualified' });
+      setOpportunities((prev) => prev.filter((o) => o.id !== opp.id));
+      addToast({ title: 'Opportunity reopened', message: `${opp.name} is back in the pipeline as qualified.`, variant: 'success' });
+    } catch (e) {
+      addToast({ title: 'Could not reopen', message: e instanceof Error ? e.message : 'Update failed', variant: 'error' });
+    } finally {
+      setReopeningId(null);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -479,7 +496,12 @@ export default function LostOpportunitiesPage() {
                     <span>View Details</span>
                   </button>
                   {opp.canReopen && (
-                    <button className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => handleReopen(opp)}
+                      disabled={reopeningId === opp.id}
+                      className="w-full flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                    >
                       <RotateCcw className="h-4 w-4" />
                       <span>Reopen</span>
                     </button>

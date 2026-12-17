@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import { crmService, asArray } from '@/services/crm.service';
 import {
   DollarSign,
@@ -41,7 +42,7 @@ interface Opportunity {
   probability: number;
   expectedCloseDate: Date;
   owner: { id: string; name: string; avatar?: string };
-  contacts: { name: string; role: string; email: string }[];
+  contacts: { name: string; role: string; email: string; phone?: string }[];
   daysInStage: number;
   lastActivity: Date;
   activityCount: number;
@@ -79,147 +80,6 @@ const defaultStages: Stage[] = [
   { id: 'closing', name: 'Closing', color: '#10B981', probability: 90, order: 5 },
 ];
 
-// Sample opportunities
-const generateSampleOpportunities = (): Opportunity[] => {
-  const today = new Date();
-
-  return [
-    {
-      id: 'opp-1',
-      name: 'Enterprise Kitchen Installation',
-      company: 'Marriott Hotels',
-      value: 450000,
-      currency: 'USD',
-      stage: 'negotiation',
-      probability: 75,
-      expectedCloseDate: new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u1', name: 'Sarah Johnson' },
-      contacts: [{ name: 'John Smith', role: 'Procurement Director', email: 'john@marriott.com' }],
-      daysInStage: 8,
-      lastActivity: new Date(today.getTime() - 2 * 60 * 60 * 1000),
-      activityCount: 24,
-      tags: ['Enterprise', 'Hotels', 'Kitchen'],
-      priority: 'high',
-      health: 'healthy',
-      source: 'Referral',
-    },
-    {
-      id: 'opp-2',
-      name: 'Restaurant Chain Upgrade',
-      company: 'Chipotle',
-      value: 320000,
-      currency: 'USD',
-      stage: 'proposal',
-      probability: 50,
-      expectedCloseDate: new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u2', name: 'Michael Chen' },
-      contacts: [{ name: 'Lisa Park', role: 'VP Operations', email: 'lisa@chipotle.com' }],
-      daysInStage: 12,
-      lastActivity: new Date(today.getTime() - 24 * 60 * 60 * 1000),
-      activityCount: 18,
-      tags: ['Restaurant', 'QSR', 'Upgrade'],
-      priority: 'high',
-      health: 'at-risk',
-      source: 'Trade Show',
-    },
-    {
-      id: 'opp-3',
-      name: 'Hospital Cafeteria Renovation',
-      company: 'Mayo Clinic',
-      value: 185000,
-      currency: 'USD',
-      stage: 'qualified',
-      probability: 25,
-      expectedCloseDate: new Date(today.getTime() + 60 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u1', name: 'Sarah Johnson' },
-      contacts: [{ name: 'Dr. Roberts', role: 'Facilities Manager', email: 'roberts@mayo.edu' }],
-      daysInStage: 5,
-      lastActivity: new Date(today.getTime() - 3 * 24 * 60 * 60 * 1000),
-      activityCount: 8,
-      tags: ['Healthcare', 'Cafeteria'],
-      priority: 'medium',
-      health: 'healthy',
-      source: 'Website',
-    },
-    {
-      id: 'opp-4',
-      name: 'University Dining Hall',
-      company: 'Stanford University',
-      value: 275000,
-      currency: 'USD',
-      stage: 'closing',
-      probability: 90,
-      expectedCloseDate: new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u3', name: 'Emily Davis' },
-      contacts: [{ name: 'Mark Wilson', role: 'Director of Dining', email: 'mwilson@stanford.edu' }],
-      daysInStage: 3,
-      lastActivity: new Date(today.getTime() - 4 * 60 * 60 * 1000),
-      activityCount: 32,
-      tags: ['Education', 'Dining Hall'],
-      priority: 'high',
-      health: 'healthy',
-      source: 'Cold Outreach',
-    },
-    {
-      id: 'opp-5',
-      name: 'Boutique Hotel Kitchen',
-      company: 'The Ritz',
-      value: 95000,
-      currency: 'USD',
-      stage: 'lead',
-      probability: 10,
-      expectedCloseDate: new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u2', name: 'Michael Chen' },
-      contacts: [{ name: 'Anna Lee', role: 'GM', email: 'anna@theritz.com' }],
-      daysInStage: 2,
-      lastActivity: new Date(today.getTime() - 1 * 24 * 60 * 60 * 1000),
-      activityCount: 3,
-      tags: ['Luxury', 'Hotel'],
-      priority: 'low',
-      health: 'healthy',
-      source: 'Partner',
-    },
-    {
-      id: 'opp-6',
-      name: 'Corporate Cafeteria',
-      company: 'Google',
-      value: 520000,
-      currency: 'USD',
-      stage: 'proposal',
-      probability: 50,
-      expectedCloseDate: new Date(today.getTime() + 45 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u1', name: 'Sarah Johnson' },
-      contacts: [{ name: 'Dave Miller', role: 'Workplace Director', email: 'dave@google.com' }],
-      daysInStage: 18,
-      lastActivity: new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000),
-      activityCount: 15,
-      tags: ['Tech', 'Corporate', 'Large'],
-      priority: 'high',
-      health: 'stale',
-      source: 'Referral',
-    },
-    {
-      id: 'opp-7',
-      name: 'Food Court Installation',
-      company: 'Westfield Malls',
-      value: 380000,
-      currency: 'USD',
-      stage: 'qualified',
-      probability: 25,
-      expectedCloseDate: new Date(today.getTime() + 75 * 24 * 60 * 60 * 1000),
-      owner: { id: 'u3', name: 'Emily Davis' },
-      contacts: [{ name: 'Tom Baker', role: 'Leasing Manager', email: 'tbaker@westfield.com' }],
-      daysInStage: 10,
-      lastActivity: new Date(today.getTime() - 2 * 24 * 60 * 60 * 1000),
-      activityCount: 12,
-      tags: ['Retail', 'Food Court'],
-      priority: 'medium',
-      health: 'healthy',
-      source: 'Inbound',
-    },
-  ];
-};
-
 // Map a stage id from the API record onto one of the default stage ids.
 const normalizeStage = (raw: string): string => {
   const s = (raw || '').toLowerCase();
@@ -229,6 +89,15 @@ const normalizeStage = (raw: string): string => {
   if (['negotiation'].includes(s)) return 'negotiation';
   if (['closing', 'closed', 'closed_won', 'closed-won', 'won'].includes(s)) return 'closing';
   return s || 'lead';
+};
+
+// Board column -> stage stored on the opportunity.
+const API_STAGE: Record<string, string> = {
+  lead: 'prospecting',
+  qualified: 'qualification',
+  proposal: 'proposal',
+  negotiation: 'negotiation',
+  closing: 'closed_won',
 };
 
 // Map an API opportunity record onto the local Opportunity shape.
@@ -242,9 +111,18 @@ const mapApiOpportunity = (o: any): Opportunity => ({
   probability: Number(o?.probability ?? 0),
   expectedCloseDate: o?.expectedCloseDate ? new Date(o.expectedCloseDate) : new Date(),
   owner: { id: String(o?.ownerId ?? o?.owner ?? ''), name: o?.ownerName ?? o?.owner ?? 'Unassigned' },
-  contacts: o?.contactName
-    ? [{ name: o.contactName, role: o?.contactRole ?? '', email: o?.contactEmail ?? '' }]
-    : [],
+  contacts: o?.contact
+    ? [
+        {
+          name: `${o.contact.firstName ?? ''} ${o.contact.lastName ?? ''}`.trim(),
+          role: o.contact.position ?? '',
+          email: o.contact.email ?? '',
+          phone: o.contact.phone ?? o.contact.mobile ?? '',
+        },
+      ]
+    : o?.contactName
+      ? [{ name: o.contactName, role: o?.contactRole ?? '', email: o?.contactEmail ?? '', phone: o?.contactPhone ?? '' }]
+      : [],
   daysInStage: Number(o?.daysInStage ?? 0),
   lastActivity: o?.lastActivity ? new Date(o.lastActivity) : new Date(),
   activityCount: Number(o?.activityCount ?? 0),
@@ -418,7 +296,7 @@ export function PipelineKanban({
       );
       // Persist the stage change; UI already updated optimistically above.
       crmService.opportunities
-        .update(draggedOpp.id, { stage: stageId })
+        .update(draggedOpp.id, { stage: API_STAGE[stageId] ?? stageId })
         .catch(() => {
           // On failure, revert the card to its original stage.
           setOpportunities(prev =>
@@ -512,10 +390,10 @@ export function PipelineKanban({
             </select>
 
             {/* Add Button */}
-            <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <Link href="/crm/opportunities/add" className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
               <Plus className="w-4 h-4" />
               New Opportunity
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -678,14 +556,36 @@ export function PipelineKanban({
 
                             {/* Quick Actions */}
                             <div className="flex gap-2 pt-2">
-                              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500">
-                                <Phone className="w-3.5 h-3.5" />
-                                Call
-                              </button>
-                              <button className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500">
-                                <Mail className="w-3.5 h-3.5" />
-                                Email
-                              </button>
+                              {opp.contacts[0]?.phone ? (
+                                <a
+                                  href={`tel:${opp.contacts[0].phone.replace(/[^+\d]/g, '')}`}
+                                  onClick={e => e.stopPropagation()}
+                                  className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500"
+                                >
+                                  <Phone className="w-3.5 h-3.5" />
+                                  Call
+                                </a>
+                              ) : (
+                                <span title="No phone number for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-400 rounded cursor-not-allowed">
+                                  <Phone className="w-3.5 h-3.5" />
+                                  Call
+                                </span>
+                              )}
+                              {opp.contacts[0]?.email ? (
+                                <a
+                                  href={`mailto:${encodeURIComponent(opp.contacts[0].email)}?subject=${encodeURIComponent(opp.name)}`}
+                                  onClick={e => e.stopPropagation()}
+                                  className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-100 dark:bg-gray-600 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-200 dark:hover:bg-gray-500"
+                                >
+                                  <Mail className="w-3.5 h-3.5" />
+                                  Email
+                                </a>
+                              ) : (
+                                <span title="No email address for the contact" className="flex-1 flex items-center justify-center gap-1 px-3 py-1.5 text-xs bg-gray-50 text-gray-400 rounded cursor-not-allowed">
+                                  <Mail className="w-3.5 h-3.5" />
+                                  Email
+                                </span>
+                              )}
                               <button
                                 onClick={e => {
                                   e.stopPropagation();

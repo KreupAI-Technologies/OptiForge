@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Building2, Users, User, Star, Mail, Phone, MapPin, Briefcase, Award, TrendingUp, Shield, AlertCircle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
@@ -385,9 +386,12 @@ export default function AccountContactManagement() {
                 >
                   Close
                 </button>
-                <button className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors">
+                <Link
+                  href={`/crm/customers/view/${selectedAccount.id}`}
+                  className="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                >
                   View Full Account
-                </button>
+                </Link>
               </div>
             </div>
           </div>
