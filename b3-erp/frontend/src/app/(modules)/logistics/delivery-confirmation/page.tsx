@@ -119,6 +119,7 @@ export default function DeliveryConfirmationPage() {
 
     // Lines of the chosen shipment, counted as fully received until changed.
     useEffect(() => {
+        setDeliveryItems([]);
         if (!shipmentId) return;
         let cancelled = false;
         gpsTrackingService
@@ -218,6 +219,17 @@ export default function DeliveryConfirmationPage() {
         c?.getContext('2d')?.clearRect(0, 0, c.width, c.height);
         setSignatureUploaded(false);
     };
+
+    // Evidence belongs to one shipment: switching shipment (or project, which
+    // remounts a blank canvas) drops the signature and the site photos, so
+    // they can't be filed under the next shipment.
+    useEffect(() => {
+        clearSignature();
+        setSitePhotos([]);
+        if (photoInput.current) photoInput.current.value = '';
+        if (itemPhotoInput.current) itemPhotoInput.current.value = '';
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [shipmentId, selectedProject]);
 
     const handleConfirmDelivery = async () => {
         if (!selectedProject || !shipment || submitting) return;
