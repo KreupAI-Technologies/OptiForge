@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { FileText, Download, Calendar, Clock, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
+import { FileText, Download, Calendar, BarChart3, Filter, Plus, Play, Settings, Eye, TrendingUp, Trash2, Loader2 } from 'lucide-react'
 import { supportPagesService } from '@/services/support-pages.service'
 import EmptyState from '@/components/ui/EmptyState'
+import { supportAnalytics, isoDay, daysAgo, type ReportTemplateRecord } from '@/services/support-analytics.service'
+import { TemplateSettingsModal, ViewReportModal } from '@/components/support/reports/ReportTemplateModals'
 
 interface Report {
   id: string
@@ -188,13 +190,50 @@ export default function SupportReports() {
     }
   }
 
+  const [templates, setTemplates] = useState<ReportTemplateRecord[]>([])
+  const [viewing, setViewing] = useState<ReportTemplateRecord | null>(null)
+  const [editing, setEditing] = useState<ReportTemplateRecord | 'new' | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const reloadTemplates = () => setReloadKey(k => k + 1)
+  const templateOf = (id: string) => templates.find(t => t.id === id) ?? null
+
+  const generateNow = async (id: string) => {
+    const t = templateOf(id)
+    if (!t) return
+    setBusyId(id)
+    setActionError(null)
+    try {
+      await supportAnalytics.templates.generate(t, { from: daysAgo(29), to: isoDay(new Date()) })
+      reloadTemplates()
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not generate the report')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const exportAll = async () => {
+    setBusyId('export-all')
+    setActionError(null)
+    try {
+      await supportAnalytics.exportCsv({ from: '2000-01-01', to: isoDay(new Date()) }, 'all-support-tickets')
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not export the data')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   useEffect(() => {
     let active = true
     setLoading(true)
-    supportPagesService
-      .getReportTemplates()
+    supportAnalytics.templates
+      .list()
       .then((rows) => {
         if (!active) return
+        setTemplates(Array.isArray(rows) ? rows : [])
         const mapped: Report[] = (Array.isArray(rows) ? rows : []).map((r: any, i: number) => ({
           id: String(r?.id ?? i + 1),
           name: r?.name ?? 'Untitled Report',
@@ -221,7 +260,7 @@ export default function SupportReports() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadKey])
 
   const categories = ['All', 'Operations', 'Performance', 'Compliance', 'Customer', 'Executive']
 
@@ -239,7 +278,7 @@ export default function SupportReports() {
     },
     {
       label: 'Generated Today',
-      value: reports.filter(r => r.lastGenerated.includes('2024-10-21')).length,
+      value: reports.filter(r => r.lastGenerated.startsWith(isoDay(new Date()))).length,
       change: 'Since midnight',
       icon: TrendingUp,
       color: 'green'
@@ -257,13 +296,6 @@ export default function SupportReports() {
       change: 'Across all reports',
       icon: Download,
       color: 'orange'
-    },
-    {
-      label: 'Avg Generation Time',
-      value: '2.3 min',
-      change: 'Last 30 days',
-      icon: Clock,
-      color: 'blue'
     },
     {
       label: 'Categories',
@@ -303,11 +335,13 @@ export default function SupportReports() {
           <h1 className="text-3xl font-bold text-gray-900">Support Reports</h1>
           <p className="text-gray-600 mt-1">Generate, schedule, and manage support analytics reports</p>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <button onClick={() => setActiveTab('custom')} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
           <Plus className="h-4 w-4" />
           Create Custom Report
         </button>
       </div>
+
+      {actionError && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
 
       {loading && (
         <div className="bg-white border border-gray-200 rounded-lg p-3 text-sm text-gray-500">
@@ -321,7 +355,7 @@ export default function SupportReports() {
       )}
 
       {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2">
         {stats.map((stat, index) => {
           const Icon = stat.icon
           const colorClasses = {
@@ -483,15 +517,15 @@ export default function SupportReports() {
                   </div>
 
                   <div className="flex gap-2">
-                    <button className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm">
-                      <Play className="h-4 w-4" />
+                    <button onClick={() => generateNow(report.id)} disabled={busyId === report.id} title="Download the last 30 days as CSV" className="flex-1 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 text-sm disabled:opacity-50">
+                      {busyId === report.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
                       Generate Now
                     </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                    <button onClick={() => setViewing(templateOf(report.id))} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                       <Eye className="h-4 w-4 text-gray-600" />
                       <span className="text-gray-700">View</span>
                     </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                    <button onClick={() => setEditing(templateOf(report.id))} className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                       <Settings className="h-4 w-4 text-gray-600" />
                       <span className="text-gray-700">Settings</span>
                     </button>
@@ -769,23 +803,31 @@ export default function SupportReports() {
           Quick Report Actions
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <button className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
-            <Download className="h-5 w-5 text-blue-600 mb-2" />
+          <button onClick={exportAll} disabled={busyId === 'export-all'} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors disabled:opacity-50">
+            {busyId === 'export-all' ? <Loader2 className="h-5 w-5 text-blue-600 mb-2 animate-spin" /> : <Download className="h-5 w-5 text-blue-600 mb-2" />}
             <div className="font-semibold text-blue-900">Export All Data</div>
-            <div className="text-xs text-blue-700">Download complete dataset</div>
+            <div className="text-xs text-blue-700">Every ticket with its timings, as CSV</div>
           </button>
-          <button className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+          <button onClick={() => { setActiveTab('scheduled'); setShowSchedForm(true) }} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
             <Calendar className="h-5 w-5 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Schedule Report</div>
             <div className="text-xs text-blue-700">Set up automated delivery</div>
           </button>
-          <button className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
+          <button onClick={() => setEditing('new')} className="bg-white border border-blue-200 rounded-lg p-3 text-left hover:bg-blue-50 transition-colors">
             <FileText className="h-5 w-5 text-blue-600 mb-2" />
             <div className="font-semibold text-blue-900">Save Template</div>
             <div className="text-xs text-blue-700">Create reusable report</div>
           </button>
         </div>
       </div>
+      {viewing && <ViewReportModal template={viewing} onClose={() => setViewing(null)} onGenerated={reloadTemplates} />}
+      {editing && (
+        <TemplateSettingsModal
+          template={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); reloadTemplates() }}
+        />
+      )}
     </div>
   )
 }
