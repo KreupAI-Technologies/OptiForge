@@ -273,9 +273,6 @@ export default function CategoryMaster() {
 
     return (
       <div key={category.id}>
-      {viewingRecord && (
-        <RecordDetailsDialog title={String(viewingRecord.categoryName ?? 'Category')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
-      )}
         <div
           className="flex items-center py-2 px-4 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
@@ -563,6 +560,10 @@ export default function CategoryMaster() {
         </div>
       )}
 
+      {/* One details dialog for the tree and list views alike. */}
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.categoryName ?? 'Category')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       {showModal && (
         <CategoryModal
           category={editingCategory}

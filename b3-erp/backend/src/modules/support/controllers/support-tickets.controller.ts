@@ -20,7 +20,10 @@ import { SupportDeskService } from '../services/support-desk.service';
 export class SupportTicketsController {
   constructor(private readonly desk: SupportDeskService) {}
 
-  /** status, priority, sla: one or several, comma separated. */
+  /**
+   * status, priority, sla: one or several, comma separated. Every match comes
+   * back; with page (1-based) and pageSize, one page as { items, total, page, pageSize }.
+   */
   @Get('tickets')
   list(
     @Query('status') status?: string,
@@ -31,8 +34,10 @@ export class SupportTicketsController {
     @Query('sla') sla?: string,
     @Query('escalated') escalated?: string,
     @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('pageSize') pageSize?: string,
   ) {
-    return this.desk.list({
+    const filters = {
       status,
       priority,
       channel,
@@ -41,7 +46,8 @@ export class SupportTicketsController {
       sla,
       escalated: escalated === 'true',
       search,
-    });
+    };
+    return page ? this.desk.listPage(filters, Number(page), Number(pageSize) || undefined) : this.desk.list(filters);
   }
 
   @Get('sla/dashboard')

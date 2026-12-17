@@ -59,12 +59,18 @@ export default function WorkflowDesignerPage() {
   // Unsaved step edits per definition.
   const [drafts, setDrafts] = useState<Record<string, NonNullable<WorkflowDefinitionDTO['steps']>>>({});
   const [saving, setSaving] = useState(false);
-  const selected = saved ? { ...saved, steps: drafts[saved.id] ?? saved.steps ?? [] } : null;
+  // An active workflow keeps running its published steps: edits saved as a draft are kept
+  // apart in metadata.draftSteps until Publish puts them live.
+  const isLive = saved?.status === 'active';
+  const storedDraft = (d: WorkflowDefinitionDTO | null) =>
+    (d?.metadata?.draftSteps as WorkflowDefinitionDTO['steps'] | undefined) ?? null;
+  const baseSteps = (d: WorkflowDefinitionDTO) => storedDraft(d) ?? d.steps ?? [];
+  const selected = saved ? { ...saved, steps: drafts[saved.id] ?? baseSteps(saved) } : null;
   const dirty = Boolean(saved && drafts[saved.id]);
 
   const editSteps = (fn: (steps: NonNullable<WorkflowDefinitionDTO['steps']>) => NonNullable<WorkflowDefinitionDTO['steps']>) => {
     if (!saved) return;
-    setDrafts((d) => ({ ...d, [saved.id]: fn(d[saved.id] ?? saved.steps ?? []) }));
+    setDrafts((d) => ({ ...d, [saved.id]: fn(d[saved.id] ?? baseSteps(saved)) }));
   };
 
   const addStep = (type: string, label: string) =>
@@ -111,14 +117,24 @@ export default function WorkflowDesignerPage() {
     setSaveMsg(null);
     try {
       let next = saved;
-      if (drafts[saved.id]) next = await workflowRepositoryService.updateDefinition(saved.id, { steps: drafts[saved.id] });
-      if (publish) next = await workflowRepositoryService.activateDefinition(saved.id);
+      const edited = drafts[saved.id] ?? storedDraft(saved);
+      const { draftSteps: _held, ...metadata } = saved.metadata ?? {};
+      if (publish) {
+        if (edited) next = await workflowRepositoryService.updateDefinition(saved.id, { steps: edited, metadata });
+        next = await workflowRepositoryService.activateDefinition(saved.id);
+      } else if (drafts[saved.id]) {
+        next = isLive
+          ? await workflowRepositoryService.updateDefinition(saved.id, { metadata: { ...metadata, draftSteps: drafts[saved.id] } })
+          : await workflowRepositoryService.updateDefinition(saved.id, { steps: drafts[saved.id] });
+      }
       setDefinitions((list) => list.map((d) => (d.id === saved.id ? { ...d, ...next } : d)));
       setDrafts((d) => {
         const { [saved.id]: _drop, ...rest } = d;
         return rest;
       });
-      setSaveMsg(publish ? 'Workflow saved and activated.' : 'Draft saved.');
+      setSaveMsg(
+        publish ? 'Workflow saved and activated.' : isLive ? 'Draft saved. The live workflow is unchanged until you publish.' : 'Draft saved.',
+      );
     } catch (e) {
       setSaveMsg(e instanceof Error ? e.message : 'Could not save the workflow');
     } finally {

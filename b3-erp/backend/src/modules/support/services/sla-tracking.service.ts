@@ -109,6 +109,34 @@ export function addBusinessMinutes(start: Date, minutes: number, hours: Business
   return d;
 }
 
+/** Minutes between two instants, counting only the enabled business hours when given. */
+export function businessMinutesBetween(from: Date, to: Date, hours: BusinessDay[] | null): number {
+  const a = new Date(from).getTime();
+  const b = new Date(to).getTime();
+  if (b <= a) return 0;
+  const byDay = hours ? DAYS.map((d) => hours.find((h) => h.day === d)) : [];
+  if (!hours || !byDay.some((d) => d?.enabled)) return (b - a) / 60_000;
+  let total = 0;
+  const day = new Date(a);
+  day.setHours(0, 0, 0, 0);
+  for (let guard = 0; guard < 4000 && day.getTime() < b; guard++) {
+    const cfg = byDay[day.getDay()];
+    if (cfg?.enabled) {
+      const open = new Date(day);
+      open.setHours(0, hm(cfg.startTime), 0, 0);
+      const close = new Date(day);
+      close.setHours(0, hm(cfg.endTime), 0, 0);
+      const s = Math.max(a, open.getTime());
+      const e = Math.min(b, close.getTime());
+      if (e > s) total += (e - s) / 60_000;
+    }
+    day.setDate(day.getDate() + 1);
+  }
+  return total;
+}
+
+type EscalationRule = { level: number; escalateTo: string; active?: boolean };
+
 @Injectable()
 export class SLATrackingService {
   constructor(@InjectRepository(SupportSlaSetting) private readonly settings: Repository<SupportSlaSetting>) {}
@@ -122,9 +150,9 @@ export class SLATrackingService {
     const hours = (row?.businessHours as unknown as BusinessDay[])?.length
       ? (row!.businessHours as unknown as BusinessDay[])
       : DEFAULT_BUSINESS_HOURS;
-    const rules = ((row?.escalationRules as unknown as Array<{ level: number; escalateTo: string; active?: boolean }>) ?? []).filter(
-      (r) => r.active !== false,
-    );
+    // Inactive rules are kept: an explicitly switched-off level does not escalate at all,
+    // while a level with no rule falls back to the default recipient.
+    const rules = (row?.escalationRules as unknown as EscalationRule[]) ?? [];
     return { configs, hours, rules, saved: !!row };
   }
 
@@ -132,8 +160,8 @@ export class SLATrackingService {
     const { configs, hours, rules } = await this.settingsFor();
     const code = PRIORITY_CODE[priority] ?? 'P2';
     const c = configs.find((x) => x.priority === code) ?? DEFAULT_SLA_CONFIGS.find((x) => x.priority === code)!;
-    const to = (level: number) =>
-      rules.find((r) => Number(r.level) === level)?.escalateTo ?? DEFAULT_ESCALATE_TO[level - 1];
+    const rule = (level: number) => rules.find((r) => Number(r.level) === level);
+    const to = (level: number) => rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1];
     return {
       code,
       responseMinutes: toMinutes(c.responseTime, c.responseUnit),
@@ -141,7 +169,7 @@ export class SLATrackingService {
       businessHoursOnly: !!c.businessHoursOnly,
       steps: [c.escalationLevel1, c.escalationLevel2, c.escalationLevel3]
         .map((p, i) => ({ level: i + 1, atPercent: Number(p) / 100, escalateTo: to(i + 1) }))
-        .filter((s) => s.atPercent > 0),
+        .filter((s) => s.atPercent > 0 && rule(s.level)?.active !== false),
       businessHours: hours,
     };
   }
@@ -168,10 +196,20 @@ export class SLATrackingService {
     return (now.getTime() - start) / Math.max(1, due - start) >= 0.75 ? 'at_risk' : 'on_track';
   }
 
-  /** Share of the resolution window used at `now` (0..n). */
-  elapsedShare(t: { createdAt: Date; resolutionDue: Date | null }, now = new Date()) {
+  /**
+   * Share of the resolution window used at `now` (0..n), measured on the same
+   * calendar the due date was set with: business minutes for priorities that
+   * count business hours only, wall-clock minutes otherwise.
+   */
+  elapsedShare(
+    t: { createdAt: Date; resolutionDue: Date | null },
+    now = new Date(),
+    sla?: Pick<ResolvedSla, 'businessHoursOnly' | 'businessHours'>,
+  ) {
     if (!t.resolutionDue) return 0;
-    const start = new Date(t.createdAt).getTime();
-    return (now.getTime() - start) / Math.max(1, new Date(t.resolutionDue).getTime() - start);
+    const hours = sla?.businessHoursOnly ? sla.businessHours : null;
+    const due = new Date(t.resolutionDue);
+    if (now >= due) return Math.max(1, businessMinutesBetween(t.createdAt, now, hours) / Math.max(1, businessMinutesBetween(t.createdAt, due, hours)));
+    return businessMinutesBetween(t.createdAt, now, hours) / Math.max(1, businessMinutesBetween(t.createdAt, due, hours));
   }
 }

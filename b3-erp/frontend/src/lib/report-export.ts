@@ -34,9 +34,14 @@ export function reportToCsv(title: string, data: unknown): string {
     if (scalars.length || nested.length) {
       out.push([], ['Metric', 'Value']);
       for (const [k, v] of scalars) out.push([label(k), v]);
-      for (const [k, v] of nested)
-        for (const [k2, v2] of Object.entries(v as Record<string, unknown>))
-          if (v2 === null || typeof v2 !== 'object') out.push([`${label(k)}: ${label(k2)}`, v2]);
+      // Nested figures at any depth (e.g. dataSubjectRequests.byStatus.pending) become "A: B: C" rows.
+      const walk = (prefix: string, o: Record<string, unknown>) => {
+        for (const [k2, v2] of Object.entries(o)) {
+          if (v2 === null || typeof v2 !== 'object') out.push([`${prefix}: ${label(k2)}`, v2]);
+          else if (!Array.isArray(v2)) walk(`${prefix}: ${label(k2)}`, v2 as Record<string, unknown>);
+        }
+      };
+      for (const [k, v] of nested) walk(label(k), v as Record<string, unknown>);
     }
     for (const [k, v] of Object.entries(obj))
       if (Array.isArray(v) && v.length && typeof v[0] === 'object') table(k, v as Record<string, unknown>[]);

@@ -202,6 +202,14 @@ function patternOf(p: WorkflowErrorPolicy): RegExp | null {
 }
 
 /** Step-level difference between two snapshots. Removing a step breaks running instances. */
+/** JSON with object keys sorted, so a snapshot read back from jsonb compares equal to itself. */
+const stable = (v: unknown): string =>
+  JSON.stringify(v, (_k, x) =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, (x as Record<string, unknown>)[k]]))
+      : x,
+  ) ?? 'null';
+
 export function diffSnapshots(prev: DefinitionSnapshot | null, next: DefinitionSnapshot): ChangelogEntry[] {
   const out: ChangelogEntry[] = [];
   const before = new Map((prev?.steps ?? []).map((s) => [String(s.id), s]));
@@ -209,18 +217,32 @@ export function diffSnapshots(prev: DefinitionSnapshot | null, next: DefinitionS
   for (const [id, s] of after) {
     const old = before.get(id);
     if (!old) out.push({ type: 'added', component: `Step ${s.name}`, description: `Added step ${s.name}`, impact: 'non-breaking' });
-    else if (JSON.stringify(old) !== JSON.stringify(s)) {
+    else if (stable(old) !== stable(s)) {
       out.push({ type: 'modified', component: `Step ${s.name}`, description: `Changed step ${old.name === s.name ? s.name : `${old.name} → ${s.name}`}`, impact: 'non-breaking' });
     }
   }
   for (const [id, s] of before) {
     if (!after.has(id)) out.push({ type: 'removed', component: `Step ${s.name}`, description: `Removed step ${s.name}`, impact: 'breaking' });
   }
-  if (JSON.stringify(prev?.triggers ?? null) !== JSON.stringify(next.triggers ?? null)) {
+  if (stable(prev?.triggers ?? null) !== stable(next.triggers ?? null)) {
     out.push({ type: 'modified', component: 'Triggers', description: 'Changed what starts the workflow', impact: 'breaking' });
   }
   if (prev && (prev.name !== next.name || prev.description !== next.description)) {
     out.push({ type: 'modified', component: 'Details', description: 'Changed name or description', impact: 'non-breaking' });
+  }
+  if (prev && (prev.type ?? null) !== (next.type ?? null)) {
+    out.push({ type: 'modified', component: 'Type', description: `Changed type ${prev.type ?? '-'} → ${next.type ?? '-'}`, impact: 'non-breaking' });
+  }
+  if (prev && stable(prev.metadata ?? null) !== stable(next.metadata ?? null)) {
+    out.push({ type: 'modified', component: 'Settings', description: 'Changed workflow settings', impact: 'non-breaking' });
+  }
+  const order = (x: DefinitionSnapshot | null) => (x?.steps ?? []).map((st) => String(st.id)).filter((id) => before.has(id) && after.has(id));
+  if (prev && JSON.stringify(order(prev)) !== JSON.stringify(order(next))) {
+    out.push({ type: 'modified', component: 'Steps', description: 'Changed the order of the steps', impact: 'breaking' });
+  }
+  // Anything else saved in the snapshot that changed still counts as a change.
+  if (prev && !out.length && stable(prev) !== stable(next)) {
+    out.push({ type: 'modified', component: 'Definition', description: 'Changed the workflow definition', impact: 'non-breaking' });
   }
   return out;
 }
@@ -480,7 +502,7 @@ export class WorkflowLogicService {
   async failures() {
     const [rows, policies] = await Promise.all([
       this.ds.getRepository(WorkflowInstance).find({
-        where: { status: In([InstanceStatus.FAILED, InstanceStatus.CANCELLED, InstanceStatus.PENDING]) },
+        where: { status: In([InstanceStatus.FAILED, InstanceStatus.CANCELLED, InstanceStatus.PENDING, InstanceStatus.RUNNING]) },
         relations: ['definition'],
         order: { updatedAt: 'DESC' },
         take: 200,
@@ -530,30 +552,55 @@ export class WorkflowLogicService {
     );
   }
 
-  /** Send a failed execution back to the queue, as its matching policy allows. */
+  /**
+   * Retry a failed execution, as its matching policy allows. Workflow
+   * executions are driven step by step through the instance API (start /
+   * complete / fail); nothing polls pending rows. So a retry resumes the
+   * execution at the step that failed (running, not completed), where its
+   * driver picks it up again, no earlier than the policy's retry delay
+   * (errorDetails.retryAfter). A further failure keeps the retry count, so the
+   * policy's limit holds.
+   */
   async retry(id: string) {
-    const i = await this.failed(id);
-    const p = this.match(await this.listPolicies(), i.errorMessage);
-    if (!p) throw new BadRequestException('No enabled error policy covers this error; add one or resolve it by hand');
-    if (!p.recoveryActions.includes('retry')) throw new BadRequestException(`Policy ${p.name} does not allow retries`);
-    const retryCount = Number(i.errorDetails?.retryCount ?? 0);
-    if (retryCount >= p.maxRetries) {
-      throw new BadRequestException(`Already retried ${retryCount} of ${p.maxRetries} times; resolve it by hand`);
-    }
-    const attempt = retryCount + 1;
-    i.errorDetails = {
-      ...(i.errorDetails ?? {}),
-      retryCount: attempt,
-      lastError: i.errorMessage,
-      lastRetryAt: new Date().toISOString(),
-      retriedBy: actor(),
-      policyId: p.id,
-    };
-    i.errorMessage = null as unknown as string;
-    i.status = InstanceStatus.PENDING;
-    const saved = await this.ds.getRepository(WorkflowInstance).save(i);
-    await this.history(i, HistoryEventType.STEP_RETRIED, `Retry ${attempt} of ${p.maxRetries} under policy ${p.name}`);
-    return saved;
+    const policies = await this.listPolicies();
+    return this.ds.transaction(async (m) => {
+      const i = await m.getRepository(WorkflowInstance).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!i) throw new NotFoundException('Workflow execution not found');
+      if (i.status !== InstanceStatus.FAILED) throw new BadRequestException(`Execution ${i.instanceNumber} is ${i.status}, not failed`);
+      const p = this.match(policies, i.errorMessage);
+      if (!p) throw new BadRequestException('No enabled error policy covers this error; add one or resolve it by hand');
+      if (!p.recoveryActions.includes('retry')) throw new BadRequestException(`Policy ${p.name} does not allow retries`);
+      const retryCount = Number(i.errorDetails?.retryCount ?? 0);
+      if (retryCount >= p.maxRetries) {
+        throw new BadRequestException(`Already retried ${retryCount} of ${p.maxRetries} times; resolve it by hand`);
+      }
+      const attempt = retryCount + 1;
+      const now = new Date();
+      i.errorDetails = {
+        ...(i.errorDetails ?? {}),
+        retryCount: attempt,
+        lastError: i.errorMessage,
+        lastRetryAt: now.toISOString(),
+        retryAfter: new Date(now.getTime() + Math.max(0, Number(p.retryDelayMs ?? 0))).toISOString(),
+        retriedBy: actor(),
+        policyId: p.id,
+      };
+      i.errorMessage = null as unknown as string;
+      i.status = InstanceStatus.RUNNING;
+      i.completedAt = null as unknown as Date;
+      i.startedAt = i.startedAt ?? now;
+      const saved = await m.getRepository(WorkflowInstance).save(i);
+      await m.getRepository(WorkflowHistory).save(
+        m.getRepository(WorkflowHistory).create({
+          instanceId: i.id,
+          eventType: HistoryEventType.STEP_RETRIED,
+          severity: HistorySeverity.INFO,
+          message: `Retry ${attempt} of ${p.maxRetries} under policy ${p.name}: resumed at ${i.currentStepName ?? 'the failed step'}`,
+          eventData: { by: actor(), retryCount: attempt, retryAfter: i.errorDetails.retryAfter },
+        }),
+      );
+      return saved;
+    });
   }
 
   /** Close a failed execution by hand with what was done about it. */
@@ -636,6 +683,7 @@ export class WorkflowLogicService {
         triggers: v.snapshot.triggers,
         steps: v.snapshot.steps,
         metadata: v.snapshot.metadata,
+        ...(v.snapshot.type ? { type: v.snapshot.type } : {}),
         version: v.version,
         status: WorkflowStatus.ACTIVE,
         updatedBy: actor(),

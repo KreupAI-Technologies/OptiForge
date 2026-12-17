@@ -178,7 +178,10 @@ describePg('Workflow logic', () => {
     await expect(inA(() => svc.retry(bad.id))).rejects.toThrow(/does not allow retries/);
     for (let n = 1; n <= 2; n++) {
       const r = await inA(() => svc.retry(mail.id), 'ops');
-      expect(r).toMatchObject({ status: InstanceStatus.PENDING, errorDetails: expect.objectContaining({ retryCount: n, retriedBy: 'ops' }) });
+      expect(r).toMatchObject({ status: InstanceStatus.RUNNING, errorDetails: expect.objectContaining({ retryCount: n, retriedBy: 'ops' }) });
+      expect(new Date(r.errorDetails.retryAfter).getTime() - new Date(r.errorDetails.lastRetryAt).getTime()).toBe(5000);
+      // A retried execution stays on the failures list (no longer retryable while it runs).
+      expect((await inA(() => svc.failures())).find((f) => f.id === mail.id)).toMatchObject({ status: InstanceStatus.RUNNING, canRetry: false });
       await inA(() => ds.getRepository(WorkflowInstance).update({ id: mail.id }, { status: InstanceStatus.FAILED, errorMessage: 'SMTP refused' }));
     }
     await expect(inA(() => svc.retry(mail.id))).rejects.toThrow(/Already retried 2 of 2/);
@@ -228,5 +231,10 @@ describePg('Workflow logic', () => {
     expect((await inA(() => svc.listVersions(def.id))).map((v) => `${v.version}:${v.status}`)).toEqual(['3:rolled_back', '2:deployed']);
     await expect(inA(() => svc.rollback(v1.id))).rejects.toThrow(/v2 is deployed/);
     expect(await as(B, () => svc.listVersions(def.id))).toEqual([]);
+
+    // A settings-only change is a change too.
+    await inA(() => ds.getRepository(WorkflowDefinition).update({ id: def.id }, { metadata: { slaHours: 4 } as any }));
+    const v3 = await inA(() => svc.createVersion(def.id, 'Tighter SLA'));
+    expect(v3.changelog).toEqual([expect.objectContaining({ component: 'Settings' })]);
   });
 });

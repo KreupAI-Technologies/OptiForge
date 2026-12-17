@@ -84,9 +84,18 @@ export default function DatabaseBackupPage() {
   useEffect(() => {
     ItAdminService.getConfigValue('it.backup.settings')
       .then((res) => {
-        const v = res?.value as Record<string, unknown> | undefined;
-        if (v && typeof v === 'object') {
-          setBackupSettings((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, String(x ?? '')])) }));
+        // The endpoint returns the parsed value itself (not a { value } envelope); a JSON
+        // string is parsed in case the key was stored as text.
+        let v: unknown = res;
+        if (typeof v === 'string') {
+          try {
+            v = JSON.parse(v);
+          } catch {
+            v = null;
+          }
+        }
+        if (v && typeof v === 'object' && !Array.isArray(v)) {
+          setBackupSettings((cur) => ({ ...cur, ...Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, String(x ?? '')])) }));
         }
       })
       .catch(() => undefined);

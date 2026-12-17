@@ -65,8 +65,9 @@ export function RuleEditor({
     try {
       await onSave({
         name: name.trim(),
-        description: description.trim() || undefined,
-        defaultAction: defaultAction.trim() || undefined,
+        // On an edit a cleared field goes as '' (the API leaves omitted fields unchanged).
+        description: description.trim() || (rule ? '' : undefined),
+        defaultAction: defaultAction.trim() || (rule ? '' : undefined),
         branches,
       });
       onClose();
