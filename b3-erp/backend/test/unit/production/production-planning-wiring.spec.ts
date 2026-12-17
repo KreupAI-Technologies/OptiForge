@@ -64,6 +64,64 @@ describe('GAP-23 production planning wiring', () => {
       expect(mrpSupplyType(undefined)).toBe('purchase');
     });
 
+    const wo = (n: string, qty: number, date: Date, lines: any[]) => ({
+      workOrderId: n, workOrderNumber: n, itemId: 'fg', itemCode: 'FG', remainingQuantity: qty, requiredDate: date, bomQuantity: 1, lines,
+    });
+
+    it('nets only receipts due by the demand date and reports late supply as reschedule-in', () => {
+      const [a] = computeMaterialRequirements(
+        [wo('WO-1', 10, day(5), [line('a', 1)]), wo('WO-2', 10, day(20), [line('a', 1)])],
+        new Map([['a', 2]]),
+        {
+          scheduledReceipts: new Map([
+            ['a', [
+              { quantity: 5, dueDate: day(3), orderType: 'purchase' },
+              { quantity: 30, dueDate: day(15), orderType: 'purchase' },
+            ]],
+          ]),
+        },
+      );
+      // Day 5 needs 10: 2 on hand + 5 due day 3; 3 short (the day-15 order is late).
+      // Day 20 needs 10: covered by the day-15 order, which still has 20 left.
+      expect(a.shortageQuantity).toBe(3);
+      expect(a.shortageDate).toEqual(day(5));
+      expect(a.netRequirement).toBe(3);
+      expect(a.lateReceipts).toBe(3); // pull 3 of the day-15 order in
+      expect(a.plannedOrderQuantity).toBe(0); // nothing new to buy
+      expect(a.scheduledReceipts).toBe(32); // 5 + 10 on time, 17 surplus
+    });
+
+    it('leaves a shortage and an order for supply due after the horizon of need', () => {
+      const [a] = computeMaterialRequirements(
+        [wo('WO-1', 10, day(2), [line('a', 1)])],
+        new Map(),
+        { scheduledReceipts: new Map([['a', [{ quantity: 4, dueDate: day(40), orderType: 'purchase' }]]]) },
+      );
+      expect(a.shortageQuantity).toBe(10);
+      expect(a.lateReceipts).toBe(4);
+      expect(a.plannedOrderQuantity).toBe(6);
+    });
+
+    it('keeps lines with different supply types apart, whichever comes first', () => {
+      for (const first of ['Customer Provided', 'Purchase']) {
+        const second = first === 'Purchase' ? 'Customer Provided' : 'Purchase';
+        const reqs = computeMaterialRequirements(
+          [
+            wo('WO-1', 4, day(3), [{ ...line('a', 1), supplyType: first }]),
+            wo('WO-2', 6, day(4), [{ ...line('a', 1), supplyType: second }]),
+          ],
+          new Map(),
+          { scheduledReceipts: new Map([['a', [{ quantity: 100, dueDate: day(1), orderType: 'production' }]]]) },
+        );
+        const purchase = reqs.find((r) => r.supplyType === 'purchase')!;
+        const customer = reqs.find((r) => r.supplyType === 'customer_provided')!;
+        expect(reqs).toHaveLength(2);
+        // A production receipt covers neither a purchased nor a customer-provided line.
+        expect(purchase.plannedOrderQuantity).toBe(first === 'Purchase' ? 4 : 6);
+        expect(customer.shortageQuantity).toBe(first === 'Purchase' ? 6 : 4);
+      }
+    });
+
     it('skips orders with nothing left to produce', () => {
       const reqs = computeMaterialRequirements(
         [{ workOrderId: 'w', workOrderNumber: 'W', itemId: 'fg', itemCode: 'FG', remainingQuantity: 0, requiredDate: day(1), bomQuantity: 1, lines: [line('a', 1)] }],

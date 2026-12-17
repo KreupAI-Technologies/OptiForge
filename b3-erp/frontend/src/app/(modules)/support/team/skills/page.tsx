@@ -1,527 +1,480 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { SupportAgentSkillService } from '@/services/support.service'
-import { Award, TrendingUp, AlertCircle, CheckCircle, Star, Users, Filter, Search, Plus, Eye, BarChart3 } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Award, AlertCircle, CheckCircle, Star, Users, Search, Plus, Eye, BarChart3, Loader2, Trash2, X, Edit2, GraduationCap } from 'lucide-react'
+import {
+  teamSkills,
+  qualifiedAgents,
+  GAP_PRIORITIES,
+  SKILL_LEVELS,
+  type AgentSkill,
+  type SkillMatrixRow,
+  type SkillRequirement,
+  type TrainingPlan,
+} from '@/services/support-team-skills.service'
 
-interface SkillMatrix {
-  agentId: string
-  agentName: string
-  team: string
-  avatar: string
-  skills: {
-    category: string
-    skillName: string
-    level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert'
-    yearsExperience: number
-    certifications: string[]
-    lastUpdated: string
-  }[]
-  totalSkills: number
-  expertLevel: number
-  certifications: number
+const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm'
+const errorText = (e: unknown, f: string) => (e instanceof Error ? e.message : f)
+
+const levelTone = (level: string) => ({
+  Expert: 'bg-purple-100 text-purple-700',
+  Advanced: 'bg-blue-100 text-blue-700',
+  Intermediate: 'bg-green-100 text-green-700',
+}[level] ?? 'bg-gray-100 text-gray-700')
+
+const priorityTone = (p: string) => ({ High: 'bg-red-100 text-red-700', Medium: 'bg-yellow-100 text-yellow-700', Low: 'bg-green-100 text-green-700' }[p] ?? 'bg-gray-100 text-gray-700')
+
+const statusTone = (s: string) => ({
+  Planned: 'bg-gray-100 text-gray-700',
+  'In Progress': 'bg-blue-100 text-blue-700',
+  Completed: 'bg-green-100 text-green-700',
+  Cancelled: 'bg-red-100 text-red-600',
+}[s] ?? 'bg-gray-100')
+
+function Modal({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-lg bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b px-5 py-3">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          <button onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label="Close"><X className="h-5 w-5 text-gray-500" /></button>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex justify-end gap-2 border-t px-5 py-3">{footer}</div>
+      </div>
+    </div>
+  )
 }
 
-interface SkillGap {
-  skill: string
-  category: string
-  required: number
-  current: number
-  gap: number
-  priority: 'High' | 'Medium' | 'Low'
-}
+type Editing = { agentId: string; skills: AgentSkill[] }
+type Planning = { skill: string; category: string; agentIds: string[]; targetLevel: string; dueDate: string; notes: string }
+type ReqForm = { id: string | null; skill: string; category: string; requiredAgents: string; minimumLevel: string; priority: string }
 
 export default function TeamSkills() {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All')
+  const [matrix, setMatrix] = useState<SkillMatrixRow[]>([])
+  const [requirements, setRequirements] = useState<SkillRequirement[]>([])
+  const [plans, setPlans] = useState<TrainingPlan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedAgent, setSelectedAgent] = useState<SkillMatrix | null>(null)
+  const [selectedAgent, setSelectedAgent] = useState<SkillMatrixRow | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const [planning, setPlanning] = useState<Planning | null>(null)
+  const [reqForm, setReqForm] = useState<ReqForm | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [modalError, setModalError] = useState<string | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
 
-  const seedSkillMatrix: SkillMatrix[] = [
-    {
-      agentId: '1',
-      agentName: 'Sarah Johnson',
-      team: 'Infrastructure',
-      avatar: 'SJ',
-      skills: [
-        { category: 'Infrastructure', skillName: 'Linux Administration', level: 'Expert', yearsExperience: 8, certifications: ['RHCE', 'Linux+'], lastUpdated: '2024-09-15' },
-        { category: 'Cloud', skillName: 'AWS', level: 'Advanced', yearsExperience: 5, certifications: ['AWS Solutions Architect'], lastUpdated: '2024-10-01' },
-        { category: 'Infrastructure', skillName: 'VMware', level: 'Expert', yearsExperience: 7, certifications: ['VCP'], lastUpdated: '2024-08-20' },
-        { category: 'Networking', skillName: 'Network Configuration', level: 'Advanced', yearsExperience: 6, certifications: [], lastUpdated: '2024-07-10' }
-      ],
-      totalSkills: 12,
-      expertLevel: 4,
-      certifications: 4
-    },
-    {
-      agentId: '2',
-      agentName: 'Michael Chen',
-      team: 'Application Support',
-      avatar: 'MC',
-      skills: [
-        { category: 'Programming', skillName: 'Java Development', level: 'Expert', yearsExperience: 10, certifications: ['Oracle Certified Professional'], lastUpdated: '2024-09-20' },
-        { category: 'Database', skillName: 'SQL', level: 'Advanced', yearsExperience: 9, certifications: [], lastUpdated: '2024-08-15' },
-        { category: 'Application', skillName: 'Tomcat', level: 'Advanced', yearsExperience: 8, certifications: [], lastUpdated: '2024-07-30' },
-        { category: 'Database', skillName: 'Oracle Database', level: 'Expert', yearsExperience: 7, certifications: ['Oracle DBA'], lastUpdated: '2024-10-05' }
-      ],
-      totalSkills: 10,
-      expertLevel: 3,
-      certifications: 2
-    },
-    {
-      agentId: '3',
-      agentName: 'Emily Davis',
-      team: 'Security',
-      avatar: 'ED',
-      skills: [
-        { category: 'Security', skillName: 'Firewall Management', level: 'Expert', yearsExperience: 6, certifications: ['Cisco Certified'], lastUpdated: '2024-10-10' },
-        { category: 'Security', skillName: 'SIEM', level: 'Advanced', yearsExperience: 5, certifications: ['Splunk Certified'], lastUpdated: '2024-09-25' },
-        { category: 'Security', skillName: 'Penetration Testing', level: 'Expert', yearsExperience: 5, certifications: ['CEH'], lastUpdated: '2024-10-01' },
-        { category: 'Security', skillName: 'Security Compliance', level: 'Advanced', yearsExperience: 4, certifications: ['CISSP'], lastUpdated: '2024-08-18' }
-      ],
-      totalSkills: 8,
-      expertLevel: 5,
-      certifications: 5
-    },
-    {
-      agentId: '4',
-      agentName: 'David Kumar',
-      team: 'Network',
-      avatar: 'DK',
-      skills: [
-        { category: 'Networking', skillName: 'Cisco Networking', level: 'Expert', yearsExperience: 9, certifications: ['CCNP'], lastUpdated: '2024-10-12' },
-        { category: 'Networking', skillName: 'Network Security', level: 'Advanced', yearsExperience: 7, certifications: [], lastUpdated: '2024-09-28' },
-        { category: 'Networking', skillName: 'VPN Configuration', level: 'Expert', yearsExperience: 8, certifications: [], lastUpdated: '2024-09-05' },
-        { category: 'Networking', skillName: 'Load Balancing', level: 'Advanced', yearsExperience: 6, certifications: ['F5 Certified'], lastUpdated: '2024-08-22' }
-      ],
-      totalSkills: 11,
-      expertLevel: 4,
-      certifications: 3
-    },
-    {
-      agentId: '5',
-      agentName: 'Lisa Martinez',
-      team: 'Desktop Support',
-      avatar: 'LM',
-      skills: [
-        { category: 'End User Support', skillName: 'Windows 10/11', level: 'Advanced', yearsExperience: 3, certifications: ['Microsoft Certified'], lastUpdated: '2024-10-08' },
-        { category: 'Application', skillName: 'Office 365', level: 'Advanced', yearsExperience: 3, certifications: [], lastUpdated: '2024-09-15' },
-        { category: 'Infrastructure', skillName: 'Active Directory', level: 'Intermediate', yearsExperience: 2, certifications: [], lastUpdated: '2024-08-30' },
-        { category: 'Hardware', skillName: 'Hardware Troubleshooting', level: 'Advanced', yearsExperience: 4, certifications: ['A+ Certification'], lastUpdated: '2024-10-02' }
-      ],
-      totalSkills: 7,
-      expertLevel: 1,
-      certifications: 2
-    },
-    {
-      agentId: '6',
-      agentName: 'Robert Brown',
-      team: 'Database',
-      avatar: 'RB',
-      skills: [
-        { category: 'Database', skillName: 'SQL Server', level: 'Expert', yearsExperience: 12, certifications: ['Microsoft Certified DBA'], lastUpdated: '2024-09-18' },
-        { category: 'Database', skillName: 'PostgreSQL', level: 'Advanced', yearsExperience: 8, certifications: [], lastUpdated: '2024-08-25' },
-        { category: 'Database', skillName: 'Oracle Database', level: 'Expert', yearsExperience: 10, certifications: ['Oracle DBA'], lastUpdated: '2024-10-01' },
-        { category: 'Database', skillName: 'MongoDB', level: 'Intermediate', yearsExperience: 3, certifications: [], lastUpdated: '2024-07-20' }
-      ],
-      totalSkills: 9,
-      expertLevel: 5,
-      certifications: 3
-    },
-    {
-      agentId: '7',
-      agentName: 'Anna Lee',
-      team: 'Application Support',
-      avatar: 'AL',
-      skills: [
-        { category: 'Programming', skillName: 'Python', level: 'Advanced', yearsExperience: 5, certifications: ['Python Developer'], lastUpdated: '2024-10-05' },
-        { category: 'Programming', skillName: '.NET', level: 'Advanced', yearsExperience: 4, certifications: [], lastUpdated: '2024-09-12' },
-        { category: 'Application', skillName: 'API Development', level: 'Advanced', yearsExperience: 4, certifications: [], lastUpdated: '2024-08-28' },
-        { category: 'Cloud', skillName: 'Docker', level: 'Intermediate', yearsExperience: 2, certifications: ['Docker Certified'], lastUpdated: '2024-10-10' }
-      ],
-      totalSkills: 8,
-      expertLevel: 2,
-      certifications: 2
-    },
-    {
-      agentId: '8',
-      agentName: 'Tom Wilson',
-      team: 'Infrastructure',
-      avatar: 'TW',
-      skills: [
-        { category: 'Cloud', skillName: 'Azure', level: 'Expert', yearsExperience: 6, certifications: ['Azure Administrator'], lastUpdated: '2024-10-08' },
-        { category: 'Infrastructure', skillName: 'PowerShell', level: 'Advanced', yearsExperience: 7, certifications: [], lastUpdated: '2024-09-22' },
-        { category: 'Infrastructure', skillName: 'Windows Server', level: 'Expert', yearsExperience: 9, certifications: ['MCSA'], lastUpdated: '2024-09-05' },
-        { category: 'Infrastructure', skillName: 'Backup Solutions', level: 'Advanced', yearsExperience: 5, certifications: [], lastUpdated: '2024-08-15' }
-      ],
-      totalSkills: 10,
-      expertLevel: 3,
-      certifications: 2
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [m, r, p] = await Promise.all([teamSkills.matrix(), teamSkills.requirements.list(), teamSkills.training.list()])
+      setMatrix(m)
+      setRequirements(r)
+      setPlans(p)
+    } catch (e) {
+      setError(errorText(e, 'Could not load the skills matrix'))
+    } finally {
+      setLoading(false)
     }
-  ]
-
-  const [skillMatrix, setSkillMatrix] = useState<SkillMatrix[]>(seedSkillMatrix)
-
-  useEffect(() => {
-    let cancelled = false
-    SupportAgentSkillService.getSkills()
-      .then((rows) => {
-        if (!cancelled && Array.isArray(rows) && rows.length > 0) {
-          setSkillMatrix(rows as unknown as SkillMatrix[])
-        }
-      })
-      .catch(() => {})
-    return () => { cancelled = true }
   }, [])
 
-  const skillGaps: SkillGap[] = [
-    { skill: 'Kubernetes', category: 'Cloud', required: 3, current: 1, gap: 2, priority: 'High' },
-    { skill: 'Azure DevOps', category: 'Cloud', required: 4, current: 2, gap: 2, priority: 'High' },
-    { skill: 'Python', category: 'Programming', required: 5, current: 3, gap: 2, priority: 'Medium' },
-    { skill: 'Machine Learning', category: 'AI/ML', required: 2, current: 0, gap: 2, priority: 'Medium' },
-    { skill: 'Terraform', category: 'Infrastructure', required: 3, current: 1, gap: 2, priority: 'High' },
-    { skill: 'React', category: 'Frontend', required: 3, current: 1, gap: 2, priority: 'Low' }
+  useEffect(() => { load() }, [load])
+
+  const gaps = requirements.map(r => {
+    const current = qualifiedAgents(matrix, r).length
+    return { ...r, current, gap: Math.max(0, r.requiredAgents - current) }
+  })
+  const categories = ['All', ...Array.from(new Set(matrix.flatMap(a => a.skills.map(s => s.category)))).sort()]
+  const q = searchTerm.toLowerCase()
+  const shown = matrix.filter(a =>
+    (!q || a.agentName.toLowerCase().includes(q) || a.team.toLowerCase().includes(q) || a.skills.some(s => s.skillName.toLowerCase().includes(q))) &&
+    (selectedCategory === 'All' || a.skills.some(s => s.category === selectedCategory)),
+  )
+  const totalSkills = matrix.reduce((n, a) => n + a.totalSkills, 0)
+  const stats = [
+    { label: 'Skills Recorded', value: totalSkills, icon: Award, tone: 'text-blue-600' },
+    { label: 'Expert Level', value: matrix.reduce((n, a) => n + a.expertLevel, 0), icon: Star, tone: 'text-purple-600' },
+    { label: 'Certifications', value: matrix.reduce((n, a) => n + a.certifications, 0), icon: CheckCircle, tone: 'text-green-600' },
+    { label: 'Avg per Agent', value: matrix.length ? (totalSkills / matrix.length).toFixed(1) : '—', icon: BarChart3, tone: 'text-orange-600' },
+    { label: 'Open High-Priority Gaps', value: gaps.filter(g => g.priority === 'High' && g.gap > 0).length, icon: AlertCircle, tone: 'text-red-600' },
   ]
 
-  const categories = ['All', 'Infrastructure', 'Cloud', 'Networking', 'Security', 'Database', 'Programming', 'Application', 'End User Support', 'Hardware']
-
-  const stats = {
-    totalSkills: skillMatrix.reduce((sum, agent) => sum + agent.totalSkills, 0),
-    expertLevel: skillMatrix.reduce((sum, agent) => sum + agent.expertLevel, 0),
-    totalCertifications: skillMatrix.reduce((sum, agent) => sum + agent.certifications, 0),
-    avgSkillsPerAgent: (skillMatrix.reduce((sum, agent) => sum + agent.totalSkills, 0) / skillMatrix.length).toFixed(1),
-    criticalGaps: skillGaps.filter(g => g.priority === 'High').length
+  const openEditor = (agentId: string) => {
+    const row = matrix.find(a => a.agentId === agentId)
+    setModalError(null)
+    setSelectedAgent(null)
+    setEditing({ agentId, skills: (row?.skills ?? []).map(s => ({ ...s, certifications: [...(s.certifications ?? [])] })) })
   }
 
-  const filteredAgents = skillMatrix.filter(agent => {
-    const matchesSearch = searchTerm === '' ||
-      agent.agentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      agent.team.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      agent.skills.some(s => s.skillName.toLowerCase().includes(searchTerm.toLowerCase()))
-    
-    const matchesCategory = selectedCategory === 'All' ||
-      agent.skills.some(s => s.category === selectedCategory)
-    
-    return matchesSearch && matchesCategory
-  })
-
-  const getLevelColor = (level: string) => {
-    switch (level) {
-      case 'Expert': return 'bg-purple-100 text-purple-700'
-      case 'Advanced': return 'bg-blue-100 text-blue-700'
-      case 'Intermediate': return 'bg-green-100 text-green-700'
-      case 'Beginner': return 'bg-gray-100 text-gray-700'
-      default: return 'bg-gray-100 text-gray-700'
+  const saveSkills = async () => {
+    if (!editing) return
+    if (!editing.agentId) { setModalError('Choose an agent.'); return }
+    if (editing.skills.some(s => !s.skillName.trim() || !s.category.trim())) { setModalError('Every skill needs a name and a category.'); return }
+    setSaving(true)
+    setModalError(null)
+    try {
+      await teamSkills.setSkills(editing.agentId, editing.skills)
+      setEditing(null)
+      await load()
+    } catch (e) {
+      setModalError(errorText(e, 'Could not save the skills'))
+    } finally {
+      setSaving(false)
     }
   }
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'High': return 'bg-red-100 text-red-700'
-      case 'Medium': return 'bg-yellow-100 text-yellow-700'
-      case 'Low': return 'bg-green-100 text-green-700'
-      default: return 'bg-gray-100 text-gray-700'
+  const savePlan = async () => {
+    if (!planning) return
+    if (!planning.skill.trim()) { setModalError('Name the skill.'); return }
+    if (!planning.agentIds.length) { setModalError('Choose at least one agent.'); return }
+    setSaving(true)
+    setModalError(null)
+    try {
+      await teamSkills.training.plan({
+        agentIds: planning.agentIds,
+        skill: planning.skill.trim(),
+        category: planning.category.trim() || undefined,
+        targetLevel: planning.targetLevel,
+        dueDate: planning.dueDate || undefined,
+        notes: planning.notes.trim() || undefined,
+      })
+      setPlanning(null)
+      await load()
+    } catch (e) {
+      setModalError(errorText(e, 'Could not plan the training'))
+    } finally {
+      setSaving(false)
     }
   }
+
+  const saveRequirement = async () => {
+    if (!reqForm) return
+    if (!reqForm.skill.trim()) { setModalError('Name the skill.'); return }
+    setSaving(true)
+    setModalError(null)
+    try {
+      await teamSkills.requirements.save(reqForm.id, {
+        skill: reqForm.skill.trim(),
+        category: reqForm.category.trim() || undefined,
+        requiredAgents: Math.max(1, Number(reqForm.requiredAgents) || 1),
+        minimumLevel: reqForm.minimumLevel,
+        priority: reqForm.priority,
+      })
+      setReqForm(null)
+      await load()
+    } catch (e) {
+      setModalError(errorText(e, 'Could not save the requirement'))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const act = async (id: string, fn: () => Promise<unknown>, fallback: string) => {
+    setBusyId(id)
+    setActionError(null)
+    try {
+      await fn()
+      await load()
+    } catch (e) {
+      setActionError(errorText(e, fallback))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const completePlan = (p: TrainingPlan) => {
+    const cert = window.prompt(`Mark ${p.agentName}'s ${p.skill} training complete. Certification earned (optional):`, '')
+    if (cert === null) return
+    act(p.id, () => teamSkills.training.setStatus(p.id, 'Completed', cert.trim() || undefined), 'Could not complete the training')
+  }
+
+  const planFor = (skill: string, category: string, agentIds: string[] = []) => {
+    setModalError(null)
+    setSelectedAgent(null)
+    setPlanning({ skill, category, agentIds, targetLevel: 'Intermediate', dueDate: '', notes: '' })
+  }
+
+  const setSkill = (i: number, patch: Partial<AgentSkill>) =>
+    editing && setEditing({ ...editing, skills: editing.skills.map((s, j) => (j === i ? { ...s, ...patch } : s)) })
+
+  const openPlans = plans.filter(p => p.status === 'Planned' || p.status === 'In Progress')
 
   return (
     <div className="p-6 space-y-3">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Team Skills Matrix</h1>
-          <p className="text-gray-600 mt-1">Manage team member skills and identify training needs</p>
+          <p className="text-gray-600 mt-1">Agent skills, the skills the team needs, and training to close the gaps</p>
         </div>
-        <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <button onClick={() => { setModalError(null); setEditing({ agentId: '', skills: [] }) }} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
           <Plus className="h-4 w-4" />
           Add Skill
         </button>
       </div>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-5 gap-2">
-        <div className="bg-white rounded-lg shadow-sm border p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total Skills</p>
-              <p className="text-2xl font-bold mt-1">{stats.totalSkills}</p>
-            </div>
-            <Award className="h-8 w-8 text-blue-600" />
-          </div>
+      {error && (
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <span>{error}</span><button onClick={load} className="underline">Retry</button>
         </div>
+      )}
+      {actionError && <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionError}</div>}
 
-        <div className="bg-white rounded-lg shadow-sm border p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Expert Level</p>
-              <p className="text-2xl font-bold mt-1">{stats.expertLevel}</p>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+        {stats.map(s => {
+          const Icon = s.icon
+          return (
+            <div key={s.label} className="rounded-lg border bg-white p-3 shadow-sm">
+              <div className="flex items-center justify-between text-sm text-gray-600">{s.label}<Icon className={`h-4 w-4 ${s.tone}`} /></div>
+              <div className="mt-1 text-2xl font-bold text-gray-900">{loading ? '…' : s.value}</div>
             </div>
-            <Star className="h-8 w-8 text-purple-600" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow-sm border p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Certifications</p>
-              <p className="text-2xl font-bold mt-1">{stats.totalCertifications}</p>
-            </div>
-            <CheckCircle className="h-8 w-8 text-green-600" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow-sm border p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Avg per Agent</p>
-              <p className="text-2xl font-bold mt-1">{stats.avgSkillsPerAgent}</p>
-            </div>
-            <BarChart3 className="h-8 w-8 text-orange-600" />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow-sm border p-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Critical Gaps</p>
-              <p className="text-2xl font-bold mt-1">{stats.criticalGaps}</p>
-            </div>
-            <AlertCircle className="h-8 w-8 text-red-600" />
-          </div>
-        </div>
+          )
+        })}
       </div>
 
-      {/* Skill Gaps */}
       <div className="bg-white rounded-lg shadow-sm border p-3">
-        <h2 className="text-xl font-semibold mb-2 flex items-center gap-2">
-          <AlertCircle className="h-5 w-5 text-red-600" />
-          Skill Gaps Analysis
-        </h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-xl font-semibold flex items-center gap-2"><AlertCircle className="h-5 w-5 text-red-600" /> Skill Gaps</h2>
+          <button onClick={() => { setModalError(null); setReqForm({ id: null, skill: '', category: '', requiredAgents: '1', minimumLevel: 'Intermediate', priority: 'Medium' }) }} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50">
+            <Plus className="h-4 w-4" /> Add Requirement
+          </button>
+        </div>
+        {!loading && gaps.length === 0 && <p className="text-sm text-gray-500">No skill requirements yet. Add the skills the team needs to see the gaps.</p>}
         <div className="space-y-3">
-          {skillGaps.map((gap, idx) => (
-            <div key={idx} className="border rounded-lg p-3">
+          {gaps.map(gap => (
+            <div key={gap.id} className="border rounded-lg p-3">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-3">
                   <span className="font-medium">{gap.skill}</span>
-                  <span className="text-sm text-gray-500">{gap.category}</span>
-                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${getPriorityColor(gap.priority)}`}>
-                    {gap.priority} Priority
-                  </span>
+                  {gap.category && <span className="text-sm text-gray-500">{gap.category}</span>}
+                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${priorityTone(gap.priority)}`}>{gap.priority} Priority</span>
+                  <span className="text-xs text-gray-500">min. {gap.minimumLevel}</span>
                 </div>
-                <button className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
-                  Plan Training
-                </button>
+                <div className="flex items-center gap-1">
+                  {gap.gap > 0 && (
+                    <button
+                      onClick={() => planFor(gap.skill, gap.category ?? '', [])}
+                      className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                    >
+                      Plan Training
+                    </button>
+                  )}
+                  <button onClick={() => { setModalError(null); setReqForm({ id: gap.id, skill: gap.skill, category: gap.category ?? '', requiredAgents: String(gap.requiredAgents), minimumLevel: gap.minimumLevel, priority: gap.priority }) }} className="rounded p-1.5 hover:bg-gray-100" title="Edit requirement"><Edit2 className="h-4 w-4 text-gray-600" /></button>
+                  <button disabled={busyId === gap.id} onClick={() => window.confirm(`Remove the requirement for ${gap.skill}?`) && act(gap.id, () => teamSkills.requirements.remove(gap.id), 'Could not delete the requirement')} className="rounded p-1.5 hover:bg-red-50 disabled:opacity-50" title="Remove requirement"><Trash2 className="h-4 w-4 text-red-600" /></button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="text-gray-600">Current: {gap.current} agents</span>
-                    <span className="text-gray-600">Required: {gap.required} agents</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
-                    <div
-                      className={`h-2 rounded-full ${gap.priority === 'High' ? 'bg-red-600' : gap.priority === 'Medium' ? 'bg-yellow-600' : 'bg-green-600'}`}
-                      style={{ width: `${(gap.current / gap.required) * 100}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm text-gray-600">Gap</p>
-                  <p className="text-xl font-bold text-red-600">{gap.gap}</p>
-                </div>
+              <div className="flex justify-between text-sm mb-1 text-gray-600">
+                <span>Qualified: {gap.current} agents</span><span>Required: {gap.requiredAgents} agents</span>
+              </div>
+              <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className={`h-2 rounded-full ${gap.gap ? 'bg-orange-500' : 'bg-green-500'}`} style={{ width: `${Math.min(100, (gap.current / gap.requiredAgents) * 100)}%` }} />
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border p-3">
-        <div className="flex gap-2">
-          <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search by agent name, team, or skill..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-
-          <select
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Skills Matrix */}
-      <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="text-left p-3 font-medium text-gray-600">Agent</th>
-                <th className="text-left p-3 font-medium text-gray-600">Team</th>
-                <th className="text-left p-3 font-medium text-gray-600">Skills</th>
-                <th className="text-left p-3 font-medium text-gray-600">Expert Level</th>
-                <th className="text-left p-3 font-medium text-gray-600">Certifications</th>
-                <th className="text-left p-3 font-medium text-gray-600">Actions</th>
-              </tr>
-            </thead>
+      {plans.length > 0 && (
+        <div className="bg-white rounded-lg shadow-sm border p-3">
+          <h2 className="text-xl font-semibold mb-2 flex items-center gap-2"><GraduationCap className="h-5 w-5 text-blue-600" /> Training Plans <span className="text-sm font-normal text-gray-500">({openPlans.length} open)</span></h2>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase text-gray-500"><tr><th className="py-1">Agent</th><th>Skill</th><th>Target</th><th>Due</th><th>Status</th><th /></tr></thead>
             <tbody className="divide-y">
-              {filteredAgents.map((agent) => (
-                <tr key={agent.agentId} className="hover:bg-gray-50">
-                  <td className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold">
-                        {agent.avatar}
-                      </div>
-                      <span className="font-medium">{agent.agentName}</span>
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <span className="text-sm">{agent.team}</span>
-                  </td>
-                  <td className="p-4">
-                    <div className="flex flex-wrap gap-1">
-                      {agent.skills.slice(0, 3).map((skill, idx) => (
-                        <span
-                          key={idx}
-                          className={`px-2 py-0.5 rounded text-xs font-medium ${getLevelColor(skill.level)}`}
-                          title={skill.skillName}
-                        >
-                          {skill.skillName}
-                        </span>
-                      ))}
-                      {agent.skills.length > 3 && (
-                        <span className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
-                          +{agent.skills.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className="flex items-center gap-2">
-                      <Star className="h-4 w-4 text-purple-600" />
-                      <span className="font-medium">{agent.expertLevel}</span>
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <div className="flex items-center gap-2">
-                      <Award className="h-4 w-4 text-yellow-600" />
-                      <span className="font-medium">{agent.certifications}</span>
-                    </div>
-                  </td>
-                  <td className="p-4">
-                    <button
-                      onClick={() => setSelectedAgent(agent)}
-                      className="p-1 hover:bg-gray-100 rounded"
-                    >
-                      <Eye className="h-4 w-4 text-gray-600" />
-                    </button>
+              {plans.map(p => (
+                <tr key={p.id}>
+                  <td className="py-2 font-medium">{p.agentName}</td>
+                  <td>{p.skill}{p.category ? <span className="text-gray-500"> · {p.category}</span> : null}</td>
+                  <td>{p.targetLevel}</td>
+                  <td>{p.dueDate ?? '—'}</td>
+                  <td><span className={`rounded px-2 py-0.5 text-xs font-medium ${statusTone(p.status)}`}>{p.status}</span>{p.certification ? <span className="ml-1 text-xs text-gray-500">{p.certification}</span> : null}</td>
+                  <td className="text-right">
+                    {p.status === 'Planned' && <button disabled={busyId === p.id} onClick={() => act(p.id, () => teamSkills.training.setStatus(p.id, 'In Progress'), 'Could not start the training')} className="mr-1 rounded border px-2 py-1 text-xs hover:bg-gray-50">Start</button>}
+                    {(p.status === 'Planned' || p.status === 'In Progress') && (
+                      <>
+                        <button disabled={busyId === p.id} onClick={() => completePlan(p)} className="mr-1 rounded border border-green-200 px-2 py-1 text-xs text-green-700 hover:bg-green-50">Complete</button>
+                        <button disabled={busyId === p.id} onClick={() => window.confirm('Cancel this training?') && act(p.id, () => teamSkills.training.setStatus(p.id, 'Cancelled'), 'Could not cancel the training')} className="rounded border border-red-200 px-2 py-1 text-xs text-red-700 hover:bg-red-50">Cancel</button>
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      )}
 
-      {/* Agent Skills Detail Modal */}
-      {selectedAgent && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl  w-full max-h-[90vh] overflow-y-auto m-4">
-            <div className="p-6 border-b">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-xl font-bold">
-                    {selectedAgent.avatar}
-                  </div>
+      <div className="bg-white rounded-lg shadow-sm border p-3">
+        <div className="flex flex-col md:flex-row gap-2 mb-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+            <input value={searchTerm} onChange={e => setSearchTerm(e.target.value)} placeholder="Search agents or skills…" className="w-full rounded-lg border border-gray-300 py-2 pl-9 pr-3" />
+          </div>
+          <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)} className="rounded-lg border border-gray-300 px-3 py-2">
+            {categories.map(c => <option key={c}>{c}</option>)}
+          </select>
+        </div>
+        {loading && matrix.length === 0 && <p className="flex items-center justify-center gap-2 p-8 text-gray-500"><Loader2 className="h-5 w-5 animate-spin" /> Loading…</p>}
+        {!loading && matrix.length === 0 && <p className="p-8 text-center text-gray-500">No support agents yet. Add them under Support → Team.</p>}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          {shown.map(agent => (
+            <div key={agent.agentId} className="border rounded-lg p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-semibold">{agent.avatar}</div>
                   <div>
-                    <h2 className="text-2xl font-bold">{selectedAgent.agentName}</h2>
-                    <p className="text-gray-600">{selectedAgent.team}</p>
+                    <div className="font-semibold">{agent.agentName}</div>
+                    <div className="text-sm text-gray-500 flex items-center gap-1"><Users className="h-3 w-3" /> {agent.team || '—'}</div>
                   </div>
                 </div>
-                <button
-                  onClick={() => setSelectedAgent(null)}
-                  className="p-2 hover:bg-gray-100 rounded"
-                >
-                  <Plus className="h-6 w-6 rotate-45" />
-                </button>
+                <button onClick={() => setSelectedAgent(agent)} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50"><Eye className="h-4 w-4" /> View</button>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {agent.skills.length === 0 && <span className="text-sm text-gray-500">No skills recorded.</span>}
+                {agent.skills.map(s => <span key={s.skillName} className={`rounded px-2 py-0.5 text-xs font-medium ${levelTone(s.level)}`}>{s.skillName} · {s.level}</span>)}
+              </div>
+              <div className="mt-2 flex gap-4 text-xs text-gray-500">
+                <span>{agent.totalSkills} skills</span><span>{agent.expertLevel} expert</span><span>{agent.certifications} certifications</span>
               </div>
             </div>
+          ))}
+        </div>
+      </div>
 
-            <div className="p-6 space-y-3">
-              {/* Summary */}
-              <div className="grid grid-cols-3 gap-2">
-                <div className="border rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600">Total Skills</p>
-                  <p className="text-3xl font-bold mt-1">{selectedAgent.totalSkills}</p>
-                </div>
-                <div className="border rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600">Expert Level</p>
-                  <p className="text-3xl font-bold mt-1">{selectedAgent.expertLevel}</p>
-                </div>
-                <div className="border rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600">Certifications</p>
-                  <p className="text-3xl font-bold mt-1">{selectedAgent.certifications}</p>
-                </div>
-              </div>
+      {selectedAgent && (
+        <Modal
+          title={`${selectedAgent.agentName} · ${selectedAgent.team || 'No team'}`}
+          onClose={() => setSelectedAgent(null)}
+          footer={<>
+            <button onClick={() => openEditor(selectedAgent.agentId)} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Update Skills</button>
+            <button onClick={() => planFor('', '', [selectedAgent.agentId])} className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">Plan Training</button>
+          </>}
+        >
+          {selectedAgent.skills.length === 0 ? <p className="text-sm text-gray-500">No skills recorded.</p> : (
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-gray-500"><tr><th className="py-1">Skill</th><th>Category</th><th>Level</th><th>Years</th><th>Certifications</th><th>Updated</th></tr></thead>
+              <tbody className="divide-y">
+                {selectedAgent.skills.map(s => (
+                  <tr key={s.skillName}>
+                    <td className="py-2 font-medium">{s.skillName}</td><td>{s.category}</td>
+                    <td><span className={`rounded px-2 py-0.5 text-xs font-medium ${levelTone(s.level)}`}>{s.level}</span></td>
+                    <td>{s.yearsExperience}</td><td>{(s.certifications ?? []).join(', ') || '—'}</td><td>{s.lastUpdated ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {plans.filter(p => p.agentId === selectedAgent.agentId).length > 0 && (
+            <div className="mt-4">
+              <div className="mb-1 text-xs font-medium text-gray-500">Training</div>
+              <ul className="space-y-1 text-sm">
+                {plans.filter(p => p.agentId === selectedAgent.agentId).map(p => (
+                  <li key={p.id}>{p.skill} → {p.targetLevel} <span className={`ml-1 rounded px-2 py-0.5 text-xs ${statusTone(p.status)}`}>{p.status}</span></li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Modal>
+      )}
 
-              {/* Skills by Category */}
-              <div>
-                <h3 className="font-semibold mb-2">Skills Breakdown</h3>
-                <div className="space-y-2">
-                  {selectedAgent.skills.map((skill, idx) => (
-                    <div key={idx} className="border rounded-lg p-3">
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <h4 className="font-medium">{skill.skillName}</h4>
-                          <p className="text-sm text-gray-600">{skill.category}</p>
-                        </div>
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${getLevelColor(skill.level)}`}>
-                          {skill.level}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 text-sm">
-                        <div>
-                          <p className="text-gray-600">Experience</p>
-                          <p className="font-medium">{skill.yearsExperience} years</p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600">Certifications</p>
-                          <p className="font-medium">{skill.certifications.length > 0 ? skill.certifications.join(', ') : 'None'}</p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600">Last Updated</p>
-                          <p className="font-medium">{new Date(skill.lastUpdated).toLocaleDateString()}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-4 border-t">
-                <button className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Update Skills
+      {editing && (
+        <Modal
+          title="Skills"
+          onClose={() => setEditing(null)}
+          footer={<>
+            <button onClick={() => setEditing(null)} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
+            <button onClick={saveSkills} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">{saving && <Loader2 className="h-4 w-4 animate-spin" />} Save Skills</button>
+          </>}
+        >
+          <div className="space-y-3">
+            {modalError && <div className="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">{modalError}</div>}
+            <select className={field} value={editing.agentId} onChange={e => openEditor(e.target.value)}>
+              <option value="">Choose an agent</option>
+              {matrix.map(a => <option key={a.agentId} value={a.agentId}>{a.agentName}{a.team ? ` · ${a.team}` : ''}</option>)}
+            </select>
+            {editing.agentId && (
+              <>
+                {editing.skills.map((s, i) => (
+                  <div key={i} className="grid grid-cols-12 gap-2">
+                    <input className={`${field} col-span-3`} placeholder="Skill" value={s.skillName} onChange={e => setSkill(i, { skillName: e.target.value })} />
+                    <input className={`${field} col-span-2`} placeholder="Category" value={s.category} onChange={e => setSkill(i, { category: e.target.value })} />
+                    <select className={`${field} col-span-2`} value={s.level} onChange={e => setSkill(i, { level: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select>
+                    <input className={`${field} col-span-1`} type="number" min={0} max={60} title="Years of experience" value={s.yearsExperience} onChange={e => setSkill(i, { yearsExperience: Math.max(0, Number(e.target.value) || 0) })} />
+                    <input className={`${field} col-span-3`} placeholder="Certifications, comma separated" value={s.certifications.join(', ')} onChange={e => setSkill(i, { certifications: e.target.value.split(',').map(c => c.trim()).filter(Boolean) })} />
+                    <button onClick={() => setEditing({ ...editing, skills: editing.skills.filter((_, j) => j !== i) })} className="col-span-1 rounded p-2 text-red-600 hover:bg-red-50" title="Remove"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                ))}
+                <button onClick={() => setEditing({ ...editing, skills: [...editing.skills, { skillName: '', category: '', level: 'Intermediate', yearsExperience: 0, certifications: [] }] })} className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline">
+                  <Plus className="h-4 w-4" /> Add a skill
                 </button>
-                <button className="flex-1 px-4 py-2 border rounded-lg hover:bg-gray-50">
-                  Plan Training
-                </button>
+              </>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {planning && (
+        <Modal
+          title="Plan Training"
+          onClose={() => setPlanning(null)}
+          footer={<>
+            <button onClick={() => setPlanning(null)} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
+            <button onClick={savePlan} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">{saving && <Loader2 className="h-4 w-4 animate-spin" />} Plan Training</button>
+          </>}
+        >
+          <div className="space-y-3">
+            {modalError && <div className="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">{modalError}</div>}
+            <div className="grid grid-cols-2 gap-2">
+              <input className={field} placeholder="Skill" value={planning.skill} onChange={e => setPlanning({ ...planning, skill: e.target.value })} />
+              <input className={field} placeholder="Category" value={planning.category} onChange={e => setPlanning({ ...planning, category: e.target.value })} />
+              <select className={field} value={planning.targetLevel} onChange={e => setPlanning({ ...planning, targetLevel: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select>
+              <input className={field} type="date" value={planning.dueDate} onChange={e => setPlanning({ ...planning, dueDate: e.target.value })} />
+            </div>
+            <textarea className={field} rows={2} placeholder="Course, provider or notes (optional)" value={planning.notes} onChange={e => setPlanning({ ...planning, notes: e.target.value })} />
+            <div>
+              <div className="mb-1 text-sm font-medium text-gray-700">Agents</div>
+              <div className="grid max-h-56 grid-cols-2 gap-1 overflow-y-auto rounded border p-2">
+                {matrix.map(a => {
+                  const has = a.skills.find(s => s.skillName.trim().toLowerCase() === planning.skill.trim().toLowerCase())
+                  return (
+                    <label key={a.agentId} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={planning.agentIds.includes(a.agentId)}
+                        onChange={e => setPlanning({ ...planning, agentIds: e.target.checked ? [...planning.agentIds, a.agentId] : planning.agentIds.filter(id => id !== a.agentId) })}
+                      />
+                      {a.agentName}{has ? <span className="text-xs text-gray-500"> (now {has.level})</span> : null}
+                    </label>
+                  )
+                })}
               </div>
             </div>
           </div>
-        </div>
+        </Modal>
+      )}
+
+      {reqForm && (
+        <Modal
+          title={reqForm.id ? 'Edit Requirement' : 'Add Requirement'}
+          onClose={() => setReqForm(null)}
+          footer={<>
+            <button onClick={() => setReqForm(null)} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
+            <button onClick={saveRequirement} disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm text-white disabled:opacity-50">{saving && <Loader2 className="h-4 w-4 animate-spin" />} Save</button>
+          </>}
+        >
+          <div className="space-y-3">
+            {modalError && <div className="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">{modalError}</div>}
+            <div className="grid grid-cols-2 gap-2">
+              <input className={field} placeholder="Skill" value={reqForm.skill} onChange={e => setReqForm({ ...reqForm, skill: e.target.value })} />
+              <input className={field} placeholder="Category" value={reqForm.category} onChange={e => setReqForm({ ...reqForm, category: e.target.value })} />
+              <label className="text-sm">Agents needed<input className={field} type="number" min={1} value={reqForm.requiredAgents} onChange={e => setReqForm({ ...reqForm, requiredAgents: e.target.value })} /></label>
+              <label className="text-sm">Minimum level<select className={field} value={reqForm.minimumLevel} onChange={e => setReqForm({ ...reqForm, minimumLevel: e.target.value })}>{SKILL_LEVELS.map(l => <option key={l}>{l}</option>)}</select></label>
+              <label className="text-sm">Priority<select className={field} value={reqForm.priority} onChange={e => setReqForm({ ...reqForm, priority: e.target.value })}>{GAP_PRIORITIES.map(p => <option key={p}>{p}</option>)}</select></label>
+            </div>
+          </div>
+        </Modal>
       )}
     </div>
   )

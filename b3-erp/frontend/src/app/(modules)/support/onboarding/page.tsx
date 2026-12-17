@@ -9,6 +9,7 @@ export default function OnboardingPage() {
     const [tasks, setTasks] = useState<OnboardingTask[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -34,6 +35,19 @@ export default function OnboardingPage() {
         } catch {
             // Revert on failure
             setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: target.status } : t)));
+        }
+    };
+
+    const startTask = async (id: string) => {
+        const target = tasks.find((t) => t.id === id);
+        if (!target || target.status !== 'pending') return;
+        setActionError(null);
+        setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: 'in_progress' } : t)));
+        try {
+            await supportPagesService.updateOnboardingTask(id, { status: 'in_progress' });
+        } catch (e: any) {
+            setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: target.status } : t)));
+            setActionError(e?.message ?? 'Failed to start task');
         }
     };
 
@@ -88,6 +102,11 @@ export default function OnboardingPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Task List */}
                 <div className="lg:col-span-2 space-y-2">
+                    {actionError && (
+                        <div className="flex items-center gap-2 text-sm text-red-600 bg-red-50 rounded-lg p-3 border border-red-200">
+                            <AlertCircle className="w-4 h-4" /> {actionError}
+                        </div>
+                    )}
                     {loading ? (
                         <div className="flex items-center gap-2 text-sm text-gray-500 bg-white rounded-xl p-6 border border-gray-200">
                             <Loader2 className="w-4 h-4 animate-spin" /> Loading onboarding tasks…
@@ -142,9 +161,17 @@ export default function OnboardingPage() {
                                         )}
                                     </div>
                                 </div>
-                                <button className="p-2 text-gray-400 hover:text-blue-600 transition-colors">
-                                    <ArrowRight className="w-5 h-5" />
-                                </button>
+                                {task.status === 'pending' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => startTask(task.id)}
+                                        title="Start this task"
+                                        aria-label={`Start ${task.title}`}
+                                        className="p-2 text-gray-400 hover:text-blue-600 transition-colors"
+                                    >
+                                        <ArrowRight className="w-5 h-5" />
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))
@@ -174,7 +201,7 @@ export default function OnboardingPage() {
                                     <p className="text-xs text-gray-500">Get help from our team</p>
                                 </div>
                             </Link>
-                            <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors group cursor-pointer">
+                            <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors group">
                                 <div className="p-2 bg-purple-100 text-purple-600 rounded-lg group-hover:bg-purple-200">
                                     <Play className="w-5 h-5" />
                                 </div>
@@ -191,9 +218,12 @@ export default function OnboardingPage() {
                         <p className="text-blue-100 text-sm mb-2">
                             Our onboarding specialists are available to help you set up your account.
                         </p>
-                        <button className="w-full py-2 bg-white text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-colors">
-                            Schedule a Call
-                        </button>
+                        <Link
+                            href="/support/tickets/create"
+                            className="block w-full py-2 text-center bg-white text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-colors"
+                        >
+                            Request a Call
+                        </Link>
                     </div>
                 </div>
             </div>
