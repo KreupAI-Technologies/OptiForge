@@ -434,6 +434,7 @@ import { ExitModule } from './exits/exit.module';
 import { JoinerModule } from './onboarding/joiner.module';
 import { AssetCustodyModule } from './assets/asset-custody.module';
 import { TrainingWorkflowModule } from './training/training-workflow.module';
+import { EmployeeSelfServiceModule } from './self-service/employee-self-service.module';
 import { PerformanceWorkflowModule } from './performance/performance-workflow.module';
 import { ComplianceWorkflowModule } from './compliance/compliance-workflow.module';
 import { CardControlsModule } from './cards/card-controls.module';
@@ -446,6 +447,7 @@ import { CardControlsModule } from './cards/card-controls.module';
     JoinerModule,
     AssetCustodyModule,
     TrainingWorkflowModule,
+    EmployeeSelfServiceModule,
     PerformanceWorkflowModule,
     ComplianceWorkflowModule,
     CardControlsModule,
