@@ -36,6 +36,8 @@ export const SILENT_AFTER_MINUTES = Number(process.env.GPS_SILENT_AFTER_MINUTES 
 const FUTURE_TOLERANCE_MS = 2 * 60_000;
 
 export const EXCEPTION_GPS_SILENT = 'GPS Silent';
+/** Most fixes a trip or shipment trace returns. */
+const TRACE_POINT_LIMIT = 5000;
 export const EXCEPTION_ETA_OVERDUE = 'ETA Overdue';
 export const EXCEPTION_SHORT_DELIVERY = 'Short Delivery';
 
@@ -185,7 +187,7 @@ export class GpsTrackingService {
         });
       }
       if (trip) {
-        await this.applyToTrip(trip, vehicle, valid, arrivals);
+        await this.applyToTrip(trip, vehicle, valid, arrivals, now);
       }
       if (shipment && !shipment.arrivedAt) {
         const lat = num(shipment.destinationLatitude);
@@ -212,7 +214,7 @@ export class GpsTrackingService {
     return points.find((p) => haversineMeters(p.latitude, p.longitude, lat, lng) <= ARRIVAL_RADIUS_METERS);
   }
 
-  private async applyToTrip(trip: Trip, vehicle: Vehicle, valid: Fix[], arrivals: string[]) {
+  private async applyToTrip(trip: Trip, vehicle: Vehicle, valid: Fix[], arrivals: string[], now: Date) {
     const latest = valid[valid.length - 1];
     const patch: Partial<Trip> = {};
     if (!trip.lastLocationUpdateAt || new Date(trip.lastLocationUpdateAt) < latest.recordedAt) {
@@ -241,10 +243,19 @@ export class GpsTrackingService {
     }
     if (Object.keys(patch).length) await this.trips.update(trip.id, patch);
 
-    // Fresh positions end a "GPS Silent" exception.
-    const silent = await this.events.find({
-      where: { tripId: trip.id, isException: true, isResolved: false, exceptionType: EXCEPTION_GPS_SILENT },
-    });
+    // Fresh positions end a "GPS Silent" exception. A retried or historical
+    // batch (fixes older than the silence threshold) does not: the outage
+    // is only over when the newest known fix is itself fresh.
+    const newestFix = Math.max(
+      latest.recordedAt.getTime(),
+      trip.lastLocationUpdateAt ? new Date(trip.lastLocationUpdateAt).getTime() : 0,
+    );
+    const fresh = now.getTime() - newestFix <= SILENT_AFTER_MINUTES * 60_000;
+    const silent = fresh
+      ? await this.events.find({
+          where: { tripId: trip.id, isException: true, isResolved: false, exceptionType: EXCEPTION_GPS_SILENT },
+        })
+      : [];
     for (const e of silent) {
       await this.events.update(e.id, {
         isResolved: true,
@@ -398,7 +409,7 @@ export class GpsTrackingService {
   async tripTrace(id: string) {
     const trip = await this.trips.findOne({ where: { id }, relations: ['vehicle', 'driver'] });
     if (!trip) throw new NotFoundException(`Trip ${id} not found`);
-    const points = await this.positions.find({ where: { tripId: id }, order: { recordedAt: 'ASC' }, take: 5000 });
+    const points = await this.tracePoints({ tripId: id });
     const events = await this.events.find({ where: { tripId: id }, order: { eventTimestamp: 'ASC' } });
     return this.traceOf({
       kind: 'trip',
@@ -427,7 +438,7 @@ export class GpsTrackingService {
       ? await this.trips.findOne({ where: { id: shipment.tripId }, relations: ['vehicle', 'driver'] })
       : null;
     const where = trip ? [{ shipmentId: id }, { tripId: trip.id }] : [{ shipmentId: id }];
-    const points = await this.positions.find({ where, order: { recordedAt: 'ASC' }, take: 5000 });
+    const points = await this.tracePoints(where);
     const events = await this.events.find({ where: { shipmentId: id }, order: { eventTimestamp: 'ASC' } });
     const vehicle =
       trip?.vehicle ??
@@ -456,6 +467,17 @@ export class GpsTrackingService {
       events,
       shipment,
     });
+  }
+
+  /**
+   * Up to TRACE_POINT_LIMIT fixes, oldest first. When there are more, the
+   * newest ones are kept, so the trace's last point (lastPosition and the
+   * remaining distance) is the vehicle's actual latest fix rather than the end
+   * of the oldest segment.
+   */
+  private async tracePoints(where: any): Promise<VehiclePosition[]> {
+    const newest = await this.positions.find({ where, order: { recordedAt: 'DESC' }, take: TRACE_POINT_LIMIT });
+    return newest.reverse();
   }
 
   private traceOf<

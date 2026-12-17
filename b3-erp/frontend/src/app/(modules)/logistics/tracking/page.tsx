@@ -175,7 +175,7 @@ function LogisticsTracking() {
   const advance = async (s: LogisticsShipment) => {
     setBusy(s.id);
     try {
-      if (s.status === 'Draft' || s.status === 'Confirmed') await gpsTrackingService.dispatch(s.id);
+      if (s.status === 'Draft' || s.status === 'Confirmed') await gpsTrackingService.confirmAndDispatch(s);
       else if (s.status === 'Dispatched') await gpsTrackingService.markInTransit(s.id);
       toast({ title: 'Shipment updated' });
       await load();

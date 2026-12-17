@@ -129,6 +129,40 @@ describePg('Logistics dispatch, yard and proof of delivery', () => {
     expect((await inA(() => trips.scheduleTrip(sameVehicle.id))).status).toBe(TripStatus.SCHEDULED);
   });
 
+  it('keeps delayed trips holding their vehicle, completes them, and dispatches linked shipments on start', async () => {
+    const [v, d, d2] = [await vehicle('V9'), await driver('D9'), await driver('D10')];
+    const t = await trip('T-9', v, d);
+    await inA(() => trips.scheduleTrip(t.id));
+    const linked = await inA(() =>
+      ds.getRepository(Shipment).save({
+        shipmentNumber: 'SHP-T9',
+        shipmentType: ShipmentType.OUTBOUND,
+        shipmentMode: ShipmentMode.ROAD,
+        status: ShipmentStatus.CONFIRMED,
+        tripId: t.id,
+        originName: 'Depot',
+        originAddress: 'Ambattur',
+        destinationName: 'Site',
+        destinationAddress: 'Peelamedu',
+      } as any),
+    );
+    await inA(() => trips.startTrip(t.id));
+    expect((await inA(() => ds.getRepository(Shipment).findOneByOrFail({ id: linked.id }))).status).toBe(ShipmentStatus.DISPATCHED);
+
+    // GPS tracking marks an overdue running trip Delayed.
+    await inA(() => ds.getRepository(Trip).update(t.id, { status: TripStatus.DELAYED }));
+    const other = await trip('T-10', v, d2);
+    await expect(inA(() => trips.scheduleTrip(other.id))).rejects.toThrow(/vehicle is already on trip T-9 \(Delayed\)/);
+    expect((await inA(() => trips.completeTrip(t.id))).status).toBe(TripStatus.COMPLETED);
+
+    // Two releases sharing a vehicle: only one wins.
+    const [d3, d4] = [await driver('D11'), await driver('D12')];
+    const a = await trip('T-11', v, d3);
+    const b = await trip('T-12', v, d4);
+    const results = await Promise.allSettled([inA(() => trips.scheduleTrip(a.id)), inA(() => trips.scheduleTrip(b.id))]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  });
+
   it('records a proof of delivery counted line by line; short lines make it partial and raise an exception', async () => {
     const shipment = await inA(() =>
       ds.getRepository(Shipment).save({

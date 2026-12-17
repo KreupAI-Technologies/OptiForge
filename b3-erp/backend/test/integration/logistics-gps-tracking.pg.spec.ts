@@ -225,6 +225,12 @@ describePg('GPS tracking', () => {
     expect(r1.events[0].eventNumber).toMatch(/^TE-\d{6}$/);
     expect((await inA(() => gps.scan(at(125)))).raised).toBe(0); // one open per trip
 
+    // A device retrying an old batch is not a sign of life: the outage stays open.
+    await inA(() =>
+      gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 12.5, longitude: 79.0, recordedAt: at(45).toISOString() }] }, at(128)),
+    );
+    expect((await inA(() => gps.listExceptions('Open'))).filter((e) => e.exceptionType === EXCEPTION_GPS_SILENT)).toHaveLength(1);
+
     await inA(() =>
       gps.ingest({ vehicleId: vehicle.id, points: [{ latitude: 11.5, longitude: 77.6, recordedAt: at(130).toISOString() }] }, at(131)),
     );
