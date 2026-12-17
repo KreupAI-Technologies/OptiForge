@@ -1,11 +1,4 @@
 {
-  "app/(modules)/crm/customers/portal/view/page.tsx": 7,
-  "app/(modules)/crm/integrations/social-media/page.tsx": 2,
-  "app/(modules)/crm/leads/assignment/page.tsx": 1,
-  "app/(modules)/crm/opportunities/[id]/page.tsx": 1,
-  "app/(modules)/crm/opportunities/lost/page.tsx": 1,
-  "app/(modules)/crm/opportunities/page.tsx": 1,
-  "app/(modules)/crm/opportunities/pipeline/page.tsx": 1,
   "app/(modules)/support/analytics/csat/page.tsx": 2,
   "app/(modules)/support/analytics/frt/page.tsx": 2,
   "app/(modules)/support/analytics/resolution/page.tsx": 2,
@@ -23,9 +16,5 @@
   "app/(modules)/support/problems/rca/page.tsx": 1,
   "app/(modules)/support/reports/page.tsx": 7,
   "app/(modules)/support/team/skills/page.tsx": 4,
-  "components/crm/AccountContactManagement.tsx": 1,
-  "components/crm/CollaborationIntelligence.tsx": 3,
-  "components/crm/CollaborativeTimeline.tsx": 1,
-  "components/crm/PipelineKanban.tsx": 3,
   "components/hr/AdvancedPayroll.tsx": 5
 }

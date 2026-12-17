@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { userManagementService, UserStatus } from '@/services/user-management.service';
 import { leadService } from '@/services/lead.service';
 import { crmService, asArray } from '@/services/crm.service';
+import { Shell } from '@/components/sales/DialogShell';
 import {
   Users,
   UserPlus,
@@ -38,10 +39,6 @@ interface SalesRep {
   activeLeads: number;
   closedDeals: number;
   conversionRate: number;
-  avgResponseTime: string;
-  capacity: number;
-  maxCapacity: number;
-  performance: number;
   status: 'active' | 'away' | 'busy';
 }
 
@@ -68,6 +65,39 @@ const mapRule = (r: any): AssignmentRule => ({
 export default function LeadAssignmentPage() {
   const router = useRouter();
   const [salesReps, setSalesReps] = useState<SalesRep[]>([]);
+  const [leads, setLeads] = useState<any[]>([]);
+  const [assigningTo, setAssigningTo] = useState<SalesRep | null>(null);
+  const [assignPicked, setAssignPicked] = useState<Set<string>>(new Set());
+  const [assignBusy, setAssignBusy] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
+
+  const unassignedLeads = leads.filter((l) => !l.assignedTo && l.status !== 'won' && l.status !== 'lost');
+
+  const assignLeads = async () => {
+    if (!assigningTo) return;
+    if (!assignPicked.size) return setAssignError('Pick at least one lead.');
+    setAssignBusy(true);
+    setAssignError(null);
+    const owner = assigningTo.email || assigningTo.name;
+    try {
+      for (const id of Array.from(assignPicked)) {
+        await leadService.updateLead(id, { assignedTo: owner });
+      }
+      const count = assignPicked.size;
+      setLeads((prev) => prev.map((l) => (assignPicked.has(String(l.id)) ? { ...l, assignedTo: owner } : l)));
+      setSalesReps((prev) =>
+        prev.map((r) =>
+          r.id === assigningTo.id ? { ...r, assignedLeads: r.assignedLeads + count, activeLeads: r.activeLeads + count } : r,
+        ),
+      );
+      setAssigningTo(null);
+      setAssignPicked(new Set());
+    } catch (e) {
+      setAssignError(e instanceof Error ? e.message : 'Assignment failed');
+    } finally {
+      setAssignBusy(false);
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [assignmentRules, setAssignmentRules] = useState<AssignmentRule[]>([]);
   const [showSettings, setShowSettings] = useState(false);
@@ -131,24 +161,30 @@ export default function LeadAssignmentPage() {
   useEffect(() => {
     const fetchReps = async () => {
       try {
-        const users = await userManagementService.getAllUsers({ department: 'Sales' });
-        const mappedReps: SalesRep[] = users.map(u => ({
-          id: u.id,
-          name: u.displayName,
-          email: u.email,
-          phone: u.phone || '',
-          avatar: u.firstName[0] + u.lastName[0],
-          team: u.department,
-          assignedLeads: Math.floor(Math.random() * 50), // Mocking performance stats for now
-          activeLeads: Math.floor(Math.random() * 30),
-          closedDeals: Math.floor(Math.random() * 15),
-          conversionRate: parseFloat((Math.random() * 30).toFixed(1)),
-          avgResponseTime: '2.5 hrs',
-          capacity: Math.floor(Math.random() * 40),
-          maxCapacity: 50,
-          performance: 70 + Math.floor(Math.random() * 25),
-          status: u.status === 'active' ? 'active' : 'busy'
-        }));
+        const [users, leadsRaw] = await Promise.all([
+          userManagementService.getAllUsers({ department: 'Sales' }),
+          leadService.getAllLeads({ page: 1, limit: 1000 }).catch(() => [] as unknown),
+        ]);
+        const leadRows: any[] = Array.isArray(leadsRaw) ? leadsRaw : ((leadsRaw as any)?.data ?? []);
+        setLeads(leadRows);
+        const mappedReps: SalesRep[] = users.map(u => {
+          const keys = new Set([u.id, u.email, u.displayName].filter(Boolean).map((k) => String(k).toLowerCase()));
+          const mine = leadRows.filter((l) => l.assignedTo && keys.has(String(l.assignedTo).toLowerCase()));
+          const won = mine.filter((l) => l.status === 'won').length;
+          return {
+            id: u.id,
+            name: u.displayName,
+            email: u.email,
+            phone: u.phone || '',
+            avatar: (u.firstName?.[0] ?? '') + (u.lastName?.[0] ?? ''),
+            team: u.department,
+            assignedLeads: mine.length,
+            activeLeads: mine.filter((l) => l.status !== 'won' && l.status !== 'lost').length,
+            closedDeals: won,
+            conversionRate: mine.length ? parseFloat(((won / mine.length) * 100).toFixed(1)) : 0,
+            status: u.status === 'active' ? 'active' : 'busy',
+          };
+        });
         setSalesReps(mappedReps);
       } catch (error) {
         console.error('Failed to fetch sales reps:', error);
@@ -205,13 +241,6 @@ export default function LeadAssignmentPage() {
     activeReps: salesReps.filter((r) => r.status === 'active').length,
     totalAssigned: salesReps.reduce((sum, r) => sum + r.assignedLeads, 0),
     avgConversion: salesReps.length > 0 ? (salesReps.reduce((sum, r) => sum + r.conversionRate, 0) / salesReps.length).toFixed(1) : '0.0',
-  };
-
-  const getCapacityColor = (capacity: number, maxCapacity: number) => {
-    const percentage = (capacity / maxCapacity) * 100;
-    if (percentage >= 90) return 'bg-red-500';
-    if (percentage >= 70) return 'bg-yellow-500';
-    return 'bg-green-500';
   };
 
   const getStatusColor = (status: string) => {
@@ -406,10 +435,6 @@ export default function LeadAssignmentPage() {
                         <Phone className="h-4 w-4 mr-2" />
                         {rep.phone}
                       </div>
-                      <div className="flex items-center text-gray-600">
-                        <Clock className="h-4 w-4 mr-2" />
-                        Avg Response: {rep.avgResponseTime}
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -436,37 +461,6 @@ export default function LeadAssignmentPage() {
                     <p className="text-xs text-gray-500">Conversion</p>
                   </div>
 
-                  {/* Capacity */}
-                  <div className="w-32">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-gray-500">Capacity</span>
-                      <span className="text-xs font-semibold text-gray-700">
-                        {rep.capacity}/{rep.maxCapacity}
-                      </span>
-                    </div>
-                    <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                      <div
-                        className={`h-2 ${getCapacityColor(rep.capacity, rep.maxCapacity)}`}
-                        style={{ width: `${(rep.capacity / rep.maxCapacity) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Performance Score */}
-                  <div className="text-center">
-                    <div
-                      className={`w-16 h-16 rounded-full flex items-center justify-center border-4 ${rep.performance >= 85
-                          ? 'border-green-500 bg-green-50'
-                          : rep.performance >= 70
-                            ? 'border-yellow-500 bg-yellow-50'
-                            : 'border-red-500 bg-red-50'
-                        }`}
-                    >
-                      <span className="text-xl font-bold text-gray-900">{rep.performance}</span>
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">Performance</p>
-                  </div>
-
                   {/* Actions */}
                   <div className="flex flex-col space-y-2">
                     <button
@@ -476,7 +470,13 @@ export default function LeadAssignmentPage() {
                     >
                       <Eye className="h-5 w-5" />
                     </button>
-                    <button className="p-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                    <button
+                      type="button"
+                      onClick={() => setAssigningTo(rep)}
+                      title="Assign unassigned leads"
+                      aria-label={`Assign leads to ${rep.name}`}
+                      className="p-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+                    >
                       <UserPlus className="h-5 w-5" />
                     </button>
                   </div>
@@ -539,6 +539,56 @@ export default function LeadAssignmentPage() {
             </form>
           </div>
         </div>
+      )}
+      {assigningTo && (
+        <Shell
+          title={`Assign leads to ${assigningTo.name}`}
+          subtitle={`${assignPicked.size} selected · open leads with no owner`}
+          onClose={() => {
+            setAssigningTo(null);
+            setAssignPicked(new Set());
+          }}
+          onSubmit={assignLeads}
+          submitLabel="Assign"
+          busy={assignBusy}
+          error={assignError}
+          wide
+        >
+          {unassignedLeads.length === 0 ? (
+            <p className="text-sm text-gray-500">Every open lead already has an owner.</p>
+          ) : (
+            <ul className="divide-y border border-gray-200 rounded-lg max-h-96 overflow-y-auto">
+              {unassignedLeads.map((l) => {
+                const id = String(l.id);
+                return (
+                  <li key={id} className="flex items-center gap-3 px-3 py-2 text-sm">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select lead ${l.firstName ?? ''} ${l.lastName ?? ''}`}
+                      checked={assignPicked.has(id)}
+                      onChange={() =>
+                        setAssignPicked((prev) => {
+                          const next = new Set(prev);
+                          if (next.has(id)) next.delete(id);
+                          else next.add(id);
+                          return next;
+                        })
+                      }
+                    />
+                    <div className="flex-1">
+                      <div className="font-medium text-gray-900">
+                        {l.name ?? `${l.firstName ?? ''} ${l.lastName ?? ''}`.trim()}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {[l.company, l.leadSource, l.status].filter(Boolean).join(' · ')}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Shell>
       )}
     </div>
   );
