@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { assertPermission } from '../../../common/access';
 import { ChangeOrdersService } from '../services/change-orders.service';
 import {
   ChangeOrderBulkDto,
@@ -8,6 +9,17 @@ import {
   CreateChangeOrderDto,
   UpdateChangeOrderDto,
 } from '../dto/change-order.dto';
+
+/**
+ * The bulk route is mapped to PROJECT_CREATE by path; each action needs what
+ * its single-record route needs.
+ */
+const BULK_ACTION_PERMISSION: Record<ChangeOrderBulkDto['action'], string> = {
+  submit: 'PROJECT_CREATE',
+  approve: 'PROJECT_APPROVE',
+  reject: 'PROJECT_APPROVE',
+  delete: 'PROJECT_DELETE',
+};
 
 /** Project change orders: draft -> submitted -> approved / rejected -> implemented. */
 @Controller('project-management/change-orders')
@@ -21,7 +33,8 @@ export class ChangeOrdersController {
   }
 
   @Post('bulk')
-  bulk(@Body() body: ChangeOrderBulkDto) {
+  bulk(@Body() body: ChangeOrderBulkDto, @Req() req: { user?: any }) {
+    assertPermission(req.user, BULK_ACTION_PERMISSION[body.action]);
     return this.service.bulk(body);
   }
 

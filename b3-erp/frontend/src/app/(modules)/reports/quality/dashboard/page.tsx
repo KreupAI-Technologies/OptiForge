@@ -19,7 +19,7 @@ interface QualityDashboardData {
     defectRate: number;
     byInspectionType: { type: string; count: number; passed: number; failed: number }[];
     ncrBySeverity: { severity: string; count: number }[];
-    capas: { number: string; issue: string; status: string; progress: number }[];
+    capas: { id?: string; number: string; issue: string; status: string; progress: number }[];
     defectTrend: { month: string; defects: number }[];
 }
 
@@ -213,7 +213,7 @@ export default function QualityDashboardReport() {
                             <div
                                 key={idx}
                                 className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                                onClick={() => router.push(`/quality/capa/${capa.number}`)}
+                                onClick={() => router.push(`/quality/capa/${encodeURIComponent(capa.id || capa.number)}`)}
                             >
                                 <div className="flex justify-between mb-2">
                                     <div>

@@ -1,10 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { stampWonAt } from './engines/conversion-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
 import { Lead } from './entities/lead.entity';
 import { SalesTerritory } from './entities/sales-territory.entity';
 import { AssignmentRule } from './entities/assignment-rule.entity';
 import { chooseAssignment } from './services/assignment-rule-matcher';
+import { LeadScoringService } from './services/lead-scoring.service';
+import { CrmWorkflowRuleService } from './services/crm-workflow-rule.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
 
@@ -28,20 +31,25 @@ export class LeadsService {
     private readonly territoryRepository: Repository<SalesTerritory>,
     @InjectRepository(AssignmentRule)
     private readonly assignmentRuleRepository: Repository<AssignmentRule>,
+    private readonly scoring: LeadScoringService,
+    private readonly workflows: CrmWorkflowRuleService,
   ) { }
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
     const lead = this.leadRepository.create(createLeadDto);
+    stampWonAt(lead, null);
 
-    // Calculate lead score if not provided
+    // Score with the company's scoring rules if not provided
     if (!lead.leadScore) {
-      lead.leadScore = this.calculateLeadScore(lead);
+      lead.leadScore = await this.scoring.scoreFor(lead);
     }
 
     // Auto-assign lead based on region
     await this.autoAssignLead(lead);
 
-    return await this.leadRepository.save(lead);
+    const saved = await this.leadRepository.save(lead);
+    await this.workflows.onLeadEvent(saved, 'record_created');
+    return saved;
   }
 
   async findAll(filters?: LeadFilterDto): Promise<{ data: Lead[]; total: number; page: number; limit: number }> {
@@ -115,6 +123,7 @@ export class LeadsService {
 
   async update(id: string, updateLeadDto: UpdateLeadDto): Promise<Lead> {
     const lead = await this.findOne(id);
+    const before = { ...lead } as Record<string, any>;
 
     const { estimatedCloseDate, ...rest } = updateLeadDto;
     Object.assign(lead, rest);
@@ -122,13 +131,17 @@ export class LeadsService {
     if (estimatedCloseDate) {
       lead.estimatedCloseDate = new Date(estimatedCloseDate);
     }
+    stampWonAt(lead, before.status);
 
     // Recalculate lead score if relevant fields changed
     if (this.shouldRecalculateScore(updateLeadDto)) {
-      lead.leadScore = this.calculateLeadScore(lead);
+      lead.leadScore = await this.scoring.scoreFor(lead);
     }
 
-    return await this.leadRepository.save(lead);
+    const saved = await this.leadRepository.save(lead);
+    const changed = Object.keys(rest).filter((k) => JSON.stringify(before[k]) !== JSON.stringify((saved as any)[k]));
+    if (changed.length) await this.workflows.onLeadEvent(saved, 'record_updated', changed);
+    return saved;
   }
 
   async remove(id: string): Promise<void> {
@@ -169,7 +182,9 @@ export class LeadsService {
 
   async convertToCustomer(id: string): Promise<Lead> {
     const lead = await this.findOne(id);
+    const previous = lead.status;
     lead.status = 'won' as any;
+    stampWonAt(lead, previous);
     return await this.leadRepository.save(lead);
   }
 
@@ -258,42 +273,6 @@ export class LeadsService {
         break;
       }
     }
-  }
-
-  private calculateLeadScore(lead: Partial<Lead>): number {
-    let score = 0;
-
-    // Company size scoring
-    if (lead.employeeCount === '1000+') score += 20;
-    else if (lead.employeeCount === '500-999') score += 15;
-    else if (lead.employeeCount === '100-499') score += 10;
-    else if (lead.employeeCount === '50-99') score += 5;
-
-    // Revenue scoring
-    if (lead.annualRevenue === '$100M+') score += 20;
-    else if (lead.annualRevenue === '$50M-$100M') score += 15;
-    else if (lead.annualRevenue === '$10M-$50M') score += 10;
-    else if (lead.annualRevenue === '$1M-$10M') score += 5;
-
-    // Engagement scoring
-    if (lead.email) score += 10;
-    if (lead.phone) score += 10;
-    if (lead.website) score += 5;
-
-    // Interest level
-    if (lead.rating === 'hot') score += 20;
-    else if (lead.rating === 'warm') score += 10;
-
-    // Product interest
-    if (lead.productInterest) {
-      score += lead.productInterest.length * 5;
-    }
-
-    // Source quality
-    if (lead.leadSource === 'Referral') score += 15;
-    else if (lead.leadSource === 'Events') score += 10;
-
-    return Math.min(score, 100);
   }
 
   private shouldRecalculateScore(updateDto: UpdateLeadDto): boolean {

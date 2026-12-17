@@ -112,7 +112,6 @@ export default function ResourceConflictsPage() {
      <ResourceConflictAlerts
       conflicts={conflicts as any}
       filterSeverity="all"
-      onConflictClick={(conflictId) => console.log('Conflict clicked:', conflictId)}
       onResolveConflict={handleResolveConflict}
       onAcknowledge={handleAcknowledge}
      />

@@ -26,6 +26,17 @@ const day = (s?: string | null): string | null => {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 };
 
+const nextDay = (d: string): string => {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + 1);
+  return x.toISOString().slice(0, 10);
+};
+const prevDay = (d: string): string => {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() - 1);
+  return x.toISOString().slice(0, 10);
+};
+
 /** Who an allocation books: the resource id when there is one, else the name. */
 const resourceKey = (a: PmResourceAllocationEntity) =>
   (a.resourceId || a.resourceName || '').trim().toLowerCase();
@@ -82,7 +93,9 @@ export class PmResourceAllocationsService {
 
   /**
    * Over-allocations: two active allocations of the same resource whose date
-   * ranges overlap and whose percentages add up to more than 100. Pairs a
+   * ranges overlap and whose percentages add up to more than 100, plus periods
+   * where three or more overlapping allocations add up to more than 100 even
+   * though no pair does (40% + 40% + 40%). Conflicts whose every pair a
    * planner acknowledged are left out unless asked for.
    */
   async conflicts(includeAcknowledged = false): Promise<ResourceConflict[]> {
@@ -126,7 +139,67 @@ export class PmResourceAllocationsService {
         }
       }
     }
+    for (const list of byResource.values()) out.push(...this.cumulativeConflicts(list, includeAcknowledged));
     return out.sort((x, y) => y.totalAllocation - x.totalAllocation);
+  }
+
+  /**
+   * Sweeps one resource's allocations day range by day range and reports each
+   * period where 3+ allocations overlap above 100% without any pair already
+   * doing so (those are reported pairwise above).
+   */
+  private cumulativeConflicts(list: PmResourceAllocationEntity[], includeAcknowledged: boolean): ResourceConflict[] {
+    if (list.length < 3) return [];
+    const points = Array.from(
+      new Set(list.flatMap((a) => [day(a.startDate)!, nextDay(day(a.endDate)!)])),
+    ).sort();
+    const segments: Array<{ start: string; end: string; active: PmResourceAllocationEntity[] }> = [];
+    for (let k = 0; k < points.length - 1; k++) {
+      const start = points[k];
+      const end = prevDay(points[k + 1]);
+      const active = list.filter((a) => day(a.startDate)! <= start && day(a.endDate)! >= start);
+      const pcts = active.map((a) => Number(a.allocation || 0)).sort((x, y) => y - x);
+      const total = pcts.reduce((t, n) => t + n, 0);
+      if (active.length < 3 || total <= 100 || pcts[0] + pcts[1] > 100) continue;
+      const prev = segments[segments.length - 1];
+      const sameSet =
+        prev && prev.end === prevDay(start) && prev.active.map((a) => a.id).sort().join() === active.map((a) => a.id).sort().join();
+      if (sameSet) prev.end = end;
+      else segments.push({ start, end, active });
+    }
+    const out: ResourceConflict[] = [];
+    for (const seg of segments) {
+      const a = seg.active;
+      let allAcknowledged = true;
+      for (let i = 0; i < a.length && allAcknowledged; i++) {
+        for (let j = i + 1; j < a.length; j++) {
+          if (!(a[i].acknowledgedOverlaps ?? []).includes(a[j].id) && !(a[j].acknowledgedOverlaps ?? []).includes(a[i].id)) {
+            allAcknowledged = false;
+            break;
+          }
+        }
+      }
+      if (allAcknowledged && !includeAcknowledged) continue;
+      const total = a.reduce((t, x) => t + Number(x.allocation || 0), 0);
+      const projects = a.map((x) => x.projectName || x.projectPhase || 'Unassigned');
+      const who = a[0].resourceName || a[0].resourceId;
+      out.push({
+        id: a.map((x) => x.id).sort().join(':'),
+        resource: who,
+        role: a.find((x) => x.role)?.role || null,
+        type: 'Over-allocation',
+        severity: total >= 150 ? 'High' : total > 120 ? 'Medium' : 'Low',
+        description: `${who} is booked ${total}% from ${seg.start} to ${seg.end} across ${a.length} allocations (${a
+          .map((x, i) => `${x.allocation}% on ${projects[i]}`)
+          .join(', ')}).`,
+        overlapStart: seg.start,
+        overlapEnd: seg.end,
+        totalAllocation: total,
+        projects,
+        allocations: a,
+      });
+    }
+    return out;
   }
 
   /** Accept an overlap as intended: it no longer shows up as a conflict. */

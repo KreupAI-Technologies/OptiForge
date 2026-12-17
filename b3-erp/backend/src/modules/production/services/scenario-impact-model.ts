@@ -6,7 +6,8 @@
  * inferred from its name and unit:
  *   - impact:     % of capacity, supply or revenue lost (e.g. Supply Reduction)
  *   - available:  % still available (e.g. Material Availability); loss = 100 - value
- *   - duration:   days the disruption lasts (e.g. Duration, Repair Time)
+ *   - duration:   how long the disruption lasts (e.g. Duration, Repair Time),
+ *                 in days unless the unit says hours, weeks or months
  *   - mitigating: % of the loss covered (e.g. Insurance Coverage, Data Recovery)
  *   - exposure:   revenue (currency) exposed per day of disruption
  *   - info:       recorded, not used (counts such as Affected Machines)
@@ -42,7 +43,7 @@ export function parameterRole(p: ScenarioParameterInput): ParameterRole {
   if (p.impact && (ROLES as string[]).includes(p.impact)) return p.impact as ParameterRole;
   const name = (p.name ?? '').toLowerCase();
   const unit = (p.unit ?? '').toLowerCase();
-  if (/day|week/.test(unit) || /duration|repair time|recovery time|downtime/.test(name)) return 'duration';
+  if (/day|week|month|hour/.test(unit) || /duration|repair time|recovery time|downtime/.test(name)) return 'duration';
   if (/coverage|recovery|backup/.test(name) && unit === '%') return 'mitigating';
   if (/availab/.test(name) && unit === '%') return 'available';
   if (/currency|usd|inr|eur|\$|₹/.test(unit) || /revenue|exposure/.test(name)) return 'exposure';
@@ -54,6 +55,14 @@ const n = (v: unknown) => {
   const x = Number(v);
   return Number.isFinite(x) ? x : 0;
 };
+/** A duration parameter's value in days, from its unit (days when none is given). */
+export function durationInDays(value: number, unit?: string): number {
+  const u = (unit ?? '').trim().toLowerCase();
+  if (/^(h|hr|hrs|hour|hours)$/.test(u)) return value / 24;
+  if (/^(w|wk|wks|week|weeks)$/.test(u)) return value * 7;
+  if (/^(mo|mon|month|months)$/.test(u)) return value * 30;
+  return value;
+}
 const clampPct = (v: number) => Math.max(0, Math.min(100, v));
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
@@ -90,7 +99,7 @@ export function assessScenario(parameters: ScenarioParameterInput[] | null | und
         financialImpact: 0,
       });
     } else if (role === 'duration') {
-      durationDays = Math.max(durationDays ?? 0, value);
+      durationDays = Math.max(durationDays ?? 0, durationInDays(value, p.unit));
     } else if (role === 'mitigating') {
       mitigatingPercent = Math.max(mitigatingPercent, clampPct(value));
     } else if (role === 'exposure') {

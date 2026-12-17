@@ -39,12 +39,14 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
     const [txCategory, setTxCategory] = useState('');
     const [txDescription, setTxDescription] = useState('');
     const [savingTx, setSavingTx] = useState(false);
+    const [txError, setTxError] = useState<string | null>(null);
+    const [allTransactions, setAllTransactions] = useState(false);
 
     const fetchFinancials = async () => {
         try {
             setLoading(true);
             setError(null);
-            const response = await projectFinancialsApi.getFinancials(projectId);
+            const response = await projectFinancialsApi.getFinancials(projectId, { allTransactions });
 
             if (response.success) {
                 const data: any = response.data || {};
@@ -69,7 +71,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
     useEffect(() => {
         fetchFinancials();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [projectId]);
+    }, [projectId, allTransactions]);
 
     const handleExportReport = () => {
         if (!financials) return;
@@ -113,6 +115,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
         const amount = parseFloat(txAmount);
         if (isNaN(amount) || amount <= 0) return;
         setSavingTx(true);
+        setTxError(null);
         try {
             if (txType === 'expense') {
                 await projectFinancialsApi.trackExpense(projectId, amount, txCategory || 'General', txDescription);
@@ -125,7 +128,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
             setTxDescription('');
             await fetchFinancials();
         } catch (err) {
-            console.error('Failed to save transaction:', err);
+            setTxError(err instanceof Error ? err.message : 'Failed to save the transaction');
         } finally {
             setSavingTx(false);
         }
@@ -221,6 +224,7 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                                 />
                             </div>
                         </div>
+                        {txError && <p className="px-4 pb-2 text-sm text-red-600">{txError}</p>}
                         <div className="px-4 py-3 border-t flex justify-end gap-2">
                             <Button variant="outline" onClick={() => setShowTxModal(false)} disabled={savingTx}>
                                 Cancel
@@ -386,10 +390,17 @@ const ProjectFinancials: React.FC<ProjectFinancialsProps> = ({ projectId }) => {
                 <Card className="lg:col-span-2 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                            <CardTitle>Recent Transactions</CardTitle>
-                            <CardDescription>Latest financial activities</CardDescription>
+                            <CardTitle>{allTransactions ? 'All Transactions' : 'Recent Transactions'}</CardTitle>
+                            <CardDescription>{allTransactions ? 'Every financial activity, newest first' : 'Latest financial activities'}</CardDescription>
                         </div>
-                        <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">View All</Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-blue-600 hover:text-blue-700"
+                            onClick={() => setAllTransactions((v) => !v)}
+                        >
+                            {allTransactions ? 'Show Recent' : 'View All'}
+                        </Button>
                     </CardHeader>
                     <CardContent>
                         <div className="overflow-x-auto">

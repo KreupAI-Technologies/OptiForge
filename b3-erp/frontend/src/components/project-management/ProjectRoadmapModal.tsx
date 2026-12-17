@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 import {
     X,
     Calendar,
@@ -28,6 +29,7 @@ interface ProjectRoadmapModalProps {
 type ViewType = 'roadmap' | 'gantt';
 
 export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmapModalProps) {
+    const router = useRouter();
     const [view, setView] = useState<ViewType>('roadmap');
     const [selectedStep, setSelectedStep] = useState<any>(null);
     const [expandedPhases, setExpandedPhases] = useState<string[]>(['phase-1']);
@@ -183,7 +185,17 @@ export function ProjectRoadmapModal({ isOpen, onClose, project }: ProjectRoadmap
                                     </div>
 
                                     <div className="pt-4 border-t border-slate-100">
-                                        <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 active:scale-95">
+                                        {/* A step's status is set on its own screen. */}
+                                        <button
+                                            onClick={() => {
+                                                if (!selectedStep.href) return;
+                                                const sep = selectedStep.href.includes('?') ? '&' : '?';
+                                                onClose();
+                                                router.push(project?.id ? `${selectedStep.href}${sep}projectId=${encodeURIComponent(project.id)}` : selectedStep.href);
+                                            }}
+                                            disabled={!selectedStep.href}
+                                            className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 active:scale-95"
+                                        >
                                             Update Status
                                             <ArrowRight className="w-5 h-5" />
                                         </button>

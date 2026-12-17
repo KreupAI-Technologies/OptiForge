@@ -1223,6 +1223,48 @@ export const crmService = {
   },
 
   // ===========================
+  // SALES TEAM MEMBERS (settings/teams) — performance computed from leads + activities
+  // ===========================
+  teamMembers: {
+    getAll: (teamId?: string) => request<any[]>(`/crm/sales-team-members${buildQueryParams({ teamId })}`),
+    teamSummaries: () => request<Record<string, any>>('/crm/sales-team-members/team-summaries'),
+    create: (data: any) => request<any>('/crm/sales-team-members', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/sales-team-members/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/sales-team-members/${id}`, { method: 'DELETE' }),
+  },
+
+  // ===========================
+  // LEAD SCORING (rule based)
+  // ===========================
+  leadScoring: {
+    getRules: () => request<{ usingDefaults: boolean; rules: any[] }>('/crm/lead-scoring/rules'),
+    createRule: (data: any) => request<any>('/crm/lead-scoring/rules', { method: 'POST', body: JSON.stringify(data) }),
+    updateRule: (id: string, data: any) =>
+      request<any>(`/crm/lead-scoring/rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    deleteRule: (id: string) => request<void>(`/crm/lead-scoring/rules/${id}`, { method: 'DELETE' }),
+    adoptDefaults: () => request<any[]>('/crm/lead-scoring/rules/adopt-defaults', { method: 'POST' }),
+    getScoredLeads: (limit = 50) => request<any>(`/crm/lead-scoring/leads${buildQueryParams({ limit })}`),
+    recalculate: () => request<{ updated: number }>('/crm/lead-scoring/recalculate', { method: 'POST' }),
+  },
+
+  // ===========================
+  // WORKFLOW RULES (lead automation)
+  // ===========================
+  workflowRules: {
+    getAll: () => request<any[]>('/crm/workflow-rules'),
+    getById: (id: string) => request<any>(`/crm/workflow-rules/${id}`),
+    create: (data: any) => request<any>('/crm/workflow-rules', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/workflow-rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/workflow-rules/${id}`, { method: 'DELETE' }),
+    test: (id: string, record: Record<string, any>) =>
+      request<any>(`/crm/workflow-rules/${id}/test`, { method: 'POST', body: JSON.stringify({ record }) }),
+    run: (id: string, leadId: string) =>
+      request<any>(`/crm/workflow-rules/${id}/run`, { method: 'POST', body: JSON.stringify({ leadId }) }),
+  },
+
+  // ===========================
   // SAVED REPORTS (follow-up pass — analytics/custom)
   // ===========================
   savedReports: {
@@ -1234,12 +1276,22 @@ export const crmService = {
     update: (id: string, data: any) =>
       request<any>(`/crm/saved-reports/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id: string) => request<void>(`/crm/saved-reports/${id}`, { method: 'DELETE' }),
+    /** Runs the report on current data and records the run. */
+    run: (id: string) =>
+      request<{ report: SavedReportRecord; result: ReportRunResult }>(`/crm/saved-reports/${id}/run`, { method: 'POST' }),
+    /** Runs an unsaved definition. */
+    preview: (definition: ReportDefinition) =>
+      request<ReportRunResult>('/crm/saved-reports/preview', {
+        method: 'POST',
+        body: JSON.stringify({ definition }),
+      }),
   },
 
   // ===========================
   // CRM ANALYTICS (follow-up pass — aggregated GETs, no new table)
   // ===========================
   analyticsViews: {
+    getConversion: (days: number) => request<ConversionReport>(`/crm/analytics/conversion?days=${days}`),
     getCustomers: () => request<any>('/crm/analytics/customers'),
     getRevenue: () => request<any>('/crm/analytics/revenue'),
     getTeam: () => request<any>('/crm/analytics/team'),
@@ -1249,3 +1301,77 @@ export const crmService = {
 };
 
 export default crmService;
+
+// ===========================
+// SAVED REPORTS & CONVERSION
+// ===========================
+
+export type ReportDataSource = 'leads' | 'opportunities' | 'customers' | 'contacts' | 'activities' | 'contracts' | 'tickets';
+export type ReportDateRange = 'last_7_days' | 'last_30_days' | 'last_quarter' | 'last_year' | 'all_time' | 'custom';
+
+export interface ReportDefinition {
+  dataSource: ReportDataSource;
+  /** `count`, `sum:<field>`, `avg:<field>`, `min:<field>`, `max:<field>` */
+  metrics: string[];
+  /** Fields to group by; `<dateField>:month` groups by month. */
+  dimensions: string[];
+  filters: { field: string; operator: string; value?: string }[];
+  dateRange: ReportDateRange;
+  dateField?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sharedWith?: string[];
+  status?: 'draft' | 'active' | 'archived';
+}
+
+export interface SavedReportRecord {
+  id: string;
+  name: string;
+  description?: string | null;
+  reportType: string;
+  module?: string | null;
+  category?: string | null;
+  definition?: ReportDefinition | null;
+  schedule?: 'daily' | 'weekly' | 'monthly' | null;
+  recipients?: string[] | null;
+  nextRunAt?: string | null;
+  lastError?: string | null;
+  isFavorite: boolean;
+  isShared: boolean;
+  createdBy?: string | null;
+  lastRun?: string | null;
+  runCount: number;
+  createdAt: string;
+}
+
+export interface ReportRunResult {
+  dataSource: ReportDataSource;
+  columns: string[];
+  rows: Record<string, string | number | null>[];
+  totalRecords: number;
+  generatedAt: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface ConversionPeriod {
+  totalLeads: number;
+  wonLeads: number;
+  lostLeads: number;
+  conversionRate: number;
+  winRate: number;
+  avgDaysToWon: number | null;
+  wonValue: number;
+}
+
+export interface ConversionReport extends ConversionPeriod {
+  days: number;
+  from: string;
+  to: string;
+  previous: ConversionPeriod;
+  change: { conversionRate: number; totalLeads: number; avgDaysToWon: number | null };
+  byStatus: { status: string; count: number; percentage: number }[];
+  bySource: { source: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
+  weekly: { weekStart: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
+  weeklyAverageConversion: number;
+}

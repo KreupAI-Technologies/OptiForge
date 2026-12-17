@@ -4,7 +4,9 @@ import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
 import { Wrench, CheckCircle, Clock, AlertTriangle, TrendingUp, Calendar, Users, Eye, Plus, Edit, Upload, Package, Link, FileText, Download } from 'lucide-react';
+import { AttachmentsService } from '@/services/attachments.service';
 import {
+ INSTALLATION_PHOTO_ENTITY,
  AddInstallationActivityModal,
  EditInstallationActivityModal,
  UpdateProgressModal,
@@ -183,11 +185,19 @@ export default function InstallationTrackingPage() {
   () => { setShowProgressModal(false); setSelectedActivity(null); },
  );
 
- const handleUploadPhotos = (_files: FileList) => {
-  // NEEDS BACKEND: no photo-upload endpoint for installation activities; multipart upload must be server-side.
-  alert('Photo upload is not available yet.');
-  setShowPhotosModal(false);
-  setSelectedActivity(null);
+ // Photos are stored as attachments of the activity; the activity keeps the count.
+ const handleUploadPhotos = (files: FileList) => {
+  const activity = selectedActivity!;
+  return runSave(
+   async () => {
+    for (const file of Array.from(files)) {
+     await AttachmentsService.upload(file, INSTALLATION_PHOTO_ENTITY, activity.id);
+    }
+    const stored = await AttachmentsService.list(INSTALLATION_PHOTO_ENTITY, activity.id);
+    return updateSelected({ photos: stored.length });
+   },
+   () => { setShowPhotosModal(false); setSelectedActivity(null); },
+  );
  };
 
  const handleMarkSafety = (data: any) => runSave(

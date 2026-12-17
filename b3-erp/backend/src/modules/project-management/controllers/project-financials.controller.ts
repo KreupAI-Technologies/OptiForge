@@ -5,9 +5,15 @@ import { ProjectFinancialsService } from '../services/project-financials.service
 export class ProjectFinancialsController {
     constructor(private readonly financialsService: ProjectFinancialsService) { }
 
+    /** ?transactions=all lists every transaction (up to 500) instead of the latest five. */
     @Get(':projectId/financials')
-    async getFinancials(@Param('projectId') projectId: string) {
-        const breakdown = await this.financialsService.getFinancialBreakdown(projectId);
+    async getFinancials(
+        @Param('projectId') projectId: string,
+        @Query('transactions') transactions?: string,
+    ) {
+        const breakdown = await this.financialsService.getFinancialBreakdown(projectId, {
+            allTransactions: transactions === 'all',
+        });
         return {
             success: true,
             data: breakdown

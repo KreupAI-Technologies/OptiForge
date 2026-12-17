@@ -199,13 +199,31 @@ describePg('After-sales installations', () => {
         teamLeaderName: 'Ravi',
       }),
     ]);
+    // Started and completed through the old service: its own field names for the times.
+    await ds.query(`INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.installations', 'INSTALL-000010', $1, $2)`, [
+      A,
+      JSON.stringify({
+        installationNumber: 'INS-2025-00010',
+        customerName: 'Harbour Grill',
+        installationAddress: 'MG Road',
+        equipmentModel: 'Chiller',
+        status: 'completed',
+        actualStartDate: '2025-03-02T09:00:00.000Z',
+        actualCompletionDate: '2025-03-03T17:30:00.000Z',
+      }),
+    ]);
     const qr = ds.createQueryRunner();
     await new InstallationsTable1797470300000().up(qr);
     await qr.release();
     const [row] = await desk(() => inst.findAll({ search: 'INS-2025-00009' }));
     expect(row).toMatchObject({ status: 'scheduled', totalItems: 2, leadTechnician: 'Ravi', overdue: true });
     expect(row.equipmentItems[0]).toMatchObject({ productName: 'Tandoor', quantity: 2 });
+    const [done] = await desk(() => inst.findAll({ search: 'INS-2025-00010' }));
+    expect(done.status).toBe('completed');
+    expect(done.actualStartDate).not.toBeNull();
+    expect(done.actualEndDate).not.toBeNull();
+    // The source documents stay as an archive.
     const left = await ds.query(`SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.installations'`);
-    expect(left[0].n).toBe(0);
+    expect(left[0].n).toBe(2);
   });
 });

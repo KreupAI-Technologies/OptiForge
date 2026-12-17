@@ -73,7 +73,7 @@ export default function TechniciansAnalyticsPage() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedTechnician, setSelectedTechnician] = useState<Technician | null>(null);
 
-  const regions = ['Mumbai', 'Pune', 'Bangalore', 'Delhi', 'Chennai', 'Ahmedabad', 'Hyderabad', 'Kolkata', 'Lucknow'];
+  const regions = useMemo(() => Array.from(new Set(mockTechnicians.map((t) => t.region).filter(Boolean))).sort(), [mockTechnicians]);
 
   const filteredTechnicians = useMemo(() => {
     let filtered = mockTechnicians.filter(tech => {
@@ -260,7 +260,7 @@ export default function TechniciansAnalyticsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Status</label>
               <select
@@ -303,13 +303,6 @@ export default function TechniciansAnalyticsPage() {
             </div>
 
             <div></div>
-
-            <div className="flex items-end">
-              <button className="w-full bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                <Filter className="h-4 w-4" />
-                Apply
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -638,7 +631,18 @@ export default function TechniciansAnalyticsPage() {
               <button onClick={() => setShowDetailsModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
                 Close
               </button>
-              <button className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
+              <button
+                onClick={() =>
+                  exportToCsv(`technician-${selectedTechnician.employeeId || selectedTechnician.id}`, [
+                    {
+                      ...selectedTechnician,
+                      specializations: selectedTechnician.specializations.join('; '),
+                      certifications: selectedTechnician.certifications.join('; '),
+                    },
+                  ])
+                }
+                className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
+              >
                 <Download className="h-4 w-4" />
                 Export Profile
               </button>

@@ -83,7 +83,7 @@ export class PayrollSalaryRevisionService {
     data: Partial<PayrollSalaryRevision>,
   ): Promise<PayrollSalaryRevision> {
     const entity = await this.findOne(id);
-    if (entity.category === 'revision') {
+    if (entity.category === 'revision' || (data?.category ?? entity.category) === 'revision') {
       throw new BadRequestException('Salary revisions change through propose, approve, cancel and implement');
     }
     Object.assign(entity, data);

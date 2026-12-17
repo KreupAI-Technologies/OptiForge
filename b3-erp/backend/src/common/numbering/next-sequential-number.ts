@@ -9,6 +9,17 @@ export interface SequentialNumberOptions {
 }
 
 /**
+ * Takes a transaction-scoped Postgres advisory lock on `key`: a second caller
+ * with the same key waits until the first transaction commits or rolls back.
+ * Must run inside a transaction (the lock ends with it). Used to serialize
+ * check-then-insert work that has no row to lock (number series, seeding a
+ * list once, reserving a vehicle).
+ */
+export async function advisoryTransactionLock(manager: EntityManager, key: string): Promise<void> {
+  await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [key]);
+}
+
+/**
  * Allocates the next number in a series like `JE-2026-000042`, safely.
  *
  * The old pattern (`count(*) + 1`, outside the caller's transaction) gave two
@@ -45,7 +56,7 @@ export async function nextSequentialNumber<T extends ObjectLiteral>(
   const companyId = companyCol ? (TenantContext.companyId() ?? null) : null;
   const series = `${meta.tableName}.${col.databaseName}:${prefix}:${companyId ?? ''}`;
 
-  await manager.query('SELECT pg_advisory_xact_lock(hashtext($1))', [series]);
+  await advisoryTransactionLock(manager, series);
 
   // Only rows whose tail after the prefix is all digits count, so a manually
   // keyed `JE-2026-OPENING` can't break the series.

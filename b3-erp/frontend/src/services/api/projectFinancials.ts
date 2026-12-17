@@ -8,73 +8,39 @@ export interface IoEData {
     budget: number;
 }
 
-// Mock data for fallback
-const mockFinancialsData: IoEData = {
-    totalExpenditure: 4500000,
-    totalIncome: 5200000,
-    margin: 700000,
-    financialStatus: 'Healthy',
-    budget: 6000000,
-};
+// The backend controller is mounted at api/project-management under the
+// api/v1 prefix, hence the /api in front of these paths.
+const BASE = '/api/project-management';
 
+/** Project income and expenditure (backend: ProjectFinancialsController). Errors propagate. */
 export const projectFinancialsApi = {
-    getFinancials: async (projectId: string) => {
-        try {
-            const response = await apiClient.get<IoEData>(`/project-management/${projectId}/financials`);
-            if (response.data) {
-                return { success: true, data: response.data };
-            }
-            return { success: true, data: mockFinancialsData };
-        } catch (error) {
-            console.warn('API error fetching financials, using mock data:', error);
-            return { success: true, data: mockFinancialsData };
-        }
+    /** allTransactions: every transaction instead of the latest five. */
+    getFinancials: async (projectId: string, opts: { allTransactions?: boolean } = {}) => {
+        const query = opts.allTransactions ? '?transactions=all' : '';
+        const response = await apiClient.get<any>(`${BASE}/${encodeURIComponent(projectId)}/financials${query}`);
+        return { success: true, data: response.data };
     },
 
     trackExpense: async (projectId: string, amount: number, category: string, description: string) => {
-        try {
-            const response = await apiClient.post(`/project-management/${projectId}/financials/expense`, {
-                amount,
-                category,
-                description,
-            });
-            return { success: true, data: response.data };
-        } catch (error) {
-            console.warn('API error tracking expense, using mock data:', error);
-            return {
-                success: true,
-                data: { id: 'exp-' + Date.now(), amount, category, description }
-            };
-        }
+        const response = await apiClient.post(`${BASE}/${encodeURIComponent(projectId)}/financials/expense`, {
+            amount,
+            category,
+            description,
+        });
+        return { success: true, data: response.data };
     },
 
     trackIncome: async (projectId: string, amount: number, source: string, description: string) => {
-        try {
-            const response = await apiClient.post(`/project-management/${projectId}/financials/income`, {
-                amount,
-                source,
-                description,
-            });
-            return { success: true, data: response.data };
-        } catch (error) {
-            console.warn('API error tracking income, using mock data:', error);
-            return {
-                success: true,
-                data: { id: 'inc-' + Date.now(), amount, source, description }
-            };
-        }
+        const response = await apiClient.post(`${BASE}/${encodeURIComponent(projectId)}/financials/income`, {
+            amount,
+            source,
+            description,
+        });
+        return { success: true, data: response.data };
     },
 
     calculateIoE: async (projectId: string) => {
-        try {
-            const response = await apiClient.get<IoEData>(`/project-management/${projectId}/financials/ioe`);
-            if (response.data) {
-                return { success: true, data: response.data };
-            }
-            return { success: true, data: mockFinancialsData };
-        } catch (error) {
-            console.warn('API error calculating IoE, using mock data:', error);
-            return { success: true, data: mockFinancialsData };
-        }
+        const response = await apiClient.get<IoEData>(`${BASE}/${encodeURIComponent(projectId)}/financials/ioe`);
+        return { success: true, data: response.data };
     },
 };

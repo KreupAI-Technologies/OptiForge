@@ -103,4 +103,34 @@ describePg('MRP run on a real PostgreSQL', () => {
     expect(await ds.getRepository(PlannedOrder).count({ where: { status: 'planned' } })).toBe(1);
     expect(await ds.getRepository(MaterialRequirement).count()).toBe(2);
   });
+
+  it('nets firmed planned orders so a rerun does not suggest them again', async () => {
+    const screwOrder = await ds.getRepository(PlannedOrder).findOneOrFail({ where: { itemCode: 'SCREW', status: 'planned' } });
+    await ds.getRepository(PlannedOrder).update(screwOrder.id, { status: 'firmed' });
+
+    const run = await svc.create({});
+    await svc.execute(run.id);
+    const screw = await ds.getRepository(MaterialRequirement).findOneOrFail({ where: { mrpRunId: run.id, itemCode: 'SCREW' } });
+    expect(Number(screw.scheduledReceipts)).toBe(24);
+    expect(Number(screw.netRequirement)).toBe(0);
+    expect(await ds.getRepository(PlannedOrder).count({ where: { mrpRunId: run.id } })).toBe(0);
+    expect(await ds.getRepository(ShortageRecord).count({ where: { mrpRunId: run.id } })).toBe(0);
+    expect(await ds.getRepository(PlannedOrder).count({ where: { itemCode: 'SCREW' } })).toBe(1);
+  });
+
+  it('suggests production for manufactured parts and nothing for customer-provided material', async () => {
+    const PANEL = '55555555-5555-5555-5555-555555555555';
+    const GLASS = '66666666-6666-6666-6666-666666666666';
+    await ds.getRepository(BOMItem).save([
+      { bomId: BOM_ID, itemId: PANEL, itemCode: 'PANEL', itemName: 'Side panel', uom: 'PCS', quantity: 2, netQuantity: 2, supplyType: 'Manufacture' },
+      { bomId: BOM_ID, itemId: GLASS, itemCode: 'GLASS', itemName: 'Door glass', uom: 'PCS', quantity: 1, netQuantity: 1, supplyType: 'Customer Provided' },
+    ] as any);
+
+    const run = await svc.create({});
+    await svc.execute(run.id);
+    const orders = await ds.getRepository(PlannedOrder).find({ where: { mrpRunId: run.id } });
+    expect(orders.map((o) => [o.itemCode, o.orderType, Number(o.quantity)])).toEqual([['PANEL', 'production', 16]]);
+    const shortages = await ds.getRepository(ShortageRecord).find({ where: { mrpRunId: run.id }, order: { itemCode: 'ASC' } });
+    expect(shortages.map((x) => x.itemCode)).toEqual(['GLASS', 'PANEL']);
+  });
 });

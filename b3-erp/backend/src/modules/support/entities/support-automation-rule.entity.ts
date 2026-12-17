@@ -28,18 +28,20 @@ export class SupportAutomationRule {
   @Column({ type: 'text', nullable: true })
   description: string;
 
-  // Trigger definition: { type, conditions: string[] }
+  // Trigger definition: { type, conditions: readable lines, criteria: what the engine checks }
   @Column({ type: 'json', nullable: true })
   trigger: {
     type: string;
     conditions: string[];
+    criteria?: Array<{ field: string; operator: string; value: string }>;
   };
 
-  // Action list: [{ type, details }]
+  // Action list: [{ type, details, value }] — value is what the engine applies
   @Column({ type: 'json', nullable: true })
   actions: {
     type: string;
     details: string;
+    value?: string;
   }[];
 
   @Column({ type: 'int', default: 100 })

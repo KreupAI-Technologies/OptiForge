@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import {
   computeMaterialRequirements,
+  mrpSupplyType,
   shortageSeverity,
 } from '../../../src/modules/production/services/mrp-engine';
 import { resequence } from '../../../src/modules/production/services/schedule-sequencing';
@@ -44,6 +45,23 @@ describe('GAP-23 production planning wiring', () => {
       expect(a.pegging.map((p) => p.workOrderId)).toEqual(['WO-1', 'WO-2']);
       expect(b.grossRequirement).toBe(5);
       expect(b.netRequirement).toBe(7); // 5 + safety 2 - 0 on hand
+    });
+
+    it('nets scheduled receipts and keeps the BOM line supply type', () => {
+      const [a] = computeMaterialRequirements(
+        [{
+          workOrderId: 'w', workOrderNumber: 'W', itemId: 'fg', itemCode: 'FG', remainingQuantity: 10, requiredDate: day(1), bomQuantity: 1,
+          lines: [{ ...line('a', 10), supplyType: 'Manufacture' }],
+        }],
+        new Map([['a', 30]]),
+        { scheduledReceipts: new Map([['a', 50]]) },
+      );
+      expect(a.scheduledReceipts).toBe(50);
+      expect(a.netRequirement).toBe(20); // 100 - 30 on hand - 50 firmed
+      expect(a.supplyType).toBe('production');
+      expect(mrpSupplyType('Customer Provided')).toBe('customer_provided');
+      expect(mrpSupplyType('Transfer')).toBe('transfer');
+      expect(mrpSupplyType(undefined)).toBe('purchase');
     });
 
     it('skips orders with nothing left to produce', () => {

@@ -9,6 +9,7 @@ import { fetchReportRows } from '@/services/reports-management.service';
 
 interface QuotationRow {
     id: string;
+    number: string;
     date: string;
     customer: string;
     value: number;
@@ -33,6 +34,7 @@ function QuotationsStatusContent() {
                 const rows = await fetchReportRows<Partial<QuotationRow>>('sales.quotations.status');
                 const mapped: QuotationRow[] = (Array.isArray(rows) ? rows : []).map((r) => ({
                     id: String(r.id ?? ''),
+                    number: String(r.number ?? r.id ?? ''),
                     date: String(r.date ?? ''),
                     customer: String(r.customer ?? ''),
                     value: Number(r.value ?? 0),
@@ -97,7 +99,7 @@ function QuotationsStatusContent() {
                                     key={quote.id}
                                     onClick={() => router.push(`/sales/quotations/${quote.id}`)}
                                 >
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{quote.id}</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{quote.number}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{quote.date}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{quote.customer}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{(quote.value / 1000).toFixed(0)}K</td>

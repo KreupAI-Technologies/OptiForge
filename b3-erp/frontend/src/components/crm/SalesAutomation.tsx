@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Zap, GitBranch, Mail, Users, FileText, DollarSign, CheckCircle2, Clock, TrendingUp, Bot, PlayCircle, Pause } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
+import { useRouter } from 'next/navigation';
 import CrmDataState from './CrmDataState';
 
 export interface AutomationRule {
@@ -37,26 +38,37 @@ export default function SalesAutomation() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('all');
+  const router = useRouter();
+  const TRIGGER_LABEL: Record<string, string> = {
+    record_created: 'When a lead is created',
+    record_updated: 'When a lead is updated',
+    field_changed: 'When a lead field changes',
+    manual: 'Run manually',
+  };
 
   useEffect(() => {
     let mounted = true;
     (async () => {
       try {
-        const res = await crmService.campaignAutomations.getAll();
+        // Lead automation rules (crm/workflow-rules), built in Workflow Automation.
+        const res = await crmService.workflowRules.getAll();
         const rows = asArray<any>(res);
-        const mapped: AutomationRule[] = rows.map((r: any) => ({
-          id: String(r.id ?? ''),
-          name: r.name ?? '',
-          trigger: r.trigger ?? r.triggerType ?? r.triggerCondition ?? '',
-          actions: Array.isArray(r.actions)
-            ? r.actions.map((a: any) => (typeof a === 'string' ? a : a?.name ?? a?.type ?? JSON.stringify(a)))
-            : [],
-          status: (r.status === 'active' || r.status === 'paused' || r.status === 'draft' ? r.status : (r.isActive === false ? 'paused' : 'active')) as AutomationRule['status'],
-          executionCount: Number(r.executionCount ?? r.runCount ?? 0),
-          successRate: Number(r.successRate ?? 0),
-          lastRun: r.lastRun ?? r.lastRunAt ?? r.updatedAt ?? '',
-          category: (r.category ?? 'follow-up') as AutomationRule['category'],
-        }));
+        const mapped: AutomationRule[] = rows.map((r: any) => {
+          const runs = Number(r.runCount ?? 0);
+          const failures = Number(r.failureCount ?? 0);
+          const field = r.trigger?.config?.field;
+          return {
+            id: String(r.id ?? ''),
+            name: r.name ?? '',
+            trigger: `${TRIGGER_LABEL[r.trigger?.type] ?? r.trigger?.type ?? ''}${field ? ` (${field})` : ''}`,
+            actions: Array.isArray(r.actions) ? r.actions.map((a: any) => String(a?.type ?? '').replace('_', ' ')) : [],
+            status: (r.status === 'active' ? 'active' : r.status === 'draft' ? 'draft' : 'paused') as AutomationRule['status'],
+            executionCount: runs,
+            successRate: runs ? Math.round(((runs - failures) / runs) * 100) : 0,
+            lastRun: r.lastRun ? new Date(r.lastRun).toLocaleString() : 'Never',
+            category: (r.category ?? 'follow-up') as AutomationRule['category'],
+          };
+        });
         if (mounted) { setRules(mapped); setError(null); }
       } catch (e) {
         if (mounted) { setRules([]); setError(e instanceof Error ? e.message : 'Failed to load automation rules'); }
@@ -80,7 +92,10 @@ export default function SalesAutomation() {
         : rule
     ));
     if (target) {
-      crmService.campaignAutomations.update(ruleId, { status: nextStatus }).catch(() => {});
+      crmService.workflowRules.update(ruleId, { status: nextStatus === 'active' ? 'active' : 'inactive' }).catch((e) => {
+        setError(e instanceof Error ? e.message : 'Could not change the rule status');
+        setRules((prev) => prev.map((r) => (r.id === ruleId ? { ...r, status: target.status } : r)));
+      });
     }
   };
 
@@ -89,8 +104,8 @@ export default function SalesAutomation() {
     activeRules: rules.filter(r => r.status === 'active').length,
     totalExecutions: rules.reduce((sum, r) => sum + r.executionCount, 0),
     avgSuccessRate: rules.length ? Math.round(rules.reduce((sum, r) => sum + r.successRate, 0) / rules.length) : 0,
-    timeSaved: 245, // hours per month
-    leadsAutoAssigned: rules[0]?.executionCount || 0
+    rulesWithErrors: rules.filter(r => r.executionCount > 0 && r.successRate < 100).length,
+    leadsAutoAssigned: rules.filter(r => r.actions.includes('assign user')).reduce((sum, r) => sum + r.executionCount, 0)
   };
 
   return (
@@ -157,8 +172,8 @@ export default function SalesAutomation() {
         <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-orange-600">Time Saved</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.timeSaved}h</p>
+              <p className="text-sm font-medium text-orange-600">Rules with errors</p>
+              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.rulesWithErrors}</p>
             </div>
             <Clock className="h-8 w-8 text-orange-600" />
           </div>
@@ -178,7 +193,10 @@ export default function SalesAutomation() {
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
         <div className="flex items-center justify-between">
-          <button className="flex items-center space-x-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors">
+          <button
+            onClick={() => router.push('/crm/advanced-features/workflow-automation?new=1')}
+            className="flex items-center space-x-2 px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
+          >
             <Zap className="h-4 w-4" />
             <span>Create New Automation</span>
           </button>

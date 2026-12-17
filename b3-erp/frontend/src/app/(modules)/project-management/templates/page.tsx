@@ -89,18 +89,32 @@ export default function ProjectTemplatesPage() {
   if (!projectName) return;
   const customer = window.prompt('Customer')?.trim();
   if (!customer) return;
+  // POST /projects requires a location and an end date.
+  const location = window.prompt('Site location')?.trim();
+  if (!location) return;
   const days = Number(String(t.estimatedDuration).match(/\d+/)?.[0] ?? 0) * (/month/i.test(t.estimatedDuration) ? 30 : /week/i.test(t.estimatedDuration) ? 7 : 1);
   const budget = Number(String(t.estimatedBudget).replace(/[^\d.]/g, '')) * (/cr/i.test(t.estimatedBudget) ? 1e7 : /l/i.test(t.estimatedBudget) ? 1e5 : 1);
   const start = new Date();
+  let endDate = days > 0 ? new Date(start.getTime() + days * 86400000).toISOString().slice(0, 10) : '';
+  if (!endDate) {
+   const suggested = new Date(start.getTime() + 90 * 86400000).toISOString().slice(0, 10);
+   endDate = window.prompt('Planned end date (YYYY-MM-DD)', suggested)?.trim() ?? '';
+   if (!endDate) return;
+   if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate) || Number.isNaN(new Date(endDate).getTime())) {
+    window.alert('Enter the end date as YYYY-MM-DD');
+    return;
+   }
+  }
   setUsingTemplate(true);
   try {
    const project = await projectPortfolioService.create({
     projectName,
     customer,
     projectType: t.projectType,
+    location,
     budget: Number.isFinite(budget) && budget > 0 ? budget : undefined,
     startDate: start.toISOString().slice(0, 10),
-    endDate: days > 0 ? new Date(start.getTime() + days * 86400000).toISOString().slice(0, 10) : undefined,
+    endDate,
    });
    await projectManagementService
     .updatePmTemplate(String(t.id), { usageCount: (t.usageCount ?? 0) + 1, lastUsed: start.toISOString().slice(0, 10) } as any)

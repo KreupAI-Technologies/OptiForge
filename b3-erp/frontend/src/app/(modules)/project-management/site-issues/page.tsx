@@ -2,6 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
+
+/** Site issue files are attachments of the issue under this entity type. */
+const SITE_ISSUE_ATTACHMENT_ENTITY = 'site_issue';
 import { AlertTriangle, CheckCircle, Clock, XCircle, TrendingUp, Calendar, Users, Eye, Plus, Download, Edit, FileText, Upload, MessageSquare, Shield } from 'lucide-react';
 import {
  ReportIssueModal,
@@ -254,10 +258,18 @@ export default function SiteIssuesPage() {
   );
  };
 
- const handleUploadAttachments = (data: any) => {
-  const count = Array.isArray(data?.files) ? data.files.length : Number(data?.attachments ?? 0);
-  updateSelectedIssue(
-   { attachments: (selectedIssue?.attachments ?? 0) + (count || 1) },
+ // Files are stored as attachments of the issue; the issue keeps the count.
+ const handleUploadAttachments = (data: { files: File[]; description: string }) => {
+  if (!selectedIssue) return;
+  const issueId = selectedIssue.id;
+  runAction(
+   async () => {
+    for (const file of data.files) {
+     await AttachmentsService.upload(file, SITE_ISSUE_ATTACHMENT_ENTITY, issueId);
+    }
+    const stored = await AttachmentsService.list(SITE_ISSUE_ATTACHMENT_ENTITY, issueId);
+    await projectManagementService.updateSiteIssue(issueId, { attachments: stored.length } as any);
+   },
    'Attachments uploaded',
    () => { setShowAttachmentsModal(false); setSelectedIssue(null); }
   );

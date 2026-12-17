@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SupportSlaSetting } from '../entities/support-sla-setting.entity';
+import { SupportEscalationRule } from '../entities/support-escalation-rule.entity';
 
 /**
  * Support desk SLA engine, driven by the company's SLA settings
@@ -9,6 +10,9 @@ import { SupportSlaSetting } from '../entities/support-sla-setting.entity';
  * resolution targets per priority, business hours, escalation thresholds
  * (percent of the resolution time) and who each level goes to. Without saved
  * settings the defaults below (the ones the settings page starts from) apply.
+ * Active escalation rules (support_escalation_rules, Support > Automation >
+ * Escalation) take precedence per level: who it goes to and, when the rule
+ * gives a percent threshold, when it fires.
  */
 export type SlaPriorityCode = 'P0' | 'P1' | 'P2' | 'P3';
 export type TicketSlaState = 'on_track' | 'at_risk' | 'breached' | 'met' | 'paused';
@@ -73,7 +77,7 @@ export interface ResolvedSla {
   resolutionMinutes: number;
   businessHoursOnly: boolean;
   /** Escalation steps: level, share of the resolution time, who it goes to. */
-  steps: Array<{ level: number; atPercent: number; escalateTo: string }>;
+  steps: Array<{ level: number; atPercent: number; escalateTo: string; ruleId?: string }>;
   businessHours: BusinessDay[];
 }
 
@@ -139,7 +143,21 @@ type EscalationRule = { level: number; escalateTo: string; active?: boolean };
 
 @Injectable()
 export class SLATrackingService {
-  constructor(@InjectRepository(SupportSlaSetting) private readonly settings: Repository<SupportSlaSetting>) {}
+  constructor(
+    @InjectRepository(SupportSlaSetting) private readonly settings: Repository<SupportSlaSetting>,
+    @InjectRepository(SupportEscalationRule) private readonly escalationRules?: Repository<SupportEscalationRule>,
+  ) {}
+
+  /** Active escalation rules, lowest level first. */
+  private async activeEscalationRules(): Promise<SupportEscalationRule[]> {
+    if (!this.escalationRules) return [];
+    return this.escalationRules.find({ where: { active: true }, order: { level: 'ASC', createdAt: 'ASC' } });
+  }
+
+  /** Count a firing of an escalation rule. */
+  async recordRuleExecution(ruleId: string) {
+    if (this.escalationRules) await this.escalationRules.increment({ id: ruleId }, 'executionCount', 1);
+  }
 
   /** The company's SLA settings, falling back to the defaults. */
   async settingsFor() {
@@ -157,19 +175,26 @@ export class SLATrackingService {
   }
 
   async resolve(priority: string): Promise<ResolvedSla> {
-    const { configs, hours, rules } = await this.settingsFor();
+    const [{ configs, hours, rules }, tableRules] = await Promise.all([this.settingsFor(), this.activeEscalationRules()]);
     const code = PRIORITY_CODE[priority] ?? 'P2';
     const c = configs.find((x) => x.priority === code) ?? DEFAULT_SLA_CONFIGS.find((x) => x.priority === code)!;
+    // Settings rules are kept even when switched off (an inactive level does not escalate);
+    // an active rule from the escalation-rules table takes precedence for its level.
     const rule = (level: number) => rules.find((r) => Number(r.level) === level);
-    const to = (level: number) => rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1];
+    const ruleFor = (level: number) => tableRules.find((r) => Number(r.level) === level && r.escalateTo);
+    const to = (level: number) => ruleFor(level)?.escalateTo ?? (rule(level)?.escalateTo || DEFAULT_ESCALATE_TO[level - 1]);
+    const pct = (level: number, fallback: number) => {
+      const t = parseFloat(String(ruleFor(level)?.trigger?.threshold ?? ''));
+      return Number.isFinite(t) && t > 0 && t <= 100 ? t : Number(fallback);
+    };
     return {
       code,
       responseMinutes: toMinutes(c.responseTime, c.responseUnit),
       resolutionMinutes: toMinutes(c.resolutionTime, c.resolutionUnit),
       businessHoursOnly: !!c.businessHoursOnly,
       steps: [c.escalationLevel1, c.escalationLevel2, c.escalationLevel3]
-        .map((p, i) => ({ level: i + 1, atPercent: Number(p) / 100, escalateTo: to(i + 1) }))
-        .filter((s) => s.atPercent > 0 && rule(s.level)?.active !== false),
+        .map((p, i) => ({ level: i + 1, atPercent: pct(i + 1, p) / 100, escalateTo: to(i + 1), ruleId: ruleFor(i + 1)?.id }))
+        .filter((s) => s.atPercent > 0 && (!!s.ruleId || rule(s.level)?.active !== false)),
       businessHours: hours,
     };
   }

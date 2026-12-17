@@ -190,7 +190,11 @@ export class PayrollTaxDeclarationService {
     const rows = await manager.find(PayrollTaxRecord, { where: { category: 'declarations', financialYear, status: 'approved' } });
     const out = new Map<string, number>();
     for (const r of rows) {
-      if ((r.details as any)?.regime === 'old' && r.employeeId) out.set(r.employeeId, cappedTotal((r.details as any)?.verified ?? {}));
+      const det = (r.details ?? {}) as any;
+      // Only a declaration that went through verification and a separate approval counts.
+      if (det.regime !== 'old' || !r.employeeId || !det.verifiedBy || !det.approvedBy) continue;
+      if (det.verifiedBy === det.approvedBy && noSelf()) continue;
+      out.set(r.employeeId, cappedTotal(det.verified ?? {}));
     }
     return out;
   }

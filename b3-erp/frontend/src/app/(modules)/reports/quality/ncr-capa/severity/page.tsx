@@ -25,7 +25,8 @@ function NCRBySeverityContent() {
             try {
                 const raw = await fetchDomainList<any>('quality/ncr');
                 const mapped = raw.map((r: any) => ({
-                    id: r.ncrNumber ?? r.id,
+                    id: String(r.id ?? r.ncrNumber ?? ''),
+                    number: r.ncrNumber ?? r.id,
                     title: r.title ?? r.description ?? '',
                     product: r.productName ?? r.itemName ?? '',
                     raisedBy: r.raisedBy ?? r.reportedBy ?? '',
@@ -47,7 +48,7 @@ function NCRBySeverityContent() {
     }, []);
 
     const handleNCRClick = (ncrId: string) => {
-        router.push(`/quality/ncr/${ncrId}`);
+        router.push(`/quality/ncr/${encodeURIComponent(ncrId)}`);
     };
 
     const getStatusColor = (status: string) => {
@@ -126,7 +127,7 @@ function NCRBySeverityContent() {
                                     key={ncr.id}
                                     onClick={() => handleNCRClick(ncr.id)}
                                 >
-                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{ncr.id}</td>
+                                    <td className="px-4 py-3 text-sm font-medium text-blue-600">{ncr.number}</td>
                                     <td className="px-4 py-3 text-sm font-semibold">{ncr.title}</td>
                                     <td className="px-4 py-3 text-sm">{ncr.product}</td>
                                     <td className="px-4 py-3 text-sm text-gray-600">{ncr.raisedBy}</td>

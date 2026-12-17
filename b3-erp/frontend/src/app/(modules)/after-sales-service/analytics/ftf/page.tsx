@@ -74,8 +74,8 @@ export default function FTFAnalyticsPage() {
   const [selectedRecord, setSelectedRecord] = useState<FTFRecord | null>(null);
   const [selectedRegionData, setSelectedRegionData] = useState<any>(null);
 
-  const regions = ['Mumbai', 'Pune', 'Bangalore', 'Delhi', 'Chennai', 'Ahmedabad', 'Hyderabad', 'Kolkata', 'Lucknow'];
-  const categories = ['Repair', 'Maintenance'];
+  const regions = useMemo(() => Array.from(new Set(mockFTFRecords.map((r) => r.region).filter(Boolean))).sort(), [mockFTFRecords]);
+  const categories = useMemo(() => Array.from(new Set(mockFTFRecords.map((r) => r.serviceCategory).filter(Boolean))).sort(), [mockFTFRecords]);
 
   const filteredRecords = useMemo(() => {
     let filtered = mockFTFRecords.filter(record => {
@@ -276,7 +276,7 @@ export default function FTFAnalyticsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">FTF Status</label>
               <select
@@ -328,13 +328,6 @@ export default function FTFAnalyticsPage() {
                 <option value="recent">Recently Completed</option>
                 <option value="resolutionTime">Fastest Resolution</option>
               </select>
-            </div>
-
-            <div className="flex items-end">
-              <button className="w-full bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                <Filter className="h-4 w-4" />
-                Apply
-              </button>
             </div>
           </div>
         </div>
@@ -553,7 +546,10 @@ export default function FTFAnalyticsPage() {
               <button onClick={() => setShowDetailsModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
                 Close
               </button>
-              <button className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
+              <button
+                onClick={() => exportToCsv(`ftf-${selectedRecord.serviceId || selectedRecord.id}`, [{ ...selectedRecord, partsUsed: selectedRecord.partsUsed.join('; ') }])}
+                className="px-6 py-2 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2"
+              >
                 <Download className="h-4 w-4" />
                 Export Record
               </button>
@@ -647,7 +643,17 @@ export default function FTFAnalyticsPage() {
               <button onClick={() => setShowRegionModal(false)} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
                 Close
               </button>
-              <button className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2">
+              <button
+                onClick={() =>
+                  exportToCsv(
+                    `ftf-${selectedRegionData.region}`,
+                    mockFTFRecords
+                      .filter((r) => r.region === selectedRegionData.region)
+                      .map((r) => ({ ...r, partsUsed: r.partsUsed.join('; ') })),
+                  )
+                }
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center gap-2"
+              >
                 <Download className="h-4 w-4" />
                 Export Regional Report
               </button>

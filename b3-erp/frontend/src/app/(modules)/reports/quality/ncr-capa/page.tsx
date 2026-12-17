@@ -16,8 +16,8 @@ interface NCRCAPAData {
     activeCAPAs: number;
     closedNCRs: number;
     closedCAPAs: number;
-    ncrs: { number: string; issue: string; severity: string; status: string; age: number }[];
-    capas: { number: string; issue: string; progress: number; status: string }[];
+    ncrs: { id?: string; number: string; issue: string; severity: string; status: string; age: number }[];
+    capas: { id?: string; number: string; issue: string; progress: number; status: string }[];
 }
 
 const DEFAULT_DATA: NCRCAPAData = {
@@ -126,7 +126,7 @@ export default function NCRCAPAReport() {
                                 {data.ncrs.map((ncr, idx) => (
                                     <ClickableTableRow
                                         key={idx}
-                                        onClick={() => router.push(`/quality/ncr/${ncr.number}`)}
+                                        onClick={() => router.push(`/quality/ncr/${encodeURIComponent(ncr.id || ncr.number)}`)}
                                     >
                                         <td className="px-4 py-3 text-sm font-medium text-blue-600">{ncr.number}</td>
                                         <td className="px-4 py-3 text-sm">{ncr.issue}</td>
@@ -151,7 +151,7 @@ export default function NCRCAPAReport() {
                                 <div
                                     key={idx}
                                     className="border-b pb-4 last:border-0 cursor-pointer hover:bg-gray-50 p-2 rounded transition-colors"
-                                    onClick={() => router.push(`/quality/capa/${capa.number}`)}
+                                    onClick={() => router.push(`/quality/capa/${encodeURIComponent(capa.id || capa.number)}`)}
                                 >
                                     <div className="flex justify-between mb-2">
                                         <div>

@@ -6,6 +6,12 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * now a TypeORM entity), with the link to the draft sales invoice raised in
  * Finance. Copies the stored invoices over, keeping their ids; their stored
  * payments (after-sales.service-payments) are summed into amountPaid.
+ *
+ * Their stored lineItems become items (itemType amc_fee/installation_fee ->
+ * contract/other). The source documents are left in app_documents as an
+ * archive. (Databases that ran an earlier revision of this migration got
+ * empty items and had the documents deleted; 1797484000000 makes the unpaid
+ * pre-Finance invoices postable again.)
  */
 export class ServiceInvoicesTable1797470200000 implements MigrationInterface {
   name = 'ServiceInvoicesTable1797470200000';
@@ -43,7 +49,19 @@ export class ServiceInvoicesTable1797470200000 implements MigrationInterface {
         d.data->>'gstNumber', d.data->>'billingAddress',
         d.data->>'fieldServiceJobId',
         (SELECT c."id" FROM "service_contracts" c WHERE c."id" = d.data->>'contractId'),
-        '[]'::jsonb,
+        COALESCE((
+          SELECT jsonb_agg(jsonb_build_object(
+            'kind', CASE li->>'itemType' WHEN 'labor' THEN 'labor' WHEN 'parts' THEN 'parts' WHEN 'travel' THEN 'travel'
+              WHEN 'amc_fee' THEN 'contract' ELSE 'other' END,
+            'description', COALESCE(NULLIF(li->>'description', ''), li->>'itemType', 'Item'),
+            'quantity', COALESCE((li->>'quantity')::numeric, 1),
+            'unitPrice', COALESCE((li->>'unitPrice')::numeric, 0),
+            'amount', COALESCE((li->>'amount')::numeric,
+              round(COALESCE((li->>'quantity')::numeric, 1) * COALESCE((li->>'unitPrice')::numeric, 0), 2))
+          ) ORDER BY o)
+          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(d.data->'lineItems') = 'array' THEN d.data->'lineItems' ELSE '[]'::jsonb END)
+            WITH ORDINALITY AS e(li, o)
+        ), '[]'::jsonb),
         (d.data->>'laborCharges')::numeric, (d.data->>'partsCharges')::numeric,
         (d.data->>'travelCharges')::numeric, (d.data->>'otherCharges')::numeric,
         COALESCE((d.data->>'subtotal')::numeric, (d.data->>'totalAmount')::numeric, 0),
@@ -68,9 +86,6 @@ export class ServiceInvoicesTable1797470200000 implements MigrationInterface {
       "paymentStatus" = CASE WHEN COALESCE("amountPaid", 0) >= "grandTotal" AND "grandTotal" > 0 THEN 'paid'
         WHEN COALESCE("amountPaid", 0) > 0 THEN 'partial' ELSE 'pending' END
       WHERE "balanceDue" IS NULL`);
-    await q.query(
-      `DELETE FROM "app_documents" WHERE "collection" IN ('after-sales.service-invoices', 'after-sales.service-payments') AND "companyId" IS NOT NULL`,
-    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

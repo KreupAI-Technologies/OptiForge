@@ -97,7 +97,7 @@ export class ProjectFinancialsService {
      * exposes per-category sub-totals, a monthly income/expense trend and recent transactions.
      * All values are derived from existing rows only; missing data degrades to 0 / [].
      */
-    async getFinancialBreakdown(projectId: string): Promise<{
+    async getFinancialBreakdown(projectId: string, opts: { allTransactions?: boolean } = {}): Promise<{
         budget: number;
         totalIncome: number;
         totalExpenditure: number;
@@ -219,7 +219,7 @@ export class ProjectFinancialsService {
 
         const recentTransactions = txns
             .sort((a, b) => b.sortDate - a.sortDate)
-            .slice(0, 5)
+            .slice(0, opts.allTransactions ? 500 : 5)
             .map(({ sortDate, ...rest }) => rest);
 
         return {

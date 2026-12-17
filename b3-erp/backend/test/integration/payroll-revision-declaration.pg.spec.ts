@@ -18,8 +18,7 @@ import { computeSlip, PayrollService } from '../../src/modules/hr/services/payro
 import { PayrollSalaryRevisionService } from '../../src/modules/hr/services/payroll-salary-revision.service';
 import { financialYearOf, PayrollTaxDeclarationService } from '../../src/modules/hr/services/payroll-tax-declaration.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
-import { LoanService } from '../../src/modules/hr/services/loan.service';
-import { AdvanceService } from '../../src/modules/hr/services/advance.service';
+import { PayrollTaxRecordService } from '../../src/modules/hr/services/payroll-tax-record.service';
 
 /**
  * GAP-23 payroll: a salary revision is proposed, approved by someone else
@@ -93,8 +92,6 @@ describePg('Salary revisions and tax declarations', () => {
       ds,
       new LedgerPostingService(new PostingAccountsService(ds.getRepository(PostingAccount)), journals),
       prisma,
-      new LoanService(prisma),
-      new AdvanceService(prisma),
     );
     revisions = new PayrollSalaryRevisionService(ds.getRepository(PayrollSalaryRevision));
     declarations = new PayrollTaxDeclarationService(ds.getRepository(PayrollTaxRecord));
@@ -140,6 +137,11 @@ describePg('Salary revisions and tax declarations', () => {
     await expect(as('hr', () => revisions.approve(r.id))).rejects.toThrow(/proposed a revision/);
     await as('head', () => revisions.approve(r.id));
     await expect(as('hr', () => revisions.update(r.id, { status: 'implemented' } as any))).rejects.toThrow(/propose, approve/);
+    // Another category cannot be turned into a revision through the generic update.
+    const other = await as('hr', () => revisions.create({ category: 'increment-arrears', employeeId: r.employeeId } as any));
+    await expect(
+      as('hr', () => revisions.update(other.id, { category: 'revision', status: 'approved' } as any)),
+    ).rejects.toThrow(/propose, approve/);
     const done = await as('hr', () => revisions.implement(r.id));
     expect(done.status).toBe('implemented');
     expect((done.details as any).letterNumber).toMatch(/^INC\/\d{4}\/0001$/);
@@ -181,6 +183,16 @@ describePg('Salary revisions and tax declarations', () => {
     await expect(
       as('emp', () => declarations.save({ employeeId: e.id, financialYear: fy, regime: 'old', declared: { '80C': 1 } })),
     ).rejects.toThrow(/no longer be edited/);
+    // The generic tax-record endpoints cannot write declarations.
+    const records = new PayrollTaxRecordService(ds.getRepository(PayrollTaxRecord));
+    await expect(
+      as('hr', () => records.create({ category: 'declarations', status: 'approved', employeeId: e.id, financialYear: fy } as any)),
+    ).rejects.toThrow(/declaration workflow/);
+    await expect(as('hr', () => records.update(d.id, { amount: 999999 } as any))).rejects.toThrow(/declaration workflow/);
+    const form16 = await as('hr', () => records.create({ category: 'form16', employeeId: e.id, financialYear: fy } as any));
+    await expect(
+      as('hr', () => records.update(form16.id, { category: 'declarations', status: 'approved' } as any)),
+    ).rejects.toThrow(/declaration workflow/);
 
     const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const run = await as('hr', () =>

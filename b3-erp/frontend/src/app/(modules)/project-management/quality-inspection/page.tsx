@@ -3,6 +3,10 @@
 import { useState, useEffect } from 'react';
 import { projectManagementService } from '@/services/ProjectManagementService';
 import { exportToCsv } from '@/lib/export';
+import { AttachmentsService } from '@/services/attachments.service';
+
+/** Inspection photos are attachments of the inspection under this entity type. */
+const QUALITY_INSPECTION_PHOTO_ENTITY = 'quality_inspection';
 import {
  apiErrorMessage,
  downloadInspectionReport,
@@ -202,8 +206,21 @@ export default function QualityInspectionPage() {
  const handleAssignInspector = (data: any) => saveInspection(data, () => setShowAssignModal(false), 'update');
  const handleAddItem = (data: any) => saveInspection(data, () => setShowAddItemModal(false), 'update');
  const handleScheduleReInspection = (data: any) => saveInspection(data, () => setShowReInspectionModal(false), 'create');
- // NEEDS BACKEND: no photo-upload or PDF report endpoint yet — these remain client-only.
- const handleUploadPhotos = (_data: any) => { setShowPhotosModal(false); setSelectedInspection(null); };
+ // Photos are stored as attachments of the inspection; the inspection
+ // keeps the count.
+ const handleUploadPhotos = async (data: { files: File[]; category: string }) => {
+  if (!selectedInspection) return;
+  const id = String((selectedInspection as any).id);
+  try {
+   for (const file of data.files) {
+    await AttachmentsService.upload(file, QUALITY_INSPECTION_PHOTO_ENTITY, id);
+   }
+   const stored = await AttachmentsService.list(QUALITY_INSPECTION_PHOTO_ENTITY, id);
+   await saveInspection({ photos: stored.length }, () => setShowPhotosModal(false), 'update');
+  } catch (err) {
+   alert(err instanceof Error ? err.message : 'Failed to upload the photos');
+  }
+ };
  const handleGenerateReport = (_data: any) => {
   const targets = selectedInspection ? [selectedInspection] : filteredInspections;
   targets.forEach((i) => downloadInspectionReport(i as any));

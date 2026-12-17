@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, ObjectLiteral, Repository } from 'typeorm';
+import { advisoryTransactionLock } from '../../../common/numbering';
 import { DispatchRecord, DispatchStatus } from '../entities/dispatch-record.entity';
 import { SiteReadiness, ReadinessStatus } from '../entities/site-readiness.entity';
 import { InstallationTask, InstallationStatus } from '../entities/installation-task.entity';
@@ -45,6 +46,54 @@ export const STANDARD_INSTALLATION_TASKS: string[] = [
     'Final Inspection',
 ];
 
+/** workDone prefix of the report confirmAttendance records; it carries no measured progress. */
+export const ATTENDANCE_REPORT_PREFIX = 'Site attendance confirmed';
+const isAttendanceOnly = (r: DailyInstallReport) => (r.workDone ?? '').startsWith(ATTENDANCE_REPORT_PREFIX);
+
+/**
+ * Seeds a project's standard list once, even when two first requests race (the
+ * field page loads from an effect, so a double mount is enough): a
+ * transaction-scoped advisory lock on (list, project) serializes the
+ * check-then-insert, and the loser sees the winner's rows.
+ */
+export async function seedProjectListOnce<T extends ObjectLiteral>(
+    manager: EntityManager,
+    entity: new () => T,
+    projectId: string,
+    order: Record<string, 'ASC' | 'DESC'>,
+    build: () => Array<Partial<T>>,
+): Promise<T[]> {
+    const where = { projectId } as any;
+    const existing = await manager.getRepository(entity).find({ where, order: order as any });
+    if (existing.length > 0) return existing;
+    return manager.transaction(async (m) => {
+        const repo = m.getRepository(entity);
+        await advisoryTransactionLock(m, `${repo.metadata.tableName}:seed:${projectId}`);
+        const again = await repo.find({ where, order: order as any });
+        if (again.length > 0) return again;
+        // now() is fixed for the whole transaction, so give each row its own
+        // createdAt to keep the list order on later reads.
+        const base = Date.now();
+        const hasCreatedAt = !!repo.metadata.findColumnWithPropertyName('createdAt');
+        const rows = build().map((row, i) =>
+            repo.create((hasCreatedAt ? { ...row, createdAt: new Date(base + i) } : row) as any),
+        );
+        return repo.save(rows as any) as Promise<T[]>;
+    });
+}
+
+/** The project's handover checklist, seeding the 8 standard steps on first access. */
+export function seedHandoverChecklist(manager: EntityManager, projectId: string): Promise<HandoverChecklistStep[]> {
+    return seedProjectListOnce(manager, HandoverChecklistStep, projectId, { stepNo: 'ASC' }, () =>
+        STANDARD_HANDOVER_STEPS.map((step) => ({
+            projectId,
+            stepNo: step.stepNo,
+            title: step.title,
+            status: HandoverStepStatus.PENDING,
+        })),
+    );
+}
+
 const currentUser = (): string | undefined => TenantContext.current()?.username ?? TenantContext.current()?.userId;
 
 @Injectable()
@@ -72,12 +121,9 @@ export class LogisticsInstallationService {
 
     /** Read a project's site-readiness checks, seeding the standard list on first access. */
     async getReadiness(projectId: string): Promise<SiteReadiness[]> {
-        const existing = await this.readinessRepository.find({ where: { projectId }, order: { createdAt: 'ASC' } });
-        if (existing.length > 0) return existing;
-        const seeded = STANDARD_READINESS_CHECKS.map((item) =>
-            this.readinessRepository.create({ projectId, item, status: ReadinessStatus.WAITING }),
+        return seedProjectListOnce(this.readinessRepository.manager, SiteReadiness, projectId, { createdAt: 'ASC' }, () =>
+            STANDARD_READINESS_CHECKS.map((item) => ({ projectId, item, status: ReadinessStatus.WAITING })),
         );
-        return this.readinessRepository.save(seeded);
     }
 
     async addReadinessCheck(projectId: string, data: { item: string; notes?: string }): Promise<SiteReadiness> {
@@ -122,19 +168,25 @@ export class LogisticsInstallationService {
         return this.dailyReportRepository.save(
             this.dailyReportRepository.create({
                 projectId,
-                workDone: `Site attendance confirmed by ${currentUser() ?? 'installer team'}; all ${checks.length} readiness checks verified.${note ? ' ' + note : ''}`,
+                workDone: `${ATTENDANCE_REPORT_PREFIX} by ${currentUser() ?? 'installer team'}; all ${checks.length} readiness checks verified.${note ? ' ' + note : ''}`,
                 manpowerCount: data.manpowerCount ?? team,
+                // Informational only: getProgressSummary skips attendance
+                // reports, so this never overrides measured progress.
                 overallProgress: await this.latestProgress(projectId),
             }),
         );
     }
 
+    /** The latest measured progress: the newest non-attendance report, else the task average. */
     private async latestProgress(projectId: string): Promise<number> {
-        const last = await this.dailyReportRepository.findOne({
-            where: { projectId },
-            order: { reportDate: 'DESC', createdAt: 'DESC' },
-        });
-        return last ? Number(last.overallProgress || 0) : 0;
+        const [reports, tasks] = await Promise.all([
+            this.dailyReportRepository.find({ where: { projectId }, order: { reportDate: 'DESC', createdAt: 'DESC' } }),
+            this.installationRepository.find({ where: { projectId } }),
+        ]);
+        const last = reports.find((r) => !isAttendanceOnly(r));
+        if (last) return Number(last.overallProgress || 0);
+        if (!tasks.length) return 0;
+        return Math.round((tasks.reduce((sum, t) => sum + Number(t.progress || 0), 0) / tasks.length) * 100) / 100;
     }
 
     // --- Dispatch Logic ---
@@ -164,16 +216,9 @@ export class LogisticsInstallationService {
 
     /** A project's installation tasks, seeding the standard installation stages on first access. */
     async getInstallerTasks(projectId: string): Promise<InstallationTask[]> {
-        const existing = await this.installationRepository.find({ where: { projectId }, order: { createdAt: 'ASC' } });
-        if (existing.length > 0) return existing;
-        const seeded: InstallationTask[] = [];
-        // Saved one by one so createdAt keeps the stage order.
-        for (const taskName of STANDARD_INSTALLATION_TASKS) {
-            seeded.push(await this.installationRepository.save(
-                this.installationRepository.create({ projectId, taskName, status: InstallationStatus.TODO, progress: 0 }),
-            ));
-        }
-        return seeded;
+        return seedProjectListOnce(this.installationRepository.manager, InstallationTask, projectId, { createdAt: 'ASC' }, () =>
+            STANDARD_INSTALLATION_TASKS.map((taskName) => ({ projectId, taskName, status: InstallationStatus.TODO, progress: 0 })),
+        );
     }
 
     async addInstallerTask(projectId: string, data: { taskName: string; installerId?: string }): Promise<InstallationTask> {
@@ -328,21 +373,7 @@ export class LogisticsInstallationService {
 
     /** Read the 8-step handover checklist for a project, seeding it on first access. */
     async getHandoverChecklist(projectId: string): Promise<HandoverChecklistStep[]> {
-        const existing = await this.handoverRepository.find({
-            where: { projectId },
-            order: { stepNo: 'ASC' },
-        });
-        if (existing.length > 0) return existing;
-
-        const seeded = STANDARD_HANDOVER_STEPS.map((s) =>
-            this.handoverRepository.create({
-                projectId,
-                stepNo: s.stepNo,
-                title: s.title,
-                status: HandoverStepStatus.PENDING,
-            }),
-        );
-        return this.handoverRepository.save(seeded);
+        return seedHandoverChecklist(this.handoverRepository.manager, projectId);
     }
 
     /** Update a single handover-checklist step's status and/or notes. */
@@ -385,15 +416,17 @@ export class LogisticsInstallationService {
         const blockedTasks = tasks.filter((t) => t.status === InstallationStatus.BLOCKED).length;
         const todoTasks = tasks.filter((t) => t.status === InstallationStatus.TODO).length;
 
-        // Overall progress: prefer the latest reported figure, else the mean of task progress.
+        // Overall progress: prefer the latest reported figure, else the mean of
+        // task progress. Attendance confirmations carry no measured progress.
         const latestReport = reports[0];
+        const latestMeasured = reports.find((r) => !isAttendanceOnly(r));
         const taskProgressAvg =
             totalTasks > 0
                 ? tasks.reduce((sum, t) => sum + Number(t.progress || 0), 0) / totalTasks
                 : 0;
         const overallProgress =
-            latestReport && latestReport.overallProgress != null
-                ? Number(latestReport.overallProgress)
+            latestMeasured && latestMeasured.overallProgress != null
+                ? Number(latestMeasured.overallProgress)
                 : Math.round(taskProgressAvg * 100) / 100;
 
         const photosUploaded = reports.reduce(

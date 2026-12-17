@@ -202,4 +202,35 @@ describePg('Sales handover creates production work orders', () => {
     const ho = await sales(() => handovers.create({ orderId: order.id }));
     await expect(pm(() => handovers.workOrdersFor(ho.id))).rejects.toThrow(/accepted handover/);
   });
+
+  it('a failure part-way creates nothing, so the retry creates every line', async () => {
+    failNext = true;
+    const { order, accepted } = await acceptedHandover();
+    const insert = jest.spyOn(workOrders as any, 'insertWorkOrder');
+    let calls = 0;
+    insert.mockImplementation(async (...args: any[]) => {
+      if (++calls === 2) throw new Error('second line failed');
+      return (WorkOrderService.prototype as any).insertWorkOrder.apply(workOrders, args);
+    });
+    try {
+      await expect(pm(() => handovers.workOrdersFor(accepted.id))).rejects.toThrow(/second line failed/);
+    } finally {
+      insert.mockRestore();
+    }
+    expect(await pm(() => ds.getRepository(WorkOrder).countBy({ salesOrderId: order.id }))).toBe(0);
+
+    const retry = await pm(() => handovers.workOrdersFor(accepted.id));
+    expect(retry.created).toBe(true);
+    expect(retry.workOrders).toHaveLength(2);
+  });
+
+  it('concurrent generation for the same sales order creates each line once', async () => {
+    failNext = true;
+    const { order, accepted } = await acceptedHandover();
+    const results = await Promise.all([1, 2, 3].map(() => pm(() => handovers.workOrdersFor(accepted.id))));
+    expect(results.filter((r) => r.created)).toHaveLength(1);
+    expect(await pm(() => ds.getRepository(WorkOrder).countBy({ salesOrderId: order.id }))).toBe(2);
+    const ids = results.map((r) => r.workOrders.map((w) => w.id).sort().join());
+    expect(new Set(ids).size).toBe(1);
+  });
 });

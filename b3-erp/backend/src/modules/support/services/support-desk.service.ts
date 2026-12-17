@@ -398,6 +398,7 @@ export class SupportDeskService {
       if (step) {
         await this.raise(t, step.level, step.escalateTo, `${Math.round(step.atPercent * 100)}% of the resolution time used`, 'system');
         escalated.push(t.ticketNumber);
+        if (step.ruleId) await this.sla.recordRuleExecution(step.ruleId);
       }
     }
     return { checked: open.length, escalated, breachesFlagged: breaches };

@@ -1,5 +1,3 @@
 {
-  "app/(modules)/crm/advanced-features/ai-scoring/page.tsx": 2,
-  "app/(modules)/crm/advanced-features/workflow-automation/page.tsx": 1,
   "app/(modules)/crm/contracts/view/[id]/page.tsx": 1
 }
