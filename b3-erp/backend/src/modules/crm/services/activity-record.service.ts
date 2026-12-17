@@ -19,6 +19,8 @@ export class ActivityRecordService {
     status?: string;
     relatedType?: string;
     relatedId?: string;
+    contactId?: string;
+    customerId?: string;
   }): Promise<ActivityRecord[]> {
     const where: Record<string, any> = {};
     if (filters?.relatedType) where.relatedType = filters.relatedType;
@@ -26,6 +28,17 @@ export class ActivityRecordService {
     if (filters?.companyId) where.companyId = filters.companyId;
     if (filters?.type) where.type = filters.type;
     if (filters?.status) where.status = filters.status;
+    if (filters?.contactId) where.contactId = filters.contactId;
+    if (filters?.customerId) {
+      // A customer's activities: linked through customerId, or logged on the customer itself.
+      return this.repo.find({
+        where: [
+          { ...where, customerId: filters.customerId },
+          { ...where, relatedType: 'customer', relatedId: filters.customerId },
+        ],
+        order: { createdAt: 'DESC' },
+      });
+    }
     return this.repo.find({ where, order: { createdAt: 'DESC' } });
   }
 

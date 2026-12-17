@@ -84,20 +84,20 @@ export default function ActivitiesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await crmService.activities.getAll()) as any[];
+        const raw = await crmService.activityRecords.getAll();
         const list = Array.isArray(raw) ? raw : [];
         const mapped: RecentActivity[] = list.map((a) => ({
           id: String(a?.id ?? ''),
           type: normalizeType(a?.type),
           title: a?.subject ?? '',
           description: a?.description ?? '',
-          assignedTo: a?.assignedToName ?? '',
-          relatedTo: a?.customerName ?? '',
-          status: normalizeStatus(a?.status, a?.completedDate),
+          assignedTo: a?.assignedTo ?? '',
+          relatedTo: a?.relatedTo ?? a?.contactName ?? '',
+          status: normalizeStatus(a?.status, a?.completedAt ?? undefined),
           priority: normalizePriority(a?.priority),
-          dueDate: a?.dueDate ?? a?.startDate ?? a?.createdAt ?? '',
-          completedDate: a?.completedDate ?? undefined,
-          duration: a?.duration ?? undefined,
+          dueDate: a?.dueDate ?? a?.scheduledAt ?? a?.createdAt ?? '',
+          completedDate: a?.completedAt ?? undefined,
+          duration: a?.durationMinutes ?? undefined,
         }));
         if (!cancelled) setActivities(mapped);
 

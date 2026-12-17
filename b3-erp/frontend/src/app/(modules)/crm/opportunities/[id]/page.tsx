@@ -94,10 +94,10 @@ export default function OpportunityDetailPage() {
         if (!cancelled) {
           setTimeline(
             asArray(activitiesRaw).map((a: any) => ({
-              date: (a.startDate ?? a.createdAt ?? '').toString().slice(0, 10),
+              date: (a.completedAt ?? a.scheduledAt ?? a.createdAt ?? '').toString().slice(0, 10),
               type: a.type ?? a.activityType ?? 'Activity',
               description: a.description ?? a.subject ?? a.title ?? '',
-              user: a.performedByName ?? a.assignedToName ?? 'System',
+              user: a.assignedTo ?? 'System',
             })),
           )
         }

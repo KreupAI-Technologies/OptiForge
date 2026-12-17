@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Activity, Phone, Mail, Calendar, CheckCircle2, MessageSquare, FileText, Clock, TrendingUp, Users, Target, Bell } from 'lucide-react';
-import { crmService, asArray } from '@/services/crm.service';
+import { crmService, asArray, type CrmActivityRecord } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
 import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from './ActivityRecordDialog';
 
@@ -21,6 +21,9 @@ export interface Activity {
   emailOpened?: boolean;
   timestamp: string;
 }
+
+/** Statuses that mean the activity has happened (see ACTIVITY_STATUSES). */
+const DONE = new Set(['completed', 'sent', 'delivered', 'opened', 'clicked']);
 
 const activityIcons = {
   call: Phone,
@@ -55,21 +58,10 @@ export default function ActivityManagementTracking() {
   const [newActivity, setNewActivity] = useState<ActivityKind | null>(null);
 
   const saveActivity = async (data: ActivityRecordInput) => {
-    const status = data.status === 'completed' || data.status === 'sent' ? 'completed' : 'pending';
-    await crmService.activities.create({
-      type: data.type,
-      subject: data.subject,
-      description: data.description ?? undefined,
-      status,
-      priority: data.priority,
-      startDate: data.scheduledAt ?? undefined,
-      dueDate: data.dueDate ?? undefined,
-      duration: data.durationMinutes ?? undefined,
-      outcome: data.outcome ?? undefined,
-      location: data.location ?? undefined,
-      meetingLink: data.meetingLink ?? undefined,
-      assignedToName: data.assignedTo ?? undefined,
-    } as any);
+    await crmService.activityRecords.create({
+      ...data,
+      completedAt: DONE.has(data.status ?? '') ? new Date().toISOString() : null,
+    });
     setNewActivity(null);
     setReloadKey((k) => k + 1);
   };
@@ -85,23 +77,31 @@ export default function ActivityManagementTracking() {
     let mounted = true;
     (async () => {
       try {
-        const res = await crmService.activities.getAll();
-        const rows = asArray<any>(res);
-        const mapped: Activity[] = rows.map((a: any) => ({
-          id: String(a.id ?? ''),
-          type: (a.type ?? 'note') as Activity['type'],
-          subject: a.subject ?? '',
-          description: a.description ?? '',
-          relatedTo: a.customerName ?? a.relatedTo ?? '',
-          relatedType: (a.relatedType ?? (a.opportunityId ? 'opportunity' : a.contactId ? 'contact' : a.leadId ? 'lead' : 'account')) as Activity['relatedType'],
-          assignedTo: a.assignedToName ?? a.assignedTo ?? '',
-          dueDate: a.dueDate ?? a.startDate ?? '',
-          status: (a.status === 'completed' || a.status === 'pending' || a.status === 'overdue' ? a.status : (a.completedDate ? 'completed' : 'pending')) as Activity['status'],
-          duration: a.duration ?? undefined,
-          outcome: a.outcome ?? undefined,
-          emailOpened: a.emailOpened ?? undefined,
-          timestamp: a.createdAt ?? a.updatedAt ?? '',
-        }));
+        const rows = asArray<CrmActivityRecord>(await crmService.activityRecords.getAll());
+        const now = Date.now();
+        const mapped: Activity[] = rows.map((a) => {
+          const due = a.dueDate ?? a.scheduledAt ?? '';
+          const done = !!a.completedAt || DONE.has(a.status);
+          const relatedType: Activity['relatedType'] =
+            a.relatedType === 'lead' || a.relatedType === 'contact' || a.relatedType === 'opportunity'
+              ? a.relatedType
+              : 'account';
+          return {
+            id: String(a.id ?? ''),
+            type: (a.type ?? 'note') as Activity['type'],
+            subject: a.subject ?? '',
+            description: a.description ?? '',
+            relatedTo: a.relatedTo ?? a.contactName ?? '',
+            relatedType,
+            assignedTo: a.assignedTo ?? '',
+            dueDate: due,
+            status: done ? 'completed' : due && new Date(due).getTime() < now ? 'overdue' : 'pending',
+            duration: a.durationMinutes ?? undefined,
+            outcome: a.outcome ?? undefined,
+            emailOpened: a.type === 'email' ? ['opened', 'clicked'].includes(a.status) : undefined,
+            timestamp: a.createdAt ?? a.updatedAt ?? '',
+          };
+        });
         if (mounted) { setActivities(mapped); setError(null); }
       } catch (e) {
         if (mounted) { setActivities([]); setError(e instanceof Error ? e.message : 'Failed to load activities'); }
@@ -120,7 +120,7 @@ export default function ActivityManagementTracking() {
 
   const stats = {
     totalActivities: activities.length,
-    completedToday: activities.filter(a => a.status === 'completed' && a.timestamp.includes('hours')).length,
+    completedToday: activities.filter(a => a.status === 'completed' && a.timestamp.slice(0, 10) === new Date().toISOString().slice(0, 10)).length,
     pendingTasks: activities.filter(a => a.status === 'pending').length,
     overdueTasks: activities.filter(a => a.status === 'overdue').length,
     callsMade: activities.filter(a => a.type === 'call').length,

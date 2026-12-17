@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
 import { ActivityQuickEntry } from '@/components/crm/ActivityQuickEntry';
-import { crmService } from '@/services/crm.service';
+import { crmService, type CrmActivityRecord } from '@/services/crm.service';
 
 export default function ActivityQuickEntryPage() {
   const router = useRouter();
@@ -21,19 +21,29 @@ export default function ActivityQuickEntryPage() {
   }) => {
     setSubmitError(null);
     try {
-      const payload: any = {
+      const contact = activity.contact?.id ? activity.contact : null;
+      const payload: Partial<CrmActivityRecord> = {
         type: activity.type,
         // Calls, emails and notes are logged after the fact; meetings and tasks are still to do.
-        status: ['call', 'email', 'note'].includes(activity.type) ? 'completed' : 'pending',
+        status: ['call', 'email', 'note'].includes(activity.type)
+          ? 'completed'
+          : activity.type === 'meeting'
+            ? 'scheduled'
+            : 'todo',
         subject: activity.subject || activity.notes?.slice(0, 80) || `${activity.type} activity`,
         description: activity.notes || undefined,
-        contactId: activity.contact?.id || undefined,
+        contactId: contact?.id,
+        contactName: contact?.name || undefined,
+        relatedType: contact ? 'contact' : undefined,
+        relatedId: contact?.id,
+        relatedTo: contact ? contact.company || contact.name : undefined,
         outcome: activity.outcome || undefined,
         // The entry's call timer counts seconds; activities store minutes.
-        duration: activity.duration ? Math.max(1, Math.round(activity.duration / 60)) : undefined,
-        startDate: activity.scheduledDate ? activity.scheduledDate.toISOString() : undefined,
+        durationMinutes: activity.duration ? Math.max(1, Math.round(activity.duration / 60)) : undefined,
+        scheduledAt: activity.scheduledDate ? activity.scheduledDate.toISOString() : undefined,
+        completedAt: ['call', 'email', 'note'].includes(activity.type) ? new Date().toISOString() : undefined,
       };
-      const saved = await crmService.activities.create(payload);
+      const saved = await crmService.activityRecords.create(payload);
       return { id: saved?.id };
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save activity. Please try again.');

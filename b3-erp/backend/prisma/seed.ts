@@ -1757,10 +1757,22 @@ async function main() {
         },
     ];
 
-    for (const activity of crmActivities) {
-        await prisma.crmActivity.create({
-            data: activity
-        });
+    // Activities live in the TypeORM table crm_activity_records (the Prisma
+    // CrmActivity model was retired); written with SQL since Prisma has no model for it.
+    for (const a of crmActivities as Array<Record<string, any>>) {
+        const relatedType = a.opportunityId ? 'opportunity' : a.contactId ? 'contact' : null;
+        const relatedId = a.opportunityId ?? a.contactId ?? null;
+        await prisma.$executeRaw`
+            INSERT INTO crm_activity_records
+                ("companyId", type, subject, description, status, priority, "dueDate", "completedAt",
+                 outcome, "relatedType", "relatedId", "contactId", "assignedTo")
+            SELECT ${a.companyId}::varchar, ${a.type}::varchar, ${a.subject}::varchar, ${a.description ?? null}::text,
+                   ${a.status}::varchar, ${a.priority}::varchar, ${a.dueDate ?? null}::timestamp,
+                   ${a.completedDate ?? null}::timestamp, ${a.outcome ?? null}::varchar, ${relatedType}::varchar,
+                   ${relatedId}::varchar, ${a.contactId ?? null}::varchar, ${a.assignedTo ?? null}::varchar
+            WHERE NOT EXISTS (
+                SELECT 1 FROM crm_activity_records WHERE "companyId" = ${a.companyId}::varchar AND subject = ${a.subject}::varchar
+            )`;
     }
 
     // CRM Campaigns

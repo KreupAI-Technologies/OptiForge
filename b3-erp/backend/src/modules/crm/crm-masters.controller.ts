@@ -121,59 +121,7 @@ export class CrmMastersController {
         return this.crmMastersService.deleteOpportunity(id);
     }
 
-    // ===========================
-    // ACTIVITIES
-    // ===========================
-
-    @Get('activities')
-    async findAllActivities(
-        @Query('companyId') companyId?: string,
-        @Query('search') search?: string,
-        @Query('type') type?: string,
-        @Query('status') status?: string,
-        @Query('assignedToId') assignedToId?: string,
-        @Query('leadId') leadId?: string,
-        @Query('contactId') contactId?: string,
-        @Query('opportunityId') opportunityId?: string,
-    ) {
-        return this.crmMastersService.findAllActivities(
-            companyId || DEFAULT_COMPANY_ID,
-            { search, type, status, assignedToId, leadId, contactId, opportunityId }
-        );
-    }
-
-    @Get('activities/stats')
-    async getActivityStats(@Query('companyId') companyId?: string) {
-        return this.crmMastersService.getActivityStats(companyId || DEFAULT_COMPANY_ID);
-    }
-
-    @Get('activities/:id')
-    async findActivityById(@Param('id') id: string) {
-        return this.crmMastersService.findActivityById(id);
-    }
-
-    @Post('activities')
-    @HttpCode(HttpStatus.CREATED)
-    async createActivity(@Body(new PrismaBodyPipe('CrmActivity')) data: any) {
-        if (!data.companyId) data.companyId = DEFAULT_COMPANY_ID;
-        return this.crmMastersService.createActivity(data);
-    }
-
-    @Put('activities/:id')
-    async updateActivity(@Param('id') id: string, @Body(new PrismaBodyPipe('CrmActivity')) data: any) {
-        return this.crmMastersService.updateActivity(id, data);
-    }
-
-    @Post('activities/:id/complete')
-    async completeActivity(@Param('id') id: string) {
-        return this.crmMastersService.completeActivity(id);
-    }
-
-    @Delete('activities/:id')
-    @HttpCode(HttpStatus.NO_CONTENT)
-    async deleteActivity(@Param('id') id: string) {
-        return this.crmMastersService.deleteActivity(id);
-    }
+    // Activities: crm/activity-records (ActivityRecordController).
 
     // ===========================
     // CAMPAIGNS

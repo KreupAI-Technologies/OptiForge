@@ -25,8 +25,10 @@ export class ActivityRecordController {
     @Query('status') status?: string,
     @Query('relatedType') relatedType?: string,
     @Query('relatedId') relatedId?: string,
+    @Query('contactId') contactId?: string,
+    @Query('customerId') customerId?: string,
   ) {
-    return this.service.findAll({ companyId, type, status, relatedType, relatedId });
+    return this.service.findAll({ companyId, type, status, relatedType, relatedId, contactId, customerId });
   }
 
   @Get(':id')

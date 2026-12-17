@@ -134,40 +134,45 @@ export interface CrmOpportunity {
   updatedAt: string;
 }
 
-export interface CrmActivity {
+/** A CRM activity (crm_activity_records): call, email, meeting, task or note. */
+export interface CrmActivityRecord {
   id: string;
-  activityNumber?: string;
+  companyId?: string | null;
   type: string;
   subject: string;
-  description?: string;
+  description?: string | null;
   status: string;
   priority: string;
-  startDate?: string;
-  endDate?: string;
-  dueDate?: string;
-  completedDate?: string;
-  duration?: number;
-  leadId?: string;
-  contactId?: string;
-  opportunityId?: string;
-  customerId?: string;
-  assignedToId?: string;
-  assignedToName?: string;
-  performedById?: string;
-  performedByName?: string;
-  outcome?: string;
-  nextSteps?: string;
-  location?: string;
-  isVirtual: boolean;
-  meetingLink?: string;
-  followUpRequired: boolean;
-  followUpDate?: string;
-  tags: string[];
-  attachments?: any[];
-  companyId: string;
-  isActive: boolean;
+  /** Display name of the record the activity is about. */
+  relatedTo?: string | null;
+  /** lead | opportunity | customer | contact | internal */
+  relatedType?: string | null;
+  relatedId?: string | null;
+  contactId?: string | null;
+  contactName?: string | null;
+  customerId?: string | null;
+  assignedTo?: string | null;
+  dueDate?: string | null;
+  scheduledAt?: string | null;
+  completedAt?: string | null;
+  durationMinutes?: number | null;
+  outcome?: string | null;
+  direction?: string | null;
+  location?: string | null;
+  meetingLink?: string | null;
+  tags?: string[] | null;
+  likeCount?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CrmActivityRecordFilters {
+  type?: string;
+  status?: string;
+  relatedType?: string;
+  relatedId?: string;
+  contactId?: string;
+  customerId?: string;
 }
 
 export interface CrmCampaign {
@@ -413,29 +418,9 @@ export const crmService = {
 
     // Related activity timeline for the opportunity detail view.
     getActivities: (opportunityId: string) =>
-      request<any>(`/crm/activities${buildQueryParams({ opportunityId })}`).then(asArray),
-  },
-
-  // ===========================
-  // ACTIVITIES
-  // ===========================
-  activities: {
-    getAll: (filters?: { search?: string; type?: string; status?: string; assignedToId?: string; leadId?: string; contactId?: string; opportunityId?: string }) =>
-      request<CrmActivity[]>(`/crm/activities${buildQueryParams(filters || {})}`),
-
-    getById: (id: string) => request<CrmActivity>(`/crm/activities/${id}`),
-
-    create: (data: Partial<CrmActivity>) =>
-      request<CrmActivity>('/crm/activities', { method: 'POST', body: JSON.stringify(data) }),
-
-    update: (id: string, data: Partial<CrmActivity>) =>
-      request<CrmActivity>(`/crm/activities/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-
-    complete: (id: string) => request<CrmActivity>(`/crm/activities/${id}/complete`, { method: 'POST' }),
-
-    delete: (id: string) => request<void>(`/crm/activities/${id}`, { method: 'DELETE' }),
-
-    getStats: () => request<any>('/crm/activities/stats'),
+      request<CrmActivityRecord[]>(
+        `/crm/activity-records${buildQueryParams({ relatedType: 'opportunity', relatedId: opportunityId })}`,
+      ).then((r) => asArray<CrmActivityRecord>(r)),
   },
 
   // ===========================
@@ -910,22 +895,23 @@ export const crmService = {
   // ===========================
   // ACTIVITY RECORDS (calls / tasks / emails / meetings)
   // ===========================
+  // The single store for CRM activities (the old /crm/activities endpoints were retired).
   activityRecords: {
-    getAll: (filters?: { companyId?: string; type?: string; status?: string }) =>
-      request<any[]>(`/crm/activity-records${buildQueryParams(filters || {})}`),
+    getAll: (filters?: CrmActivityRecordFilters) =>
+      request<CrmActivityRecord[]>(`/crm/activity-records${buildQueryParams(filters || {})}`),
 
-    getById: (id: string) => request<any>(`/crm/activity-records/${id}`),
+    getById: (id: string) => request<CrmActivityRecord>(`/crm/activity-records/${id}`),
 
-    create: (data: any) =>
-      request<any>('/crm/activity-records', { method: 'POST', body: JSON.stringify(data) }),
+    create: (data: Partial<CrmActivityRecord>) =>
+      request<CrmActivityRecord>('/crm/activity-records', { method: 'POST', body: JSON.stringify(data) }),
 
-    update: (id: string, data: any) =>
-      request<any>(`/crm/activity-records/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    update: (id: string, data: Partial<CrmActivityRecord>) =>
+      request<CrmActivityRecord>(`/crm/activity-records/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/activity-records/${id}`, { method: 'DELETE' }),
 
     // Marks the activity completed (status + completedAt).
-    complete: (id: string) => request<any>(`/crm/activity-records/${id}/complete`, { method: 'POST' }),
+    complete: (id: string) => request<CrmActivityRecord>(`/crm/activity-records/${id}/complete`, { method: 'POST' }),
 
     // User IDs that liked an activity.
     getLikes: (id: string) => request<string[]>(`/crm/activity-records/${id}/likes`),
@@ -1032,7 +1018,9 @@ export const crmService = {
       request<any>(`/crm/contacts${buildQueryParams({ customerId })}`).then(asArray),
 
     getActivities: (customerId: string) =>
-      request<any>(`/crm/activities${buildQueryParams({ customerId })}`).then(asArray),
+      request<CrmActivityRecord[]>(`/crm/activity-records${buildQueryParams({ customerId })}`).then((r) =>
+        asArray<CrmActivityRecord>(r),
+      ),
   },
 
   // ===========================

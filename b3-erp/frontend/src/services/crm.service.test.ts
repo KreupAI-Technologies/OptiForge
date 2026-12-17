@@ -61,12 +61,12 @@ describe('crmService', () => {
     expect(result).toEqual({ pipeline: 42 });
   });
 
-  it('activities.complete POSTs to the /complete sub-resource', async () => {
+  it('activityRecords.complete POSTs to the /complete sub-resource', async () => {
     const fetchMock = mockFetchOnce({ id: 'a1', status: 'completed' });
-    await crmService.activities.complete('a1');
+    await crmService.activityRecords.complete('a1');
 
     const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe(`${BASE}/crm/activities/a1/complete`);
+    expect(url).toBe(`${BASE}/crm/activity-records/a1/complete`);
     expect(options.method).toBe('POST');
   });
 

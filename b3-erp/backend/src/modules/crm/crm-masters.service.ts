@@ -57,7 +57,6 @@ export class CrmMastersService {
         return this.prisma.crmContact.findMany({
             where,
             include: {
-                activities: { take: 5, orderBy: { createdAt: 'desc' } },
                 opportunities: { take: 5, orderBy: { createdAt: 'desc' } },
             },
             orderBy: { createdAt: 'desc' },
@@ -142,7 +141,6 @@ export class CrmMastersService {
             include: {
                 contact: true,
                 campaign: true,
-                activities: { take: 3, orderBy: { createdAt: 'desc' } },
                 quotes: { take: 3, orderBy: { createdAt: 'desc' } },
             },
             orderBy: { createdAt: 'desc' },
@@ -155,7 +153,6 @@ export class CrmMastersService {
             include: {
                 contact: true,
                 campaign: true,
-                activities: { orderBy: { createdAt: 'desc' } },
                 quotes: { orderBy: { createdAt: 'desc' } },
                 contracts: { orderBy: { createdAt: 'desc' } },
             },
@@ -241,103 +238,6 @@ export class CrmMastersService {
             totalOpportunities: opportunities.length,
             totalPipeline: opportunities.reduce((sum, o) => sum + o.amount, 0),
             weightedForecast: forecast,
-        };
-    }
-
-    // ===========================
-    // ACTIVITIES
-    // ===========================
-
-    async findAllActivities(companyId: string, filters?: {
-        search?: string;
-        type?: string;
-        status?: string;
-        assignedToId?: string;
-        leadId?: string;
-        contactId?: string;
-        opportunityId?: string;
-    }) {
-        const where: any = { companyId, isActive: true };
-
-        if (filters?.type) where.type = filters.type;
-        if (filters?.status) where.status = filters.status;
-        if (filters?.assignedToId) where.assignedToId = filters.assignedToId;
-        if (filters?.leadId) where.leadId = filters.leadId;
-        if (filters?.contactId) where.contactId = filters.contactId;
-        if (filters?.opportunityId) where.opportunityId = filters.opportunityId;
-        if (filters?.search) {
-            where.OR = [
-                { subject: { contains: filters.search, mode: 'insensitive' } },
-                { description: { contains: filters.search, mode: 'insensitive' } },
-            ];
-        }
-
-        return this.prisma.crmActivity.findMany({
-            where,
-            include: {
-                contact: true,
-                opportunity: true,
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-    }
-
-    async findActivityById(id: string) {
-        return this.findByIdOrThrow(this.prisma.crmActivity, id, 'Activity');
-    }
-
-    async createActivity(data: any) {
-        return this.prisma.crmActivity.create({ data });
-    }
-
-    async updateActivity(id: string, data: any) {
-        await this.findByIdOrThrow(this.prisma.crmActivity, id, 'Activity');
-        return this.prisma.crmActivity.update({ where: { id }, data });
-    }
-
-    async deleteActivity(id: string) {
-        await this.findByIdOrThrow(this.prisma.crmActivity, id, 'Activity');
-        return this.prisma.crmActivity.update({
-            where: { id },
-            data: { isActive: false },
-        });
-    }
-
-    async completeActivity(id: string) {
-        await this.findByIdOrThrow(this.prisma.crmActivity, id, 'Activity');
-        return this.prisma.crmActivity.update({
-            where: { id },
-            data: {
-                status: 'completed',
-                completedDate: new Date(),
-            },
-        });
-    }
-
-    async getActivityStats(companyId: string) {
-        const activities = await this.prisma.crmActivity.findMany({
-            where: { companyId, isActive: true },
-        });
-
-        const byType: Record<string, number> = {};
-        const byStatus: Record<string, number> = {};
-
-        activities.forEach(activity => {
-            byType[activity.type] = (byType[activity.type] || 0) + 1;
-            byStatus[activity.status] = (byStatus[activity.status] || 0) + 1;
-        });
-
-        const overdue = activities.filter(a =>
-            a.dueDate && new Date(a.dueDate) < new Date() && a.status !== 'completed'
-        ).length;
-
-        return {
-            total: activities.length,
-            byType,
-            byStatus,
-            pendingCount: byStatus['pending'] || 0,
-            completedCount: byStatus['completed'] || 0,
-            overdueCount: overdue,
         };
     }
 

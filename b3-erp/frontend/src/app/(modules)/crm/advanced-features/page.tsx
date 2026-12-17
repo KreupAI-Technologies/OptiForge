@@ -32,7 +32,7 @@ export default function CRMAdvancedFeaturesPage() {
           crmService.leads.getAll().then(asArray).catch(() => []),
           crmService.opportunities.getAll().then(asArray).catch(() => []),
           crmService.customers.getAll().then(asArray).catch(() => []),
-          crmService.activities.getAll().then(asArray).catch(() => []),
+          crmService.activityRecords.getAll().then(asArray).catch(() => []),
         ]);
         if (mounted) {
           setSummary({

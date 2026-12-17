@@ -5,6 +5,7 @@ import { In, IsNull, LessThanOrEqual, Repository } from 'typeorm';
 import { CrmSavedReport } from '../entities/crm-saved-report.entity';
 import { Lead } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
+import { ActivityRecord } from '../entities/activity-record.entity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EmailService } from '../../notifications/services/email.service';
 import { TenantContext } from '../../../common/tenancy';
@@ -72,6 +73,8 @@ export class CrmSavedReportService {
     private readonly customers: Repository<CrmCustomer>,
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    @InjectRepository(ActivityRecord)
+    private readonly activities: Repository<ActivityRecord>,
   ) {}
 
   /** Checks the definition and schedule before they are stored. */
@@ -115,7 +118,7 @@ export class CrmSavedReportService {
       case 'contacts':
         return this.prisma.crmContact.findMany({ where: { isActive: true }, take: MAX_ROWS });
       case 'activities':
-        return this.prisma.crmActivity.findMany({ take: MAX_ROWS });
+        return this.activities.find({ take: MAX_ROWS });
       case 'contracts':
         return this.prisma.crmContract.findMany({ take: MAX_ROWS });
       case 'tickets':
