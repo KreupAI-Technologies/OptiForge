@@ -864,6 +864,29 @@ export const crmService = {
       request<any>(`/crm/contact-lists/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/contact-lists/${id}`, { method: 'DELETE' }),
+
+    members: (id: string) => request<ContactListMemberView[]>(`/crm/contact-lists/${id}/members`),
+
+    addMembers: (id: string, contactIds: string[]) =>
+      request<any>(`/crm/contact-lists/${id}/members`, { method: 'POST', body: JSON.stringify({ contactIds }) }),
+
+    removeMember: (id: string, contactId: string) =>
+      request<any>(`/crm/contact-lists/${id}/members/${contactId}`, { method: 'DELETE' }),
+
+    setMemberStatus: (id: string, contactId: string, status: 'subscribed' | 'unsubscribed' | 'bounced') =>
+      request<ContactListMemberView[]>(`/crm/contact-lists/${id}/members/${contactId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      }),
+
+    duplicate: (id: string) => request<any>(`/crm/contact-lists/${id}/duplicate`, { method: 'POST' }),
+
+    /** Emails the subscribed contacts; recorded as an email campaign. */
+    send: (id: string, data: { subject: string; body: string }) =>
+      request<{ campaignId: string; audience: number; sent: number; skipped: number; failed: number }>(
+        `/crm/contact-lists/${id}/send`,
+        { method: 'POST', body: JSON.stringify(data) },
+      ),
   },
 
   // ===========================
@@ -1301,6 +1324,20 @@ export const crmService = {
 };
 
 export default crmService;
+
+export interface ContactListMemberView {
+  id: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  title: string | null;
+  addedDate: string | null;
+  lastEngagement: string | null;
+  status: 'subscribed' | 'unsubscribed' | 'bounced';
+}
 
 // ===========================
 // SAVED REPORTS & CONVERSION

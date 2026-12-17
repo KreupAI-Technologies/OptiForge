@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, ThumbsUp, ThumbsDown, BookOpen, FileText, Video, Code, AlertCircle, TrendingUp, Star, Clock, User } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+import { X } from 'lucide-react';
 
 interface KnowledgeArticle {
   id: string;
@@ -30,11 +32,101 @@ interface KnowledgeArticle {
   attachments: number;
 }
 
+const toArticle = (a: any): KnowledgeArticle => ({
+  id: String(a.id),
+  articleNumber: a.articleNumber ?? '',
+  title: a.title ?? '',
+  excerpt: a.summary ?? '',
+  category: (a.category ?? 'faq') as KnowledgeArticle['category'],
+  type: (a.type ?? 'article') as KnowledgeArticle['type'],
+  content: a.content ?? '',
+  author: a.authorName ?? a.author ?? '',
+  createdDate: a.createdAt ?? a.createdDate ?? '',
+  lastUpdated: a.updatedAt ?? a.lastUpdated ?? '',
+  views: Number(a.viewCount ?? a.views ?? 0),
+  helpful: Number(a.helpfulCount ?? a.helpful ?? 0),
+  notHelpful: Number(a.notHelpfulCount ?? a.notHelpful ?? 0),
+  averageRating: Number(a.averageRating ?? 0),
+  totalRatings: Number(a.totalRatings ?? 0),
+  isPinned: Boolean(a.isPinned),
+  isPublished: a.status ? a.status === 'published' : Boolean(a.isPublished),
+  tags: Array.isArray(a.tags) ? a.tags : [],
+  relatedArticles: Array.isArray(a.relatedArticles) ? a.relatedArticles : [],
+  estimatedReadTime: Number(a.estimatedReadTime ?? 0),
+  difficultyLevel: (a.difficultyLevel ?? 'beginner') as KnowledgeArticle['difficultyLevel'],
+  attachments: Array.isArray(a.attachments) ? a.attachments.length : Number(a.attachments ?? 0),
+});
+
+const ARTICLE_FIELDS: FieldDef[] = [
+  { key: 'title', label: 'Title', required: true, wide: true },
+  { key: 'summary', label: 'Summary', type: 'textarea', wide: true },
+  { key: 'content', label: 'Content', type: 'textarea', required: true, wide: true },
+  {
+    key: 'category',
+    label: 'Category',
+    type: 'select',
+    required: true,
+    options: ['getting_started', 'how_to', 'troubleshooting', 'api_docs', 'best_practices', 'faq', 'release_notes'],
+  },
+  { key: 'subcategory', label: 'Subcategory' },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'published', 'archived'] },
+  { key: 'tags', label: 'Tags (comma separated)', type: 'tags' },
+  { key: 'isPublic', label: 'Visible in the customer portal', type: 'checkbox' },
+];
+
 export default function KnowledgeBasePage() {
   const router = useRouter();
   const [articles, setArticles] = useState<KnowledgeArticle[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<{ article: any; voted?: boolean } | null>(null);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [rawById, setRawById] = useState<Record<string, any>>({});
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const replaceArticle = (raw: any) => {
+    setArticles((prev) => prev.map((x) => (x.id === String(raw.id) ? toArticle(raw) : x)));
+    setRawById((prev) => ({ ...prev, [String(raw.id)]: raw }));
+  };
+
+  const openArticle = async (id: string, mode: 'view' | 'edit') => {
+    setActionError(null);
+    try {
+      if (mode === 'view') {
+        // Loading the article counts a view.
+        const raw = await crmService.knowledgeArticles.getById(id);
+        replaceArticle(raw);
+        setViewing({ article: raw });
+      } else {
+        // Edit from the loaded record, so opening the editor is not counted as a view.
+        setEditing(rawById[id] ?? null);
+      }
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not open the article');
+    }
+  };
+
+  const vote = async (helpful: boolean) => {
+    if (!viewing) return;
+    try {
+      const raw = await crmService.knowledgeArticles.markHelpful(viewing.article.id, helpful);
+      replaceArticle(raw);
+      setViewing({ article: raw, voted: true });
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not record feedback');
+    }
+  };
+
+  const publish = async () => {
+    if (!viewing) return;
+    try {
+      const raw = await crmService.knowledgeArticles.publish(viewing.article.id);
+      replaceArticle(raw);
+      setViewing({ ...viewing, article: raw });
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not publish');
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -45,31 +137,11 @@ export default function KnowledgeBasePage() {
         // Backend (NestJS CrmKnowledgeArticle) uses different field names than
         // the page's KnowledgeArticle model; map defensively and coerce numerics.
         const raw = (await crmService.knowledgeArticles.getAll()) as any[];
-        const mapped: KnowledgeArticle[] = (raw || []).map((a) => ({
-          id: String(a.id),
-          articleNumber: a.articleNumber ?? '',
-          title: a.title ?? '',
-          excerpt: a.summary ?? '',
-          category: (a.category ?? 'faq') as KnowledgeArticle['category'],
-          type: (a.type ?? 'article') as KnowledgeArticle['type'],
-          content: a.content ?? '',
-          author: a.authorName ?? a.author ?? '',
-          createdDate: a.createdAt ?? a.createdDate ?? '',
-          lastUpdated: a.updatedAt ?? a.lastUpdated ?? '',
-          views: Number(a.viewCount ?? a.views ?? 0),
-          helpful: Number(a.helpfulCount ?? a.helpful ?? 0),
-          notHelpful: Number(a.notHelpfulCount ?? a.notHelpful ?? 0),
-          averageRating: Number(a.averageRating ?? 0),
-          totalRatings: Number(a.totalRatings ?? 0),
-          isPinned: Boolean(a.isPinned),
-          isPublished: a.status ? a.status === 'published' : Boolean(a.isPublished),
-          tags: Array.isArray(a.tags) ? a.tags : [],
-          relatedArticles: Array.isArray(a.relatedArticles) ? a.relatedArticles : [],
-          estimatedReadTime: Number(a.estimatedReadTime ?? 0),
-          difficultyLevel: (a.difficultyLevel ?? 'beginner') as KnowledgeArticle['difficultyLevel'],
-          attachments: Array.isArray(a.attachments) ? a.attachments.length : Number(a.attachments ?? 0),
-        }));
-        if (!cancelled) setArticles(mapped);
+        const mapped: KnowledgeArticle[] = (raw || []).map(toArticle);
+        if (!cancelled) {
+          setArticles(mapped);
+          setRawById(Object.fromEntries((raw || []).map((a) => [String(a.id), a])));
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load knowledge articles');
@@ -318,7 +390,11 @@ export default function KnowledgeBasePage() {
                       {article.notHelpful}
                     </div>
                   </div>
-                  <button className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium">
+                  <button
+                    type="button"
+                    onClick={() => openArticle(article.id, 'view')}
+                    className="flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm font-medium"
+                  >
                     <Eye className="w-4 h-4" />
                     View
                   </button>
@@ -430,11 +506,19 @@ export default function KnowledgeBasePage() {
                 </div>
 
                 <div className="ml-4 flex flex-col gap-2">
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => openArticle(article.id, 'view')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                  >
                     <Eye className="w-4 h-4 text-gray-600" />
                     <span className="text-gray-700">View</span>
                   </button>
-                  <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                  <button
+                    type="button"
+                    onClick={() => openArticle(article.id, 'edit')}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                  >
                     <Edit className="w-4 h-4 text-gray-600" />
                     <span className="text-gray-700">Edit</span>
                   </button>
@@ -451,6 +535,92 @@ export default function KnowledgeBasePage() {
           <h3 className="text-lg font-medium text-gray-900 mb-2">No articles found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
+      )}
+      {actionError && (
+        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow">
+          {actionError}
+        </div>
+      )}
+
+      {viewing && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-start px-4 py-3 border-b">
+              <div>
+                <h2 className="font-semibold text-gray-900">{viewing.article.title}</h2>
+                <p className="text-xs text-gray-500">
+                  {viewing.article.articleNumber} · {String(viewing.article.category ?? '').replace(/_/g, ' ')} · {viewing.article.status} ·{' '}
+                  {viewing.article.viewCount ?? 0} views
+                </p>
+              </div>
+              <button type="button" onClick={() => setViewing(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-3">
+              {viewing.article.summary && <p className="text-sm text-gray-600 italic">{viewing.article.summary}</p>}
+              <div className="text-sm text-gray-800 whitespace-pre-wrap">{viewing.article.content}</div>
+              {Array.isArray(viewing.article.tags) && viewing.article.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1">
+                  {viewing.article.tags.map((t: string) => (
+                    <span key={t} className="text-xs px-2 py-0.5 bg-blue-50 text-blue-700 rounded">
+                      #{t}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="px-4 py-3 border-t bg-gray-50 rounded-b-lg flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm">
+                {viewing.voted ? (
+                  <span className="text-gray-600">Thanks for the feedback.</span>
+                ) : (
+                  <>
+                    <span className="text-gray-600">Was this helpful?</span>
+                    <button type="button" onClick={() => vote(true)} className="flex items-center gap-1 px-2 py-1 rounded border border-green-300 text-green-700 hover:bg-green-50">
+                      <ThumbsUp className="h-4 w-4" /> {viewing.article.helpfulCount ?? 0}
+                    </button>
+                    <button type="button" onClick={() => vote(false)} className="flex items-center gap-1 px-2 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50">
+                      <ThumbsDown className="h-4 w-4" /> {viewing.article.notHelpfulCount ?? 0}
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="flex gap-2">
+                {viewing.article.status !== 'published' && (
+                  <button type="button" onClick={publish} className="px-3 py-1.5 text-sm rounded-lg bg-green-600 text-white hover:bg-green-700">
+                    Publish
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(viewing.article);
+                    setViewing(null);
+                  }}
+                  className="px-3 py-1.5 text-sm rounded-lg border border-gray-300 bg-white hover:bg-gray-50"
+                >
+                  Edit
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editing && (
+        <RecordFormDialog
+          title={`Edit ${editing.articleNumber || 'article'}`}
+          fields={ARTICLE_FIELDS}
+          initial={editing}
+          wide
+          onClose={() => setEditing(null)}
+          onSave={async (values) => {
+            const saved = await crmService.knowledgeArticles.update(editing.id, { ...values, tags: values.tags ?? [] });
+            replaceArticle(saved);
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );
