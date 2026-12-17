@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { EntityManager, ILike, Repository } from 'typeorm';
 import { ToolDeployment, ToolDeploymentStatus } from '../entities/tool-deployment.entity';
 import { InstallationTool, InstallationToolStatus } from '../entities/installation-tool.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
@@ -79,19 +79,36 @@ export class ToolManagementService {
 
     /** Issue a tool from the register to a project site. The tool must be available. */
     async issueToolToSite(toolCode: string, projectId: string, condition?: string, issuedBy?: string): Promise<ToolDeployment> {
+        return this.toolRepository.manager.transaction((m) => this.issueWith(m, toolCode, projectId, condition, issuedBy));
+    }
+
+    /**
+     * Claims the tool and records its deployment through the caller's
+     * transaction, so a failed deployment insert (or a later tool of a batch)
+     * rolls the claim back instead of leaving the tool stuck as issued.
+     */
+    private async issueWith(
+        m: EntityManager,
+        toolCode: string,
+        projectId: string,
+        condition?: string,
+        issuedBy?: string,
+    ): Promise<ToolDeployment> {
+        const tools = m.getRepository(InstallationTool);
+        const deployments = m.getRepository(ToolDeployment);
         const code = toolCode.trim().toUpperCase();
-        const tool = await this.toolRepository.findOne({ where: { code } });
+        const tool = await tools.findOne({ where: { code } });
         if (!tool) throw new NotFoundException(`Tool ${code} is not in the tool register`);
         // Claim the tool atomically so two sites cannot issue it at once.
-        const claimed = await this.toolRepository.update(
+        const claimed = await tools.update(
             { id: tool.id, status: InstallationToolStatus.AVAILABLE },
             { status: InstallationToolStatus.ISSUED, currentProjectId: projectId },
         );
         if (!claimed.affected) {
             throw new BadRequestException(`Tool ${code} is not available (${tool.status})`);
         }
-        return this.toolDeploymentRepository.save(
-            this.toolDeploymentRepository.create({
+        return deployments.save(
+            deployments.create({
                 toolId: code,
                 projectId,
                 conditionAtIssue: condition || tool.condition,
@@ -113,42 +130,57 @@ export class ToolManagementService {
         if (unavailable.length) {
             throw new BadRequestException(`Not available for issue: ${unavailable.join(', ')}`);
         }
-        const issued: ToolDeployment[] = [];
-        for (const code of codes) {
-            issued.push(await this.issueToolToSite(code, projectId));
-        }
-        return issued;
+        // One transaction for the batch: if another request claims a tool after
+        // the check above, every tool issued so far is rolled back too.
+        return this.toolRepository.manager.transaction(async (m) => {
+            const issued: ToolDeployment[] = [];
+            for (const code of codes) {
+                issued.push(await this.issueWith(m, code, projectId));
+            }
+            return issued;
+        });
     }
 
     async returnToolFromSite(
         deploymentId: string,
         data: { condition?: string; depreciation?: number; outcome?: string; returnedBy?: string },
     ): Promise<ToolDeployment> {
-        const deployment = await this.toolDeploymentRepository.findOne({ where: { id: deploymentId } });
-        if (!deployment) {
-            throw new NotFoundException(`Tool deployment with ID ${deploymentId} not found`);
-        }
-        if (deployment.status !== ToolDeploymentStatus.ISSUED) {
-            throw new BadRequestException(`Tool ${deployment.toolId} is not on site (${deployment.status})`);
-        }
-        const outcome = (data.outcome ?? ToolDeploymentStatus.RETURNED) as ToolDeploymentStatus;
-        deployment.status = outcome;
-        deployment.conditionAtReturn = data.condition ?? (outcome === ToolDeploymentStatus.LOST ? 'Lost' : 'Good');
-        deployment.depreciationValue = data.depreciation ?? 0;
-        deployment.returnedAt = new Date();
-        deployment.returnedBy = data.returnedBy || currentUser() || '';
-        const saved = await this.toolDeploymentRepository.save(deployment);
+        // The deployment row is locked for the whole return, so two concurrent
+        // returns serialize: the second sees it is no longer ISSUED and stops
+        // before it can release a tool that was meanwhile issued elsewhere.
+        return this.toolDeploymentRepository.manager.transaction(async (m) => {
+            const deployments = m.getRepository(ToolDeployment);
+            const tools = m.getRepository(InstallationTool);
+            const deployment = await deployments.findOne({
+                where: { id: deploymentId },
+                lock: { mode: 'pessimistic_write' },
+            });
+            if (!deployment) {
+                throw new NotFoundException(`Tool deployment with ID ${deploymentId} not found`);
+            }
+            if (deployment.status !== ToolDeploymentStatus.ISSUED) {
+                throw new BadRequestException(`Tool ${deployment.toolId} is not on site (${deployment.status})`);
+            }
+            const outcome = (data.outcome ?? ToolDeploymentStatus.RETURNED) as ToolDeploymentStatus;
+            deployment.status = outcome;
+            deployment.conditionAtReturn = data.condition ?? (outcome === ToolDeploymentStatus.LOST ? 'Lost' : 'Good');
+            deployment.depreciationValue = data.depreciation ?? 0;
+            deployment.returnedAt = new Date();
+            deployment.returnedBy = data.returnedBy || currentUser() || '';
+            const saved = await deployments.save(deployment);
 
-        const tool = await this.toolRepository.findOne({ where: { code: deployment.toolId } });
-        if (tool) {
-            tool.status = RETURN_TOOL_STATUS[outcome] ?? InstallationToolStatus.AVAILABLE;
-            tool.currentProjectId = null;
-            tool.lastCheckedAt = new Date();
-            if (data.condition && ['Good', 'Fair', 'Poor'].includes(data.condition)) tool.condition = data.condition;
-            if (outcome === ToolDeploymentStatus.DAMAGED) tool.condition = 'Poor';
-            await this.toolRepository.save(tool);
-        }
-        return saved;
+            const tool = await tools.findOne({ where: { code: deployment.toolId }, lock: { mode: 'pessimistic_write' } });
+            // Only release the tool while it is still issued to this deployment's site.
+            if (tool && tool.status === InstallationToolStatus.ISSUED && (!tool.currentProjectId || tool.currentProjectId === deployment.projectId)) {
+                tool.status = RETURN_TOOL_STATUS[outcome] ?? InstallationToolStatus.AVAILABLE;
+                tool.currentProjectId = null;
+                tool.lastCheckedAt = new Date();
+                if (data.condition && ['Good', 'Fair', 'Poor'].includes(data.condition)) tool.condition = data.condition;
+                if (outcome === ToolDeploymentStatus.DAMAGED) tool.condition = 'Poor';
+                await tools.save(tool);
+            }
+            return saved;
+        });
     }
 
     private async withToolNames(rows: ToolDeployment[]): Promise<DeploymentView[]> {
