@@ -32,7 +32,6 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
     await ds.initialize();
     parts = new PartsMovementService(ds.getRepository(PartsMovement));
     afterSales = new AfterSalesService(
-      ds.getRepository(KnowledgeBase),
       ds.getRepository(SparePart),
       parts,
     );

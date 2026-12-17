@@ -12,13 +12,18 @@ import {
     Download
 } from 'lucide-react'
 import Link from 'next/link'
-import { AfterSalesManagementService } from '@/services/after-sales-management.service'
+import { AfterSalesKnowledgeService, apiErrorMessage } from '@/services/after-sales-knowledge.service'
+
+type KbKind = 'Article' | 'Manual' | 'Troubleshooting' | 'FAQ'
+
+const BASE = '/after-sales-service/knowledge'
 
 interface KnowledgeArticle {
     id: string
     title: string
-    category: 'Manual' | 'Troubleshooting' | 'FAQ'
+    category: KbKind
     description: string
+    href: string
     lastUpdated: string
     views: number
     tags: string[]
@@ -26,7 +31,7 @@ interface KnowledgeArticle {
 
 export default function KnowledgeBasePage() {
     const [searchQuery, setSearchQuery] = useState('')
-    const [activeCategory, setActiveCategory] = useState<'All' | 'Manual' | 'Troubleshooting' | 'FAQ'>('All')
+    const [activeCategory, setActiveCategory] = useState<'All' | KbKind>('All')
 
     const [articles, setArticles] = useState<KnowledgeArticle[]>([])
     const [isLoading, setIsLoading] = useState(true)
@@ -38,21 +43,38 @@ export default function KnowledgeBasePage() {
             setIsLoading(true)
             setLoadError(null)
             try {
-                const raw = (await AfterSalesManagementService.getKnowledgeFaqs()) as any[]
-                const list = Array.isArray(raw) ? raw : []
-                const mapped: KnowledgeArticle[] = list.map((r, idx) => ({
-                    id: r?.id ? String(r.id) : `KB-${String(idx + 1).padStart(3, '0')}`,
-                    title: r?.question ?? r?.title ?? '',
-                    category: 'FAQ',
-                    description: r?.answer ?? r?.summary ?? '',
-                    lastUpdated: (r?.updatedAt ?? r?.createdAt ?? '').toString().slice(0, 10),
-                    views: Number(r?.views ?? 0),
-                    tags: r?.category ? [String(r.category)] : [],
-                }))
+                const day = (d?: string | null) => (d ?? '').slice(0, 10)
+                const [articles, faqs, manuals, guides] = await Promise.all([
+                    AfterSalesKnowledgeService.listArticles({ status: 'published' }),
+                    AfterSalesKnowledgeService.listFaqs({ status: 'active' }),
+                    AfterSalesKnowledgeService.listManuals(),
+                    AfterSalesKnowledgeService.listGuides({ status: 'published' }),
+                ])
+                const mapped: KnowledgeArticle[] = [
+                    ...articles.map((a) => ({
+                        id: a.id, title: a.title, category: 'Article' as const,
+                        description: a.summary || a.content, lastUpdated: day(a.updatedAt),
+                        views: a.viewCount, tags: a.tags ?? [], href: `${BASE}/articles`,
+                    })),
+                    ...faqs.map((f) => ({
+                        id: f.id, title: f.question, category: 'FAQ' as const, description: f.answer,
+                        lastUpdated: day(f.updatedAt), views: f.views, tags: [f.category], href: `${BASE}/faqs`,
+                    })),
+                    ...manuals.map((m) => ({
+                        id: m.id, title: m.title, category: 'Manual' as const, description: m.description ?? '',
+                        lastUpdated: day(m.datePublished ?? m.createdAt), views: m.downloads,
+                        tags: [m.category, ...(m.productModel ? [m.productModel] : [])], href: `${BASE}/manuals`,
+                    })),
+                    ...guides.map((g) => ({
+                        id: g.id, title: g.title, category: 'Troubleshooting' as const,
+                        description: (g.symptoms ?? []).join(' • ') || g.symptom || '',
+                        lastUpdated: day(g.updatedAt), views: g.views, tags: [g.category], href: `${BASE}/troubleshooting`,
+                    })),
+                ]
                 if (!cancelled) setArticles(mapped)
             } catch (err) {
                 if (!cancelled) {
-                    setLoadError(err instanceof Error ? err.message : 'Failed to load knowledge articles')
+                    setLoadError(apiErrorMessage(err, 'Failed to load the knowledge base'))
                     setArticles([])
                 }
             } finally {
@@ -96,7 +118,7 @@ export default function KnowledgeBasePage() {
                 </div>
 
                 <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                    {['All', 'Manual', 'Troubleshooting', 'FAQ'].map((cat) => (
+                    {['All', 'Article', 'Manual', 'Troubleshooting', 'FAQ'].map((cat) => (
                         <button
                             key={cat}
                             onClick={() => setActiveCategory(cat as any)}
@@ -136,7 +158,7 @@ export default function KnowledgeBasePage() {
                                     </span>
                                     <span className="text-xs text-gray-400 flex items-center gap-1">
                                         <FileText className="h-3 w-3" />
-                                        {article.id}
+                                        {article.views} views
                                     </span>
                                 </div>
                                 <h3 className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
@@ -156,7 +178,7 @@ export default function KnowledgeBasePage() {
                             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 rounded-b-xl flex items-center justify-between">
                                 <span className="text-xs text-gray-500">Updated: {article.lastUpdated}</span>
                                 <Link
-                                    href={`/after-sales-service/knowledge/articles/${article.id}`}
+                                    href={article.href}
                                     className="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center gap-1"
                                 >
                                     Read Now
@@ -167,7 +189,7 @@ export default function KnowledgeBasePage() {
                     ))}
                 </div>
 
-                {filteredArticles.length === 0 && (
+                {!isLoading && !loadError && filteredArticles.length === 0 && (
                     <div className="py-20 text-center">
                         <HelpCircle className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                         <h2 className="text-xl font-semibold text-gray-600">No articles found matching your criteria</h2>
@@ -186,12 +208,18 @@ export default function KnowledgeBasePage() {
                         <p className="text-blue-100">Our technical experts are available 24/7 to assist you with complex repairs.</p>
                     </div>
                     <div className="flex gap-3">
-                        <button className="px-6 py-3 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50 transition-colors shadow-lg">
+                        <Link
+                            href="/after-sales-service/service-requests/add"
+                            className="px-6 py-3 bg-white text-blue-700 rounded-xl font-bold hover:bg-blue-50 transition-colors shadow-lg"
+                        >
                             Open Support Ticket
-                        </button>
-                        <button className="px-6 py-3 bg-blue-500/30 text-white border border-blue-400/50 rounded-xl font-bold hover:bg-blue-500/50 transition-colors">
-                            Request Manual
-                        </button>
+                        </Link>
+                        <Link
+                            href={`${BASE}/manuals`}
+                            className="px-6 py-3 bg-blue-500/30 text-white border border-blue-400/50 rounded-xl font-bold hover:bg-blue-500/50 transition-colors"
+                        >
+                            Browse Manuals
+                        </Link>
                     </div>
                 </div>
             </div>

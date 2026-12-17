@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
+import { useState, useEffect, useCallback } from 'react';
+import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
+import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
+import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, CheckCircle, Clock, XCircle, AlertTriangle, User, Calendar, MapPin, FileText, Download, Filter, Send, MoreVertical, ShoppingCart, Truck, Phone } from 'lucide-react';
 
@@ -56,34 +58,94 @@ interface RequisitionItem {
 }
 
 function mapPartsRequisition(r: any): PartsRequisition {
-  return { ...(r as PartsRequisition), items: Array.isArray(r?.items) ? r.items : [], attachments: Array.isArray(r?.attachments) ? r.attachments : [] };
+  const items: RequisitionItem[] = (Array.isArray(r?.items) ? r.items : []).map((i: any) => ({
+    ...i,
+    partNumber: String(i?.partNumber ?? ''),
+    partName: String(i?.partName ?? ''),
+  }));
+  return {
+    ...(r as PartsRequisition),
+    requisitionNumber: String(r?.requisitionNumber ?? r?.reference ?? ''),
+    requestedBy: String(r?.requestedBy ?? ''),
+    requestDate: String(r?.requestDate ?? r?.createdAt ?? '').slice(0, 10),
+    requiredDate: String(r?.requiredDate ?? '').slice(0, 10),
+    deliveryLocation: String(r?.deliveryLocation ?? ''),
+    justification: String(r?.justification ?? ''),
+    internalNotes: String(r?.internalNotes ?? ''),
+    totalValue: Number(r?.totalValue ?? 0),
+    estimatedCost: Number(r?.estimatedCost ?? r?.totalValue ?? 0),
+    actualCost: Number(r?.actualCost ?? 0),
+    totalItems: Number(r?.totalItems ?? items.length),
+    items,
+    attachments: Array.isArray(r?.attachments) ? r.attachments : [],
+  };
 }
 
 export default function PartsRequisitionPage() {
-  const [mockRequisitions, setMockRequisitions] = useState<PartsRequisition[]>([]);
+  const { toast } = useToast();
+  const router = useRouter();
+  const [requisitions, setRequisitions] = useState<PartsRequisition[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await AfterSalesPagesService.partsRequisitions()) as any[];
-        if (!cancelled) setMockRequisitions(Array.isArray(raw) ? raw.map(mapPartsRequisition) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load requisitions');
-          setMockRequisitions([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+  const [acting, setActing] = useState(false);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setRequisitions((await AfterSalesPartsService.requisitions()).map(mapPartsRequisition));
+    } catch (err) {
+      setLoadError(apiErrorMessage(err, 'Failed to load requisitions'));
+      setRequisitions([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
-  const router = useRouter();
-  const [requisitions, setRequisitions] = useState<PartsRequisition[]>(mockRequisitions);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const act = async (kind: 'approve' | 'reject' | 'issue', req: PartsRequisition) => {
+    let note: string | undefined;
+    if (kind === 'reject') {
+      const reason = window.prompt(`Why is ${req.requisitionNumber} rejected?`);
+      if (!reason?.trim()) return;
+      note = reason.trim();
+    }
+    if (kind === 'issue' && !window.confirm(`Issue the approved parts for ${req.requisitionNumber} from stock?`)) return;
+    setActing(true);
+    try {
+      const row =
+        kind === 'approve'
+          ? await AfterSalesPartsService.approve(req.id)
+          : kind === 'reject'
+            ? await AfterSalesPartsService.reject(req.id, note!)
+            : await AfterSalesPartsService.issue(req.id);
+      const next = mapPartsRequisition(row);
+      setRequisitions((prev) => prev.map((r) => (r.id === next.id ? next : r)));
+      setSelectedRequisition(next);
+      toast({
+        title:
+          kind === 'approve'
+            ? 'Requisition approved'
+            : kind === 'reject'
+              ? 'Requisition rejected'
+              : `Parts issued${row.consumptionId ? ` — consumption ${row.consumptionId}` : ''}`,
+      });
+    } catch (err) {
+      toast({ title: 'Action failed', description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearchTerm('');
+    setSelectedStatus('all');
+    setSelectedPriority('all');
+    setSelectedDepartment('all');
+  };
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [selectedPriority, setSelectedPriority] = useState<string>('all');
@@ -215,7 +277,7 @@ export default function PartsRequisitionPage() {
             Filters
           </button>
           <button
-            onClick={() => router.push('/after-sales-service/parts/requisition')}
+            onClick={() => router.push('/after-sales-service/parts')}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             <Plus className="w-4 h-4" />
@@ -362,16 +424,28 @@ export default function PartsRequisitionPage() {
             </select>
             
             <div className="flex gap-2">
-              <button className="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Apply
-              </button>
-              <button className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
-                Reset
+              <button onClick={resetFilters} className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                Reset filters
               </button>
             </div>
           </div>
         )}
       </div>
+
+      {isLoading && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading requisitions…</div>
+      )}
+      {loadError && !isLoading && (
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{loadError}</span>
+          <button onClick={load} className="font-medium underline">Retry</button>
+        </div>
+      )}
+      {!isLoading && !loadError && requisitions.length === 0 && (
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          No requisitions yet. Raise one from the spare parts catalog.
+        </div>
+      )}
 
       {/* Requisitions Table */}
       <div className="bg-white rounded-lg border overflow-hidden">
@@ -468,11 +542,6 @@ export default function PartsRequisitionPage() {
                         <MapPin className="w-3 h-3 mr-1" />
                         {requisition.deliveryLocation}
                       </div>
-                      {requisition.trackingNumber && (
-                        <div className="text-xs text-blue-600">
-                          Track: {requisition.trackingNumber}
-                        </div>
-                      )}
                       {requisition.deliveredDate && (
                         <div className="text-xs text-green-600">
                           Delivered: {new Date(requisition.deliveredDate).toLocaleDateString()}
@@ -753,6 +822,33 @@ export default function PartsRequisitionPage() {
               >
                 Close
               </button>
+              {['submitted', 'draft'].includes(selectedRequisition.status) && (
+                <button
+                  onClick={() => act('approve', selectedRequisition)}
+                  disabled={acting}
+                  className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60"
+                >
+                  Approve
+                </button>
+              )}
+              {['submitted', 'draft', 'approved'].includes(selectedRequisition.status) && (
+                <button
+                  onClick={() => act('reject', selectedRequisition)}
+                  disabled={acting}
+                  className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-60"
+                >
+                  Reject
+                </button>
+              )}
+              {selectedRequisition.status === 'approved' && (
+                <button
+                  onClick={() => act('issue', selectedRequisition)}
+                  disabled={acting}
+                  className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
+                >
+                  Issue from Stock
+                </button>
+              )}
               <button
                 onClick={() => router.push(`/after-sales-service/parts/requisition/edit/${selectedRequisition.id}`)}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
