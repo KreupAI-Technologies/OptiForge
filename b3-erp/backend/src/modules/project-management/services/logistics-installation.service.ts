@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, ObjectLiteral, Repository } from 'typeorm';
+import { advisoryTransactionLock } from '../../../common/numbering';
 import { DispatchRecord, DispatchStatus } from '../entities/dispatch-record.entity';
 import { SiteReadiness, ReadinessStatus } from '../entities/site-readiness.entity';
 import { InstallationTask, InstallationStatus } from '../entities/installation-task.entity';
@@ -67,7 +68,7 @@ export async function seedProjectListOnce<T extends ObjectLiteral>(
     if (existing.length > 0) return existing;
     return manager.transaction(async (m) => {
         const repo = m.getRepository(entity);
-        await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${repo.metadata.tableName}:seed:${projectId}`]);
+        await advisoryTransactionLock(m, `${repo.metadata.tableName}:seed:${projectId}`);
         const again = await repo.find({ where, order: order as any });
         if (again.length > 0) return again;
         // now() is fixed for the whole transaction, so give each row its own

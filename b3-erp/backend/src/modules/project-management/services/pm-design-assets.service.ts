@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { advisoryTransactionLock } from '../../../common/numbering';
 import { PmDesignAssetEntity } from '../entities/pm-design-asset.entity';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 
@@ -49,9 +50,7 @@ export class PmDesignAssetsService {
     // concurrent uploads can't both take the same next version, and a failed
     // insert doesn't leave every earlier revision hidden.
     return this.repo.manager.transaction(async (m) => {
-      await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
-        `pm_design_assets:${companyId}:${data.projectId}:${data.fileName}`,
-      ]);
+      await advisoryTransactionLock(m, `pm_design_assets:${companyId}:${data.projectId}:${data.fileName}`);
       const repo = m.getRepository(PmDesignAssetEntity);
       const previous = await repo.find({
         where: { companyId, projectId: data.projectId, fileName: data.fileName },
