@@ -11,6 +11,8 @@ import {
 export class CertificateRequest {
   @PrimaryGeneratedColumn('uuid') id: string;
   @Column() companyId: string;
+  /** The employee the certificate is for (set by self-service requests). */
+  @Column({ type: 'text', nullable: true }) employeeId: string | null;
   @Column({ type: 'varchar', default: 'experience' }) recordType: string;
   @Column({ type: 'date', nullable: true }) requestDate: string;
   @Column({ type: 'text', nullable: true }) purpose: string;

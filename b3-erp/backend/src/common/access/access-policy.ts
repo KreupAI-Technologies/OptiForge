@@ -64,6 +64,8 @@ export const ROUTE_MODULES: Record<string, PermissionModule | typeof AUTHENTICAT
 
   // People
   hr: 'HR',
+  // Employee self-service: each route works only on the caller's own employee record.
+  'hr/me': AUTHENTICATED,
 
   // Customer-facing: CRM, quoting, estimation, proposals and sales
   crm: 'SALES',

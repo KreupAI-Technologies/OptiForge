@@ -7,39 +7,6 @@ export { default as OnboardingWorkflow } from './OnboardingWorkflow';
 export { default as PerformanceReview } from './PerformanceReview';
 export { default as PolicyManagement } from './PolicyManagement';
 
-// Type exports from EmployeeSelfService
-export type {
-  LeaveType,
-  LeaveStatus,
-  DocumentCategory,
-  RequestType,
-  RequestStatus,
-  EmployeeProfile,
-  LeaveBalance,
-  LeaveRequest,
-  PayslipRecord,
-  Document,
-  ServiceRequest,
-  BenefitEnrollment,
-  TrainingRecord,
-} from './EmployeeSelfService';
-
-// Type exports from AdvancedPayroll
-export type {
-  PayrollStatus,
-  PayrollCycle,
-  SalaryComponent,
-  DeductionType,
-  TaxRegime,
-  PayrollRun,
-  EarningComponent,
-  DeductionComponent,
-  EmployeePayslip,
-  TaxCalculation,
-  PayrollCompliance,
-  PayrollAudit,
-} from './AdvancedPayroll';
-
 // Type exports from ComplianceTracking
 export type {
   ComplianceStatus,

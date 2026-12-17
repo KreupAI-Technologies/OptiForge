@@ -15,5 +15,6 @@ import { TrainingWorkflowService } from './training-workflow.service';
   ],
   controllers: [TrainingWorkflowController],
   providers: [TrainingWorkflowService],
+  exports: [TrainingWorkflowService],
 })
 export class TrainingWorkflowModule {}
