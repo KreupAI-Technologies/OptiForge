@@ -57,6 +57,8 @@ export interface VendorInvoice {
     paidAmount?: number | string;
     balanceAmount?: number | string;
     status: string;
+    /** Standard, Debit Note, ... */
+    invoiceType?: string;
 }
 
 export interface VendorEvaluation {

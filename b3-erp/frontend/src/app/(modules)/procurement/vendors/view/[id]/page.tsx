@@ -107,10 +107,12 @@ interface Payment {
   invoiceNumber: string;
   date: string;
   amount: number;
-  status: 'pending' | 'processing' | 'paid' | 'overdue';
+  status: 'pending' | 'processing' | 'paid' | 'overdue' | 'in approval' | 'cancelled' | 'debit note';
   balance: number;
   dueDate: string;
   paidDate?: string;
+  /** Posted and still owed: a payment can be made against it. */
+  payable: boolean;
 }
 
 interface QualityIssue {
@@ -407,14 +409,23 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
             const balance = Number(inv.balanceAmount ?? 0);
             const due = String(inv.dueDate ?? '').slice(0, 10);
             const st = String(inv.status ?? '').toLowerCase();
+            const posted = ['posted', 'partially paid', 'overdue', 'paid'].includes(st);
+            // Only a posted invoice is owed: a draft or one still in approval
+            // is not due yet, and a cancelled or rejected one never will be.
             const status: Payment['status'] =
-              st === 'paid' || (balance <= 0 && Number(inv.paidAmount ?? 0) > 0)
-                ? 'paid'
-                : st.includes('partial')
-                  ? 'processing'
-                  : due && due < today
-                    ? 'overdue'
-                    : 'pending';
+              String(inv.invoiceType ?? '').toLowerCase() === 'debit note'
+                ? 'debit note'
+                : st === 'cancelled' || st === 'rejected'
+                  ? 'cancelled'
+                  : !posted
+                    ? 'in approval'
+                    : st === 'paid' || balance <= 0
+                      ? 'paid'
+                      : st.includes('partial')
+                        ? 'processing'
+                        : due && due < today
+                          ? 'overdue'
+                          : 'pending';
             return {
               id: inv.id,
               invoiceNumber: inv.vendorInvoiceNumber
@@ -424,6 +435,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               amount: Number(inv.totalAmount ?? 0),
               balance,
               status,
+              payable: ['pending', 'processing', 'overdue'].includes(status) && balance > 0,
               dueDate: due,
               paidDate: inv.lastPaymentDate ? String(inv.lastPaymentDate).slice(0, 10) : undefined,
             };
@@ -496,6 +508,9 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
     processing: 'bg-blue-100 text-blue-700',
     paid: 'bg-green-100 text-green-700',
     overdue: 'bg-red-100 text-red-700',
+    'in approval': 'bg-gray-100 text-gray-700',
+    cancelled: 'bg-gray-100 text-gray-500',
+    'debit note': 'bg-purple-100 text-purple-700',
   };
 
   const severityColors = {
@@ -646,7 +661,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
               </button>
             )}
             <button
-              onClick={() => router.push('/procurement/purchase-orders/create')}
+              onClick={() => router.push(`/procurement/purchase-orders/create?vendorId=${encodeURIComponent(id)}`)}
               disabled={vendor.status === 'blacklisted'}
               title={vendor.status === 'blacklisted' ? 'Blacklisted vendors cannot get new orders' : undefined}
               className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
@@ -1443,6 +1458,7 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid Date</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -1463,6 +1479,28 @@ export default function VendorViewPage({ params }: { params: Promise<{ id: strin
                         >
                           {payment.status.toUpperCase()}
                         </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3 text-sm font-medium">
+                          <button
+                            onClick={() => router.push(`/procurement/bills/${payment.id}`)}
+                            className="text-blue-600 hover:text-blue-800"
+                          >
+                            View
+                          </button>
+                          {payment.balance > 0 && payment.payable && (
+                            <button
+                              onClick={() =>
+                                router.push(
+                                  `/finance/payments/add?type=made&vendorId=${encodeURIComponent(id)}&invoiceId=${encodeURIComponent(payment.id)}`,
+                                )
+                              }
+                              className="text-green-700 hover:text-green-900"
+                            >
+                              Pay
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
