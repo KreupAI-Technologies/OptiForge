@@ -19,6 +19,24 @@ const NUMBER_FIELD: Record<MovementKind, string> = {
   return: 'returnId',
 };
 
+/** Requisition fields only the workflow writes (approval, warehouse, stock issue). */
+const REQUISITION_SYSTEM_FIELDS = [
+  'approvedBy',
+  'approvalDate',
+  'warehouseId',
+  'warehouseCode',
+  'warehouseName',
+  'issueToken',
+  'issueStartedAt',
+  'stockEntryId',
+  'stockEntryNumber',
+  'consumptionId',
+  'consumptionRecordId',
+  'actualCost',
+  'deliveredDate',
+  'receivedBy',
+];
+
 /** Fields the pages may change on an existing record. Identity and numbering stay fixed. */
 const FIXED = new Set(['id', 'movementType', 'reference', 'createdAt', 'updatedAt']);
 
@@ -107,6 +125,19 @@ export class PartsMovementService {
   ): Promise<Record<string, any>> {
     const row = await this.find(kind, id);
     const patch = stripFixed(body);
+    if (kind === 'requisition') {
+      // A requisition's status, lines and stock issue move only through
+      // raise / approve / reject / issue (PartsRequisitionService).
+      if (patch.status !== undefined && String(patch.status) !== row.status) {
+        throw new BadRequestException(
+          'Change a requisition\'s status with approve, reject or issue',
+        );
+      }
+      if (patch.items !== undefined && !['draft', 'submitted'].includes(row.status)) {
+        throw new BadRequestException(`The lines of a ${row.status} requisition cannot be changed`);
+      }
+      for (const k of REQUISITION_SYSTEM_FIELDS) delete patch[k];
+    }
     if (patch.items !== undefined) {
       if (!Array.isArray(patch.items)) {
         throw new BadRequestException('items must be an array');

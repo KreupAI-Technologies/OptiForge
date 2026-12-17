@@ -31,7 +31,7 @@ import {
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
 import { MovementKind, PartsMovementService } from './services/parts-movement.service';
 import { PartsRequisitionService } from './services/parts-requisition.service';
-import { RaiseRequisitionDto, RequisitionDecisionDto } from './dto/parts-requisition.dto';
+import { IssueRequisitionDto, RaiseRequisitionDto, RequisitionDecisionDto } from './dto/parts-requisition.dto';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
 import { ServiceReportsService } from './services/service-reports.service';
 import { CreateReportScheduleDto, UpdateReportScheduleDto } from './dto/report-schedule.dto';
@@ -183,10 +183,13 @@ export class AfterSalesPartsController {
     return this.requisitions_.reject(id, req.user?.username ?? req.user?.id, body.note);
   }
 
-  /** Issue approved quantities from stock; records the consumption against the job. */
+  /**
+   * Issue approved quantities from inventory (a posted Material Issue stock
+   * entry in the requisition's warehouse); records the consumption against the job.
+   */
   @Post('requisitions/:id/issue')
-  issue(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
-    return this.requisitions_.issue(id, req.user?.username ?? req.user?.id, body.note);
+  issue(@Param('id', ParseUUIDPipe) id: string, @Body() body: IssueRequisitionDto, @Req() req: any) {
+    return this.requisitions_.issue(id, req.user?.username ?? req.user?.id, body.note, body.warehouseId);
   }
 
   @Get('consumption')

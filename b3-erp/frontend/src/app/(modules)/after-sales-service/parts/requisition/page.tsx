@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
+import { AfterSalesPartsService, WarehouseOption } from '@/services/after-sales-parts.service';
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -88,6 +88,22 @@ export default function PartsRequisitionPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
+  // Issue dialog: the requisition and the warehouse the parts leave from.
+  const [issuing, setIssuing] = useState<PartsRequisition | null>(null);
+  const [issueWarehouse, setIssueWarehouse] = useState('');
+  const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
+  const [warehousesError, setWarehousesError] = useState<string | null>(null);
+
+  const openIssue = async (req: PartsRequisition) => {
+    setIssuing(req);
+    setIssueWarehouse(String((req as any).warehouseId ?? ''));
+    setWarehousesError(null);
+    try {
+      setWarehouses(await AfterSalesPartsService.warehouses());
+    } catch (err) {
+      setWarehousesError(apiErrorMessage(err, 'Could not load warehouses'));
+    }
+  };
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -106,14 +122,13 @@ export default function PartsRequisitionPage() {
     load();
   }, [load]);
 
-  const act = async (kind: 'approve' | 'reject' | 'issue', req: PartsRequisition) => {
+  const act = async (kind: 'approve' | 'reject' | 'issue', req: PartsRequisition, warehouseId?: string) => {
     let note: string | undefined;
     if (kind === 'reject') {
       const reason = window.prompt(`Why is ${req.requisitionNumber} rejected?`);
       if (!reason?.trim()) return;
       note = reason.trim();
     }
-    if (kind === 'issue' && !window.confirm(`Issue the approved parts for ${req.requisitionNumber} from stock?`)) return;
     setActing(true);
     try {
       const row =
@@ -121,17 +136,18 @@ export default function PartsRequisitionPage() {
           ? await AfterSalesPartsService.approve(req.id)
           : kind === 'reject'
             ? await AfterSalesPartsService.reject(req.id, note!)
-            : await AfterSalesPartsService.issue(req.id);
+            : await AfterSalesPartsService.issue(req.id, undefined, warehouseId || undefined);
       const next = mapPartsRequisition(row);
       setRequisitions((prev) => prev.map((r) => (r.id === next.id ? next : r)));
       setSelectedRequisition(next);
+      if (kind === 'issue') setIssuing(null);
       toast({
         title:
           kind === 'approve'
             ? 'Requisition approved'
             : kind === 'reject'
               ? 'Requisition rejected'
-              : `Parts issued${row.consumptionId ? ` — consumption ${row.consumptionId}` : ''}`,
+              : `Parts issued from ${row.warehouseCode ?? 'stock'}${row.stockEntryNumber ? ` — stock entry ${row.stockEntryNumber}` : ''}${row.consumptionId ? `, consumption ${row.consumptionId}` : ''}`,
       });
     } catch (err) {
       toast({ title: 'Action failed', description: apiErrorMessage(err), variant: 'destructive' });
@@ -842,7 +858,7 @@ export default function PartsRequisitionPage() {
               )}
               {selectedRequisition.status === 'approved' && (
                 <button
-                  onClick={() => act('issue', selectedRequisition)}
+                  onClick={() => openIssue(selectedRequisition)}
                   disabled={acting}
                   className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
                 >
@@ -860,6 +876,58 @@ export default function PartsRequisitionPage() {
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
                 View Full Details
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {issuing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
+          <div className="bg-white rounded-lg max-w-lg w-full p-6 space-y-4">
+            <h2 className="text-xl font-bold text-gray-900">Issue {issuing.requisitionNumber} from stock</h2>
+            <p className="text-sm text-gray-600">
+              Posts a material issue in inventory for the approved quantities. Every part must be linked to an inventory
+              item, and the warehouse must hold enough stock.
+            </p>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Issue from warehouse</label>
+              <select
+                value={issueWarehouse}
+                onChange={(e) => setIssueWarehouse(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+              >
+                <option value="">Requisition&apos;s warehouse, or the company&apos;s main store</option>
+                {warehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.warehouseCode} — {w.warehouseName}
+                  </option>
+                ))}
+              </select>
+              {warehousesError && <p className="text-sm text-red-600 mt-1">{warehousesError}</p>}
+            </div>
+            <ul className="text-sm text-gray-700 list-disc pl-5">
+              {issuing.items
+                .filter((i) => Number(i.approvedQuantity) > 0)
+                .map((i) => (
+                  <li key={i.id}>
+                    {i.partNumber} — {i.partName}: {i.approvedQuantity}
+                  </li>
+                ))}
+            </ul>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setIssuing(null)}
+                disabled={acting}
+                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => act('issue', issuing, issueWarehouse)}
+                disabled={acting}
+                className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 disabled:opacity-60"
+              >
+                {acting ? 'Issuing…' : 'Issue Parts'}
               </button>
             </div>
           </div>

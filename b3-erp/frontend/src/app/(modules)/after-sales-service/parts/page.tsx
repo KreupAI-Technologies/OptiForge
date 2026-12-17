@@ -13,10 +13,16 @@ import {
   Minus,
   Trash2,
   ClipboardList,
+  Link2,
 } from 'lucide-react'
 import { ModalWrapper } from '@/components/ui/ModalWrapper'
 import { useToast } from '@/hooks/use-toast'
-import { AfterSalesPartsService, CatalogPart } from '@/services/after-sales-parts.service'
+import {
+  AfterSalesPartsService,
+  CatalogPart,
+  InventoryItemOption,
+  WarehouseOption,
+} from '@/services/after-sales-parts.service'
 import { apiErrorMessage } from '@/services/after-sales-knowledge.service'
 
 interface SparePart {
@@ -25,15 +31,20 @@ interface SparePart {
   partNumber: string
   category: string
   price: number
-  stockStatus: 'In Stock' | 'Low Stock' | 'Out of Stock'
-  stockLevel: number
+  stockStatus: 'In Stock' | 'Low Stock' | 'Out of Stock' | 'Not Linked'
+  /** Inventory on-hand of the linked item; null when the part is not linked to an item. */
+  stockLevel: number | null
+  itemId: string | null
+  itemCode: string | null
+  itemName: string | null
   compatibility: string[]
   leadTime: string
   image: string
 }
 
 function mapPart(p: CatalogPart): SparePart {
-  const stockLevel = Number(p.stockLevel ?? 0)
+  const linked = !!p.itemId && p.stockLevel !== null && p.stockLevel !== undefined
+  const stockLevel = linked ? Number(p.stockLevel) : null
   const leadDays = Number(p.leadTimeDays ?? 0)
   return {
     id: p.id,
@@ -41,8 +52,12 @@ function mapPart(p: CatalogPart): SparePart {
     partNumber: p.partNumber,
     category: p.category ?? '',
     price: Number(p.price ?? 0),
-    stockStatus: stockLevel <= 0 ? 'Out of Stock' : stockLevel < 10 ? 'Low Stock' : 'In Stock',
+    stockStatus:
+      stockLevel === null ? 'Not Linked' : stockLevel <= 0 ? 'Out of Stock' : stockLevel < 10 ? 'Low Stock' : 'In Stock',
     stockLevel,
+    itemId: p.itemId ?? null,
+    itemCode: p.itemCode ?? null,
+    itemName: p.itemName ?? null,
     compatibility: Array.isArray(p.compatibility) ? p.compatibility : [],
     leadTime: leadDays > 0 ? `${leadDays} days` : 'N/A',
     image: p.imageUrl ?? '',
@@ -71,6 +86,62 @@ export default function SparePartsCatalog() {
   const [justification, setJustification] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [warehouses, setWarehouses] = useState<WarehouseOption[]>([])
+  const [warehouseId, setWarehouseId] = useState('')
+
+  // Link a part to the inventory item it is stocked as
+  const [linking, setLinking] = useState<SparePart | null>(null)
+  const [itemSearch, setItemSearch] = useState('')
+  const [itemOptions, setItemOptions] = useState<InventoryItemOption[]>([])
+  const [itemsLoading, setItemsLoading] = useState(false)
+  const [itemsError, setItemsError] = useState<string | null>(null)
+  const [pickedItemId, setPickedItemId] = useState('')
+  const [savingLink, setSavingLink] = useState(false)
+
+  useEffect(() => {
+    if (!linking) return
+    let cancelled = false
+    const t = setTimeout(async () => {
+      setItemsLoading(true)
+      setItemsError(null)
+      try {
+        const rows = await AfterSalesPartsService.searchItems(itemSearch.trim())
+        if (!cancelled) setItemOptions(rows)
+      } catch (err) {
+        if (!cancelled) setItemsError(apiErrorMessage(err, 'Could not load inventory items'))
+      } finally {
+        if (!cancelled) setItemsLoading(false)
+      }
+    }, 250)
+    return () => {
+      cancelled = true
+      clearTimeout(t)
+    }
+  }, [linking, itemSearch])
+
+  const openLink = (part: SparePart) => {
+    setLinking(part)
+    setItemSearch(part.itemCode ?? part.partNumber)
+    setPickedItemId(part.itemId ?? '')
+    setItemOptions([])
+  }
+
+  const saveLink = async (itemId: string | null) => {
+    if (!linking) return
+    setSavingLink(true)
+    try {
+      const updated = mapPart(await AfterSalesPartsService.linkItem(linking.id, itemId))
+      setParts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+      toast({
+        title: itemId ? `${linking.name} linked to ${updated.itemCode}` : `${linking.name} unlinked from inventory`,
+      })
+      setLinking(null)
+    } catch (err) {
+      toast({ title: 'Could not link the part', description: apiErrorMessage(err), variant: 'destructive' })
+    } finally {
+      setSavingLink(false)
+    }
+  }
 
   const load = useCallback(async () => {
     setIsLoading(true)
@@ -88,6 +159,12 @@ export default function SparePartsCatalog() {
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    AfterSalesPartsService.warehouses()
+      .then(setWarehouses)
+      .catch(() => setWarehouses([]))
+  }, [])
 
   const addToCart = (part: SparePart) => {
     setCart((prev) => ({ ...prev, [part.id]: (prev[part.id] ?? 0) + 1 }))
@@ -133,6 +210,7 @@ export default function SparePartsCatalog() {
         customerName: customerName.trim() || undefined,
         requiredDate: requiredDate || undefined,
         justification: justification.trim() || undefined,
+        warehouseId: warehouseId || undefined,
       })
       toast({ title: `Requisition ${row.requisitionNumber ?? row.reference} raised`, description: 'It is waiting for approval.' })
       setCart({})
@@ -233,10 +311,12 @@ export default function SparePartsCatalog() {
                         ? 'bg-green-500 text-white'
                         : part.stockStatus === 'Low Stock'
                           ? 'bg-amber-500 text-white'
-                          : 'bg-gray-500 text-white'
+                          : part.stockStatus === 'Not Linked'
+                            ? 'bg-slate-700 text-white'
+                            : 'bg-gray-500 text-white'
                     }`}
                   >
-                    {part.stockStatus} ({part.stockLevel})
+                    {part.stockLevel === null ? 'Not linked to inventory' : `${part.stockStatus} (${part.stockLevel})`}
                   </span>
                 </div>
               </div>
@@ -247,6 +327,14 @@ export default function SparePartsCatalog() {
                     {part.name}
                   </h3>
                   <p className="text-xs text-gray-500 font-medium">Part #: {part.partNumber}</p>
+                  <button
+                    type="button"
+                    onClick={() => openLink(part)}
+                    className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+                  >
+                    <Link2 className="h-3 w-3" />
+                    {part.itemCode ? `Inventory item: ${part.itemCode}` : 'Link to an inventory item'}
+                  </button>
                 </div>
 
                 {part.compatibility.length > 0 && (
@@ -320,7 +408,12 @@ export default function SparePartsCatalog() {
                 <div className="flex-1">
                   <p className="font-medium text-gray-900">{part.name}</p>
                   <p className="text-xs text-gray-500">
-                    {part.partNumber} · {inr(part.price)} each · {part.stockLevel} in stock
+                    {part.partNumber} · {inr(part.price)} each ·{' '}
+                    {part.stockLevel === null ? (
+                      <span className="text-amber-700">not linked to an inventory item, cannot be issued</span>
+                    ) : (
+                      `${part.stockLevel} in stock`
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -386,6 +479,17 @@ export default function SparePartsCatalog() {
               </select>
             </div>
             <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Issue from warehouse</label>
+              <select value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                <option value="">Company default (main store)</option>
+                {warehouses.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.warehouseCode} — {w.warehouseName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">Required by</label>
               <input type="date" value={requiredDate} onChange={(e) => setRequiredDate(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
             </div>
@@ -404,6 +508,60 @@ export default function SparePartsCatalog() {
             </button>
           </div>
         </form>
+      </ModalWrapper>
+
+      <ModalWrapper isOpen={!!linking} onClose={() => !savingLink && setLinking(null)} title="Link to inventory item" size="lg">
+        {linking && (
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              {linking.partNumber} — {linking.name} is issued from inventory as the item picked here. Its stock is the
+              item&apos;s on-hand quantity.
+            </p>
+            <input
+              value={itemSearch}
+              onChange={(e) => setItemSearch(e.target.value)}
+              placeholder="Search items by code or name…"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+            />
+            {itemsLoading && <p className="text-sm text-gray-500">Searching items…</p>}
+            {itemsError && <p className="text-sm text-red-600">{itemsError}</p>}
+            {!itemsLoading && !itemsError && itemOptions.length === 0 && (
+              <p className="text-sm text-gray-500">No items match. Create the item in the item master first.</p>
+            )}
+            <div className="max-h-64 overflow-y-auto divide-y border border-gray-200 rounded-lg">
+              {itemOptions.map((i) => (
+                <label key={i.id} className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-gray-50">
+                  <input type="radio" name="item" checked={pickedItemId === i.id} onChange={() => setPickedItemId(i.id)} />
+                  <span className="font-medium text-gray-900">{i.itemCode}</span>
+                  <span className="text-sm text-gray-600">{i.itemName}</span>
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => saveLink(null)}
+                disabled={savingLink || !linking.itemId}
+                className="px-4 py-2 border border-red-300 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50"
+              >
+                Unlink
+              </button>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setLinking(null)} disabled={savingLink} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => saveLink(pickedItemId)}
+                  disabled={savingLink || !pickedItemId}
+                  className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-60"
+                >
+                  {savingLink ? 'Saving…' : 'Link item'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </ModalWrapper>
     </div>
   )
