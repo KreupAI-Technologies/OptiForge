@@ -10,6 +10,19 @@ import {
   ArrowUpRight, Sparkles, Activity, MousePointer, Archive
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { useRouter } from 'next/navigation';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const TEMPLATE_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'category', label: 'Category', type: 'select', required: true, options: ['welcome', 'follow-up', 'nurture', 'promotional', 'transactional'] },
+  { key: 'subject', label: 'Subject line', required: true, wide: true },
+  { key: 'previewText', label: 'Preview text', wide: true },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'active', 'inactive'] },
+  { key: 'tags', label: 'Tags', type: 'tags' },
+  { key: 'description', label: 'Description', type: 'textarea' },
+  { key: 'content', label: 'Email body (merge fields like {{customer_name}} are kept as written)', type: 'textarea' },
+];
 
 interface EmailTemplate {
   id: string;
@@ -135,6 +148,16 @@ export default function EmailTemplatesPage() {
   const [filterCategory, setFilterCategory] = useState<'all' | EmailTemplate['category']>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive' | 'draft'>('all');
   const [selectedTemplate, setSelectedTemplate] = useState<EmailTemplate | null>(null);
+  const [editing, setEditing] = useState<Partial<EmailTemplate> | null>(null);
+  const router = useRouter();
+
+  const saveTemplate = async (values: Record<string, any>) => {
+    if (editing?.id) await crmService.emailTemplates.update(editing.id, values);
+    else await crmService.emailTemplates.create(values);
+    setEditing(null);
+    setSelectedTemplate(null);
+    await loadTemplates();
+  };
 
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -237,31 +260,26 @@ export default function EmailTemplatesPage() {
     }
   };
 
-  const handleCreateTemplate = async () => {
+  const handleCreateTemplate = () => setEditing({ category: 'follow-up', status: 'draft' });
+
+  // An A/B test needs a second version: copy the template as a draft "B" variant and open it for editing.
+  const handleRunABTest = async (template: EmailTemplate) => {
     try {
-      await crmService.emailTemplates.create({
-        name: 'New Template',
-        subject: '',
-        category: 'follow-up',
+      const variant: any = await crmService.emailTemplates.create({
+        name: `${template.name} (B variant)`,
+        subject: template.subject,
+        category: template.category,
+        description: template.description,
+        previewText: template.previewText,
+        content: template.content,
         status: 'draft',
+        tags: Array.from(new Set([...(template.tags ?? []), 'ab-test'])),
       } as any);
       await loadTemplates();
-      addToast({
-        title: 'Template Created',
-        message: 'New email template created successfully',
-        variant: 'success'
-      });
-    } catch {
-      addToast({ title: 'Create Failed', message: 'Could not create template', variant: 'error' });
+      setEditing({ ...template, ...variant, tags: variant?.tags ?? [] });
+    } catch (e) {
+      addToast({ title: 'Could not create the B variant', message: e instanceof Error ? e.message : '', variant: 'error' });
     }
-  };
-
-  const handleRunABTest = (template: EmailTemplate) => {
-    addToast({
-      title: 'A/B Test Started',
-      message: `A/B test initiated for "${template.name}"`,
-      variant: 'info'
-    });
   };
 
   return (
@@ -340,7 +358,7 @@ export default function EmailTemplatesPage() {
               <Zap className="w-5 h-5 text-blue-600" />
               <h2 className="text-lg font-semibold text-gray-900">Active Automation Sequences</h2>
             </div>
-            <button className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+            <button onClick={() => router.push('/crm/campaigns/automation')} className="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
               View All
               <ArrowUpRight className="w-4 h-4" />
             </button>
@@ -519,7 +537,7 @@ export default function EmailTemplatesPage() {
                   <Eye className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">Preview</span>
                 </button>
-                <button className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setEditing(template)} className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Edit className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">Edit</span>
                 </button>
@@ -573,8 +591,11 @@ export default function EmailTemplatesPage() {
                 <div>
                   <label className="text-sm font-medium text-gray-700">Email Body</label>
                   <div className="mt-2 border border-gray-200 rounded-lg p-3 bg-gray-50">
-                    <p className="text-gray-600 italic">WYSIWYG Editor Placeholder</p>
-                    <p className="text-sm text-gray-500 mt-2">Rich text editor would be implemented here with merge fields support: {'{'}{'{'} customer_name {'}'}{'}'}, {'{'}{'{'} company {'}'}{'}'}, etc.</p>
+                    {selectedTemplate.content ? (
+                      <pre className="whitespace-pre-wrap font-sans text-sm text-gray-800">{selectedTemplate.content}</pre>
+                    ) : (
+                      <p className="text-gray-500 italic">No body yet — use Edit Template to write it.</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -586,12 +607,22 @@ export default function EmailTemplatesPage() {
               >
                 Close
               </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button onClick={() => setEditing(selectedTemplate)} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                 Edit Template
               </button>
             </div>
           </div>
         </div>
+      )}
+      {editing && (
+        <RecordFormDialog
+          title={editing.id ? `Edit ${editing.name}` : 'New email template'}
+          fields={TEMPLATE_FIELDS}
+          initial={editing}
+          wide
+          onClose={() => setEditing(null)}
+          onSave={saveTemplate}
+        />
       )}
     </div>
   );

@@ -87,7 +87,9 @@ export class SafetyIncidentService {
     if (!body.rootCause?.trim()) throw new BadRequestException('Record the root cause');
     const actions = (body.actions ?? []).filter((a) => a.action?.trim());
     if (!actions.length) throw new BadRequestException('Add at least one corrective action');
-    const kept = (i.correctiveActions ?? []).filter((a) => a.done);
+    // New actions are appended: existing ones, done or still open, are kept so
+    // adding an action never erases an outstanding safety obligation.
+    const kept = i.correctiveActions ?? [];
     i.rootCause = body.rootCause.trim();
     if (body.daysLost !== undefined) i.daysLost = body.daysLost;
     i.correctiveActions = [

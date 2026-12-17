@@ -3,10 +3,12 @@ import {
   PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
+  Index,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity('crm_activity_records')
+@Index('IDX_crm_activity_records_related', ['relatedType', 'relatedId'])
 export class ActivityRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -35,6 +37,10 @@ export class ActivityRecord {
 
   @Column({ type: 'varchar', nullable: true })
   relatedType: string;
+
+  /** Id of the lead / opportunity / customer this activity is about. */
+  @Column({ type: 'varchar', nullable: true })
+  relatedId: string;
 
   @Column({ type: 'varchar', nullable: true })
   contactName: string;

@@ -4,6 +4,21 @@ import { useEffect, useState } from 'react'
 import { GitBranch, Plus, Edit2, Trash2, Play, Pause, CheckCircle, XCircle, Clock, Users, AlertTriangle } from 'lucide-react'
 import { useToast } from '@/components/ui'
 import crmService from '@/services/crm.service'
+import { ApprovalWorkflowDialog, type ApprovalWorkflowInput } from '@/components/crm/ApprovalWorkflowDialog'
+
+/** stages / conditions are stored as JSON text. */
+function jsonList(value: unknown): any[] {
+  if (Array.isArray(value)) return value
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      const v = JSON.parse(value)
+      return Array.isArray(v) ? v : []
+    } catch {
+      return []
+    }
+  }
+  return []
+}
 
 interface ApprovalWorkflow {
   id: string
@@ -48,6 +63,8 @@ export default function ApprovalWorkflowsPage() {
   const { addToast } = useToast()
   const [workflows, setWorkflows] = useState<ApprovalWorkflow[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [editing, setEditing] = useState<ApprovalWorkflow | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -64,8 +81,8 @@ export default function ApprovalWorkflowsPage() {
           description: r.description,
           type: r.type,
           active: r.active,
-          stages: r.stages ?? [],
-          conditions: r.conditions ?? [],
+          stages: jsonList(r.stages),
+          conditions: jsonList(r.conditions),
           totalApprovals: Number(r.totalApprovals),
           pending: Number(r.pending),
           approved: Number(r.approved),
@@ -86,7 +103,20 @@ export default function ApprovalWorkflowsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
+
+  const saveWorkflow = async (data: ApprovalWorkflowInput) => {
+    const payload = {
+      ...data,
+      stages: JSON.stringify(data.stages),
+      conditions: JSON.stringify(data.conditions),
+    }
+    if (editing) await crmService.approvalWorkflows.update(editing.id, payload)
+    else await crmService.approvalWorkflows.create(payload)
+    setEditing(null)
+    setShowCreateDialog(false)
+    setReloadKey((k) => k + 1)
+  }
 
   const [selectedWorkflow, setSelectedWorkflow] = useState<string | null>(null)
   const [showCreateDialog, setShowCreateDialog] = useState(false)
@@ -360,7 +390,7 @@ export default function ApprovalWorkflowsPage() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation()
-                    addToast({ title: 'Edit Workflow', message: 'Editing functionality will be implemented', variant: 'info' })
+                    setEditing(workflow)
                   }}
                   className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200 transition-colors"
                   title="Edit Workflow"
@@ -383,29 +413,15 @@ export default function ApprovalWorkflowsPage() {
         ))}
       </div>
 
-      {/* Create Dialog Placeholder */}
-      {showCreateDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg  w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">Create Approval Workflow</h2>
-            </div>
-            <div className="p-6">
-              <p className="text-gray-600">Workflow builder will be implemented here with drag-drop stage builder...</p>
-            </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-              <button
-                onClick={() => setShowCreateDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
-                Create Workflow
-              </button>
-            </div>
-          </div>
-        </div>
+      {(showCreateDialog || editing) && (
+        <ApprovalWorkflowDialog
+          initial={editing ?? undefined}
+          onClose={() => {
+            setShowCreateDialog(false)
+            setEditing(null)
+          }}
+          onSave={saveWorkflow}
+        />
       )}
     </div>
   )

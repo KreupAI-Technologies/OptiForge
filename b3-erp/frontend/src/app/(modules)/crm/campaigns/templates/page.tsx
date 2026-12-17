@@ -2,7 +2,20 @@
 
 import { useState, useEffect } from 'react';
 import { Copy, Plus, Search, Eye, Edit, Trash2, Star, Download, Send, Image, FileText, Layout, Mail } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const TEMPLATE_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'category', label: 'Category', type: 'select', required: true, options: ['promotional', 'newsletter', 'transactional', 'event', 'announcement', 'nurture'] },
+  { key: 'subject', label: 'Subject line', wide: true },
+  { key: 'previewText', label: 'Preview text', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+  { key: 'contentPreview', label: 'Content', type: 'textarea' },
+  { key: 'tags', label: 'Tags', type: 'tags' },
+  { key: 'isFavorite', label: 'Favorite', type: 'checkbox' },
+];
 
 interface EmailTemplate {
   id: string;
@@ -27,6 +40,62 @@ export default function CampaignTemplatesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | 'promotional' | 'newsletter' | 'transactional' | 'event' | 'announcement' | 'nurture'>('all');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const router = useRouter();
+  const [reloadKey, setReloadKey] = useState(0);
+  const [dialog, setDialog] = useState<{ mode: 'edit' | 'view'; template?: EmailTemplate } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const act = async (id: string, fn: () => Promise<unknown>) => {
+    setBusyId(id);
+    setError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (e: any) {
+      setError(e?.message || 'Action failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const saveTemplate = async (values: Record<string, any>) => {
+    if (dialog?.template) await crmService.campaignTemplates.update(dialog.template.id, values);
+    else await crmService.campaignTemplates.create(values);
+    setDialog(null);
+    setReloadKey((k) => k + 1);
+  };
+
+  const copyTemplate = (t: EmailTemplate) =>
+    act(t.id, () =>
+      crmService.campaignTemplates.create({
+        name: `Copy of ${t.name}`,
+        category: t.category,
+        description: t.description || null,
+        subject: t.subject || null,
+        previewText: t.previewText || null,
+        contentPreview: t.contentPreview || null,
+        tags: t.tags,
+        isFavorite: false,
+      }),
+    );
+
+  const deleteTemplate = (t: EmailTemplate) => {
+    if (!window.confirm(`Delete template "${t.name}"?`)) return;
+    act(t.id, () => crmService.campaignTemplates.delete(t.id));
+  };
+
+  // "Use" starts a draft email campaign from the template and opens it for editing.
+  const useTemplate = async (t: EmailTemplate) => {
+    setBusyId(t.id);
+    setError(null);
+    try {
+      const campaign = await crmService.campaignTemplates.use(t.id);
+      router.push(`/crm/campaigns/email/edit/${campaign.id}`);
+    } catch (e: any) {
+      setError(e?.message || 'Could not start a campaign from this template');
+      setBusyId(null);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -61,7 +130,7 @@ export default function CampaignTemplatesPage() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [reloadKey]);
 
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -94,9 +163,21 @@ export default function CampaignTemplatesPage() {
   return (
     <div className="w-full h-full px-3 py-2 ">
       {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
+      {loading && <div className="mb-3 text-sm text-gray-500">Loading templates…</div>}
+      {dialog && (
+        <RecordFormDialog
+          title={dialog.template ? (dialog.mode === 'view' ? dialog.template.name : 'Edit template') : 'New campaign template'}
+          fields={TEMPLATE_FIELDS}
+          initial={dialog.template}
+          mode={dialog.mode}
+          wide
+          onClose={() => setDialog(null)}
+          onSave={saveTemplate}
+        />
+      )}
       <div className="mb-8">
         <div className="flex justify-end mb-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button onClick={() => setDialog({ mode: 'edit' })} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             <Plus className="w-4 h-4" />
             Create Template
           </button>
@@ -239,23 +320,23 @@ export default function CampaignTemplatesPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                <button onClick={() => useTemplate(template)} disabled={busyId === template.id} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
                   <Send className="w-4 h-4" />
                   Use
                 </button>
-                <button className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'view', template })} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Eye className="w-4 h-4" />
                   <span>View</span>
                 </button>
-                <button className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'edit', template })} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Edit className="w-4 h-4" />
                   <span>Edit</span>
                 </button>
-                <button className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => copyTemplate(template)} disabled={busyId === template.id} className="flex items-center justify-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Copy className="w-4 h-4" />
                   <span>Copy</span>
                 </button>
-                <button className="flex items-center justify-center gap-2 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                <button onClick={() => deleteTemplate(template)} disabled={busyId === template.id} className="flex items-center justify-center gap-2 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
                   <Trash2 className="w-4 h-4 text-red-600" />
                   <span className="text-red-600">Delete</span>
                 </button>

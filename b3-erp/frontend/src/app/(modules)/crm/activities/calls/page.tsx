@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
+import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { Phone, Plus, Search, Clock, User, CheckCircle, XCircle, PhoneMissed, PhoneIncoming, PhoneOutgoing, BarChart3, TrendingUp, Calendar, Edit, Trash2, Eye, FileText } from 'lucide-react';
 
 interface Call {
@@ -27,6 +28,30 @@ export default function CallsPage() {
   const [calls, setCalls] = useState<Call[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [raw, setRaw] = useState<Record<string, any>>({});
+  const [dialog, setDialog] = useState<{ mode: 'create' | 'edit' | 'view'; id?: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const saveRecord = async (data: ActivityRecordInput) => {
+    if (dialog?.id) await crmService.activityRecords.update(dialog.id, data);
+    else await crmService.activityRecords.create(data);
+    setDialog(null);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteRecord = async (id: string, name: string) => {
+    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    setBusyId(id);
+    try {
+      await crmService.activityRecords.delete(id);
+      setReloadKey((k) => k + 1);
+    } catch (e: any) {
+      setError(e?.message || 'Delete failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -37,6 +62,7 @@ export default function CallsPage() {
         const data = await crmService.activityRecords.getAll({ type: 'call' });
         const rows = Array.isArray(data) ? data : [];
         if (!mounted) return;
+        setRaw(Object.fromEntries(rows.map((r: any) => [String(r.id), r])));
         setCalls(rows.map((r: any): Call => ({
           id: String(r.id ?? ''),
           subject: r.subject ?? '',
@@ -64,7 +90,7 @@ export default function CallsPage() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [reloadKey]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'completed' | 'scheduled' | 'missed'>('all');
@@ -153,6 +179,25 @@ export default function CallsPage() {
   return (
     <div className="w-full h-full px-3 py-2 ">
       {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
+      <div className="flex items-center justify-end gap-3 mb-3">
+        {loading && <span className="text-sm text-gray-500">Loading…</span>}
+        <button
+          onClick={() => setDialog({ mode: 'create' })}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Log Call
+        </button>
+      </div>
+      {dialog && (
+        <ActivityRecordDialog
+          mode={dialog.mode}
+          type="call"
+          initial={dialog.id ? { ...raw[dialog.id], type: 'call' } : { type: 'call' }}
+          onClose={() => setDialog(null)}
+          onSave={saveRecord}
+        />
+      )}
       <div className="mb-8">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-7 gap-3 mb-8">
@@ -385,21 +430,21 @@ export default function CallsPage() {
                 <button
                   className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                   aria-label="View"
-                 
+                 onClick={() => setDialog({ mode: 'view', id: call.id })}
                 >
                   <Eye className="w-4 h-4 text-gray-600" />
                 </button>
                 <button
                   className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
                   aria-label="Edit"
-                 
+                 onClick={() => setDialog({ mode: 'edit', id: call.id })}
                 >
                   <Edit className="w-4 h-4 text-gray-600" />
                 </button>
                 <button
                   className="p-2 border border-red-300 rounded-lg hover:bg-red-50"
                   aria-label="Delete"
-                 
+                 onClick={() => deleteRecord(call.id, call.subject)} disabled={busyId === call.id}
                 >
                   <Trash2 className="w-4 h-4 text-red-600" />
                 </button>

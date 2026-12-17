@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { vendorService } from '@/services/VendorService'
 import { purchaseOrderService } from '@/services/purchase-order.service'
@@ -82,8 +82,19 @@ interface Vendor {
   rating: number
 }
 
+/** useSearchParams needs a Suspense boundary in the App Router. */
 export default function CreatePurchaseOrderPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-gray-500">Loading…</div>}>
+      <CreatePurchaseOrderForm />
+    </Suspense>
+  )
+}
+
+function CreatePurchaseOrderForm() {
   const router = useRouter()
+  // A vendor's page links here with ?vendorId=<id> to order from that vendor.
+  const vendorIdParam = useSearchParams().get('vendorId')
   const [activeTab, setActiveTab] = useState<'details' | 'items' | 'terms' | 'attachments'>('details')
   const [showVendorSearch, setShowVendorSearch] = useState(false)
   const [showItemCatalog, setShowItemCatalog] = useState(false)
@@ -138,7 +149,7 @@ export default function CreatePurchaseOrderPage() {
         const res = (await vendorService.getVendors()) as any
         const rows: any[] = Array.isArray(res) ? res : res?.data ?? []
         if (!cancelled && rows.length) {
-          setMockVendors(rows.map((v: any) => {
+          const list = rows.map((v: any) => {
             const addr = Array.isArray(v.addresses) ? v.addresses[0] ?? {} : {}
             const contact = Array.isArray(v.contactPersons) ? v.contactPersons[0] ?? {} : {}
             const terms = v.paymentTerms ?? {}
@@ -157,13 +168,17 @@ export default function CreatePurchaseOrderPage() {
               taxId: v.gstNumber ?? '',
               rating: Number(v.rating ?? 0),
             } as Vendor
-          }))
+          })
+          setMockVendors(list)
+          const linked = vendorIdParam ? list.find((v) => v.id === vendorIdParam) : undefined
+          if (linked) handleVendorSelect(linked)
         }
       } catch { /* keep fallback vendors on error */ }
     }
     load()
     return () => { cancelled = true }
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vendorIdParam])
 
   // Item catalog — loaded from item master
   const [mockCatalog, setMockCatalog] = useState<Array<{
@@ -202,11 +217,11 @@ export default function CreatePurchaseOrderPage() {
 
   const handleVendorSelect = (selectedVendor: Vendor) => {
     setVendor(selectedVendor)
-    setPaymentTerms({
-      ...paymentTerms,
+    setPaymentTerms((prev) => ({
+      ...prev,
       paymentTerm: selectedVendor.paymentTerms.toLowerCase().replace(' ', ''),
       currency: selectedVendor.currency
-    })
+    }))
     setShowVendorSearch(false)
   }
 

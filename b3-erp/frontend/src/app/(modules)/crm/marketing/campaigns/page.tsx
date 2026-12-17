@@ -11,6 +11,22 @@ import {
   AlertCircle, RefreshCw, Download, Upload, Layers
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const CAMPAIGN_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Name', required: true, wide: true },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: ['email', 'multi-channel', 'drip', 'event-based'] },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['draft', 'scheduled', 'running', 'paused', 'completed'] },
+  { key: 'startDate', label: 'Start date', type: 'date' },
+  { key: 'endDate', label: 'End date', type: 'date' },
+  { key: 'budget', label: 'Budget', type: 'number', min: 0 },
+  { key: 'spent', label: 'Spent', type: 'number', min: 0 },
+  { key: 'owner', label: 'Owner' },
+  { key: 'tags', label: 'Tags', type: 'tags' },
+  { key: 'description', label: 'Description', type: 'textarea' },
+];
+
+type CampaignPerformance = Awaited<ReturnType<typeof crmService.marketingCampaigns.getPerformance>>;
 
 interface Campaign {
   id: string;
@@ -127,6 +143,34 @@ export default function MarketingCampaignsPage() {
   const [filterType, setFilterType] = useState<'all' | Campaign['type']>('all');
   const [filterStatus, setFilterStatus] = useState<'all' | Campaign['status']>('all');
   const [selectedCampaign, setSelectedCampaign] = useState<Campaign | null>(null);
+  const [editing, setEditing] = useState<Campaign | 'new' | null>(null);
+  const [performance, setPerformance] = useState<CampaignPerformance | null>(null);
+  const [performanceError, setPerformanceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPerformance(null);
+    setPerformanceError(null);
+    if (!selectedCampaign) return;
+    let active = true;
+    crmService.marketingCampaigns
+      .getPerformance(selectedCampaign.id)
+      .then((p) => active && setPerformance(p))
+      .catch((e) => active && setPerformanceError(e instanceof Error ? e.message : 'Could not load performance'));
+    return () => {
+      active = false;
+    };
+  }, [selectedCampaign]);
+
+  const saveCampaign = async (values: Record<string, any>) => {
+    if (editing && editing !== 'new') {
+      await crmService.marketingCampaigns.update(editing.id, values);
+    } else {
+      await crmService.marketingCampaigns.create(values);
+    }
+    setEditing(null);
+    setSelectedCampaign(null);
+    await loadCampaigns();
+  };
 
   const filteredCampaigns = campaigns.filter(campaign => {
     const matchesSearch = campaign.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -184,27 +228,7 @@ export default function MarketingCampaignsPage() {
     return ((revenue - spent) / spent) * 100;
   };
 
-  const handleCreateCampaign = async () => {
-    try {
-      await crmService.marketingCampaigns.create({
-        name: 'New Campaign',
-        type: 'email',
-        status: 'draft',
-      } as any);
-      await loadCampaigns();
-      addToast({
-        title: 'Campaign Created',
-        message: 'New marketing campaign created successfully',
-        variant: 'success'
-      });
-    } catch {
-      addToast({
-        title: 'Create Failed',
-        message: 'Could not create campaign',
-        variant: 'error'
-      });
-    }
-  };
+  const handleCreateCampaign = () => setEditing('new');
 
   const handleCloneCampaign = async (campaign: Campaign) => {
     try {
@@ -466,7 +490,11 @@ export default function MarketingCampaignsPage() {
                     >
                       <Eye className="w-4 h-4 text-gray-600" />
                     </button>
-                    <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                    <button
+                      onClick={() => setEditing(campaign)}
+                      aria-label="Edit campaign"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                    >
                       <Edit className="w-4 h-4 text-gray-600" />
                     </button>
                     <button
@@ -663,11 +691,23 @@ export default function MarketingCampaignsPage() {
             </div>
             <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
               <div className="space-y-3">
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-                  <GitBranch className="w-16 h-16 text-gray-400 mb-2" />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Visual Campaign Flow Builder</h3>
-                  <p className="text-gray-600 mb-2">Drag-and-drop interface for building campaign workflows</p>
-                  <p className="text-sm text-gray-500">This would include: trigger nodes, action nodes, condition branches, delay timers, and analytics widgets</p>
+                <div className="border border-gray-200 rounded-lg p-4">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-1">Lead performance</h3>
+                  <p className="text-xs text-gray-500 mb-3">From the leads whose campaign is this campaign.</p>
+                  {performanceError && <p className="text-sm text-red-600">{performanceError}</p>}
+                  {!performance && !performanceError && <p className="text-sm text-gray-500">Loading…</p>}
+                  {performance && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                      <div><div className="text-gray-500">Leads</div><div className="text-xl font-bold">{performance.totalLeads}</div></div>
+                      <div><div className="text-gray-500">Qualified</div><div className="text-xl font-bold">{performance.qualified}</div></div>
+                      <div><div className="text-gray-500">Won</div><div className="text-xl font-bold">{performance.won}</div></div>
+                      <div><div className="text-gray-500">Conversion</div><div className="text-xl font-bold">{performance.conversionRate}%</div></div>
+                      <div><div className="text-gray-500">Open pipeline</div><div className="text-xl font-bold">{performance.pipelineValue.toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Won value</div><div className="text-xl font-bold">{performance.wonValue.toLocaleString()}</div></div>
+                      <div><div className="text-gray-500">Cost per lead</div><div className="text-xl font-bold">{performance.costPerLead ?? '—'}</div></div>
+                      <div><div className="text-gray-500">ROI</div><div className="text-xl font-bold">{performance.roi != null ? `${performance.roi}%` : '—'}</div></div>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -716,12 +756,25 @@ export default function MarketingCampaignsPage() {
               >
                 Close
               </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+              <button
+                onClick={() => setEditing(selectedCampaign)}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
                 Edit Campaign
               </button>
             </div>
           </div>
         </div>
+      )}
+      {editing && (
+        <RecordFormDialog
+          title={editing === 'new' ? 'New campaign' : `Edit ${editing.name}`}
+          fields={CAMPAIGN_FIELDS}
+          initial={editing === 'new' ? { type: 'email', status: 'draft' } : editing}
+          wide
+          onClose={() => setEditing(null)}
+          onSave={saveCampaign}
+        />
       )}
     </div>
   );

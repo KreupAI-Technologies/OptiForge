@@ -26,6 +26,7 @@ import {
   kittingService,
 } from '@/services/kitting.service';
 import { apiErrorMessage } from '@/services/warehouse-task.service';
+import { stockLocationService, WarehouseOption } from '@/services/stock-location.service';
 
 const statusColor: Record<string, string> = {
   completed: 'text-green-600 bg-green-50 border-green-200',
@@ -57,6 +58,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
   const isAssembly = type === 'assembly';
   const [orders, setOrders] = useState<KittingOrder[]>([]);
   const [kits, setKits] = useState<Kit[]>([]);
+  const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -70,9 +72,14 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
     setLoading(true);
     setError(null);
     try {
-      const [o, k] = await Promise.all([kittingService.orders(type), kittingService.kits()]);
+      const [o, k, w] = await Promise.all([
+        kittingService.orders(type),
+        kittingService.kits(),
+        stockLocationService.warehouses().catch(() => [] as WarehouseOption[]),
+      ]);
       setOrders(o);
       setKits(k);
+      setWarehouses(w);
     } catch (err) {
       setError(apiErrorMessage(err, `Failed to load ${type} orders`));
     } finally {
@@ -356,6 +363,7 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
                 ['Started', day(viewing.startDate)],
                 ['Expected', day(viewing.expectedDate)],
                 ['Completed', day(viewing.completionDate)],
+                ['Stock entry', viewing.stockEntryId ?? '-'],
                 ['Reason', viewing.reason ?? '-'],
               ].map(([k, v]) => (
                 <div key={String(k)}>
@@ -433,8 +441,15 @@ export default function KittingOrders({ type }: { type: KittingOrderType }) {
                 </select>
               </label>
               <label className="block text-sm">
-                Warehouse
-                <input value={creating.warehouse} onChange={(e) => setCreating({ ...creating, warehouse: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2" />
+                Warehouse (stock moves here on completion)
+                <select value={creating.warehouse} onChange={(e) => setCreating({ ...creating, warehouse: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                  <option value="">Select a warehouse</option>
+                  {warehouses.map((w) => (
+                    <option key={w.id} value={w.warehouseCode}>
+                      {w.warehouseCode} - {w.warehouseName}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label className="block text-sm">
                 Handled by

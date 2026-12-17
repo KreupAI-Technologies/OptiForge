@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
 import { Lead } from './entities/lead.entity';
 import { SalesTerritory } from './entities/sales-territory.entity';
+import { AssignmentRule } from './entities/assignment-rule.entity';
+import { chooseAssignment } from './services/assignment-rule-matcher';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
 
@@ -24,6 +26,8 @@ export class LeadsService {
     private readonly leadRepository: Repository<Lead>,
     @InjectRepository(SalesTerritory)
     private readonly territoryRepository: Repository<SalesTerritory>,
+    @InjectRepository(AssignmentRule)
+    private readonly assignmentRuleRepository: Repository<AssignmentRule>,
   ) { }
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
@@ -220,6 +224,21 @@ export class LeadsService {
 
   async autoAssignLead(lead: Lead): Promise<void> {
     if (lead.assignedTo) return; // Don't override if already assigned
+
+    // Assignment rules (Settings → Assignment rules) come first.
+    const rules = await this.assignmentRuleRepository.find({ where: { active: true } });
+    const picked = chooseAssignment(rules as any, lead);
+    if (picked) {
+      const rule = rules.find((r) => r.id === picked.rule.id)!;
+      lead.assignedTo = picked.assignee.email || picked.assignee.name || '';
+      rule.totalAssignments = (rule.totalAssignments ?? 0) + 1;
+      rule.lastRun = new Date().toISOString();
+      rule.assignees = (rule.assignees ?? []).map((a) =>
+        a === (picked.assignee as any) ? { ...a, currentLoad: Number(a.currentLoad ?? 0) + 1 } : a,
+      );
+      await this.assignmentRuleRepository.save(rule);
+      return;
+    }
 
     const territories = await this.territoryRepository.find({
       where: { isActive: true },

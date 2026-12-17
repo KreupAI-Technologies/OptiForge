@@ -75,8 +75,15 @@ describePg('HR training workflow', () => {
       ds.getRepository(TrainingSchedule).save(ds.getRepository(TrainingSchedule).create({ companyId: A, programId: prog.id, title: 'Batch 1', startDate: '2026-01-05', capacity: 2, enrolled: 0, status: 'scheduled' })),
     );
 
-    const r1 = await as(() => svc.enrol(prog.id, { employeeName: 'Ravi', employeeCode: 'E1', scheduleId: batch.id }));
+    // The same person enrolling twice at once takes one seat, not two.
+    const twice = await Promise.allSettled([
+      as(() => svc.enrol(prog.id, { employeeName: 'Ravi', employeeCode: 'E1', scheduleId: batch.id })),
+      as(() => svc.enrol(prog.id, { employeeName: 'Ravi', employeeCode: 'E1', scheduleId: batch.id })),
+    ]);
+    expect(twice.map((t) => t.status).sort()).toEqual(['fulfilled', 'rejected']);
+    const r1 = (twice.find((t) => t.status === 'fulfilled') as PromiseFulfilledResult<any>).value;
     expect(r1.outcome).toBe('enrolled');
+    expect((await as(() => programs.findOneByOrFail({ id: prog.id }))).enrolled).toBe(1);
     await expect(as(() => svc.enrol(prog.id, { employeeName: 'Ravi S', employeeCode: 'E1' }))).rejects.toThrow(/already holds a seat/);
     const r2 = await as(() => svc.enrol(prog.id, { employeeName: 'Neha', employeeCode: 'E2', scheduleId: batch.id }));
     // Batch of two is full: the third joins the waitlist and the program seat is not consumed.
@@ -113,6 +120,8 @@ describePg('HR training workflow', () => {
     // A low score fails without a certificate.
     const r4 = await as(() => svc.enrol(prog.id, { employeeName: 'Amit', employeeCode: 'E3', scheduleId: batch.id }));
     const e4 = (r4 as any).enrollment as TrainingEnrollment;
+    // Amit's waitlist entry is closed off once he holds a seat.
+    expect((await as(() => ds.getRepository(TrainingWaitlist).findOneByOrFail({ employeeName: 'Amit' }))).status).toBe('enrolled');
     await as(() => svc.approve(e4.id));
     const failed = await as(() => svc.complete(e4.id, { score: 40 }));
     expect([failed.status, failed.passed, failed.certificateId]).toEqual(['failed', false, null]);
