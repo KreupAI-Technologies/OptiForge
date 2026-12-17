@@ -4,6 +4,53 @@ import { useState, useEffect } from 'react'
 import { Cog, Plus, Edit2, Trash2, Play, Pause, ChevronDown, ChevronRight, Save, X, AlertCircle } from 'lucide-react'
 import { useToast } from '@/components/ui'
 import { crmService } from '@/services/crm.service'
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog'
+
+const RULE_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Rule name', required: true, wide: true },
+  { key: 'type', label: 'Rule type', type: 'select', required: true, options: [
+    { value: 'round_robin', label: 'Round robin' },
+    { value: 'territory', label: 'Territory-based' },
+    { value: 'load_balanced', label: 'Load balanced' },
+    { value: 'custom', label: 'Custom (first assignee)' },
+  ] },
+  { key: 'priority', label: 'Priority (1 runs first)', type: 'number', min: 1, required: true },
+  { key: 'leadSource', label: 'Lead sources', type: 'tags' },
+  { key: 'territory', label: 'Territories (country, state or city)', type: 'tags' },
+  { key: 'industry', label: 'Industries', type: 'tags' },
+  { key: 'company', label: 'Companies', type: 'tags' },
+  { key: 'minValue', label: 'Min lead value', type: 'number', min: 0 },
+  { key: 'maxValue', label: 'Max lead value', type: 'number', min: 0 },
+  { key: 'active', label: 'Active', type: 'checkbox' },
+  { key: 'description', label: 'Description', type: 'textarea' },
+  { key: 'assigneesText', label: 'Assignees — one per line: Name <email> | max open leads', type: 'textarea', required: true },
+]
+
+function assigneesToText(assignees: Assignee[]): string {
+  return assignees.map((a) => `${a.name}${a.email ? ` <${a.email}>` : ''} | ${a.maxLoad || 0}`).join('\n')
+}
+
+function textToAssignees(text: string, previous: Assignee[]): Assignee[] {
+  return String(text ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line, i) => {
+      const [who, max] = line.split('|').map((p) => p.trim())
+      const m = who.match(/^(.*)<([^>]+)>$/)
+      const name = (m ? m[1] : who).trim()
+      const email = m ? m[2].trim() : who.includes('@') ? who : ''
+      const prev = previous.find((p) => (email && p.email === email) || p.name === name)
+      return {
+        id: prev?.id ?? (email || `${name}-${i}`),
+        name: name || email,
+        email,
+        currentLoad: prev?.currentLoad ?? 0,
+        maxLoad: Number(max) || 0,
+        territories: prev?.territories,
+      }
+    })
+}
 
 interface AssignmentRule {
   id: string
@@ -40,6 +87,7 @@ export default function AssignmentRulesPage() {
   const { addToast } = useToast()
   const [rules, setRules] = useState<AssignmentRule[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [reloadKey, setReloadKey] = useState(0)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -106,7 +154,7 @@ export default function AssignmentRulesPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   const [expandedRules, setExpandedRules] = useState<Set<string>>(new Set())
   const [editingRule, setEditingRule] = useState<string | null>(null)
@@ -124,31 +172,64 @@ export default function AssignmentRulesPage() {
     })
   }
 
-  const toggleRuleStatus = (ruleId: string) => {
-    setRules(rules.map(rule => {
-      if (rule.id === ruleId) {
-        const newStatus = !rule.active
-        addToast({
-          title: newStatus ? 'Rule Activated' : 'Rule Deactivated',
-          message: `${rule.name} has been ${newStatus ? 'activated' : 'deactivated'}`,
-          variant: newStatus ? 'success' : 'warning'
-        })
-        return { ...rule, active: newStatus }
-      }
-      return rule
-    }))
+  const toggleRuleStatus = async (ruleId: string) => {
+    const rule = rules.find(r => r.id === ruleId)
+    if (!rule) return
+    const newStatus = !rule.active
+    try {
+      await crmService.assignmentRules.update(ruleId, { active: newStatus })
+      setRules(prev => prev.map(r => (r.id === ruleId ? { ...r, active: newStatus } : r)))
+      addToast({
+        title: newStatus ? 'Rule Activated' : 'Rule Deactivated',
+        message: `${rule.name} has been ${newStatus ? 'activated' : 'deactivated'}`,
+        variant: newStatus ? 'success' : 'warning'
+      })
+    } catch (e) {
+      addToast({ title: 'Update Failed', message: e instanceof Error ? e.message : `Could not update ${rule.name}`, variant: 'error' })
+    }
   }
 
-  const deleteRule = (ruleId: string) => {
+  const deleteRule = async (ruleId: string) => {
     const rule = rules.find(r => r.id === ruleId)
-    if (rule && confirm(`Delete rule "${rule.name}"?`)) {
-      setRules(rules.filter(r => r.id !== ruleId))
-      addToast({
-        title: 'Rule Deleted',
-        message: `${rule.name} has been deleted`,
-        variant: 'success'
-      })
+    if (!rule || !confirm(`Delete rule "${rule.name}"?`)) return
+    try {
+      await crmService.assignmentRules.delete(ruleId)
+      setRules(prev => prev.filter(r => r.id !== ruleId))
+      addToast({ title: 'Rule Deleted', message: `${rule.name} has been deleted`, variant: 'success' })
+    } catch (e) {
+      addToast({ title: 'Delete Failed', message: e instanceof Error ? e.message : `Could not delete ${rule.name}`, variant: 'error' })
     }
+  }
+
+  const ruleBeingEdited = editingRule ? rules.find(r => r.id === editingRule) ?? null : null
+
+  const saveRule = async (values: Record<string, any>) => {
+    const assignees = textToAssignees(values.assigneesText, ruleBeingEdited?.assignees ?? [])
+    if (assignees.length === 0) throw new Error('Add at least one assignee')
+    const list = (v: string[]) => (v && v.length ? v : undefined)
+    const criteria: Record<string, any> = {
+      leadSource: list(values.leadSource),
+      territory: list(values.territory),
+      industry: list(values.industry),
+      company: list(values.company),
+    }
+    if (values.minValue != null || values.maxValue != null) {
+      criteria.valueRange = { min: values.minValue ?? 0, max: values.maxValue ?? null }
+    }
+    const payload = {
+      name: values.name,
+      description: values.description,
+      type: values.type,
+      priority: values.priority,
+      active: values.active,
+      criteria,
+      assignees,
+    }
+    if (ruleBeingEdited) await crmService.assignmentRules.update(ruleBeingEdited.id, payload)
+    else await crmService.assignmentRules.create(payload)
+    setEditingRule(null)
+    setShowCreateDialog(false)
+    setReloadKey(k => k + 1)
   }
 
   const getTypeIcon = (type: AssignmentRule['type']) => {
@@ -430,44 +511,29 @@ export default function AssignmentRulesPage() {
         )}
       </div>
 
-      {/* Create/Edit Dialog Placeholder */}
-      {showCreateDialog && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-bold text-gray-900">Create Assignment Rule</h2>
-            </div>
-            <div className="p-6">
-              <p className="text-gray-600">Rule creation form will be implemented here...</p>
-              <div className="space-y-2 mt-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Rule Name</label>
-                  <input type="text" className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Rule Type</label>
-                  <select className="w-full px-3 py-2 border border-gray-300 rounded-lg">
-                    <option>Round Robin</option>
-                    <option>Territory-Based</option>
-                    <option>Load Balanced</option>
-                    <option>Custom Logic</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div className="p-6 border-t border-gray-200 flex justify-end gap-3">
-              <button
-                onClick={() => setShowCreateDialog(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Create Rule
-              </button>
-            </div>
-          </div>
-        </div>
+      {(showCreateDialog || ruleBeingEdited) && (
+        <RecordFormDialog
+          title={ruleBeingEdited ? `Edit ${ruleBeingEdited.name}` : 'Create assignment rule'}
+          fields={RULE_FIELDS}
+          wide
+          submitLabel={ruleBeingEdited ? 'Save' : 'Create Rule'}
+          initial={
+            ruleBeingEdited
+              ? {
+                  ...ruleBeingEdited,
+                  ...ruleBeingEdited.criteria,
+                  minValue: ruleBeingEdited.criteria.valueRange?.min,
+                  maxValue: Number.isFinite(ruleBeingEdited.criteria.valueRange?.max) ? ruleBeingEdited.criteria.valueRange?.max : undefined,
+                  assigneesText: assigneesToText(ruleBeingEdited.assignees),
+                }
+              : { type: 'round_robin', priority: rules.length + 1, active: true }
+          }
+          onClose={() => {
+            setShowCreateDialog(false)
+            setEditingRule(null)
+          }}
+          onSave={saveRule}
+        />
       )}
     </div>
   )

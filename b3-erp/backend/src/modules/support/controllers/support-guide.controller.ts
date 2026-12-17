@@ -12,6 +12,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { SupportGuideService } from '../services/support-guide.service';
 import { SupportGuide } from '../entities/support-guide.entity';
 
+import { KnowledgeFeedbackDto } from '../dto/knowledge-feedback.dto';
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
 @ApiTags('Support Guides')
@@ -42,6 +43,16 @@ export class SupportGuideController {
     @Body(new EntityBodyPipe(SupportGuide)) body: Partial<SupportGuide>,
   ): Promise<SupportGuide> {
     return this.service.update(id, body);
+  }
+
+  @Post(':id/view')
+  view(@Param('id') id: string): Promise<SupportGuide> {
+    return this.service.recordView(id);
+  }
+
+  @Post(':id/feedback')
+  feedback(@Param('id') id: string, @Body() body: KnowledgeFeedbackDto): Promise<SupportGuide> {
+    return this.service.recordFeedback(id, body.helpful);
   }
 
   @Delete(':id')

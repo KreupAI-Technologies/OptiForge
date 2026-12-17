@@ -98,6 +98,11 @@ export class PurchaseReturnResponseDto {
   items?: unknown[];
   creditNoteNumber?: string;
   creditNoteAmount?: number;
+  /** The supplier debit note raised on dispatch. */
+  debitNoteId?: string | null;
+  debitNoteNumber?: string | null;
+  /** The returned stock was queued to leave the warehouse on dispatch. */
+  isInventoryAdjusted?: boolean;
 }
 
 /** Purchase return lifecycle (GAP-23). */

@@ -1,7 +1,23 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const TEMPLATE_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Name', required: true },
+  { key: 'category', label: 'Category', type: 'select', required: true, options: ['standard', 'custom', 'recurring', 'project', 'service'] },
+  { key: 'validityDays', label: 'Validity (days)', type: 'number', min: 1 },
+  { key: 'discount', label: 'Default discount %', type: 'number', min: 0 },
+  { key: 'items', label: 'Typical line items', type: 'number', min: 0 },
+  { key: 'estimatedValue', label: 'Typical value', type: 'number', min: 0 },
+  { key: 'includesTax', label: 'Prices include tax', type: 'checkbox' },
+  { key: 'isFavorite', label: 'Favorite', type: 'checkbox' },
+  { key: 'tags', label: 'Tags', type: 'tags', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+  { key: 'termsPreview', label: 'Terms and conditions', type: 'textarea' },
+];
 import { Plus, Search, Eye, Edit, Copy, Trash2, Star, FileText, DollarSign, Clock, TrendingUp } from 'lucide-react';
 
 interface QuoteTemplate {
@@ -30,6 +46,31 @@ export default function QuoteTemplatesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | 'standard' | 'custom' | 'recurring' | 'project' | 'service'>('all');
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+  const router = useRouter();
+  const [reloadKey, setReloadKey] = useState(0);
+  const [dialog, setDialog] = useState<{ mode: 'edit' | 'view'; template?: QuoteTemplate } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const saveTemplate = async (values: Record<string, any>) => {
+    if (dialog?.template) await crmService.quoteTemplates.update(dialog.template.id, values);
+    else await crmService.quoteTemplates.create(values);
+    setDialog(null);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteTemplate = async (t: QuoteTemplate) => {
+    if (!window.confirm(`Delete template "${t.name}"?`)) return;
+    setBusyId(t.id);
+    setError(null);
+    try {
+      await crmService.quoteTemplates.delete(t.id);
+      setReloadKey((k) => k + 1);
+    } catch (e: any) {
+      setError(e?.message || 'Delete failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -70,7 +111,7 @@ export default function QuoteTemplatesPage() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredTemplates = templates.filter(template => {
     const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -108,9 +149,21 @@ export default function QuoteTemplatesPage() {
           {error}
         </div>
       )}
+      {loading && <div className="mb-3 text-sm text-gray-500">Loading templates…</div>}
+      {dialog && (
+        <RecordFormDialog
+          title={dialog.template ? (dialog.mode === 'view' ? dialog.template.name : 'Edit quote template') : 'New quote template'}
+          fields={TEMPLATE_FIELDS}
+          initial={dialog.template}
+          mode={dialog.mode}
+          wide
+          onClose={() => setDialog(null)}
+          onSave={saveTemplate}
+        />
+      )}
       <div className="mb-8">
         <div className="flex justify-end mb-3">
-          <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+          <button onClick={() => setDialog({ mode: 'edit' })} className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
             <Plus className="w-4 h-4" />
             Create Template
           </button>
@@ -289,19 +342,19 @@ export default function QuoteTemplatesPage() {
 
               {/* Actions */}
               <div className="flex gap-2">
-                <button className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
+                <button onClick={() => router.push(`/crm/quotes/create?template=${encodeURIComponent(template.id)}`)} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm">
                   <Copy className="w-4 h-4" />
                   Use Template
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'view', template })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Eye className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">View</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'edit', template })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Edit className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">Edit</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                <button onClick={() => deleteTemplate(template)} disabled={busyId === template.id} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
                   <Trash2 className="w-4 h-4 text-red-600" />
                   <span className="text-red-600">Delete</span>
                 </button>

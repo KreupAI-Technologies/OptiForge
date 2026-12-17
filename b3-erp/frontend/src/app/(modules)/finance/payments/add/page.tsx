@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, useRef, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { FinanceService } from '@/services/finance.service';
 import { InvoiceService } from '@/services/invoice.service';
 import { PaymentService, PaymentType } from '@/services/payment.service';
@@ -102,8 +102,19 @@ const paymentMethods = [
   { value: 'cash', label: 'Cash', icon: Banknote },
 ];
 
+/** useSearchParams needs a Suspense boundary in the App Router. */
 export default function PaymentAddPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-gray-500">Loading…</div>}>
+      <PaymentAddForm />
+    </Suspense>
+  );
+}
+
+function PaymentAddForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const prefilled = useRef(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [showPartyDropdown, setShowPartyDropdown] = useState(false);
@@ -210,11 +221,15 @@ export default function PaymentAddPage() {
     setOutstandingInvoices([]);
   };
 
-  // Payables links here with ?type=made to start a vendor payment; the
-  // payments list links here with ?retry=<id> to reissue a failed payment.
+  // Links that start a payment here:
+  // - payables with ?type=made (a vendor payment);
+  // - a vendor's page with ?type=made&vendorId=<id>[&invoiceId=<id>] (that
+  //   vendor, and that invoice ticked for its balance);
+  // - the payments list with ?retry=<id> (reissue a failed payment).
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const retryId = params.get('retry');
+    if (isLoading || prefilled.current) return;
+    prefilled.current = true;
+    const retryId = searchParams.get('retry');
     if (retryId) {
       PaymentService.getPaymentById(retryId)
         .then((p) => {
@@ -233,35 +248,67 @@ export default function PaymentAddPage() {
         .catch(() => undefined);
       return;
     }
-    if (params.get('type') === 'made') handlePaymentTypeChange('made');
+    const vendorId = searchParams.get('vendorId');
+    const customerId = searchParams.get('customerId');
+    if (searchParams.get('type') === 'made' || vendorId) handlePaymentTypeChange('made');
+    const partyId = vendorId || customerId;
+    if (!partyId) return;
+    const list = vendorId ? vendors : customers;
+    const party: Party = list.find((v) => v.id === partyId) ?? {
+      id: partyId,
+      name: searchParams.get('vendorName') || searchParams.get('customerName') || partyId,
+      type: vendorId ? 'vendor' : 'customer',
+      email: '',
+      phone: '',
+      outstandingAmount: 0,
+    };
+    handlePartySelect(party, searchParams.get('invoiceId') ?? undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isLoading]);
 
-  const handlePartySelect = async (party: Party) => {
-    setFormData({
-      ...formData,
+  const handlePartySelect = async (party: Party, preselectInvoiceId?: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      paymentType: party.type === 'vendor' ? 'made' : 'received',
       partyId: party.id,
       partyName: party.name,
       partyType: party.type,
-    });
+    }));
     setShowPartyDropdown(false);
     setPartySearchQuery('');
 
     // Load outstanding invoices for the selected party
     try {
       const raw = await FinanceService.getPaymentOpenItems(party.id, party.type === 'customer' ? 'Customer' : 'Vendor');
-      const mapped: OutstandingInvoice[] = raw.map((inv) => ({
-        id: inv.id,
-        invoiceNumber: inv.source === 'Supplier Invoice' || inv.source === 'Sales Invoice' || inv.source === 'Purchase Invoice' ? inv.number : `${inv.number} (${inv.source})`,
-        invoiceDate: String(inv.invoiceDate ?? '').slice(0, 10),
-        dueDate: String(inv.dueDate ?? '').slice(0, 10),
-        totalAmount: inv.totalAmount,
-        paidAmount: inv.paidAmount,
-        balanceAmount: inv.balanceAmount,
-        selected: false,
-        allocatedAmount: 0,
-      }));
+      const mapped: OutstandingInvoice[] = raw.map((inv) => {
+        const selected = !!preselectInvoiceId && inv.id === preselectInvoiceId;
+        return {
+          id: inv.id,
+          invoiceNumber: inv.source === 'Supplier Invoice' || inv.source === 'Sales Invoice' || inv.source === 'Purchase Invoice' ? inv.number : `${inv.number} (${inv.source})`,
+          invoiceDate: String(inv.invoiceDate ?? '').slice(0, 10),
+          dueDate: String(inv.dueDate ?? '').slice(0, 10),
+          totalAmount: inv.totalAmount,
+          paidAmount: inv.paidAmount,
+          balanceAmount: inv.balanceAmount,
+          selected,
+          allocatedAmount: selected ? inv.balanceAmount : 0,
+        };
+      });
       setOutstandingInvoices(mapped);
+      const picked = mapped.find((i) => i.selected);
+      if (picked) {
+        setFormData((prev) => ({
+          ...prev,
+          invoiceId: picked.id,
+          invoiceNumber: picked.invoiceNumber,
+          paymentAmount: picked.balanceAmount,
+        }));
+      } else if (preselectInvoiceId) {
+        setErrors((prev) => ({
+          ...prev,
+          invoices: 'The invoice from the link is not open for payment (already paid, not posted, or another party).',
+        }));
+      }
     } catch {
       setOutstandingInvoices([]);
     }

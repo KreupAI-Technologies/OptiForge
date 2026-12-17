@@ -6,6 +6,9 @@ import { Plus, Search, Eye, Edit, Trash2, Phone, Mail, Building2, User, Users, C
 import { DataTable, EmptyState, LoadingState, PageToolbar, ConfirmDialog, useToast } from '@/components/ui';
 import { LeadService, Lead as LeadFromService, LeadActivity } from '@/services/lead.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { parseCsv } from '@/lib/import';
+import { crmService } from '@/services/crm.service';
+import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 
 // Use Lead interface from service - local type alias for component
 type Lead = LeadFromService;
@@ -126,6 +129,43 @@ export default function LeadsPage() {
 
   // Import/Export State
   const [showImportDialog, setShowImportDialog] = useState(false);
+  const [leadsReloadKey, setLeadsReloadKey] = useState(0);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<{ created: number; failed: string[] } | null>(null);
+  const [activityDialog, setActivityDialog] = useState<ActivityKind | null>(null);
+  const [activitiesReloadKey, setActivitiesReloadKey] = useState(0);
+
+  const handleImportFile = async (file: File) => {
+    setImporting(true);
+    setImportResult(null);
+    try {
+      const rows = await parseCsv(file);
+      if (rows.length > 1000) throw new Error('A file can hold at most 1000 leads');
+      const result = await LeadService.importLeads(rows);
+      setImportResult(result);
+      if (result.created > 0) setLeadsReloadKey((k) => k + 1);
+    } catch (e) {
+      setImportResult({ created: 0, failed: [e instanceof Error ? e.message : 'Import failed'] });
+    } finally {
+      setImporting(false);
+    }
+  };
+
+  const handleLogLeadActivity = async (data: ActivityRecordInput) => {
+    if (!selectedLead) return;
+    await crmService.activityRecords.create({
+      ...data,
+      relatedType: 'lead',
+      relatedId: selectedLead.id,
+      relatedTo: data.relatedTo || selectedLead.name,
+      contactName: data.contactName || selectedLead.name,
+    });
+    if (data.type !== 'task' && data.status !== 'scheduled') {
+      await LeadService.updateLastContactDate(selectedLead.id).catch(() => undefined);
+    }
+    setActivityDialog(null);
+    setActivitiesReloadKey((k) => k + 1);
+  };
 
   const itemsPerPage = 10;
 
@@ -152,7 +192,7 @@ export default function LeadsPage() {
       }
     }
     fetchLeads();
-  }, []);
+  }, [leadsReloadKey]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -208,7 +248,7 @@ export default function LeadsPage() {
     return () => {
       active = false;
     };
-  }, [selectedLead]);
+  }, [selectedLead, activitiesReloadKey]);
 
   const filteredLeads = leads.filter((lead) => {
     const matchesSearch =
@@ -1233,14 +1273,34 @@ export default function LeadsPage() {
               <p className="text-sm text-gray-600 mb-2">
                 Drag and drop your CSV or Excel file here, or click to browse
               </p>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                Choose File
-              </button>
+              <label className={`inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer ${importing ? 'opacity-50 pointer-events-none' : ''}`}>
+                {importing ? 'Importing…' : 'Choose File'}
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (file) handleImportFile(file);
+                  }}
+                />
+              </label>
             </div>
+            {importResult && (
+              <div className={`mt-4 rounded-lg border p-3 text-sm ${importResult.failed.length ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-green-200 bg-green-50 text-green-900'}`}>
+                <p className="font-medium">{importResult.created} lead(s) imported{importResult.failed.length ? `, ${importResult.failed.length} row(s) skipped` : ''}.</p>
+                {importResult.failed.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5 max-h-32 overflow-y-auto">
+                    {importResult.failed.slice(0, 20).map((f, i) => <li key={i}>{f}</li>)}
+                  </ul>
+                )}
+              </div>
+            )}
             <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
               <p className="text-sm text-blue-900 font-medium mb-2">Import Requirements:</p>
               <ul className="text-sm text-blue-700 space-y-1">
-                <li>- File must be in CSV or Excel format</li>
+                <li>- File must be in CSV format</li>
                 <li>- Required columns: Name, Company, Email, Phone</li>
                 <li>- Optional columns: Status, Source, Value, Assigned To</li>
                 <li>- Maximum 1000 leads per import</li>
@@ -1579,19 +1639,19 @@ export default function LeadsPage() {
                 <div className="bg-gray-50 rounded-lg p-3">
                   {/* Add Activity Actions */}
                   <div className="mb-2 flex flex-wrap gap-2">
-                    <button className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium">
+                    <button onClick={() => setActivityDialog('call')} className="flex items-center space-x-1 px-3 py-1.5 bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors text-sm font-medium">
                       <PhoneCall className="h-4 w-4" />
                       <span>Log Call</span>
                     </button>
-                    <button className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium">
+                    <button onClick={() => setActivityDialog('email')} className="flex items-center space-x-1 px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg transition-colors text-sm font-medium">
                       <Mail className="h-4 w-4" />
-                      <span>Send Email</span>
+                      <span>Log Email</span>
                     </button>
-                    <button className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium">
+                    <button onClick={() => setActivityDialog('meeting')} className="flex items-center space-x-1 px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition-colors text-sm font-medium">
                       <Calendar className="h-4 w-4" />
                       <span>Schedule Meeting</span>
                     </button>
-                    <button className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium">
+                    <button onClick={() => setActivityDialog('note')} className="flex items-center space-x-1 px-3 py-1.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 rounded-lg transition-colors text-sm font-medium">
                       <FileText className="h-4 w-4" />
                       <span>Add Note</span>
                     </button>
@@ -1730,15 +1790,30 @@ export default function LeadsPage() {
                   <Edit className="h-4 w-4" />
                   <span>Edit Lead</span>
                 </button>
-                <button className="flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                <a
+                  href={selectedLead.email ? `mailto:${selectedLead.email}` : undefined}
+                  aria-disabled={!selectedLead.email}
+                  className={`flex items-center space-x-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors ${selectedLead.email ? '' : 'opacity-50 pointer-events-none'}`}
+                >
                   <Mail className="h-4 w-4" />
                   <span>Send Email</span>
-                </button>
+                </a>
               </div>
             </div>
           </div>
         </div>
       )}
+      {activityDialog && selectedLead && (
+        <ActivityRecordDialog
+          mode="create"
+          type={activityDialog}
+          subtitle={`${selectedLead.name} · ${selectedLead.company}`}
+          initial={{ type: activityDialog, contactName: selectedLead.name, relatedType: 'lead', relatedTo: selectedLead.name, status: activityDialog === 'meeting' ? 'scheduled' : activityDialog === 'email' ? 'sent' : 'completed' }}
+          onClose={() => setActivityDialog(null)}
+          onSave={handleLogLeadActivity}
+        />
+      )}
+
     </div>
   );
 }

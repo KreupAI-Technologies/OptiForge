@@ -15,6 +15,20 @@ import {
   StockLocationResponseDto,
 } from '../dto';
 
+/** Optional location fields an edit can clear. */
+const CLEARABLE_FIELDS = [
+  'parentLocationId',
+  'zone',
+  'aisle',
+  'rack',
+  'shelf',
+  'bin',
+  'maxCapacity',
+  'fixedItemId',
+  'fixedItemName',
+  'description',
+] as const;
+
 @Injectable()
 export class StockLocationService {
   constructor(
@@ -143,7 +157,12 @@ export class StockLocationService {
       throw new NotFoundException(`Stock location with ID ${id} not found`);
     }
 
-    Object.assign(location, updateDto);
+    // Optional fields sent as null (or empty) are cleared.
+    const patch: Record<string, unknown> = { ...updateDto };
+    for (const key of CLEARABLE_FIELDS) {
+      if (key in patch && (patch[key] === null || patch[key] === '')) patch[key] = null;
+    }
+    Object.assign(location, patch);
     const updated = await this.stockLocationRepository.save(location);
     return this.mapToResponseDto(updated);
   }

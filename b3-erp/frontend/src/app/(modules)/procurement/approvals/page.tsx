@@ -46,6 +46,7 @@ import {
 } from '@/components/procurement/ApprovalModalsFixed'
 
 import { approvalService, ApprovalRequest } from '@/services/ApprovalService'
+import { useAuth } from '@/context/AuthContext'
 
 interface ApprovalStats {
   pending: number
@@ -59,6 +60,8 @@ interface ApprovalStats {
 
 
 export default function ApprovalsPage() {
+  const { user } = useAuth()
+  const myIds = [user?.id, user?.username].filter((v): v is string => !!v)
   const [selectedTab, setSelectedTab] = useState<'my_approvals' | 'my_requests' | 'delegated' | 'all'>('my_approvals')
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedType, setSelectedType] = useState('all')
@@ -178,11 +181,11 @@ export default function ApprovalsPage() {
   }
 
   const filteredRequests = approvalRequests.filter(request => {
-    // Mock logic for "My Approvals" vs "My Requests" since we don't have auth context yet
-    // In a real app, we'd compare request.currentApprover with currentUser.id
+    // My Approvals: pending and its current step waits on me. My Requests: I raised it.
     const matchesTab = selectedTab === 'all' ||
-      (selectedTab === 'my_approvals' && request.status === 'pending') ||
-      (selectedTab === 'my_requests' && request.requestedBy === 'John Smith') || // Mock user
+      (selectedTab === 'my_approvals' && request.status === 'pending' &&
+        (request.currentApproverIds ?? []).some((id) => myIds.includes(id))) ||
+      (selectedTab === 'my_requests' && !!request.requesterId && myIds.includes(request.requesterId)) ||
       (selectedTab === 'delegated' && request.delegatedFrom)
 
     const matchesStatus = selectedStatus === 'all' || request.status === selectedStatus
@@ -683,7 +686,7 @@ export default function ApprovalsPage() {
             isOpen={isApproveModalOpen}
             onClose={() => setIsApproveModalOpen(false)}
             onApprove={async (comments) => {
-              await approvalService.processAction(selectedApproval.id, 'user-id', 'approve', comments)
+              await approvalService.processAction(selectedApproval.id, user?.id ?? '', 'approve', comments)
               handleActionComplete()
             }}
             request={selectedApproval}
@@ -692,7 +695,7 @@ export default function ApprovalsPage() {
             isOpen={isRejectModalOpen}
             onClose={() => setIsRejectModalOpen(false)}
             onReject={async (comments) => {
-              await approvalService.processAction(selectedApproval.id, 'user-id', 'reject', comments)
+              await approvalService.processAction(selectedApproval.id, user?.id ?? '', 'reject', comments)
               handleActionComplete()
             }}
             request={selectedApproval}

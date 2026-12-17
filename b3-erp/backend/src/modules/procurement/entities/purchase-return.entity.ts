@@ -182,6 +182,13 @@ export class PurchaseReturn {
   @Column({ type: 'varchar', nullable: true })
   creditNoteId: string;
 
+  /** The supplier debit note raised when the goods were dispatched (purchase_invoices). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  debitNoteId: string | null;
+
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  debitNoteNumber: string | null;
+
   // Approval Workflow
   @Column({ default: false })
   isApproved: boolean;

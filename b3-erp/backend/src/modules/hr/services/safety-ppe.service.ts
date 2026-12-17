@@ -281,15 +281,18 @@ export class SafetyPpeService {
 
   /** Record the condition seen on a PPE check. */
   async recordCondition(id: string, condition: string, note?: string): Promise<SafetyPpe> {
-    const issue = await this.findOne(id);
-    if (issue.recordType !== 'issue') throw new BadRequestException('Not an issued item');
-    if (issue.status !== 'issued') throw new BadRequestException(`This PPE is already ${issue.status}`);
-    issue.condition = condition;
-    issue.meta = {
-      ...(issue.meta ?? {}),
-      checks: [...((issue.meta ?? {}).checks ?? []), { at: new Date().toISOString(), by: actor(), condition, note: note?.trim() || null }],
-    };
-    return this.repo.save(issue);
+    // Same row lock as closeIssue, so a concurrent return / loss / replacement
+    // cannot be overwritten by this check's stale 'issued' status.
+    return this.repo.manager.transaction(async (m) => {
+      const issue = await this.locked(m, id, 'issue');
+      if (issue.status !== 'issued') throw new BadRequestException(`This PPE is already ${issue.status}`);
+      issue.condition = condition;
+      issue.meta = {
+        ...(issue.meta ?? {}),
+        checks: [...((issue.meta ?? {}).checks ?? []), { at: new Date().toISOString(), by: actor(), condition, note: note?.trim() || null }],
+      };
+      return m.getRepository(SafetyPpe).save(issue);
+    });
   }
 
   async remove(id: string): Promise<void> {

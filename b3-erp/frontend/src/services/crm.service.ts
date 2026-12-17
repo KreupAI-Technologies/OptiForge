@@ -15,6 +15,7 @@ const DEFAULT_COMPANY_ID =
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    credentials: 'include',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -24,7 +25,15 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.statusText}`);
+    let message = `API Error: ${response.status} ${response.statusText}`;
+    try {
+      const body = await response.json();
+      const m = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+      if (m) message = String(m);
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
   }
 
   // Handle 204 No Content
@@ -741,6 +750,9 @@ export const crmService = {
       request<any>(`/crm/quote-templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/quote-templates/${id}`, { method: 'DELETE' }),
+
+    // Records a use of the template (usage count, last used) and returns it.
+    use: (id: string) => request<any>(`/crm/quote-templates/${id}/use`, { method: 'POST' }),
   },
 
   // ===========================
@@ -777,6 +789,9 @@ export const crmService = {
       request<any>(`/crm/campaign-templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/campaign-templates/${id}`, { method: 'DELETE' }),
+
+    // Starts a draft email campaign from the template; returns the campaign.
+    use: (id: string) => request<{ id: string }>(`/crm/campaign-templates/${id}/use`, { method: 'POST' }),
   },
 
   // ===========================
@@ -885,6 +900,9 @@ export const crmService = {
       request<any>(`/crm/activity-records/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/activity-records/${id}`, { method: 'DELETE' }),
+
+    // Marks the activity completed (status + completedAt).
+    complete: (id: string) => request<any>(`/crm/activity-records/${id}/complete`, { method: 'POST' }),
 
     // User IDs that liked an activity.
     getLikes: (id: string) => request<string[]>(`/crm/activity-records/${id}/likes`),
@@ -1038,6 +1056,20 @@ export const crmService = {
       request<any>(`/crm/marketing-campaigns/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/marketing-campaigns/${id}`, { method: 'DELETE' }),
+
+    // Leads, conversions and value attributed to the campaign (from crm_leads).
+    getPerformance: (id: string) =>
+      request<{
+        totalLeads: number;
+        qualified: number;
+        won: number;
+        lost: number;
+        conversionRate: number;
+        pipelineValue: number;
+        wonValue: number;
+        costPerLead: number | null;
+        roi: number | null;
+      }>(`/crm/marketing-campaigns/${id}/performance`),
   },
 
   // ===========================
@@ -1188,6 +1220,48 @@ export const crmService = {
     update: (id: string, data: any) =>
       request<any>(`/crm/social-accounts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id: string) => request<void>(`/crm/social-accounts/${id}`, { method: 'DELETE' }),
+  },
+
+  // ===========================
+  // SALES TEAM MEMBERS (settings/teams) — performance computed from leads + activities
+  // ===========================
+  teamMembers: {
+    getAll: (teamId?: string) => request<any[]>(`/crm/sales-team-members${buildQueryParams({ teamId })}`),
+    teamSummaries: () => request<Record<string, any>>('/crm/sales-team-members/team-summaries'),
+    create: (data: any) => request<any>('/crm/sales-team-members', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/sales-team-members/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/sales-team-members/${id}`, { method: 'DELETE' }),
+  },
+
+  // ===========================
+  // LEAD SCORING (rule based)
+  // ===========================
+  leadScoring: {
+    getRules: () => request<{ usingDefaults: boolean; rules: any[] }>('/crm/lead-scoring/rules'),
+    createRule: (data: any) => request<any>('/crm/lead-scoring/rules', { method: 'POST', body: JSON.stringify(data) }),
+    updateRule: (id: string, data: any) =>
+      request<any>(`/crm/lead-scoring/rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    deleteRule: (id: string) => request<void>(`/crm/lead-scoring/rules/${id}`, { method: 'DELETE' }),
+    adoptDefaults: () => request<any[]>('/crm/lead-scoring/rules/adopt-defaults', { method: 'POST' }),
+    getScoredLeads: (limit = 50) => request<any>(`/crm/lead-scoring/leads${buildQueryParams({ limit })}`),
+    recalculate: () => request<{ updated: number }>('/crm/lead-scoring/recalculate', { method: 'POST' }),
+  },
+
+  // ===========================
+  // WORKFLOW RULES (lead automation)
+  // ===========================
+  workflowRules: {
+    getAll: () => request<any[]>('/crm/workflow-rules'),
+    getById: (id: string) => request<any>(`/crm/workflow-rules/${id}`),
+    create: (data: any) => request<any>('/crm/workflow-rules', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/workflow-rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/workflow-rules/${id}`, { method: 'DELETE' }),
+    test: (id: string, record: Record<string, any>) =>
+      request<any>(`/crm/workflow-rules/${id}/test`, { method: 'POST', body: JSON.stringify({ record }) }),
+    run: (id: string, leadId: string) =>
+      request<any>(`/crm/workflow-rules/${id}/run`, { method: 'POST', body: JSON.stringify({ leadId }) }),
   },
 
   // ===========================

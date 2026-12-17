@@ -996,7 +996,7 @@ export const KnowledgeBaseService = {
     const params = new URLSearchParams({ companyId });
     if (options?.parentId) params.append('parentId', options.parentId);
     if (options?.isPublic !== undefined) params.append('isPublic', String(options.isPublic));
-    return apiRequest<KnowledgeCategory[]>(`/api/support/knowledge/categories?${params}`);
+    return apiRequest<KnowledgeCategory[]>(`/support/knowledge/categories?${params}`);
   },
 
   async getCategoryById(id: string): Promise<KnowledgeCategory> {
@@ -1005,7 +1005,7 @@ export const KnowledgeBaseService = {
       if (!cat) throw new Error('Category not found');
       return Promise.resolve(cat);
     }
-    return apiRequest<KnowledgeCategory>(`/api/support/knowledge/categories/${id}`);
+    return apiRequest<KnowledgeCategory>(`/support/knowledge/categories/${id}`);
   },
 
   async getArticles(companyId: string, options?: {
@@ -1040,7 +1040,7 @@ export const KnowledgeBaseService = {
     if (options?.search) params.append('search', options.search);
     if (options?.page) params.append('page', String(options.page));
     if (options?.limit) params.append('limit', String(options.limit));
-    return apiRequest(`/api/support/knowledge/articles?${params}`);
+    return apiRequest(`/support/knowledge/articles?${params}`);
   },
 
   async getArticleById(id: string): Promise<KnowledgeArticle> {
@@ -1049,7 +1049,7 @@ export const KnowledgeBaseService = {
       if (!article) throw new Error('Article not found');
       return Promise.resolve(article);
     }
-    return apiRequest<KnowledgeArticle>(`/api/support/knowledge/articles/${id}`);
+    return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}`);
   },
 
   async createArticle(data: CreateArticleDto): Promise<KnowledgeArticle> {
@@ -1073,7 +1073,7 @@ export const KnowledgeBaseService = {
       MOCK_ARTICLES.push(newArticle);
       return Promise.resolve(newArticle);
     }
-    return apiRequest<KnowledgeArticle>('/api/support/knowledge/articles', {
+    return apiRequest<KnowledgeArticle>('/support/knowledge/articles', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -1086,7 +1086,7 @@ export const KnowledgeBaseService = {
       MOCK_ARTICLES[index] = { ...MOCK_ARTICLES[index], ...data, updatedAt: new Date() };
       return Promise.resolve(MOCK_ARTICLES[index]);
     }
-    return apiRequest<KnowledgeArticle>(`/api/support/knowledge/articles/${id}`, {
+    return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
@@ -1100,7 +1100,7 @@ export const KnowledgeBaseService = {
       MOCK_ARTICLES[index].publishedDate = new Date();
       return Promise.resolve(MOCK_ARTICLES[index]);
     }
-    return apiRequest<KnowledgeArticle>(`/api/support/knowledge/articles/${id}/publish`, {
+    return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}/publish`, {
       method: 'POST',
     });
   },
@@ -1117,7 +1117,7 @@ export const KnowledgeBaseService = {
       }
       return Promise.resolve();
     }
-    return apiRequest(`/api/support/knowledge/articles/${id}/rate`, {
+    return apiRequest(`/support/knowledge/articles/${id}/rate`, {
       method: 'POST',
       body: JSON.stringify({ helpful }),
     });
@@ -1136,8 +1136,20 @@ export const KnowledgeBaseService = {
       );
     }
     return apiRequest<KnowledgeArticle[]>(
-      `/api/support/knowledge/articles/search?companyId=${companyId}&query=${query}&limit=${limit}`
+      `/support/knowledge/articles/search?companyId=${companyId}&query=${encodeURIComponent(query)}&limit=${limit}`
     );
+  },
+
+  async archiveArticle(id: string): Promise<KnowledgeArticle> {
+    return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}/archive`, { method: 'POST' });
+  },
+
+  async deleteArticle(id: string): Promise<{ success: boolean }> {
+    return apiRequest<{ success: boolean }>(`/support/knowledge/articles/${id}`, { method: 'DELETE' });
+  },
+
+  async recordView(id: string): Promise<KnowledgeArticle> {
+    return apiRequest<KnowledgeArticle>(`/support/knowledge/articles/${id}/view`, { method: 'POST' });
   },
 
   async getPopularArticles(companyId: string, limit = 10): Promise<KnowledgeArticle[]> {
@@ -1150,7 +1162,7 @@ export const KnowledgeBaseService = {
       );
     }
     return apiRequest<KnowledgeArticle[]>(
-      `/api/support/knowledge/articles/popular?companyId=${companyId}&limit=${limit}`
+      `/support/knowledge/articles/popular?companyId=${companyId}&limit=${limit}`
     );
   },
 };
@@ -2109,6 +2121,8 @@ export interface SupportGuideRecord {
   readTime?: string;
   views: number;
   helpful: number;
+  notHelpful?: number;
+  content?: string;
   lastUpdated?: string;
   author?: string;
   tags?: string[];
@@ -2148,6 +2162,16 @@ export const SupportGuideService = {
       method: 'DELETE',
     });
   },
+  /** Counts one read and returns the updated guide. */
+  async recordView(id: string): Promise<SupportGuideRecord> {
+    return apiRequest<SupportGuideRecord>(`/support/knowledge/guides/${id}/view`, { method: 'POST' });
+  },
+  async recordFeedback(id: string, helpful: boolean): Promise<SupportGuideRecord> {
+    return apiRequest<SupportGuideRecord>(`/support/knowledge/guides/${id}/feedback`, {
+      method: 'POST',
+      body: JSON.stringify({ helpful }),
+    });
+  },
 };
 
 // ============================================================================
@@ -2169,6 +2193,7 @@ export interface SupportTroubleshootingArticleRecord {
   tags?: string[];
   views: number;
   helpful: number;
+  notHelpful?: number;
   lastUpdated?: string;
   author?: string;
   relatedArticles?: string[];
@@ -2204,6 +2229,17 @@ export const SupportTroubleshootingService = {
   async deleteArticle(id: string): Promise<{ success: boolean }> {
     return apiRequest<{ success: boolean }>(`/support/knowledge/troubleshooting/${id}`, {
       method: 'DELETE',
+    });
+  },
+  async recordView(id: string): Promise<SupportTroubleshootingArticleRecord> {
+    return apiRequest<SupportTroubleshootingArticleRecord>(`/support/knowledge/troubleshooting/${id}/view`, {
+      method: 'POST',
+    });
+  },
+  async recordFeedback(id: string, helpful: boolean): Promise<SupportTroubleshootingArticleRecord> {
+    return apiRequest<SupportTroubleshootingArticleRecord>(`/support/knowledge/troubleshooting/${id}/feedback`, {
+      method: 'POST',
+      body: JSON.stringify({ helpful }),
     });
   },
 };

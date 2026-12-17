@@ -538,7 +538,10 @@ export class PaymentService {
     if ([PurchaseInvoiceStatus.CANCELLED, PurchaseInvoiceStatus.REJECTED].includes(bill.status)) {
       throw new BadRequestException(`Invoice ${label} is ${bill.status}`);
     }
-    const owed = round2(Number(bill.totalAmount) - Number(bill.tdsAmount || 0));
+    // Debit notes applied against the bill (returns) reduce what is owed on it.
+    const owed = round2(
+      Number(bill.totalAmount) - Number(bill.tdsAmount || 0) - Number(bill.debitNoteAmount || 0),
+    );
     const paid = round2(Number(bill.paidAmount || 0) + sign * a.allocatedAmount);
     if (paid > owed) {
       throw new BadRequestException(

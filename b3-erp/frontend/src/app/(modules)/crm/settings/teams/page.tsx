@@ -30,6 +30,40 @@ import {
   MapPin
 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const TEAM_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Team name', required: true },
+  { key: 'type', label: 'Type', type: 'select', required: true, options: [
+    { value: 'sales', label: 'Sales' },
+    { value: 'account_management', label: 'Account management' },
+    { value: 'customer_success', label: 'Customer success' },
+    { value: 'business_development', label: 'Business development' },
+    { value: 'sales_ops', label: 'Sales ops' },
+  ] },
+  { key: 'manager', label: 'Manager' },
+  { key: 'status', label: 'Status', type: 'select', required: true, options: ['active', 'inactive'] },
+  { key: 'territories', label: 'Territories', type: 'tags', wide: true },
+  { key: 'description', label: 'Description', type: 'textarea' },
+];
+
+const ROLE_OPTIONS = [
+  { value: 'sales_rep', label: 'Sales rep' },
+  { value: 'account_executive', label: 'Account executive' },
+  { value: 'sdr', label: 'SDR' },
+  { value: 'team_lead', label: 'Team lead' },
+  { value: 'sales_manager', label: 'Sales manager' },
+  { value: 'director', label: 'Director' },
+  { value: 'vp_sales', label: 'VP sales' },
+];
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase())
+    .join('');
 
 interface TeamMember {
   id: string;
@@ -39,6 +73,7 @@ interface TeamMember {
   avatar: string;
   role: 'sales_rep' | 'sales_manager' | 'team_lead' | 'director' | 'vp_sales' | 'account_executive' | 'sdr';
   team: string;
+  teamId: string;
   department: string;
   status: 'active' | 'inactive' | 'on_leave';
   location: string;
@@ -103,6 +138,59 @@ export default function TeamsPage() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [members, setMembers] = useState<TeamMember[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [teamDialog, setTeamDialog] = useState<{ mode: 'edit' | 'view'; team?: Team } | null>(null);
+  const [memberDialog, setMemberDialog] = useState<{ mode: 'edit' | 'view'; member?: TeamMember } | null>(null);
+
+  const saveTeam = async (values: Record<string, any>) => {
+    if (teamDialog?.team) await crmService.salesTeams.update(teamDialog.team.id, values);
+    else await crmService.salesTeams.create(values);
+    setTeamDialog(null);
+    setShowAddModal(false);
+    setReloadKey((k) => k + 1);
+  };
+
+  const saveMember = async (values: Record<string, any>) => {
+    const payload = { ...values, teamId: values.teamId || null };
+    if (memberDialog?.member) await crmService.teamMembers.update(memberDialog.member.id, payload);
+    else await crmService.teamMembers.create(payload);
+    setMemberDialog(null);
+    setShowAddModal(false);
+    setReloadKey((k) => k + 1);
+  };
+
+  const removeMember = async (member: TeamMember) => {
+    if (!window.confirm(`Remove ${member.name} from the sales teams?`)) return;
+    setActionError(null);
+    try {
+      await crmService.teamMembers.delete(member.id);
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not remove the member');
+    }
+  };
+
+  const memberFields: FieldDef[] = [
+    { key: 'name', label: 'Name', required: true },
+    { key: 'email', label: 'Email (matches lead / activity owner)', type: 'email' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'role', label: 'Role', type: 'select', required: true, options: ROLE_OPTIONS },
+    { key: 'teamId', label: 'Team', type: 'select', options: [] as { value: string; label: string }[] },
+    { key: 'status', label: 'Status', type: 'select', required: true, options: [
+      { value: 'active', label: 'Active' },
+      { value: 'on_leave', label: 'On leave' },
+      { value: 'inactive', label: 'Inactive' },
+    ] },
+    { key: 'quota', label: 'Revenue quota', type: 'number', min: 0 },
+    { key: 'hireDate', label: 'Hire date', type: 'date' },
+    { key: 'manager', label: 'Manager' },
+    { key: 'location', label: 'Location' },
+    { key: 'timezone', label: 'Time zone' },
+    { key: 'specializations', label: 'Specializations', type: 'tags' },
+    { key: 'certifications', label: 'Certifications', type: 'tags' },
+  ];
 
   useEffect(() => {
     let cancelled = false;
@@ -110,27 +198,83 @@ export default function TeamsPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await crmService.salesTeams.getAll()) as any[];
+        const [raw, memberRows, summaries] = await Promise.all([
+          crmService.salesTeams.getAll() as Promise<any[]>,
+          crmService.teamMembers.getAll(),
+          crmService.teamMembers.teamSummaries(),
+        ]);
         const mapped: Team[] = (Array.isArray(raw) ? raw : []).map((t: any) => ({
           id: String(t.id ?? ''),
           name: t.name ?? t.teamName ?? '',
           description: t.description ?? '',
           type: (t.type ?? 'sales') as Team['type'],
           manager: t.manager ?? t.managerName ?? '',
-          members: Number(t.members ?? t.memberCount ?? 0),
+          members: Number(summaries?.[t.id]?.members ?? 0),
           status: (t.status ?? 'active') as Team['status'],
+          // Computed from the members' leads (see crm/sales-team-members/team-summaries).
           performance: {
-            totalRevenue: Number(t.performance?.totalRevenue ?? t.totalRevenue ?? 0),
-            totalQuota: Number(t.performance?.totalQuota ?? t.totalQuota ?? 0),
-            quotaAttainment: Number(t.performance?.quotaAttainment ?? t.quotaAttainment ?? 0),
-            activeDeals: Number(t.performance?.activeDeals ?? t.activeDeals ?? 0),
-            wonDeals: Number(t.performance?.wonDeals ?? t.wonDeals ?? 0),
-            avgWinRate: Number(t.performance?.avgWinRate ?? t.avgWinRate ?? 0),
+            totalRevenue: Number(summaries?.[t.id]?.totalRevenue ?? 0),
+            totalQuota: Number(summaries?.[t.id]?.totalQuota ?? 0),
+            quotaAttainment: Number(summaries?.[t.id]?.quotaAttainment ?? 0),
+            activeDeals: Number(summaries?.[t.id]?.activeDeals ?? 0),
+            wonDeals: Number(summaries?.[t.id]?.wonDeals ?? 0),
+            avgWinRate: Number(summaries?.[t.id]?.avgWinRate ?? 0),
           },
           territories: Array.isArray(t.territories) ? t.territories.map((x: any) => String(x)) : [],
           createdAt: t.createdAt ?? '',
         }));
-        if (!cancelled) setTeams(mapped);
+        const teamName = new Map(mapped.map((t) => [t.id, t.name]));
+        const ranked = [...(memberRows ?? [])]
+          .filter((m: any) => Number(m.performance?.revenue) > 0)
+          .sort((a: any, b: any) => Number(b.performance.revenue) - Number(a.performance.revenue))
+          .slice(0, 3)
+          .map((m: any) => m.id);
+        const mappedMembers: TeamMember[] = (memberRows ?? []).map((m: any) => {
+          const p = m.performance ?? {};
+          const rank = ranked.indexOf(m.id) + 1;
+          return {
+            id: String(m.id),
+            name: m.name ?? '',
+            email: m.email ?? '',
+            phone: m.phone ?? '',
+            avatar: initials(m.name ?? ''),
+            role: (m.role ?? 'sales_rep') as TeamMember['role'],
+            team: teamName.get(m.teamId) ?? '',
+            teamId: m.teamId ?? '',
+            department: 'Sales',
+            status: (m.status ?? 'active') as TeamMember['status'],
+            location: m.location ?? '',
+            timezone: m.timezone ?? '',
+            hireDate: m.hireDate ?? m.createdAt ?? '',
+            performance: {
+              dealsWon: Number(p.dealsWon ?? 0),
+              revenue: Number(p.revenue ?? 0),
+              quota: Number(p.quota ?? m.quota ?? 0),
+              quotaAttainment: Number(p.quotaAttainment ?? 0),
+              activePipeline: Number(p.activePipeline ?? 0),
+              pipelineValue: Number(p.pipelineValue ?? 0),
+              winRate: Number(p.winRate ?? 0),
+              avgDealSize: Number(p.avgDealSize ?? 0),
+              salesCycle: Number(p.salesCycle ?? 0),
+            },
+            activities: {
+              calls: Number(p.activities?.calls ?? 0),
+              emails: Number(p.activities?.emails ?? 0),
+              meetings: Number(p.activities?.meetings ?? 0),
+              tasks: Number(p.activities?.tasks ?? 0),
+            },
+            metrics: { leadConversion: Number(p.leadConversion ?? 0), customerSatisfaction: 0, responseTime: 0 },
+            manager: m.manager ?? '',
+            specializations: Array.isArray(m.specializations) ? m.specializations : [],
+            certifications: Array.isArray(m.certifications) ? m.certifications : [],
+            isTopPerformer: rank > 0,
+            rank: rank > 0 ? rank : undefined,
+          };
+        });
+        if (!cancelled) {
+          setTeams(mapped);
+          setMembers(mappedMembers);
+        }
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load teams');
@@ -144,434 +288,7 @@ export default function TeamsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const teamsSeed: Team[] = [
-    {
-      id: 'TEAM-001',
-      name: 'Enterprise Sales',
-      description: 'Enterprise account executives handling large-scale deals',
-      type: 'sales',
-      manager: 'Sarah Johnson',
-      members: 12,
-      status: 'active',
-      performance: {
-        totalRevenue: 18500000,
-        totalQuota: 20000000,
-        quotaAttainment: 92.5,
-        activeDeals: 47,
-        wonDeals: 89,
-        avgWinRate: 72
-      },
-      territories: ['North America East', 'North America West'],
-      createdAt: '2024-01-15'
-    },
-    {
-      id: 'TEAM-002',
-      name: 'Mid-Market Sales',
-      description: 'Sales team focused on mid-market opportunities',
-      type: 'sales',
-      manager: 'Michael Chen',
-      members: 15,
-      status: 'active',
-      performance: {
-        totalRevenue: 12300000,
-        totalQuota: 14000000,
-        quotaAttainment: 87.9,
-        activeDeals: 68,
-        wonDeals: 142,
-        avgWinRate: 65
-      },
-      territories: ['North America', 'EMEA'],
-      createdAt: '2024-01-15'
-    },
-    {
-      id: 'TEAM-003',
-      name: 'Customer Success',
-      description: 'Customer success managers ensuring customer satisfaction and retention',
-      type: 'customer_success',
-      manager: 'Emily Rodriguez',
-      members: 10,
-      status: 'active',
-      performance: {
-        totalRevenue: 8900000,
-        totalQuota: 8500000,
-        quotaAttainment: 104.7,
-        activeDeals: 34,
-        wonDeals: 67,
-        avgWinRate: 88
-      },
-      territories: ['Global'],
-      createdAt: '2024-02-10'
-    },
-    {
-      id: 'TEAM-004',
-      name: 'Sales Development',
-      description: 'SDR team focused on lead generation and qualification',
-      type: 'business_development',
-      manager: 'David Park',
-      members: 18,
-      status: 'active',
-      performance: {
-        totalRevenue: 3200000,
-        totalQuota: 4000000,
-        quotaAttainment: 80.0,
-        activeDeals: 156,
-        wonDeals: 234,
-        avgWinRate: 45
-      },
-      territories: ['North America', 'EMEA', 'APAC'],
-      createdAt: '2024-01-20'
-    },
-    {
-      id: 'TEAM-005',
-      name: 'Account Management',
-      description: 'Account managers handling existing customer relationships',
-      type: 'account_management',
-      manager: 'Jennifer Martinez',
-      members: 8,
-      status: 'active',
-      performance: {
-        totalRevenue: 15600000,
-        totalQuota: 15000000,
-        quotaAttainment: 104.0,
-        activeDeals: 29,
-        wonDeals: 78,
-        avgWinRate: 82
-      },
-      territories: ['Enterprise Accounts'],
-      createdAt: '2024-03-01'
-    }
-  ];
-
-  const members: TeamMember[] = [
-    {
-      id: 'MEM-001',
-      name: 'Sarah Johnson',
-      email: 'sarah.johnson@company.com',
-      phone: '+1 (555) 123-4567',
-      avatar: 'SJ',
-      role: 'director',
-      team: 'Enterprise Sales',
-      department: 'Sales',
-      status: 'active',
-      location: 'New York, NY',
-      timezone: 'EST',
-      hireDate: '2022-03-15',
-      performance: {
-        dealsWon: 24,
-        revenue: 3450000,
-        quota: 3000000,
-        quotaAttainment: 115.0,
-        activePipeline: 12,
-        pipelineValue: 2100000,
-        winRate: 75,
-        avgDealSize: 143750,
-        salesCycle: 45
-      },
-      activities: {
-        calls: 234,
-        emails: 567,
-        meetings: 89,
-        tasks: 156
-      },
-      metrics: {
-        leadConversion: 68,
-        customerSatisfaction: 4.8,
-        responseTime: 2.5
-      },
-      manager: 'VP Sales',
-      directReports: 12,
-      specializations: ['Enterprise Software', 'Cloud Solutions', 'Digital Transformation'],
-      certifications: ['Salesforce Certified', 'AWS Partner'],
-      isTopPerformer: true,
-      rank: 1
-    },
-    {
-      id: 'MEM-002',
-      name: 'Michael Chen',
-      email: 'michael.chen@company.com',
-      phone: '+1 (555) 234-5678',
-      avatar: 'MC',
-      role: 'sales_manager',
-      team: 'Mid-Market Sales',
-      department: 'Sales',
-      status: 'active',
-      location: 'San Francisco, CA',
-      timezone: 'PST',
-      hireDate: '2022-05-20',
-      performance: {
-        dealsWon: 32,
-        revenue: 2890000,
-        quota: 2500000,
-        quotaAttainment: 115.6,
-        activePipeline: 18,
-        pipelineValue: 1650000,
-        winRate: 72,
-        avgDealSize: 90312,
-        salesCycle: 38
-      },
-      activities: {
-        calls: 298,
-        emails: 645,
-        meetings: 102,
-        tasks: 178
-      },
-      metrics: {
-        leadConversion: 65,
-        customerSatisfaction: 4.7,
-        responseTime: 3.0
-      },
-      manager: 'Sarah Johnson',
-      directReports: 15,
-      specializations: ['SaaS Solutions', 'Mid-Market', 'Account Growth'],
-      certifications: ['HubSpot Certified', 'Google Analytics'],
-      isTopPerformer: true,
-      rank: 2
-    },
-    {
-      id: 'MEM-003',
-      name: 'Emily Rodriguez',
-      email: 'emily.rodriguez@company.com',
-      phone: '+1 (555) 345-6789',
-      avatar: 'ER',
-      role: 'team_lead',
-      team: 'Customer Success',
-      department: 'Customer Success',
-      status: 'active',
-      location: 'Austin, TX',
-      timezone: 'CST',
-      hireDate: '2023-01-10',
-      performance: {
-        dealsWon: 18,
-        revenue: 2150000,
-        quota: 2000000,
-        quotaAttainment: 107.5,
-        activePipeline: 8,
-        pipelineValue: 980000,
-        winRate: 85,
-        avgDealSize: 119444,
-        salesCycle: 28
-      },
-      activities: {
-        calls: 412,
-        emails: 823,
-        meetings: 156,
-        tasks: 234
-      },
-      metrics: {
-        leadConversion: 72,
-        customerSatisfaction: 4.9,
-        responseTime: 1.5
-      },
-      manager: 'Sarah Johnson',
-      directReports: 10,
-      specializations: ['Customer Retention', 'Upsell/Cross-sell', 'Customer Experience'],
-      certifications: ['CSM Certified', 'NPS Practitioner'],
-      isTopPerformer: true,
-      rank: 3
-    },
-    {
-      id: 'MEM-004',
-      name: 'David Park',
-      email: 'david.park@company.com',
-      phone: '+1 (555) 456-7890',
-      avatar: 'DP',
-      role: 'account_executive',
-      team: 'Enterprise Sales',
-      department: 'Sales',
-      status: 'active',
-      location: 'Seattle, WA',
-      timezone: 'PST',
-      hireDate: '2023-03-01',
-      performance: {
-        dealsWon: 15,
-        revenue: 1980000,
-        quota: 2000000,
-        quotaAttainment: 99.0,
-        activePipeline: 10,
-        pipelineValue: 1450000,
-        winRate: 68,
-        avgDealSize: 132000,
-        salesCycle: 52
-      },
-      activities: {
-        calls: 189,
-        emails: 456,
-        meetings: 67,
-        tasks: 123
-      },
-      metrics: {
-        leadConversion: 58,
-        customerSatisfaction: 4.6,
-        responseTime: 3.5
-      },
-      manager: 'Sarah Johnson',
-      specializations: ['Enterprise Technology', 'Strategic Accounts'],
-      certifications: ['MEDDIC Sales', 'Challenger Sale'],
-      isTopPerformer: false
-    },
-    {
-      id: 'MEM-005',
-      name: 'Jennifer Martinez',
-      email: 'jennifer.martinez@company.com',
-      phone: '+1 (555) 567-8901',
-      avatar: 'JM',
-      role: 'account_executive',
-      team: 'Account Management',
-      department: 'Sales',
-      status: 'active',
-      location: 'Chicago, IL',
-      timezone: 'CST',
-      hireDate: '2023-06-15',
-      performance: {
-        dealsWon: 28,
-        revenue: 1750000,
-        quota: 1800000,
-        quotaAttainment: 97.2,
-        activePipeline: 14,
-        pipelineValue: 1120000,
-        winRate: 70,
-        avgDealSize: 62500,
-        salesCycle: 35
-      },
-      activities: {
-        calls: 256,
-        emails: 598,
-        meetings: 92,
-        tasks: 167
-      },
-      metrics: {
-        leadConversion: 62,
-        customerSatisfaction: 4.7,
-        responseTime: 2.8
-      },
-      manager: 'Michael Chen',
-      specializations: ['Financial Services', 'Account Expansion'],
-      certifications: ['Salesforce Certified', 'SPIN Selling'],
-      isTopPerformer: false
-    },
-    {
-      id: 'MEM-006',
-      name: 'Alex Thompson',
-      email: 'alex.thompson@company.com',
-      phone: '+1 (555) 678-9012',
-      avatar: 'AT',
-      role: 'sdr',
-      team: 'Sales Development',
-      department: 'Sales',
-      status: 'active',
-      location: 'Boston, MA',
-      timezone: 'EST',
-      hireDate: '2024-02-01',
-      performance: {
-        dealsWon: 45,
-        revenue: 890000,
-        quota: 1000000,
-        quotaAttainment: 89.0,
-        activePipeline: 32,
-        pipelineValue: 650000,
-        winRate: 42,
-        avgDealSize: 19778,
-        salesCycle: 21
-      },
-      activities: {
-        calls: 567,
-        emails: 1234,
-        meetings: 178,
-        tasks: 289
-      },
-      metrics: {
-        leadConversion: 38,
-        customerSatisfaction: 4.4,
-        responseTime: 4.0
-      },
-      manager: 'David Park',
-      specializations: ['Lead Generation', 'Cold Outreach', 'SMB'],
-      certifications: ['SDR Bootcamp', 'LinkedIn Sales Navigator'],
-      isTopPerformer: false
-    },
-    {
-      id: 'MEM-007',
-      name: 'Lisa Anderson',
-      email: 'lisa.anderson@company.com',
-      phone: '+1 (555) 789-0123',
-      avatar: 'LA',
-      role: 'account_executive',
-      team: 'Mid-Market Sales',
-      department: 'Sales',
-      status: 'active',
-      location: 'Denver, CO',
-      timezone: 'MST',
-      hireDate: '2023-09-10',
-      performance: {
-        dealsWon: 22,
-        revenue: 1650000,
-        quota: 1700000,
-        quotaAttainment: 97.1,
-        activePipeline: 11,
-        pipelineValue: 980000,
-        winRate: 66,
-        avgDealSize: 75000,
-        salesCycle: 40
-      },
-      activities: {
-        calls: 223,
-        emails: 534,
-        meetings: 78,
-        tasks: 145
-      },
-      metrics: {
-        leadConversion: 60,
-        customerSatisfaction: 4.5,
-        responseTime: 3.2
-      },
-      manager: 'Michael Chen',
-      specializations: ['Healthcare', 'Vertical Markets'],
-      certifications: ['HIPAA Compliance', 'Value Selling'],
-      isTopPerformer: false
-    },
-    {
-      id: 'MEM-008',
-      name: 'Kevin Wong',
-      email: 'kevin.wong@company.com',
-      phone: '+1 (555) 890-1234',
-      avatar: 'KW',
-      role: 'sales_rep',
-      team: 'Mid-Market Sales',
-      department: 'Sales',
-      status: 'on_leave',
-      location: 'Los Angeles, CA',
-      timezone: 'PST',
-      hireDate: '2024-04-15',
-      performance: {
-        dealsWon: 12,
-        revenue: 720000,
-        quota: 900000,
-        quotaAttainment: 80.0,
-        activePipeline: 9,
-        pipelineValue: 560000,
-        winRate: 55,
-        avgDealSize: 60000,
-        salesCycle: 33
-      },
-      activities: {
-        calls: 145,
-        emails: 367,
-        meetings: 52,
-        tasks: 98
-      },
-      metrics: {
-        leadConversion: 52,
-        customerSatisfaction: 4.3,
-        responseTime: 4.5
-      },
-      manager: 'Michael Chen',
-      specializations: ['APAC Markets', 'Multi-language'],
-      certifications: ['Sandler Training'],
-      isTopPerformer: false
-    }
-  ];
+  }, [reloadKey]);
 
   const filteredMembers = members.filter(member => {
     const matchesSearch = member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -606,7 +323,7 @@ export default function TeamsPage() {
     },
     {
       label: 'Avg Quota Attainment',
-      value: Math.round(teams.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / teams.length) + '%',
+      value: (teams.length ? Math.round(teams.reduce((sum, t) => sum + t.performance.quotaAttainment, 0) / teams.length) : 0) + '%',
       subtitle: `${members.filter(m => m.performance.quotaAttainment >= 100).length} over quota`,
       icon: Target,
       color: 'from-orange-500 to-orange-600'
@@ -739,14 +456,21 @@ export default function TeamsPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <button className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
+                      <button onClick={() => setTeamDialog({ mode: 'view', team })} title="View team" className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
                         <Eye className="w-5 h-5 text-blue-600" />
                       </button>
-                      <button className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
+                      <button onClick={() => setTeamDialog({ mode: 'edit', team })} title="Edit team" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
                         <Edit className="w-5 h-5 text-purple-600" />
                       </button>
-                      <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                        <Settings className="w-5 h-5 text-gray-600" />
+                      <button
+                        onClick={() => {
+                          setSearchTerm(team.name);
+                          setView('members');
+                        }}
+                        title="Team members"
+                        className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <Users className="w-5 h-5 text-gray-600" />
                       </button>
                     </div>
                   </div>
@@ -1006,14 +730,14 @@ export default function TeamsPage() {
                         Joined {new Date(member.hireDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                       </div>
                       <div className="flex items-center gap-2">
-                        <button className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
+                        <button onClick={() => setMemberDialog({ mode: 'view', member })} title="View member" className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
                           <Eye className="w-4 h-4 text-blue-600" />
                         </button>
-                        <button className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
+                        <button onClick={() => setMemberDialog({ mode: 'edit', member })} title="Edit member" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
                           <Edit className="w-4 h-4 text-purple-600" />
                         </button>
-                        <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                          <Settings className="w-4 h-4 text-gray-600" />
+                        <button onClick={() => removeMember(member)} title="Remove member" className="p-2 hover:bg-red-50 rounded-lg transition-colors">
+                          <Trash2 className="w-4 h-4 text-red-600" />
                         </button>
                       </div>
                     </div>
@@ -1025,41 +749,40 @@ export default function TeamsPage() {
         </>
       )}
 
-      {/* Add Modal Placeholder */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-3 max-w-2xl w-full mx-4">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {view === 'teams' ? 'Add New Team' : 'Add New Member'}
-              </h2>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-blue-800 text-sm">
-                {view === 'teams'
-                  ? 'Team creation form would include: team name, type, manager assignment, territory allocation, and quota settings.'
-                  : 'Member creation form would include: name, email, role, team assignment, quota, and specializations.'}
-              </p>
-            </div>
-            <div className="flex justify-end gap-3 mt-6">
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Create {view === 'teams' ? 'Team' : 'Member'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {actionError && (
+        <div className="fixed bottom-4 right-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
+      )}
+      {(teamDialog || (showAddModal && view === 'teams')) && (
+        <RecordFormDialog
+          title={teamDialog?.team ? (teamDialog.mode === 'view' ? teamDialog.team.name : `Edit ${teamDialog.team.name}`) : 'Add team'}
+          fields={TEAM_FIELDS}
+          mode={teamDialog?.mode ?? 'edit'}
+          initial={teamDialog?.team ?? { type: 'sales', status: 'active' }}
+          wide
+          onClose={() => {
+            setTeamDialog(null);
+            setShowAddModal(false);
+          }}
+          onSave={saveTeam}
+        />
+      )}
+      {(memberDialog || (showAddModal && view === 'members')) && (
+        <RecordFormDialog
+          title={memberDialog?.member ? (memberDialog.mode === 'view' ? memberDialog.member.name : `Edit ${memberDialog.member.name}`) : 'Add member'}
+          fields={memberFields.map((f) => (f.key === 'teamId' ? { ...f, options: teams.map((t) => ({ value: t.id, label: t.name })) } : f))}
+          mode={memberDialog?.mode ?? 'edit'}
+          initial={
+            memberDialog?.member
+              ? { ...memberDialog.member, quota: memberDialog.member.performance.quota }
+              : { role: 'sales_rep', status: 'active' }
+          }
+          wide
+          onClose={() => {
+            setMemberDialog(null);
+            setShowAddModal(false);
+          }}
+          onSave={saveMember}
+        />
       )}
     </div>
   );

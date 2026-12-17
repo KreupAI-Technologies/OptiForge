@@ -223,6 +223,7 @@ export class LeadService {
     options?: RequestInit
   ): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      credentials: 'include',
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -231,9 +232,18 @@ export class LeadService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      let message = `API Error: ${response.status} ${response.statusText}`;
+      try {
+        const body = await response.json();
+        const m = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+        if (m) message = String(m);
+      } catch {
+        /* not JSON */
+      }
+      throw new Error(message);
     }
 
+    if (response.status === 204) return undefined as T;
     return response.json();
   }
 
@@ -367,6 +377,63 @@ export class LeadService {
   /**
    * Get lead activities
    */
+  /** Stamp the lead's last-contact date (after a call, email or meeting). */
+  static async updateLastContactDate(id: string): Promise<void> {
+    await this.request<unknown>(`/crm/leads/${id}/update-contact-date`, { method: 'POST' });
+  }
+
+  /**
+   * Create leads from CSV rows (headers: Name, Company, Email, Phone and
+   * optionally Status, Source, Value, Assigned To). Rows are posted one by one
+   * so a bad row is reported without stopping the rest.
+   */
+  static async importLeads(
+    rows: Array<Record<string, string>>,
+  ): Promise<{ created: number; failed: string[] }> {
+    const pick = (row: Record<string, string>, ...keys: string[]) => {
+      for (const k of Object.keys(row)) {
+        if (keys.includes(k.trim().toLowerCase())) return (row[k] ?? '').trim();
+      }
+      return '';
+    };
+    const statuses: LeadStatus[] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
+    let created = 0;
+    const failed: string[] = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const name = pick(row, 'name', 'full name', 'contact');
+      const company = pick(row, 'company', 'company name');
+      const email = pick(row, 'email', 'email address');
+      const phone = pick(row, 'phone', 'phone number');
+      if (!name || !company || !email) {
+        failed.push(`Row ${i + 2}: Name, Company and Email are required`);
+        continue;
+      }
+      const [firstName, ...rest] = name.split(/\s+/);
+      const status = pick(row, 'status').toLowerCase() as LeadStatus;
+      const value = Number(pick(row, 'value', 'estimated value').replace(/[^0-9.]/g, ''));
+      const payload: Record<string, unknown> = {
+        firstName,
+        lastName: rest.join(' ') || '-',
+        company,
+        email,
+        leadSource: pick(row, 'source', 'lead source') || 'import',
+      };
+      if (phone) payload.phone = phone;
+      if (statuses.includes(status)) payload.status = status;
+      if (Number.isFinite(value) && value > 0) payload.estimatedValue = value;
+      const assignedTo = pick(row, 'assigned to', 'owner');
+      if (assignedTo) payload.assignedTo = assignedTo;
+      try {
+        await this.request('/crm/leads', { method: 'POST', body: JSON.stringify(payload) });
+        created++;
+      } catch (e) {
+        failed.push(`Row ${i + 2} (${email}): ${e instanceof Error ? e.message : 'failed'}`);
+      }
+    }
+    return { created, failed };
+  }
+
   static async getLeadActivities(leadId: string): Promise<LeadActivity[]> {
     if (USE_MOCK_DATA) {
       await new Promise((resolve) => setTimeout(resolve, 200));

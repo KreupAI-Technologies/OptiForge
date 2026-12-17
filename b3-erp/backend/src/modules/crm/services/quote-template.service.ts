@@ -37,4 +37,12 @@ export class QuoteTemplateService {
     const row = await this.findOne(id);
     await this.repo.remove(row);
   }
+
+  /** A quote is being started from the template: bump its usage. */
+  async recordUse(id: string): Promise<QuoteTemplate> {
+    const template = await this.findOne(id);
+    template.usageCount = (template.usageCount ?? 0) + 1;
+    template.lastUsed = new Date().toISOString();
+    return this.repo.save(template);
+  }
 }

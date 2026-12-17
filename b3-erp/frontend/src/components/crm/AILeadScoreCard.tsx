@@ -15,16 +15,8 @@ import {
   ThumbsDown,
 } from 'lucide-react';
 
-export interface LeadScoringFactors {
-  companySize: number;
-  revenue: number;
-  engagement: number;
-  interest: number;
-  sourceQuality: number;
-  behavior: number;
-  demographic: number;
-  firmographic: number;
-}
+/** Category → percent of that category's available points earned (0-100). */
+export type LeadScoringFactors = Record<string, number>;
 
 export interface AILeadScore {
   currentScore: number;
@@ -150,16 +142,16 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
                 </span>
                 <span className="text-sm text-gray-500">
                   {scoreChange > 0 ? '+' : ''}
-                  {scoreChange} pts from last week
+                  {scoreChange} pts since last stored score
                 </span>
               </div>
             </div>
           </div>
 
-          {/* AI Badge */}
+          {/* Scoring badge */}
           <div className="flex items-center space-x-2 px-3 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg">
             <Brain className="h-5 w-5 text-purple-600" />
-            <span className="text-sm font-semibold text-purple-700">AI Powered</span>
+            <span className="text-sm font-semibold text-purple-700">Rule-based score</span>
           </div>
         </div>
       </div>
@@ -193,12 +185,12 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
         </div>
       </div>
 
-      {/* AI Predictions */}
+      {/* Outlook */}
       {showPredictions && (
         <div className="p-6 bg-gradient-to-br from-purple-50 to-blue-50 border-b border-gray-200">
           <div className="flex items-center space-x-2 mb-2">
             <Zap className="h-5 w-5 text-purple-600" />
-            <h4 className="text-sm font-semibold text-gray-700">AI Predictions</h4>
+            <h4 className="text-sm font-semibold text-gray-700">Outlook (from closed leads in this band)</h4>
             <span className="ml-auto text-xs text-purple-700 font-medium">
               {score.prediction.confidence}% Confidence
             </span>
@@ -269,7 +261,7 @@ export const AILeadScoreCard: React.FC<AILeadScoreCardProps> = ({
       {/* Confidence Meter */}
       <div className="p-4 bg-gray-50">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-gray-600">AI Model Confidence</span>
+          <span className="text-gray-600">Data confidence (closed leads behind the rate)</span>
           <span className="font-semibold text-gray-900">{score.prediction.confidence}%</span>
         </div>
         <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">

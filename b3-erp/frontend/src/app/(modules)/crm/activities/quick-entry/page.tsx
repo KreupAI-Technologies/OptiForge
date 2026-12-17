@@ -22,22 +22,22 @@ export default function ActivityQuickEntryPage() {
     setSubmitError(null);
     try {
       const payload: any = {
-        companyId: 'default-company-id',
         type: activity.type,
+        // Calls, emails and notes are logged after the fact; meetings and tasks are still to do.
+        status: ['call', 'email', 'note'].includes(activity.type) ? 'completed' : 'pending',
         subject: activity.subject || activity.notes?.slice(0, 80) || `${activity.type} activity`,
         description: activity.notes || undefined,
         contactId: activity.contact?.id || undefined,
-        contactName: activity.contact?.name || undefined,
-        customerName: activity.contact?.company || undefined,
         outcome: activity.outcome || undefined,
-        duration: activity.duration ?? undefined,
-        scheduledDate: activity.scheduledDate ? activity.scheduledDate.toISOString() : undefined,
+        // The entry's call timer counts seconds; activities store minutes.
+        duration: activity.duration ? Math.max(1, Math.round(activity.duration / 60)) : undefined,
         startDate: activity.scheduledDate ? activity.scheduledDate.toISOString() : undefined,
       };
-      await crmService.activities.create(payload);
-      router.push('/crm/activities');
+      const saved = await crmService.activities.create(payload);
+      return { id: saved?.id };
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to save activity. Please try again.');
+      throw err;
     }
   };
 

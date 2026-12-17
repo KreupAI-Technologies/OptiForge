@@ -1,4 +1,5 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { PurchaseReturn, PurchaseReturnStatus, ReturnReason } from '../entities/purchase-return.entity';
@@ -14,6 +15,12 @@ import {
 } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { PurchaseInvoice, PurchaseInvoiceStatus, InvoiceType } from '../entities/purchase-invoice.entity';
+import {
+  STOCK_MOVEMENT_OUTBOX_EVENT,
+  StockMovementOutboxEntry,
+} from '../../inventory/outbox/stock-movement-outbox.entity';
+import { StockEntryType } from '../../inventory/entities/stock-entry.entity';
 
 const actor = (): string => TenantContext.current()?.username ?? 'system';
 const round2 = (v: number): number => Math.round(v * 100) / 100;
@@ -30,6 +37,7 @@ export class PurchaseReturnService {
     @InjectRepository(PurchaseReturn)
     private readonly returnRepository: Repository<PurchaseReturn>,
     private readonly dataSource: DataSource,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async create(createDto: CreatePurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
@@ -201,20 +209,215 @@ export class PurchaseReturnService {
     return this.mapToResponse(r);
   }
 
+  /**
+   * The goods leave for the supplier (GAP-23). In one transaction with the
+   * status change:
+   * - the returned stock is queued to leave its warehouse (a Purchase Return
+   *   stock entry through stock_movement_outbox, posted right after commit:
+   *   Dr Purchase Returns / Cr Inventory at the stock's valuation). Goods
+   *   that inspection rejected never went into stock, so they move nothing;
+   * - a draft supplier debit note is raised for the return value and tax,
+   *   against the supplier invoice that billed the receipt when there is
+   *   one. Posted, it is Dr Accounts Payable / Cr Purchase Returns, Cr GST
+   *   input, and reduces that invoice's balance.
+   * The return is locked and must be Approved, and the outbox row and the
+   * debit note are unique per return, so a second dispatch moves nothing.
+   */
   async dispatch(id: string, dto: DispatchPurchaseReturnDto): Promise<PurchaseReturnResponseDto> {
-    const r = await this.load(id);
-    this.expect(r, [PurchaseReturnStatus.APPROVED], 'dispatched');
-    Object.assign(r, {
-      status: PurchaseReturnStatus.DISPATCHED,
-      dispatchDate: dto.dispatchDate ? new Date(dto.dispatchDate) : new Date(),
-      dispatchedBy: actor(),
-      vehicleNumber: dto.vehicleNumber,
-      driverName: dto.driverName,
-      transporterName: dto.transporterName,
-      lrNumber: dto.lrNumber,
-      eWayBillNumber: dto.eWayBillNumber,
+    let queued = false;
+    const saved = await this.dataSource.transaction(async (manager) => {
+      const r = await manager.findOne(PurchaseReturn, { where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!r) throw new NotFoundException(`Purchase Return with ID ${id} not found`);
+      this.expect(r, [PurchaseReturnStatus.APPROVED], 'dispatched');
+      const by = actor();
+      const dispatchDate = dto.dispatchDate ? new Date(dto.dispatchDate) : new Date();
+
+      const lines = await this.stockLines(manager, r);
+      if (lines.length) {
+        await manager.save(
+          manager.create(StockMovementOutboxEntry, {
+            companyId: r.companyId ?? null,
+            sourceType: 'Purchase Return',
+            sourceId: r.id,
+            reference: r.returnNumber,
+            document: {
+              entryType: StockEntryType.PURCHASE_RETURN,
+              postingDate: dispatchDate.toISOString().slice(0, 10),
+              referenceType: 'Purchase Return',
+              referenceId: r.id,
+              referenceNumber: r.returnNumber,
+              supplierId: r.vendorId,
+              supplierName: r.vendorName,
+              remarks: `Return ${r.returnNumber} to ${r.vendorName}`,
+              createdBy: by,
+              lines,
+            },
+          }),
+        );
+        queued = true;
+        r.isInventoryAdjusted = true;
+        r.inventoryAdjustedAt = new Date();
+        r.inventoryAdjustedBy = by;
+      }
+
+      const note = await this.raiseDebitNote(manager, r, dispatchDate, by);
+      Object.assign(r, {
+        status: PurchaseReturnStatus.DISPATCHED,
+        dispatchDate,
+        dispatchedBy: by,
+        vehicleNumber: dto.vehicleNumber,
+        driverName: dto.driverName,
+        transporterName: dto.transporterName,
+        lrNumber: dto.lrNumber,
+        eWayBillNumber: dto.eWayBillNumber,
+        debitNoteId: note?.id ?? null,
+        debitNoteNumber: note?.internalInvoiceNumber ?? null,
+      });
+      return manager.save(r);
     });
-    return this.mapToResponse(await this.returnRepository.save(r));
+    if (queued) this.events?.emit(STOCK_MOVEMENT_OUTBOX_EVENT);
+    return this.mapToResponse(saved);
+  }
+
+  /**
+   * The quantities that leave stock: each line returns from the warehouse
+   * its goods receipt line put it in. A line for goods that inspection
+   * rejected on the receipt (and that this return was raised for) moves
+   * nothing, because rejected goods never went into stock.
+   */
+  private async stockLines(manager: EntityManager, r: PurchaseReturn) {
+    const grnItemIds = (r.items ?? []).map((i) => i.grnItemId).filter(Boolean);
+    const grnItems = grnItemIds.length
+      ? await manager.find(GoodsReceiptItem, { where: { id: In(grnItemIds) } })
+      : [];
+    const byId = new Map(grnItems.map((g) => [g.id, g]));
+    const grnIds = [...new Set([r.goodsReceiptId, ...grnItems.map((g) => g.goodsReceiptId)].filter(Boolean))];
+    const grns = grnIds.length ? await manager.find(GoodsReceipt, { where: { id: In(grnIds) } }) : [];
+    const grnById = new Map(grns.map((g) => [g.id, g]));
+
+    const out: Array<{
+      itemId: string;
+      itemCode: string;
+      itemName: string;
+      quantity: number;
+      uom: string;
+      rate: number;
+      fromLocationId: string;
+    }> = [];
+    for (const line of r.items ?? []) {
+      const qty = Number(line.returnQuantity ?? 0);
+      if (!(qty > 0)) continue;
+      const g = line.grnItemId ? byId.get(line.grnItemId) : undefined;
+      const rejectedOnReceipt =
+        !!g && g.purchaseReturnId === r.id && Number(g.rejectedQuantity ?? 0) >= qty;
+      if (rejectedOnReceipt) continue;
+      const grn = grnById.get(g?.goodsReceiptId ?? r.goodsReceiptId);
+      const warehouseId = g?.warehouseId || grn?.warehouseId;
+      if (!warehouseId) {
+        throw new BadRequestException(
+          `Line ${line.lineNumber} (${line.itemCode}): no goods receipt warehouse to return it from`,
+        );
+      }
+      if (!line.itemId) {
+        throw new BadRequestException(`Line ${line.lineNumber} (${line.itemCode}) has no item`);
+      }
+      out.push({
+        itemId: line.itemId,
+        itemCode: line.itemCode,
+        itemName: line.itemName,
+        quantity: qty,
+        uom: line.uom,
+        rate: 0,
+        fromLocationId: warehouseId,
+      });
+    }
+    return out;
+  }
+
+  /**
+   * A draft supplier debit note for the return (a purchase_invoices row of
+   * type Debit Note, one per return), against the posted supplier invoice
+   * that billed the return's goods receipt (or its order) when there is one.
+   */
+  private async raiseDebitNote(
+    manager: EntityManager,
+    r: PurchaseReturn,
+    date: Date,
+    by: string,
+  ): Promise<PurchaseInvoice | null> {
+    const existing = await manager.findOne(PurchaseInvoice, { where: { purchaseReturnId: r.id } });
+    if (existing) return existing;
+    const subtotal = round2(Number(r.subtotal ?? 0));
+    const tax = round2(Number(r.taxAmount ?? 0));
+    if (subtotal + tax <= 0) return null;
+
+    const candidates = await manager.find(PurchaseInvoice, {
+      where: { vendorId: r.vendorId, isPostedToAccounting: true },
+      order: { invoiceDate: 'DESC' },
+    });
+    const usable = candidates.filter(
+      (i) =>
+        i.invoiceType !== InvoiceType.DEBIT_NOTE &&
+        i.invoiceType !== InvoiceType.CREDIT_NOTE &&
+        ![PurchaseInvoiceStatus.CANCELLED, PurchaseInvoiceStatus.REJECTED].includes(i.status),
+    );
+    const against =
+      (r.goodsReceiptId &&
+        usable.find((i) => (i.goodsReceipts ?? []).some((g) => g.grnId === r.goodsReceiptId))) ||
+      (r.purchaseOrderId && usable.find((i) => i.purchaseOrderId === r.purchaseOrderId)) ||
+      null;
+
+    const ym = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const internalInvoiceNumber = await nextDocumentNumber(manager, PurchaseInvoice, 'internalInvoiceNumber', {
+      prefix: `DN-${ym}-`,
+      width: 5,
+    });
+    const day = date.toISOString().slice(0, 10);
+    return manager.save(
+      manager.create(PurchaseInvoice, {
+        internalInvoiceNumber,
+        vendorInvoiceNumber: r.returnNumber,
+        invoiceDate: day as unknown as Date,
+        dueDate: day as unknown as Date,
+        status: PurchaseInvoiceStatus.DRAFT,
+        invoiceType: InvoiceType.DEBIT_NOTE,
+        purchaseReturnId: r.id,
+        againstInvoiceId: against?.id ?? null,
+        vendorId: r.vendorId,
+        vendorName: r.vendorName,
+        vendorCode: r.vendorCode,
+        currency: r.currency ?? 'INR',
+        exchangeRate: against?.exchangeRate ?? 1,
+        items: (r.items ?? []).map((l, idx) => ({
+          lineNumber: idx + 1,
+          poItemId: l.poItemId,
+          grnItemId: l.grnItemId,
+          itemId: l.itemId,
+          itemCode: l.itemCode,
+          itemName: l.itemName,
+          description: l.description || l.itemName,
+          uom: l.uom,
+          invoicedQuantity: Number(l.returnQuantity),
+          unitPrice: Number(l.unitPrice),
+          discountPercentage: 0,
+          discountAmount: 0,
+          netUnitPrice: Number(l.unitPrice),
+          taxCode: '',
+          taxRate: Number(l.lineTotal) > 0 ? round2((Number(l.taxAmount) / Number(l.lineTotal)) * 100) : 0,
+          taxAmount: Number(l.taxAmount),
+          lineTotal: Number(l.lineTotal),
+          totalAmount: Number(l.totalAmount),
+          accountCode: '',
+        })),
+        subtotal,
+        taxableAmount: subtotal,
+        totalTaxAmount: tax,
+        totalAmount: round2(subtotal + tax),
+        balanceAmount: round2(subtotal + tax),
+        notes: `Debit note for purchase return ${r.returnNumber}${r.goodsReceiptNumber ? ` (goods receipt ${r.goodsReceiptNumber})` : ''}${against ? `, against invoice ${against.internalInvoiceNumber}` : ''}`,
+        createdBy: by,
+      } as Partial<PurchaseInvoice>),
+    );
   }
 
   /** The vendor's credit note closes the return. */
@@ -304,6 +507,9 @@ export class PurchaseReturnService {
       items: purchaseReturn.items,
       creditNoteNumber: purchaseReturn.creditNoteNumber,
       creditNoteAmount: purchaseReturn.creditNoteAmount != null ? Number(purchaseReturn.creditNoteAmount) : undefined,
+      debitNoteId: purchaseReturn.debitNoteId ?? null,
+      debitNoteNumber: purchaseReturn.debitNoteNumber ?? null,
+      isInventoryAdjusted: purchaseReturn.isInventoryAdjusted,
     };
   }
 }

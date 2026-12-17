@@ -23,6 +23,12 @@ export class CrmCampaignController {
     return this.service.findAll(companyId);
   }
 
+  /** Leads, conversions and value attributed to the campaign. */
+  @Get(':id/performance')
+  performance(@Param('id') id: string) {
+    return this.service.performance(id);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.service.findOne(id);

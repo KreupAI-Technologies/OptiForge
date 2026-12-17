@@ -115,11 +115,26 @@ import { InformationRequest } from './entities/information-request.entity';
 import { InformationRequestController } from './information-request.controller';
 import { InformationRequestService } from './services/information-request.service';
 import { Customer360Service } from './services/customer-360.service';
+// CRM settings: team members, lead scoring rules, lead automation
+import { NotificationsModule } from '../notifications/notifications.module';
+import { CrmSalesTeamMember } from './entities/crm-sales-team-member.entity';
+import { CrmLeadScoringRule } from './entities/crm-lead-scoring-rule.entity';
+import { CrmWorkflowRule } from './entities/crm-workflow-rule.entity';
+import { CrmSalesTeamMemberService } from './services/crm-sales-team-member.service';
+import { LeadScoringService } from './services/lead-scoring.service';
+import { CrmWorkflowRuleService } from './services/crm-workflow-rule.service';
+import { CrmSalesTeamMemberController } from './crm-sales-team-member.controller';
+import { LeadScoringController } from './lead-scoring.controller';
+import { CrmWorkflowRuleController } from './crm-workflow-rule.controller';
 
 @Module({
   imports: [
     PrismaModule,
+    NotificationsModule,
     TypeOrmModule.forFeature([
+      CrmSalesTeamMember,
+      CrmLeadScoringRule,
+      CrmWorkflowRule,
       Lead,
       Interaction,
       LeadSource,
@@ -160,6 +175,9 @@ import { Customer360Service } from './services/customer-360.service';
     ]),
   ],
   controllers: [
+    CrmSalesTeamMemberController,
+    LeadScoringController,
+    CrmWorkflowRuleController,
     InteractionsController,
     LeadsController,
     SalesTerritoryController,
@@ -197,6 +215,9 @@ import { Customer360Service } from './services/customer-360.service';
     InformationRequestController,
   ],
   providers: [
+    CrmSalesTeamMemberService,
+    LeadScoringService,
+    CrmWorkflowRuleService,
     InteractionsService,
     LeadsService,
     SalesTerritoryService,

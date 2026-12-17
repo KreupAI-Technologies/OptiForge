@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Save, Send, Eye, Plus, X, Search, Calculator, Percent, DollarSign, Calendar, User, Building2, Mail, Phone, FileText, Package, Trash2 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
 
@@ -32,6 +32,14 @@ interface ProductOption {
 }
 
 export default function CreateQuotePage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+      <CreateQuoteForm />
+    </Suspense>
+  );
+}
+
+function CreateQuoteForm() {
   const router = useRouter();
   const [quoteNumber] = useState(`Q-${Date.now().toString().slice(-6)}`);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
@@ -56,6 +64,30 @@ export default function CreateQuotePage() {
 
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const searchParams = useSearchParams();
+  const templateId = searchParams.get('template');
+  const [templateName, setTemplateName] = useState<string | null>(null);
+
+  // Started from a quote template: take its validity, discount and terms, and count the use.
+  useEffect(() => {
+    if (!templateId) return;
+    let active = true;
+    crmService.quoteTemplates
+      .use(templateId)
+      .then((t: any) => {
+        if (!active || !t) return;
+        setTemplateName(t.name ?? null);
+        if (t.name) setQuoteName((q) => q || t.name);
+        if (t.validityDays) setValidityDays(Number(t.validityDays));
+        if (t.discount) setGlobalDiscount(Number(t.discount));
+        if (t.termsPreview) setTermsAndConditions(t.termsPreview);
+      })
+      .catch((e) => active && setSubmitError(e instanceof Error ? e.message : 'Could not load the template'));
+    return () => {
+      active = false;
+    };
+  }, [templateId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -213,7 +245,8 @@ export default function CreateQuotePage() {
             <p className="text-sm text-red-600">{submitError}</p>
           )}
           <div className="flex gap-3 justify-end">
-            <button type="button" className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+            {templateName && <span className="self-center text-sm text-gray-500">From template: {templateName}</span>}
+            <button type="button" onClick={() => setShowPreview(true)} className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
               <Eye className="w-4 h-4" />
               Preview
             </button>
@@ -623,6 +656,89 @@ export default function CreateQuotePage() {
           </div>
         </div>
       </div>
+      {showPreview && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-start px-6 py-4 border-b">
+              <div>
+                <h2 className="text-xl font-semibold text-gray-900">{quoteName || 'Untitled quote'}</h2>
+                <p className="text-sm text-gray-500">
+                  {quoteNumber} · valid until {validUntil.toLocaleDateString()}
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowPreview(false)} aria-label="Close preview" className="p-1 rounded hover:bg-gray-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="px-6 py-4 space-y-4 text-sm">
+              <div>
+                <div className="text-gray-500">Customer</div>
+                {selectedCustomer ? (
+                  <div className="font-medium text-gray-900">
+                    {selectedCustomer.company || selectedCustomer.name}
+                    {selectedCustomer.email && <span className="text-gray-500 font-normal"> · {selectedCustomer.email}</span>}
+                  </div>
+                ) : (
+                  <div className="text-amber-700">No customer selected yet</div>
+                )}
+              </div>
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b text-left text-gray-500">
+                    <th className="py-2">Item</th>
+                    <th className="py-2 text-right">Qty</th>
+                    <th className="py-2 text-right">Unit price</th>
+                    <th className="py-2 text-right">Disc %</th>
+                    <th className="py-2 text-right">Tax %</th>
+                    <th className="py-2 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-3 text-center text-gray-500">No items added</td>
+                    </tr>
+                  )}
+                  {items.map((item) => (
+                    <tr key={item.id} className="border-b">
+                      <td className="py-2">{item.productName}</td>
+                      <td className="py-2 text-right">{item.quantity}</td>
+                      <td className="py-2 text-right">{item.unitPrice.toFixed(2)}</td>
+                      <td className="py-2 text-right">{item.discount}</td>
+                      <td className="py-2 text-right">{item.tax}</td>
+                      <td className="py-2 text-right">{item.total.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="ml-auto w-64 space-y-1">
+                <div className="flex justify-between"><span>Subtotal</span><span>{subtotal.toFixed(2)}</span></div>
+                <div className="flex justify-between"><span>Discounts</span><span>-{(itemDiscounts + globalDiscountAmount).toFixed(2)}</span></div>
+                <div className="flex justify-between"><span>Tax</span><span>{totalTax.toFixed(2)}</span></div>
+                <div className="flex justify-between font-semibold border-t pt-1"><span>Total</span><span>{grandTotal.toFixed(2)}</span></div>
+              </div>
+              {notes && (
+                <div>
+                  <div className="text-gray-500">Notes</div>
+                  <p className="whitespace-pre-wrap">{notes}</p>
+                </div>
+              )}
+              <div>
+                <div className="text-gray-500">Terms and conditions</div>
+                <p className="whitespace-pre-wrap">{termsAndConditions}</p>
+              </div>
+            </div>
+            <div className="px-6 py-3 border-t bg-gray-50 flex justify-end gap-2">
+              <button type="button" onClick={() => window.print()} className="px-4 py-2 text-sm rounded-lg border border-gray-300 bg-white">
+                Print
+              </button>
+              <button type="button" onClick={() => setShowPreview(false)} className="px-4 py-2 text-sm rounded-lg bg-blue-600 text-white">
+                Back to editing
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

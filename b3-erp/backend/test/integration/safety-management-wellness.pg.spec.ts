@@ -73,8 +73,14 @@ describePg('Safety management and wellness workflows', () => {
     expect(v2).toMatchObject({ status: 'draft', version: '2.0' });
     expect(v2.meta.history[0]).toMatchObject({ version: '1.0', acknowledged: 1 });
     await expect(as('hse', () => mgmt.publishPolicy(p.id))).rejects.toThrow(/cannot publish/);
-    const live2 = await as('plant-head', () => mgmt.publishPolicy(p.id));
+    // Whoever edits the draft cannot publish it either.
+    await as('plant-head', () => mgmt.updatePolicy(p.id, { title: 'Lock-out tag-out v2', category: 'Operational Safety', owner: 'HSE head' }));
+    await expect(as('plant-head', () => mgmt.publishPolicy(p.id))).rejects.toThrow(/cannot publish/);
+    const live2 = await as('ops-head', () => mgmt.publishPolicy(p.id));
     expect(live2.meta.acknowledgements).toHaveLength(0);
+    // Concurrent acknowledgements are all kept.
+    await Promise.all(['emp2', 'emp3', 'emp4'].map((u) => as(u, () => mgmt.acknowledgePolicy(p.id))));
+    expect((await mgmt.findOne(p.id)).meta.acknowledgements).toHaveLength(3);
     await expect(as('hse', () => mgmt.remove(p.id))).rejects.toThrow(/kept/);
 
     const t = await as('hse', () =>
