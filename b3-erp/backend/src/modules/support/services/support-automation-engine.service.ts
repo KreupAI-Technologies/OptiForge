@@ -30,7 +30,7 @@ export interface ActionResult {
   message?: string;
 }
 
-const OPEN = ['new', 'assigned', 'in_progress', 'pending'];
+import { isOpenTicketStatus, OPEN_TICKET_STATUS_VALUES } from './ticket-status';
 
 /** Ticket fields a rule can test, keyed by the normalised field name. */
 type TicketFacts = Record<string, string | string[]>;
@@ -151,7 +151,7 @@ export class SupportAutomationEngineService {
   private async loads(): Promise<Map<string, number>> {
     const rows = await this.prisma.supportTicket.groupBy({
       by: ['assignedAgentId'],
-      where: { isActive: true, status: { in: OPEN }, assignedAgentId: { not: null } },
+      where: { isActive: true, status: { in: OPEN_TICKET_STATUS_VALUES }, assignedAgentId: { not: null } },
       _count: { _all: true },
     } as any);
     return new Map((rows as any[]).map((r) => [r.assignedAgentId as string, r._count._all as number]));
@@ -227,7 +227,7 @@ export class SupportAutomationEngineService {
     const settings = await this.getSettings();
     if (!settings.autoAssignEnabled) return null;
     const t = await this.ticket(ticketId);
-    if (t.assignedAgentId || !OPEN.includes(t.status)) return null;
+    if (t.assignedAgentId || !isOpenTicketStatus(t.status)) return null;
     const facts = await this.facts(t);
     const rules = await this.assignmentRules.find({ where: { active: true }, order: { priority: 'ASC' } });
     for (const rule of rules) {

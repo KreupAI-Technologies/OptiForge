@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { SupportAgent } from '../entities/support-agent.entity';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
+import { canonicalTicketStatus, OPEN_TICKET_STATUS_VALUES, UNWORKED_TICKET_STATUS_VALUES } from './ticket-status';
 
 @Injectable()
 export class SupportManagementService {
@@ -156,7 +157,7 @@ export class SupportManagementService {
       where: { id: ticketId },
       data: {
         assignedAgentId: agentId,
-        status: ticket.status === 'new' ? 'assigned' : ticket.status,
+        status: canonicalTicketStatus(ticket.status) === 'new' ? 'assigned' : ticket.status,
       },
       include: { assignedAgent: true },
     });
@@ -1032,13 +1033,13 @@ export class SupportManagementService {
       csatData,
     ] = await Promise.all([
       this.prisma.supportTicket.count({
-        where: { companyId, status: { notIn: ['resolved', 'closed'] } },
+        where: { companyId, status: { in: OPEN_TICKET_STATUS_VALUES } },
       }),
       this.prisma.supportTicket.count({
-        where: { companyId, assignedAgentId: null, status: 'new' },
+        where: { companyId, assignedAgentId: null, status: { in: UNWORKED_TICKET_STATUS_VALUES } },
       }),
       this.prisma.supportTicket.count({
-        where: { companyId, resolutionBreached: true, status: { notIn: ['resolved', 'closed'] } },
+        where: { companyId, resolutionBreached: true, status: { in: OPEN_TICKET_STATUS_VALUES } },
       }),
       this.prisma.supportTicket.count({
         where: { companyId, createdAt: { gte: today } },
