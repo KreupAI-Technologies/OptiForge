@@ -101,6 +101,21 @@ describePg('HR corporate card controls', () => {
     expect([rec.discrepancies, rec.status, rec.reconciledBy, Number(rec.recoverableAmount)]).toEqual([0, 'completed', 'it', 1200]);
     await expect(as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-11', statementAmount: 6700 }))).rejects.toThrow(/already reconciled/);
     expect((await as(() => svc.list())).map((r) => r.id)).toEqual([rec.id]);
+
+    // Statuses written by the travel-card page: unmatched keeps the month open,
+    // personal is recovered, linked counts as reconciled.
+    const mkS = (amount: number, status: string) =>
+      as(() => txns.save(txns.create({ companyId: A, cardNumber: 'XXXX-1111', amount, transactionDate: '2026-10-05', status })));
+    await mkS(300, 'unmatched');
+    await mkS(400, 'personal');
+    await mkS(800, 'linked');
+    rec = await as(() => svc.reconcile({ cardNumber: 'XXXX-1111', period: '2026-10', statementAmount: 1500 }));
+    expect([rec.reconciled, rec.pending, Number(rec.recoverableAmount), rec.status]).toEqual([1, 1, 400, 'in_progress']);
+
+    // Attaching a receipt does not undo a decision taken meanwhile.
+    const raced = await mk(3000, '20');
+    await txns.update({ id: raced.id }, { status: 'rejected' } as any);
+    await expect(as(() => svc.attachReceipt(raced.id, '/attachments/r2'))).rejects.toThrow(/rejected/);
   });
 
   it('keeps cards, transactions and reconciliations per company', async () => {

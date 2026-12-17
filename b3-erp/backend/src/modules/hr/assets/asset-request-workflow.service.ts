@@ -83,20 +83,36 @@ export class AssetRequestWorkflowService {
 
   /** Hand one available asset to the requester; the request is fulfilled when all are handed over. */
   async fulfil(id: string, dto: { assetItemId: string; expectedReturnDate?: string }): Promise<{ request: AssetRequest; handedOver: number }> {
-    const r = await this.get(id);
-    if (norm(r.status) !== 'approved') throw new BadRequestException(`The request is ${r.status}; approve it before handing over assets`);
-    if (!r.requester) throw new BadRequestException('The request has no requester');
-    await this.custody.allocate(dto.assetItemId, {
-      employeeName: r.requester,
-      employeeCode: r.employeeCode ?? undefined,
-      department: r.department ?? undefined,
-      designation: r.designation ?? undefined,
-      expectedReturnDate: dto.expectedReturnDate,
-      remarks: `${this.tag(r)}: ${r.purpose ?? ''}`.trim(),
+    // One transaction with the request row locked: the status / quantity check,
+    // the custody allocation and the final transition commit or roll back
+    // together, so concurrent handovers or a rejection cannot over-allocate.
+    const handedOver = await this.requests.manager.transaction(async (m) => {
+      const r = await m.getRepository(AssetRequest).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!r) throw new NotFoundException('Asset request not found');
+      if (norm(r.status) !== 'approved') throw new BadRequestException(`The request is ${r.status}; approve it before handing over assets`);
+      if (!r.requester) throw new BadRequestException('The request has no requester');
+      const allocs = m.getRepository(AssetAllocation);
+      const tagged = { remarks: Like(`${this.tag(r)}%`) };
+      const needed = Math.max(Number(r.quantity ?? 1), 1);
+      if ((await allocs.count({ where: tagged })) >= needed) throw new ConflictException('Every requested asset has already been handed over');
+      await this.custody.allocate(
+        dto.assetItemId,
+        {
+          employeeName: r.requester,
+          employeeCode: r.employeeCode ?? undefined,
+          department: r.department ?? undefined,
+          designation: r.designation ?? undefined,
+          expectedReturnDate: dto.expectedReturnDate,
+          remarks: `${this.tag(r)}: ${r.purpose ?? ''}`.trim(),
+        },
+        m,
+      );
+      const count = await allocs.count({ where: tagged });
+      if (count >= needed) {
+        await m.getRepository(AssetRequest).update({ id }, { status: 'fulfilled', fulfillmentDate: today() } as any);
+      }
+      return count;
     });
-    const handedOver = (await this.allocated(id)).length;
-    const needed = Math.max(Number(r.quantity ?? 1), 1);
-    const request = handedOver >= needed ? await this.transition(id, ['approved'], { status: 'fulfilled', fulfillmentDate: today() } as any) : await this.get(id);
-    return { request, handedOver };
+    return { request: await this.get(id), handedOver };
   }
 }

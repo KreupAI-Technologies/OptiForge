@@ -154,6 +154,21 @@ describePg('HR recruitment', () => {
     expect(await hr(() => svc.getRequisition(r.id))).toMatchObject({ status: 'Filled', filled: 1 });
     await expect(hr(() => svc.hire(c.id, {}))).rejects.toThrow(/accepted offer/);
 
+    // A second candidate with an accepted offer cannot be hired past the openings.
+    const c2 = await hr(() =>
+      ds.getRepository(JobCandidate).save(
+        ds.getRepository(JobCandidate).create({ companyId: A, candidateNumber: 'CAN-X-2', requisitionId: r.id, firstName: 'Second', lastName: 'Person', email: 's@example.com', stage: 'Offer' } as any),
+      ),
+    ) as unknown as JobCandidate;
+    await hr(() =>
+      ds.getRepository(JobOffer).save(
+        ds.getRepository(JobOffer).create({ ...offer, id: undefined, offerNumber: 'OFR-X-2', candidateId: c2.id, status: 'Accepted' } as any),
+      ),
+    );
+    await expect(hr(() => svc.hire(c2.id, {}))).rejects.toThrow(/already filled/);
+    expect(await hr(() => svc.getRequisition(r.id))).toMatchObject({ filled: 1 });
+    expect(await hr(() => svc.getCandidate(c2.id))).toMatchObject({ stage: 'Offer' });
+
     // Another company sees none of it.
     expect(await as('x', () => svc.listRequisitions(), B)).toEqual([]);
     const s = await hr(() => svc.summary());

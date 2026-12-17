@@ -46,6 +46,8 @@ export default function TimesheetEntryPage() {
         m.setDate(m.getDate() - day + (day === 0 ? -6 : 1));
         return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}-${String(m.getDate()).padStart(2, '0')}`;
     };
+    /** YYYY-MM-DD from the local calendar date (toISOString would shift it to UTC). */
+    const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const weekKey = mondayOf(selectedWeek);
     const me = user?.fullName || user?.username || '';
     const locked = !!sheet && ['submitted', 'approved'].includes(String(sheet.status).toLowerCase());
@@ -58,7 +60,10 @@ export default function TimesheetEntryPage() {
         setNotice(null);
         try {
           const rows = await HrPagesService.timesheets<any[]>();
-          const mine = (Array.isArray(rows) ? rows : []).find((t) => t.week === weekKey && (!me || !t.employeeName || t.employeeName === me));
+          // Owned by the signed-in user's stable id (stored as employeeId on submit);
+          // names are not unique, and a sheet without an id belongs to nobody here.
+          const myId = user?.id;
+          const mine = myId ? (Array.isArray(rows) ? rows : []).find((t) => t.week === weekKey && t.employeeId === myId) : undefined;
           if (!cancelled) {
             setSheet(mine ? { id: mine.id, status: mine.status ?? 'pending' } : null);
             setEntries(Array.isArray(mine?.entries) ? mine.entries : []);
@@ -73,9 +78,10 @@ export default function TimesheetEntryPage() {
         }
       })();
       return () => { cancelled = true; };
-    }, [weekKey, me]);
+    }, [weekKey, user?.id]);
 
     const submitWeek = async () => {
+        if (!user?.id) { setLoadError('Sign in again before submitting your timesheet'); return; }
         const valid = entries.filter((e) => e.hours > 0);
         if (valid.length === 0) { setLoadError('Add at least one entry with hours before submitting'); return; }
         if (valid.some((e) => !e.project || !e.task)) { setLoadError('Every entry needs a project and a task'); return; }
@@ -86,7 +92,7 @@ export default function TimesheetEntryPage() {
             employeeName: me || undefined,
             employeeId: user?.id,
             week: weekKey,
-            weekPeriod: `${weekDates[0].toISOString().slice(0, 10)} to ${weekDates[6].toISOString().slice(0, 10)}`,
+            weekPeriod: `${ymd(weekDates[0])} to ${ymd(weekDates[6])}`,
             totalHours: total,
             regularHours: Math.min(total, 40),
             overtimeHours: Math.max(0, total - 40),
@@ -133,7 +139,7 @@ export default function TimesheetEntryPage() {
     };
 
     const getDailyTotal = (date: Date) => {
-        const dateStr = date.toISOString().split('T')[0];
+        const dateStr = ymd(date);
         return entries.filter(e => e.date === dateStr).reduce((sum, e) => sum + e.hours, 0);
     };
 
@@ -142,7 +148,7 @@ export default function TimesheetEntryPage() {
     const addEntry = () => {
         const newEntry: TimesheetEntry = {
             id: Date.now().toString(),
-            date: weekDates[0].toISOString().split('T')[0],
+            date: ymd(weekDates[0]),
             project: '',
             task: '',
             hours: 0,

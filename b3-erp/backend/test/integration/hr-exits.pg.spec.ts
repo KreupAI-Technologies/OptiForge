@@ -86,12 +86,15 @@ describePg('HR exits', () => {
     }
   });
 
-  const clearAll = async (id: string) => {
+  const completeItems = async (id: string) => {
     const d = await hr(() => svc.detail(id));
-    for (const item of d.clearance!.clearanceItems) {
+    for (const item of d.clearance!.clearanceItems.filter((i) => i.status === 'pending')) {
       await hr(() => svc.updateClearanceItem(id, item.id, { status: 'completed' }));
     }
-    for (const dept of ['IT', 'HR', 'Finance', 'Admin', 'Manager'] as const) {
+  };
+  const clearAll = async (id: string, depts: Array<'IT' | 'HR' | 'Finance' | 'Admin' | 'Manager'> = ['IT', 'HR', 'Finance', 'Admin', 'Manager']) => {
+    await completeItems(id);
+    for (const dept of depts) {
       await hr(() => svc.signOff(id, dept));
     }
   };
@@ -133,13 +136,23 @@ describePg('HR exits', () => {
     expect(Number(s.gratuity)).toBeGreaterThan(0);
     expect(Number(s.netPayable)).toBeCloseTo(Number(s.totalEarnings) - Number(s.totalDeductions), 2);
     await expect(hr(() => svc.approveSettlement(r.id))).rejects.toThrow(/Another user/);
+    // Recoveries are final only once IT signs off.
+    await expect(lead(() => svc.approveSettlement(r.id))).rejects.toThrow(/IT must sign off/);
+    // A changed recovery sends the calculated settlement back for recalculation.
+    d = await hr(() => svc.recordAssetReturn(r.id, laptop.id, { status: 'damaged', recoveryAmount: 6000 }));
+    expect(d.settlement!.status).toBe('pending');
+    await completeItems(r.id);
+    await hr(() => svc.signOff(r.id, 'IT'));
+    await expect(lead(() => svc.approveSettlement(r.id))).rejects.toThrow(/recalculate the settlement/);
+    d = await hr(() => svc.calculateSettlement(r.id, { bonus: 10000, taxDeduction: 2000 }));
+    expect(Number(d.settlement!.assetRecovery)).toBe(6000);
     await lead(() => svc.approveSettlement(r.id));
     await expect(hr(() => svc.paySettlement(r.id, { paymentMode: 'bank_transfer', paymentReference: 'UTR1' }))).rejects.toThrow(
       /Complete the clearance/,
     );
     await expect(hr(() => svc.calculateSettlement(r.id, {}))).rejects.toThrow(/no longer be recalculated/);
 
-    await clearAll(r.id);
+    await clearAll(r.id, ['HR', 'Finance', 'Admin', 'Manager']);
     d = await hr(() => svc.detail(r.id));
     expect(d.clearance!.status).toBe('completed');
     expect(d.stage).toBe('settlement');
@@ -174,6 +187,10 @@ describePg('HR exits', () => {
     const calc = await hr(() => svc.calculateSettlement(r.id, {}));
     expect(Number(calc.settlement!.noticePeriodRecovery)).toBe(0);
     expect(Number(calc.settlement!.gratuity)).toBe(0); // about a year of service
+    // A further early release re-opens the calculated settlement for recalculation.
+    await hr(() => svc.requestEarlyRelease(r.id, { earlyReleaseDate: daysAgo(2), reason: 'Earlier move' }));
+    const again = await lead(() => svc.decideEarlyRelease(r.id, true));
+    expect(again.settlement!.status).toBe('pending');
 
     const w = await hr(() => svc.withdraw(r.id, 'Stayed on'));
     expect(w.status).toBe('withdrawn');

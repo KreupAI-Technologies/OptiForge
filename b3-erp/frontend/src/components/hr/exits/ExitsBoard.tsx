@@ -77,6 +77,19 @@ export default function ExitsBoard({
     );
   }, [rows, stageFilter, stages, search]);
 
+  // The list rows carry only the clearance header; the detail panel needs its
+  // checklist items and asset returns, so open a row from the full record.
+  const open = async (r: Exit) => {
+    setSelected(r);
+    setError(null);
+    try {
+      const full = await api.get(r.id);
+      setSelected((cur) => (cur?.id === r.id ? full : cur));
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+
   const changed = (x?: Exit) => {
     if (x?.id) setSelected(x);
     load();
@@ -173,7 +186,7 @@ export default function ExitsBoard({
                 <tr><td colSpan={5} className="px-3 py-6 text-center text-gray-500">No exits at this step.</td></tr>
               ) : (
                 shown.map((r) => (
-                  <tr key={r.id} onClick={() => setSelected(r)} className={`cursor-pointer hover:bg-blue-50 ${selected?.id === r.id ? 'bg-blue-50' : ''}`}>
+                  <tr key={r.id} onClick={() => open(r)} className={`cursor-pointer hover:bg-blue-50 ${selected?.id === r.id ? 'bg-blue-50' : ''}`}>
                     <td className="px-3 py-2"><p className="font-medium text-gray-900">{r.employeeName}</p><p className="text-xs text-gray-500">{r.employeeCode} · {r.resignationNumber}</p></td>
                     <td className="px-3 py-2">{day(r.resignationDate)}</td>
                     <td className="px-3 py-2">{day(r.lastWorkingDay)}{['accepted', 'early_release_requested', 'submitted'].includes(r.status) && <p className="text-xs text-gray-500">{r.daysToLastDay >= 0 ? `in ${r.daysToLastDay} days` : `${-r.daysToLastDay} days ago`}</p>}</td>
