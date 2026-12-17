@@ -186,4 +186,8 @@ export class Lead {
 
   @Column({ type: 'timestamp', nullable: true })
   lastContactDate: Date;
+
+  /** When the lead became won (cleared if it leaves won); drives time-to-won. */
+  @Column({ type: 'timestamp', nullable: true })
+  wonAt: Date | null;
 }

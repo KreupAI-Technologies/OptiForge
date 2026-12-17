@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Lead, LeadStatus } from '../entities/lead.entity';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InteractionsService } from '../interactions.service';
+import { conversionReport } from '../engines/conversion-report';
 
 const num = (v: any): number => {
   const n = Number(v);
@@ -19,6 +20,18 @@ export class CrmAnalyticsService {
     private readonly customerRepo: Repository<CrmCustomer>,
     private readonly interactionsService: InteractionsService,
   ) {}
+
+  /** Lead conversion over the last `days` days, compared with the period before. */
+  async getConversion(days: number): Promise<ReturnType<typeof conversionReport>> {
+    const since = new Date(Date.now() - 2 * Math.max(1, Math.min(3650, days)) * 24 * 60 * 60 * 1000);
+    const earliestWeek = new Date(Date.now() - 8 * 7 * 24 * 60 * 60 * 1000);
+    const leads = await this.leadRepo
+      .createQueryBuilder('lead')
+      .select(['lead.id', 'lead.status', 'lead.leadSource', 'lead.estimatedValue', 'lead.createdAt', 'lead.wonAt'])
+      .where('lead.createdAt >= :from', { from: since < earliestWeek ? since : earliestWeek })
+      .getMany();
+    return conversionReport(leads as any, days);
+  }
 
   /** Lead scoring analytics aggregated over crm_leads. */
   async getLeadScoring(): Promise<any> {

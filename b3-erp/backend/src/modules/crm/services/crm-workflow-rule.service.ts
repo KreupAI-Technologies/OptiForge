@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { stampWonAt } from '../engines/conversion-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CrmWorkflowRule } from '../entities/crm-workflow-rule.entity';
@@ -163,7 +164,11 @@ export class CrmWorkflowRuleService {
             break;
           case 'update_field':
             if (!UPDATABLE_LEAD_FIELDS.includes(c.field)) throw new Error(`Field ${c.field} cannot be set`);
-            (lead as any)[c.field] = c.field === 'probability' ? Number(c.value) : c.value;
+            {
+              const previousStatus = lead.status;
+              (lead as any)[c.field] = c.field === 'probability' ? Number(c.value) : c.value;
+              if (c.field === 'status') stampWonAt(lead, previousStatus);
+            }
             leadChanged = true;
             break;
           case 'add_tag':

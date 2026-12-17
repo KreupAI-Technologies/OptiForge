@@ -48,6 +48,20 @@ export class CrmSavedReport {
   @Column({ type: 'varchar', nullable: true })
   lastRun: string;
 
+  @Column({ type: 'int', default: 0 })
+  runCount: number;
+
+  /** Who gets the CSV when a scheduled report runs. */
+  @Column({ type: 'simple-array', nullable: true })
+  recipients: string[] | null;
+
+  /** Next time the scheduler runs this report (daily / weekly / monthly). */
+  @Column({ type: 'timestamp', nullable: true })
+  nextRunAt: Date | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  lastError: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
