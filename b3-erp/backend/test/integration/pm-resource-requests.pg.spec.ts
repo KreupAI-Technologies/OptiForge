@@ -147,4 +147,25 @@ describePg('Project resource requests and conflicts', () => {
       /before startDate/,
     );
   });
+
+  it('resolves a cumulative over-allocation by splitting against all the other bookings', async () => {
+    const book = (projectName: string, startDate: string, endDate: string) =>
+      as('pm', () => allocations.create({ resourceName: 'Kavya Rao', projectName, startDate, endDate, allocation: 40 }));
+    await book('Alpha', '2026-05-01', '2026-05-31');
+    const second = await book('Beta', '2026-05-05', '2026-06-10');
+    const third = await book('Gamma', '2026-05-10', '2026-05-20');
+    const kavya = async () => (await as('pm', () => allocations.conflicts())).filter((c) => c.resource === 'Kavya Rao');
+    const [c] = await kavya();
+    expect(c).toMatchObject({ totalAllocation: 120, overlapStart: '2026-05-10', overlapEnd: '2026-05-20' });
+    expect(c.allocations.map((x) => x.id).sort()).toEqual([second.id, third.id, c.allocations.find((x) => x.projectName === 'Alpha')!.id].sort());
+
+    // Splitting against only the first booking (100 - 40 = 60% on the second) makes it worse.
+    await as('pm', () => allocations.update(second.id, { allocation: 60 }));
+    expect((await kavya())[0]?.totalAllocation).toBe(140);
+    await as('pm', () => allocations.update(second.id, { allocation: 40 }));
+
+    // The latest booking cut to what the other two leave (100 - 80 = 20%): resolved.
+    await as('pm', () => allocations.update(third.id, { allocation: 20 }));
+    expect(await kavya()).toHaveLength(0);
+  });
 });

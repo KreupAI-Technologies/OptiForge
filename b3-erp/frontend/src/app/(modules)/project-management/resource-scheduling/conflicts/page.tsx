@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { ModalWrapper } from '@/components/ui/ModalWrapper';
 import { apiError, pmPlanningService, ResourceAllocation, ResourceConflict } from '@/services/pm-planning.service';
+import { planConflictResolution } from '@/lib/pm-conflict-resolution';
 
 const nextDay = (d: string) => {
   const x = new Date(d);
@@ -67,25 +68,28 @@ export default function ConflictResolutionPage() {
     }
   };
 
-  // The later-starting booking is the one moved, split or reassigned.
-  const [first, second] = selected
-    ? [...selected.allocations].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))
-    : [];
+  const plan = selected ? planConflictResolution(selected.allocations) : null;
+  const target = plan?.target as ResourceAllocation;
+  const othersEnd = plan?.othersEnd;
+  const splitTo = plan?.splitTo ?? 0;
 
   const reschedule = () =>
     run(async () => {
-      const start = nextDay(first.endDate!);
-      const length = new Date(second.endDate!).getTime() - new Date(second.startDate!).getTime();
+      const start = nextDay(othersEnd!);
+      const length = new Date(target.endDate!).getTime() - new Date(target.startDate!).getTime();
       const end = new Date(new Date(start).getTime() + length).toISOString().slice(0, 10);
-      await pmPlanningService.updateAllocation(second.id, { startDate: start, endDate: end });
+      await pmPlanningService.updateAllocation(target.id, { startDate: start, endDate: end });
     });
   const split = () =>
-    run(() => pmPlanningService.updateAllocation(second.id, { allocation: Math.max(0, 100 - Number(first.allocation)) }));
+    run(async () => {
+      if (splitTo <= 0) throw new Error('The other bookings already fill 100%; reschedule or reassign this one instead');
+      await pmPlanningService.updateAllocation(target.id, { allocation: splitTo });
+    });
   const reassign = () =>
     run(async () => {
       if (!reassignTo.trim()) throw new Error('Choose who takes over the booking');
       const person = people.find((p) => p.name === reassignTo);
-      await pmPlanningService.updateAllocation(second.id, { resourceName: reassignTo.trim(), resourceId: person?.id ?? '' });
+      await pmPlanningService.updateAllocation(target.id, { resourceName: reassignTo.trim(), resourceId: person?.id ?? '' });
     });
   // A cumulative conflict has three or more allocations: acknowledge every pair.
   const ignore = (c: ResourceConflict) =>
@@ -221,7 +225,7 @@ export default function ConflictResolutionPage() {
       </div>
 
       <ModalWrapper isOpen={!!selected} onClose={() => setSelected(null)} title="Resolve Conflict" size="lg">
-        {selected && first && second && (
+        {selected && plan && (
           <div className="space-y-3">
             <div className="bg-gray-50 p-3 rounded-lg">
               <h4 className="font-medium text-gray-900 mb-2">Conflict Details</h4>
@@ -235,7 +239,7 @@ export default function ConflictResolutionPage() {
                 </div>
                 <div className="flex-1">
                   <h5 className="font-medium text-gray-900">Reassign</h5>
-                  <p className="text-sm text-gray-500 mt-1">Give the {proj(second)} booking to someone else.</p>
+                  <p className="text-sm text-gray-500 mt-1">Give the {proj(target)} booking to someone else.</p>
                   <input
                     list="pm-conflict-people"
                     className="mt-2 w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
@@ -255,7 +259,7 @@ export default function ConflictResolutionPage() {
               </div>
 
               <button
-                disabled={busy}
+                disabled={busy || !othersEnd}
                 onClick={reschedule}
                 className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-green-50 hover:border-green-200 transition-colors text-left group"
               >
@@ -265,14 +269,14 @@ export default function ConflictResolutionPage() {
                 <div>
                   <h5 className="font-medium text-gray-900">Reschedule</h5>
                   <p className="text-sm text-gray-500 mt-1">
-                    Move the {proj(second)} booking to start {first.endDate ? nextDay(first.endDate) : '—'}, keeping its length.
+                    Move the {proj(target)} booking to start {othersEnd ? nextDay(othersEnd) : '—'}, keeping its length.
                   </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:text-green-500" />
               </button>
 
               <button
-                disabled={busy}
+                disabled={busy || splitTo <= 0}
                 onClick={split}
                 className="flex items-start gap-2 p-3 border border-gray-200 rounded-lg hover:bg-purple-50 hover:border-purple-200 transition-colors text-left group"
               >
@@ -282,7 +286,9 @@ export default function ConflictResolutionPage() {
                 <div>
                   <h5 className="font-medium text-gray-900">Split Allocation</h5>
                   <p className="text-sm text-gray-500 mt-1">
-                    Cut the {proj(second)} booking to {Math.max(0, 100 - Number(first.allocation))}% so the total is 100%.
+                    {splitTo > 0
+                      ? `Cut the ${proj(target)} booking to ${splitTo}% so the total is 100%.`
+                      : `The other bookings already fill 100%; the ${proj(target)} booking cannot be split.`}
                   </p>
                 </div>
                 <ArrowRight className="h-5 w-5 text-gray-400 ml-auto group-hover:text-purple-500" />

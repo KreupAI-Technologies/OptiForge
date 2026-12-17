@@ -492,4 +492,49 @@ describePg('Payroll run workflow', () => {
     const journals = await ds.query(`SELECT count(*)::int AS n FROM journal_entries WHERE "sourceId" = $1`, [run.id]);
     expect(journals[0].n).toBe(final.status === 'Posted' ? 1 : 0);
   });
+
+  it('releases the recoveries and bonus a deleted slip reserved', async () => {
+    const e1 = await as('hr', () => ds.getRepository(Employee).findOneByOrFail({ employeeCode: 'E1' }));
+    const { recoveryId, bonusId } = await as('hr', async () => {
+      const adv = await prisma.salaryAdvance.create({
+        data: { advanceNumber: 'ADV-T-3', employeeId: e1.id, requestedAmount: 700, approvedAmount: 700, repaymentMonths: 1,
+          monthlyDeduction: 700, balanceAmount: 700, status: 'Disbursed', companyId: A } as any,
+      });
+      const rec = await prisma.advanceRecovery.create({
+        data: { advanceId: adv.id, installmentNumber: 1, dueDate: new Date(`${year}-12-05T00:00:00Z`), amount: 700,
+          balanceAfter: 0, companyId: A } as any,
+      });
+      const type = await prisma.bonusType.create({
+        data: { code: 'DEL', name: 'Deleted-slip bonus', calculationType: 'FixedAmount', defaultAmount: 300, frequency: 'OneTime', companyId: A } as any,
+      });
+      const bonus = await prisma.bonusCalculation.create({
+        data: { bonusTypeId: type.id, employeeId: e1.id, financialYear: '2099-01', eligibleDays: 30, bonusableAmount: 300,
+          calculatedAmount: 300, finalAmount: 300, netAmount: 300, status: 'Approved', companyId: A } as any,
+      });
+      return { recoveryId: rec.id, bonusId: bonus.id };
+    });
+    const run = await as('hr', () =>
+      payrolls.create({ title: 'Dec', month: 12, year, startDate: `${year}-12-01`, endDate: `${year}-12-31`, paymentDate: `${year}-12-31` }),
+    );
+    await as('hr', () => payrolls.processPayroll(run.id));
+    const slip = (await as('hr', () => payrolls.slips(run.id))).find((s) => s.employeeId === e1.id)!;
+    const reserved = await as('hr', () => prisma.advanceRecovery.findUniqueOrThrow({ where: { id: recoveryId } }));
+    expect(reserved.payslipId).toBe(slip.id);
+    expect((await as('hr', () => prisma.bonusCalculation.findUniqueOrThrow({ where: { id: bonusId } }))).payslipId).toBe(slip.id);
+
+    await as('hr', () => new SalarySlipService(ds.getRepository(SalarySlip)).remove(slip.id));
+    const [recAfter, bonusAfter] = await as('hr', async () => [
+      await prisma.advanceRecovery.findUniqueOrThrow({ where: { id: recoveryId } }),
+      await prisma.bonusCalculation.findUniqueOrThrow({ where: { id: bonusId } }),
+    ] as const);
+    expect(recAfter).toMatchObject({ status: 'Pending', payslipId: null });
+    expect(bonusAfter).toMatchObject({ status: 'Approved', payslipId: null });
+    expect(await as('hr', () => ds.getRepository(SalarySlip).findOne({ where: { id: slip.id } }))).toBeNull();
+
+    // A rerun of the month picks them up again.
+    await as('hr', () => payrolls.sendBack(run.id, 'rerun'));
+    await as('hr', () => payrolls.processPayroll(run.id));
+    const again = (await as('hr', () => payrolls.slips(run.id))).find((s) => s.employeeId === e1.id)!;
+    expect((await as('hr', () => prisma.advanceRecovery.findUniqueOrThrow({ where: { id: recoveryId } }))).payslipId).toBe(again.id);
+  });
 });

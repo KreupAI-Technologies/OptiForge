@@ -129,4 +129,24 @@ describePg('HR training workflow', () => {
     expect((await as(() => svc.close(prog.id))).status).toBe('completed');
     await expect(as(() => svc.approve(e1.id), B)).rejects.toThrow(/not found/);
   });
+
+  it('tells namesakes on the waitlist apart by employee identifier', async () => {
+    const programs = ds.getRepository(TrainingProgram);
+    const prog = await as(() =>
+      programs.save(programs.create({ companyId: A, code: 'TRN-2', title: 'First aid', duration: 4, capacity: 1, enrolled: 0, status: 'active' })),
+    );
+    const sam = await as(() => svc.enrol(prog.id, { employeeName: 'Sam', employeeCode: 'E10' }));
+    expect(sam.outcome).toBe('enrolled');
+    expect((await as(() => svc.enrol(prog.id, { employeeName: 'Kim', employeeCode: 'E11' }))).outcome).toBe('waitlisted');
+    // A different Kim may queue too; the same Kim may not.
+    expect((await as(() => svc.enrol(prog.id, { employeeName: 'Kim', employeeCode: 'E12' }))).outcome).toBe('waitlisted');
+    await expect(as(() => svc.enrol(prog.id, { employeeName: 'Kim', employeeCode: 'E11' }))).rejects.toThrow(/already on the waitlist/);
+
+    await as(() => svc.cancel((sam as any).enrollment.id, 'leave'));
+    const got = await as(() => svc.enrol(prog.id, { employeeName: 'Kim', employeeCode: 'E12' }));
+    expect(got.outcome).toBe('enrolled');
+    const entries = await as(() => ds.getRepository(TrainingWaitlist).find({ where: { programId: prog.id } }));
+    const status = Object.fromEntries(entries.map((w) => [w.employeeId, w.status]));
+    expect(status).toEqual({ E11: 'notified', E12: 'enrolled' });
+  });
 });
