@@ -534,8 +534,11 @@ export class RecruitmentService {
     const o = await this.getOffer(id);
     if (o.status !== 'Draft') throw new BadRequestException('Only a draft offer can be changed');
     this.checkOfferDates(dto.joiningDate ?? o.joiningDate, dto.expiryDate ?? o.expiryDate);
-    Object.assign(o, dto);
-    return this.offers.save(o);
+    // Only the edited terms, and only while the stored row is still a draft:
+    // a concurrent send / withdraw must not be undone by this edit.
+    const res = await this.offers.update({ id, status: 'Draft' }, { ...dto } as any);
+    if (!res.affected) throw new ConflictException('The offer was sent or withdrawn in the meantime; reload it');
+    return this.getOffer(id);
   }
 
   /** Release the offer to the candidate (someone other than its author approves it by sending). */
@@ -602,6 +605,17 @@ export class RecruitmentService {
     if (c.stage !== 'Offer') throw new BadRequestException(`Only a candidate with an accepted offer can be hired (stage ${c.stage})`);
     const offer = await this.offers.findOne({ where: { candidateId, status: 'Accepted' } });
     if (!offer) throw new BadRequestException('The candidate has not accepted an offer');
+    const tooLong = [
+      ['first name', c.firstName, 50],
+      ['last name', c.lastName, 50],
+      ['email', c.email, 100],
+      ['phone', c.phone, 20],
+    ].filter(([, v, max]) => v && String(v).length > (max as number));
+    if (tooLong.length) {
+      throw new BadRequestException(
+        `Shorten the candidate's ${tooLong.map(([f, , max]) => `${f} (max ${max})`).join(', ')} before hiring`,
+      );
+    }
     const employees = this.ds.getRepository(Employee);
     if (dto.employeeCode && (await employees.findOne({ where: { employeeCode: dto.employeeCode } }))) {
       throw new ConflictException(`Employee code ${dto.employeeCode} is already in use`);
@@ -614,6 +628,16 @@ export class RecruitmentService {
     probationEnd.setUTCMonth(probationEnd.getUTCMonth() + probation);
 
     const hired = await this.ds.transaction(async (m) => {
+      // Reserve one remaining opening atomically; concurrent hires of different
+      // candidates cannot push filled past openings.
+      const seat = await m
+        .createQueryBuilder()
+        .update(JobRequisition)
+        .set({ filled: () => '"filled" + 1' } as any)
+        .where('id = :id', { id: c.requisitionId })
+        .andWhere('"filled" < "openings"')
+        .execute();
+      if (!seat.affected) throw new ConflictException('Every opening on this requisition is already filled');
       const res = await m.update(
         JobCandidate,
         { id: candidateId, stage: 'Offer' },
@@ -644,7 +668,6 @@ export class RecruitmentService {
         } as Partial<Employee>),
       );
       await m.update(JobCandidate, { id: candidateId }, { employeeId: employee.id });
-      await m.increment(JobRequisition, { id: c.requisitionId }, 'filled', 1);
       const r = await m.findOneOrFail(JobRequisition, { where: { id: c.requisitionId } });
       if (r.filled >= r.openings && r.status === 'Open') {
         await m.update(JobRequisition, { id: r.id }, { status: 'Filled', closedAt: new Date() });

@@ -57,7 +57,7 @@ interface AttendanceRecord {
 }
 
 export default function DailyAttendancePage() {
-    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [selectedDate, setSelectedDate] = useState(() => new Date().toLocaleDateString('en-CA'));
     const [searchTerm, setSearchTerm] = useState('');
     const [departmentFilter, setDepartmentFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -123,8 +123,9 @@ export default function DailyAttendancePage() {
     }, [selectedDate]);
 
     const shiftDate = (days: number) => {
-        const d = new Date(`${selectedDate}T00:00:00`);
-        d.setDate(d.getDate() + days);
+        // UTC throughout, so the calendar date does not drift in zones east of UTC.
+        const d = new Date(`${selectedDate}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + days);
         setSelectedDate(d.toISOString().split('T')[0]);
     };
 

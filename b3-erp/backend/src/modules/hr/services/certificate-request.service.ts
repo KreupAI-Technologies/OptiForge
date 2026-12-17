@@ -2,6 +2,8 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { CertificateRequest } from '../entities/certificate-request.entity';
+import { Employee } from '../entities/employee.entity';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class CertificateRequestService {
@@ -23,7 +25,17 @@ export class CertificateRequestService {
   }
 
   async create(data: Partial<CertificateRequest> & { companyId: string }): Promise<CertificateRequest> {
-    return this.repo.save(this.repo.create(data as CertificateRequest));
+    // The certificate is for whoever asked for it unless HR names someone:
+    // store the caller's employee code, which the certificate lookup resolves.
+    const requestedBy = data.requestedBy || (await this.callerEmployeeCode()) || TenantContext.current()?.username || undefined;
+    return this.repo.save(this.repo.create({ ...data, requestedBy } as CertificateRequest));
+  }
+
+  private async callerEmployeeCode(): Promise<string | undefined> {
+    const employeeId = TenantContext.current()?.employeeId;
+    if (!employeeId) return undefined;
+    const e = await this.repo.manager.getRepository(Employee).findOne({ where: { id: employeeId }, select: ['id', 'employeeCode'] });
+    return e?.employeeCode || undefined;
   }
 
   async update(id: string, data: Partial<CertificateRequest>): Promise<CertificateRequest> {

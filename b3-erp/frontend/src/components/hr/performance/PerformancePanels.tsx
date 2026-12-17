@@ -443,7 +443,9 @@ export function ReviewsPanel({ reviews, cycles, stage, title, onChanged }: { rev
   const [f, setF] = useState({ rating: 3, comments: '', achievements: '', strengths: '', areas: '', promotion: false, calibrated: '', notes: '' });
   const act = useAction();
   const cycleName = (id?: string | null) => cycles.find((c) => c.id === id)?.cycleName ?? '-';
-  const shown = reviews.filter((r) => (stage === 'all' || r.status === stage) && (!q || `${r.employeeName} ${r.employeeCode} ${r.department}`.toLowerCase().includes(q.toLowerCase())));
+  // Scheduled reviews (created directly) start with the self-assessment too.
+  const atStage = (r: ReviewRow) => r.status === stage || (stage === 'Self Assessment' && r.status === 'Scheduled');
+  const shown = reviews.filter((r) => (stage === 'all' || atStage(r)) && (!q || `${r.employeeName} ${r.employeeCode} ${r.department}`.toLowerCase().includes(q.toLowerCase())));
   const show = (kind: NonNullable<typeof open>['kind'], r: ReviewRow) => {
     act.setError(null);
     setF({ rating: 3, comments: '', achievements: '', strengths: '', areas: '', promotion: false, calibrated: '', notes: '' });
@@ -492,7 +494,7 @@ export function ReviewsPanel({ reviews, cycles, stage, title, onChanged }: { rev
                   <td className="px-4 py-3 text-white">{r.finalRating != null ? `${num(r.finalRating)} · ${r.overallRating ?? ''}` : '-'}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-2">
-                      {r.status === 'Self Assessment' && <button onClick={() => show('self', r)} className="text-blue-400 hover:text-blue-300">Self-assess</button>}
+                      {(r.status === 'Self Assessment' || r.status === 'Scheduled') && <button onClick={() => show('self', r)} className="text-blue-400 hover:text-blue-300">Self-assess</button>}
                       {r.status === 'Manager Review' && <button onClick={() => show('manager', r)} className="text-blue-400 hover:text-blue-300">Review</button>}
                       {r.status === 'HR Review' && <button onClick={() => show('final', r)} className="text-green-400 hover:text-green-300">Finalise</button>}
                       {r.status === 'Completed' && !r.isEmployeeAcknowledged && <button onClick={() => show('ack', r)} className="text-green-400 hover:text-green-300">Acknowledge</button>}

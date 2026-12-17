@@ -292,8 +292,23 @@ export class ExitService {
     return this.detail(id);
   }
 
+  /** A settlement that is approved or paid is locked; a calculated one must be recalculated. */
+  private async settlementChanged(id: string, what: string) {
+    const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
+    if (s && ['approved', 'paid'].includes(s.status)) {
+      throw new BadRequestException(`The settlement is already ${s.status}; ${what} can no longer change`);
+    }
+    if (s?.status === 'pending_approval') {
+      await this.prisma.fullFinalSettlement.updateMany({ where: { id: s.id, status: 'pending_approval' }, data: { status: 'pending' } });
+    }
+  }
+
   async requestEarlyRelease(id: string, input: { earlyReleaseDate: string; reason: string }) {
     const r = await this.resignation(id);
+    const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
+    if (s && ['approved', 'paid'].includes(s.status)) {
+      throw new BadRequestException(`The settlement is already ${s.status}; the last working day can no longer change`);
+    }
     const date = dateOnly(input.earlyReleaseDate);
     const current = r.approvedLastDay ?? r.requestedLastDay;
     if (date >= dateOnly(current)) throw new BadRequestException('Early release must be before the current last working day');
@@ -322,6 +337,10 @@ export class ExitService {
       data.approvedLastDay = r.earlyReleaseDate;
       data.noticePeriodServed = Math.max(0, served);
       data.shortfallDays = Math.max(0, r.noticePeriodDays - served);
+    }
+    if (approve && r.earlyReleaseDate) {
+      // The settlement was worked out on the old date: re-open it for recalculation.
+      await this.settlementChanged(id, 'the last working day');
     }
     await this.moveResignation(id, ['early_release_requested'], data);
     if (approve && r.earlyReleaseDate) {
@@ -396,6 +415,8 @@ export class ExitService {
     if (input.status !== 'returned' && !(input.recoveryAmount! >= 0)) {
       throw new BadRequestException('Enter the amount to recover for a damaged or missing asset (0 to write it off)');
     }
+    // The recovery feeds the settlement: a calculated one has to be recalculated.
+    await this.settlementChanged(id, 'asset recoveries');
     await this.prisma.assetReturn.update({
       where: { id: assetId },
       data: {
@@ -605,6 +626,7 @@ export class ExitService {
       throw new BadRequestException('Another user must approve a settlement you calculated');
     }
     assertNotOwnRecord(s as any);
+    await this.assertRecoveriesFinal(id, Number(s.assetRecovery ?? 0));
     const res = await this.prisma.fullFinalSettlement.updateMany({
       where: { id: s.id, status: 'pending_approval' },
       data: { status: 'approved', approvedAt: new Date(), approvedBy: actor() },
@@ -613,12 +635,26 @@ export class ExitService {
     return this.detail(id);
   }
 
+  /**
+   * Asset recoveries are final once IT has signed off; the settlement must
+   * carry exactly what was recorded.
+   */
+  private async assertRecoveriesFinal(id: string, settled: number) {
+    const c = await this.prisma.exitClearance.findFirst({ where: { resignationId: id }, include: { assetReturns: true } });
+    if (c && !c.itClearance) throw new BadRequestException('IT must sign off the asset returns before the settlement is approved');
+    const recorded = round2((c?.assetReturns ?? []).reduce((sum, a) => sum + Number(a.recoveryAmount ?? 0), 0));
+    if (Math.abs(recorded - round2(settled)) > 0.005) {
+      throw new BadRequestException(`Asset recoveries changed to ${recorded}; recalculate the settlement`);
+    }
+  }
+
   /** Pay once the clearance is complete. */
   async paySettlement(id: string, input: { paymentDate?: string; paymentMode: string; paymentReference: string }) {
     const clearance = await this.prisma.exitClearance.findFirst({ where: { resignationId: id } });
     if (clearance?.status !== 'completed') throw new BadRequestException('Complete the clearance before paying the settlement');
     const s = await this.prisma.fullFinalSettlement.findFirst({ where: { resignationId: id } });
     if (!s) throw new BadRequestException('Calculate the settlement first');
+    await this.assertRecoveriesFinal(id, Number(s.assetRecovery ?? 0));
     const res = await this.prisma.fullFinalSettlement.updateMany({
       where: { id: s.id, status: 'approved' },
       data: {
@@ -703,6 +739,9 @@ export class ExitService {
     if (r.status !== 'accepted') throw new BadRequestException(`The resignation is ${r.status.replace(/_/g, ' ')}`);
     if (r.clearance?.status !== 'completed') throw new BadRequestException('The clearance is not complete');
     if (r.settlement?.status !== 'paid') throw new BadRequestException('The settlement is not paid');
+    if (dateOnly(r.lastWorkingDay) > dateOnly(new Date())) {
+      throw new BadRequestException('The exit is completed from the last working day');
+    }
     await this.moveResignation(id, ['accepted'], { status: 'exited' });
     await this.ds.getRepository(Employee).update(
       { id: r.employeeId },

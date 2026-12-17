@@ -14,7 +14,15 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Spends at or above this need a receipt before they are approved. */
 export const RECEIPT_REQUIRED_FROM = 2000;
-const OPEN = ['pending', 'under_review', 'flagged'];
+/**
+ * Statuses awaiting a decision. 'captured', 'unmatched' and 'disputed' are
+ * written by the travel-card transactions page (/hr/travel/cards/transactions).
+ */
+const OPEN = ['pending', 'under_review', 'flagged', 'captured', 'unmatched', 'disputed'];
+/** Accepted business spends ('linked' = matched to an expense claim on the travel page). */
+const ACCEPTED = ['approved', 'linked'];
+/** Spends recovered from the cardholder ('personal' = marked personal on the travel page). */
+const RECOVERABLE = ['rejected', 'personal'];
 
 /**
  * Corporate card controls: block (with a reason) / unblock a card; approve,
@@ -97,11 +105,20 @@ export class CardControlsService {
 
   async attachReceipt(id: string, receiptUrl: string, fileName?: string): Promise<CardTransaction> {
     const t = await this.txn(id);
-    if (norm(t.status) === 'rejected') throw new BadRequestException('The spend was rejected');
-    t.receiptUploaded = true;
-    t.receiptUrl = receiptUrl;
-    if (fileName) t.notes = t.notes ? `${t.notes} · receipt ${fileName}` : `Receipt ${fileName}`;
-    return this.txns.save(t);
+    if (RECOVERABLE.includes(norm(t.status))) throw new BadRequestException(`The spend is ${t.status}`);
+    // Only the receipt fields, and only while the spend is not rejected: saving
+    // the loaded entity would write back a stale status / decision.
+    const patch: Partial<CardTransaction> = { receiptUploaded: true, receiptUrl };
+    if (fileName) patch.notes = t.notes ? `${t.notes} · receipt ${fileName}` : `Receipt ${fileName}`;
+    const res = await this.txns
+      .createQueryBuilder()
+      .update(CardTransaction)
+      .set(patch as any)
+      .where('id = :id', { id })
+      .andWhere('LOWER(status) NOT IN (:...done)', { done: RECOVERABLE })
+      .execute();
+    if (!res.affected) throw new ConflictException('The transaction changed in the meantime; reload it');
+    return this.txn(id);
   }
 
   // --------------------------------------------------------- reconciliation
@@ -113,14 +130,16 @@ export class CardControlsService {
     if (!card) throw new NotFoundException(`No card ${dto.cardNumber}`);
     const rows = await this.txns.find({ where: { cardNumber: dto.cardNumber, transactionDate: Like(`${dto.period}%`) } });
     const sum = (list: CardTransaction[]) => round2(list.reduce((s, t) => s + Number(t.amount ?? 0), 0));
-    const approved = rows.filter((t) => norm(t.status) === 'approved');
-    const open = rows.filter((t) => OPEN.includes(norm(t.status)));
-    const rejected = rows.filter((t) => norm(t.status) === 'rejected');
-    const missingReceipt = rows.filter((t) => norm(t.status) !== 'rejected' && Number(t.amount ?? 0) >= RECEIPT_REQUIRED_FROM && !t.receiptUploaded);
+    const approved = rows.filter((t) => ACCEPTED.includes(norm(t.status)));
+    const rejected = rows.filter((t) => RECOVERABLE.includes(norm(t.status)));
+    // Anything not yet accepted or recoverable (including unknown statuses) is still open.
+    const open = rows.filter((t) => !ACCEPTED.includes(norm(t.status)) && !RECOVERABLE.includes(norm(t.status)));
+    const disputed = rows.filter((t) => norm(t.status) === 'disputed');
+    const missingReceipt = rows.filter((t) => !RECOVERABLE.includes(norm(t.status)) && Number(t.amount ?? 0) >= RECEIPT_REQUIRED_FROM && !t.receiptUploaded);
     const recorded = sum(rows);
     const difference = round2(Number(dto.statementAmount) - recorded);
     // Rejected spends are not discrepancies: they are recovered from the cardholder (recoverableAmount).
-    const discrepancies = missingReceipt.length + (difference !== 0 ? 1 : 0);
+    const discrepancies = missingReceipt.length + disputed.length + (difference !== 0 ? 1 : 0);
     const status = discrepancies > 0 ? 'issues' : open.length > 0 ? 'in_progress' : 'completed';
 
     let rec = await this.recs.findOne({ where: { cardNumber: dto.cardNumber, period: dto.period } });
