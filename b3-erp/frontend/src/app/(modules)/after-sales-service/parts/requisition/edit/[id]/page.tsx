@@ -87,7 +87,6 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
         requestedBy,
         customerName,
         priority: priority || undefined,
-        status: status || undefined,
         requiredDate: requiredDate || undefined,
         supplier: supplier || undefined,
         deliveryLocation: deliveryLocation || undefined,
@@ -212,9 +211,9 @@ export default function EditRequisitionPage({ params: paramsPromise }: { params:
               <input
                 type="text"
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                placeholder="e.g. submitted, approved, delivered"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                readOnly
+                title="Approve, reject and issue from the requisitions list"
+                className="w-full px-3 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-600"
               />
             </div>
             <div>

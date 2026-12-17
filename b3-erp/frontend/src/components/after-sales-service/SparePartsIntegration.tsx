@@ -29,12 +29,15 @@ const ROWS = 8;
 type StockFilter = 'All' | 'Out of Stock' | 'Low Stock';
 type Priority = 'low' | 'medium' | 'high' | 'urgent';
 
+/** A catalog part with a number for stock: a part not linked to an inventory item counts as none. */
+type Part = Omit<CatalogPart, 'stockLevel'> & { stockLevel: number };
+
 const inr = (n: number) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n || 0);
 
 export default function SparePartsIntegration() {
   const { toast } = useToast();
-  const [parts, setParts] = useState<CatalogPart[]>([]);
+  const [parts, setParts] = useState<Part[]>([]);
   const [requisitions, setRequisitions] = useState<PartsRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +45,7 @@ export default function SparePartsIntegration() {
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
 
-  const [requestPart, setRequestPart] = useState<CatalogPart | null>(null);
+  const [requestPart, setRequestPart] = useState<Part | null>(null);
   const [qty, setQty] = useState(1);
   const [priority, setPriority] = useState<Priority>('medium');
   const [justification, setJustification] = useState('');
@@ -56,7 +59,7 @@ export default function SparePartsIntegration() {
     setError(null);
     try {
       const [p, r] = await Promise.all([AfterSalesPartsService.catalog(), AfterSalesPartsService.requisitions()]);
-      setParts(p);
+      setParts(p.map((x) => ({ ...x, stockLevel: Number(x.stockLevel ?? 0) })));
       setRequisitions(r);
     } catch (err) {
       setError(apiErrorMessage(err, 'Could not load spare parts'));
@@ -77,7 +80,7 @@ export default function SparePartsIntegration() {
     return m;
   }, [open]);
 
-  const statusOf = (p: CatalogPart): 'Out of Stock' | 'Low Stock' | 'Healthy' => {
+  const statusOf = (p: Part): 'Out of Stock' | 'Low Stock' | 'Healthy' => {
     if (p.stockLevel <= 0) return 'Out of Stock';
     if (p.stockLevel <= LOW_STOCK || p.stockLevel < (demand.get(p.id) ?? 0)) return 'Low Stock';
     return 'Healthy';
@@ -108,7 +111,7 @@ export default function SparePartsIntegration() {
     };
   }, [parts, open, requisitions]);
 
-  const openRequest = (p: CatalogPart) => {
+  const openRequest = (p: Part) => {
     setRequestPart(p);
     setQty(Math.max(1, (demand.get(p.id) ?? 0) - p.stockLevel || 1));
     setPriority(p.stockLevel <= 0 ? 'high' : 'medium');
@@ -305,7 +308,9 @@ export default function SparePartsIntegration() {
                             </span>
                           </td>
                           <td className="px-6 py-4 text-xs font-bold">
-                            <span className="text-slate-900">{part.stockLevel} in stock</span>
+                            <span className="text-slate-900">
+                              {part.stockSource === 'unlinked' ? 'Not linked to an inventory item' : `${part.stockLevel} in stock`}
+                            </span>
                             {need > 0 && <span className="block text-slate-400">{need} on open requisitions</span>}
                           </td>
                           <td className="px-6 py-4 text-right">

@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { SparePart } from '../entities/spare-part.entity';
 import { PartsMovementService } from './parts-movement.service';
+import { SparePartStockService } from './spare-part-stock.service';
 
 @Injectable()
 export class AfterSalesService {
@@ -10,6 +11,7 @@ export class AfterSalesService {
     @InjectRepository(SparePart)
     private readonly partsRepository: Repository<SparePart>,
     private readonly partsMovement: PartsMovementService,
+    private readonly partStock: SparePartStockService,
   ) {}
 
   // Spare Parts methods
@@ -33,8 +35,9 @@ export class AfterSalesService {
   /**
    * Raises a real spare-part requisition (SPR-YYYYMM-NNNNN) for a customer
    * order. It used to answer "success" with a random SP-ORD id and record
-   * nothing. Stock is checked, not issued: what the store holds ships now,
-   * the rest is back-ordered at the part's lead time.
+   * nothing. Stock is checked, not issued: what inventory holds of the
+   * part's linked item ships now, the rest is back-ordered at the part's
+   * lead time (an unlinked part has no stock).
    */
   async orderSparePart(
     body: {
@@ -57,16 +60,14 @@ export class AfterSalesService {
       throw new BadRequestException('customerId is required');
     }
 
-    return this.partsRepository.manager.transaction(async (m) => {
-      const part = await m.getRepository(SparePart).findOne({
-        where: { id: body.partId },
-        lock: { mode: 'pessimistic_read' },
-      });
-      if (!part || !part.isActive) {
-        throw new NotFoundException('Spare part not found');
-      }
+    const part = await this.partsRepository.findOne({ where: { id: body.partId } });
+    if (!part || !part.isActive) {
+      throw new NotFoundException('Spare part not found');
+    }
+    const onHand = part.itemId ? ((await this.partStock.onHand([part.itemId])).get(part.itemId) ?? 0) : 0;
 
-      const inStock = Math.max(0, Math.min(Number(part.stockLevel) || 0, quantity));
+    return this.partsRepository.manager.transaction(async (m) => {
+      const inStock = Math.max(0, Math.min(onHand, quantity));
       const backorder = quantity - inStock;
       const unit = Number(part.price) || 0;
       const leadDays = backorder > 0 ? Number(part.leadTimeDays) || 0 : 0;
@@ -97,7 +98,8 @@ export class AfterSalesService {
               receivedQuantity: 0,
               unitCost: unit,
               totalCost: totalAmount,
-              currentStock: Number(part.stockLevel) || 0,
+              itemCode: part.itemCode ?? null,
+              currentStock: onHand,
               fromStock: inStock,
               backorder,
               status: 'pending',

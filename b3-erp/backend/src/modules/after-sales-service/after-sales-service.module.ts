@@ -2,6 +2,9 @@ import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { PrismaModule } from '../prisma/prisma.module';
 import { FinanceModule } from '../finance/finance.module';
+import { InventoryModule } from '../inventory/inventory.module';
+import { Item } from '../core/entities/item.entity';
+import { Warehouse } from '../inventory/entities/warehouse.entity';
 
 // Entities
 import { ServiceType } from './entities/service-type.entity';
@@ -39,6 +42,7 @@ import {
 import { ServiceFeedbackService } from './services/service-feedback.service';
 import { PartsMovementService } from './services/parts-movement.service';
 import { PartsRequisitionService } from './services/parts-requisition.service';
+import { SparePartStockService } from './services/spare-part-stock.service';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
 import { ServiceReportsService } from './services/service-reports.service';
 import { ReportSchedule } from './entities/report-schedule.entity';
@@ -93,6 +97,8 @@ import { AfterSalesController } from './after-sales.controller';
     NotificationsModule,
     // Service billing raises draft sales invoices through Finance's InvoiceService.
     forwardRef(() => FinanceModule),
+    // Requisition issues post stock entries through the inventory ledger.
+    forwardRef(() => InventoryModule),
     TypeOrmModule.forFeature([
       ServiceType,
       WarrantyTypeEntity,
@@ -120,6 +126,9 @@ import { AfterSalesController } from './after-sales.controller';
       ReportSchedule,
       // Manual files live in the attachments store.
       Attachment,
+      // Spare parts link to inventory items; issues leave from a warehouse.
+      Item,
+      Warehouse,
     ]),
   ],
   controllers: [
@@ -153,6 +162,7 @@ import { AfterSalesController } from './after-sales.controller';
     ServiceFeedbackService,
     PartsMovementService,
     PartsRequisitionService,
+    SparePartStockService,
     ServiceAnalyticsService,
     ServiceReportsService,
     TroubleshootingService,

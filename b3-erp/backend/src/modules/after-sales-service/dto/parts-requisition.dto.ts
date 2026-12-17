@@ -75,6 +75,12 @@ export class RaiseRequisitionDto {
   @IsString()
   @MaxLength(1000)
   justification?: string;
+
+  /** Warehouse (id or code) the parts are to be issued from; defaults to the company's main store. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  warehouseId?: string;
 }
 
 export class RequisitionDecisionDto {
@@ -82,4 +88,24 @@ export class RequisitionDecisionDto {
   @IsString()
   @MaxLength(1000)
   note?: string;
+}
+
+/** Issue an approved requisition; the warehouse overrides the requisition's (id or code). */
+export class IssueRequisitionDto extends RequisitionDecisionDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  warehouseId?: string;
+}
+
+/** Link a spare part to the inventory item it is stocked as (null itemId and itemCode unlink it). */
+export class LinkSparePartItemDto {
+  @IsOptional()
+  @IsUUID()
+  itemId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  itemCode?: string | null;
 }

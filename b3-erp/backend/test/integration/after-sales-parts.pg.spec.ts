@@ -31,15 +31,18 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
     });
     await ds.initialize();
     parts = new PartsMovementService(ds.getRepository(PartsMovement));
-    afterSales = new AfterSalesService(
-      ds.getRepository(SparePart),
-      parts,
-    );
+    // Inventory holds 3 of the compressor's linked item.
+    const stock = {
+      onHand: async (ids: string[]) => new Map(ids.map((id) => [id, id === 'item-cmp' ? 3 : 0])),
+    };
+    afterSales = new AfterSalesService(ds.getRepository(SparePart), parts, stock as any);
     compressor = await ds.getRepository(SparePart).save({
       partNumber: 'CMP-4500',
       name: 'Compressor 4.5T',
       price: 18000,
-      stockLevel: 3,
+      stockLevel: 99,
+      itemId: 'item-cmp',
+      itemCode: 'CMP-4500',
       leadTimeDays: 7,
     } as any);
   });
@@ -121,8 +124,10 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
       'requisition',
       latest.requisitionNumber,
       {
-        status: 'approved',
+        status: latest.status,
         approvedBy: 'Ops',
+        stockEntryId: 'forged',
+        justification: 'Urgent breakdown',
         requisitionNumber: 'HACKED',
         id: 'other',
         items: [
@@ -135,12 +140,18 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
     expect(updated).toMatchObject({
       id: latest.id,
       requisitionNumber: latest.requisitionNumber,
-      status: 'approved',
-      approvedBy: 'Ops',
+      status: 'submitted',
+      justification: 'Urgent breakdown',
       totalItems: 2,
       totalValue: 150.5,
       updatedBy: 'ops.manager',
     });
+    // Approval and stock-issue fields are the workflow's, not the edit form's.
+    expect(updated.approvedBy).toBeUndefined();
+    expect(updated.stockEntryId).toBeUndefined();
+    await expect(
+      parts.update('requisition', latest.id, { status: 'delivered' }),
+    ).rejects.toThrow(/approve, reject or issue/);
     await expect(parts.update('requisition', 'SPR-000000-99999', {})).rejects.toBeInstanceOf(
       NotFoundException,
     );
