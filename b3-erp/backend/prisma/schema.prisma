@@ -1815,7 +1815,6 @@ model CrmContact {
   companyId String
 
   // Relations
-  activities    CrmActivity[]
   opportunities CrmOpportunity[]
 
   isActive  Boolean  @default(true)
@@ -1871,7 +1870,6 @@ model CrmOpportunity {
   companyId String
 
   // Relations
-  activities CrmActivity[]
   quotes     CrmQuote[]
   contracts  CrmContract[]
 
@@ -1883,63 +1881,9 @@ model CrmOpportunity {
   @@map("crm_opportunities")
 }
 
-model CrmActivity {
-  id             String  @id @default(uuid())
-  activityNumber String?
-
-  // Activity Details
-  type        String // call, email, meeting, task, note, video_call
-  subject     String
-  description String?
-  status      String  @default("pending") // pending, in_progress, completed, cancelled
-  priority    String  @default("medium") // low, medium, high, urgent
-
-  // Timing
-  startDate     DateTime?
-  endDate       DateTime?
-  dueDate       DateTime?
-  completedDate DateTime?
-  duration      Int? // in minutes
-
-  // Related Records
-  leadId        String?
-  contactId     String?
-  contact       CrmContact?     @relation(fields: [contactId], references: [id])
-  opportunityId String?
-  opportunity   CrmOpportunity? @relation(fields: [opportunityId], references: [id])
-  customerId    String?
-
-  // Assignment
-  assignedToId    String?
-  assignedToName  String?
-  performedById   String?
-  performedByName String?
-
-  // Outcome
-  outcome   String?
-  nextSteps String?
-
-  // Location (for meetings)
-  location    String?
-  isVirtual   Boolean @default(false)
-  meetingLink String?
-
-  // Follow-up
-  followUpRequired Boolean   @default(false)
-  followUpDate     DateTime?
-
-  // Metadata
-  tags        String[]
-  attachments Json? // Array of {id, name, url, type, size}
-
-  companyId String
-
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("crm_activities")
-}
+// CrmActivity (table crm_activities) was retired: CRM activities live in the
+// TypeORM table crm_activity_records (migration 1797525000000 copied the rows).
+// The crm_activities table is kept as legacy data and is no longer read.
 
 model CrmCampaign {
   id             String @id @default(uuid())

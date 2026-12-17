@@ -5,6 +5,7 @@ import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { ServiceRequestRecord } from '../../src/modules/after-sales-service/entities/service-request-record.entity';
 import { Invoice, InvoiceStatus, InvoiceType } from '../../src/modules/finance/entities/invoice.entity';
+import { ActivityRecord } from '../../src/modules/crm/entities/activity-record.entity';
 import { CrmCustomer } from '../../src/modules/crm/entities/crm-customer.entity';
 import { InformationRequest } from '../../src/modules/crm/entities/information-request.entity';
 import { Lead } from '../../src/modules/crm/entities/lead.entity';
@@ -73,6 +74,7 @@ describePg('CRM Customer 360 and information requests', () => {
       ds.getRepository(Invoice),
       ds.getRepository(InformationRequest),
       ds.getRepository(ServiceRequestRecord),
+      ds.getRepository(ActivityRecord),
     );
   });
 
@@ -188,6 +190,14 @@ describePg('CRM Customer 360 and information requests', () => {
         }),
       );
       await requests.create({ subject: 'Warranty terms', customerId: cust.id });
+      await ds.getRepository(ActivityRecord).save([
+        // On an opportunity of the customer, linked through customerId.
+        ds.getRepository(ActivityRecord).create({ type: 'meeting', subject: 'Site survey', relatedType: 'opportunity', relatedId: 'x', customerId: cust.id, assignedTo: 'rep' }),
+        // Logged on the customer itself.
+        ds.getRepository(ActivityRecord).create({ type: 'call', subject: 'Follow-up call', relatedType: 'customer', relatedId: cust.id }),
+        // Another customer's: not on this timeline.
+        ds.getRepository(ActivityRecord).create({ type: 'call', subject: 'Unrelated', relatedType: 'customer', relatedId: 'someone-else' }),
+      ]);
     });
 
     const view = await rep(() => c360.build(cust.id));
@@ -212,7 +222,8 @@ describePg('CRM Customer 360 and information requests', () => {
     expect(view.invoices[0]).toMatchObject({ number: 'INV-360-1', overdue: true });
     expect(view.serviceRequests.map((r) => r.number)).toEqual(['SR-2026-T1']);
     const kinds = new Set(view.timeline.map((t) => t.kind));
-    for (const k of ['interaction', 'opportunity', 'order', 'invoice', 'ticket', 'service_request', 'information_request']) {
+    expect(view.timeline.filter((t) => t.kind === 'activity').map((t) => t.title).sort()).toEqual(['Follow-up call', 'Site survey']);
+    for (const k of ['activity', 'interaction', 'opportunity', 'order', 'invoice', 'ticket', 'service_request', 'information_request']) {
       expect(kinds).toContain(k);
     }
 

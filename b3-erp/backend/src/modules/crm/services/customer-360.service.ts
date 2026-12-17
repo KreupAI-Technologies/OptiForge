@@ -7,6 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { slaState } from '../../after-sales-service/service-requests/sla';
 import { CrmCustomer } from '../entities/crm-customer.entity';
 import { InformationRequest } from '../entities/information-request.entity';
+import { ActivityRecord } from '../entities/activity-record.entity';
 
 /** How many rows of each list the 360 view returns (newest first). */
 const LIST_LIMIT = 50;
@@ -75,6 +76,8 @@ export class Customer360Service {
     private readonly infoRequests: Repository<InformationRequest>,
     @InjectRepository(ServiceRequestRecord)
     private readonly serviceRequests: Repository<ServiceRequestRecord>,
+    @InjectRepository(ActivityRecord)
+    private readonly activityRecords: Repository<ActivityRecord>,
   ) {}
 
   async build(customerId: string) {
@@ -112,7 +115,10 @@ export class Customer360Service {
       this.prisma.supportTicket.findMany({ where: byCustomer, orderBy: { createdAt: 'desc' } }),
       this.prisma.crmSupportTicket.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
       this.prisma.crmInteraction.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { dateTime: 'desc' } }),
-      this.prisma.crmActivity.findMany({ where: { ...byCustomer, isActive: true }, orderBy: { createdAt: 'desc' } }),
+      this.activityRecords.find({
+        where: [{ customerId }, { relatedType: 'customer', relatedId: customerId }],
+        order: { createdAt: 'DESC' },
+      }),
       this.infoRequests.find({ where: { customerId }, order: { createdAt: 'DESC' } }),
       this.serviceRequests.find({ where: { customerId, isActive: true }, order: { createdAt: 'DESC' } }),
     ]);
@@ -145,7 +151,7 @@ export class Customer360Service {
 
     const touchDates = [
       ...interactions.map((i) => i.dateTime),
-      ...activities.map((a) => a.completedDate ?? a.startDate ?? a.createdAt),
+      ...activities.map((a) => a.completedAt ?? a.scheduledAt ?? a.createdAt),
     ]
       .map((d) => (d ? new Date(d).getTime() : 0))
       .filter((t) => t > 0 && t <= now);
@@ -185,8 +191,8 @@ export class Customer360Service {
         title: a.subject,
         detail: a.description ?? a.outcome,
         status: a.status,
-        date: iso(a.completedDate ?? a.startDate ?? a.createdAt)!,
-        by: a.performedByName ?? a.assignedToName,
+        date: iso(a.completedAt ?? a.scheduledAt ?? a.createdAt)!,
+        by: a.assignedTo,
       })),
       ...opportunities.map((o) => ({
         kind: 'opportunity' as const,

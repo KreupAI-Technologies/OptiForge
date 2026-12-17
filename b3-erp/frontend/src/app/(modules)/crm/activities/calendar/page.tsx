@@ -49,19 +49,23 @@ export default function CalendarPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await crmService.activities.getAll()) as any[];
+        const raw = await crmService.activityRecords.getAll();
         const list = Array.isArray(raw) ? raw : [];
         const mapped: CalendarEvent[] = list.map((a) => {
           const type = normalizeType(a?.type);
-          const start = a?.startDate ?? a?.dueDate ?? a?.createdAt ?? '';
-          const end = a?.endDate ?? start;
+          const start = a?.scheduledAt ?? a?.dueDate ?? a?.createdAt ?? '';
+          const startMs = start ? new Date(start).getTime() : NaN;
+          const end =
+            a?.durationMinutes && Number.isFinite(startMs)
+              ? new Date(startMs + a.durationMinutes * 60_000).toISOString()
+              : start;
           return {
             id: String(a?.id ?? ''),
             title: a?.subject ?? '',
             type,
             start,
             end,
-            attendees: a?.assignedToName ? [a.assignedToName] : [],
+            attendees: [a?.assignedTo, a?.contactName].filter((x): x is string => !!x),
             location: a?.location ?? undefined,
             description: a?.description ?? '',
             color: colorForType(type),

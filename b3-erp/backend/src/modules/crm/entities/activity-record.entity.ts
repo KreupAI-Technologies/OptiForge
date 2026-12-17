@@ -9,6 +9,7 @@ import {
 
 @Entity('crm_activity_records')
 @Index('IDX_crm_activity_records_related', ['relatedType', 'relatedId'])
+@Index('IDX_crm_activity_records_customer', ['customerId'])
 export class ActivityRecord {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -42,8 +43,19 @@ export class ActivityRecord {
   @Column({ type: 'varchar', nullable: true })
   relatedId: string;
 
+  /** CRM contact (crm_contacts.id) the activity was with, when known. */
+  @Column({ type: 'varchar', nullable: true })
+  contactId: string;
+
   @Column({ type: 'varchar', nullable: true })
   contactName: string;
+
+  /**
+   * Customer the activity concerns, also when relatedType is another record
+   * (an opportunity of that customer), so the Customer 360 timeline finds it.
+   */
+  @Column({ type: 'varchar', nullable: true })
+  customerId: string;
 
   @Column({ type: 'varchar', nullable: true })
   assignedTo: string;

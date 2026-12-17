@@ -201,8 +201,8 @@ export default function ViewOpportunityPage() {
                   : 'note',
               title: a.subject ?? a.title ?? 'Activity',
               description: a.description ?? a.notes ?? '',
-              performedBy: a.performedByName ?? a.assignedToName ?? 'System',
-              timestamp: (a.startDate ?? a.createdAt ?? '').toString().slice(0, 16).replace('T', ' '),
+              performedBy: a.assignedTo ?? 'System',
+              timestamp: (a.completedAt ?? a.scheduledAt ?? a.createdAt ?? '').toString().slice(0, 16).replace('T', ' '),
               metadata: a.outcome ? { outcome: a.outcome } : undefined,
             })),
           );
