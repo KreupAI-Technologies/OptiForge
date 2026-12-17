@@ -39,6 +39,14 @@ import { SupportSoftwareAssetController } from './controllers/support-software-a
 import { SupportScheduledChangeController } from './controllers/support-scheduled-change.controller';
 import { OmnichannelInteractionController } from './controllers/omnichannel-interaction.controller';
 import { SupportKnowledgeArticleController } from './controllers/support-knowledge-article.controller';
+import { SupportAssetMaintenance } from './entities/support-asset-maintenance.entity';
+import { SupportAssetMovement } from './entities/support-asset-movement.entity';
+import { SupportAssetLifecycleService } from './services/support-asset-lifecycle.service';
+import {
+  SupportAssetActionsController,
+  SupportAssetMaintenanceController,
+  SupportAssetMovementController,
+} from './controllers/support-asset-lifecycle.controller';
 import { ITILController } from './controllers/itil.controller';
 import { SupportReportScheduleController } from './controllers/support-report-schedule.controller';
 import { SupportCustomReportController } from './controllers/support-custom-report.controller';
@@ -101,6 +109,8 @@ import { SupportDeskService } from './services/support-desk.service';
       SupportReportSchedule,
       SupportCustomReport,
       SupportOnboardingTask,
+      SupportAssetMaintenance,
+      SupportAssetMovement,
     ]),
   ],
   controllers: [
@@ -122,6 +132,9 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportGuideController,
     SupportTroubleshootingArticleController,
     SupportKnownErrorController,
+    SupportAssetMaintenanceController,
+    SupportAssetMovementController,
+    SupportAssetActionsController,
     SupportHardwareAssetController,
     SupportSoftwareAssetController,
     SupportScheduledChangeController,
@@ -164,6 +177,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportSettingsService,
     SupportManagementService,
     SupportDeskService,
+    SupportAssetLifecycleService,
   ],
   exports: [
     SupportAutomationRuleService,

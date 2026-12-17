@@ -62,6 +62,8 @@ export class SupportHardwareAsset {
     expectedLife: string;
     remainingLife: string;
     depreciation: number;
+    retiredOn?: string;
+    retirementReason?: string;
   };
 
   @CreateDateColumn()
