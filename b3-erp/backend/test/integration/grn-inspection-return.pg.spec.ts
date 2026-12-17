@@ -152,6 +152,21 @@ describePg('GRN inspection and purchase return', () => {
     await expect(as(() => returns.update(ret.id, {} as any))).rejects.toThrow(/Only a draft/);
     const shipped = await as(() => returns.dispatch(ret.id, { transporterName: 'FastMove', lrNumber: 'LR-9' }));
     expect(shipped.status).toBe(PurchaseReturnStatus.DISPATCHED);
+    // A draft supplier debit note for the return; rejected goods never went
+    // into stock, so nothing is queued to leave it.
+    expect(shipped.debitNoteNumber).toMatch(/^DN-/);
+    const debitNote = await as(() =>
+      ds.getRepository(PurchaseInvoice).findOneByOrFail({ id: shipped.debitNoteId! }),
+    );
+    expect(debitNote).toMatchObject({
+      invoiceType: 'Debit Note',
+      status: 'Draft',
+      purchaseReturnId: ret.id,
+      vendorId: 'V1',
+    });
+    expect(Number(debitNote.totalAmount)).toBe(354);
+    expect(shipped.isInventoryAdjusted).toBe(false);
+    await expect(as(() => returns.dispatch(ret.id, {}))).rejects.toThrow(/cannot be dispatched/);
     await expect(as(() => returns.cancel(ret.id))).rejects.toThrow(/cannot be cancelled/);
     await expect(
       as(() => returns.complete(ret.id, { creditNoteNumber: 'CN-1', creditNoteAmount: 999 })),
