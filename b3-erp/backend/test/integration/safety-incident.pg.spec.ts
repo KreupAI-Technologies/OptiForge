@@ -90,6 +90,20 @@ describePg('Safety incident lifecycle', () => {
     expect(withActions.correctiveActions).toHaveLength(2);
 
     await expect(as('safety', () => incidents.close(inc.id))).rejects.toThrow(/still open/);
+
+    // Adding an action later keeps the open ones (they are not silently dropped).
+    const added = await as('safety', () =>
+      incidents.recordFindings(inc.id, {
+        rootCause: 'FR sleeves not worn',
+        actions: [{ action: 'Stock FR sleeves at the bay', owner: 'Stores', dueDate: '2030-01-05' }],
+      }),
+    );
+    expect((added.correctiveActions ?? []).map((a) => a.action)).toEqual([
+      'Toolbox talk on full PPE',
+      'Sleeve check at gate',
+      'Stock FR sleeves at the bay',
+    ]);
+    await as('safety', () => incidents.completeAction(inc.id, 2));
     await as('safety', () => incidents.completeAction(inc.id, 0, 'Held on Monday'));
     await expect(as('safety', () => incidents.completeAction(inc.id, 0))).rejects.toThrow(/already done/);
     await as('safety', () => incidents.completeAction(inc.id, 1));
@@ -133,6 +147,17 @@ describePg('Safety incident lifecycle', () => {
     await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/resolved finding/);
     await as('maint', () => inspections.resolveFinding(f1.id, 'Refilled and tagged'));
     await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/cannot verify/);
+    // The generic update cannot rewrite who resolved it to get round that rule.
+    const tampered = await as('maint', () => inspections.update(f1.id, { meta: { resolvedBy: null, note: 'x' } } as any));
+    expect(tampered.meta).toMatchObject({ resolvedBy: 'maint', note: 'x' });
+    await expect(as('maint', () => inspections.verifyFinding(f1.id, true))).rejects.toThrow(/cannot verify/);
+    // ...nor create a finding that is already resolved by someone else.
+    const seeded = await as('maint', () =>
+      inspections.create({ companyId: A, recordType: 'finding', title: 'x', status: 'resolved', meta: { resolvedBy: 'ghost' } } as any),
+    );
+    expect(seeded.status).toBe('open');
+    expect((seeded.meta as any).resolvedBy).toBeUndefined();
+    await as('maint', () => inspections.remove(seeded.id));
     const reopened = await as('safety', () => inspections.verifyFinding(f1.id, false, 'Tag missing'));
     expect(reopened.status).toBe('open');
     await as('maint', () => inspections.resolveFinding(f1.id, 'Tag added'));
@@ -140,5 +165,22 @@ describePg('Safety incident lifecycle', () => {
     expect(closed.status).toBe('closed');
     expect((closed.meta as any).verifiedBy).toBe('safety');
     expect(await as('safety', () => inspections.findAll(A, 'finding', 'open'))).toHaveLength(1);
+  });
+
+  it('normalises inspections saved by the old pages', async () => {
+    const SafetyLegacy = require('../../src/database/migrations/1797483100000-SafetyLegacyStatuses').SafetyLegacyStatuses1797483100000;
+    await ds.query(
+      `INSERT INTO "hr_safety_inspections" ("companyId", "recordType", "title", "status") VALUES ($1, 'schedule', 'Old A', 'Scheduled'), ($1, 'inspection', 'Old B', 'In Progress'), ($1, 'inspection', 'Old C', 'Completed')`,
+      [A],
+    );
+    const qr = ds.createQueryRunner();
+    try {
+      await new SafetyLegacy().up(qr);
+    } finally {
+      await qr.release();
+    }
+    const rows = await as('safety', () => inspections.findAll(A, 'inspection,schedule'));
+    const by = Object.fromEntries(rows.map((r) => [r.title, r.status]));
+    expect(by).toMatchObject({ 'Old A': 'scheduled', 'Old B': 'scheduled', 'Old C': 'completed' });
   });
 });

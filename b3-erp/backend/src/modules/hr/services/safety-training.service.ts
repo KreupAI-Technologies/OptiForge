@@ -84,15 +84,21 @@ export class SafetyTrainingService {
     p.category = body.category;
     p.owner = body.owner.trim();
     p.description = (body.description?.trim() || null) as string;
-    p.meta = { ...(p.meta ?? {}), reviewEveryMonths: body.reviewEveryMonths ?? p.meta?.reviewEveryMonths ?? 12 };
+    const editors: string[] = p.meta?.editors ?? [];
+    p.meta = {
+      ...(p.meta ?? {}),
+      reviewEveryMonths: body.reviewEveryMonths ?? p.meta?.reviewEveryMonths ?? 12,
+      // Everyone who wrote this draft is barred from publishing it.
+      editors: editors.includes(actor()) ? editors : [...editors, actor()],
+    };
     return this.repo.save(p);
   }
 
   async publishPolicy(id: string): Promise<SafetyTraining> {
     const p = await this.ofType(id, 'policy');
     if (p.status !== 'draft') throw new BadRequestException(`Policy is ${p.status}`);
-    const editor = p.meta?.revisedBy ?? p.meta?.createdBy;
-    if (editor && editor === actor() && noSelf()) throw new BadRequestException('Whoever wrote this version cannot publish it');
+    const authors = [p.meta?.revisedBy ?? p.meta?.createdBy, ...(p.meta?.editors ?? [])].filter(Boolean);
+    if (authors.includes(actor()) && noSelf()) throw new BadRequestException('Whoever wrote or edited this version cannot publish it');
     const on = today();
     p.status = 'active';
     p.effectiveDate = on;
@@ -112,18 +118,24 @@ export class SafetyTrainingService {
     ];
     p.version = bumpMajor(p.version);
     p.status = 'draft';
-    p.meta = { ...(p.meta ?? {}), history, revisedBy: actor(), changeNote: changeNote.trim() };
+    p.meta = { ...(p.meta ?? {}), history, revisedBy: actor(), editors: [], changeNote: changeNote.trim() };
     return this.repo.save(p);
   }
 
   async acknowledgePolicy(id: string): Promise<SafetyTraining> {
-    const p = await this.ofType(id, 'policy');
-    if (p.status !== 'active') throw new BadRequestException('Only an active policy can be acknowledged');
-    const who = actor();
-    const acks: Array<{ by: string; at: string }> = p.meta?.acknowledgements ?? [];
-    if (acks.some((a) => a.by === who)) throw new BadRequestException(`You have already acknowledged v${p.version}`);
-    p.meta = { ...(p.meta ?? {}), acknowledgements: [...acks, { by: who, at: new Date().toISOString() }] };
-    return this.repo.save(p);
+    // Row lock: concurrent acknowledgements must not overwrite each other's entry.
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(SafetyTraining);
+      const p = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!p) throw new NotFoundException(`Safety record ${id} not found`);
+      if (p.recordType !== 'policy') throw new BadRequestException('Not a policy');
+      if (p.status !== 'active') throw new BadRequestException('Only an active policy can be acknowledged');
+      const who = actor();
+      const acks: Array<{ by: string; at: string }> = p.meta?.acknowledgements ?? [];
+      if (acks.some((a) => a.by === who)) throw new BadRequestException(`You have already acknowledged v${p.version}`);
+      p.meta = { ...(p.meta ?? {}), acknowledgements: [...acks, { by: who, at: new Date().toISOString() }] };
+      return repo.save(p);
+    });
   }
 
   async retire(id: string, reason: string): Promise<SafetyTraining> {
