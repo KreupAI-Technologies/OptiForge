@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { AlertTriangle, Clock, Users, TrendingUp, Activity, Phone, Mail, Bell, Eye, CheckCircle2, XCircle } from 'lucide-react';
 import { ITILService } from '@/services/support.service';
+import { itil } from '@/services/support-itil.service';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1';
 
@@ -40,6 +41,7 @@ const CriticalIncidentsPage = () => {
 
   const [incidents, setIncidents] = useState<CriticalIncident[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
 
   const loadIncidents = async (signal?: { cancelled: boolean }) => {
@@ -129,6 +131,46 @@ const CriticalIncidentsPage = () => {
     setSelectedIncident(null);
   };
 
+  /** Calls or e-mails the assignee (and, for e-mail, the assigned group) from the agent directory. */
+  const handleContact = async (incident: CriticalIncident, how: 'call' | 'email') => {
+    setActionError(null);
+    setActionNotice(null);
+    setActionBusyId(incident.id);
+    try {
+      const { assignee, group } = await itil.incidents.contacts(incident.id);
+      if (how === 'call') {
+        const target = [assignee, ...group].find(c => c?.phone);
+        if (!target?.phone) throw new Error(`No phone number on file for the people assigned to ${incident.incidentNumber}`);
+        window.location.href = `tel:${target.phone.replace(/[^+\d]/g, '')}`;
+        setActionNotice(`Calling ${target.name} (${target.phone})`);
+      } else {
+        const to = [assignee, ...group].map(c => c?.email).filter((e): e is string => !!e);
+        if (!to.length) throw new Error(`No e-mail address on file for the people assigned to ${incident.incidentNumber}`);
+        const subject = encodeURIComponent(`[${incident.incidentNumber}] ${incident.title}`);
+        window.location.href = `mailto:${to.join(',')}?subject=${subject}`;
+      }
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not look up the contacts');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleNotify = async (incident: CriticalIncident) => {
+    setActionError(null);
+    setActionNotice(null);
+    setActionBusyId(incident.id);
+    try {
+      const { sent, failed } = await itil.incidents.notify(incident.id);
+      if (!sent.length) throw new Error(`The notification could not be delivered to ${failed.join(', ')}`);
+      setActionNotice(`Notified ${sent.join(', ')}${failed.length ? ` (failed: ${failed.join(', ')})` : ''}`);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Could not send the notification');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
   const handleEscalate = async (incident: CriticalIncident) => {
     if (actionBusyId) return;
     setActionBusyId(incident.id);
@@ -216,6 +258,11 @@ const CriticalIncidentsPage = () => {
         {actionError && (
           <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-lg mt-2 text-sm">
             {actionError}
+          </div>
+        )}
+        {actionNotice && (
+          <div className="bg-green-50 border border-green-200 text-green-700 p-3 rounded-lg mt-2 text-sm">
+            {actionNotice}
           </div>
         )}
       </div>
@@ -428,15 +475,15 @@ const CriticalIncidentsPage = () => {
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm">
+                <button onClick={() => handleContact(incident, 'call')} disabled={actionBusyId === incident.id} title="Call the assignee" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
                   <Phone className="w-4 h-4" />
                   <span className="text-gray-700">Call</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm">
+                <button onClick={() => handleContact(incident, 'email')} disabled={actionBusyId === incident.id} title="E-mail the assignee and group" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
                   <Mail className="w-4 h-4" />
                   <span className="text-gray-700">Email</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm">
+                <button onClick={() => handleNotify(incident)} disabled={actionBusyId === incident.id} title="Send the incident to the assignee and group by e-mail" className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm disabled:opacity-50">
                   <Bell className="w-4 h-4" />
                   <span className="text-gray-700">Notify</span>
                 </button>

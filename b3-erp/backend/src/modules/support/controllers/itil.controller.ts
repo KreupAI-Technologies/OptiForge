@@ -9,7 +9,6 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ITILService } from '../services/itil.service';
-import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
 
 const DEFAULT_COMPANY = 'default-company-id';
 
@@ -104,56 +103,7 @@ export class ITILController {
     return this.service.updateProblem(id, body);
   }
 
-  // ------------------------------------------------------------------ Changes
-  @Get('changes')
-  getChanges(
-    @Query('companyId') companyId: string,
-    @Query('status') status?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.service.getChanges(companyId || DEFAULT_COMPANY, {
-      status,
-      page: page ? Number(page) : undefined,
-      limit: limit ? Number(limit) : undefined,
-    });
-  }
-
-  @Get('changes/:id')
-  getChange(@Param('id') id: string) {
-    return this.service.getChangeById(id);
-  }
-
-  @Post('changes')
-  createChange(
-    @Body() body: Parameters<ITILService['createChange']>[0] & { companyId?: string },
-  ) {
-    return this.service.createChange({
-      ...body,
-      companyId: body.companyId || DEFAULT_COMPANY,
-    });
-  }
-
-  @Put('changes/:id')
-  updateChange(
-    @Param('id') id: string,
-    @Body() body: Parameters<ITILService['updateChange']>[1],
-  ) {
-    return this.service.updateChange(id, body);
-  }
-
-  @Post('changes/:id/approve')
-  async approveChange(
-    @Param('id') id: string,
-    @Body(new PrismaBodyPipe('ITILChange')) body: { approver?: string; notes?: string },
-  ) {
-    // Mark the change approved (single-step approval used by the CAB UI).
-    return this.service.updateChange(id, {
-      status: 'scheduled',
-      reviewNotes: body?.notes,
-      reviewedBy: body?.approver,
-    });
-  }
+  // Changes: see ItilLifecycleController.
 
   // ---------------------------------------------------------------- Dashboard
   @Get('dashboard')
