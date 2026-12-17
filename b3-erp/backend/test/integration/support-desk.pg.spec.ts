@@ -203,4 +203,20 @@ describePg('Support desk tickets and SLA', () => {
     expect(meera.resolvedThisMonth).toBeGreaterThanOrEqual(0);
     expect(await as(B, 'other', () => svc.agentStats())).toHaveLength(0);
   });
+
+  it('treats a ticket stored as `open` (the column default) as open', async () => {
+    const t = await desk(() => svc.create({ subject: 'Imported', description: 'From the old portal', customerName: 'Cafe Dos' }));
+    await ds.query(`UPDATE support_tickets SET status = 'open', "assignedAgentId" = NULL WHERE id = $1`, [t.id]);
+    const assigned = await desk(() => svc.assign(t.id, agentId));
+    expect(assigned.status).toBe('assigned');
+    await ds.query(`UPDATE support_tickets SET status = 'open' WHERE id = $1`, [t.id]);
+    expect((await desk(() => svc.start(t.id))).status).toBe('in_progress');
+    await ds.query(`UPDATE support_tickets SET status = 'open' WHERE id = $1`, [t.id]);
+    const meera = (await desk(() => svc.agentStats())).find((a) => a.id === agentId)!;
+    expect(meera.openTickets).toBeGreaterThanOrEqual(1);
+    await ds.query(`UPDATE support_tickets SET "resolutionDue" = now() - interval '1 hour', "resolutionBreached" = false WHERE id = $1`, [t.id]);
+    await desk(() => svc.runSlaChecks());
+    const [row] = await ds.query(`SELECT "resolutionBreached" FROM support_tickets WHERE id = $1`, [t.id]);
+    expect(row.resolutionBreached).toBe(true);
+  });
 });

@@ -8,6 +8,8 @@ import { SupportAgent } from '../entities/support-agent.entity';
 import { SupportTicketCategory } from '../entities/support-ticket-category.entity';
 import { SLATrackingService } from './sla-tracking.service';
 
+import { canonicalTicketStatus, isOpenTicketStatus, OPEN_TICKET_STATUS_VALUES } from './ticket-status';
+
 const actor = () => TenantContext.current()?.username ?? 'system';
 const companyId = () => TenantContext.current()?.companyId ?? '';
 
@@ -17,6 +19,7 @@ export const TICKET_PRIORITIES = ['urgent', 'high', 'medium', 'low'] as const;
 export const TICKET_CHANNELS = ['email', 'phone', 'chat', 'web', 'portal', 'social', 'walk_in'] as const;
 export const TICKET_TYPES = ['question', 'incident', 'problem', 'request', 'complaint'] as const;
 const OPEN: TicketStatus[] = ['new', 'assigned', 'in_progress', 'pending'];
+const isOpen = (status: string) => isOpenTicketStatus(status);
 
 export interface CreateTicketInput {
   subject: string;
@@ -222,7 +225,8 @@ export class SupportDeskService {
     this.expect(t, OPEN, 'assign');
     const agent = await this.agents.findOne({ where: { id: agentId } });
     if (!agent) throw new BadRequestException('Agent not found');
-    const to: TicketStatus = t.status === 'new' ? 'assigned' : (t.status as TicketStatus);
+    const current = canonicalTicketStatus(t.status) as TicketStatus;
+    const to: TicketStatus = current === 'new' ? 'assigned' : current;
     await this.prisma.supportTicket.update({
       where: { id },
       data: { assignedAgentId: agent.id, assignedTeam: team ?? agent.team ?? t.assignedTeam, status: to },
@@ -235,7 +239,7 @@ export class SupportDeskService {
     const t = await this.load(id);
     this.expect(t, ['new', 'assigned', 'pending'], 'start work on');
     await this.prisma.supportTicket.update({ where: { id }, data: { status: 'in_progress' } });
-    await this.log(id, t.status === 'pending' ? 'resumed' : 'started', t.status, 'in_progress');
+    await this.log(id, canonicalTicketStatus(t.status) === 'pending' ? 'resumed' : 'started', t.status, 'in_progress');
     return this.get(id);
   }
 
@@ -279,7 +283,7 @@ export class SupportDeskService {
         patch.firstResponseAt = now;
         if (t.firstResponseDue && now > new Date(t.firstResponseDue)) patch.firstResponseBreached = true;
       }
-      if (t.status === 'new') patch.status = 'in_progress';
+      if (canonicalTicketStatus(t.status) === 'new') patch.status = 'in_progress';
     }
     if (Object.keys(patch).length) await this.prisma.supportTicket.update({ where: { id }, data: patch });
     await this.log(id, internal ? 'note_added' : 'replied', t.status, patch.status ?? t.status);
@@ -373,7 +377,7 @@ export class SupportDeskService {
    */
   async runSlaChecks(now = new Date()) {
     const open = await this.prisma.supportTicket.findMany({
-      where: { isActive: true, status: { in: OPEN } },
+      where: { isActive: true, status: { in: OPEN_TICKET_STATUS_VALUES } },
     });
     const escalated: string[] = [];
     let breaches = 0;
@@ -391,7 +395,7 @@ export class SupportDeskService {
         await this.prisma.supportTicket.update({ where: { id: t.id }, data: patch });
         await this.log(t.id, 'sla_breached', t.status, t.status, Object.keys(patch).join(', '), 'system');
       }
-      if (t.status === 'pending') continue; // the clock is with the customer
+      if (canonicalTicketStatus(t.status) === 'pending') continue; // the clock is with the customer
       const sla = await this.sla.resolve(t.priority);
       const share = this.sla.elapsedShare(t, now, sla);
       const step = sla.steps.filter((s) => share >= s.atPercent && s.level > (t.escalationLevel ?? 0)).sort((a, b) => b.level - a.level)[0];
@@ -407,7 +411,7 @@ export class SupportDeskService {
   /** SLA performance for the SLA pages. */
   async slaDashboard(now = new Date()) {
     const all = await this.withNames(await this.prisma.supportTicket.findMany({ where: { isActive: true } }), now);
-    const open = all.filter((t) => OPEN.includes(t.status as TicketStatus));
+    const open = all.filter((t) => isOpen(t.status));
     const responded = all.filter((t) => t.firstResponseAt);
     const resolved = all.filter((t) => t.resolvedAt);
     const avgMin = (xs: number[]) => (xs.length ? Math.round(xs.reduce((s, x) => s + x, 0) / xs.length) : 0);
@@ -418,7 +422,7 @@ export class SupportDeskService {
       const done = rows.filter((t) => t.resolvedAt);
       byPriority[p] = {
         total: rows.length,
-        open: rows.filter((t) => OPEN.includes(t.status as TicketStatus)).length,
+        open: rows.filter((t) => isOpen(t.status)).length,
         breached: rows.filter((t) => t.slaStatus === 'breached').length,
         compliance: done.length ? Math.round((done.filter((t) => t.slaStatus === 'met').length / done.length) * 100) : null,
       };
@@ -480,9 +484,9 @@ export class SupportDeskService {
       const rated = rows.filter((t) => t.csatScore != null);
       return {
         ...a,
-        openTickets: rows.filter((t) => OPEN.includes(t.status as TicketStatus)).length,
+        openTickets: rows.filter((t) => isOpen(t.status)).length,
         overdueTickets: rows.filter(
-          (t) => OPEN.includes(t.status as TicketStatus) && (t.resolutionBreached || (t.resolutionDue && now > new Date(t.resolutionDue))),
+          (t) => isOpen(t.status) && (t.resolutionBreached || (t.resolutionDue && now > new Date(t.resolutionDue))),
         ).length,
         resolvedToday: resolved.filter((t) => new Date(t.resolvedAt!).toDateString() === today).length,
         resolvedThisMonth: resolved.filter((t) => new Date(t.resolvedAt!) >= monthStart).length,
@@ -517,7 +521,7 @@ export class SupportDeskService {
         ...c,
         defaultAgentName: agents.find((a) => a.id === c.defaultAgentId)?.name ?? null,
         tickets: rows.length,
-        open: rows.filter((t) => OPEN.includes(t.status as TicketStatus)).length,
+        open: rows.filter((t) => isOpen(t.status)).length,
         breached: rows.filter((t) => t.resolutionBreached || t.firstResponseBreached).length,
         averageResolutionMinutes: mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null,
       };
@@ -541,7 +545,7 @@ export class SupportDeskService {
   }
 
   private expect(t: { status: string }, allowed: TicketStatus[], verb: string) {
-    if (!allowed.includes(t.status as TicketStatus)) {
+    if (!allowed.includes(canonicalTicketStatus(t.status) as TicketStatus)) {
       throw new BadRequestException(`Cannot ${verb} a ticket that is ${t.status.replace('_', ' ')}`);
     }
   }
@@ -574,7 +578,7 @@ export class SupportDeskService {
       assignedAgentName: agents.find((a) => a.id === r.assignedAgentId)?.name ?? null,
       slaStatus: this.sla.state(r, now),
       minutesToResolutionDue:
-        r.resolutionDue && !r.resolvedAt && OPEN.includes(r.status as TicketStatus)
+        r.resolutionDue && !r.resolvedAt && isOpen(r.status)
           ? Math.round((new Date(r.resolutionDue).getTime() - now.getTime()) / 60_000)
           : null,
     }));
