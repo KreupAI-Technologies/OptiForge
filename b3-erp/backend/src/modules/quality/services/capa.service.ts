@@ -6,6 +6,8 @@ import { CreateCAPADto, UpdateCAPADto, CAPAResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Statuses after which a CAPA is no longer open work. */
 export const CAPA_FINAL_STATUSES: CAPAStatus[] = [CAPAStatus.CLOSED, CAPAStatus.REJECTED, CAPAStatus.CANCELLED];
 
@@ -65,8 +67,12 @@ export class CAPAService {
     return results.map((r) => this.mapToResponseDto(r));
   }
 
+  /** By id, or by CAPA number (report links and bookmarks carry the number). */
   async findOne(id: string): Promise<CAPAResponseDto> {
-    return this.mapToResponseDto(await this.load(id));
+    if (UUID_RE.test(id)) return this.mapToResponseDto(await this.load(id));
+    const capa = await this.capaRepository.findOne({ where: { capaNumber: id } });
+    if (!capa) throw new NotFoundException(`CAPA ${id} not found`);
+    return this.mapToResponseDto(capa);
   }
 
   async update(id: string, updateDto: UpdateCAPADto): Promise<CAPAResponseDto> {

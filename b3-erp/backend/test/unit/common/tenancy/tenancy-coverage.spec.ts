@@ -55,6 +55,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/reports/services/report-live.service.ts':
     "read-only report aggregates, every query filters on the caller's companyId ($1)",
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
+  'modules/production/services/work-order.service.ts':
+    "advisory lock keyed by the caller's companyId and sales order; no rows returned",
   'modules/production/services/simulation-scenario.service.ts':
     "filters work_orders by the caller's companyId",
 };

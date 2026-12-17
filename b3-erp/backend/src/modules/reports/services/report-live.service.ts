@@ -240,7 +240,7 @@ export class ReportLiveService {
 
   private async salesOrderRows(c: string): Promise<Payload> {
     const rows = await this.rows(
-      `SELECT "orderNumber", "orderDate", "customerName", "totalAmount", status
+      `SELECT id, "orderNumber", "orderDate", "customerName", "totalAmount", status
        FROM sales_orders WHERE "companyId" = $1 ORDER BY "orderDate" DESC NULLS LAST LIMIT 500`,
       c,
     );
@@ -254,7 +254,8 @@ export class ReportLiveService {
             : 'Pending';
     return {
       rows: rows.map((r) => ({
-        id: r.orderNumber,
+        id: r.id,
+        number: r.orderNumber,
         date: day(r.orderDate),
         customer: r.customerName,
         value: num(r.totalAmount),
@@ -285,7 +286,7 @@ export class ReportLiveService {
 
   private async quotationRows(c: string): Promise<Payload> {
     const rows = await this.rows(
-      `SELECT "quotationNumber", "quotationDate", "customerName", "totalAmount", status
+      `SELECT id, "quotationNumber", "quotationDate", "customerName", "totalAmount", status
        FROM sales_quotations WHERE "companyId" = $1 ORDER BY "quotationDate" DESC NULLS LAST LIMIT 500`,
       c,
     );
@@ -293,7 +294,8 @@ export class ReportLiveService {
       ['accepted', 'converted'].includes(s) ? 'Accepted' : ['rejected', 'expired'].includes(s) ? 'Rejected' : 'Pending';
     return {
       rows: rows.map((r) => ({
-        id: r.quotationNumber,
+        id: r.id,
+        number: r.quotationNumber,
         date: day(r.quotationDate),
         customer: r.customerName,
         value: num(r.totalAmount),
@@ -638,13 +640,23 @@ export class ReportLiveService {
 
   // -------------------------------------------------------------- inventory
 
+  /**
+   * Items are counted company-wide, so their balances (one per warehouse,
+   * location or batch) are summed first: an item is out of stock only when
+   * it has none anywhere, and low when its total is at or below the sum of
+   * its reorder levels (or every balance is flagged below reorder level).
+   */
   private async stock(c: string): Promise<Payload> {
     const r = await this.one(
-      `SELECT count(DISTINCT "itemId") items,
-         count(DISTINCT "itemId") FILTER (WHERE "belowReorderLevel" AND COALESCE("availableQuantity",0) > 0) low,
-         count(DISTINCT "itemId") FILTER (WHERE COALESCE("availableQuantity",0) <= 0) out_of_stock,
-         COALESCE(sum("stockValue"),0) value
-       FROM stock_balances WHERE "companyId" = $1`,
+      `WITH items AS (
+         SELECT "itemId", COALESCE(sum("availableQuantity"),0) qty, COALESCE(sum("reorderLevel"),0) reorder,
+                bool_and("belowReorderLevel") all_below, COALESCE(sum("stockValue"),0) value
+         FROM stock_balances WHERE "companyId" = $1 GROUP BY "itemId")
+       SELECT count(*) items,
+         count(*) FILTER (WHERE qty > 0 AND ((reorder > 0 AND qty <= reorder) OR (reorder <= 0 AND all_below))) low,
+         count(*) FILTER (WHERE qty <= 0) out_of_stock,
+         COALESCE(sum(value),0) value
+       FROM items`,
       c,
     );
     return { totalItems: num(r.items), lowStock: num(r.low), outOfStock: num(r.out_of_stock), totalValue: num(r.value) };
@@ -761,33 +773,36 @@ export class ReportLiveService {
     };
   }
 
+  /**
+   * OEE from the production module's OEE records (last 30 days), weighted by
+   * time: availability = operating / planned production time, performance =
+   * net operating / operating time, quality = good / total count (or fully
+   * productive / net operating time when no counts were recorded). Without
+   * records every figure is 0: work-order dates say nothing about how long
+   * the equipment actually ran.
+   */
   private async productionPerformance(c: string): Promise<Payload> {
     const wc = await this.rows(
-      `SELECT COALESCE("workCenterId","workCenterName") id, COALESCE("workCenterName",'Unassigned') name,
-         count(*) total,
-         count(*) FILTER (WHERE "actualEndDate" IS NOT NULL AND "actualEndDate" <= COALESCE("plannedEndDate","actualEndDate")) on_time,
-         count(*) FILTER (WHERE "actualEndDate" IS NOT NULL) finished,
-         COALESCE(sum("producedQuantity"),0) produced, COALESCE(sum("plannedQuantity"),0) planned,
-         COALESCE(sum("acceptedQuantity"),0) accepted
-       FROM work_orders WHERE "companyId" = $1 AND status::text IN ('In Progress','Completed','Closed')
+      `SELECT COALESCE(work_center_id, work_center_name, machine_id, 'unassigned') id,
+         COALESCE(work_center_name, machine_name, 'Unassigned') name,
+         COALESCE(sum(planned_production_time),0) planned, COALESCE(sum(operating_time),0) operating,
+         COALESCE(sum(net_operating_time),0) net, COALESCE(sum(fully_productive_time),0) productive,
+         COALESCE(sum(total_count),0) total, COALESCE(sum(good_count),0) good
+       FROM production_oee_records WHERE company_id = $1 AND record_date >= CURRENT_DATE - 30
        GROUP BY 1, 2`,
       c,
     );
+    const ratio = (a: number, b: number) => (b > 0 ? Math.max(0, Math.min(1, a / b)) : 0);
     const score = (r: Row) => {
-      const availability = num(r.finished) ? num(r.on_time) / num(r.finished) : 1;
-      const performance = num(r.planned) ? Math.min(1, num(r.produced) / num(r.planned)) : 0;
-      const quality = num(r.produced) ? Math.min(1, num(r.accepted) / num(r.produced)) : 0;
+      const availability = ratio(num(r.operating), num(r.planned));
+      const performance = ratio(num(r.net), num(r.operating));
+      const quality = num(r.total) > 0 ? ratio(num(r.good), num(r.total)) : ratio(num(r.productive), num(r.net));
       return { availability, performance, quality };
     };
+    const keys = ['planned', 'operating', 'net', 'productive', 'total', 'good'] as const;
     const tot = wc.reduce<Record<string, number>>(
-      (a, r) => ({
-        finished: a.finished + num(r.finished),
-        on_time: a.on_time + num(r.on_time),
-        planned: a.planned + num(r.planned),
-        produced: a.produced + num(r.produced),
-        accepted: a.accepted + num(r.accepted),
-      }),
-      { finished: 0, on_time: 0, planned: 0, produced: 0, accepted: 0 },
+      (acc, r) => Object.fromEntries(keys.map((k) => [k, acc[k] + num(r[k])])),
+      Object.fromEntries(keys.map((k) => [k, 0])),
     );
     const s = score(tot as unknown as Row);
     return {
@@ -945,13 +960,13 @@ export class ReportLiveService {
 
   private async ncrCapa(c: string): Promise<Payload> {
     const ncrs = await this.rows(
-      `SELECT "ncrNumber", title, severity::text severity, status::text status,
+      `SELECT id, "ncrNumber", title, severity::text severity, status::text status,
               CURRENT_DATE - COALESCE("reportedDate", "createdAt"::date) age
        FROM ncrs WHERE "companyId" = $1 ORDER BY "createdAt" DESC`,
       c,
     );
     const capas = await this.rows(
-      `SELECT "capaNumber", title, status::text status, "progressPercentage"
+      `SELECT id, "capaNumber", title, status::text status, "progressPercentage"
        FROM capas WHERE "companyId" = $1 ORDER BY "createdAt" DESC`,
       c,
     );
@@ -964,11 +979,11 @@ export class ReportLiveService {
       ncrs: ncrs
         .filter((n) => n.status !== 'closed')
         .slice(0, 20)
-        .map((n) => ({ number: n.ncrNumber, issue: n.title, severity: n.severity, status: n.status, age: num(n.age) })),
+        .map((n) => ({ id: String(n.id), number: n.ncrNumber, issue: n.title, severity: n.severity, status: n.status, age: num(n.age) })),
       capas: capas
         .filter((x) => !closedCapa(String(x.status)))
         .slice(0, 20)
-        .map((x) => ({ number: x.capaNumber, issue: x.title, progress: num(x.progressPercentage), status: x.status })),
+        .map((x) => ({ id: String(x.id), number: x.capaNumber, issue: x.title, progress: num(x.progressPercentage), status: x.status })),
     };
   }
 

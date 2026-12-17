@@ -72,7 +72,20 @@ export class MasterScheduleService {
 
   async freeze(id: string): Promise<MasterSchedule> {
     const schedule = await this.findOne(id);
+    if (schedule.status === 'closed') {
+      throw new BadRequestException('A closed schedule cannot be frozen');
+    }
     schedule.status = 'frozen';
+    return this.masterScheduleRepository.save(schedule);
+  }
+
+  /** Releases a frozen schedule for changes again (update() refuses frozen ones). */
+  async unfreeze(id: string): Promise<MasterSchedule> {
+    const schedule = await this.findOne(id);
+    if (schedule.status !== 'frozen') {
+      throw new BadRequestException(`Only a frozen schedule can be unfrozen; this one is ${schedule.status}`);
+    }
+    schedule.status = 'released';
     return this.masterScheduleRepository.save(schedule);
   }
 

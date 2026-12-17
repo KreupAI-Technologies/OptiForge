@@ -434,6 +434,7 @@ export const ProductionOrphanService = {
   createMasterSchedule: (body: any) => post<any>('/production/master-schedules', body),
   updateMasterSchedule: (id: string, body: any) => put<any>(`/production/master-schedules/${id}`, body),
   freezeMasterSchedule: (id: string, body: any = {}) => post<any>(`/production/master-schedules/${id}/freeze`, body),
+  unfreezeMasterSchedule: (id: string) => post<any>(`/production/master-schedules/${id}/unfreeze`, {}),
 
   // ---- Production-planning [BE] action endpoints ----
 
