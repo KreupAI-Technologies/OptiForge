@@ -10,7 +10,10 @@ import {
   Put,
   Query,
   Req,
+  Res,
+  StreamableFile,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { Permissions } from '../../common/decorators/permissions.decorator';
 import { KnowledgeVoteDto, TroubleshootingGuideDto } from './dto/knowledge.dto';
 import { KnowledgeVoteService } from './knowledge/knowledge-vote.service';
@@ -30,6 +33,14 @@ import { MovementKind, PartsMovementService } from './services/parts-movement.se
 import { PartsRequisitionService } from './services/parts-requisition.service';
 import { RaiseRequisitionDto, RequisitionDecisionDto } from './dto/parts-requisition.dto';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
+import { ServiceReportsService } from './services/service-reports.service';
+import { CreateReportScheduleDto, UpdateReportScheduleDto } from './dto/report-schedule.dto';
+import {
+  ReportFormat,
+  contentTypeFor,
+  fileExtensionFor,
+  safeFileName,
+} from '../../common/utils/report-render.util';
 import { ServiceFeedbackService } from './services/service-feedback.service';
 import { TroubleshootingService } from './services/troubleshooting.service';
 
@@ -225,7 +236,10 @@ function toKind(segment: string): MovementKind {
 
 @Controller('after-sales/analytics')
 export class AfterSalesAnalyticsController {
-  constructor(private readonly analytics: ServiceAnalyticsService) {}
+  constructor(
+    private readonly analytics: ServiceAnalyticsService,
+    private readonly reports_: ServiceReportsService,
+  ) {}
 
   @Get('technicians')
   technicians() {
@@ -237,9 +251,86 @@ export class AfterSalesAnalyticsController {
     return this.analytics.getFtfRecords();
   }
 
+  /** Dashboard over the last `months` calendar months (1-24, default 6). */
+  @Get('dashboard')
+  dashboard(@Query('months') months?: string) {
+    return this.analytics.getDashboard(months ? Number(months) : 6);
+  }
+
+  @Get('report-templates')
+  reportTemplates() {
+    return this.reports_.templates();
+  }
+
+  /** Preview a template's dataset for a period. */
+  @Get('reports/data')
+  async reportData(@Query('template') template: string, @Query('from') from?: string, @Query('to') to?: string) {
+    const p = this.reports_.period(from, to);
+    return this.reports_.build(template, p.from, p.to);
+  }
+
+  /** Download a template for a period as PDF, Excel or CSV. */
+  @Get('reports/download')
+  async reportDownload(
+    @Query('template') template: string,
+    @Query('format') format: string,
+    @Res({ passthrough: true }) res: Response,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    const p = this.reports_.period(from, to);
+    const out = await this.reports_.render(template, p.from, p.to, format);
+    return this.file(res, out.def.title, out.format, out.buffer);
+  }
+
   @Get('reports')
   reports() {
-    return this.analytics.getScheduledReports();
+    return this.reports_.list();
+  }
+
+  @Post('reports')
+  createReport(@Body() body: CreateReportScheduleDto, @Req() req: any) {
+    return this.reports_.create(body, req.user?.username ?? req.user?.id ?? null);
+  }
+
+  @Get('reports/:id')
+  report(@Param('id', ParseUUIDPipe) id: string) {
+    return this.reports_.get(id);
+  }
+
+  @Put('reports/:id')
+  updateReport(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateReportScheduleDto) {
+    return this.reports_.update(id, body);
+  }
+
+  @Delete('reports/:id')
+  deleteReport(@Param('id', ParseUUIDPipe) id: string) {
+    return this.reports_.remove(id);
+  }
+
+  @Post('reports/:id/duplicate')
+  duplicateReport(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
+    return this.reports_.duplicate(id, req.user?.username ?? req.user?.id ?? null);
+  }
+
+  /** Run a saved report now and email it to its recipients. */
+  @Post('reports/:id/run')
+  runReport(@Param('id', ParseUUIDPipe) id: string) {
+    return this.reports_.run(id);
+  }
+
+  @Get('reports/:id/download')
+  async downloadReport(@Param('id', ParseUUIDPipe) id: string, @Res({ passthrough: true }) res: Response) {
+    const out = await this.reports_.download(id);
+    return this.file(res, out.schedule.name, out.format, out.buffer);
+  }
+
+  private file(res: Response, title: string, format: ReportFormat, buffer: Buffer) {
+    res.set({
+      'Content-Type': contentTypeFor(format),
+      'Content-Disposition': `attachment; filename="${safeFileName(title)}.${fileExtensionFor(format)}"`,
+    });
+    return new StreamableFile(buffer);
   }
 }
 
