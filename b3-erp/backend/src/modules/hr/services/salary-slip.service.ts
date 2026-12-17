@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SalarySlip } from '../entities/salary-slip.entity';
+import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
+import { Payroll, PayrollStatus } from '../entities/payroll.entity';
 
 /** Query keys the list may filter on (never interpolate arbitrary keys into SQL). */
 const FILTERABLE = new Set(['payrollId', 'employeeId', 'employeeCode', 'month', 'year', 'status', 'department']);
@@ -13,7 +14,27 @@ export class SalarySlipService {
     private readonly repository: Repository<SalarySlip>,
   ) {}
 
+  /**
+   * A slip can be changed only while its run is processed and not yet
+   * verified; from verification on, the run's approval, ledger posting and
+   * payment rely on the slips as they are.
+   */
+  private async assertEditable(payrollId: string | null | undefined, slipStatus?: string): Promise<void> {
+    if (slipStatus === SalarySlipStatus.PAID || slipStatus === SalarySlipStatus.CANCELLED) {
+      throw new BadRequestException(`A ${String(slipStatus).toLowerCase()} salary slip cannot be changed`);
+    }
+    if (!payrollId) return;
+    const payroll = await this.repository.manager.findOne(Payroll, { where: { id: payrollId } });
+    if (!payroll) throw new BadRequestException('Payroll not found');
+    if (payroll.status !== PayrollStatus.PROCESSED) {
+      throw new BadRequestException(
+        `The slips of a ${payroll.status.toLowerCase()} payroll cannot be changed; send the run back to draft to recompute them`,
+      );
+    }
+  }
+
   async create(createDto: any): Promise<any> {
+    await this.assertEditable(createDto?.payrollId);
     const entity = this.repository.create(createDto);
     return await this.repository.save(entity);
   }
@@ -43,12 +64,21 @@ export class SalarySlipService {
 
   async update(id: string, updateDto: any): Promise<any> {
     const entity = await this.findOne(id);
-    Object.assign(entity, updateDto);
+    await this.assertEditable(entity.payrollId, entity.status);
+    if (updateDto?.payrollId !== undefined && updateDto.payrollId !== entity.payrollId) {
+      throw new BadRequestException('A salary slip cannot move to another payroll');
+    }
+    if ([SalarySlipStatus.PAID, SalarySlipStatus.CANCELLED].includes(updateDto?.status)) {
+      throw new BadRequestException('Slips are paid or cancelled with their payroll run');
+    }
+    const { isPaid, paidAt, paymentReferenceNumber, ...rest } = updateDto ?? {};
+    Object.assign(entity, rest);
     return await this.repository.save(entity);
   }
 
   async remove(id: string): Promise<void> {
     const entity = await this.findOne(id);
+    await this.assertEditable(entity.payrollId, entity.status);
     await this.repository.remove(entity);
   }
 }
