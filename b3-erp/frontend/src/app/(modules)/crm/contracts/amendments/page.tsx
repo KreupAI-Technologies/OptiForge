@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Search, Eye, Edit, CheckCircle, XCircle, Clock, AlertCircle, FileText, DollarSign, Calendar, User, Building2, TrendingUp, TrendingDown } from 'lucide-react';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 import { crmService, asArray } from '@/services/crm.service';
 
 interface ContractAmendment {
@@ -39,9 +40,81 @@ interface ContractAmendment {
   notes: string;
 }
 
+const toAmendment = (a: any): ContractAmendment => ({
+    id: String(a?.id ?? ''),
+    amendmentNumber: a?.amendmentNumber ?? '',
+    contractNumber: a?.contractNumber ?? '',
+    contractTitle: a?.contractTitle ?? '',
+    customer: a?.customer ?? '',
+    customerCompany: a?.customerCompany ?? '',
+    amendmentType: (a?.amendmentType ?? 'value_change') as ContractAmendment['amendmentType'],
+    status: (a?.status ?? 'draft') as ContractAmendment['status'],
+    description: a?.description ?? '',
+    originalValue: a?.originalValue != null ? Number(a.originalValue) : undefined,
+    newValue: a?.newValue != null ? Number(a.newValue) : undefined,
+    valueImpact: a?.valueImpact != null ? Number(a.valueImpact) : undefined,
+    originalEndDate: a?.originalEndDate ?? undefined,
+    newEndDate: a?.newEndDate ?? undefined,
+    effectiveDate: a?.effectiveDate ?? '',
+    requestedDate: a?.requestedDate ?? '',
+    approvedDate: a?.approvedDate ?? undefined,
+    executedDate: a?.executedDate ?? undefined,
+    requestedBy: a?.requestedBy ?? '',
+    approverName: a?.approverName ?? undefined,
+    assignedTo: a?.assignedTo ?? '',
+    priority: (a?.priority ?? 'medium') as ContractAmendment['priority'],
+    reason: a?.reason ?? '',
+    impactedClauses: Array.isArray(a?.impactedClauses) ? a.impactedClauses : [],
+    requiresLegalReview: Boolean(a?.requiresLegalReview),
+    requiresCustomerApproval: Boolean(a?.requiresCustomerApproval),
+    customerApprovalStatus: a?.customerApprovalStatus ?? undefined,
+    internalApprovalStatus: a?.internalApprovalStatus ?? undefined,
+    tags: Array.isArray(a?.tags) ? a.tags : [],
+    attachments: Number(a?.attachments ?? 0),
+    notes: a?.notes ?? '',
+});
+
+const AMENDMENT_FIELDS: FieldDef[] = [
+  { key: 'amendmentNumber', label: 'Amendment number' },
+  { key: 'contractNumber', label: 'Contract number' },
+  { key: 'contractTitle', label: 'Contract title', wide: true },
+  { key: 'customer', label: 'Customer contact' },
+  { key: 'customerCompany', label: 'Customer company' },
+  {
+    key: 'amendmentType',
+    label: 'Type',
+    type: 'select',
+    required: true,
+    options: ['value_change', 'scope_change', 'term_extension', 'term_reduction', 'pricing_adjustment', 'service_modification'],
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    type: 'select',
+    required: true,
+    options: ['draft', 'pending_review', 'pending_approval', 'approved', 'rejected', 'executed'],
+  },
+  { key: 'priority', label: 'Priority', type: 'select', required: true, options: ['low', 'medium', 'high', 'critical'] },
+  { key: 'assignedTo', label: 'Assigned to' },
+  { key: 'originalValue', label: 'Original value', type: 'number' },
+  { key: 'newValue', label: 'New value', type: 'number' },
+  { key: 'originalEndDate', label: 'Original end date', type: 'date' },
+  { key: 'newEndDate', label: 'New end date', type: 'date' },
+  { key: 'effectiveDate', label: 'Effective date', type: 'date' },
+  { key: 'requestedBy', label: 'Requested by' },
+  { key: 'description', label: 'Description', type: 'textarea', wide: true },
+  { key: 'reason', label: 'Reason', type: 'textarea', wide: true },
+  { key: 'impactedClauses', label: 'Impacted clauses (comma separated)', type: 'tags', wide: true },
+  { key: 'requiresLegalReview', label: 'Requires legal review', type: 'checkbox' },
+  { key: 'requiresCustomerApproval', label: 'Requires customer approval', type: 'checkbox' },
+  { key: 'tags', label: 'Tags', type: 'tags' },
+  { key: 'notes', label: 'Notes', type: 'textarea', wide: true },
+];
+
 export default function ContractAmendmentsPage() {
   const router = useRouter();
   const [amendments, setAmendments] = useState<ContractAmendment[]>([]);
+  const [dialog, setDialog] = useState<{ amendment: ContractAmendment; mode: 'view' | 'edit' } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,39 +124,7 @@ export default function ContractAmendmentsPage() {
         if (!active) return;
         const rows = asArray<any>(data);
         setAmendments(
-          rows.map((a: any) => ({
-            id: String(a?.id ?? ''),
-            amendmentNumber: a?.amendmentNumber ?? '',
-            contractNumber: a?.contractNumber ?? '',
-            contractTitle: a?.contractTitle ?? '',
-            customer: a?.customer ?? '',
-            customerCompany: a?.customerCompany ?? '',
-            amendmentType: (a?.amendmentType ?? 'value_change') as ContractAmendment['amendmentType'],
-            status: (a?.status ?? 'draft') as ContractAmendment['status'],
-            description: a?.description ?? '',
-            originalValue: a?.originalValue != null ? Number(a.originalValue) : undefined,
-            newValue: a?.newValue != null ? Number(a.newValue) : undefined,
-            valueImpact: a?.valueImpact != null ? Number(a.valueImpact) : undefined,
-            originalEndDate: a?.originalEndDate ?? undefined,
-            newEndDate: a?.newEndDate ?? undefined,
-            effectiveDate: a?.effectiveDate ?? '',
-            requestedDate: a?.requestedDate ?? '',
-            approvedDate: a?.approvedDate ?? undefined,
-            executedDate: a?.executedDate ?? undefined,
-            requestedBy: a?.requestedBy ?? '',
-            approverName: a?.approverName ?? undefined,
-            assignedTo: a?.assignedTo ?? '',
-            priority: (a?.priority ?? 'medium') as ContractAmendment['priority'],
-            reason: a?.reason ?? '',
-            impactedClauses: Array.isArray(a?.impactedClauses) ? a.impactedClauses : [],
-            requiresLegalReview: Boolean(a?.requiresLegalReview),
-            requiresCustomerApproval: Boolean(a?.requiresCustomerApproval),
-            customerApprovalStatus: a?.customerApprovalStatus ?? undefined,
-            internalApprovalStatus: a?.internalApprovalStatus ?? undefined,
-            tags: Array.isArray(a?.tags) ? a.tags : [],
-            attachments: Number(a?.attachments ?? 0),
-            notes: a?.notes ?? '',
-          })),
+          rows.map(toAmendment),
         );
       } catch (err) {
         console.error('Failed to load amendments', err);
@@ -310,11 +351,19 @@ export default function ContractAmendmentsPage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm">
+                <button
+                  type="button"
+                  onClick={() => setDialog({ amendment, mode: 'view' })}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
+                >
                   <Eye className="w-4 h-4" />
                   <span>View</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm">
+                <button
+                  type="button"
+                  onClick={() => setDialog({ amendment, mode: 'edit' })}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg text-sm"
+                >
                   <Edit className="w-4 h-4" />
                   <span>Edit</span>
                 </button>
@@ -498,6 +547,28 @@ export default function ContractAmendmentsPage() {
           <h3 className="text-lg font-medium text-gray-900 mb-2">No amendments found</h3>
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
+      )}
+      {dialog && (
+        <RecordFormDialog
+          title={`Amendment ${dialog.amendment.amendmentNumber || ''}`.trim()}
+          subtitle={dialog.amendment.contractTitle}
+          fields={AMENDMENT_FIELDS}
+          initial={dialog.amendment}
+          mode={dialog.mode}
+          wide
+          onClose={() => setDialog(null)}
+          onSave={async (values) => {
+            const original = values.originalValue as number | null;
+            const next = values.newValue as number | null;
+            const payload = {
+              ...values,
+              valueImpact: original !== null && next !== null ? next - original : null,
+            };
+            const saved = await crmService.contractAmendments.update(dialog.amendment.id, payload);
+            setAmendments((prev) => prev.map((x) => (x.id === dialog.amendment.id ? toAmendment(saved) : x)));
+            setDialog(null);
+          }}
+        />
       )}
     </div>
   );

@@ -11,7 +11,17 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * stored jobs over (statuses en_route/on_site/awaiting_parts -> dispatched /
  * in_progress; P1..P4 -> critical..low). Documents without a company stay
  * behind (companyId is required).
+ *
+ * The work description, costs (parts, labour, travel, other, total), parts
+ * consumed, the customer sign-off and the latest submitted service report
+ * (after-sales.service-reports, kept whole in jobReport) are carried over.
+ * The source documents are left in app_documents as an archive: nothing reads
+ * them any more, and dropping them would lose any field not mapped here.
+ * (Databases that ran an earlier revision of this migration had them deleted.)
  */
+const num = (e: string) => `CASE WHEN (${e}) ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN (${e})::numeric END`;
+const rep = (k: string) => `r.data->>'${k}'`;
+
 export class FieldServiceJobsTable1797470000000 implements MigrationInterface {
   name = 'FieldServiceJobsTable1797470000000';
 
@@ -60,6 +70,8 @@ export class FieldServiceJobsTable1797470000000 implements MigrationInterface {
         "serviceAddress", "siteContactPerson", "siteContactPhone", "serialNumber", "productName",
         "technicianId", "technicianName", "scheduledDate", "scheduledTimeSlot", "estimatedDuration", "priority",
         "dispatchedAt", "actualStartTime", "actualEndTime", "workDescription", "workPerformed",
+        "partsUsed", "partsCost", "laborHours", "laborCost", "travelDistance", "otherCharges", "totalCost",
+        "customerSignature", "signoffDate", "jobReport", "firstTimeFix", "followUpRequired",
         "status", "completionNotes", "cancellationReason", "isBillable", "customerRating", "customerFeedback",
         "createdBy", "companyId", "createdAt", "updatedAt"
       )
@@ -90,7 +102,26 @@ export class FieldServiceJobsTable1797470000000 implements MigrationInterface {
         (d.data->>'actualStartTime')::timestamp,
         (d.data->>'actualEndTime')::timestamp,
         d.data->>'problemDescription',
-        NULLIF(d.data->>'workPerformed', ''),
+        COALESCE(NULLIF(d.data->>'workPerformed', ''), NULLIF(d.data#>>'{serviceReport,workPerformed}', ''),
+          NULLIF(${rep('workDescription')}, ''), NULLIF(d.data->>'workSummary', '')),
+        CASE WHEN jsonb_typeof(d.data->'partsUsed') = 'array' THEN (
+          SELECT jsonb_agg(jsonb_build_object(
+            'partNumber', p->>'partId',
+            'description', COALESCE(p->>'partName', p->>'partId', 'Part'),
+            'quantity', COALESCE(${num("p->>'quantity'")}, 1),
+            'unitPrice', COALESCE(${num("p->>'cost'")}, 0)))
+          FROM jsonb_array_elements(d.data->'partsUsed') p) END,
+        COALESCE(${num("d.data->>'partsCost'")}, ${num(rep('partsCost'))}),
+        COALESCE(${num("d.data->>'laborHours'")}, ${num(rep('laborHours'))}),
+        COALESCE(${num("d.data->>'laborCost'")}, ${num(rep('laborCost'))}),
+        ${num("d.data->>'travelDistance'")},
+        COALESCE(${num("d.data->>'otherCosts'")}, ${num(rep('otherCosts'))}),
+        COALESCE(${num("d.data->>'totalCost'")}, ${num(rep('totalCost'))}),
+        NULLIF(${rep('customerSignature')}, ''),
+        CASE WHEN NULLIF(${rep('customerSignature')}, '') IS NOT NULL THEN (${rep('signedDate')})::timestamp END,
+        r.data::text,
+        (d.data->>'firstTimeFix')::boolean,
+        COALESCE((d.data->>'followUpRequired')::boolean, false),
         CASE d.data->>'status'
           WHEN 'dispatched' THEN 'dispatched' WHEN 'en_route' THEN 'dispatched'
           WHEN 'on_site' THEN 'in_progress' WHEN 'in_progress' THEN 'in_progress'
@@ -108,15 +139,18 @@ export class FieldServiceJobsTable1797470000000 implements MigrationInterface {
         d."createdAt",
         d."updatedAt"
       FROM "app_documents" d
+      LEFT JOIN LATERAL (
+        SELECT sr.data FROM "app_documents" sr
+        WHERE sr."collection" = 'after-sales.service-reports' AND sr."companyId" = d."companyId"
+          AND sr.data->>'fieldServiceJobId' IN (d."docId", d.data->>'id')
+        ORDER BY sr."createdAt" DESC LIMIT 1
+      ) r ON true
       WHERE d."collection" = 'after-sales.field-service-jobs'
         AND d."companyId" IS NOT NULL
         AND NOT EXISTS (
           SELECT 1 FROM "field_service_jobs" j
           WHERE j."companyId" = d."companyId" AND j."jobNumber" = COALESCE(d.data->>'jobNumber', d."docId")
         )`);
-    await q.query(
-      `DELETE FROM "app_documents" WHERE "collection" IN ('after-sales.field-service-jobs', 'after-sales.service-reports') AND "companyId" IS NOT NULL`,
-    );
   }
 
   public async down(q: QueryRunner): Promise<void> {

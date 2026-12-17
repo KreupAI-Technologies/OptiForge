@@ -12,6 +12,7 @@ import {
     HttpStatus,
 } from '@nestjs/common';
 import { CrmMastersService } from './crm-masters.service';
+import { ArticleFeedbackDto } from './dto/knowledge-article.dto';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 // Default company ID for development
@@ -456,7 +457,7 @@ export class CrmMastersController {
     }
 
     @Post('knowledge-articles/:id/helpful')
-    async markArticleHelpful(@Param('id') id: string, @Body() data: { helpful: boolean }) {
+    async markArticleHelpful(@Param('id') id: string, @Body() data: ArticleFeedbackDto) {
         return this.crmMastersService.markArticleHelpful(id, data.helpful);
     }
 

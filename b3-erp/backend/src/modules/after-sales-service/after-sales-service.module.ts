@@ -40,6 +40,9 @@ import { ServiceFeedbackService } from './services/service-feedback.service';
 import { PartsMovementService } from './services/parts-movement.service';
 import { PartsRequisitionService } from './services/parts-requisition.service';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
+import { ServiceReportsService } from './services/service-reports.service';
+import { ReportSchedule } from './entities/report-schedule.entity';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { TroubleshootingService } from './services/troubleshooting.service';
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
 
@@ -86,6 +89,8 @@ import { AfterSalesController } from './after-sales.controller';
 @Module({
   imports: [
     PrismaModule,
+    // EmailService: scheduled after-sales reports are emailed to their recipients.
+    NotificationsModule,
     // Service billing raises draft sales invoices through Finance's InvoiceService.
     forwardRef(() => FinanceModule),
     TypeOrmModule.forFeature([
@@ -112,6 +117,7 @@ import { AfterSalesController } from './after-sales.controller';
       // Read-only: customer details for new service requests.
       CrmCustomer,
       KnowledgeVote,
+      ReportSchedule,
       // Manual files live in the attachments store.
       Attachment,
     ]),
@@ -148,6 +154,7 @@ import { AfterSalesController } from './after-sales.controller';
     PartsMovementService,
     PartsRequisitionService,
     ServiceAnalyticsService,
+    ServiceReportsService,
     TroubleshootingService,
     AfterSalesOverviewService,
     ServiceTypeSeederService,

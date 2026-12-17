@@ -48,7 +48,8 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
   }, [existing]);
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const opt = (v: string) => v.trim() || undefined;
+  // On an edit a cleared field is sent as null (the API leaves omitted fields unchanged).
+  const opt = (v: string) => v.trim() || (existing ? null : undefined);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +76,7 @@ export function InstallationForm({ existing }: { existing?: Installation }) {
       siteContactPhone: opt(f.siteContactPhone),
       salesOrderNumber: opt(f.salesOrderNumber),
       requestedDate: opt(f.requestedDate),
-      estimatedDuration: f.estimatedHours ? Math.round(Number(f.estimatedHours) * 60) : undefined,
+      estimatedDuration: f.estimatedHours ? Math.round(Number(f.estimatedHours) * 60) : existing ? null : undefined,
       remarks: opt(f.remarks),
       equipmentItems,
     };

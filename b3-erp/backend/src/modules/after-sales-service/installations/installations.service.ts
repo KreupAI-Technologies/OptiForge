@@ -41,6 +41,24 @@ const items = (list: InstallationItemDto[]): InstallationItem[] =>
     warrantyId: null,
   }));
 
+/**
+ * One line per installed unit: a line of three ovens becomes three lines of
+ * one, so every unit gets its own serial number and warranty. Deterministic,
+ * so line indexes shown once the job is under way match the ones completion
+ * takes serials by. A serial already on a multi-unit line stays on its first unit.
+ */
+export const perUnit = (list: InstallationItem[]): InstallationItem[] =>
+  list.flatMap((i) =>
+    i.quantity > 1
+      ? Array.from({ length: i.quantity }, (_, n) => ({
+          ...i,
+          quantity: 1,
+          serialNumber: n === 0 ? i.serialNumber ?? null : null,
+          warrantyId: n === 0 ? i.warrantyId ?? null : null,
+        }))
+      : [{ ...i }],
+  );
+
 @Injectable()
 export class InstallationsService {
   constructor(
@@ -213,14 +231,20 @@ export class InstallationsService {
   async complete(id: string, dto: CompleteInstallationDto) {
     const row = await this.load(id);
     this.expect(row, ['in_progress'], 'completed');
-    const next = row.equipmentItems.map((i) => ({ ...i }));
+    const next = perUnit(row.equipmentItems);
     for (const s of dto.serials ?? []) {
       if (!next[s.index]) throw new BadRequestException(`No equipment line ${s.index + 1}`);
       next[s.index].serialNumber = s.serialNumber.trim();
     }
     const missingSerial = next.findIndex((i) => !i.serialNumber);
     if (missingSerial >= 0) {
-      throw new BadRequestException(`Enter the serial number for ${next[missingSerial].productName}`);
+      throw new BadRequestException(`Enter the serial number for ${next[missingSerial].productName} (unit ${missingSerial + 1})`);
+    }
+    const seen = new Set<string>();
+    for (const i of next) {
+      const key = i.serialNumber!.toUpperCase();
+      if (seen.has(key)) throw new BadRequestException(`Serial number ${i.serialNumber} is entered twice`);
+      seen.add(key);
     }
     const steps = row.stepsDone ?? [];
     if (!steps.includes('functional_test') || !steps.includes('safety_test')) {
@@ -249,7 +273,7 @@ export class InstallationsService {
     if (dto.registerWarranties) {
       const installed = row.actualEndDate ?? new Date();
       const date = installed.toISOString();
-      const next = row.equipmentItems.map((i) => ({ ...i }));
+      const next = perUnit(row.equipmentItems);
       for (const item of next) {
         if (!item.serialNumber || item.warrantyId) continue;
         try {
@@ -393,6 +417,8 @@ export class InstallationsService {
     const today = startOfDay(new Date());
     return {
       ...r,
+      // Once under way, equipment is shown per unit (each takes its own serial and warranty).
+      equipmentItems: EDITABLE.includes(r.status) ? r.equipmentItems : perUnit(r.equipmentItems ?? []),
       overdue: r.status === 'scheduled' && !!r.scheduledDate && r.scheduledDate < today,
       siteReady: !!r.siteSurvey?.ready,
     };

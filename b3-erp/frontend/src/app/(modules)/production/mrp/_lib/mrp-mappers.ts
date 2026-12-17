@@ -79,8 +79,11 @@ export function mapShortage(s: any) {
 }
 
 export function buildPurchaseSuggestions(plannedOrders: any[], requirements: MappedRequirement[]) {
+  // Only purchase planned orders go to procurement: manufactured and transfer
+  // components get production/transfer orders, customer-provided ones none.
+  // Requirements stand in only for runs that wrote no planned orders at all.
   const purchases = (plannedOrders ?? []).filter((p) => (p?.orderType ?? 'purchase') === 'purchase');
-  if (purchases.length > 0) {
+  if ((plannedOrders ?? []).length > 0) {
     return purchases.map((p) => {
       const qty = num(p?.quantity);
       const cost = num(p?.estimatedCost);

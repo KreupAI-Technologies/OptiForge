@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import {
   Injectable,
   NotFoundException,
@@ -182,10 +183,15 @@ export class BOMService {
     });
     const saved = await this.bomRepository.save(copy);
     if (items?.length) {
+      // Child lines point at their parent line by id: give every copied line
+      // its new id up front and point the children at the copies, not at the
+      // source BOM's lines.
+      const newIds = new Map(items.map((it) => [it.id, randomUUID()]));
       await this.bomItemRepository.save(
         items.map((it) => {
-          const { id: _iid, bom: _b, createdAt: _ic, updatedAt: _iu, ...line } = it;
-          return this.bomItemRepository.create({ ...line, bomId: saved.id });
+          const { id: iid, bom: _b, createdAt: _ic, updatedAt: _iu, ...line } = it;
+          const parentItemId = line.parentItemId ? newIds.get(line.parentItemId) ?? line.parentItemId : line.parentItemId;
+          return this.bomItemRepository.create({ ...line, id: newIds.get(iid), parentItemId, bomId: saved.id });
         }),
       );
     }

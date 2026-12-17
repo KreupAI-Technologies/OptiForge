@@ -1,281 +1,225 @@
 'use client'
 
-import { useState } from 'react'
-import { Sparkles, Copy, ThumbsUp, ThumbsDown, RefreshCw, MessageSquare, Zap, TrendingUp } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Sparkles, Copy, ThumbsUp, ThumbsDown, RefreshCw, MessageSquare, Send, BookOpen, Loader2 } from 'lucide-react'
+import {
+  supportAutomation,
+  type ResponseTemplateRecord,
+  type SuggestedReply,
+} from '@/services/support-automation.service'
+import { TicketPicker, errorText } from '@/components/support/automation/AutomationWidgets'
 
 export type ResponseTone = 'professional' | 'friendly' | 'empathetic' | 'technical' | 'concise';
-export type ResponseQuality = 'excellent' | 'good' | 'needs-improvement';
 
-export interface AIResponse {
-  id: string;
-  ticketSubject: string;
-  generatedResponse: string;
-  tone: ResponseTone;
-  confidence: number;
-  quality: ResponseQuality;
-  usageCount: number;
-  feedbackScore: number;
-}
+const TONES: ResponseTone[] = ['professional', 'friendly', 'empathetic', 'technical', 'concise']
 
+/**
+ * Suggested replies: drafts a reply to an open ticket from the best-matching
+ * active response template and related published knowledge-base articles,
+ * lets the agent edit and send it to the customer, and records whether the
+ * template helped.
+ */
 export default function AIAssistedResponses() {
-  const [selectedTone, setSelectedTone] = useState<ResponseTone>('professional');
-  const [generating, setGenerating] = useState(false);
+  const [ticketId, setTicketId] = useState('')
+  const [selectedTone, setSelectedTone] = useState<ResponseTone>('professional')
+  const [generating, setGenerating] = useState(false)
+  const [suggestion, setSuggestion] = useState<SuggestedReply | null>(null)
+  const [draft, setDraft] = useState('')
+  const [templateId, setTemplateId] = useState<string | undefined>()
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+  const [rated, setRated] = useState<boolean | null>(null)
 
-  const [aiResponses] = useState<AIResponse[]>([
-    {
-      id: 'AI-RESP-001',
-      ticketSubject: 'Unable to log in to account',
-      generatedResponse: 'Thank you for reaching out. I understand you\'re experiencing login issues. Let me help you resolve this. First, please try clearing your browser cache and cookies, then attempt to log in again. If the issue persists, click on "Forgot Password" to reset your credentials. I\'m here to assist if you need further help.',
-      tone: 'empathetic',
-      confidence: 95,
-      quality: 'excellent',
-      usageCount: 234,
-      feedbackScore: 4.8
-    },
-    {
-      id: 'AI-RESP-002',
-      ticketSubject: 'API rate limit exceeded',
-      generatedResponse: 'Your account has reached the API rate limit of 1000 requests per hour. The limit will reset at the top of the next hour. To avoid this in the future, implement exponential backoff in your API client or consider upgrading to a higher tier plan for increased limits.',
-      tone: 'technical',
-      confidence: 98,
-      quality: 'excellent',
-      usageCount: 156,
-      feedbackScore: 4.9
-    },
-    {
-      id: 'AI-RESP-003',
-      ticketSubject: 'Billing question about recent charge',
-      generatedResponse: 'Hi there! I\'d be happy to help clarify your billing. The recent charge of $99.00 is for your Premium Plan renewal on January 15th. This includes unlimited users, priority support, and advanced analytics. Would you like me to send you a detailed invoice or help with anything else?',
-      tone: 'friendly',
-      confidence: 92,
-      quality: 'good',
-      usageCount: 189,
-      feedbackScore: 4.6
+  const [templates, setTemplates] = useState<ResponseTemplateRecord[] | null>(null)
+  const [templatesError, setTemplatesError] = useState<string | null>(null)
+
+  useEffect(() => {
+    supportAutomation.templates.list()
+      .then(rows => setTemplates(rows.filter(t => t.active).sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0))))
+      .catch(e => { setTemplatesError(errorText(e, 'Could not load templates')); setTemplates([]) })
+  }, [])
+
+  const generate = async () => {
+    if (!ticketId) return
+    setGenerating(true)
+    setError(null)
+    setNotice(null)
+    setRated(null)
+    try {
+      const s = await supportAutomation.suggestReply(ticketId, selectedTone)
+      setSuggestion(s)
+      setDraft(s.response)
+      setTemplateId(s.template?.id)
+    } catch (e) {
+      setError(errorText(e, 'Could not draft a reply'))
+    } finally {
+      setGenerating(false)
     }
-  ]);
+  }
 
-  const handleGenerate = () => {
-    setGenerating(true);
-    setTimeout(() => setGenerating(false), 2000);
-  };
+  const applyTemplate = (t: ResponseTemplateRecord) => {
+    setDraft(t.body ?? '')
+    setTemplateId(t.id)
+    setRated(null)
+    setNotice(`Loaded "${t.name}" into the draft.`)
+  }
 
-  const getToneColor = (tone: ResponseTone) => {
-    const colors = {
-      professional: 'bg-blue-100 text-blue-700',
-      friendly: 'bg-green-100 text-green-700',
-      empathetic: 'bg-purple-100 text-purple-700',
-      technical: 'bg-indigo-100 text-indigo-700',
-      concise: 'bg-gray-100 text-gray-700'
-    };
-    return colors[tone];
-  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(draft)
+      setNotice('Copied to the clipboard.')
+    } catch {
+      setError('The browser did not allow copying.')
+    }
+  }
 
-  const getQualityColor = (quality: ResponseQuality) => {
-    const colors = {
-      'excellent': 'text-green-600',
-      'good': 'text-blue-600',
-      'needs-improvement': 'text-yellow-600'
-    };
-    return colors[quality];
-  };
+  const rate = async (helpful: boolean) => {
+    if (!templateId) return
+    setError(null)
+    try {
+      await supportAutomation.templateFeedback(templateId, helpful)
+      setRated(helpful)
+    } catch (e) {
+      setError(errorText(e, 'Could not record feedback'))
+    }
+  }
+
+  const send = async () => {
+    if (!ticketId || !draft.trim()) return
+    setSending(true)
+    setError(null)
+    try {
+      await supportAutomation.sendReply(ticketId, draft, templateId)
+      setNotice(`Reply sent on ${suggestion?.ticketNumber ?? 'the ticket'}.`)
+    } catch (e) {
+      setError(errorText(e, 'Could not send the reply'))
+    } finally {
+      setSending(false)
+    }
+  }
 
   return (
     <div className="space-y-3">
       <div className="bg-white shadow-lg p-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-              <Sparkles className="h-8 w-8 text-purple-600" />
-              AI-Assisted Responses
-            </h2>
-            <p className="text-gray-600 mt-1">Generate contextual responses with AI-powered suggestions</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Zap className="h-5 w-5 text-yellow-500" />
-            <span className="text-sm text-gray-600">GPT-4 Powered</span>
-          </div>
-        </div>
+        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+          <Sparkles className="h-8 w-8 text-purple-600" />
+          Suggested Replies
+        </h2>
+        <p className="text-gray-600 mt-1">Drafts a reply from your best-matching response template and knowledge-base articles</p>
       </div>
 
-      {/* Response Generator */}
       <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-6 bg-gradient-to-r from-purple-50 to-pink-50 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Generate Response</h3>
-
-          <div className="space-y-2">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Ticket Subject</label>
-              <input
-                type="text"
-                placeholder="Enter ticket subject or description..."
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                defaultValue="Customer requesting refund for duplicate charge"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Response Tone</label>
-              <div className="flex flex-wrap gap-2">
-                {(['professional', 'friendly', 'empathetic', 'technical', 'concise'] as ResponseTone[]).map((tone) => (
-                  <button
-                    key={tone}
-                    onClick={() => setSelectedTone(tone)}
-                    className={`px-4 py-2 rounded-lg capitalize transition-colors ${
-                      selectedTone === tone
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    {tone}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              onClick={handleGenerate}
-              disabled={generating}
-              className="w-full px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {generating ? (
-                <>
-                  <RefreshCw className="h-5 w-5 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-5 w-5" />
-                  Generate AI Response
-                </>
-              )}
-            </button>
+        <div className="p-6 bg-gradient-to-r from-purple-50 to-pink-50 border-b border-gray-200 space-y-2">
+          <h3 className="text-lg font-semibold text-gray-900">Draft a Reply</h3>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Ticket</label>
+            <TicketPicker value={ticketId} onChange={id => { setTicketId(id); setSuggestion(null); setDraft(''); setTemplateId(undefined) }} />
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Tone</label>
+            <div className="flex flex-wrap gap-2">
+              {TONES.map(tone => (
+                <button
+                  key={tone}
+                  onClick={() => setSelectedTone(tone)}
+                  className={`px-4 py-2 rounded-lg capitalize transition-colors ${
+                    selectedTone === tone ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  {tone}
+                </button>
+              ))}
+            </div>
+          </div>
+          <button
+            onClick={generate}
+            disabled={generating || !ticketId}
+            className="w-full px-3 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 flex items-center justify-center gap-2"
+          >
+            {generating ? <><RefreshCw className="h-5 w-5 animate-spin" /> Drafting…</> : <><Sparkles className="h-5 w-5" /> Draft Reply</>}
+          </button>
         </div>
 
-        <div className="p-6 bg-white">
-          <div className="flex items-center justify-between mb-3">
+        <div className="p-6 bg-white space-y-3">
+          {error && <div className="rounded border border-red-200 bg-red-50 p-2 text-sm text-red-700">{error}</div>}
+          {notice && <div className="rounded border border-green-200 bg-green-50 p-2 text-sm text-green-700">{notice}</div>}
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-5 w-5 text-gray-600" />
-              <span className="font-medium text-gray-900">Generated Response</span>
-              <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded font-medium">
-                95% Confidence
-              </span>
+              <span className="font-medium text-gray-900">Draft</span>
+              {suggestion && (
+                <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded font-medium">
+                  {suggestion.template ? `Template match ${suggestion.confidence}%` : 'No template matched'}
+                </span>
+              )}
             </div>
             <div className="flex gap-2">
-              <button className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1">
-                <Copy className="h-4 w-4" />
-                Copy
+              <button onClick={copy} disabled={!draft} className="px-3 py-1 text-gray-700 hover:bg-gray-100 rounded flex items-center gap-1 disabled:opacity-40">
+                <Copy className="h-4 w-4" /> Copy
               </button>
-              <button className="px-3 py-1 text-green-700 hover:bg-green-100 rounded flex items-center gap-1">
+              <button onClick={() => rate(true)} disabled={!templateId || rated !== null} title="The template helped" className={`px-3 py-1 rounded flex items-center gap-1 disabled:opacity-40 ${rated === true ? 'bg-green-100 text-green-700' : 'text-green-700 hover:bg-green-100'}`}>
                 <ThumbsUp className="h-4 w-4" />
               </button>
-              <button className="px-3 py-1 text-red-700 hover:bg-red-100 rounded flex items-center gap-1">
+              <button onClick={() => rate(false)} disabled={!templateId || rated !== null} title="The template did not help" className={`px-3 py-1 rounded flex items-center gap-1 disabled:opacity-40 ${rated === false ? 'bg-red-100 text-red-700' : 'text-red-700 hover:bg-red-100'}`}>
                 <ThumbsDown className="h-4 w-4" />
               </button>
             </div>
           </div>
-
-          <div className="bg-gray-50 p-3 rounded-lg border border-gray-200">
-            <p className="text-gray-900 leading-relaxed">
-              Hi there! I completely understand your concern about the duplicate charge. I sincerely apologize for any inconvenience this has caused. I've reviewed your account and confirmed that you were charged twice on January 15th for $99.00 each.
-              <br /><br />
-              I've immediately processed a full refund of $99.00 for the duplicate charge. You should see this reflected in your account within 3-5 business days. I've also added a credit of $10 to your account as a gesture of goodwill for the inconvenience.
-              <br /><br />
-              Is there anything else I can help you with today? I'm here to ensure you have the best experience possible.
-              <br /><br />
-              Best regards,<br />
-              Support Team
-            </p>
+          <textarea
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            rows={10}
+            placeholder="Choose a ticket and draft a reply, or use a template below."
+            className="w-full bg-gray-50 p-3 rounded-lg border border-gray-200 text-gray-900 leading-relaxed"
+          />
+          {suggestion && suggestion.articles.length > 0 && (
+            <div className="text-sm text-gray-600 flex items-center gap-2 flex-wrap">
+              <BookOpen className="h-4 w-4" /> Related articles:
+              {suggestion.articles.map(a => (
+                <a key={a.id} href={`/support/knowledge/view/${a.id}`} className="text-blue-600 hover:underline">{a.title}</a>
+              ))}
+            </div>
+          )}
+          <div className="flex justify-end">
+            <button onClick={send} disabled={!ticketId || !draft.trim() || sending} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Send to Customer
+            </button>
           </div>
         </div>
       </div>
 
-      {/* AI Response Library */}
       <div className="bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
         <div className="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-lg font-semibold text-gray-900">AI Response Library</h3>
-              <p className="text-sm text-gray-600 mt-1">Previously generated high-quality responses</p>
-            </div>
-            <TrendingUp className="h-6 w-6 text-blue-600" />
-          </div>
+          <h3 className="text-lg font-semibold text-gray-900">Response Templates</h3>
+          <p className="text-sm text-gray-600 mt-1">Active templates, most used first</p>
         </div>
-
         <div className="divide-y divide-gray-200">
-          {aiResponses.map((response) => (
-            <div key={response.id} className="p-6 hover:bg-gray-50 transition-colors">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <h4 className="font-semibold text-gray-900">{response.ticketSubject}</h4>
-                    <span className={`px-2 py-1 rounded text-xs font-medium ${getToneColor(response.tone)}`}>
-                      {response.tone.toUpperCase()}
-                    </span>
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
-                      {response.confidence}% Confidence
-                    </span>
-                  </div>
-                  <p className="text-sm text-gray-700 mb-3">{response.generatedResponse}</p>
-                </div>
+          {templates === null && <p className="p-6 text-sm text-gray-500 flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>}
+          {templatesError && <p className="p-6 text-sm text-red-600">{templatesError}</p>}
+          {templates && !templatesError && templates.length === 0 && (
+            <p className="p-6 text-sm text-gray-500">No active templates. Create them under Support → Automation → Responses.</p>
+          )}
+          {(templates ?? []).map(t => (
+            <div key={t.id} className="p-6 hover:bg-gray-50 transition-colors">
+              <div className="flex items-center gap-3 mb-2">
+                <h4 className="font-semibold text-gray-900">{t.name}</h4>
+                {t.category && <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{t.category}</span>}
               </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-gray-200">
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-600">Quality:</span>
-                    <span className={`font-medium ${getQualityColor(response.quality)}`}>
-                      {response.quality.replace('-', ' ').toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-600">Used:</span>
-                    <span className="font-medium text-gray-900">{response.usageCount} times</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-gray-600">Rating:</span>
-                    <span className="font-medium text-yellow-600">{response.feedbackScore} ★</span>
-                  </div>
+              <p className="text-sm text-gray-700 mb-3 whitespace-pre-wrap line-clamp-3">{t.body}</p>
+              <div className="flex items-center justify-between pt-3 border-t border-gray-200 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="text-gray-600">Used: <span className="font-medium text-gray-900">{t.usageCount} times</span></span>
+                  <span className="text-gray-600">Helpful: <span className="font-medium text-gray-900">{Number(t.effectivenessRate) > 0 ? `${Number(t.effectivenessRate).toFixed(0)}%` : 'not rated'}</span></span>
                 </div>
-
-                <div className="flex gap-2">
-                  <button className="px-3 py-1 text-blue-700 hover:bg-blue-100 rounded flex items-center gap-1">
-                    <Copy className="h-4 w-4" />
-                    Use Template
-                  </button>
-                </div>
+                <button onClick={() => applyTemplate(t)} className="px-3 py-1 text-blue-700 hover:bg-blue-100 rounded flex items-center gap-1">
+                  <Copy className="h-4 w-4" /> Use Template
+                </button>
               </div>
             </div>
           ))}
         </div>
       </div>
-
-      {/* AI Features */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-lg p-3">
-          <Sparkles className="h-8 w-8 text-purple-600 mb-3" />
-          <h4 className="font-semibold text-gray-900 mb-2">Context-Aware</h4>
-          <p className="text-sm text-gray-700">
-            AI analyzes ticket history, customer profile, and previous interactions to generate personalized responses
-          </p>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-lg p-3">
-          <Zap className="h-8 w-8 text-blue-600 mb-3" />
-          <h4 className="font-semibold text-gray-900 mb-2">Multi-Language</h4>
-          <p className="text-sm text-gray-700">
-            Automatically detects customer language and generates responses in their preferred language
-          </p>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 border border-green-200 rounded-lg p-3">
-          <TrendingUp className="h-8 w-8 text-green-600 mb-3" />
-          <h4 className="font-semibold text-gray-900 mb-2">Learning System</h4>
-          <p className="text-sm text-gray-700">
-            AI continuously learns from agent feedback and successful resolutions to improve response quality
-          </p>
-        </div>
-      </div>
     </div>
-  );
+  )
 }

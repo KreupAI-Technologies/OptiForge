@@ -22,7 +22,8 @@ function NCRByStatusContent() {
             try {
                 const raw = await fetchDomainList<any>('quality/ncr');
                 const mapped = raw.map((r: any) => ({
-                    id: r.ncrNumber ?? r.id,
+                    id: String(r.id ?? r.ncrNumber ?? ''),
+                    number: r.ncrNumber ?? r.id,
                     issue: r.title ?? r.description ?? r.issue ?? '',
                     severity: r.severity ?? '',
                     status: r.status ?? '',
@@ -90,9 +91,9 @@ function NCRByStatusContent() {
                                 <ClickableTableRow
                                     key={record.id}
                                     id={record.id}
-                                    basePath="/quality/ncr/view"
+                                    basePath="/quality/ncr"
                                 >
-                                    <td className="px-3 py-2 font-medium text-gray-900">{record.id}</td>
+                                    <td className="px-3 py-2 font-medium text-gray-900">{record.number}</td>
                                     <td className="px-3 py-2">{record.issue}</td>
                                     <td className="px-3 py-2">
                                         <Badge className={getSeverityColor(record.severity)}>

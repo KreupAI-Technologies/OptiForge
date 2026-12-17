@@ -15,7 +15,15 @@ import { ShortageRecord } from '../entities/shortage-record.entity';
 import { StockBalance } from '../../inventory/entities/stock-balance.entity';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { computeMaterialRequirements, MrpDemandOrder, shortageSeverity } from './mrp-engine';
+import { computeMaterialRequirements, MrpDemandOrder, MrpSupplyType, shortageSeverity } from './mrp-engine';
+
+/** The planned order an MRP run suggests for each kind of supply; customer-provided material gets none. */
+const PLANNED_ORDER_TYPE: Record<MrpSupplyType, PlannedOrder['orderType'] | null> = {
+  purchase: 'purchase',
+  production: 'production',
+  transfer: 'transfer',
+  customer_provided: null,
+};
 
 /** Work orders whose material is still to be issued count as MRP demand. */
 const OPEN_WORK_ORDER_STATUSES = [
@@ -105,8 +113,10 @@ export class MRPRunService {
 
   /**
    * Runs MRP: explodes the BOMs of open work orders planned to start inside
-   * the run's horizon, nets the component demand against free stock, and
-   * writes material requirements, purchase planned orders and shortage
+   * the run's horizon, nets the component demand against free stock and
+   * firmed/released planned orders, and writes material requirements,
+   * planned orders (purchase, production or transfer by the BOM line's
+   * supply type; none for customer-provided material) and shortage
    * records for this run. Unfirmed output of earlier runs is replaced.
    */
   async execute(id: string): Promise<MRPRun> {
@@ -155,6 +165,7 @@ export class MRPRunService {
                 uom: li.uom,
                 quantity: Number(li.netQuantity) || Number(li.quantity) || 0,
                 unitCost: Number(li.unitCost) || 0,
+                supplyType: li.supplyType,
               })),
           };
         });
@@ -169,7 +180,25 @@ export class MRPRunService {
           freeStock.set(b.itemId, (freeStock.get(b.itemId) ?? 0) + (Number.isFinite(free) ? free : 0));
         }
 
-        const requirements = computeMaterialRequirements(demand, freeStock);
+        // Planned orders that earlier runs' users firmed or released are kept
+        // (only unfirmed output is replaced below), so they are supply already
+        // on its way: net them, or every run suggests the same order again. A
+        // released order stops counting once it is due, when its receipt is
+        // expected to show up as stock instead.
+        const today = dateOnly(new Date());
+        const retained = componentIds.length
+          ? await manager.getRepository(PlannedOrder).find({
+              where: { itemId: In(componentIds), status: In(['firmed', 'released']) },
+            })
+          : [];
+        const scheduledReceipts = new Map<string, number>();
+        for (const po of retained) {
+          if (po.status === 'released' && po.dueDate && new Date(po.dueDate) < today) continue;
+          const qty = Number(po.quantity) || 0;
+          scheduledReceipts.set(po.itemId, (scheduledReceipts.get(po.itemId) ?? 0) + qty);
+        }
+
+        const requirements = computeMaterialRequirements(demand, freeStock, { scheduledReceipts });
 
         // Replace the unfirmed output of earlier runs.
         await manager.getRepository(MaterialRequirement).delete({ mrpRunId: Not(IsNull()) });
@@ -191,8 +220,8 @@ export class MRPRunService {
               sourceDocumentNumber: req.pegging.map((p) => p.workOrderId).join(', ').slice(0, 250) || null,
               requiredDate: req.requiredDate,
               grossRequirement: req.grossRequirement,
-              scheduledReceipts: 0,
-              projectedAvailable: req.onHand - req.grossRequirement,
+              scheduledReceipts: req.scheduledReceipts,
+              projectedAvailable: req.onHand + req.scheduledReceipts - req.grossRequirement,
               netRequirement: req.netRequirement,
               plannedOrderReceipt: req.netRequirement,
               plannedOrderRelease: req.netRequirement,
@@ -204,37 +233,40 @@ export class MRPRunService {
           );
           if (req.netRequirement <= 0) continue;
 
-          const orderNumber = await nextDocumentNumber(manager, PlannedOrder, 'orderNumber', {
-            format: (n) => `PLO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
-          });
-          await manager.getRepository(PlannedOrder).save(
-            manager.getRepository(PlannedOrder).create({
-              orderNumber,
-              mrpRunId: run.id,
-              orderType: 'purchase',
-              status: 'planned',
-              itemId: req.itemId,
-              itemCode: req.itemCode,
-              itemName: req.itemName,
-              quantity: req.netRequirement,
-              uom: req.uom || 'PCS',
-              plannedStartDate: req.requiredDate,
-              plannedEndDate: req.requiredDate,
-              dueDate: req.requiredDate,
-              demandSources: req.pegging.map((p) => ({
-                type: 'work_order' as const,
-                sourceId: p.workOrderId,
-                quantity: p.quantity,
-                dueDate: req.requiredDate.toISOString().slice(0, 10),
-              })),
-              estimatedCost: req.unitCost ? Math.round(req.unitCost * req.netRequirement * 100) / 100 : null,
-              priority: shortageSeverity(req.requiredDate) === 'critical' ? 9 : 5,
-              createdBy: who,
-            }),
-          );
-          plannedOrders++;
+          const orderType = PLANNED_ORDER_TYPE[req.supplyType];
+          if (orderType) {
+            const orderNumber = await nextDocumentNumber(manager, PlannedOrder, 'orderNumber', {
+              format: (n) => `PLO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+            });
+            await manager.getRepository(PlannedOrder).save(
+              manager.getRepository(PlannedOrder).create({
+                orderNumber,
+                mrpRunId: run.id,
+                orderType,
+                status: 'planned',
+                itemId: req.itemId,
+                itemCode: req.itemCode,
+                itemName: req.itemName,
+                quantity: req.netRequirement,
+                uom: req.uom || 'PCS',
+                plannedStartDate: req.requiredDate,
+                plannedEndDate: req.requiredDate,
+                dueDate: req.requiredDate,
+                demandSources: req.pegging.map((p) => ({
+                  type: 'work_order' as const,
+                  sourceId: p.workOrderId,
+                  quantity: p.quantity,
+                  dueDate: req.requiredDate.toISOString().slice(0, 10),
+                })),
+                estimatedCost: req.unitCost ? Math.round(req.unitCost * req.netRequirement * 100) / 100 : null,
+                priority: shortageSeverity(req.requiredDate) === 'critical' ? 9 : 5,
+                createdBy: who,
+              }),
+            );
+            plannedOrders++;
+          }
 
-          if (req.onHand < req.grossRequirement) {
+          if (req.onHand + req.scheduledReceipts < req.grossRequirement) {
             const shortageNumber = await nextDocumentNumber(manager, ShortageRecord, 'shortageNumber', {
               format: (n) => `SHT-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
             });
@@ -249,8 +281,8 @@ export class MRPRunService {
                 itemName: req.itemName,
                 shortageDate: req.requiredDate,
                 requiredQuantity: req.grossRequirement,
-                availableQuantity: req.onHand,
-                shortageQuantity: req.grossRequirement - req.onHand,
+                availableQuantity: req.onHand + req.scheduledReceipts,
+                shortageQuantity: req.grossRequirement - req.onHand - req.scheduledReceipts,
                 uom: req.uom || 'PCS',
                 affectedOrders: req.pegging.map((p) => ({
                   orderType: 'work_order' as const,

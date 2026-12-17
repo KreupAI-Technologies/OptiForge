@@ -44,6 +44,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/collaboration/services/collaboration.service.ts': 'filters by companyId',
   'modules/finance/posting/ledger-outbox.service.ts':
     'claims queue rows by status; each is posted inside its own company context',
+  'modules/hr/services/payroll-deductions.sql.ts':
+    "reserves and settles loan EMIs, advance instalments and bonuses by id inside the payroll transaction, filtered by the caller's companyId",
   'modules/inventory/outbox/stock-movement-outbox.service.ts':
     'claims queue rows by status; each is applied inside its own company context',
   'modules/inventory/services/stock-balance.service.ts':
@@ -55,6 +57,8 @@ const REVIEWED_RAW_SQL: Record<string, string> = {
   'modules/reports/services/report-live.service.ts':
     "read-only report aggregates, every query filters on the caller's companyId ($1)",
   'modules/production/services/demand-plan.service.ts': "filters by the caller's item ids",
+  'modules/production/services/work-order.service.ts':
+    "advisory lock keyed by the caller's companyId and sales order; no rows returned",
   'modules/production/services/simulation-scenario.service.ts':
     "filters work_orders by the caller's companyId",
 };

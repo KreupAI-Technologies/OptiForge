@@ -20,11 +20,10 @@ import { Payroll, PayrollPeriod } from '../../src/modules/hr/entities/payroll.en
 import { SalarySlip } from '../../src/modules/hr/entities/salary-slip.entity';
 import { computeSlip, PayrollService } from '../../src/modules/hr/services/payroll.service';
 import { PrismaService } from '../../src/modules/prisma/prisma.service';
-import { LoanService } from '../../src/modules/hr/services/loan.service';
-import { AdvanceService } from '../../src/modules/hr/services/advance.service';
 import { BonusService, bonusFor } from '../../src/modules/hr/services/bonus.service';
 import { PayrollStatutoryFiling } from '../../src/modules/hr/entities/payroll-statutory-filing.entity';
 import { PayrollStatutoryFilingService } from '../../src/modules/hr/services/payroll-statutory-filing.service';
+import { SalarySlipService } from '../../src/modules/hr/services/salary-slip.service';
 
 /**
  * GAP-23 payroll: a run is processed into slips with statutory deductions,
@@ -130,6 +129,16 @@ describePg('Payroll run workflow', () => {
         endDate: `${year}-08-31` as any,
         status: PeriodStatus.OPEN,
       } as any);
+      await ds.getRepository(FinancialPeriod).save({
+        financialYearId: fy.id,
+        periodCode: 'P11',
+        periodName: `November ${year}`,
+        periodType: PeriodType.MONTH,
+        periodNumber: 11,
+        startDate: `${year}-11-01` as any,
+        endDate: `${year}-11-30` as any,
+        status: PeriodStatus.OPEN,
+      } as any);
     });
 
     const journals = new JournalEntryService(
@@ -148,8 +157,6 @@ describePg('Payroll run workflow', () => {
       ds,
       ledger,
       prisma,
-      new LoanService(prisma),
-      new AdvanceService(prisma),
     );
     filings = new PayrollStatutoryFilingService(ds.getRepository(PayrollStatutoryFiling));
   });
@@ -233,6 +240,15 @@ describePg('Payroll run workflow', () => {
     expect(accrual['2210']).toBeCloseTo(-(e1.net + e2.net), 2);
     expect(accrual['2150']).toBeCloseTo(-(e1.pfEmployee * 2 + e2.pfEmployee * 2), 2);
     expect(accrual['6110']).toBeCloseTo(78000 + e1.pfEmployer + e1.esiEmployer + e2.pfEmployer + e2.esiEmployer, 2);
+    // Professional tax goes to Professional Tax Payable (2140), not Labour Welfare Fund (2170).
+    expect(accrual['2140']).toBeCloseTo(-(e1.professionalTax + e2.professionalTax), 2);
+    expect(accrual['2170']).toBeUndefined();
+
+    // Posted slips are frozen.
+    const slipSvc = new SalarySlipService(ds.getRepository(SalarySlip));
+    const postedSlip = (await as('fin', () => payrolls.slips(run.id)))[0];
+    await expect(as('hr', () => slipSvc.update(postedSlip.id, { netSalary: 1 }))).rejects.toThrow(/cannot be changed/);
+    await expect(as('hr', () => slipSvc.remove(postedSlip.id))).rejects.toThrow(/cannot be changed/);
 
     await expect(as('fin', () => payrolls.markAsPaid(run.id, ' '))).rejects.toThrow(/payment reference/);
     const paid = await as('fin', () => payrolls.markAsPaid(run.id, 'NEFT-0001'));
@@ -259,6 +275,30 @@ describePg('Payroll run workflow', () => {
     await expect(as('hr', () => filings.generateReturn('pf', 6, year))).rejects.toThrow(/already filed/);
     await expect(as('hr', () => filings.remove(pfReturn.id))).rejects.toThrow(/cannot be deleted/);
     await expect(as('hr', () => filings.generateReturn('pf', 7, year))).rejects.toThrow(/No approved payroll/);
+
+    // A filed return cannot be rewritten through the generic update.
+    await expect(as('hr', () => filings.update(pfReturn.id, { status: 'generated' } as any))).rejects.toThrow(/filed return/);
+    // Concurrent generation of the same month's return yields one row.
+    const [g1, g2] = await Promise.all([
+      as('hr', () => filings.generateReturn('esi', 6, year)),
+      as('hr', () => filings.generateReturn('esi', 6, year)),
+    ]);
+    expect(g1.id).toBe(g2.id);
+
+    // Weekly runs in the same month are allowed when their dates do not overlap.
+    const w1 = await as('hr', () =>
+      payrolls.create({ title: 'W1', period: PayrollPeriod.WEEKLY, month: 9, year, startDate: `${year}-09-01`, endDate: `${year}-09-07`, paymentDate: `${year}-09-08` }),
+    );
+    const w2 = await as('hr', () =>
+      payrolls.create({ title: 'W2', period: PayrollPeriod.WEEKLY, month: 9, year, startDate: `${year}-09-08`, endDate: `${year}-09-14`, paymentDate: `${year}-09-15` }),
+    );
+    await expect(
+      as('hr', () =>
+        payrolls.create({ title: 'W2b', period: PayrollPeriod.WEEKLY, month: 9, year, startDate: `${year}-09-05`, endDate: `${year}-09-11`, paymentDate: `${year}-09-12` }),
+      ),
+    ).rejects.toThrow(/already exists/);
+    await as('hr', () => payrolls.remove(w1.id));
+    await as('hr', () => payrolls.remove(w2.id));
 
     // Company B sees none of it.
     expect(await as('hr', () => payrolls.findAll(), B)).toHaveLength(0);
@@ -328,6 +368,11 @@ describePg('Payroll run workflow', () => {
     expect(emi.loan).toMatchObject({ paidEMIs: 1, status: 'Active' });
     expect(inst.status).toBe('Deducted');
     expect(inst.advance).toMatchObject({ status: 'Repaying' });
+    // Settling again is idempotent.
+    const resettled = await as('fin', () => payrolls.settleRecoveries(run.id));
+    expect(resettled.metadata?.recoveryErrors).toBeUndefined();
+    const emiAgain = await as('hr', () => prisma.loanRepayment.findFirstOrThrow({ where: { emiNumber: 1 }, include: { loan: true } }));
+    expect(emiAgain.loan).toMatchObject({ paidEMIs: 1 });
   });
 
   it('computes bonuses, pays approved ones with the next payroll and taxes them in that month', async () => {
@@ -342,6 +387,14 @@ describePg('Payroll run workflow', () => {
     const gen = await as('hr', () => bonuses.generateBonuses(type.id, `${year}-${String((year + 1) % 100).padStart(2, '0')}`));
     expect(gen.created).toBe(2);
     expect((await as('hr', () => bonuses.generateBonuses(type.id, `${year}-${String((year + 1) % 100).padStart(2, '0')}`))).created).toBe(0);
+    // A monthly scheme is generated per month, each month independently.
+    const monthlyType = await as('hr', () =>
+      prisma.bonusType.create({ data: { code: 'MON', name: 'Monthly', calculationType: 'PercentageOfBasic', defaultPercent: 1, frequency: 'Monthly', companyId: A } as any }),
+    );
+    await expect(as('hr', () => bonuses.generateBonuses(monthlyType.id, '2030-31'))).rejects.toThrow(/Pick the month/);
+    expect((await as('hr', () => bonuses.generateBonuses(monthlyType.id, '2030-31', 'Apr'))).created).toBe(2);
+    expect((await as('hr', () => bonuses.generateBonuses(monthlyType.id, '2030-31', 'May'))).created).toBe(2);
+    await as('hr', () => prisma.bonusCalculation.deleteMany({ where: { bonusTypeId: monthlyType.id } }));
     const calcs = await as('hr', () => prisma.bonusCalculation.findMany({ where: { bonusTypeId: type.id } }));
     for (const c of calcs) await as('cfo', () => bonuses.approveBonusCalculation(c.id, 'cfo'));
 
@@ -371,5 +424,72 @@ describePg('Payroll run workflow', () => {
     await as('fin', () => payrolls.markAsPaid(run.id, 'NEFT-0003'));
     const paid = await as('hr', () => prisma.bonusCalculation.findMany({ where: { bonusTypeId: type.id } }));
     expect(paid.every((b) => b.status === 'Paid' && b.payslipId)).toBe(true);
+  });
+
+  it('carries overdue instalments forward and reserves them and bonuses for one run only', async () => {
+    const e1 = await as('hr', () => ds.getRepository(Employee).findOneByOrFail({ employeeCode: 'E1' }));
+    const { recoveryId, bonusId } = await as('hr', async () => {
+      const adv = await prisma.salaryAdvance.create({
+        data: { advanceNumber: 'ADV-T-2', employeeId: e1.id, requestedAmount: 1000, approvedAmount: 1000, repaymentMonths: 1,
+          monthlyDeduction: 1000, balanceAmount: 1000, status: 'Disbursed', companyId: A } as any,
+      });
+      // Due in May: no May run took it, so it is overdue by September.
+      const rec = await prisma.advanceRecovery.create({
+        data: { advanceId: adv.id, installmentNumber: 1, dueDate: new Date(`${year}-05-05T00:00:00Z`), amount: 1000,
+          balanceAfter: 0, companyId: A } as any,
+      });
+      const type = await prisma.bonusType.create({
+        data: { code: 'ONE', name: 'One-off', calculationType: 'FixedAmount', defaultAmount: 500, frequency: 'OneTime', companyId: A } as any,
+      });
+      const bonus = await prisma.bonusCalculation.create({
+        data: { bonusTypeId: type.id, employeeId: e1.id, financialYear: '2099-00', eligibleDays: 30, bonusableAmount: 500,
+          calculatedAmount: 500, finalAmount: 500, netAmount: 500, status: 'Approved', companyId: A } as any,
+      });
+      return { recoveryId: rec.id, bonusId: bonus.id };
+    });
+    const [sep, oct] = await Promise.all(
+      [9, 10].map((m) =>
+        as('hr', () =>
+          payrolls.create({ title: `M${m}`, month: m, year, startDate: `${year}-${String(m).padStart(2, '0')}-01`, endDate: `${year}-${String(m).padStart(2, '0')}-28`, paymentDate: `${year}-${String(m).padStart(2, '0')}-28` }),
+        ),
+      ),
+    );
+    await Promise.all([sep, oct].map((r) => as('hr', () => payrolls.processPayroll(r.id))));
+    const e1Slips = (
+      await Promise.all([sep, oct].map((r) => as('hr', () => payrolls.slips(r.id))))
+    ).flat().filter((s) => s.employeeId === e1.id);
+    expect(e1Slips).toHaveLength(2);
+    expect(e1Slips.filter((s) => Number(s.advance) === 1000)).toHaveLength(1);
+    expect(e1Slips.filter((s) => Number(s.bonus) === 500)).toHaveLength(1);
+    const holder = e1Slips.find((s) => Number(s.advance) === 1000)!;
+    const rec = await as('hr', () => prisma.advanceRecovery.findUniqueOrThrow({ where: { id: recoveryId } }));
+    expect(rec.payslipId).toBe(holder.id);
+
+    // Cancelling releases the reservations.
+    await Promise.all([sep, oct].map((r) => as('hr', () => payrolls.cancel(r.id, 'test'))));
+    const [recAfter, bonusAfter] = await as('hr', async () => [
+      await prisma.advanceRecovery.findUniqueOrThrow({ where: { id: recoveryId } }),
+      await prisma.bonusCalculation.findUniqueOrThrow({ where: { id: bonusId } }),
+    ] as const);
+    expect(recAfter).toMatchObject({ status: 'Pending', payslipId: null });
+    expect(bonusAfter).toMatchObject({ status: 'Approved', payslipId: null });
+  });
+
+  it('cannot both cancel and post an approved run', async () => {
+    const run = await as('hr', () =>
+      payrolls.create({ title: 'Race', month: 11, year, startDate: `${year}-11-01`, endDate: `${year}-11-30`, paymentDate: `${year}-11-30` }),
+    );
+    await as('hr', () => payrolls.processPayroll(run.id));
+    await as('checker', () => payrolls.verify(run.id));
+    await as('cfo', () => payrolls.approvePayroll(run.id));
+    const outcomes = await Promise.allSettled([
+      as('fin', () => payrolls.postToGL(run.id)),
+      as('hr', () => payrolls.cancel(run.id, 'race')),
+    ]);
+    const final = await as('hr', () => payrolls.findOne(run.id));
+    expect(outcomes.filter((o) => o.status === 'fulfilled')).toHaveLength(1);
+    expect(['Posted', 'Cancelled']).toContain(final.status);
+    const journals = await ds.query(`SELECT count(*)::int AS n FROM journal_entries WHERE "sourceId" = $1`, [run.id]);
+    expect(journals[0].n).toBe(final.status === 'Posted' ? 1 : 0);
   });
 });

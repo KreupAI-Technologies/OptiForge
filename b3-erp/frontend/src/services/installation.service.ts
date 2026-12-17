@@ -129,20 +129,20 @@ export interface InstallationStats {
 export interface InstallationInput {
   customerId?: string;
   customerName?: string;
-  customerContact?: string;
-  customerPhone?: string;
-  customerEmail?: string;
+  customerContact?: string | null;
+  customerPhone?: string | null;
+  customerEmail?: string | null;
   installationAddress: string;
-  city?: string;
-  state?: string;
-  pincode?: string;
-  siteContactPerson?: string;
-  siteContactPhone?: string;
-  salesOrderNumber?: string;
-  requestedDate?: string;
-  estimatedDuration?: number;
-  remarks?: string;
-  equipmentItems: Array<{ productName: string; productCode?: string; quantity: number; serialNumber?: string; warrantyMonths?: number }>;
+  city?: string | null;
+  state?: string | null;
+  pincode?: string | null;
+  siteContactPerson?: string | null;
+  siteContactPhone?: string | null;
+  salesOrderNumber?: string | null;
+  requestedDate?: string | null;
+  estimatedDuration?: number | null;
+  remarks?: string | null;
+  equipmentItems: Array<{ productName: string; productCode?: string | null; quantity: number; serialNumber?: string | null; warrantyMonths?: number }>;
 }
 
 const base = '/after-sales/installations';

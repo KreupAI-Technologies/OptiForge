@@ -48,6 +48,8 @@ function NewComplaint({ onClose, onSaved }: { onClose: () => void; onSaved: () =
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
+    // A request picked for the previous customer must not stay linked to the new one.
+    setF((x) => (x.serviceRequestId ? { ...x, serviceRequestId: '' } : x));
     if (!who.customerId) return setRequests([]);
     afterSalesRequests.list({ customerId: who.customerId }).then(setRequests).catch(() => setRequests([]));
   }, [who.customerId]);

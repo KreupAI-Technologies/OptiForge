@@ -4,13 +4,14 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Not, Repository } from 'typeorm';
+import { EntityManager, In, Not, Repository } from 'typeorm';
 import { WorkOrder, WorkOrderStatus, WorkOrderPriority, WorkOrderType } from '../entities/work-order.entity';
 import { BOM, BOMStatus } from '../entities/bom.entity';
 import { WorkOrderItem } from '../entities/work-order-item.entity';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class WorkOrderService {
@@ -23,10 +24,17 @@ export class WorkOrderService {
   ) {}
 
   async create(createDto: CreateWorkOrderDto): Promise<WorkOrderResponseDto> {
+    const savedWorkOrder = await this.insertWorkOrder(this.workOrderRepository, createDto);
+    this.emitCreated(savedWorkOrder);
+    return this.mapToResponseDto(savedWorkOrder);
+  }
+
+  /** Saves a draft work order through `repo` (a transaction's, or the injected one). */
+  private async insertWorkOrder(repo: Repository<WorkOrder>, createDto: CreateWorkOrderDto): Promise<WorkOrder> {
     if (!createDto.workOrderNumber) {
-      createDto.workOrderNumber = await this.nextWorkOrderNumber();
+      createDto.workOrderNumber = await this.nextWorkOrderNumber(repo);
     }
-    const existing = await this.workOrderRepository.findOne({
+    const existing = await repo.findOne({
       where: { workOrderNumber: createDto.workOrderNumber },
     });
 
@@ -36,15 +44,16 @@ export class WorkOrderService {
       );
     }
 
-    const workOrder = this.workOrderRepository.create({
+    const workOrder = repo.create({
       ...createDto,
       status: WorkOrderStatus.DRAFT,
       pendingQuantity: createDto.plannedQuantity,
     });
 
-    const savedWorkOrder = await this.workOrderRepository.save(workOrder);
+    return repo.save(workOrder);
+  }
 
-    // Emit work order created event
+  private emitCreated(savedWorkOrder: WorkOrder): void {
     this.eventBus.emitWorkOrderCreated({
       workOrderId: savedWorkOrder.id,
       workOrderNumber: savedWorkOrder.workOrderNumber,
@@ -60,8 +69,6 @@ export class WorkOrderService {
       priority: savedWorkOrder.priority as any,
       userId: savedWorkOrder.createdBy,
     });
-
-    return this.mapToResponseDto(savedWorkOrder);
   }
 
   async findAll(filters?: {
@@ -425,27 +432,40 @@ export class WorkOrderService {
     return this.mapToResponseDto(updatedWorkOrder);
   }
 
-  /** Next number in the WO-YYYY-NNNNN series, for orders created without one. */
   /**
    * Draft work orders for a sales order that production has accepted: one per
    * order line with a quantity, on the line's BOM (or the item's default active
    * BOM), due by the line's delivery date or the order's requested date.
-   * Idempotent: when the order already has live work orders they are returned
-   * and nothing new is created, so a retry never doubles production.
+   *
+   * Idempotent and all-or-nothing: the batch is created in one transaction
+   * under a lock on the sales order, so a failure part-way leaves no work
+   * orders (the retry then creates them all), and concurrent calls for the
+   * same order wait for each other; the later one finds the first one's work
+   * orders and returns them instead of doubling production.
    */
   async createForSalesOrder(order: SalesOrderForProduction): Promise<{ created: boolean; workOrders: WorkOrderResponseDto[] }> {
     if (!order?.orderId) throw new BadRequestException('A sales order is required');
-    const existing = await this.workOrderRepository.find({
-      where: { salesOrderId: order.orderId, status: Not(WorkOrderStatus.CANCELLED) },
-      order: { workOrderNumber: 'ASC' },
+    const result = await this.workOrderRepository.manager.transaction(async (m) => {
+      await m.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `work_orders:sales_order:${TenantContext.companyId() ?? ''}:${order.orderId}`,
+      ]);
+      const existing = await m.getRepository(WorkOrder).find({
+        where: { salesOrderId: order.orderId, status: Not(WorkOrderStatus.CANCELLED) },
+        order: { workOrderNumber: 'ASC' },
+      });
+      if (existing.length) return { created: false, rows: existing };
+      return { created: true, rows: await this.insertForSalesOrder(m, order) };
     });
-    if (existing.length) {
-      return { created: false, workOrders: existing.map((wo) => this.mapToResponseDto(wo)) };
-    }
+    // Announce new work orders only once they are committed.
+    if (result.created) result.rows.forEach((wo) => this.emitCreated(wo));
+    return { created: result.created, workOrders: result.rows.map((wo) => this.mapToResponseDto(wo)) };
+  }
+
+  private async insertForSalesOrder(m: EntityManager, order: SalesOrderForProduction): Promise<WorkOrder[]> {
     const lines = (order.items ?? []).filter((i) => Number(i?.quantity) > 0);
     if (!lines.length) throw new BadRequestException('The sales order has no lines to produce');
 
-    const boms = this.workOrderRepository.manager.getRepository(BOM);
+    const boms = m.getRepository(BOM);
     const itemIds = [...new Set(lines.filter((l) => !l.bomId && l.itemId).map((l) => l.itemId as string))];
     const defaults = itemIds.length
       ? await boms.find({ where: { itemId: In(itemIds), isActive: true, status: BOMStatus.ACTIVE } })
@@ -461,11 +481,11 @@ export class WorkOrderService {
     const day = (d?: string | Date | null) => (d ? new Date(d).toISOString().slice(0, 10) : undefined);
     const start = day(new Date())!;
     const fallbackDue = day(new Date(Date.now() + 14 * 86400000))!;
-    const created: WorkOrderResponseDto[] = [];
+    const created: WorkOrder[] = [];
     for (const line of lines) {
       const due = day(line.deliveryDate) ?? day(order.requestedDeliveryDate) ?? fallbackDue;
       const bom = pickBom(line);
-      const wo = await this.create({
+      const wo = await this.insertWorkOrder(m.getRepository(WorkOrder), {
         workOrderName: `${order.orderNumber ?? 'Sales order'}: ${line.itemName ?? line.itemCode ?? 'item'}`.slice(0, 255),
         description: line.specifications || line.description || undefined,
         workOrderType: WorkOrderType.PRODUCTION,
@@ -492,11 +512,12 @@ export class WorkOrderService {
       } as any);
       created.push(wo);
     }
-    return { created: true, workOrders: created };
+    return created;
   }
 
-  async nextWorkOrderNumber(): Promise<string> {
-    return nextDocumentNumber(this.workOrderRepository, 'workOrderNumber', {
+  /** Next number in the WO-YYYY-NNNNN series, for orders created without one. */
+  async nextWorkOrderNumber(repo: Repository<WorkOrder> = this.workOrderRepository): Promise<string> {
+    return nextDocumentNumber(repo, 'workOrderNumber', {
       format: (n) => `WO-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
     });
   }

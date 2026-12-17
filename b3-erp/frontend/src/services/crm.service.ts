@@ -864,6 +864,29 @@ export const crmService = {
       request<any>(`/crm/contact-lists/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/contact-lists/${id}`, { method: 'DELETE' }),
+
+    members: (id: string) => request<ContactListMemberView[]>(`/crm/contact-lists/${id}/members`),
+
+    addMembers: (id: string, contactIds: string[]) =>
+      request<any>(`/crm/contact-lists/${id}/members`, { method: 'POST', body: JSON.stringify({ contactIds }) }),
+
+    removeMember: (id: string, contactId: string) =>
+      request<any>(`/crm/contact-lists/${id}/members/${contactId}`, { method: 'DELETE' }),
+
+    setMemberStatus: (id: string, contactId: string, status: 'subscribed' | 'unsubscribed' | 'bounced') =>
+      request<ContactListMemberView[]>(`/crm/contact-lists/${id}/members/${contactId}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status }),
+      }),
+
+    duplicate: (id: string) => request<any>(`/crm/contact-lists/${id}/duplicate`, { method: 'POST' }),
+
+    /** Emails the subscribed contacts; recorded as an email campaign. */
+    send: (id: string, data: { subject: string; body: string }) =>
+      request<{ campaignId: string; audience: number; sent: number; skipped: number; failed: number }>(
+        `/crm/contact-lists/${id}/send`,
+        { method: 'POST', body: JSON.stringify(data) },
+      ),
   },
 
   // ===========================
@@ -1276,12 +1299,22 @@ export const crmService = {
     update: (id: string, data: any) =>
       request<any>(`/crm/saved-reports/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     delete: (id: string) => request<void>(`/crm/saved-reports/${id}`, { method: 'DELETE' }),
+    /** Runs the report on current data and records the run. */
+    run: (id: string) =>
+      request<{ report: SavedReportRecord; result: ReportRunResult }>(`/crm/saved-reports/${id}/run`, { method: 'POST' }),
+    /** Runs an unsaved definition. */
+    preview: (definition: ReportDefinition) =>
+      request<ReportRunResult>('/crm/saved-reports/preview', {
+        method: 'POST',
+        body: JSON.stringify({ definition }),
+      }),
   },
 
   // ===========================
   // CRM ANALYTICS (follow-up pass — aggregated GETs, no new table)
   // ===========================
   analyticsViews: {
+    getConversion: (days: number) => request<ConversionReport>(`/crm/analytics/conversion?days=${days}`),
     getCustomers: () => request<any>('/crm/analytics/customers'),
     getRevenue: () => request<any>('/crm/analytics/revenue'),
     getTeam: () => request<any>('/crm/analytics/team'),
@@ -1291,3 +1324,91 @@ export const crmService = {
 };
 
 export default crmService;
+
+export interface ContactListMemberView {
+  id: string;
+  name: string;
+  firstName: string;
+  lastName: string;
+  email: string | null;
+  phone: string | null;
+  company: string | null;
+  title: string | null;
+  addedDate: string | null;
+  lastEngagement: string | null;
+  status: 'subscribed' | 'unsubscribed' | 'bounced';
+}
+
+// ===========================
+// SAVED REPORTS & CONVERSION
+// ===========================
+
+export type ReportDataSource = 'leads' | 'opportunities' | 'customers' | 'contacts' | 'activities' | 'contracts' | 'tickets';
+export type ReportDateRange = 'last_7_days' | 'last_30_days' | 'last_quarter' | 'last_year' | 'all_time' | 'custom';
+
+export interface ReportDefinition {
+  dataSource: ReportDataSource;
+  /** `count`, `sum:<field>`, `avg:<field>`, `min:<field>`, `max:<field>` */
+  metrics: string[];
+  /** Fields to group by; `<dateField>:month` groups by month. */
+  dimensions: string[];
+  filters: { field: string; operator: string; value?: string }[];
+  dateRange: ReportDateRange;
+  dateField?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sharedWith?: string[];
+  status?: 'draft' | 'active' | 'archived';
+}
+
+export interface SavedReportRecord {
+  id: string;
+  name: string;
+  description?: string | null;
+  reportType: string;
+  module?: string | null;
+  category?: string | null;
+  definition?: ReportDefinition | null;
+  schedule?: 'daily' | 'weekly' | 'monthly' | null;
+  recipients?: string[] | null;
+  nextRunAt?: string | null;
+  lastError?: string | null;
+  isFavorite: boolean;
+  isShared: boolean;
+  createdBy?: string | null;
+  lastRun?: string | null;
+  runCount: number;
+  createdAt: string;
+}
+
+export interface ReportRunResult {
+  dataSource: ReportDataSource;
+  columns: string[];
+  rows: Record<string, string | number | null>[];
+  totalRecords: number;
+  generatedAt: string;
+  from: string | null;
+  to: string | null;
+}
+
+export interface ConversionPeriod {
+  totalLeads: number;
+  wonLeads: number;
+  lostLeads: number;
+  conversionRate: number;
+  winRate: number;
+  avgDaysToWon: number | null;
+  wonValue: number;
+}
+
+export interface ConversionReport extends ConversionPeriod {
+  days: number;
+  from: string;
+  to: string;
+  previous: ConversionPeriod;
+  change: { conversionRate: number; totalLeads: number; avgDaysToWon: number | null };
+  byStatus: { status: string; count: number; percentage: number }[];
+  bySource: { source: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
+  weekly: { weekStart: string; totalLeads: number; wonLeads: number; conversionRate: number }[];
+  weeklyAverageConversion: number;
+}

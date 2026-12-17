@@ -222,7 +222,8 @@ const ProductionPlanningPage = () => {
         const schedules = Array.isArray(raw) ? raw : [];
         setRawSchedules(schedules);
         setMpsData(mapSchedules(schedules));
-        setPlanFrozen(schedules.length > 0 && schedules.every((sch) => sch?.status === 'frozen'));
+        const open = schedules.filter((sch) => sch?.status !== 'closed');
+        setPlanFrozen(open.length > 0 && open.every((sch) => sch?.status === 'frozen'));
         setCapacityData(mapCapacity(Array.isArray(plans) ? plans : []));
         setVarianceData(mapVariance(Array.isArray(workOrders) ? workOrders : []));
       } catch (err) {
@@ -399,11 +400,17 @@ const ProductionPlanningPage = () => {
     try {
       if (planFrozen) {
         await Promise.all(
-          rawSchedules.map((sch) => ProductionPlanningWiring.masterSchedules.update(String(sch.id), { status: 'released' })),
+          rawSchedules
+            .filter((sch) => sch.status === 'frozen')
+            .map((sch) => ProductionOrphanService.unfreezeMasterSchedule(String(sch.id))),
         );
         setActionMessage('Plan released for changes.');
       } else {
-        await Promise.all(rawSchedules.map((sch) => ProductionOrphanService.freezeMasterSchedule(String(sch.id))));
+        await Promise.all(
+          rawSchedules
+            .filter((sch) => sch.status !== 'frozen' && sch.status !== 'closed')
+            .map((sch) => ProductionOrphanService.freezeMasterSchedule(String(sch.id))),
+        );
         setActionMessage('Plan frozen.');
       }
       setReloadKey((k) => k + 1);

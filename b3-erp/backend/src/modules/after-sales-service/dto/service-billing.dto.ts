@@ -139,3 +139,15 @@ export class CancelServiceInvoiceDto {
   @MaxLength(1000)
   reason: string;
 }
+
+/** A payment against a pre-Finance invoice carried over from the old document store. */
+export class LegacyPaymentDto {
+  @IsNumber()
+  @Min(0.01)
+  amount: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  reference?: string;
+}

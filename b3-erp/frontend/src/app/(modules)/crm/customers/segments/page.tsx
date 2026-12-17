@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Users, TrendingUp, DollarSign, Target, Search, Filter, Download, Plus, Edit, Trash2, Eye, PieChart, BarChart3 } from 'lucide-react';
 import { useToast, ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { exportToCsv } from '@/lib/export';
 
 interface Segment {
   id: string;
@@ -235,7 +236,28 @@ export default function CustomerSegmentsPage() {
                 <option value="growth">Sort by Growth</option>
               </select>
 
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                disabled={filteredSegments.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    `customer-segments-${new Date().toISOString().slice(0, 10)}`,
+                    filteredSegments.map((s) => ({ ...s, criteria: s.criteria.join('; ') })),
+                    [
+                      { key: 'name', label: 'Segment' },
+                      { key: 'description', label: 'Description' },
+                      { key: 'status', label: 'Status' },
+                      { key: 'criteria', label: 'Criteria' },
+                      { key: 'customerCount', label: 'Customers' },
+                      { key: 'totalRevenue', label: 'Total revenue' },
+                      { key: 'avgLifetimeValue', label: 'Avg lifetime value' },
+                      { key: 'growthRate', label: 'Growth rate (%)' },
+                      { key: 'lastUpdated', label: 'Last updated' },
+                    ],
+                  )
+                }
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
                 <Download className="w-4 h-4" />
                 Export
               </button>

@@ -93,6 +93,17 @@ export function planRoute<T extends { gpsCoordinates: string | null; scheduledTi
   return out;
 }
 
+/**
+ * Visit dates follow the server's calendar: a date-only booking ("2026-12-16")
+ * is stored at local midnight of that day, and day boundaries (board, routes,
+ * capacity) are local days, so a visit always falls on the day it was booked.
+ */
+export const parseDay = (date: string) =>
+  /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00`) : new Date(date);
+
+const dayLabel = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 const dayRange = (date: string | Date) => {
   const d = typeof date === 'string' ? new Date(`${date.slice(0, 10)}T00:00:00`) : new Date(date);
   const from = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -123,7 +134,7 @@ export class FieldServiceService {
     const job = this.jobs.create({
       jobType: dto.jobType ?? 'repair',
       priority: dto.priority ?? 'medium',
-      scheduledDate: new Date(dto.scheduledDate),
+      scheduledDate: parseDay(dto.scheduledDate),
       scheduledTimeSlot: dto.scheduledTimeSlot ?? null,
       estimatedDuration: dto.estimatedDuration ?? 120,
       workDescription: dto.workDescription?.trim() || null,
@@ -177,7 +188,9 @@ export class FieldServiceService {
       const cover = await this.contracts.coverage(job.customerId, dto.scheduledDate);
       if (cover.covered && cover.contract) {
         job.contractId = cover.contract.id;
-        if (dto.isBillable === undefined && cover.covers.labor) job.isBillable = false;
+        // Fully covered (labour and parts) visits are not billed; under a labour-only or
+        // parts-only contract the uncovered charges still are (see completeJob).
+        if (dto.isBillable === undefined && cover.covers.labor && cover.covers.parts) job.isBillable = false;
       }
     }
 
@@ -188,8 +201,24 @@ export class FieldServiceService {
     job.jobNumber = number;
     job.jobCode = number;
     this.event(job, 'created', null, 'scheduled', job.serviceRequestId ? `For a service request` : null);
+    // A booking with a technician is checked before anything is saved: a technician on
+    // leave, a slot clash or a full day rejects the booking without leaving a job behind.
+    const tech = dto.technicianId ? await this.loadTech(dto.technicianId) : null;
+    if (tech) {
+      if (!tech.isActive || tech.status !== 'active') throw new BadRequestException(`${tech.technicianName} is not active`);
+      if (tech.availabilityStatus === 'on_leave') throw new BadRequestException(`${tech.technicianName} is on leave`);
+      await this.checkBooking(tech, job, false);
+    }
     let saved = await this.jobs.save(job);
-    if (dto.technicianId) saved = await this.assignRecord(saved, { technicianId: dto.technicianId });
+    if (tech) {
+      try {
+        saved = await this.assignRecord(saved, { technicianId: tech.id });
+      } catch (e) {
+        // Lost a race for the slot meanwhile: the booking fails as a whole.
+        await this.jobs.delete({ id: saved.id });
+        throw e;
+      }
+    }
     return this.view(saved);
   }
 
@@ -269,8 +298,8 @@ export class FieldServiceService {
   async rescheduleJob(id: string, dto: RescheduleFieldJobDto) {
     const j = await this.load(id);
     this.expect(j, ['scheduled', 'assigned', 'dispatched'], 'reschedule');
-    const before = `${j.scheduledDate.toISOString().slice(0, 10)} ${j.scheduledTimeSlot ?? ''}`.trim();
-    j.scheduledDate = new Date(dto.scheduledDate);
+    const before = `${dayLabel(j.scheduledDate)} ${j.scheduledTimeSlot ?? ''}`.trim();
+    j.scheduledDate = parseDay(dto.scheduledDate);
     j.scheduledTimeSlot = dto.scheduledTimeSlot ?? j.scheduledTimeSlot;
     j.routeSequence = null;
     if (j.technicianId) {
@@ -283,7 +312,7 @@ export class FieldServiceService {
       j.status = 'assigned';
       j.dispatchedAt = null;
     }
-    const after = `${j.scheduledDate.toISOString().slice(0, 10)} ${j.scheduledTimeSlot ?? ''}`.trim();
+    const after = `${dayLabel(j.scheduledDate)} ${j.scheduledTimeSlot ?? ''}`.trim();
     this.event(j, 'rescheduled', from, j.status, `${before} -> ${after}${dto.reason ? `: ${dto.reason}` : ''}`);
     return this.view(await this.jobs.save(j));
   }
@@ -337,6 +366,13 @@ export class FieldServiceService {
     return this.view(saved);
   }
 
+  /** What the job's contract covers (nothing without a contract). */
+  async contractCovers(contractId: string | null) {
+    if (!contractId) return { labor: false, parts: false };
+    const c = await this.contracts.findOne(contractId).catch(() => null);
+    return c ? c.covers : { labor: false, parts: false };
+  }
+
   /**
    * Work done: report, parts and labour are costed; the technician is freed;
    * the linked service request is resolved unless a follow-up visit is needed.
@@ -368,7 +404,11 @@ export class FieldServiceService {
     j.completionNotes = dto.completionNotes?.trim() || null;
     j.followUpRequired = !!dto.followUpRequired;
     j.actualEndTime = now;
-    j.billingStatus = j.isBillable ? 'to_invoice' : 'not_billable';
+    // Charges the contract covers are not billed; anything left (parts under a labour-only
+    // contract, travel, other charges) still goes to invoicing.
+    const covers = await this.contractCovers(j.contractId);
+    const billable = (covers.labor ? 0 : laborCost) + (covers.parts ? 0 : partsCost) + travel + other;
+    j.billingStatus = j.isBillable && billable > 0 ? 'to_invoice' : 'not_billable';
     // First-time fix: no follow-up needed and no earlier completed visit for the same request.
     const earlier = j.serviceRequestId
       ? await this.jobs.count({ where: { serviceRequestId: j.serviceRequestId, status: 'completed', id: Not(j.id) } })

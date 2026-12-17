@@ -1,9 +1,9 @@
 import { BadRequestException, forwardRef, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { EntityManager, In, Not, Repository } from 'typeorm';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { CrmCustomer } from '../../crm/entities/crm-customer.entity';
-import { InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
+import { Invoice, InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entity';
 import { InvoiceService } from '../../finance/services/invoice.service';
 import { actor, money, pushEvent } from '../common/after-sales-util';
 import {
@@ -11,10 +11,12 @@ import {
   CreateServiceInvoiceDto,
   InvoiceLineDto,
   InvoicePricingDto,
+  LegacyPaymentDto,
   UpdateServiceInvoiceDto,
 } from '../dto/service-billing.dto';
 import { FieldServiceJobRecord } from '../entities/field-service-job.entity';
 import { ServiceContractRecord } from '../entities/service-contract-record.entity';
+import { contractCovers } from '../service-contracts/service-contracts.service';
 import { ServiceInvoiceLine, ServiceInvoiceRecord } from '../entities/service-invoice-record.entity';
 
 const PERIODS: Record<string, number> = { monthly: 1, quarterly: 3, half_yearly: 6, annual: 12 };
@@ -27,6 +29,58 @@ export function contractInstalment(c: Pick<ServiceContractRecord, 'billingFreque
   const months = PERIODS[c.billingFrequency ?? 'upfront'];
   const share = months ? round2(total / Math.max(1, Math.ceil(c.durationMonths / months))) : total;
   return Math.min(share, unbilled);
+}
+
+/**
+ * The Finance sales-invoice lines and header adjustments for a service
+ * invoice, reconciled to it to the paisa: per-line discount and tax rounding
+ * differences go on the last line, so the lines carry exactly the invoice's
+ * discount and GST; the GST breakup names CGST + SGST (same state) or IGST
+ * (inter-state) as priced; the round-off to the rupee goes on as other
+ * charges (rounded up) or a header discount (rounded down). Finance's total
+ * is then the service invoice's grand total.
+ */
+export function financeHandoff(inv: Pick<ServiceInvoiceRecord,
+  'items' | 'discountPercent' | 'discountAmount' | 'taxRate' | 'taxableAmount' | 'totalTax' | 'cgst' | 'sgst' | 'igst' | 'roundOff'>) {
+  const disc = Number(inv.discountPercent ?? 0);
+  const rate = Number(inv.taxRate);
+  const lines = inv.items.map((l, i) => {
+    const gross = round2(l.quantity * l.unitPrice);
+    const discount = round2((gross * disc) / 100);
+    return {
+      lineNumber: i + 1,
+      productName: l.description.slice(0, 200),
+      productCode: l.partNumber,
+      description: `${l.kind}`,
+      quantity: l.quantity,
+      unit: l.kind === 'labor' ? 'Hrs' : 'Nos',
+      unitPrice: l.unitPrice,
+      discountPercentage: disc,
+      discountAmount: discount,
+      taxRate: rate,
+      taxAmount: round2(((gross - discount) * rate) / 100),
+    };
+  });
+  const last = lines[lines.length - 1];
+  if (last) {
+    last.discountAmount = round2(last.discountAmount + Number(inv.discountAmount ?? 0) - lines.reduce((s, l) => s + l.discountAmount, 0));
+    last.taxAmount = round2(last.taxAmount + Number(inv.totalTax ?? 0) - lines.reduce((s, l) => s + l.taxAmount, 0));
+  }
+  const taxable = Number(inv.taxableAmount ?? 0);
+  const taxBreakup = (Number(inv.igst ?? 0) > 0
+    ? [{ taxName: 'IGST', taxRate: rate, taxableAmount: taxable, taxAmount: Number(inv.igst) }]
+    : [
+        { taxName: 'CGST', taxRate: rate / 2, taxableAmount: taxable, taxAmount: Number(inv.cgst ?? 0) },
+        { taxName: 'SGST', taxRate: rate / 2, taxableAmount: taxable, taxAmount: Number(inv.sgst ?? 0) },
+      ]
+  ).filter((t) => t.taxAmount !== 0);
+  const roundOff = Number(inv.roundOff ?? 0);
+  return {
+    lines,
+    taxBreakup,
+    otherCharges: roundOff > 0 ? round2(roundOff) : 0,
+    discountAmount: roundOff < 0 ? round2(-roundOff) : 0,
+  };
 }
 
 /**
@@ -106,11 +160,14 @@ export class ServiceBillingService {
     if (j.billingStatus !== 'to_invoice') throw new BadRequestException(`${j.jobNumber} is already invoiced`);
     const lines: ServiceInvoiceLine[] = [];
     const hours = Number(j.laborHours ?? 0);
-    const laborCost = Number(j.laborCost ?? 0);
+    // Labour or parts covered by the visit's contract are not billed.
+    const contract = j.contractId ? await this.contracts.findOne({ where: { id: j.contractId } }) : null;
+    const covers = contract ? contractCovers(contract.coverageType) : { labor: false, parts: false };
+    const laborCost = covers.labor ? 0 : Number(j.laborCost ?? 0);
     if (laborCost > 0) {
       lines.push({ kind: 'labor', description: `Labour ${hours} h (${j.jobNumber})`, quantity: hours || 1, unitPrice: round2(laborCost / (hours || 1)), amount: laborCost });
     }
-    for (const p of j.partsUsed ?? []) {
+    for (const p of covers.parts ? [] : j.partsUsed ?? []) {
       lines.push({ kind: 'parts', description: p.description, partNumber: p.partNumber, quantity: p.quantity, unitPrice: p.unitPrice, amount: round2(p.quantity * p.unitPrice) });
     }
     if (Number(j.travelCost ?? 0) > 0) lines.push(this.line({ kind: 'travel', description: 'Travel', quantity: 1, unitPrice: Number(j.travelCost) }));
@@ -155,66 +212,123 @@ export class ServiceBillingService {
   }
 
   async update(id: string, dto: UpdateServiceInvoiceDto) {
-    const inv = await this.load(id);
-    if (inv.status !== 'draft') throw new BadRequestException('Only a draft can be changed');
-    if (inv.invoiceType === 'contract' && dto.items) throw new BadRequestException('A contract instalment keeps its line; cancel and re-bill instead');
-    if (dto.customerGst !== undefined) inv.customerGst = dto.customerGst;
-    if (dto.billingAddress !== undefined) inv.billingAddress = dto.billingAddress;
-    const before = inv.grandTotal;
-    this.price(inv, dto.items ? dto.items.map((l) => this.line(l)) : inv.items, { ...this.currentPricing(inv), ...dto });
-    pushEvent(inv, 'updated', before !== inv.grandTotal ? `${before} -> ${inv.grandTotal}` : null);
-    return this.view(await this.repo.save(inv));
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(ServiceInvoiceRecord);
+      const inv = await repo.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!inv) throw new NotFoundException(`Service invoice ${id} not found`);
+      if (inv.status !== 'draft') throw new BadRequestException('Only a draft can be changed');
+      if (inv.invoiceType === 'contract' && dto.items && inv.items.length) throw new BadRequestException('A contract instalment keeps its line; cancel and re-bill instead');
+      if (dto.customerGst !== undefined) inv.customerGst = dto.customerGst;
+      if (dto.billingAddress !== undefined) inv.billingAddress = dto.billingAddress;
+      const before = inv.grandTotal;
+      this.price(inv, dto.items ? dto.items.map((l) => this.line(l)) : inv.items, { ...this.currentPricing(inv), ...dto });
+      // A contract instalment counted its grand total as billed on the contract: a GST or
+      // discount change moves that figure with it, never past the contract value.
+      const delta = round2(Number(inv.grandTotal) - Number(before));
+      if (delta !== 0 && inv.invoiceType === 'contract' && inv.contractId) {
+        const contracts = m.getRepository(ServiceContractRecord);
+        const c = await contracts.findOne({ where: { id: inv.contractId }, lock: { mode: 'pessimistic_write' } });
+        if (c) {
+          const billed = round2(Number(c.amountBilled ?? 0) + delta);
+          if (billed > Number(c.totalAmount) + 0.001) {
+            throw new BadRequestException(`Only ${money(Number(c.totalAmount) - Number(c.amountBilled ?? 0))} more of ${c.contractNumber} is unbilled`);
+          }
+          c.amountBilled = money(Math.max(0, billed));
+          pushEvent(c, 'billing_repriced', `${inv.invoiceNumber}: ${before} -> ${inv.grandTotal}`);
+          await contracts.save(c);
+        }
+      }
+      pushEvent(inv, 'updated', before !== inv.grandTotal ? `${before} -> ${inv.grandTotal}` : null);
+      return this.view(await repo.save(inv));
+    });
   }
 
   // ─── Finance ───────────────────────────────────────────────────────────────
 
-  /** Raise the draft sales invoice in Finance; from then on Finance owns it. */
+  /**
+   * Raise the draft sales invoice in Finance; from then on Finance owns it.
+   * The service invoice is locked for the handoff, so a double click or two
+   * users post it once; a Finance invoice already raised for it (a retry after
+   * a failed save) is linked rather than raised again.
+   */
   async post(id: string) {
-    const inv = await this.load(id);
-    if (inv.status !== 'draft') throw new BadRequestException(`Invoice is ${inv.status}`);
-    if (!inv.customerId) throw new BadRequestException('Link the invoice to a CRM customer before posting to Finance');
-    if (Number(inv.grandTotal) <= 0) throw new BadRequestException('Nothing to bill');
     if (!this.finance) throw new BadRequestException('Finance is not available');
-    const disc = Number(inv.discountPercent ?? 0);
-    const rate = Number(inv.taxRate);
-    const created: any = await this.finance.create({
-      invoiceType: InvoiceType.SALES_INVOICE,
-      invoiceDate: inv.invoiceDate.toISOString().slice(0, 10),
-      dueDate: (inv.dueDate ?? inv.invoiceDate).toISOString().slice(0, 10),
-      partyId: inv.customerId,
-      partyName: inv.customerName,
-      partyType: 'Customer',
-      billingAddress: inv.billingAddress ?? undefined,
-      referenceNumber: inv.invoiceNumber,
-      referenceId: inv.id,
-      paymentTerms: inv.paymentTerms ?? undefined,
-      notes: `After-sales ${inv.invoiceType.replace('_', ' ')} invoice ${inv.invoiceNumber}`,
-      lines: inv.items.map((l, i) => {
-        const gross = round2(l.quantity * l.unitPrice);
-        const discount = round2((gross * disc) / 100);
-        return {
-          lineNumber: i + 1,
-          productName: l.description.slice(0, 200),
-          productCode: l.partNumber,
-          description: `${l.kind}`,
-          quantity: l.quantity,
-          unit: l.kind === 'labor' ? 'Hrs' : 'Nos',
-          unitPrice: l.unitPrice,
-          discountPercentage: disc,
-          discountAmount: discount,
-          taxRate: rate,
-          taxAmount: round2(((gross - discount) * rate) / 100),
-        };
-      }),
-      createdBy: actor(),
-    } as any);
-    inv.financeInvoiceId = created.id;
-    inv.financeInvoiceNumber = created.invoiceNumber;
-    inv.financeStatus = created.status;
-    inv.status = 'posted';
-    inv.sentAt = new Date();
-    pushEvent(inv, 'posted', `Finance draft ${created.invoiceNumber}`);
-    return this.view(await this.repo.save(inv));
+    const finance = this.finance;
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(ServiceInvoiceRecord);
+      const inv = await repo.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!inv) throw new NotFoundException(`Service invoice ${id} not found`);
+      if (inv.status !== 'draft') throw new BadRequestException(`Invoice is ${inv.status}`);
+      if (!inv.customerId) throw new BadRequestException('Link the invoice to a CRM customer before posting to Finance');
+      if (Number(inv.grandTotal) <= 0) throw new BadRequestException('Nothing to bill');
+      if (!inv.items?.length) throw new BadRequestException(`${inv.invoiceNumber} has no lines; add them before posting`);
+      const existing = await this.raisedInFinance(m, inv);
+      const created: { id: string; invoiceNumber: string; status: string } =
+        existing ??
+        ((await finance.create({
+          invoiceType: InvoiceType.SALES_INVOICE,
+          invoiceDate: inv.invoiceDate.toISOString().slice(0, 10),
+          dueDate: (inv.dueDate ?? inv.invoiceDate).toISOString().slice(0, 10),
+          partyId: inv.customerId,
+          partyName: inv.customerName,
+          partyType: 'Customer',
+          billingAddress: inv.billingAddress ?? undefined,
+          referenceNumber: inv.invoiceNumber,
+          referenceId: inv.id,
+          paymentTerms: inv.paymentTerms ?? undefined,
+          notes: `After-sales ${inv.invoiceType.replace('_', ' ')} invoice ${inv.invoiceNumber}`,
+          ...financeHandoff(inv),
+          createdBy: actor(),
+        } as any)) as any);
+      inv.financeInvoiceId = created.id;
+      inv.financeInvoiceNumber = created.invoiceNumber;
+      inv.financeStatus = created.status;
+      inv.status = 'posted';
+      inv.sentAt = new Date();
+      pushEvent(inv, 'posted', `Finance draft ${created.invoiceNumber}`);
+      return this.view(await repo.save(inv));
+    });
+  }
+
+  /** A live Finance sales invoice already raised for this service invoice, if any. */
+  private async raisedInFinance(m: EntityManager, inv: ServiceInvoiceRecord) {
+    return m.getRepository(Invoice).findOne({
+      where: {
+        referenceId: inv.id,
+        referenceNumber: inv.invoiceNumber,
+        invoiceType: InvoiceType.SALES_INVOICE,
+        status: Not(In([InvoiceStatus.CANCELLED, InvoiceStatus.VOID])),
+      },
+      select: ['id', 'invoiceNumber', 'status'],
+    });
+  }
+
+  /**
+   * Settle an invoice carried over from the old document store that was sent
+   * and part-paid before Finance existed (no Finance invoice behind it): the
+   * rest of its payments are recorded here.
+   */
+  async recordLegacyPayment(id: string, dto: LegacyPaymentDto) {
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(ServiceInvoiceRecord);
+      const inv = await repo.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!inv) throw new NotFoundException(`Service invoice ${id} not found`);
+      if (inv.financeInvoiceId) throw new BadRequestException(`Payments for ${inv.invoiceNumber} are recorded in Finance`);
+      if (!['posted', 'partially_paid'].includes(inv.status)) {
+        throw new BadRequestException(`A ${inv.status.replace('_', ' ')} invoice takes no payment here`);
+      }
+      const due = round2(Number(inv.grandTotal) - Number(inv.amountPaid ?? 0));
+      if (dto.amount > due + 0.001) throw new BadRequestException(`Only ${money(due)} is due on ${inv.invoiceNumber}`);
+      const paid = round2(Number(inv.amountPaid ?? 0) + dto.amount);
+      inv.amountPaid = money(paid);
+      inv.balanceDue = money(Math.max(0, Number(inv.grandTotal) - paid));
+      const settled = Number(inv.balanceDue) <= 0;
+      inv.paymentStatus = settled ? 'paid' : 'partial';
+      inv.status = settled ? 'paid' : 'partially_paid';
+      if (settled) inv.paidAt = new Date();
+      pushEvent(inv, 'payment_recorded', `${money(dto.amount)}${dto.reference ? ` (${dto.reference.trim()})` : ''}`);
+      return this.view(await repo.save(inv));
+    });
   }
 
   /** Read payment status back from Finance for posted invoices (one, or all open ones). */
@@ -261,22 +375,26 @@ export class ServiceBillingService {
 
   /** A draft, or a posted invoice whose Finance invoice is still a draft (cancelled there too). */
   async cancel(id: string, reason: string) {
-    const inv = await this.load(id);
-    if (inv.status === 'posted' && inv.financeInvoiceId && this.finance) {
-      const f: any = await this.finance.findOne(inv.financeInvoiceId);
-      if (f.status !== InvoiceStatus.DRAFT) {
-        throw new BadRequestException(`Finance invoice ${f.invoiceNumber} is ${f.status}; raise a credit note in Finance instead`);
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(ServiceInvoiceRecord);
+      const inv = await repo.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!inv) throw new NotFoundException(`Service invoice ${id} not found`);
+      if (inv.status === 'posted' && inv.financeInvoiceId && this.finance) {
+        const f: any = await this.finance.findOne(inv.financeInvoiceId);
+        if (f.status !== InvoiceStatus.DRAFT) {
+          throw new BadRequestException(`Finance invoice ${f.invoiceNumber} is ${f.status}; raise a credit note in Finance instead`);
+        }
+        await this.finance.cancel(inv.financeInvoiceId);
+        inv.financeStatus = InvoiceStatus.CANCELLED;
+      } else if (inv.status !== 'draft') {
+        throw new BadRequestException(`A ${inv.status.replace('_', ' ')} invoice cannot be cancelled here`);
       }
-      await this.finance.cancel(inv.financeInvoiceId);
-      inv.financeStatus = InvoiceStatus.CANCELLED;
-    } else if (inv.status !== 'draft') {
-      throw new BadRequestException(`A ${inv.status.replace('_', ' ')} invoice cannot be cancelled here`);
-    }
-    inv.status = 'cancelled';
-    inv.cancellationReason = reason.trim();
-    pushEvent(inv, 'cancelled', inv.cancellationReason);
-    await this.release(inv);
-    return this.view(await this.repo.save(inv));
+      inv.status = 'cancelled';
+      inv.cancellationReason = reason.trim();
+      pushEvent(inv, 'cancelled', inv.cancellationReason);
+      await this.release(inv, m);
+      return this.view(await repo.save(inv));
+    });
   }
 
   // ─── Reading ───────────────────────────────────────────────────────────────
@@ -390,21 +508,23 @@ export class ServiceBillingService {
   }
 
   /** A cancelled invoice gives its field visit or contract instalment back to be billed again. */
-  private async release(inv: ServiceInvoiceRecord) {
+  private async release(inv: ServiceInvoiceRecord, m: EntityManager = this.repo.manager) {
     if (inv.fieldJobId) {
-      const j = await this.jobs.findOne({ where: { id: inv.fieldJobId } });
+      const jobs = m.getRepository(FieldServiceJobRecord);
+      const j = await jobs.findOne({ where: { id: inv.fieldJobId } });
       if (j && j.invoiceId === inv.id) {
         j.billingStatus = 'to_invoice';
         j.invoiceId = null;
-        await this.jobs.save(j);
+        await jobs.save(j);
       }
     }
     if (inv.invoiceType === 'contract' && inv.contractId) {
-      const c = await this.contracts.findOne({ where: { id: inv.contractId } });
+      const contracts = m.getRepository(ServiceContractRecord);
+      const c = await contracts.findOne({ where: { id: inv.contractId }, lock: { mode: 'pessimistic_write' } });
       if (c) {
         c.amountBilled = money(Math.max(0, Number(c.amountBilled ?? 0) - Number(inv.grandTotal)));
         pushEvent(c, 'billing_cancelled', inv.invoiceNumber);
-        await this.contracts.save(c);
+        await contracts.save(c);
       }
     }
   }
