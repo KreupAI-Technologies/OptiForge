@@ -1,8 +1,4 @@
 {
-  "app/(modules)/after-sales-service/analytics/ftf/page.tsx": 3,
-  "app/(modules)/after-sales-service/analytics/technicians/page.tsx": 2,
-  "app/(modules)/after-sales-service/dashboard/analytics/page.tsx": 2,
-  "app/(modules)/after-sales-service/dashboard/reports/page.tsx": 9,
   "app/(modules)/crm/contacts/lists/page.tsx": 6,
   "app/(modules)/crm/contacts/roles/page.tsx": 1,
   "app/(modules)/crm/contracts/amendments/page.tsx": 2,
