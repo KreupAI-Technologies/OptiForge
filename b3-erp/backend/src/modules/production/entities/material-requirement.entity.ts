@@ -42,6 +42,10 @@ export class MaterialRequirement {
   @Column({ name: 'requirement_source', type: 'varchar', length: 20 })
   requirementSource: RequirementSource;
 
+  /** How this requirement is replenished (`purchase`, `production`, `transfer`, `customer_provided`); null on rows from before it was recorded. */
+  @Column({ name: 'supply_type', type: 'varchar', length: 20, nullable: true })
+  supplyType: string | null;
+
   @Column({ name: 'source_document_id', type: 'varchar', nullable: true })
   sourceDocumentId: string | null;
 

@@ -12,6 +12,9 @@ const daysUntil = (v: unknown) => {
   return Number.isFinite(t) ? Math.ceil((t - Date.now()) / 86400000) : 0;
 };
 
+/** Legacy rows carry no supply type and were all treated as purchases. */
+const isPurchase = (supplyType: unknown) => !supplyType || supplyType === 'purchase';
+
 export function mapRequirement(r: any) {
   const gross = num(r?.grossRequirement);
   const receipts = num(r?.scheduledReceipts);
@@ -43,7 +46,13 @@ export function mapRequirement(r: any) {
     safetyStock: safety,
     netRequirement: net,
     plannedOrderRelease: release,
-    suggestedAction: (net > 0 ? 'Purchase' : 'None') as 'Purchase' | 'Transfer' | 'None',
+    /** Replenishment from the MRP run (`purchase`, `production`, `transfer`, `customer_provided`); '' on legacy rows. */
+    supplyType: String(r?.supplyType ?? ''),
+    suggestedAction: (net > 0 && isPurchase(r?.supplyType)
+      ? 'Purchase'
+      : net > 0 && r?.supplyType === 'transfer'
+        ? 'Transfer'
+        : 'None') as 'Purchase' | 'Transfer' | 'None',
     leadTimeDays: num(r?.leadTimeDays),
     requiredDate: day(r?.requiredDate),
     preferredVendor: r?.preferredVendor ?? '',
@@ -81,9 +90,14 @@ export function mapShortage(s: any) {
 export function buildPurchaseSuggestions(plannedOrders: any[], requirements: MappedRequirement[]) {
   // Only purchase planned orders go to procurement: manufactured and transfer
   // components get production/transfer orders, customer-provided ones none.
-  // Requirements stand in only for runs that wrote no planned orders at all.
+  // Requirements stand in only for legacy runs, which wrote no planned
+  // orders and no supply type on their requirements. A current run records
+  // the supply type and writes a planned order for every purchase it needs,
+  // so an empty planned-order list there means nothing is to be bought
+  // (e.g. only customer-provided material is short).
   const purchases = (plannedOrders ?? []).filter((p) => (p?.orderType ?? 'purchase') === 'purchase');
-  if ((plannedOrders ?? []).length > 0) {
+  const legacy = (plannedOrders ?? []).length === 0 && !requirements.some((r) => r.supplyType);
+  if (!legacy) {
     return purchases.map((p) => {
       const qty = num(p?.quantity);
       const cost = num(p?.estimatedCost);
@@ -106,7 +120,7 @@ export function buildPurchaseSuggestions(plannedOrders: any[], requirements: Map
     });
   }
   return requirements
-    .filter((r) => r.netRequirement > 0)
+    .filter((r) => r.netRequirement > 0 && isPurchase(r.supplyType))
     .map((r) => {
       const qty = r.plannedOrderRelease || r.netRequirement;
       const orderBy = r.requiredDate

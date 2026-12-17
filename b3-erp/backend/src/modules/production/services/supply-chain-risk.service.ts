@@ -144,14 +144,39 @@ export class SupplyChainRiskService {
     return record;
   }
 
+  /**
+   * Every writer of `mitigationActions` goes through here: it reads the risk
+   * under the same row lock as approveReorder and saves inside that
+   * transaction, so no writer can save a stale copy of the array over a
+   * reorder approval (and its requisition marker) committed meanwhile.
+   */
+  private withLockedRisk(id: string, fn: (risk: SupplyChainRisk) => void): Promise<SupplyChainRisk> {
+    return this.supplyChainRiskRepository.manager.transaction(async (m) => {
+      const risk = await m.getRepository(SupplyChainRisk).findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!risk) throw new NotFoundException(`Supply Chain Risk with ID ${id} not found`);
+      fn(risk);
+      return m.getRepository(SupplyChainRisk).save(risk);
+    });
+  }
+
   async update(id: string, updateDto: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
-    const record = await this.findOne(id);
-    Object.assign(record, updateDto);
-    if (updateDto.probabilityScore || updateDto.impactScore) {
-      record.overallRiskScore = (Number(record.probabilityScore) + Number(record.impactScore)) / 2;
-      record.riskLevel = this.calculateRiskLevel(record.overallRiskScore);
-    }
-    return this.supplyChainRiskRepository.save(record);
+    return this.withLockedRisk(id, (record) => {
+      const settled = (record.mitigationActions ?? []).filter((a) => a?.reorderItemId);
+      Object.assign(record, updateDto);
+      if (updateDto.mitigationActions) {
+        // A reorder approval or dismissal is a record of what was done (and
+        // of a requisition raised): an edit of the list cannot drop it.
+        const kept = new Set((record.mitigationActions ?? []).map((a) => a?.reorderItemId).filter(Boolean));
+        record.mitigationActions = [
+          ...(record.mitigationActions ?? []),
+          ...settled.filter((a) => !kept.has(a.reorderItemId)),
+        ];
+      }
+      if (updateDto.probabilityScore || updateDto.impactScore) {
+        record.overallRiskScore = (Number(record.probabilityScore) + Number(record.impactScore)) / 2;
+        record.riskLevel = this.calculateRiskLevel(record.overallRiskScore);
+      }
+    });
   }
 
   async remove(id: string): Promise<void> {
@@ -160,20 +185,30 @@ export class SupplyChainRiskService {
   }
 
   async addMitigationAction(id: string, action: any): Promise<SupplyChainRisk> {
-    const record = await this.findOne(id);
-    if (!record.mitigationActions) {
-      record.mitigationActions = [];
-    }
-    record.mitigationActions.push(action);
-    return this.supplyChainRiskRepository.save(record);
+    return this.withLockedRisk(id, (record) => {
+      const existing = action?.reorderItemId
+        ? (record.mitigationActions ?? []).find((a) => a.reorderItemId === action.reorderItemId)
+        : undefined;
+      if (existing) {
+        // The item's reorder suggestion is already settled; repeating the
+        // same outcome is a no-op, a different one is refused.
+        if (existing.effectiveness === action.effectiveness) return;
+        throw new BadRequestException(
+          existing.effectiveness === 'requisitioned'
+            ? `The reorder was already raised as ${existing.requisitionNumber ?? 'a requisition'}`
+            : 'The reorder suggestion was already dismissed',
+        );
+      }
+      record.mitigationActions = [...(record.mitigationActions ?? []), action];
+    });
   }
 
   async updateMitigationStatus(id: string, actionIndex: number, status: 'pending' | 'in_progress' | 'completed'): Promise<SupplyChainRisk> {
-    const record = await this.findOne(id);
-    if (record.mitigationActions && record.mitigationActions[actionIndex]) {
-      record.mitigationActions[actionIndex].status = status;
-    }
-    return this.supplyChainRiskRepository.save(record);
+    return this.withLockedRisk(id, (record) => {
+      if (record.mitigationActions && record.mitigationActions[actionIndex]) {
+        record.mitigationActions = record.mitigationActions.map((a, i) => (i === actionIndex ? { ...a, status } : a));
+      }
+    });
   }
 
   async getRiskSummary(companyId: string): Promise<any> {
