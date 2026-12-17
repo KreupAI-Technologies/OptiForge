@@ -34,6 +34,13 @@ export class CampaignTemplateController {
     return this.service.create(data);
   }
 
+  /** Start a draft email campaign from this template. */
+  @Post(':id/use')
+  @HttpCode(HttpStatus.CREATED)
+  use(@Param('id') id: string) {
+    return this.service.use(id);
+  }
+
   @Put(':id')
   update(@Param('id') id: string, @Body(new EntityBodyPipe(CampaignTemplate)) data: Partial<CampaignTemplate>) {
     return this.service.update(id, data);

@@ -15,6 +15,7 @@ const DEFAULT_COMPANY_ID =
 
 async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    credentials: 'include',
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -24,7 +25,15 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.statusText}`);
+    let message = `API Error: ${response.status} ${response.statusText}`;
+    try {
+      const body = await response.json();
+      const m = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+      if (m) message = String(m);
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
   }
 
   // Handle 204 No Content
@@ -741,6 +750,9 @@ export const crmService = {
       request<any>(`/crm/quote-templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/quote-templates/${id}`, { method: 'DELETE' }),
+
+    // Records a use of the template (usage count, last used) and returns it.
+    use: (id: string) => request<any>(`/crm/quote-templates/${id}/use`, { method: 'POST' }),
   },
 
   // ===========================
@@ -777,6 +789,9 @@ export const crmService = {
       request<any>(`/crm/campaign-templates/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/campaign-templates/${id}`, { method: 'DELETE' }),
+
+    // Starts a draft email campaign from the template; returns the campaign.
+    use: (id: string) => request<{ id: string }>(`/crm/campaign-templates/${id}/use`, { method: 'POST' }),
   },
 
   // ===========================
@@ -885,6 +900,9 @@ export const crmService = {
       request<any>(`/crm/activity-records/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/activity-records/${id}`, { method: 'DELETE' }),
+
+    // Marks the activity completed (status + completedAt).
+    complete: (id: string) => request<any>(`/crm/activity-records/${id}/complete`, { method: 'POST' }),
 
     // User IDs that liked an activity.
     getLikes: (id: string) => request<string[]>(`/crm/activity-records/${id}/likes`),
@@ -1038,6 +1056,20 @@ export const crmService = {
       request<any>(`/crm/marketing-campaigns/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
 
     delete: (id: string) => request<void>(`/crm/marketing-campaigns/${id}`, { method: 'DELETE' }),
+
+    // Leads, conversions and value attributed to the campaign (from crm_leads).
+    getPerformance: (id: string) =>
+      request<{
+        totalLeads: number;
+        qualified: number;
+        won: number;
+        lost: number;
+        conversionRate: number;
+        pipelineValue: number;
+        wonValue: number;
+        costPerLead: number | null;
+        roi: number | null;
+      }>(`/crm/marketing-campaigns/${id}/performance`),
   },
 
   // ===========================

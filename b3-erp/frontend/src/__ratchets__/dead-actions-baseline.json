@@ -1,7 +1,6 @@
 {
   "app/(modules)/after-sales-service/knowledge/faqs/page.tsx": 2,
   "app/(modules)/crm/advanced-features/ai-scoring/page.tsx": 2,
-  "app/(modules)/crm/advanced-features/task-management/page.tsx": 1,
   "app/(modules)/crm/advanced-features/workflow-automation/page.tsx": 1,
   "app/(modules)/crm/contracts/view/[id]/page.tsx": 1
 }

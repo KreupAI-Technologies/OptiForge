@@ -17,8 +17,12 @@ export class ActivityRecordService {
     companyId?: string;
     type?: string;
     status?: string;
+    relatedType?: string;
+    relatedId?: string;
   }): Promise<ActivityRecord[]> {
     const where: Record<string, any> = {};
+    if (filters?.relatedType) where.relatedType = filters.relatedType;
+    if (filters?.relatedId) where.relatedId = filters.relatedId;
     if (filters?.companyId) where.companyId = filters.companyId;
     if (filters?.type) where.type = filters.type;
     if (filters?.status) where.status = filters.status;
@@ -39,6 +43,39 @@ export class ActivityRecordService {
     const row = await this.findOne(id);
     Object.assign(row, data);
     return this.repo.save(row);
+  }
+
+  /** Marks an activity done: status `completed` and completedAt now (kept if already set). */
+  async complete(id: string): Promise<ActivityRecord> {
+    const row = await this.findOne(id);
+    row.status = 'completed';
+    row.completedAt = row.completedAt ?? new Date();
+    return this.repo.save(row);
+  }
+
+  /**
+   * Timeline entries for one record (e.g. a lead), newest first, in the shape
+   * the lead detail timeline renders.
+   */
+  async timelineFor(relatedType: string, relatedId: string) {
+    const rows = await this.repo.find({
+      where: { relatedType, relatedId },
+      order: { createdAt: 'DESC' },
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      leadId: relatedId,
+      type: r.type,
+      title: r.subject,
+      description: r.description ?? '',
+      performedBy: r.assignedTo ?? '',
+      timestamp: (r.completedAt ?? r.scheduledAt ?? r.createdAt)?.toISOString?.() ?? '',
+      metadata: {
+        duration: r.durationMinutes != null ? `${r.durationMinutes} min` : undefined,
+        outcome: r.outcome ?? undefined,
+        status: r.status,
+      },
+    }));
   }
 
   async remove(id: string): Promise<void> {
