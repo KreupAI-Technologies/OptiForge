@@ -14,6 +14,7 @@ export function InvoiceDetail({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [payAmount, setPayAmount] = useState('');
   const load = useCallback(() => {
     serviceBilling.get(id).then(setInv).catch((e) => setError(e.message));
   }, [id]);
@@ -50,7 +51,13 @@ export function InvoiceDetail({ id }: { id: string }) {
               <Link href={`/after-sales-service/billing/edit/${inv.id}`} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><Edit className="h-4 w-4" /> Edit</Link>
             </>
           )}
-          {['posted', 'partially_paid'].includes(inv.status) && (
+          {['posted', 'partially_paid'].includes(inv.status) && !inv.financeInvoiceId && (
+            <span className="inline-flex gap-1">
+              <input type="number" min="0.01" step="0.01" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} placeholder="Amount received" aria-label="Amount received" className="w-36 px-2 py-2 text-sm border rounded-lg" />
+              <button disabled={busy || !(Number(payAmount) > 0)} onClick={() => run(() => serviceBilling.legacyPayment(inv.id, { amount: Number(payAmount) })).then(() => setPayAmount(''))} className="px-3 py-2 text-sm rounded-lg border bg-white disabled:opacity-50">Record payment</button>
+            </span>
+          )}
+          {['posted', 'partially_paid'].includes(inv.status) && !!inv.financeInvoiceId && (
             <button disabled={busy} onClick={() => run(() => serviceBilling.sync(inv.id))} className="px-3 py-2 text-sm rounded-lg border bg-white inline-flex items-center gap-1"><RefreshCw className="h-4 w-4" /> Refresh from Finance</button>
           )}
           {['draft', 'posted'].includes(inv.status) && (

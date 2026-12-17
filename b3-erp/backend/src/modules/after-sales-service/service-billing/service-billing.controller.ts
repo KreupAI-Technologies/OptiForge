@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   CancelServiceInvoiceDto,
+  LegacyPaymentDto,
   ContractInvoiceDto,
   CreateServiceInvoiceDto,
   InvoicePricingDto,
@@ -76,6 +77,12 @@ export class ServiceBillingController {
   @Post('invoices/:id/sync')
   sync(@Param('id') id: string) {
     return this.service.sync(id);
+  }
+
+  /** Payments on an invoice sent before Finance existed (no Finance invoice behind it). */
+  @Post('invoices/:id/legacy-payment')
+  legacyPayment(@Param('id') id: string, @Body() body: LegacyPaymentDto) {
+    return this.service.recordLegacyPayment(id, body);
   }
 
   @Post('invoices/:id/cancel')

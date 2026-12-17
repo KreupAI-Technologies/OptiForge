@@ -340,45 +340,60 @@ export class WarrantiesService {
     return this.claimView(await this.claims.save(c));
   }
 
-  /** Approves up to what the coverage pays and the warranty's value cap allows. */
+  /**
+   * Approves up to what the coverage pays and the warranty's value cap allows.
+   * The warranty, then the claim, are locked for the check and both updates,
+   * so concurrent approvals cannot overspend the allowance or lose a count.
+   */
   async approveClaim(id: string, dto: ApproveClaimDto) {
-    const c = await this.loadClaim(id);
-    this.expect(c, ['submitted', 'under_review'], 'approve');
-    const w = await this.load(c.warrantyId);
-    if (w.status === 'void') throw new BadRequestException(`${w.warrantyNumber} is void`);
-    const capLeft = w.maxClaimAmount != null ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0)) : Infinity;
-    const limit = Math.min(Number(c.coveredAmount ?? 0), capLeft);
-    const amount = dto.approvedAmount ?? limit;
-    if (amount > limit + 0.001) {
-      throw new BadRequestException(
-        `At most ${money(limit)} can be approved (covered ${c.coveredAmount}${capLeft !== Infinity ? `, ${money(capLeft)} left under the cap` : ''})`,
-      );
-    }
-    if (w.maxClaimsAllowed != null && w.claimsUsed >= w.maxClaimsAllowed) {
-      throw new BadRequestException(`${w.warrantyNumber} has used all ${w.maxClaimsAllowed} claim(s)`);
-    }
-    c.approvedAmount = money(amount);
-    c.approvedBy = actor();
-    c.approvedAt = new Date();
-    c.approvalNotes = dto.notes?.trim() || null;
-    c.status = 'approved';
-    pushEvent(c, 'approved', `${c.approvedAmount}${c.approvalNotes ? `: ${c.approvalNotes}` : ''}`);
-    const saved = await this.claims.save(c);
-    w.claimsUsed += 1;
-    w.amountClaimed = money(Number(w.amountClaimed ?? 0) + amount);
-    pushEvent(w, 'claim_approved', `${c.claimNumber}: ${c.approvedAmount}`);
-    await this.repo.save(w);
-    return this.claimView(saved);
+    const { warrantyId } = await this.loadClaim(id);
+    return this.repo.manager.transaction(async (m) => {
+      const warranties = m.getRepository(WarrantyRecord);
+      const claims = m.getRepository(WarrantyClaimRecord);
+      const w = await warranties.findOne({ where: { id: warrantyId, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!w) throw new NotFoundException(`Warranty ${warrantyId} not found`);
+      const c = await claims.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!c) throw new NotFoundException(`Warranty claim ${id} not found`);
+      this.expect(c, ['submitted', 'under_review'], 'approve');
+      if (w.status === 'void') throw new BadRequestException(`${w.warrantyNumber} is void`);
+      const capLeft = w.maxClaimAmount != null ? Math.max(0, Number(w.maxClaimAmount) - Number(w.amountClaimed ?? 0)) : Infinity;
+      const limit = Math.min(Number(c.coveredAmount ?? 0), capLeft);
+      const amount = dto.approvedAmount ?? limit;
+      if (amount > limit + 0.001) {
+        throw new BadRequestException(
+          `At most ${money(limit)} can be approved (covered ${c.coveredAmount}${capLeft !== Infinity ? `, ${money(capLeft)} left under the cap` : ''})`,
+        );
+      }
+      if (w.maxClaimsAllowed != null && w.claimsUsed >= w.maxClaimsAllowed) {
+        throw new BadRequestException(`${w.warrantyNumber} has used all ${w.maxClaimsAllowed} claim(s)`);
+      }
+      c.approvedAmount = money(amount);
+      c.approvedBy = actor();
+      c.approvedAt = new Date();
+      c.approvalNotes = dto.notes?.trim() || null;
+      c.status = 'approved';
+      pushEvent(c, 'approved', `${c.approvedAmount}${c.approvalNotes ? `: ${c.approvalNotes}` : ''}`);
+      const saved = await claims.save(c);
+      w.claimsUsed += 1;
+      w.amountClaimed = money(Number(w.amountClaimed ?? 0) + amount);
+      pushEvent(w, 'claim_approved', `${c.claimNumber}: ${c.approvedAmount}`);
+      await warranties.save(w);
+      return this.claimView(saved);
+    });
   }
 
   async rejectClaim(id: string, reason: string) {
-    const c = await this.loadClaim(id);
-    this.expect(c, ['submitted', 'under_review'], 'reject');
-    c.status = 'rejected';
-    c.rejectionReason = reason.trim();
-    c.resolvedAt = new Date();
-    pushEvent(c, 'rejected', c.rejectionReason);
-    return this.claimView(await this.claims.save(c));
+    return this.repo.manager.transaction(async (m) => {
+      const claims = m.getRepository(WarrantyClaimRecord);
+      const c = await claims.findOne({ where: { id, isActive: true }, lock: { mode: 'pessimistic_write' } });
+      if (!c) throw new NotFoundException(`Warranty claim ${id} not found`);
+      this.expect(c, ['submitted', 'under_review'], 'reject');
+      c.status = 'rejected';
+      c.rejectionReason = reason.trim();
+      c.resolvedAt = new Date();
+      pushEvent(c, 'rejected', c.rejectionReason);
+      return this.claimView(await claims.save(c));
+    });
   }
 
   async closeClaim(id: string, dto: CloseClaimDto) {

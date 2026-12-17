@@ -128,6 +128,12 @@ describePg('After-sales field service dispatch and routing', () => {
     await expect(desk(() => fs.assignEngineer(clash.id, { technicianId: ravi.id }))).rejects.toThrow(/already has FSJ/);
     await desk(() => fs.rescheduleJob(clash.id, { scheduledDate: day, scheduledTimeSlot: '08:00-10:00' }));
     await desk(() => fs.assignEngineer(clash.id, { technicianId: ravi.id }));
+    // Booking straight onto a full day fails as a whole: no job is left behind.
+    const before = (await desk(() => fs.findAllJobs({}))).length;
+    await expect(
+      desk(() => fs.createJob({ customerName: 'Walk-in', serviceAddress: 'Aluva', scheduledDate: day, scheduledTimeSlot: '16:00-18:00', technicianId: ravi.id })),
+    ).rejects.toThrow(/limit 2/);
+    expect((await desk(() => fs.findAllJobs({}))).length).toBe(before);
     const third = await desk(() => fs.createJob({ customerName: 'Walk-in', serviceAddress: 'Aluva', scheduledDate: day, scheduledTimeSlot: '14:00-16:00' }));
     await expect(desk(() => fs.assignEngineer(third.id, { technicianId: ravi.id }))).rejects.toThrow(/limit 2/);
     await desk(() => fs.assignEngineer(third.id, { technicianId: anu.id }));
@@ -216,13 +222,51 @@ describePg('After-sales field service dispatch and routing', () => {
         }),
       ],
     );
+    // A completed job whose report went through submitServiceReport: the work description
+    // lived on the report, the costs and sign-off too.
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.field-service-jobs', 'FSJ-000008', $1, $2)`,
+      [
+        A,
+        JSON.stringify({
+          id: 'FSJ-000008',
+          jobNumber: 'FS-2025-000008',
+          customerName: 'Harbour Grill',
+          serviceAddress: 'Kochi',
+          status: 'completed',
+          workPerformed: '',
+          serviceReport: { workPerformed: 'Replaced igniter' },
+          partsUsed: [{ partId: 'IG-1', partName: 'Igniter', quantity: 2, cost: 250 }],
+          partsCost: 500,
+          laborHours: 2,
+          laborCost: 800,
+          totalCost: 1300,
+        }),
+      ],
+    );
+    await ds.query(
+      `INSERT INTO app_documents ("collection", "docId", "companyId", "data") VALUES ('after-sales.service-reports', 'SR-000001', $1, $2)`,
+      [A, JSON.stringify({ id: 'SR-000001', fieldServiceJobId: 'FSJ-000008', workDescription: 'Replaced igniter', customerSignature: 'Chef Joseph', signedDate: '2025-01-03T10:00:00.000Z' })],
+    );
     const qr = ds.createQueryRunner();
     await new FieldServiceJobsTable1797470000000().up(qr);
     await qr.release();
+    const [served] = await desk(() => fs.findAllJobs({ search: 'FS-2025-000008' }));
+    expect(served).toMatchObject({
+      status: 'completed',
+      workPerformed: 'Replaced igniter',
+      partsCost: '500.00',
+      laborCost: '800.00',
+      totalCost: '1300.00',
+      customerSignature: 'Chef Joseph',
+      partsUsed: [{ partNumber: 'IG-1', description: 'Igniter', quantity: 2, unitPrice: 250 }],
+    });
+    expect(JSON.parse(served.jobReport!)).toMatchObject({ id: 'SR-000001' });
     const [moved] = await desk(() => fs.findAllJobs({ search: 'FS-2025-000007' }));
     expect(moved).toMatchObject({ priority: 'critical', status: 'dispatched', technicianName: 'Mani', estimatedDuration: 120, workDescription: 'Fryer check' });
     expect(moved.technicianId).toBeTruthy();
+    // The source documents stay as an archive.
     const left = await ds.query(`SELECT count(*)::int AS n FROM app_documents WHERE "collection" = 'after-sales.field-service-jobs'`);
-    expect(left[0].n).toBe(0);
+    expect(left[0].n).toBe(2);
   });
 });

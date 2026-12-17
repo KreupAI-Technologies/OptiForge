@@ -94,6 +94,9 @@ export class ServiceFeedbackService {
     if (input.serviceRequestId) {
       const sr = await this.requests.findOne({ where: { id: input.serviceRequestId } });
       if (!sr) throw new BadRequestException('Service request not found');
+      if (sr.customerId ? sr.customerId !== who.customerId : sr.customerName?.trim().toLowerCase() !== who.customerName.trim().toLowerCase()) {
+        throw new BadRequestException(`Service request ${sr.requestNumber} belongs to ${sr.customerName}, not ${who.customerName}`);
+      }
       requestNumber = sr.requestNumber;
     }
     const row = this.repo.create({
