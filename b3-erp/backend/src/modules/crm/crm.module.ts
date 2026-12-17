@@ -85,6 +85,7 @@ import { CrmTask } from './entities/crm-task.entity';
 import { CrmPortalUser } from './entities/crm-portal-user.entity';
 import { CrmSocialAccount } from './entities/crm-social-account.entity';
 import { CrmSavedReport } from './entities/crm-saved-report.entity';
+import { ContactListMember } from './entities/contact-list-member.entity';
 import { CrmCampaignAutomationService } from './services/crm-campaign-automation.service';
 import { CrmApprovalWorkflowService } from './services/crm-approval-workflow.service';
 import { CrmCustomFieldService } from './services/crm-custom-field.service';
@@ -165,6 +166,7 @@ import { CrmWorkflowRuleController } from './crm-workflow-rule.controller';
       CrmPortalUser,
       CrmSocialAccount,
       CrmSavedReport,
+      ContactListMember,
       CrmPricingRule,
       CrmAccountRelationship,
       CrmActivityLike,

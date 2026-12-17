@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Users, Briefcase, Crown, UserCheck, Target, TrendingUp, Mail, Phone, Building2, Award, Search, Filter, Plus, Edit, Trash2, Eye, CheckCircle, XCircle, Clock, BarChart3 } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
 
 interface ContactRole {
   id: string;
@@ -38,6 +39,34 @@ interface RoleContact {
   totalValue: number;
 }
 
+const toRole = (r: any): ContactRole => ({
+    id: String(r.id ?? ''),
+    roleName: r.roleName ?? r.name ?? '',
+    description: r.description ?? '',
+    department: r.department ?? r.category ?? '',
+    level: (r.level ?? 'specialist') as ContactRole['level'],
+    contactCount: r.contactCount ?? 0,
+    avgDealSize: r.avgDealSize ?? 0,
+    conversionRate: r.conversionRate ?? 0,
+    avgResponseTime: r.avgResponseTime ?? 0,
+    influenceScore: Number(r.influenceScore ?? r.influenceLevel ?? 0),
+    color: r.color ?? '',
+    isDecisionMaker: r.isDecisionMaker ?? false,
+    isBudgetHolder: r.isBudgetHolder ?? false,
+    isInfluencer: r.isInfluencer ?? false,
+    createdDate: r.createdDate ?? r.createdAt ?? '',
+    status: (r.status ?? 'active') as ContactRole['status'],
+  });
+
+const ROLE_FIELDS: FieldDef[] = [
+  { key: 'name', label: 'Role name', required: true },
+  { key: 'category', label: 'Category', type: 'select', options: ['buying', 'technical', 'financial', 'executive', 'user', 'other'], required: true },
+  { key: 'description', label: 'Description', type: 'textarea', wide: true },
+  { key: 'influenceLevel', label: 'Influence score (0-100)', type: 'number', min: 0 },
+  { key: 'status', label: 'Status', type: 'select', options: ['active', 'inactive'], required: true },
+  { key: 'isDecisionMaker', label: 'Decision maker', type: 'checkbox' },
+];
+
 export default function ContactRolesPage() {
   const [roles, setRoles] = useState<ContactRole[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,24 +83,7 @@ export default function ContactRolesPage() {
         const data = await crmService.contactRoles.getAll();
         const rows = Array.isArray(data) ? data : [];
         if (!mounted) return;
-        setRoles(rows.map((r: any): ContactRole => ({
-          id: String(r.id ?? ''),
-          roleName: r.roleName ?? r.name ?? '',
-          description: r.description ?? '',
-          department: r.department ?? r.category ?? '',
-          level: (r.level ?? r.influenceLevel ?? 'specialist') as ContactRole['level'],
-          contactCount: r.contactCount ?? 0,
-          avgDealSize: r.avgDealSize ?? 0,
-          conversionRate: r.conversionRate ?? 0,
-          avgResponseTime: r.avgResponseTime ?? 0,
-          influenceScore: r.influenceScore ?? 0,
-          color: r.color ?? '',
-          isDecisionMaker: r.isDecisionMaker ?? false,
-          isBudgetHolder: r.isBudgetHolder ?? false,
-          isInfluencer: r.isInfluencer ?? false,
-          createdDate: r.createdDate ?? r.createdAt ?? '',
-          status: (r.status ?? 'active') as ContactRole['status'],
-        })));
+        setRoles(rows.map(toRole));
       } catch (e: any) {
         if (!mounted) return;
         setError(e?.message || 'Failed to load'); setRoles([]);
@@ -95,6 +107,16 @@ export default function ContactRolesPage() {
   const [filterType, setFilterType] = useState<'all' | 'decision-maker' | 'budget-holder' | 'influencer'>('all');
   const [sortBy, setSortBy] = useState<'name' | 'contacts' | 'deals' | 'influence'>('influence');
   const [selectedRole, setSelectedRole] = useState<ContactRole | null>(null);
+  const [editing, setEditing] = useState<{ id: string; values: Record<string, any> } | null>(null);
+
+  const openEdit = async (id: string) => {
+    try {
+      const raw: any = await crmService.contactRoles.getById(id);
+      setEditing({ id, values: raw ?? {} });
+    } catch (e: any) {
+      setError(e?.message || 'Failed to load role');
+    }
+  };
 
   useEffect(() => {
     if (!selectedRole) {
@@ -442,7 +464,11 @@ export default function ContactRolesPage() {
                   <Eye className="w-4 h-4" />
                   View Contacts ({role.contactCount})
                 </button>
-                <button className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button
+                  type="button"
+                  onClick={() => openEdit(role.id)}
+                  className="flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
+                >
                   <Edit className="w-4 h-4" />
                   <span>Edit</span>
                 </button>
@@ -543,6 +569,22 @@ export default function ContactRolesPage() {
             </div>
           </div>
         </div>
+      )}
+      {editing && (
+        <RecordFormDialog
+          title="Edit contact role"
+          fields={ROLE_FIELDS}
+          initial={editing.values}
+          onClose={() => setEditing(null)}
+          onSave={async (values) => {
+            if (values.influenceLevel !== null && (values.influenceLevel < 0 || values.influenceLevel > 100)) {
+              throw new Error('Influence score must be between 0 and 100');
+            }
+            const saved = await crmService.contactRoles.update(editing.id, values);
+            setRoles((prev) => prev.map((r) => (r.id === editing.id ? toRole(saved) : r)));
+            setEditing(null);
+          }}
+        />
       )}
     </div>
   );

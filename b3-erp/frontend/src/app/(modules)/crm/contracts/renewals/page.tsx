@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Shell } from '@/components/sales/DialogShell';
 import { Search, Calendar, DollarSign, AlertCircle, CheckCircle, Clock, RefreshCw, TrendingUp, User, Building2, Send, Phone, Mail, FileText } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 
@@ -35,6 +36,7 @@ interface ContractRenewal {
 
 export default function ContractRenewalsPage() {
   const [renewals, setRenewals] = useState<ContractRenewal[]>([]);
+  const [contacting, setContacting] = useState<ContractRenewal | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -287,7 +289,11 @@ export default function ContractRenewalsPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setContacting(renewal)}
+                    className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm flex items-center gap-1"
+                  >
                     <Send className="w-4 h-4" />
                     Contact
                   </button>
@@ -468,6 +474,127 @@ export default function ContractRenewalsPage() {
           <p className="text-gray-600">Try adjusting your search or filters</p>
         </div>
       )}
+      {contacting && (
+        <ContactRenewalDialog
+          renewal={contacting}
+          onClose={() => setContacting(null)}
+          onLogged={(patch) => {
+            setRenewals((prev) => prev.map((r) => (r.id === contacting.id ? { ...r, ...patch } : r)));
+            setContacting(null);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/** Reach the renewal contact (email / phone links) and log the touch as a CRM activity. */
+function ContactRenewalDialog({
+  renewal,
+  onClose,
+  onLogged,
+}: {
+  renewal: ContractRenewal;
+  onClose: () => void;
+  onLogged: (patch: Partial<ContractRenewal>) => void;
+}) {
+  const [channel, setChannel] = useState<'email' | 'call'>(renewal.contactEmail ? 'email' : 'call');
+  const [subject, setSubject] = useState(`Renewal of ${renewal.contractNumber || renewal.contractTitle}`);
+  const [notes, setNotes] = useState('');
+  const [outcome, setOutcome] = useState('');
+  const [followUp, setFollowUp] = useState(renewal.nextFollowUpDate ? renewal.nextFollowUpDate.slice(0, 10) : '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const mailto = renewal.contactEmail
+    ? `mailto:${encodeURIComponent(renewal.contactEmail)}?subject=${encodeURIComponent(subject)}`
+    : null;
+  const tel = renewal.contactPhone ? `tel:${renewal.contactPhone.replace(/[^+\d]/g, '')}` : null;
+
+  const log = async () => {
+    if (!subject.trim()) return setError('Add a subject');
+    setBusy(true);
+    setError(null);
+    const now = new Date();
+    try {
+      await crmService.activityRecords.create({
+        type: channel,
+        subject: subject.trim(),
+        description: notes.trim() || null,
+        status: 'completed',
+        priority: renewal.daysUntilExpiry <= 30 ? 'high' : 'medium',
+        relatedType: 'contract-renewal',
+        relatedId: renewal.id,
+        relatedTo: renewal.contractNumber || renewal.contractTitle,
+        contactName: renewal.contactPerson || renewal.customer || null,
+        assignedTo: renewal.assignedTo || null,
+        completedAt: now.toISOString(),
+        outcome: outcome.trim() || null,
+        direction: 'outbound',
+      });
+      const patch: Partial<ContractRenewal> = {
+        lastContactDate: now.toISOString().slice(0, 10),
+        ...(followUp ? { nextFollowUpDate: followUp } : {}),
+        ...(renewal.status === 'upcoming' ? { status: 'in_progress' as const } : {}),
+      };
+      await crmService.contractRenewals.update(renewal.id, patch);
+      onLogged(patch);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not log the contact');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Shell
+      title={`Contact ${renewal.contactPerson || renewal.customer || 'customer'}`}
+      subtitle={`${renewal.customerCompany} · ${renewal.contractNumber}`}
+      onClose={onClose}
+      onSubmit={log}
+      submitLabel="Log contact"
+      busy={busy}
+      error={error}
+    >
+      <div className="flex flex-wrap gap-2 text-sm">
+        {mailto ? (
+          <a href={mailto} className="px-3 py-1.5 rounded-lg border border-blue-300 text-blue-700 hover:bg-blue-50">
+            Email {renewal.contactEmail}
+          </a>
+        ) : (
+          <span className="text-gray-500">No email on file</span>
+        )}
+        {tel ? (
+          <a href={tel} className="px-3 py-1.5 rounded-lg border border-green-300 text-green-700 hover:bg-green-50">
+            Call {renewal.contactPhone}
+          </a>
+        ) : (
+          <span className="text-gray-500">No phone on file</span>
+        )}
+      </div>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Channel</span>
+        <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={channel} onChange={(e) => setChannel(e.target.value as 'email' | 'call')}>
+          <option value="email">Email</option>
+          <option value="call">Call</option>
+        </select>
+      </label>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Subject</span>
+        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={subject} onChange={(e) => setSubject(e.target.value)} />
+      </label>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Notes</span>
+        <textarea className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </label>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Outcome</span>
+        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={outcome} onChange={(e) => setOutcome(e.target.value)} />
+      </label>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Next follow-up</span>
+        <input type="date" className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={followUp} onChange={(e) => setFollowUp(e.target.value)} />
+      </label>
+    </Shell>
   );
 }

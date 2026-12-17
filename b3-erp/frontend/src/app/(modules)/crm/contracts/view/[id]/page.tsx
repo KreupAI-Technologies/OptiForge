@@ -5,6 +5,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Edit, Download, FileText, DollarSign, Calendar, AlertCircle, CheckCircle, RefreshCw, User, Building2, Clock, TrendingUp, Package, Mail, Phone, MapPin, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import RecordAttachments from '@/components/procurement/RecordAttachments';
+import { printCurrentView } from '@/lib/export';
 
 export default function ViewContractPage() {
   const router = useRouter();
@@ -36,7 +38,6 @@ export default function ViewContractPage() {
     assignedTo: '',
     assignedEmail: '',
     tags: [],
-    attachments: [],
     lastInvoiceDate: '',
     nextInvoiceDate: '',
     totalInvoiced: 0,
@@ -77,7 +78,6 @@ export default function ViewContractPage() {
           assignedTo: c.assignedTo ?? '',
           assignedEmail: c.assignedEmail ?? '',
           tags: Array.isArray(c.tags) ? c.tags : [],
-          attachments: Array.isArray(c.attachments) ? c.attachments : [],
           lastInvoiceDate: c.lastInvoiceDate ?? '',
           nextInvoiceDate: c.nextInvoiceDate ?? '',
           totalInvoiced: Number(c.totalInvoiced ?? 0),
@@ -135,8 +135,9 @@ export default function ViewContractPage() {
     router.push(`/crm/contracts/edit/${contract.id}`);
   };
 
-  const handleDownload = () => {
-    console.log('Downloading contract');
+  // Opens the browser print dialog for this contract view ("Save as PDF" downloads it).
+  const handlePrint = () => {
+    printCurrentView();
   };
 
   const handleDelete = () => {
@@ -187,11 +188,12 @@ export default function ViewContractPage() {
 
             <div className="flex items-center gap-3">
               <button
-                onClick={handleDownload}
-                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                type="button"
+                onClick={handlePrint}
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 print:hidden"
               >
                 <Download className="w-4 h-4" />
-                Download
+                Print / PDF
               </button>
               <button
                 onClick={handleEdit}
@@ -299,22 +301,11 @@ export default function ViewContractPage() {
             {/* Attachments */}
             <div className="bg-white rounded-lg border border-gray-200 p-3">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Attachments</h2>
-              <div className="space-y-3">
-                {contract.attachments.map((file: any, index: number) => (
-                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-blue-600" />
-                      <div>
-                        <div className="font-medium text-gray-900">{file.name}</div>
-                        <div className="text-sm text-gray-600">{file.size} • {new Date(file.date).toLocaleDateString()}</div>
-                      </div>
-                    </div>
-                    <button className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                      Download
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <RecordAttachments
+                entityType="crm-contract"
+                entityId={contractId}
+                hint="Upload the signed contract, statements of work or amendments"
+              />
             </div>
           </div>
 
