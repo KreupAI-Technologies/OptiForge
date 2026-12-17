@@ -30,9 +30,9 @@ export default function PipelineKanbanPage() {
       {/* Pipeline Kanban Component */}
       <div className="p-6">
         <PipelineKanban
-          onOpportunityClick={(id: string) => console.log('Opportunity clicked:', id)}
-          onOpportunityMove={(opportunityId: string, fromStage: string, toStage: string) => console.log('Stage changed:', opportunityId, fromStage, toStage)}
-          onOpportunityEdit={(id: string) => console.log('Quick action:', id)}
+          onOpportunityClick={(id: string) => router.push(`/crm/opportunities/view/${id}`)}
+          onOpportunityEdit={(id: string) => router.push(`/crm/opportunities/edit/${id}`)}
+          onAddOpportunity={() => router.push('/crm/opportunities/add')}
         />
       </div>
     </div>

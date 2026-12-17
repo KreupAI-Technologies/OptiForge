@@ -3,8 +3,10 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import Link from 'next/link';
+import { Shell } from '@/components/sales/DialogShell';
 import { exportToCsv, printCurrentView } from '@/lib/export';
-import { Package, FileText, DollarSign, MessageSquare, Download, Calendar, TrendingUp, Bell, User, Settings, LogOut, Search, Filter, Eye, ChevronRight, Clock, CheckCircle, AlertCircle, XCircle, Receipt, FileSpreadsheet, Printer } from 'lucide-react';
+import { Package, FileText, DollarSign, MessageSquare, Download, Calendar, TrendingUp, User, LogOut, Search, Filter, Eye, ChevronRight, Clock, CheckCircle, AlertCircle, XCircle, Receipt, FileSpreadsheet, Printer } from 'lucide-react';
 
 interface Order {
   id: string;
@@ -110,6 +112,25 @@ export default function CustomerPortalViewPage() {
   const [mockTickets, setMockTickets] = useState<SupportTicket[]>([]);
   const [mockDocuments] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [statementFrom, setStatementFrom] = useState('');
+  const [statementTo, setStatementTo] = useState('');
+  const [statementRange, setStatementRange] = useState<{ from: string; to: string }>({ from: '', to: '' });
+  const [newTicketOpen, setNewTicketOpen] = useState(false);
+  const [ticketDetail, setTicketDetail] = useState<any | null>(null);
+  const [ticketError, setTicketError] = useState<string | null>(null);
+
+  const statementTransactions = mockStatementTransactions.filter(
+    (t) => (!statementRange.from || t.date >= statementRange.from) && (!statementRange.to || t.date <= statementRange.to),
+  );
+
+  const openTicket = async (id: string) => {
+    setTicketError(null);
+    try {
+      setTicketDetail(await crmService.tickets.getById(id));
+    } catch (e) {
+      setTicketError(e instanceof Error ? e.message : 'Could not load the ticket');
+    }
+  };
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -284,10 +305,17 @@ export default function CustomerPortalViewPage() {
     setShowPaymentModal(true);
   };
 
+  // Downloads the record as a CSV row (the portal has no stored PDFs).
   const handleDownload = (type: string, id: string) => {
-    setToastMessage(`${type} downloaded successfully!`);
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+    const pools: Record<string, readonly object[]> = {
+      Order: mockOrders,
+      'Invoice PDF': mockInvoices,
+      'Receipt PDF': mockReceipts,
+      Document: mockDocuments,
+    };
+    const record = (pools[type] ?? []).find((r: any) => r.id === id);
+    if (!record) return;
+    exportToCsv(`${type.replace(/\s+PDF$/, '').toLowerCase()}-${id}`, [record]);
   };
 
   const handlePrint = (type: string) => {
@@ -298,7 +326,7 @@ export default function CustomerPortalViewPage() {
   };
 
   const handleExport = () => {
-    exportToCsv('statement-of-accounts', mockStatementTransactions as unknown as Record<string, unknown>[]);
+    exportToCsv('statement-of-accounts', statementTransactions as unknown as Record<string, unknown>[]);
     setToastMessage('Statement exported successfully!');
     setShowToast(true);
     setTimeout(() => setShowToast(false), 3000);
@@ -338,17 +366,16 @@ export default function CustomerPortalViewPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button className="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <Bell className="w-5 h-5" />
-                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-              </button>
-              <button className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
-                <Settings className="w-5 h-5" />
-              </button>
-              <button className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg">
+              <span className="hidden sm:inline text-xs px-2 py-1 rounded bg-yellow-50 text-yellow-800 border border-yellow-200">
+                Staff preview of the customer portal
+              </span>
+              <Link
+                href="/crm/customers/portal"
+                className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+              >
                 <LogOut className="w-5 h-5" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
+                <span className="hidden sm:inline">Back to portal users</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -623,10 +650,13 @@ export default function CustomerPortalViewPage() {
                 <div className="p-6 border-b border-gray-200">
                   <div className="flex justify-between items-center mb-2">
                     <h2 className="text-xl font-semibold">My Orders</h2>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                    <Link
+                      href="/crm/quotes/create"
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+                    >
                       <Package className="w-4 h-4" />
-                      New Order
-                    </button>
+                      New Quote
+                    </Link>
                   </div>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
@@ -899,13 +929,13 @@ export default function CustomerPortalViewPage() {
                     <div className="bg-red-50 rounded-lg p-3">
                       <div className="text-sm text-red-600 mb-1">Total Debits</div>
                       <div className="text-xl font-bold text-red-900">
-                        ${mockStatementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
+                        ${statementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-green-50 rounded-lg p-3">
                       <div className="text-sm text-green-600 mb-1">Total Credits</div>
                       <div className="text-xl font-bold text-green-900">
-                        ${mockStatementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
+                        ${statementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
                       </div>
                     </div>
                     <div className="bg-orange-50 rounded-lg p-3">
@@ -920,6 +950,8 @@ export default function CustomerPortalViewPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">From Date</label>
                       <input
                         type="date"
+                        value={statementFrom}
+                        onChange={(e) => setStatementFrom(e.target.value)}
                         className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
@@ -927,11 +959,17 @@ export default function CustomerPortalViewPage() {
                       <label className="block text-sm font-medium text-gray-700 mb-1">To Date</label>
                       <input
                         type="date"
+                        value={statementTo}
+                        onChange={(e) => setStatementTo(e.target.value)}
                         className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                       />
                     </div>
                     <div className="flex items-end">
-                      <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                      <button
+                        type="button"
+                        onClick={() => setStatementRange({ from: statementFrom, to: statementTo })}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                      >
                         Apply Filter
                       </button>
                     </div>
@@ -953,7 +991,7 @@ export default function CustomerPortalViewPage() {
                       </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                      {mockStatementTransactions.map((transaction) => (
+                      {statementTransactions.map((transaction) => (
                         <tr key={transaction.id} className="hover:bg-gray-50">
                           <td className="px-3 py-2 whitespace-nowrap text-sm">
                             {new Date(transaction.date).toLocaleDateString()}
@@ -991,10 +1029,10 @@ export default function CustomerPortalViewPage() {
                           Total:
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-red-600 font-bold">
-                          ${mockStatementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
+                          ${statementTransactions.reduce((sum, t) => sum + t.debit, 0).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-green-600 font-bold">
-                          ${mockStatementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
+                          ${statementTransactions.reduce((sum, t) => sum + t.credit, 0).toLocaleString()}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-bold">
                           ${customerInfo.currentBalance.toLocaleString()}
@@ -1014,7 +1052,12 @@ export default function CustomerPortalViewPage() {
                 <div className="p-6 border-b border-gray-200">
                   <div className="flex justify-between items-center">
                     <h2 className="text-xl font-semibold">Support Tickets</h2>
-                    <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setNewTicketOpen(true)}
+                      disabled={!portalCustomerId}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 disabled:opacity-50"
+                    >
                       <MessageSquare className="w-4 h-4" />
                       New Ticket
                     </button>
@@ -1043,7 +1086,11 @@ export default function CustomerPortalViewPage() {
                             <span className={`px-3 py-1 rounded-full text-xs font-medium ${getTicketStatusColor(ticket.status)}`}>
                               {ticket.status}
                             </span>
-                            <button className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => openTicket(ticket.id)}
+                              className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                            >
                               View Details
                               <ChevronRight className="w-4 h-4" />
                             </button>
@@ -1473,6 +1520,148 @@ export default function CustomerPortalViewPage() {
           {toastMessage}
         </div>
       )}
+      {ticketError && (
+        <div className="fixed bottom-4 left-4 z-50 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{ticketError}</div>
+      )}
+
+      {ticketDetail && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-start px-4 py-3 border-b">
+              <div>
+                <h2 className="font-semibold text-gray-900">{ticketDetail.subject}</h2>
+                <p className="text-xs text-gray-500">
+                  {ticketDetail.ticketNumber} · {ticketDetail.status} · {ticketDetail.priority} priority
+                </p>
+              </div>
+              <button type="button" onClick={() => setTicketDetail(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="p-4 space-y-3 text-sm overflow-y-auto">
+              <p className="whitespace-pre-wrap text-gray-800">{ticketDetail.description}</p>
+              <dl className="grid grid-cols-3 gap-2">
+                <dt className="text-gray-500">Assigned to</dt>
+                <dd className="col-span-2">{ticketDetail.assignedToName || 'Unassigned'}</dd>
+                <dt className="text-gray-500">Created</dt>
+                <dd className="col-span-2">{ticketDetail.createdAt ? new Date(ticketDetail.createdAt).toLocaleString() : '—'}</dd>
+                {ticketDetail.resolution && (
+                  <>
+                    <dt className="text-gray-500">Resolution</dt>
+                    <dd className="col-span-2 whitespace-pre-wrap">{ticketDetail.resolution}</dd>
+                  </>
+                )}
+              </dl>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {newTicketOpen && (
+        <PortalNewTicketDialog
+          customerId={portalCustomerId}
+          customerName={customerInfo.company}
+          contactName={customerInfo.name}
+          contactEmail={customerInfo.email}
+          onClose={() => setNewTicketOpen(false)}
+          onCreated={(t) => {
+            setMockTickets((prev) => [
+              {
+                id: t.id,
+                ticketNumber: t.ticketNumber,
+                subject: t.subject,
+                status: 'open',
+                priority: ['low', 'medium', 'high'].includes(t.priority) ? t.priority : 'medium',
+                createdAt: String(t.createdAt ?? '').slice(0, 10),
+                lastUpdate: String(t.updatedAt ?? t.createdAt ?? '').slice(0, 10),
+              },
+              ...prev,
+            ]);
+            setNewTicketOpen(false);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function PortalNewTicketDialog({
+  customerId,
+  customerName,
+  contactName,
+  contactEmail,
+  onClose,
+  onCreated,
+}: {
+  customerId: string;
+  customerName: string;
+  contactName: string;
+  contactEmail: string;
+  onClose: () => void;
+  onCreated: (ticket: any) => void;
+}) {
+  const [subject, setSubject] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('medium');
+  const [type, setType] = useState('issue');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    if (!subject.trim() || !description.trim()) return setError('Subject and description are required.');
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await crmService.tickets.create({
+        subject: subject.trim(),
+        description: description.trim(),
+        priority,
+        type,
+        status: 'open',
+        source: 'web',
+        customerId,
+        customerName: customerName || undefined,
+        contactName: contactName || undefined,
+        contactEmail: contactEmail || undefined,
+      } as any);
+      onCreated(created);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create the ticket');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Shell title="New support ticket" subtitle={customerName} onClose={onClose} onSubmit={save} submitLabel="Create ticket" busy={busy} error={error}>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Subject</span>
+        <input className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={subject} onChange={(e) => setSubject(e.target.value)} />
+      </label>
+      <label className="block text-sm">
+        <span className="block font-medium text-gray-700 mb-1">Description</span>
+        <textarea className="w-full px-3 py-2 border border-gray-300 rounded-lg" rows={5} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block text-sm">
+          <span className="block font-medium text-gray-700 mb-1">Type</span>
+          <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={type} onChange={(e) => setType(e.target.value)}>
+            <option value="issue">Issue</option>
+            <option value="question">Question</option>
+            <option value="feature_request">Feature request</option>
+            <option value="complaint">Complaint</option>
+            <option value="feedback">Feedback</option>
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="block font-medium text-gray-700 mb-1">Priority</span>
+          <select className="w-full px-3 py-2 border border-gray-300 rounded-lg" value={priority} onChange={(e) => setPriority(e.target.value)}>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+      </div>
+    </Shell>
   );
 }

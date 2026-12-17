@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import RecordAttachments from '@/components/procurement/RecordAttachments'
 import { ArrowLeft, Edit, Trash2, Phone, Mail, Calendar, User, Building2, DollarSign, Target, TrendingUp, Clock } from 'lucide-react'
 import { CRMToSalesConnections, type CRMToSalesConnection } from '@/components/inter-module/ModuleConnections'
 import { useToast } from '@/components/ui'
@@ -372,24 +373,14 @@ export default function OpportunityDetailPage() {
             </div>
           </div>
 
-          {/* Related Files Placeholder */}
+          {/* Attached Files */}
           <div className="bg-white rounded-lg border border-gray-200 p-3">
             <h3 className="font-bold text-gray-900 mb-3">Attached Files</h3>
-            <div className="space-y-2">
-              {[
-                { name: 'Proposal_v2.pdf', size: '2.4 MB', date: '2025-10-25' },
-                { name: 'Product_Catalog.pdf', size: '5.1 MB', date: '2025-10-20' },
-                { name: 'Site_Photos.zip', size: '12.8 MB', date: '2025-10-15' }
-              ].map((file, idx) => (
-                <div key={idx} className="p-2 bg-gray-50 rounded border border-gray-200 hover:bg-blue-50 cursor-pointer transition-colors">
-                  <div className="font-medium text-sm text-gray-900">{file.name}</div>
-                  <div className="text-xs text-gray-500 mt-1">{file.size} • {file.date}</div>
-                </div>
-              ))}
-            </div>
-            <button className="w-full mt-3 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors text-sm font-medium">
-              Upload File
-            </button>
+            <RecordAttachments
+              entityType="crm-opportunity"
+              entityId={opportunityId}
+              hint="Upload proposals, catalogues or site photos"
+            />
           </div>
         </div>
       </div>

@@ -1,349 +1,251 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Users, MessageSquare, Brain, Target, TrendingUp, AlertTriangle, Lightbulb, Award, FileText, Calendar, Zap } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Users, Target, AlertTriangle, Clock, CheckCircle, XCircle, PlayCircle } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
+import { useAuth } from '@/context/AuthContext';
 import CrmDataState from './CrmDataState';
 
+/**
+ * Team follow-ups: the open CRM tasks (crm_tasks) the sales team shares,
+ * with quick actions to pick one up or dismiss it. Task details are edited
+ * on the task board.
+ */
 export interface Recommendation {
   id: string;
-  type: 'next-action' | 'win-probability' | 'churn-risk' | 'upsell' | 'competitive-intel';
-  priority: 'high' | 'medium' | 'low';
   title: string;
   description: string;
-  confidence: number;
+  priority: 'high' | 'medium' | 'low';
+  status: string;
+  assignedTo: string;
   relatedTo: string;
-  suggestedAction: string;
-  impact: string;
+  dueDate: string;
 }
-
-const typeIcons: Record<string, any> = {
-  'next-action': Target,
-  'win-probability': TrendingUp,
-  'churn-risk': AlertTriangle,
-  'upsell': Award,
-  'competitive-intel': Brain
-};
-
-const typeColors: Record<string, string> = {
-  'next-action': 'bg-blue-100 text-blue-700 border-blue-300',
-  'win-probability': 'bg-purple-100 text-purple-700 border-purple-300',
-  'churn-risk': 'bg-red-100 text-red-700 border-red-300',
-  'upsell': 'bg-green-100 text-green-700 border-green-300',
-  'competitive-intel': 'bg-orange-100 text-orange-700 border-orange-300'
-};
 
 const priorityColors: Record<string, string> = {
   high: 'bg-red-100 text-red-700',
   medium: 'bg-yellow-100 text-yellow-700',
-  low: 'bg-gray-100 text-gray-700'
+  low: 'bg-gray-100 text-gray-700',
 };
 
+const CLOSED = new Set(['completed', 'done', 'cancelled']);
+
+const relatedName = (value: unknown): string => {
+  if (!value) return '';
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed?.name ?? parsed?.id ?? value;
+    } catch {
+      return value;
+    }
+  }
+  return (value as any)?.name ?? '';
+};
+
+const toItem = (t: any): Recommendation => ({
+  id: String(t.id ?? ''),
+  title: t.title ?? t.subject ?? '',
+  description: t.description ?? '',
+  priority: t.priority === 'high' || t.priority === 'low' ? t.priority : 'medium',
+  status: t.status ?? 'todo',
+  assignedTo: t.assignedToName ?? '',
+  relatedTo: relatedName(t.relatedTo),
+  dueDate: t.dueDate ?? '',
+});
+
 export default function CollaborationIntelligence() {
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const { user } = useAuth();
+  const [items, setItems] = useState<Recommendation[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filterType, setFilterType] = useState<string>('all');
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [filterPriority, setFilterPriority] = useState<string>('all');
+  const [mineOnly, setMineOnly] = useState(false);
 
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await crmService.tasks.getAll();
-        const rows = asArray<any>(res);
-        const mapped: Recommendation[] = rows.map((t: any) => ({
-          id: String(t.id ?? ''),
-          type: (t.type ?? 'next-action') as Recommendation['type'],
-          priority: (t.priority === 'high' || t.priority === 'medium' || t.priority === 'low' ? t.priority : 'medium') as Recommendation['priority'],
-          title: t.title ?? t.subject ?? t.name ?? '',
-          description: t.description ?? '',
-          confidence: Number(t.confidence ?? 0),
-          relatedTo: t.relatedTo ?? t.customerName ?? t.assignedToName ?? '',
-          suggestedAction: t.suggestedAction ?? t.nextSteps ?? '',
-          impact: t.impact ?? '',
-        }));
-        if (mounted) { setRecommendations(mapped); setError(null); }
-      } catch (e) {
-        if (mounted) { setRecommendations([]); setError(e instanceof Error ? e.message : 'Failed to load recommendations'); }
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    })();
-    return () => { mounted = false; };
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const rows = asArray<any>(await crmService.tasks.getAll());
+      setItems(rows.map(toItem).filter((t) => !CLOSED.has(t.status)));
+      setError(null);
+    } catch (e) {
+      setItems([]);
+      setError(e instanceof Error ? e.message : 'Failed to load team tasks');
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const filteredRecommendations = recommendations.filter(rec => {
-    if (filterType !== 'all' && rec.type !== filterType) return false;
-    if (filterPriority !== 'all' && rec.priority !== filterPriority) return false;
-    return true;
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
 
+  const update = async (item: Recommendation, patch: Record<string, unknown>, remove: boolean) => {
+    setBusyId(item.id);
+    setActionError(null);
+    try {
+      const saved = await crmService.tasks.update(item.id, patch);
+      setItems((prev) => (remove ? prev.filter((x) => x.id !== item.id) : prev.map((x) => (x.id === item.id ? toItem(saved) : x))));
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Update failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const dismiss = (item: Recommendation) => {
+    if (!window.confirm(`Dismiss "${item.title}"? The task is marked cancelled.`)) return;
+    update(item, { status: 'cancelled' }, true);
+  };
+
+  const takeAction = (item: Recommendation) =>
+    update(
+      item,
+      {
+        status: 'in_progress',
+        ...(item.assignedTo ? {} : { assignedToId: user?.id ?? null, assignedToName: user?.fullName ?? null }),
+      },
+      false,
+    );
+
+  const today = new Date().toISOString().slice(0, 10);
+  const visible = items.filter(
+    (i) =>
+      (filterPriority === 'all' || i.priority === filterPriority) &&
+      (!mineOnly || (!!user?.fullName && i.assignedTo === user.fullName)),
+  );
   const stats = {
-    totalRecommendations: recommendations.length,
-    highPriority: recommendations.filter(r => r.priority === 'high').length,
-    avgConfidence: recommendations.length ? Math.round(recommendations.reduce((sum, r) => sum + r.confidence, 0) / recommendations.length) : 0,
-    churnRisks: recommendations.filter(r => r.type === 'churn-risk').length,
-    upsellOpps: recommendations.filter(r => r.type === 'upsell').length,
-    competitiveThreats: recommendations.filter(r => r.type === 'competitive-intel').length
+    open: items.length,
+    high: items.filter((i) => i.priority === 'high').length,
+    overdue: items.filter((i) => i.dueDate && i.dueDate.slice(0, 10) < today).length,
+    unassigned: items.filter((i) => !i.assignedTo).length,
+    inProgress: items.filter((i) => i.status === 'in_progress').length,
   };
 
   return (
     <div className="space-y-3">
-      {/* Header */}
-      <div>
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center">
-          <Brain className="h-8 w-8 text-purple-600 mr-3" />
-          AI-Powered Collaboration & Intelligence
-        </h2>
-        <p className="text-gray-600 mt-1">Next best action recommendations, win probability predictions, and churn risk alerts</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-900 flex items-center">
+            <Users className="h-8 w-8 text-purple-600 mr-3" />
+            Team Follow-ups
+          </h2>
+          <p className="text-gray-600 mt-1">Open tasks shared by the sales team. Pick one up or dismiss it; edit details on the task board.</p>
+        </div>
+        <Link href="/crm/advanced-features/task-management" className="text-sm text-purple-700 hover:underline">
+          Open task board →
+        </Link>
       </div>
 
       <CrmDataState
         loading={loading}
         error={error}
-        empty={!loading && !error && recommendations.length === 0}
-        loadingText="Loading collaboration insights…"
-        emptyText="No shared tasks or recommendations found."
+        empty={!loading && !error && items.length === 0}
+        loadingText="Loading team tasks…"
+        emptyText="No open team tasks."
       />
+      {actionError && <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>}
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-purple-600">Recommendations</p>
-              <p className="text-2xl font-bold text-purple-900 mt-1">{stats.totalRecommendations}</p>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+        {(
+          [
+            ['Open', stats.open, Target, 'bg-purple-50 border-purple-200 text-purple-800'],
+            ['High priority', stats.high, AlertTriangle, 'bg-red-50 border-red-200 text-red-800'],
+            ['Overdue', stats.overdue, Clock, 'bg-orange-50 border-orange-200 text-orange-800'],
+            ['Unassigned', stats.unassigned, Users, 'bg-blue-50 border-blue-200 text-blue-800'],
+            ['In progress', stats.inProgress, PlayCircle, 'bg-green-50 border-green-200 text-green-800'],
+          ] as const
+        ).map(([label, value, Icon, cls]) => (
+          <div key={label} className={`rounded-lg p-3 border ${cls}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-sm">{label}</span>
+              <Icon className="h-5 w-5" />
             </div>
-            <Lightbulb className="h-8 w-8 text-purple-600" />
+            <div className="text-2xl font-bold mt-1">{value}</div>
           </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3 border border-red-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-red-600">High Priority</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">{stats.highPriority}</p>
-            </div>
-            <Zap className="h-8 w-8 text-red-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-blue-600">Avg Confidence</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">{stats.avgConfidence}%</p>
-            </div>
-            <Target className="h-8 w-8 text-blue-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-orange-600">Churn Risks</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">{stats.churnRisks}</p>
-            </div>
-            <AlertTriangle className="h-8 w-8 text-orange-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-green-600">Upsell Opps</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">{stats.upsellOpps}</p>
-            </div>
-            <Award className="h-8 w-8 text-green-600" />
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg p-3 border border-yellow-200">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium text-yellow-600">Competitive</p>
-              <p className="text-2xl font-bold text-yellow-900 mt-1">{stats.competitiveThreats}</p>
-            </div>
-            <Brain className="h-8 w-8 text-yellow-600" />
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <div className="flex items-center space-x-4">
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-          >
-            <option value="all">All Types</option>
-            <option value="next-action">Next Actions</option>
-            <option value="win-probability">Win Probability</option>
-            <option value="churn-risk">Churn Risks</option>
-            <option value="upsell">Upsell Opportunities</option>
-            <option value="competitive-intel">Competitive Intel</option>
-          </select>
-          <select
-            value={filterPriority}
-            onChange={(e) => setFilterPriority(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-          >
-            <option value="all">All Priorities</option>
-            <option value="high">High Priority</option>
-            <option value="medium">Medium Priority</option>
-            <option value="low">Low Priority</option>
-          </select>
-          <div className="flex-1"></div>
-          <span className="text-sm text-gray-600">{filteredRecommendations.length} recommendations</span>
-        </div>
+      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 flex items-center gap-3">
+        <select
+          value={filterPriority}
+          onChange={(e) => setFilterPriority(e.target.value)}
+          className="px-4 py-2 border border-gray-300 rounded-lg"
+          aria-label="Priority"
+        >
+          <option value="all">All priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />
+          Only mine
+        </label>
+        <div className="flex-1" />
+        <span className="text-sm text-gray-600">{visible.length} tasks</span>
       </div>
 
-      {/* AI Recommendations */}
       <div className="space-y-2">
-        {filteredRecommendations.map((rec) => {
-          const TypeIcon = typeIcons[rec.type] ?? Target;
+        {visible.map((item) => {
+          const overdue = item.dueDate && item.dueDate.slice(0, 10) < today;
           return (
-            <div key={rec.id} className="bg-white rounded-lg shadow-sm border-2 border-gray-200 p-3 hover:shadow-lg hover:border-purple-300 transition-all">
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-start space-x-4 flex-1">
-                  <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${typeColors[rec.type]}`}>
-                    <TypeIcon className="h-6 w-6" />
+            <div key={item.id} className="bg-white rounded-lg border border-gray-200 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <h3 className="font-semibold text-gray-900">{item.title}</h3>
+                    <span className={`px-2 py-0.5 text-xs font-semibold rounded-full capitalize ${priorityColors[item.priority]}`}>{item.priority}</span>
+                    <span className="px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700">{item.status.replace(/_/g, ' ')}</span>
+                    {overdue && <span className="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-700">overdue</span>}
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center space-x-3 mb-2">
-                      <h3 className="text-lg font-bold text-gray-900">{rec.title}</h3>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full capitalize ${priorityColors[rec.priority]}`}>
-                        {rec.priority} priority
-                      </span>
-                      <span className={`px-3 py-1 text-xs font-semibold rounded-full border ${typeColors[rec.type]}`}>
-                        {rec.type.replace('-', ' ')}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-700 mb-2">{rec.description}</p>
-                    <p className="text-xs text-gray-500">📊 Related to: {rec.relatedTo}</p>
-                  </div>
+                  {item.description && <p className="text-sm text-gray-700 mb-1">{item.description}</p>}
+                  <p className="text-xs text-gray-500">
+                    {[
+                      item.relatedTo && `Related to ${item.relatedTo}`,
+                      item.assignedTo ? `Assigned to ${item.assignedTo}` : 'Unassigned',
+                      item.dueDate && `Due ${item.dueDate.slice(0, 10)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ')}
+                  </p>
                 </div>
-              </div>
-
-              {/* Confidence Score */}
-              <div className="mb-2 pb-4 border-b border-gray-200">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-gray-700">AI Confidence Level</span>
-                  <span className="text-sm font-bold text-purple-900">{rec.confidence}%</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => dismiss(item)}
+                    disabled={busyId === item.id}
+                    className="flex items-center gap-1 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg text-sm"
+                  >
+                    <XCircle className="h-4 w-4" /> Dismiss
+                  </button>
+                  {item.status !== 'in_progress' ? (
+                    <button
+                      type="button"
+                      onClick={() => takeAction(item)}
+                      disabled={busyId === item.id}
+                      className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                    >
+                      <PlayCircle className="h-4 w-4" /> Take Action
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => update(item, { status: 'completed' }, true)}
+                      disabled={busyId === item.id}
+                      className="flex items-center gap-1 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm"
+                    >
+                      <CheckCircle className="h-4 w-4" /> Complete
+                    </button>
+                  )}
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full"
-                    style={{ width: `${rec.confidence}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {/* Suggested Action */}
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-3 mb-2 border border-blue-200">
-                <div className="flex items-start space-x-3">
-                  <Lightbulb className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-blue-900 mb-1">Suggested Action:</p>
-                    <p className="text-sm text-blue-800">{rec.suggestedAction}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Impact */}
-              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                <div className="flex items-start space-x-3">
-                  <TrendingUp className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm font-semibold text-green-900 mb-1">Expected Impact:</p>
-                    <p className="text-sm text-green-800">{rec.impact}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end space-x-3 mt-4 pt-4 border-t border-gray-200">
-                <button className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors text-sm font-medium">
-                  Dismiss
-                </button>
-                <button className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm font-medium">
-                  Take Action
-                </button>
               </div>
             </div>
           );
         })}
-      </div>
-
-      {/* Sales Playbook */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-          <FileText className="h-5 w-5 text-indigo-600 mr-2" />
-          Sales Playbooks by Opportunity Type
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {[
-            { name: 'Enterprise Deal', steps: 8, avgWinRate: 65, avgDays: 90 },
-            { name: 'SMB Quick Win', steps: 4, avgWinRate: 82, avgDays: 30 },
-            { name: 'Competitive Displacement', steps: 10, avgWinRate: 48, avgDays: 120 }
-          ].map((playbook, index) => (
-            <div key={index} className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-3 border border-indigo-200">
-              <h4 className="font-bold text-indigo-900 mb-3">{playbook.name}</h4>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-indigo-700">Steps:</span>
-                  <span className="font-semibold text-indigo-900">{playbook.steps}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-indigo-700">Win Rate:</span>
-                  <span className="font-semibold text-indigo-900">{playbook.avgWinRate}%</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-indigo-700">Avg Days:</span>
-                  <span className="font-semibold text-indigo-900">{playbook.avgDays}</span>
-                </div>
-              </div>
-              <button className="mt-4 w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium">
-                View Playbook
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Team Collaboration */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
-        <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-          <Users className="h-5 w-5 text-green-600 mr-2" />
-          Team Collaboration & @Mentions
-        </h3>
-        <div className="space-y-3">
-          {[
-            { from: 'Sarah Johnson', to: 'Michael Chen', message: '@Michael - Can you review the pricing proposal for TechCorp? They want special terms.', time: '2 hours ago', deal: 'Enterprise ERP Implementation' },
-            { from: 'David Park', to: 'Emily Davis', message: '@Emily - Customer asked about integration with SAP. Do we have a pre-built connector?', time: '5 hours ago', deal: 'Manufacturing Suite Upgrade' },
-            { from: 'Emily Davis', to: 'Sarah Johnson', message: '@Sarah - Quick win! Customer just signed. Moving to onboarding phase.', time: '1 day ago', deal: 'Cloud Infrastructure Setup' }
-          ].map((mention, index) => (
-            <div key={index} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-              <div className="flex items-start space-x-3">
-                <div className="h-8 w-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Users className="h-4 w-4 text-white" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <span className="text-sm font-semibold text-gray-900">{mention.from}</span>
-                    <span className="text-xs text-gray-500">→</span>
-                    <span className="text-sm font-medium text-green-700">{mention.to}</span>
-                    <span className="text-xs text-gray-400">• {mention.time}</span>
-                  </div>
-                  <p className="text-sm text-gray-700 mb-1">{mention.message}</p>
-                  <p className="text-xs text-gray-500">🔗 {mention.deal}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );

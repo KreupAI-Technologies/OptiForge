@@ -143,10 +143,14 @@ export default function OpportunitiesPipelinePage() {
     }
   };
 
-  // Initialize pipeline with opportunities from the API.
+  const [reloadKey, setReloadKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Initialize pipeline with opportunities from the API (again on Refresh).
   useEffect(() => {
     let active = true;
     (async () => {
+      setRefreshing(true);
       let opps: Opportunity[] = [];
       try {
         const [pipeline, won, lost] = await Promise.all([
@@ -186,6 +190,7 @@ export default function OpportunitiesPipelinePage() {
         opps = [];
       }
       if (!active) return;
+      setRefreshing(false);
       setAllOpportunities(opps);
       setPipelineData(
         stages.map((stage) => ({
@@ -197,7 +202,7 @@ export default function OpportunitiesPipelinePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   // Calculate pipeline statistics
   const openOpps = allOpportunities.filter((o) => !o.stage.includes('closed'));
@@ -363,8 +368,13 @@ export default function OpportunitiesPipelinePage() {
             <Filter className="h-4 w-4" />
             <span>Filters</span>
           </button>
-          <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
-            <RefreshCw className="h-4 w-4" />
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            disabled={refreshing}
+            className="flex items-center space-x-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
         </div>
