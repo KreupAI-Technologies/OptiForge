@@ -445,11 +445,21 @@ function GenerateDialog({
   const [typeId, setTypeId] = useState(types[0]?.id ?? '');
   const [year, setYear] = useState(fy);
   const [period, setPeriod] = useState(quarterly ? 'Q1' : '');
+  const monthly = types.find((t) => t.id === typeId)?.frequency === 'Monthly';
+  const periods = monthly ? MONTHS : QUARTERS;
+  const choose = (id: string) => {
+    setTypeId(id);
+    const freq = types.find((t) => t.id === id)?.frequency;
+    setPeriod(freq === 'Monthly' ? MONTHS[0] : freq === 'Quarterly' ? 'Q1' : '');
+  };
+  useEffect(() => {
+    if (monthly && !MONTHS.includes(period)) setPeriod(MONTHS[0]);
+  }, [monthly, period]);
   return (
     <Shell title="Compute bonuses" subtitle="A draft for every active employee who is eligible and has none yet" onClose={onClose} onSubmit={() => onSubmit(typeId, year, period || undefined)} submitLabel="Compute" busy={busy} error={types.length ? null : 'Create an active scheme first'}>
       <label className="text-sm block">
         Scheme
-        <select required className={input} value={typeId} onChange={(e) => setTypeId(e.target.value)}>
+        <select required className={input} value={typeId} onChange={(e) => choose(e.target.value)}>
           {types.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
@@ -463,10 +473,10 @@ function GenerateDialog({
           <input required pattern="\d{4}-\d{2}" className={input} value={year} onChange={(e) => setYear(e.target.value)} />
         </label>
         <label className="text-sm">
-          Quarter
-          <select className={input} value={period} onChange={(e) => setPeriod(e.target.value)}>
-            <option value="">None</option>
-            {['Q1', 'Q2', 'Q3', 'Q4'].map((x) => (
+          {monthly ? 'Month' : 'Quarter'}
+          <select required={monthly} className={input} value={period} onChange={(e) => setPeriod(e.target.value)}>
+            {!monthly && <option value="">None</option>}
+            {periods.map((x) => (
               <option key={x}>{x}</option>
             ))}
           </select>
@@ -475,6 +485,10 @@ function GenerateDialog({
     </Shell>
   );
 }
+
+const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
+/** Months of the financial year (April to March); a monthly scheme is computed per month. */
+const MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
 
 function AdjustDialog({
   calc,

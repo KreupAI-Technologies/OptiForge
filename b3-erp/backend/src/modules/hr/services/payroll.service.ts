@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
-import { Payroll, PayrollStatus } from '../entities/payroll.entity';
+import { Payroll, PayrollPeriod, PayrollStatus } from '../entities/payroll.entity';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
 import { financialYearOf, PayrollTaxDeclarationService } from './payroll-tax-declaration.service';
@@ -22,8 +22,15 @@ import { TransactionType } from '../../finance/entities/general-ledger.entity';
 import { ChartOfAccounts } from '../../finance/entities/chart-of-accounts.entity';
 import { DEFAULT_CHART_OF_ACCOUNTS } from '../../finance/data/default-chart-of-accounts.data';
 import { PrismaService } from '../../prisma/prisma.service';
-import { LoanService } from './loan.service';
-import { AdvanceService } from './advance.service';
+import {
+  lockReservable,
+  releaseReservations,
+  reserve,
+  settleAdvanceInstalment,
+  settleBonus,
+  settleLoanEmi,
+  statusOf,
+} from './payroll-deductions.sql';
 
 /** Loan EMIs and advance instalments due in the payroll month, per employee. */
 interface DueRecovery {
@@ -52,7 +59,7 @@ export const PAYROLL_ACCOUNT_CODES = {
   pfPayable: '2150',
   esiPayable: '2160',
   salaryPayable: '2210',
-  ptPayable: '2170',
+  ptPayable: '2140', // Professional Tax Payable (2170 is Labour Welfare Fund)
   employeeAdvances: '1330', // loans and salary advances to employees
   interestIncome: '7010', // interest on employee loans
 } as const;
@@ -189,19 +196,30 @@ export class PayrollService {
     private readonly dataSource: DataSource,
     @Optional() private readonly ledger?: LedgerPostingService,
     @Optional() private readonly prisma?: PrismaService,
-    @Optional() private readonly loans?: LoanService,
-    @Optional() private readonly advances?: AdvanceService,
   ) {}
 
-  /** EMIs and advance instalments falling due between start and end, keyed by employee id. */
-  private async dueRecoveries(start: Date, end: Date): Promise<Map<string, DueRecovery[]>> {
+  /** Read the run under a row lock, so status checks and transitions serialize. */
+  private async lockPayroll(manager: EntityManager, id: string): Promise<Payroll> {
+    const payroll = await manager.findOne(Payroll, { where: { id }, lock: { mode: 'pessimistic_write' } });
+    if (!payroll) throw new NotFoundException(`Payroll with ID ${id} not found`);
+    return payroll;
+  }
+
+  /**
+   * EMIs and advance instalments due by the end of the period and not yet
+   * recovered or reserved by another run's slip, keyed by employee id. An
+   * instalment skipped in an earlier month (net pay too low, employee not in
+   * that run) stays pending and is picked up by the next run.
+   */
+  private async dueRecoveries(end: Date): Promise<Map<string, DueRecovery[]>> {
     const out = new Map<string, DueRecovery[]>();
     if (!this.prisma) return out;
     const add = (employeeId: string, r: DueRecovery) => out.set(employeeId, [...(out.get(employeeId) ?? []), r]);
     const emis = await this.prisma.loanRepayment.findMany({
       where: {
         status: 'Pending',
-        dueDate: { gte: start, lte: end },
+        payslipId: null,
+        dueDate: { lte: end },
         loan: { status: { in: ['Disbursed', 'Active'] } },
       },
       include: { loan: true },
@@ -220,7 +238,8 @@ export class PayrollService {
     const instalments = await this.prisma.advanceRecovery.findMany({
       where: {
         status: 'Pending',
-        dueDate: { gte: start, lte: end },
+        payslipId: null,
+        dueDate: { lte: end },
         advance: { status: { in: ['Disbursed', 'Repaying'] } },
       },
       include: { advance: true },
@@ -256,28 +275,33 @@ export class PayrollService {
     return out;
   }
 
-  /** Release bonuses reserved by slips that are being discarded or cancelled. */
-  private async releaseBonuses(slipIds: string[]): Promise<void> {
-    if (!this.prisma || !slipIds.length) return;
-    await this.prisma.bonusCalculation.updateMany({
-      where: { payslipId: { in: slipIds }, status: 'Approved' },
-      data: { payslipId: null },
-    });
-  }
-
   async create(createDto: any): Promise<any> {
     const month = Number(createDto.month);
     const year = Number(createDto.year);
     if (!(month >= 1 && month <= 12)) throw new BadRequestException('Month must be 1 to 12');
-    const clash = await this.repository
+    const period = createDto.period ?? PayrollPeriod.MONTHLY;
+    const query = this.repository
       .createQueryBuilder('p')
-      .where('p.month = :month AND p.year = :year', { month, year })
-      .andWhere('p.period = :period', { period: createDto.period ?? 'Monthly' })
-      .andWhere('p.status <> :cancelled', { cancelled: PayrollStatus.CANCELLED })
-      .getOne();
+      .where('p.period = :period', { period })
+      .andWhere('p.status <> :cancelled', { cancelled: PayrollStatus.CANCELLED });
+    if (period === PayrollPeriod.MONTHLY) {
+      query.andWhere('p.month = :month AND p.year = :year', { month, year });
+    } else {
+      // Weekly, biweekly and semi-monthly runs repeat within a month: only a
+      // run whose pay period overlaps this one is a duplicate.
+      const start = String(createDto.startDate ?? '').slice(0, 10);
+      const end = String(createDto.endDate ?? '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end) || start > end) {
+        throw new BadRequestException('Give the start and end dates of the pay period');
+      }
+      query.andWhere('p.startDate <= :end AND p.endDate >= :start', { start, end });
+    }
+    const clash = await query.getOne();
     if (clash) {
       throw new ConflictException(
-        `A payroll for ${month}/${year} already exists (${clash.payrollNumber})`,
+        period === PayrollPeriod.MONTHLY
+          ? `A payroll for ${month}/${year} already exists (${clash.payrollNumber})`
+          : `A ${period.toLowerCase()} payroll covering these dates already exists (${clash.payrollNumber})`,
       );
     }
     const payrollNumber = await this.generatePayrollNumber();
@@ -341,17 +365,37 @@ export class PayrollService {
 
   /** Compute a slip for every payable employee in scope. */
   async processPayroll(id: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (payroll.status !== PayrollStatus.DRAFT) {
+    const draft = await this.findOne(id);
+    if (draft.status !== PayrollStatus.DRAFT) {
       throw new BadRequestException('Only draft payrolls can be processed');
     }
 
-    const end = new Date(`${String(payroll.endDate).slice(0, 10)}T23:59:59.999Z`);
-    const recoveries = await this.dueRecoveries(new Date(`${String(payroll.startDate).slice(0, 10)}T00:00:00.000Z`), end);
-    const bonuses = await this.approvedBonuses();
-    const reserved: Array<{ bonusId: string; slipId: string }> = [];
+    const end = new Date(`${String(draft.endDate).slice(0, 10)}T23:59:59.999Z`);
+    const candidateRecoveries = await this.dueRecoveries(end);
+    const candidateBonuses = await this.approvedBonuses();
 
-    const result = await this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.DRAFT) {
+        throw new BadRequestException('Only draft payrolls can be processed');
+      }
+      // Lock the instalments and bonuses this run would take; any that another run
+      // reserved meanwhile drop out, and a concurrent run waits for this one.
+      const all = <T extends { id: string }>(m: Map<string, T[]>) => [...m.values()].flat();
+      const recoveryRows = all(candidateRecoveries);
+      const [freeLoans, freeAdvances, freeBonuses] = await Promise.all([
+        lockReservable(manager, 'loan', recoveryRows.filter((r) => r.kind === 'loan').map((r) => r.id)),
+        lockReservable(manager, 'advance', recoveryRows.filter((r) => r.kind === 'advance').map((r) => r.id)),
+        lockReservable(manager, 'bonus', all(candidateBonuses).map((b) => b.id)),
+      ]);
+      const recoveries = new Map(
+        [...candidateRecoveries].map(([k, v]) => [
+          k,
+          v.filter((r) => (r.kind === 'loan' ? freeLoans : freeAdvances).has(r.id)),
+        ]),
+      );
+      const bonuses = new Map([...candidateBonuses].map(([k, v]) => [k, v.filter((b) => freeBonuses.has(b.id))]));
+
       const where: any = { status: In(PAYABLE_STATUSES) };
       let employees = await manager.find(Employee, { where });
       const depts = (payroll.includedDepartments ?? []).filter(Boolean);
@@ -455,7 +499,15 @@ export class PayrollService {
           createdBy: actor(),
         } as Partial<SalarySlip>);
         await manager.save(SalarySlip, slip);
-        due.forEach((b) => reserved.push({ bonusId: b.id, slipId: slip.id }));
+        // Reserve what the slip pays or withholds, with the slip itself.
+        for (const [table, rowId] of [
+          ...taken.map((r) => [r.kind, r.id] as const),
+          ...due.map((b) => ['bonus', b.id] as const),
+        ]) {
+          if (!(await reserve(manager, table, rowId, slip.id))) {
+            throw new ConflictException('Another payroll run took a loan, advance or bonus of this run; process it again');
+          }
+        }
         totals.gross += f.gross;
         totals.basic += f.basic;
         totals.deductions += f.totalDeductions + loanTotal + advanceTotal;
@@ -490,34 +542,32 @@ export class PayrollService {
       payroll.processedBy = actor();
       return await manager.save(Payroll, payroll);
     });
-    // Reserve the bonuses for these slips so another run cannot pay them too.
-    for (const r of reserved) {
-      await this.prisma!.bonusCalculation.update({ where: { id: r.bonusId }, data: { payslipId: r.slipId } });
-    }
-    return result;
   }
 
   async verify(id: string, remarks?: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (payroll.status !== PayrollStatus.PROCESSED) {
-      throw new BadRequestException('Only a processed payroll can be verified');
-    }
-    payroll.status = PayrollStatus.VERIFIED;
-    payroll.verifiedBy = actor();
-    payroll.verifiedAt = new Date();
-    if (remarks) payroll.remarks = remarks;
-    return this.repository.save(payroll);
+    return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.PROCESSED) {
+        throw new BadRequestException('Only a processed payroll can be verified');
+      }
+      payroll.status = PayrollStatus.VERIFIED;
+      payroll.verifiedBy = actor();
+      payroll.verifiedAt = new Date();
+      if (remarks) payroll.remarks = remarks;
+      return manager.save(Payroll, payroll);
+    });
   }
 
   /** Back to draft with a reason; the computed slips are discarded. */
   async sendBack(id: string, reason: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (![PayrollStatus.PROCESSED, PayrollStatus.VERIFIED].includes(payroll.status)) {
-      throw new BadRequestException('Only a processed or verified payroll can be sent back');
-    }
     if (!reason?.trim()) throw new BadRequestException('Give a reason');
-    await this.releaseBonuses((await this.slips(id)).map((s) => s.id));
     return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (![PayrollStatus.PROCESSED, PayrollStatus.VERIFIED].includes(payroll.status)) {
+        throw new BadRequestException('Only a processed or verified payroll can be sent back');
+      }
+      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id }, select: ['id'] });
+      await releaseReservations(manager, slips.map((s) => s.id));
       await manager.delete(SalarySlip, { payrollId: payroll.id });
       Object.assign(payroll, {
         status: PayrollStatus.DRAFT,
@@ -538,24 +588,31 @@ export class PayrollService {
   }
 
   async approvePayroll(id: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (payroll.status !== PayrollStatus.VERIFIED) {
-      throw new BadRequestException('Only a verified payroll can be approved');
-    }
-    assertNotOwnRecord({ createdBy: payroll.processedBy });
-    payroll.status = PayrollStatus.APPROVED;
-    payroll.approvedBy = actor();
-    payroll.approvedAt = new Date();
-    return await this.repository.save(payroll);
+    return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.VERIFIED) {
+        throw new BadRequestException('Only a verified payroll can be approved');
+      }
+      assertNotOwnRecord({ createdBy: payroll.processedBy });
+      payroll.status = PayrollStatus.APPROVED;
+      payroll.approvedBy = actor();
+      payroll.approvedAt = new Date();
+      return manager.save(Payroll, payroll);
+    });
   }
 
+  /**
+   * Cancel a run that is not posted. The status is checked under the row
+   * lock that posting also takes, so a run cannot be both cancelled and posted.
+   */
   async cancel(id: string, reason: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if ([PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)) {
-      throw new BadRequestException(`A ${payroll.status.toLowerCase()} payroll cannot be cancelled`);
-    }
-    await this.releaseBonuses((await this.slips(id)).map((s) => s.id));
     return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if ([PayrollStatus.POSTED, PayrollStatus.PAID, PayrollStatus.CANCELLED].includes(payroll.status)) {
+        throw new BadRequestException(`A ${payroll.status.toLowerCase()} payroll cannot be cancelled`);
+      }
+      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id }, select: ['id'] });
+      await releaseReservations(manager, slips.map((s) => s.id));
       await manager.update(
         SalarySlip,
         { payrollId: payroll.id },
@@ -570,14 +627,15 @@ export class PayrollService {
   /**
    * Accrue the payroll in the ledger: Dr salary expense (gross + employer
    * contributions), Cr PF / ESI / PT / TDS payable and net salary payable.
+   * The net pay posted is kept on the run; the payment must match it.
    */
   async postToGL(id: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (payroll.status !== PayrollStatus.APPROVED) {
-      throw new BadRequestException('Only approved payrolls can be posted');
-    }
     if (!this.ledger) throw new BadRequestException('Finance posting is not available');
     return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.APPROVED) {
+        throw new BadRequestException('Only approved payrolls can be posted');
+      }
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
       const sum = (f: (s: SalarySlip) => number) => round2(slips.reduce((t, s) => t + (Number(f(s)) || 0), 0));
       const gross = sum((s) => s.grossSalary);
@@ -622,21 +680,33 @@ export class PayrollService {
       payroll.postedBy = actor();
       payroll.postedAt = new Date();
       payroll.journalEntryId = journal.id;
+      payroll.summary = { ...(payroll.summary ?? {}), postedNetPayable: net, postedSlips: slips.length } as any;
       return manager.save(Payroll, payroll);
     });
   }
 
-  /** Pay the net salaries: Dr salary payable, Cr bank; every slip is paid. */
+  /**
+   * Pay the net salaries: Dr salary payable, Cr bank; every slip is paid. The
+   * loan EMIs, advance instalments and bonuses on the slips are settled in
+   * the same transaction, so the withholding and the lending records cannot
+   * disagree.
+   */
   async markAsPaid(id: string, paymentRef: string, bankTransactionId?: string): Promise<any> {
-    const payroll = await this.findOne(id);
-    if (payroll.status !== PayrollStatus.POSTED) {
-      throw new BadRequestException('Only posted payrolls can be marked as paid');
-    }
     if (!paymentRef?.trim()) throw new BadRequestException('Give the payment reference');
     if (!this.ledger) throw new BadRequestException('Finance posting is not available');
-    const saved: Payroll = await this.dataSource.transaction(async (manager) => {
+    return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.POSTED) {
+        throw new BadRequestException('Only posted payrolls can be marked as paid');
+      }
       const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
       const net = round2(slips.reduce((t, s) => t + Number(s.netSalary || 0), 0));
+      const posted = (payroll.summary as any)?.postedNetPayable;
+      if (posted !== undefined && (round2(posted) !== net || (payroll.summary as any)?.postedSlips !== slips.length)) {
+        throw new BadRequestException(
+          `The slips no longer match the posted payroll (net ${net} against ${round2(posted)} posted); they cannot be paid`,
+        );
+      }
       const journal = await this.ledger!.post(manager, {
         sourceType: 'PayrollPayment',
         sourceId: payroll.id,
@@ -665,46 +735,62 @@ export class PayrollService {
           paymentReferenceNumber: paymentRef.trim(),
         },
       );
+      const unsettled = await this.settleDeductions(manager, slips);
       payroll.status = PayrollStatus.PAID;
       payroll.isPaid = true;
       payroll.paidBy = actor();
       payroll.paidAt = now;
       payroll.paymentReferenceNumber = paymentRef.trim();
       payroll.bankTransactionId = bankTransactionId || journal.journalNumber;
+      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: unsettled.length ? unsettled : undefined };
       return manager.save(Payroll, payroll);
     });
-    await this.settleRecoveries(saved);
-    return saved;
   }
 
-  /** Mark the EMIs and advance instalments withheld by a paid payroll as deducted. */
-  private async settleRecoveries(payroll: Payroll): Promise<void> {
-    const slips = await this.salarySlipRepository.find({ where: { payrollId: payroll.id } });
-    const failed: string[] = [];
+  /**
+   * Settle again the loan EMIs, advance instalments and bonuses of a paid run
+   * (for runs paid before settlement became part of the payment, or after an
+   * instalment was put right by hand). Idempotent.
+   */
+  async settleRecoveries(id: string): Promise<any> {
+    return this.dataSource.transaction(async (manager) => {
+      const payroll = await this.lockPayroll(manager, id);
+      if (payroll.status !== PayrollStatus.PAID) {
+        throw new BadRequestException('Only a paid payroll has recoveries to settle');
+      }
+      const slips = await manager.find(SalarySlip, { where: { payrollId: payroll.id } });
+      const unsettled = await this.settleDeductions(manager, slips);
+      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: unsettled.length ? unsettled : undefined };
+      return manager.save(Payroll, payroll);
+    });
+  }
+
+  /**
+   * Mark the EMIs and instalments withheld, and the bonuses paid, by these
+   * slips. Returns what could not be settled (for example an instalment
+   * waived after the run was processed); already settled rows are skipped.
+   */
+  private async settleDeductions(manager: EntityManager, slips: SalarySlip[]): Promise<string[]> {
+    const unsettled: string[] = [];
     for (const slip of slips) {
       for (const r of ((slip.metadata as any)?.recoveries ?? []) as DueRecovery[]) {
-        try {
-          if (r.kind === 'loan') await this.loans?.processEMIDeduction(r.id, slip.id);
-          else await this.advances?.processRecovery(r.id, slip.id);
-        } catch (e) {
-          failed.push(`${r.reference}: ${(e as Error).message}`);
+        const done =
+          r.kind === 'loan'
+            ? await settleLoanEmi(manager, r.id, slip.id)
+            : await settleAdvanceInstalment(manager, r.id, slip.id);
+        if (!done) {
+          const status = await statusOf(manager, r.kind, r.id);
+          if (status !== 'Deducted' && status !== 'Paid') unsettled.push(`${r.reference}: ${status ?? 'not found'}`);
         }
       }
       for (const b of ((slip.metadata as any)?.bonuses ?? []) as Array<{ id: string; reference: string }>) {
-        try {
-          await this.prisma?.bonusCalculation.update({
-            where: { id: b.id },
-            data: { status: 'Paid', paidOn: new Date(), payslipId: slip.id },
-          });
-        } catch (e) {
-          failed.push(`${b.reference}: ${(e as Error).message}`);
+        if (!(await settleBonus(manager, b.id, slip.id))) {
+          const status = await statusOf(manager, 'bonus', b.id);
+          if (status !== 'Paid') unsettled.push(`${b.reference}: ${status ?? 'not found'}`);
         }
       }
     }
-    if (failed.length) {
-      payroll.metadata = { ...(payroll.metadata ?? {}), recoveryErrors: failed };
-      await this.repository.save(payroll);
-    }
+    return unsettled;
   }
 
   async generatePayAdvice(id: string): Promise<any> {

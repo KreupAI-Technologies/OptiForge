@@ -155,6 +155,12 @@ export class PayrollController {
     return this.payrollService.markAsPaid(id, data.paymentRef, data.bankTransactionId);
   }
 
+  @Post(':id/settle-recoveries')
+  @ApiOperation({ summary: 'Settle again the loan, advance and bonus records of a paid payroll' })
+  async settleRecoveries(@Param('id') id: string): Promise<any> {
+    return this.payrollService.settleRecoveries(id);
+  }
+
   @Get(':id/pay-advice')
   @ApiOperation({ summary: 'Generate pay advice' })
   @ApiParam({ name: 'id', description: 'Payroll ID' })
