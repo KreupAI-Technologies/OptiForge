@@ -1,19 +1,23 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { SparePartService } from '@/services/spare-part.service'
+import { useState, useEffect, useCallback, useMemo } from 'react'
+import Link from 'next/link'
 import {
   Package,
   Search,
   ShoppingCart,
-  CheckCircle,
   AlertCircle,
   Info,
-  ChevronRight,
-  Filter,
-  ArrowRight
+  ArrowRight,
+  Plus,
+  Minus,
+  Trash2,
+  ClipboardList,
 } from 'lucide-react'
-import { toast } from 'react-hot-toast'
+import { ModalWrapper } from '@/components/ui/ModalWrapper'
+import { useToast } from '@/hooks/use-toast'
+import { AfterSalesPartsService, CatalogPart } from '@/services/after-sales-parts.service'
+import { apiErrorMessage } from '@/services/after-sales-knowledge.service'
 
 interface SparePart {
   id: string
@@ -28,68 +32,126 @@ interface SparePart {
   image: string
 }
 
-export default function SparePartsCatalog() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [cartCount, setCartCount] = useState(0)
+function mapPart(p: CatalogPart): SparePart {
+  const stockLevel = Number(p.stockLevel ?? 0)
+  const leadDays = Number(p.leadTimeDays ?? 0)
+  return {
+    id: p.id,
+    name: p.name,
+    partNumber: p.partNumber,
+    category: p.category ?? '',
+    price: Number(p.price ?? 0),
+    stockStatus: stockLevel <= 0 ? 'Out of Stock' : stockLevel < 10 ? 'Low Stock' : 'In Stock',
+    stockLevel,
+    compatibility: Array.isArray(p.compatibility) ? p.compatibility : [],
+    leadTime: leadDays > 0 ? `${leadDays} days` : 'N/A',
+    image: p.imageUrl ?? '',
+  }
+}
 
+const inr = (v: number) =>
+  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v)
+
+type Priority = 'low' | 'medium' | 'high' | 'urgent'
+
+export default function SparePartsCatalog() {
+  const { toast } = useToast()
+  const [searchQuery, setSearchQuery] = useState('')
   const [parts, setParts] = useState<SparePart[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      setIsLoading(true)
-      setLoadError(null)
-      try {
-        const raw = await SparePartService.getAllSpareParts()
-        const mapped: SparePart[] = (Array.isArray(raw) ? raw : []).map((p: any) => {
-          const stockLevel = Number(p.stockLevel ?? p.stock_level ?? 0)
-          const stockStatus: SparePart['stockStatus'] =
-            stockLevel <= 0 ? 'Out of Stock' : stockLevel < 10 ? 'Low Stock' : 'In Stock'
-          const leadDays = Number(p.leadTimeDays ?? p.lead_time_days ?? 0)
-          return {
-            id: String(p.id ?? p.partNumber ?? ''),
-            name: p.name ?? '',
-            partNumber: p.partNumber ?? p.part_number ?? '',
-            category: p.category ?? '',
-            price: Number(p.price ?? 0),
-            stockStatus,
-            stockLevel,
-            compatibility: Array.isArray(p.compatibility) ? p.compatibility : [],
-            leadTime: leadDays > 0 ? `${leadDays} days` : (p.leadTime ?? 'N/A'),
-            image: p.image ?? '',
-          }
-        })
-        if (!cancelled) setParts(mapped)
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load spare parts')
-          setParts([])
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false)
-      }
+  // Requisition cart: partId -> quantity
+  const [cart, setCart] = useState<Record<string, number>>({})
+  const [cartOpen, setCartOpen] = useState(false)
+  const [jobRef, setJobRef] = useState('')
+  const [customerName, setCustomerName] = useState('')
+  const [priority, setPriority] = useState<Priority>('medium')
+  const [requiredDate, setRequiredDate] = useState('')
+  const [justification, setJustification] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    setIsLoading(true)
+    setLoadError(null)
+    try {
+      setParts((await AfterSalesPartsService.catalog()).map(mapPart))
+    } catch (err) {
+      setLoadError(apiErrorMessage(err, 'Failed to load spare parts'))
+      setParts([])
+    } finally {
+      setIsLoading(false)
     }
-    load()
-    return () => { cancelled = true }
   }, [])
 
-  const handleOneClickOrder = (partName: string) => {
-    toast.promise(
-      new Promise((resolve) => setTimeout(resolve, 1500)),
-      {
-        loading: 'Processing requisition...',
-        success: `Requisition raised for ${partName}! Check your email for approval status.`,
-        error: 'Failed to process order.',
-      }
-    )
-    setCartCount(prev => prev + 1)
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const addToCart = (part: SparePart) => {
+    setCart((prev) => ({ ...prev, [part.id]: (prev[part.id] ?? 0) + 1 }))
+    toast({ title: `${part.name} added to the requisition` })
   }
 
-  const filteredParts = parts.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    p.partNumber.toLowerCase().includes(searchQuery.toLowerCase())
+  const setQty = (id: string, qty: number) =>
+    setCart((prev) => {
+      const next = { ...prev }
+      if (qty <= 0) delete next[id]
+      else next[id] = qty
+      return next
+    })
+
+  const cartLines = useMemo(
+    () =>
+      Object.entries(cart)
+        .map(([id, qty]) => ({ part: parts.find((p) => p.id === id), qty }))
+        .filter((l): l is { part: SparePart; qty: number } => !!l.part),
+    [cart, parts],
+  )
+  const cartCount = cartLines.reduce((a, l) => a + l.qty, 0)
+  const cartTotal = cartLines.reduce((a, l) => a + l.qty * l.part.price, 0)
+
+  const openBulk = () => {
+    setSubmitError(null)
+    setCartOpen(true)
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!cartLines.length) {
+      setSubmitError('Add at least one part.')
+      return
+    }
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const row = await AfterSalesPartsService.raise({
+        items: cartLines.map((l) => ({ partId: l.part.id, quantity: l.qty })),
+        priority,
+        serviceRequestId: jobRef.trim() || undefined,
+        customerName: customerName.trim() || undefined,
+        requiredDate: requiredDate || undefined,
+        justification: justification.trim() || undefined,
+      })
+      toast({ title: `Requisition ${row.requisitionNumber ?? row.reference} raised`, description: 'It is waiting for approval.' })
+      setCart({})
+      setJobRef('')
+      setCustomerName('')
+      setJustification('')
+      setRequiredDate('')
+      setCartOpen(false)
+    } catch (err) {
+      setSubmitError(apiErrorMessage(err, 'Could not raise the requisition'))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const filteredParts = parts.filter(
+    (p) =>
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.partNumber.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   return (
@@ -102,14 +164,19 @@ export default function SparePartsCatalog() {
           </div>
         )}
         {loadError && !isLoading && (
-          <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <AlertCircle className="h-4 w-4" />
-            {loadError}
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4" />
+              {loadError}
+            </span>
+            <button onClick={load} className="font-medium underline">
+              Retry
+            </button>
           </div>
         )}
         {!isLoading && !loadError && parts.length === 0 && (
           <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
-            No spare parts found.
+            No spare parts in the catalog yet.
           </div>
         )}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -118,7 +185,7 @@ export default function SparePartsCatalog() {
               <Package className="h-8 w-8 text-rose-600" />
               Spare Parts Catalog
             </h1>
-            <p className="text-gray-600 mt-2">Genuine parts with direct ordering and compatibility tracking</p>
+            <p className="text-gray-600 mt-2">Genuine parts with requisitioning and compatibility tracking</p>
           </div>
           <div className="flex items-center gap-4">
             <div className="relative w-full md:w-80">
@@ -131,7 +198,11 @@ export default function SparePartsCatalog() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <button className="relative p-3 bg-white border border-gray-200 rounded-xl shadow-sm hover:bg-gray-50 transition-colors">
+            <button
+              onClick={openBulk}
+              aria-label="Open requisition"
+              className="relative p-3 bg-white border border-gray-200 rounded-xl shadow-sm hover:bg-gray-50 transition-colors"
+            >
               <ShoppingCart className="h-6 w-6 text-gray-600" />
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-rose-600 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold">
@@ -145,18 +216,27 @@ export default function SparePartsCatalog() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {filteredParts.map((part) => (
             <div key={part.id} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all flex flex-col group">
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={part.image}
-                  alt={part.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
+              <div className="relative h-48 overflow-hidden bg-gray-100 flex items-center justify-center">
+                {part.image ? (
+                  <img
+                    src={part.image}
+                    alt={part.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
+                ) : (
+                  <Package className="h-16 w-16 text-gray-300" />
+                )}
                 <div className="absolute top-3 left-3">
-                  <span className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase ${part.stockStatus === 'In Stock' ? 'bg-green-500 text-white' :
-                      part.stockStatus === 'Low Stock' ? 'bg-amber-500 text-white' :
-                        'bg-gray-500 text-white'
-                    }`}>
-                    {part.stockStatus}
+                  <span
+                    className={`px-2 py-1 rounded-lg text-[10px] font-bold uppercase ${
+                      part.stockStatus === 'In Stock'
+                        ? 'bg-green-500 text-white'
+                        : part.stockStatus === 'Low Stock'
+                          ? 'bg-amber-500 text-white'
+                          : 'bg-gray-500 text-white'
+                    }`}
+                  >
+                    {part.stockStatus} ({part.stockLevel})
                   </span>
                 </div>
               </div>
@@ -169,31 +249,27 @@ export default function SparePartsCatalog() {
                   <p className="text-xs text-gray-500 font-medium">Part #: {part.partNumber}</p>
                 </div>
 
-                <div className="flex items-center gap-1 text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg">
-                  <Info className="h-3 w-3 text-blue-500" />
-                  <span>Compatible with: {part.compatibility.join(', ')}</span>
-                </div>
+                {part.compatibility.length > 0 && (
+                  <div className="flex items-center gap-1 text-[11px] text-gray-600 bg-gray-50 p-2 rounded-lg">
+                    <Info className="h-3 w-3 text-blue-500" />
+                    <span>Compatible with: {part.compatibility.join(', ')}</span>
+                  </div>
+                )}
 
                 <div className="pt-2 border-t border-gray-50">
                   <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-black text-gray-900">
-                      {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(part.price)}
-                    </span>
+                    <span className="text-2xl font-black text-gray-900">{inr(part.price)}</span>
                     <span className="text-[10px] text-gray-500 flex items-center gap-1 bg-blue-50 px-2 py-1 rounded">
                       <ArrowRight className="h-3 w-3" />
                       {part.leadTime} Lead
                     </span>
                   </div>
                   <button
-                    onClick={() => handleOneClickOrder(part.name)}
-                    disabled={part.stockStatus === 'Out of Stock'}
-                    className={`w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md ${part.stockStatus === 'Out of Stock'
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : 'bg-rose-600 text-white hover:bg-rose-700 active:scale-95'
-                      }`}
+                    onClick={() => addToCart(part)}
+                    className="w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md bg-rose-600 text-white hover:bg-rose-700 active:scale-95"
                   >
-                    <CheckCircle className="h-5 w-5" />
-                    One-Click Order
+                    <Plus className="h-5 w-5" />
+                    {cart[part.id] ? `In requisition (${cart[part.id]})` : 'Add to Requisition'}
                   </button>
                 </div>
               </div>
@@ -205,15 +281,28 @@ export default function SparePartsCatalog() {
           <div className="relative z-10 max-w-2xl space-y-6">
             <h2 className="text-4xl font-black leading-tight">Consolidated Parts Management</h2>
             <p className="text-slate-400 text-lg">
-              Manage inventory across multiple sites, track usage patterns, and automate reordering for critical components.
+              Raise requisitions, approve and issue them from stock, and track what each job consumed.
             </p>
             <div className="flex gap-4">
-              <button className="px-8 py-4 bg-rose-600 rounded-2xl font-bold hover:bg-rose-700 transition-colors shadow-lg shadow-rose-600/20">
-                View Inventory Analytics
-              </button>
-              <button className="px-8 py-4 bg-slate-800 rounded-2xl font-bold hover:bg-slate-700 transition-colors border border-slate-700">
+              <Link
+                href="/after-sales-service/parts/consumption"
+                className="px-8 py-4 bg-rose-600 rounded-2xl font-bold hover:bg-rose-700 transition-colors shadow-lg shadow-rose-600/20"
+              >
+                View Consumption Analytics
+              </Link>
+              <button
+                onClick={openBulk}
+                className="px-8 py-4 bg-slate-800 rounded-2xl font-bold hover:bg-slate-700 transition-colors border border-slate-700"
+              >
                 Bulk Requisition
               </button>
+              <Link
+                href="/after-sales-service/parts/requisition"
+                className="px-8 py-4 bg-slate-800 rounded-2xl font-bold hover:bg-slate-700 transition-colors border border-slate-700 flex items-center gap-2"
+              >
+                <ClipboardList className="h-5 w-5" />
+                Requisitions
+              </Link>
             </div>
           </div>
           <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-full opacity-10 pointer-events-none">
@@ -221,6 +310,101 @@ export default function SparePartsCatalog() {
           </div>
         </div>
       </div>
+
+      <ModalWrapper isOpen={cartOpen} onClose={() => !submitting && setCartOpen(false)} title="Parts Requisition" size="xl">
+        <form onSubmit={submit} className="space-y-4">
+          <div className="space-y-2">
+            {cartLines.length === 0 && <p className="text-sm text-gray-500">No parts yet. Add parts below or from the catalog.</p>}
+            {cartLines.map(({ part, qty }) => (
+              <div key={part.id} className="flex items-center justify-between gap-3 border border-gray-200 rounded-lg px-3 py-2">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-900">{part.name}</p>
+                  <p className="text-xs text-gray-500">
+                    {part.partNumber} · {inr(part.price)} each · {part.stockLevel} in stock
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  <button type="button" onClick={() => setQty(part.id, qty - 1)} className="p-1 rounded border" aria-label="Less">
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    value={qty}
+                    onChange={(e) => setQty(part.id, Math.max(0, parseInt(e.target.value, 10) || 0))}
+                    className="w-16 px-2 py-1 border rounded text-center"
+                  />
+                  <button type="button" onClick={() => setQty(part.id, qty + 1)} className="p-1 rounded border" aria-label="More">
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button type="button" onClick={() => setQty(part.id, 0)} className="p-1 text-red-600" aria-label="Remove">
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                <span className="w-24 text-right font-semibold">{inr(qty * part.price)}</span>
+              </div>
+            ))}
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Add a part</label>
+              <select
+                value=""
+                onChange={(e) => {
+                  const p = parts.find((x) => x.id === e.target.value)
+                  if (p) setQty(p.id, (cart[p.id] ?? 0) + 1)
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white"
+              >
+                <option value="">Choose a part…</option>
+                {parts
+                  .filter((p) => !cart[p.id])
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.partNumber} — {p.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <p className="text-right font-bold text-gray-900">Estimated total: {inr(cartTotal)}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Service request / job</label>
+              <input value={jobRef} onChange={(e) => setJobRef(e.target.value)} maxLength={100} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Customer</label>
+              <input value={customerName} onChange={(e) => setCustomerName(e.target.value)} maxLength={200} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Priority</label>
+              <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Required by</label>
+              <input type="date" value={requiredDate} onChange={(e) => setRequiredDate(e.target.value)} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Justification</label>
+            <textarea value={justification} onChange={(e) => setJustification(e.target.value)} rows={2} maxLength={1000} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          {submitError && <p className="text-sm text-red-600">{submitError}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setCartOpen(false)} disabled={submitting} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+              Close
+            </button>
+            <button type="submit" disabled={submitting || !cartLines.length} className="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-60">
+              {submitting ? 'Raising…' : 'Raise Requisition'}
+            </button>
+          </div>
+        </form>
+      </ModalWrapper>
     </div>
   )
 }

@@ -31,8 +31,12 @@ export class KnowledgeFaq {
   @Column({ default: false })
   featured: boolean;
 
+  /** active (published) | inactive (draft / withdrawn). */
   @Column({ length: 20, default: 'active' })
   status: string;
+
+  @Column({ type: 'varchar', length: 150, nullable: true })
+  author: string | null;
 
   @CreateDateColumn()
   createdAt: Date;

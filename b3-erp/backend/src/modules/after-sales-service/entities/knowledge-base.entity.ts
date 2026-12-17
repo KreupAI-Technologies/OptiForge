@@ -49,6 +49,26 @@ export class KnowledgeBase {
     @Column({ default: true })
     isActive: boolean;
 
+    /** draft | published. Only published articles show to readers. */
+    @Column({ type: 'varchar', length: 20, default: 'published' })
+    status: string;
+
+    @Column({ type: 'text', nullable: true })
+    summary: string | null;
+
+    @Column({ default: false })
+    featured: boolean;
+
+    /** Counts of 'helpful' / 'not helpful' votes (after_sales_knowledge_votes). */
+    @Column({ type: 'int', default: 0 })
+    helpful: number;
+
+    @Column({ type: 'int', default: 0 })
+    unhelpful: number;
+
+    @Column({ type: 'timestamp', nullable: true })
+    publishedAt: Date | null;
+
     @CreateDateColumn()
     createdAt: Date;
 

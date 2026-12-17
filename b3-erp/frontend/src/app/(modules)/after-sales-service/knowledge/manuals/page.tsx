@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
-import { BookOpen, Download, Search, Plus, FileText, Calendar, User, Tag, Eye, Star, Filter, Grid, List, BarChart3, AlertCircle } from 'lucide-react';
-import { AfterSalesManagementService } from '@/services/after-sales-management.service';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { BookOpen, Download, Search, Plus, FileText, Star, Grid, List, BarChart3, AlertCircle, Trash2, Upload } from 'lucide-react';
+import { ModalWrapper } from '@/components/ui/ModalWrapper';
+import { useToast } from '@/hooks/use-toast';
+import { AfterSalesKnowledgeService, KbManual, apiErrorMessage } from '@/services/after-sales-knowledge.service';
 
 interface Manual {
   id: string;
@@ -21,7 +23,32 @@ interface Manual {
   pages: number;
   versions: number;
   featured: boolean;
+  hasFile: boolean;
 }
+
+function mapManual(r: KbManual): Manual {
+  return {
+    id: r.id,
+    title: r.title,
+    productModel: r.productModel ?? '',
+    description: r.description ?? '',
+    category: r.category,
+    author: r.author ?? '',
+    datePublished: (r.datePublished ?? r.createdAt ?? '').slice(0, 10),
+    fileSize: r.fileSize ?? '',
+    format: (r.format as Manual['format']) ?? 'pdf',
+    downloads: r.downloads ?? 0,
+    rating: Number(r.rating ?? 0),
+    views: r.views ?? 0,
+    language: r.language ?? 'English',
+    pages: r.pages ?? 0,
+    versions: r.versions ?? 1,
+    featured: r.featured ?? false,
+    hasFile: !!r.attachmentId,
+  };
+}
+
+const EMPTY_UPLOAD = { title: '', productModel: '', description: '', category: 'Operation', language: 'English', pages: '' };
 
 export default function ManualsPage() {
   const [manuals, setManuals] = useState<Manual[]>([]);
@@ -33,46 +60,90 @@ export default function ManualsPage() {
   const [sortBy, setSortBy] = useState<'recent' | 'downloads' | 'rating'>('recent');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const rows = await AfterSalesManagementService.getKnowledgeManuals();
-        const mapped: Manual[] = rows.map((r) => ({
-          id: r.id,
-          title: r.title,
-          productModel: r.productModel ?? '',
-          description: r.description ?? '',
-          category: r.category,
-          author: r.author ?? '',
-          datePublished: (r.datePublished ?? '').slice(0, 10),
-          fileSize: r.fileSize ?? '',
-          format: (r.format as Manual['format']) ?? 'pdf',
-          downloads: r.downloads ?? 0,
-          rating: Number(r.rating ?? 0),
-          views: r.views ?? 0,
-          language: r.language ?? 'English',
-          pages: r.pages ?? 0,
-          versions: r.versions ?? 1,
-          featured: r.featured ?? false,
-        }));
-        if (!cancelled) setManuals(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load manuals');
-          setManuals([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
+  const { toast } = useToast();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadForm, setUploadForm] = useState(EMPTY_UPLOAD);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setManuals((await AfterSalesKnowledgeService.listManuals()).map(mapManual));
+    } catch (err) {
+      setLoadError(apiErrorMessage(err, 'Failed to load manuals'));
+      setManuals([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleDownload = async (manual: Manual) => {
+    setBusyId(manual.id);
+    try {
+      const { downloads } = await AfterSalesKnowledgeService.downloadManual(manual.id);
+      setManuals((prev) => prev.map((m) => (m.id === manual.id ? { ...m, downloads } : m)));
+    } catch (err) {
+      toast({ title: 'Download failed', description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (manual: Manual) => {
+    if (!window.confirm(`Delete the manual "${manual.title}"? This cannot be undone.`)) return;
+    setBusyId(manual.id);
+    try {
+      await AfterSalesKnowledgeService.deleteManual(manual.id);
+      setManuals((prev) => prev.filter((m) => m.id !== manual.id));
+      toast({ title: 'Manual deleted' });
+    } catch (err) {
+      toast({ title: 'Could not delete the manual', description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleUpload = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (uploadForm.title.trim().length < 3) {
+      setUploadError('The title needs at least 3 characters.');
+      return;
+    }
+    if (!uploadFile) {
+      setUploadError('Choose the manual file to upload.');
+      return;
+    }
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const pages = parseInt(uploadForm.pages, 10);
+      const row = await AfterSalesKnowledgeService.uploadManual(uploadFile, {
+        title: uploadForm.title.trim(),
+        productModel: uploadForm.productModel.trim() || undefined,
+        description: uploadForm.description.trim() || undefined,
+        category: uploadForm.category,
+        language: uploadForm.language.trim() || undefined,
+        pages: Number.isFinite(pages) && pages >= 0 ? pages : undefined,
+      });
+      setManuals((prev) => [mapManual(row), ...prev]);
+      setUploadOpen(false);
+      setUploadForm(EMPTY_UPLOAD);
+      setUploadFile(null);
+      toast({ title: 'Manual uploaded' });
+    } catch (err) {
+      setUploadError(apiErrorMessage(err, 'Upload failed'));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const categories = ['Operation', 'Technical', 'Quick Start', 'Installation', 'Features', 'Troubleshooting', 'Technology', 'Optimization'];
   const formats = ['pdf', 'doc', 'epub'];
@@ -128,7 +199,10 @@ export default function ManualsPage() {
           </h1>
           <p className="text-gray-600 mt-1">Download and manage product documentation</p>
         </div>
-        <button className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md">
+        <button
+          onClick={() => { setUploadError(null); setUploadOpen(true); }}
+          className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md"
+        >
           <Plus className="h-5 w-5" />
           Upload Manual
         </button>
@@ -212,7 +286,7 @@ export default function ManualsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Category</label>
               <select
@@ -278,13 +352,6 @@ export default function ManualsPage() {
                 List
               </button>
             </div>
-
-            <div className="flex items-end">
-              <button className="w-full bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                <Filter className="h-4 w-4" />
-                Apply
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -343,10 +410,25 @@ export default function ManualsPage() {
                   </div>
                 </div>
 
-                <button className="w-full bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                  <Download className="h-4 w-4" />
-                  Download
-                </button>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleDownload(manual)}
+                    disabled={!manual.hasFile || busyId === manual.id}
+                    title={manual.hasFile ? 'Download' : 'No file uploaded'}
+                    className="flex-1 bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    <Download className="h-4 w-4" />
+                    Download
+                  </button>
+                  <button
+                    onClick={() => handleDelete(manual)}
+                    disabled={busyId === manual.id}
+                    aria-label="Delete manual"
+                    className="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 border border-red-200"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -389,22 +471,83 @@ export default function ManualsPage() {
                 </div>
               </div>
 
-              <button className="ml-4 bg-emerald-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 flex-shrink-0">
-                <Download className="h-4 w-4" />
-                Download
-              </button>
+              <div className="ml-4 flex gap-2 flex-shrink-0">
+                <button
+                  onClick={() => handleDownload(manual)}
+                  disabled={!manual.hasFile || busyId === manual.id}
+                  title={manual.hasFile ? 'Download' : 'No file uploaded'}
+                  className="bg-emerald-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" />
+                  Download
+                </button>
+                <button
+                  onClick={() => handleDelete(manual)}
+                  disabled={busyId === manual.id}
+                  aria-label="Delete manual"
+                  className="px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 border border-red-200"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
       )}
 
-      {filteredManuals.length === 0 && (
+      {!isLoading && filteredManuals.length === 0 && (
         <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
           <BookOpen className="h-12 w-12 text-gray-300 mb-2" />
           <p className="text-gray-600 font-medium">No manuals found</p>
           <p className="text-gray-500 text-sm">Try adjusting your search or filters</p>
         </div>
       )}
+      <ModalWrapper isOpen={uploadOpen} onClose={() => !uploading && setUploadOpen(false)} title="Upload Manual" size="lg">
+        <form onSubmit={handleUpload} className="space-y-3">
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Title *</label>
+            <input value={uploadForm.title} onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })} maxLength={255} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Product model</label>
+              <input value={uploadForm.productModel} onChange={(e) => setUploadForm({ ...uploadForm, productModel: e.target.value })} maxLength={100} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
+              <select value={uploadForm.category} onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Language</label>
+              <input value={uploadForm.language} onChange={(e) => setUploadForm({ ...uploadForm, language: e.target.value })} maxLength={50} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Pages</label>
+              <input type="number" min={0} value={uploadForm.pages} onChange={(e) => setUploadForm({ ...uploadForm, pages: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Description</label>
+            <textarea value={uploadForm.description} onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">File (PDF, DOC/DOCX or EPUB) *</label>
+            <input type="file" accept=".pdf,.doc,.docx,.epub" onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)} className="w-full text-sm" />
+          </div>
+          {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setUploadOpen(false)} disabled={uploading} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button type="submit" disabled={uploading} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60 flex items-center gap-2">
+              <Upload className="h-4 w-4" />
+              {uploading ? 'Uploading…' : 'Upload'}
+            </button>
+          </div>
+        </form>
+      </ModalWrapper>
     </div>
   );
 }

@@ -55,6 +55,13 @@ export class KnowledgeManual {
   @Column({ default: false })
   featured: boolean;
 
+  /** The uploaded file, kept in the attachments store (entityType after-sales-manual). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  attachmentId: string | null;
+
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  fileName: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
