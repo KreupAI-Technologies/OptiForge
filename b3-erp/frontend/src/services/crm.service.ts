@@ -1223,6 +1223,48 @@ export const crmService = {
   },
 
   // ===========================
+  // SALES TEAM MEMBERS (settings/teams) — performance computed from leads + activities
+  // ===========================
+  teamMembers: {
+    getAll: (teamId?: string) => request<any[]>(`/crm/sales-team-members${buildQueryParams({ teamId })}`),
+    teamSummaries: () => request<Record<string, any>>('/crm/sales-team-members/team-summaries'),
+    create: (data: any) => request<any>('/crm/sales-team-members', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/sales-team-members/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/sales-team-members/${id}`, { method: 'DELETE' }),
+  },
+
+  // ===========================
+  // LEAD SCORING (rule based)
+  // ===========================
+  leadScoring: {
+    getRules: () => request<{ usingDefaults: boolean; rules: any[] }>('/crm/lead-scoring/rules'),
+    createRule: (data: any) => request<any>('/crm/lead-scoring/rules', { method: 'POST', body: JSON.stringify(data) }),
+    updateRule: (id: string, data: any) =>
+      request<any>(`/crm/lead-scoring/rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    deleteRule: (id: string) => request<void>(`/crm/lead-scoring/rules/${id}`, { method: 'DELETE' }),
+    adoptDefaults: () => request<any[]>('/crm/lead-scoring/rules/adopt-defaults', { method: 'POST' }),
+    getScoredLeads: (limit = 50) => request<any>(`/crm/lead-scoring/leads${buildQueryParams({ limit })}`),
+    recalculate: () => request<{ updated: number }>('/crm/lead-scoring/recalculate', { method: 'POST' }),
+  },
+
+  // ===========================
+  // WORKFLOW RULES (lead automation)
+  // ===========================
+  workflowRules: {
+    getAll: () => request<any[]>('/crm/workflow-rules'),
+    getById: (id: string) => request<any>(`/crm/workflow-rules/${id}`),
+    create: (data: any) => request<any>('/crm/workflow-rules', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string, data: any) =>
+      request<any>(`/crm/workflow-rules/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    delete: (id: string) => request<void>(`/crm/workflow-rules/${id}`, { method: 'DELETE' }),
+    test: (id: string, record: Record<string, any>) =>
+      request<any>(`/crm/workflow-rules/${id}/test`, { method: 'POST', body: JSON.stringify({ record }) }),
+    run: (id: string, leadId: string) =>
+      request<any>(`/crm/workflow-rules/${id}/run`, { method: 'POST', body: JSON.stringify({ leadId }) }),
+  },
+
+  // ===========================
   // SAVED REPORTS (follow-up pass — analytics/custom)
   // ===========================
   savedReports: {

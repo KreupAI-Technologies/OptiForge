@@ -2,6 +2,49 @@
 
 import React, { useState, useEffect } from 'react';
 import crmService from '@/services/crm.service';
+import { RecordFormDialog, type FieldDef } from '@/components/crm/RecordFormDialog';
+
+const FIELD_TYPES = ['text', 'number', 'email', 'phone', 'url', 'date', 'datetime', 'boolean', 'picklist', 'multipicklist', 'textarea', 'currency', 'percent', 'lookup'];
+const DATA_TYPE: Record<string, string> = {
+  number: 'number', currency: 'number', percent: 'number', boolean: 'boolean', date: 'date', datetime: 'date', lookup: 'reference',
+};
+const FIELD_FORM: FieldDef[] = [
+  { key: 'label', label: 'Label', required: true },
+  { key: 'apiName', label: 'API name (blank: from label)' },
+  { key: 'module', label: 'Module', type: 'select', required: true, options: ['lead', 'contact', 'account', 'opportunity', 'contract', 'ticket', 'activity'] },
+  { key: 'fieldType', label: 'Field type', type: 'select', required: true, options: FIELD_TYPES },
+  { key: 'defaultValue', label: 'Default value' },
+  { key: 'options', label: 'Picklist options', type: 'tags' },
+  { key: 'min', label: 'Minimum', type: 'number' },
+  { key: 'max', label: 'Maximum', type: 'number' },
+  { key: 'pattern', label: 'Pattern (regular expression)', wide: true },
+  { key: 'isRequired', label: 'Required', type: 'checkbox' },
+  { key: 'isUnique', label: 'Unique values', type: 'checkbox' },
+  { key: 'isSearchable', label: 'Searchable', type: 'checkbox' },
+  { key: 'isEditable', label: 'Editable', type: 'checkbox' },
+  { key: 'isActive', label: 'Active (shown on forms)', type: 'checkbox' },
+  { key: 'description', label: 'Description', type: 'textarea' },
+  { key: 'helpText', label: 'Help text', type: 'textarea' },
+];
+
+function parseJson<T>(value: unknown, fallback: T): T {
+  if (value && typeof value === 'object') return value as T;
+  if (typeof value === 'string' && value.trim()) {
+    try {
+      return JSON.parse(value) as T;
+    } catch {
+      return fallback;
+    }
+  }
+  return fallback;
+}
+
+const toApiName = (label: string) =>
+  label
+    .trim()
+    .replace(/[^A-Za-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .toLowerCase() + '__c';
 import {
   ListChecks,
   Type,
@@ -79,6 +122,62 @@ export default function CustomFieldsPage() {
   const [fields, setFields] = useState<CustomField[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [editing, setEditing] = useState<{ field?: CustomField; copy?: boolean } | null>(null);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'The change could not be saved');
+    }
+  };
+
+  const saveField = async (v: Record<string, any>) => {
+    const validation: Record<string, any> = {};
+    if (v.options?.length) validation.options = v.options;
+    if (v.min != null) validation.min = v.min;
+    if (v.max != null) validation.max = v.max;
+    if (v.pattern) {
+      try {
+        new RegExp(v.pattern);
+      } catch {
+        throw new Error('The pattern is not a valid regular expression');
+      }
+      validation.pattern = v.pattern;
+    }
+    const payload = {
+      name: v.label,
+      label: v.label,
+      apiName: v.apiName || toApiName(v.label),
+      module: v.module,
+      fieldType: v.fieldType,
+      dataType: DATA_TYPE[v.fieldType] ?? 'string',
+      category: editing?.field && !editing.copy ? editing.field.category : 'custom',
+      description: v.description,
+      helpText: v.helpText,
+      defaultValue: v.defaultValue,
+      isRequired: v.isRequired,
+      isUnique: v.isUnique,
+      isSearchable: v.isSearchable,
+      isEditable: v.isEditable,
+      isActive: v.isActive,
+      validation: JSON.stringify(validation),
+    };
+    if (editing?.field && !editing.copy) await crmService.customFields.update(editing.field.id, payload);
+    else await crmService.customFields.create(payload);
+    setEditing(null);
+    setShowAddModal(false);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteField = (field: CustomField) => {
+    if (!window.confirm(`Delete the field "${field.label}"? Values stored in it are no longer shown.`)) return;
+    run(() => crmService.customFields.delete(field.id));
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -106,11 +205,11 @@ export default function CustomFieldsPage() {
           isEditable: r.isEditable ?? true,
           defaultValue: r.defaultValue ?? undefined,
           helpText: r.helpText ?? undefined,
-          validation: r.validation ?? {},
-          usage: r.usage ?? { recordsWithValue: 0, totalRecords: 0 },
+          validation: parseJson(r.validation, {}),
+          usage: parseJson(r.usage, { recordsWithValue: 0, totalRecords: 0 }),
           createdBy: r.createdBy ?? 'System',
           createdAt: r.createdAt ? String(r.createdAt).slice(0, 10) : '',
-          lastModified: r.createdAt ? String(r.createdAt).slice(0, 10) : '',
+          lastModified: r.updatedAt ? String(r.updatedAt).slice(0, 10) : r.createdAt ? String(r.createdAt).slice(0, 10) : '',
         }));
         setFields(mapped);
       } catch (err) {
@@ -127,7 +226,7 @@ export default function CustomFieldsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredFields = fields.filter(field => {
     const matchesSearch = field.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -239,6 +338,9 @@ export default function CustomFieldsPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading fields…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
@@ -504,28 +606,36 @@ export default function CustomFieldsPage() {
                   {/* Actions */}
                   <div className="flex items-center gap-2">
                     {field.isActive ? (
-                      <button className="p-2 hover:bg-green-50 rounded-lg transition-colors">
+                      <button
+                        onClick={() => run(() => crmService.customFields.update(field.id, { isActive: false }))}
+                        disabled={field.category === 'system'}
+                        title="Active — click to hide"
+                        className="p-2 hover:bg-green-50 rounded-lg transition-colors"
+                      >
                         <Eye className="w-5 h-5 text-green-600" />
                       </button>
                     ) : (
-                      <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                      <button
+                        onClick={() => run(() => crmService.customFields.update(field.id, { isActive: true }))}
+                        title="Hidden — click to activate"
+                        className="p-2 hover:bg-gray-50 rounded-lg transition-colors"
+                      >
                         <EyeOff className="w-5 h-5 text-gray-400" />
                       </button>
                     )}
                     <button
+                      onClick={() => setEditing({ field })}
+                      title="Edit field"
                       className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
                       disabled={field.category === 'system'}
-                     
                     >
                       <Edit className={`w-5 h-5 ${field.category === 'system' ? 'text-gray-300' : 'text-blue-600'}`} />
                     </button>
-                    <button className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
+                    <button onClick={() => setEditing({ field, copy: true })} title="Copy field" className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
                       <Copy className="w-5 h-5 text-purple-600" />
                     </button>
-                    <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                      <Settings className="w-5 h-5 text-gray-600" />
-                    </button>
                     <button
+                      onClick={() => deleteField(field)}
                       className="p-2 hover:bg-red-50 rounded-lg transition-colors"
                       disabled={field.category === 'system' || field.category === 'standard'}
                       title={
@@ -549,112 +659,31 @@ export default function CustomFieldsPage() {
       </div>
 
       {/* Add Field Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-3 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-2xl font-bold text-gray-900">Add Custom Field</h2>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Field Label</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Customer Priority"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">API Name</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., customer_priority"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Module</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select module...</option>
-                    <option value="opportunity">Opportunity</option>
-                    <option value="lead">Lead</option>
-                    <option value="contact">Contact</option>
-                    <option value="account">Account</option>
-                    <option value="contract">Contract</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Field Type</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select type...</option>
-                    <option value="text">Text</option>
-                    <option value="number">Number</option>
-                    <option value="picklist">Picklist</option>
-                    <option value="date">Date</option>
-                    <option value="boolean">Boolean</option>
-                    <option value="currency">Currency</option>
-                    <option value="email">Email</option>
-                    <option value="textarea">Text Area</option>
-                  </select>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <textarea
-                  placeholder="Describe the purpose of this field..."
-                  rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Help Text</label>
-                <input
-                  type="text"
-                  placeholder="Help text shown to users..."
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm text-gray-700">Required field</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm text-gray-700">Unique values</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm text-gray-700">Searchable</span>
-                </label>
-                <label className="flex items-center gap-2">
-                  <input type="checkbox" defaultChecked className="rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <span className="text-sm text-gray-700">Editable</span>
-                </label>
-              </div>
-              <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                >
-                  Cancel
-                </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                  Create Field
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+      {(showAddModal || editing) && (
+        <RecordFormDialog
+          title={editing?.field ? (editing.copy ? `Copy of ${editing.field.label}` : `Edit ${editing.field.label}`) : 'Create custom field'}
+          fields={FIELD_FORM}
+          wide
+          submitLabel={editing?.field && !editing.copy ? 'Save' : 'Create Field'}
+          initial={
+            editing?.field
+              ? {
+                  ...editing.field,
+                  label: editing.copy ? `${editing.field.label} (copy)` : editing.field.label,
+                  apiName: editing.copy ? '' : editing.field.apiName,
+                  options: editing.field.validation?.options,
+                  min: editing.field.validation?.min,
+                  max: editing.field.validation?.max,
+                  pattern: editing.field.validation?.pattern,
+                }
+              : { module: 'lead', fieldType: 'text', isSearchable: true, isEditable: true, isActive: true }
+          }
+          onClose={() => {
+            setShowAddModal(false);
+            setEditing(null);
+          }}
+          onSave={saveField}
+        />
       )}
     </div>
   );
