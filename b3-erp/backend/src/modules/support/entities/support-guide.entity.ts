@@ -62,6 +62,12 @@ export class SupportGuide {
   @Column({ type: 'varchar', nullable: true })
   thumbnail: string;
 
+  @Column({ type: 'text', nullable: true })
+  content: string;
+
+  @Column({ type: 'int', default: 0 })
+  notHelpful: number;
+
   @CreateDateColumn()
   createdAt: Date;
 

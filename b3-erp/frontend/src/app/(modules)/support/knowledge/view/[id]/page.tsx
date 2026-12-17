@@ -24,13 +24,34 @@ export default function KnowledgeViewPage({ params: paramsPromise }: { params: P
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [busy, setBusy] = useState(false);
+  const [voted, setVoted] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const act = async (fn: () => Promise<unknown>) => {
+    if (busy) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      await fn();
+      setArticle(await KnowledgeBaseService.getArticleById(params.id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Action failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const res = await KnowledgeBaseService.getArticleById(params.id);
+        // Opening the article counts as a read; fall back to a plain read if that fails.
+        const res = await KnowledgeBaseService.recordView(params.id).catch(() =>
+          KnowledgeBaseService.getArticleById(params.id),
+        );
         if (!cancelled) setArticle(res);
       } catch (err) {
         if (!cancelled) {
@@ -58,6 +79,25 @@ export default function KnowledgeViewPage({ params: paramsPromise }: { params: P
           Back to Knowledge Base
         </button>
         {article && (
+          <div className="flex items-center gap-2">
+          {article.status !== 'published' && (
+            <button
+              onClick={() => act(() => KnowledgeBaseService.publishArticle(article.id))}
+              disabled={busy}
+              className="px-4 py-2 text-sm border border-green-300 text-green-700 rounded-lg hover:bg-green-50 disabled:opacity-50"
+            >
+              Publish
+            </button>
+          )}
+          {article.status === 'published' && (
+            <button
+              onClick={() => act(() => KnowledgeBaseService.archiveArticle(article.id))}
+              disabled={busy}
+              className="px-4 py-2 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            >
+              Archive
+            </button>
+          )}
           <button
             onClick={() => router.push(`/support/knowledge/edit/${article.id}`)}
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
@@ -65,6 +105,7 @@ export default function KnowledgeViewPage({ params: paramsPromise }: { params: P
             <Edit className="h-4 w-4" />
             Edit
           </button>
+          </div>
         )}
       </div>
 
@@ -142,6 +183,33 @@ export default function KnowledgeViewPage({ params: paramsPromise }: { params: P
           <div className="rounded-lg border border-gray-200 bg-white p-5">
             <h2 className="mb-3 text-sm font-semibold text-gray-900">Content</h2>
             <div className="whitespace-pre-wrap text-sm text-gray-700">{article.content || '—'}</div>
+          </div>
+
+          {actionError && (
+            <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <AlertCircle className="h-4 w-4" />
+              {actionError}
+            </div>
+          )}
+
+          <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-4">
+            <span className="text-sm text-gray-600">{voted ? 'Thanks for your feedback.' : 'Was this article helpful?'}</span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => act(async () => { await KnowledgeBaseService.rateArticle(article.id, true); setVoted(true); })}
+                disabled={busy || voted}
+                className="flex items-center gap-1 rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-sm text-green-700 hover:bg-green-100 disabled:opacity-50"
+              >
+                <ThumbsUp className="h-4 w-4" /> Yes
+              </button>
+              <button
+                onClick={() => act(async () => { await KnowledgeBaseService.rateArticle(article.id, false); setVoted(true); })}
+                disabled={busy || voted}
+                className="flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
+              >
+                <ThumbsDown className="h-4 w-4" /> No
+              </button>
+            </div>
           </div>
         </div>
       )}
