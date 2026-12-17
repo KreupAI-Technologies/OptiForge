@@ -1,5 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
+import { AttachmentsService } from '@/services/attachments.service';
+
+export const PROJECT_TASK_ATTACHMENT_ENTITY = 'project_task';
 
 // 1. Create Task Modal (Blue)
 export function CreateTaskModal({ isOpen, onClose, onCreate }: any) {
@@ -202,9 +205,35 @@ export function AddCommentsModal({ isOpen, onClose, onAdd, task }: any) {
 }
 
 // 8. Upload Attachments Modal (Cyan)
+// Files are stored as attachments of the task; onUpload receives the uploaded
+// files once they are saved.
 export function UploadAttachmentsModal({ isOpen, onClose, onUpload, task }: any) {
-  const [files, setFiles] = useState([{ name: '', type: '' }]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   if (!isOpen || !task) return null;
+
+  const addFiles = (list: FileList | null) => {
+    if (list) setFiles((prev) => [...prev, ...Array.from(list)]);
+  };
+
+  const handleUpload = async () => {
+    setUploading(true);
+    setError(null);
+    try {
+      for (const file of files) {
+        await AttachmentsService.upload(file, PROJECT_TASK_ATTACHMENT_ENTITY, String(task.id));
+      }
+      onUpload?.({ files });
+      setFiles([]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
@@ -212,15 +241,41 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, task }: any)
           <h2 className="text-xl font-bold text-white">Upload Attachments</h2>
           <button onClick={onClose} className="text-white"><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-6">
-          <div className="border-2 border-dashed rounded-lg p-8 text-center">
+        <div className="p-6 space-y-3">
+          <div
+            className="border-2 border-dashed rounded-lg p-8 text-center"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}
+          >
             <p className="text-gray-600 mb-2">Drag and drop files here or click to browse</p>
-            <button className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Choose Files</button>
+            <input
+              ref={inputRef}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }}
+            />
+            <button onClick={() => inputRef.current?.click()} className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Choose Files</button>
           </div>
+          {files.length > 0 && (
+            <ul className="space-y-1">
+              {files.map((file, idx) => (
+                <li key={`${file.name}-${idx}`} className="flex items-center justify-between text-sm border rounded px-3 py-1">
+                  <span className="truncate">{file.name}</span>
+                  <button onClick={() => setFiles(files.filter((_, i) => i !== idx))} className="text-red-600" aria-label={`Remove ${file.name}`}>
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {error && <p className="text-sm text-red-600">{error}</p>}
         </div>
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 border-t">
           <button onClick={onClose} className="px-4 py-2 border rounded-lg">Cancel</button>
-          <button onClick={() => onUpload({ files })} className="px-4 py-2 bg-cyan-600 text-white rounded-lg">Upload</button>
+          <button onClick={handleUpload} disabled={files.length === 0 || uploading} className="px-4 py-2 bg-cyan-600 text-white rounded-lg disabled:opacity-50">
+            {uploading ? 'Uploading...' : 'Upload'}
+          </button>
         </div>
       </div>
     </div>

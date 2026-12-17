@@ -69,130 +69,6 @@ interface ResourceConflictAlertsProps {
   filterSeverity?: 'all' | 'critical' | 'warning';
 }
 
-// Generate sample data
-const generateSampleConflicts = (): Conflict[] => {
-  const today = new Date();
-
-  return [
-    {
-      id: 'c1',
-      resourceId: 'r1',
-      resourceName: 'John Smith',
-      resourceType: 'human',
-      severity: 'critical',
-      conflictType: 'overallocation',
-      period: {
-        start: new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000),
-        end: new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000),
-      },
-      currentAllocation: 150,
-      maxCapacity: 100,
-      affectedTasks: [
-        { id: 't1', name: 'Laser Cutting - WO-1142', project: 'PRJ-2025-001', allocation: 80 },
-        { id: 't2', name: 'Machine Setup - WO-1143', project: 'PRJ-2025-002', allocation: 70 },
-      ],
-      suggestedResolutions: [
-        'Reassign "Machine Setup" to Mike Johnson (available)',
-        'Delay "Laser Cutting" by 2 days',
-        'Split allocation across shift A and B',
-      ],
-    },
-    {
-      id: 'c2',
-      resourceId: 'r2',
-      resourceName: 'CNC Machine #3',
-      resourceType: 'equipment',
-      severity: 'critical',
-      conflictType: 'double-booking',
-      period: {
-        start: new Date(today.getTime() + 1 * 24 * 60 * 60 * 1000),
-        end: new Date(today.getTime() + 3 * 24 * 60 * 60 * 1000),
-      },
-      currentAllocation: 200,
-      maxCapacity: 100,
-      affectedTasks: [
-        { id: 't3', name: 'Part Machining - WO-1144', project: 'PRJ-2025-001', allocation: 100 },
-        { id: 't4', name: 'Prototype Run - WO-1145', project: 'PRJ-2025-003', allocation: 100 },
-      ],
-      suggestedResolutions: [
-        'Move "Prototype Run" to CNC Machine #5',
-        'Schedule "Part Machining" for night shift',
-        'Prioritize PRJ-2025-001 and delay PRJ-2025-003',
-      ],
-    },
-    {
-      id: 'c3',
-      resourceId: 'r3',
-      resourceName: 'Sarah Chen',
-      resourceType: 'human',
-      severity: 'warning',
-      conflictType: 'overallocation',
-      period: {
-        start: new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
-        end: new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000),
-      },
-      currentAllocation: 120,
-      maxCapacity: 100,
-      affectedTasks: [
-        { id: 't5', name: 'Quality Inspection - WO-1146', project: 'PRJ-2025-001', allocation: 60 },
-        { id: 't6', name: 'Final QC - WO-1147', project: 'PRJ-2025-002', allocation: 60 },
-      ],
-      suggestedResolutions: [
-        'Reduce allocation on "Final QC" to 40%',
-        'Assign QC assistant for support',
-      ],
-    },
-    {
-      id: 'c4',
-      resourceId: 'r4',
-      resourceName: 'Welding Station A',
-      resourceType: 'workstation',
-      severity: 'warning',
-      conflictType: 'overallocation',
-      period: {
-        start: new Date(today.getTime() + 5 * 24 * 60 * 60 * 1000),
-        end: new Date(today.getTime() + 8 * 24 * 60 * 60 * 1000),
-      },
-      currentAllocation: 130,
-      maxCapacity: 100,
-      affectedTasks: [
-        { id: 't7', name: 'Frame Welding - WO-1148', project: 'PRJ-2025-001', allocation: 80 },
-        { id: 't8', name: 'Support Welding - WO-1149', project: 'PRJ-2025-004', allocation: 50 },
-      ],
-      suggestedResolutions: [
-        'Move "Support Welding" to Welding Station B',
-        'Extend working hours for Station A',
-      ],
-    },
-    {
-      id: 'c5',
-      resourceId: 'r5',
-      resourceName: 'Mike Johnson',
-      resourceType: 'human',
-      severity: 'info',
-      conflictType: 'skill-mismatch',
-      period: {
-        start: new Date(today.getTime() + 10 * 24 * 60 * 60 * 1000),
-        end: new Date(today.getTime() + 12 * 24 * 60 * 60 * 1000),
-      },
-      currentAllocation: 100,
-      maxCapacity: 100,
-      affectedTasks: [
-        { id: 't9', name: 'Advanced CNC Programming - WO-1150', project: 'PRJ-2025-002', allocation: 100 },
-      ],
-      suggestedResolutions: [
-        'Reassign to Tom Lee (certified CNC programmer)',
-        'Provide supervision from senior technician',
-        'Schedule training before task starts',
-      ],
-    },
-  ];
-};
-
-/**
- * ResourceConflictAlerts - Visual indicators for over-allocated resources
- * Shows conflicts, severity levels, and suggested resolutions
- */
 export function ResourceConflictAlerts({
   resources,
   conflicts: propConflicts,
@@ -206,7 +82,7 @@ export function ResourceConflictAlerts({
   const [acknowledgedConflicts, setAcknowledgedConflicts] = useState<Set<string>>(new Set());
   const [selectedFilter, setSelectedFilter] = useState(filterSeverity);
 
-  const conflicts = propConflicts || generateSampleConflicts();
+  const conflicts = propConflicts ?? [];
 
   // Filter conflicts
   const filteredConflicts = useMemo(() => {
@@ -231,6 +107,26 @@ export function ResourceConflictAlerts({
     info: conflicts.filter(c => c.severity === 'info').length,
     acknowledged: acknowledgedConflicts.size,
   }), [conflicts, acknowledgedConflicts]);
+
+  // The most loaded resources, from the conflicts (highest allocation per resource).
+  const highUtilization = useMemo(() => {
+    const byResource = new Map<string, { name: string; type: string; utilization: number; capacity: number }>();
+    for (const c of conflicts) {
+      const prev = byResource.get(c.resourceId);
+      if (!prev || c.currentAllocation > prev.utilization) {
+        byResource.set(c.resourceId, {
+          name: c.resourceName,
+          type: c.resourceType,
+          utilization: c.currentAllocation,
+          capacity: c.maxCapacity || 100,
+        });
+      }
+    }
+    return Array.from(byResource.values())
+      .filter((r) => r.utilization > r.capacity * 0.8)
+      .sort((a, b) => b.utilization / b.capacity - a.utilization / a.capacity)
+      .slice(0, 6);
+  }, [conflicts]);
 
   const handleAcknowledge = (conflictId: string) => {
     setAcknowledgedConflicts(prev => new Set([...Array.from(prev), conflictId]));
@@ -546,7 +442,13 @@ export function ResourceConflictAlerts({
                         <BellOff className="w-4 h-4" />
                         Acknowledge
                       </button>
-                      <button className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                      {/* Applies the first (recommended) suggested resolution. */}
+                      <button
+                        onClick={() => onResolveConflict?.(conflict.id, conflict.suggestedResolutions[0])}
+                        disabled={!onResolveConflict || !conflict.suggestedResolutions.length}
+                        title={conflict.suggestedResolutions[0] ? `Apply: ${conflict.suggestedResolutions[0]}` : 'No suggested resolution'}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                      >
                         <RefreshCw className="w-4 h-4" />
                         Auto-Resolve
                       </button>
@@ -565,11 +467,10 @@ export function ResourceConflictAlerts({
           Resources with High Utilization
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-          {[
-            { name: 'John Smith', type: 'human', utilization: 150, capacity: 100 },
-            { name: 'CNC Machine #3', type: 'equipment', utilization: 200, capacity: 100 },
-            { name: 'Welding Station A', type: 'workstation', utilization: 130, capacity: 100 },
-          ].map((resource, idx) => {
+          {highUtilization.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">No resource is over 80% of its capacity.</p>
+          )}
+          {highUtilization.map((resource, idx) => {
             const Icon = getResourceIcon(resource.type);
             const isOverloaded = resource.utilization > resource.capacity;
 

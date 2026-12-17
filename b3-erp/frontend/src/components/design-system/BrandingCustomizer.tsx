@@ -578,22 +578,23 @@ export function BrandingCustomizer({
                   className={`h-2 rounded ${previewMode === 'dark' ? 'bg-gray-700' : 'bg-gray-200'}`}
                   style={{ width: '80%' }}
                 />
-                <div className="flex gap-2 pt-2">
-                  <button
-                    className="px-3 py-1.5 rounded text-sm text-white"
+                {/* Preview swatches of the brand's buttons (not controls). */}
+                <div className="flex gap-2 pt-2" aria-hidden="true">
+                  <span
+                    className="inline-block px-3 py-1.5 rounded text-sm text-white select-none"
                     style={{ backgroundColor: branding.primaryColor || '#3b82f6' }}
                   >
                     Primary Action
-                  </button>
-                  <button
-                    className="px-3 py-1.5 rounded text-sm border"
+                  </span>
+                  <span
+                    className="inline-block px-3 py-1.5 rounded text-sm border select-none"
                     style={{
                       borderColor: branding.accentColor || '#60a5fa',
                       color: branding.accentColor || '#60a5fa',
                     }}
                   >
                     Secondary
-                  </button>
+                  </span>
                 </div>
               </div>
             </div>

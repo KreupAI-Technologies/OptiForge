@@ -433,6 +433,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
             <HandoverGate
               projectName={project?.name || 'New Project'}
               status={(project?.handoverStatus as string) === 'approved' ? 'APPROVED' : 'PENDING'}
+              reviewHref={`/project-management/${params.id}/verification/site-survey`}
               onInitiate={async () => {
                 await projectManagementService.updateHandoverStatus(params.id, 'approved');
                 fetchProjectData();

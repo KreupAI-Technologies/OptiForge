@@ -169,8 +169,10 @@ const ComponentVariantMatrix: React.FC<ComponentVariantMatrixProps> = ({ classNa
 
   const selectedComp = components.find(c => c.id === selectedComponent);
 
+  // A specimen of the button style, not a control: rendered as a span so it
+  // cannot be pressed.
   const renderButton = (variant: ComponentVariant, state: ComponentState, size: ComponentSize) => (
-    <button className={getButtonStyles(variant, state, size)}>
+    <span role="img" aria-label={`${variant} button, ${state}, ${size}`} className={`${getButtonStyles(variant, state, size)} select-none`}>
       {state === 'loading' ? (
         <>
           <svg className="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
@@ -182,7 +184,7 @@ const ComponentVariantMatrix: React.FC<ComponentVariantMatrixProps> = ({ classNa
       ) : (
         'Button'
       )}
-    </button>
+    </span>
   );
 
   const renderInput = (variant: ComponentVariant, state: ComponentState, size: ComponentSize) => (

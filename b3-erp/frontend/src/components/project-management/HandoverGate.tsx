@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
     ShieldCheck,
     AlertCircle,
@@ -10,7 +11,18 @@ import {
     ClipboardList
 } from 'lucide-react';
 
-export function HandoverGate({ projectName, status, onInitiate }: { projectName: string; status: 'PENDING' | 'APPROVED'; onInitiate: () => void }) {
+export function HandoverGate({
+    projectName,
+    status,
+    onInitiate,
+    reviewHref,
+}: {
+    projectName: string;
+    status: 'PENDING' | 'APPROVED';
+    onInitiate: () => void;
+    /** Where the open handover items are reviewed (the project's site survey / verification). */
+    reviewHref: string;
+}) {
     const checks = [
         { label: 'Work Award Confirmation', passed: true },
         { label: 'Detailed BOQ Uploaded', passed: true },
@@ -52,9 +64,12 @@ export function HandoverGate({ projectName, status, onInitiate }: { projectName:
                 </div>
 
                 <div className="flex gap-4">
-                    <button className="flex-1 py-4 bg-slate-50 text-slate-400 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-gray-100">
+                    <Link
+                        href={reviewHref}
+                        className="flex-1 py-4 bg-slate-50 text-slate-500 hover:text-slate-700 rounded-2xl text-[10px] font-black uppercase tracking-widest border border-gray-100 text-center"
+                    >
                         Review Discrepancies
-                    </button>
+                    </Link>
                     <button
                         onClick={onInitiate}
                         className="flex-1 py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-slate-800 transition-all shadow-lg shadow-slate-100"
