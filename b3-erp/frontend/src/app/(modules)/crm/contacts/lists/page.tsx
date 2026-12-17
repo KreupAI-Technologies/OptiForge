@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { List, Users, Mail, Phone, Filter as FilterIcon, TrendingUp, Target, Calendar, Search, Plus, Edit, Trash2, Eye, Download, Upload, CheckCircle, XCircle, Clock, BarChart3, Send, UserPlus, Copy, Archive } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { exportToCsv } from '@/lib/export';
 
 interface ContactList {
   id: string;
@@ -341,7 +342,28 @@ export default function ContactListsPage() {
                 <option value="openRate">Sort by Open Rate</option>
               </select>
 
-              <button className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+              <button
+                type="button"
+                disabled={filteredLists.length === 0}
+                onClick={() =>
+                  exportToCsv(
+                    `contact-lists-${new Date().toISOString().slice(0, 10)}`,
+                    filteredLists.map((l) => ({ ...l, tags: l.tags.join('; '), filters: l.filters.join('; ') })),
+                    [
+                      { key: 'name', label: 'List' },
+                      { key: 'type', label: 'Type' },
+                      { key: 'status', label: 'Status' },
+                      { key: 'category', label: 'Category' },
+                      { key: 'contactCount', label: 'Contacts' },
+                      { key: 'filters', label: 'Filters' },
+                      { key: 'tags', label: 'Tags' },
+                      { key: 'owner', label: 'Owner' },
+                      { key: 'lastUpdated', label: 'Last updated' },
+                    ],
+                  )
+                }
+                className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
                 <Download className="w-4 h-4" />
                 Export
               </button>

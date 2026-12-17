@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { stampWonAt } from './engines/conversion-report';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Like, In } from 'typeorm';
 import { Lead } from './entities/lead.entity';
@@ -36,6 +37,7 @@ export class LeadsService {
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
     const lead = this.leadRepository.create(createLeadDto);
+    stampWonAt(lead, null);
 
     // Score with the company's scoring rules if not provided
     if (!lead.leadScore) {
@@ -129,6 +131,7 @@ export class LeadsService {
     if (estimatedCloseDate) {
       lead.estimatedCloseDate = new Date(estimatedCloseDate);
     }
+    stampWonAt(lead, before.status);
 
     // Recalculate lead score if relevant fields changed
     if (this.shouldRecalculateScore(updateLeadDto)) {
@@ -179,7 +182,9 @@ export class LeadsService {
 
   async convertToCustomer(id: string): Promise<Lead> {
     const lead = await this.findOne(id);
+    const previous = lead.status;
     lead.status = 'won' as any;
+    stampWonAt(lead, previous);
     return await this.leadRepository.save(lead);
   }
 

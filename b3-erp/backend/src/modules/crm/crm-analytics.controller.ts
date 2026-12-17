@@ -1,9 +1,14 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, ParseIntPipe, DefaultValuePipe, Query } from '@nestjs/common';
 import { CrmAnalyticsService } from './services/crm-analytics.service';
 
 @Controller('crm/analytics')
 export class CrmAnalyticsController {
   constructor(private readonly service: CrmAnalyticsService) {}
+
+  @Get('conversion')
+  getConversion(@Query('days', new DefaultValuePipe(30), ParseIntPipe) days: number) {
+    return this.service.getConversion(days);
+  }
 
   @Get('lead-scoring')
   getLeadScoring() {

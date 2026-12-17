@@ -14,6 +14,8 @@ import { CrmSavedReportService } from './services/crm-saved-report.service';
 import { CrmSavedReport } from './entities/crm-saved-report.entity';
 
 import { EntityBodyPipe } from '../../common/validation/entity-body.pipe';
+import { PreviewReportDto } from './dto/saved-report.dto';
+
 @Controller('crm/saved-reports')
 export class CrmSavedReportController {
   constructor(private readonly service: CrmSavedReportService) {}
@@ -21,6 +23,18 @@ export class CrmSavedReportController {
   @Get()
   findAll(@Query('companyId') companyId?: string) {
     return this.service.findAll(companyId);
+  }
+
+  @Post('preview')
+  @HttpCode(HttpStatus.OK)
+  preview(@Body() body: PreviewReportDto) {
+    return this.service.preview(body.definition);
+  }
+
+  @Post(':id/run')
+  @HttpCode(HttpStatus.OK)
+  run(@Param('id') id: string) {
+    return this.service.run(id);
   }
 
   @Get(':id')

@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   PieChart,
   TrendingUp,
   Calendar,
-  Filter,
   Download,
-  Save,
   Play,
   Plus,
   Edit,
@@ -24,171 +22,195 @@ import {
   Activity,
   FileText,
   Settings,
-  AlertCircle
+  AlertCircle,
+  X,
 } from 'lucide-react';
-import { crmService } from '@/services/crm.service';
+import { crmService, type ReportRunResult, type SavedReportRecord } from '@/services/crm.service';
+import { useAuth } from '@/context/AuthContext';
+import { exportToCsv } from '@/lib/export';
+import { ReportBuilderDialog, REPORT_SOURCES } from '@/components/crm/ReportBuilderDialog';
+import { ReportResultTable, reportColumnLabel } from '@/components/crm/ReportResultTable';
+import { ReportScheduleDialog } from '@/components/crm/ReportScheduleDialog';
 
-interface CustomReport {
-  id: string;
-  name: string;
-  description: string;
-  type: 'table' | 'bar_chart' | 'pie_chart' | 'line_chart' | 'metric_card';
-  category: 'sales' | 'customers' | 'revenue' | 'activities' | 'performance' | 'custom';
-  dataSource: 'opportunities' | 'customers' | 'contacts' | 'activities' | 'contracts' | 'tickets';
-  metrics: string[];
-  dimensions: string[];
-  filters: {
-    field: string;
-    operator: string;
-    value: string;
-  }[];
-  dateRange: 'last_7_days' | 'last_30_days' | 'last_quarter' | 'last_year' | 'custom';
-  createdBy: string;
-  createdAt: string;
-  lastRun?: string;
-  runCount: number;
-  isFavorite: boolean;
-  isShared: boolean;
-  sharedWith: string[];
-  schedule?: 'daily' | 'weekly' | 'monthly' | null;
-  status: 'draft' | 'active' | 'archived';
-}
+const statusOf = (r: SavedReportRecord) => r.definition?.status ?? 'active';
+const sourceOf = (r: SavedReportRecord) => r.definition?.dataSource ?? r.module ?? 'leads';
+
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case 'sales':
+      return DollarSign;
+    case 'customers':
+      return Users;
+    case 'revenue':
+      return TrendingUp;
+    case 'activities':
+      return Activity;
+    case 'performance':
+      return Target;
+    default:
+      return FileText;
+  }
+};
+
+const getCategoryColor = (category: string) => {
+  switch (category) {
+    case 'sales':
+      return 'bg-blue-100 text-blue-700';
+    case 'customers':
+      return 'bg-purple-100 text-purple-700';
+    case 'revenue':
+      return 'bg-green-100 text-green-700';
+    case 'activities':
+      return 'bg-orange-100 text-orange-700';
+    case 'performance':
+      return 'bg-pink-100 text-pink-700';
+    default:
+      return 'bg-gray-100 text-gray-700';
+  }
+};
+
+const getTypeIcon = (type: string) => {
+  switch (type) {
+    case 'bar_chart':
+      return BarChart3;
+    case 'pie_chart':
+      return PieChart;
+    case 'line_chart':
+      return TrendingUp;
+    default:
+      return FileText;
+  }
+};
 
 export default function CustomReportsPage() {
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [showBuilder, setShowBuilder] = useState(false);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [sharedOnly, setSharedOnly] = useState(false);
 
-  const [reports, setReports] = useState<CustomReport[]>([]);
+  const [reports, setReports] = useState<SavedReportRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await crmService.savedReports.getAll()) as any[];
-        const list = Array.isArray(raw) ? raw : [];
-        const mapped: CustomReport[] = list.map((r, idx) => ({
-          id: r?.id ?? `RPT-${idx + 1}`,
-          name: r?.name ?? '',
-          description: r?.description ?? '',
-          type: (r?.type ?? 'table') as CustomReport['type'],
-          category: (r?.category ?? 'custom') as CustomReport['category'],
-          dataSource: (r?.dataSource ?? 'opportunities') as CustomReport['dataSource'],
-          metrics: Array.isArray(r?.metrics) ? r.metrics : [],
-          dimensions: Array.isArray(r?.dimensions) ? r.dimensions : [],
-          filters: Array.isArray(r?.filters) ? r.filters : [],
-          dateRange: (r?.dateRange ?? 'last_30_days') as CustomReport['dateRange'],
-          createdBy: r?.createdBy ?? '',
-          createdAt: r?.createdAt ?? '',
-          lastRun: r?.lastRun ?? undefined,
-          runCount: Number(r?.runCount ?? 0),
-          isFavorite: !!r?.isFavorite,
-          isShared: !!r?.isShared,
-          sharedWith: Array.isArray(r?.sharedWith) ? r.sharedWith : [],
-          schedule: (r?.schedule ?? null) as CustomReport['schedule'],
-          status: (r?.status ?? 'active') as CustomReport['status'],
-        }));
-        if (!cancelled) setReports(mapped);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load reports');
-          setReports([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
-    load();
-    return () => {
-      cancelled = true;
-    };
+  const [builder, setBuilder] = useState<{ report: SavedReportRecord | null } | null>(null);
+  const [scheduling, setScheduling] = useState<SavedReportRecord | null>(null);
+  const [details, setDetails] = useState<SavedReportRecord | null>(null);
+  const [run, setRun] = useState<{ report: SavedReportRecord; result: ReportRunResult } | null>(null);
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const raw = await crmService.savedReports.getAll();
+      setReports(Array.isArray(raw) ? (raw as SavedReportRecord[]) : []);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Failed to load reports');
+      setReports([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  const filteredReports = reports.filter(report => {
-    const matchesSearch = report.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         report.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' || report.category === categoryFilter;
-    const matchesStatus = statusFilter === 'all' || report.status === statusFilter;
-    return matchesSearch && matchesCategory && matchesStatus;
-  });
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const replace = (r: SavedReportRecord) =>
+    setReports((list) => (list.some((x) => x.id === r.id) ? list.map((x) => (x.id === r.id ? r : x)) : [r, ...list]));
+
+  const act = async (id: string, fn: () => Promise<void>) => {
+    setBusyId(id);
+    setActionError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'Action failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const runReport = (report: SavedReportRecord) =>
+    act(report.id, async () => {
+      const res = await crmService.savedReports.run(report.id);
+      replace(res.report);
+      setRun(res);
+    });
+
+  const downloadReport = (report: SavedReportRecord) =>
+    act(report.id, async () => {
+      const res = await crmService.savedReports.run(report.id);
+      replace(res.report);
+      const name = report.name.replace(/[^a-z0-9-_]+/gi, '-').replace(/^-+|-+$/g, '') || 'report';
+      exportToCsv(
+        name,
+        res.result.rows,
+        res.result.columns.map((c) => ({ key: c, label: reportColumnLabel(c) })),
+      );
+    });
+
+  const copyReport = (report: SavedReportRecord) =>
+    act(report.id, async () => {
+      const created = await crmService.savedReports.create({
+        name: `${report.name} (copy)`,
+        description: report.description ?? null,
+        category: report.category ?? 'custom',
+        reportType: report.reportType,
+        module: report.module ?? sourceOf(report),
+        definition: JSON.stringify(report.definition ?? { dataSource: sourceOf(report), metrics: ['count'] }),
+        createdBy: user?.fullName ?? null,
+      });
+      replace(created as SavedReportRecord);
+    });
+
+  const toggle = (report: SavedReportRecord, field: 'isFavorite' | 'isShared') =>
+    act(report.id, async () => {
+      replace((await crmService.savedReports.update(report.id, { [field]: !report[field] })) as SavedReportRecord);
+    });
+
+  const deleteReport = (report: SavedReportRecord) => {
+    if (!window.confirm(`Delete the report "${report.name}"? This cannot be undone.`)) return;
+    act(report.id, async () => {
+      await crmService.savedReports.delete(report.id);
+      setReports((list) => list.filter((x) => x.id !== report.id));
+      setDetails(null);
+    });
+  };
+
+  const filteredReports = useMemo(
+    () =>
+      reports.filter((report) => {
+        const q = searchTerm.toLowerCase();
+        const matchesSearch =
+          report.name.toLowerCase().includes(q) || (report.description ?? '').toLowerCase().includes(q);
+        const matchesCategory = categoryFilter === 'all' || (report.category ?? 'custom') === categoryFilter;
+        const matchesStatus = statusFilter === 'all' || statusOf(report) === statusFilter;
+        return (
+          matchesSearch && matchesCategory && matchesStatus && (!favoritesOnly || report.isFavorite) && (!sharedOnly || report.isShared)
+        );
+      }),
+    [reports, searchTerm, categoryFilter, statusFilter, favoritesOnly, sharedOnly],
+  );
 
   const stats = [
-    {
-      label: 'Total Reports',
-      value: reports.length,
-      change: '+3',
-      trend: 'up' as const,
-      icon: FileText,
-      color: 'from-blue-500 to-blue-600'
-    },
-    {
-      label: 'Active Reports',
-      value: reports.filter(r => r.status === 'active').length,
-      change: '+2',
-      trend: 'up' as const,
-      icon: Activity,
-      color: 'from-green-500 to-green-600'
-    },
-    {
-      label: 'Scheduled Reports',
-      value: reports.filter(r => r.schedule).length,
-      change: '0',
-      trend: 'neutral' as const,
-      icon: Clock,
-      color: 'from-purple-500 to-purple-600'
-    },
-    {
-      label: 'Shared Reports',
-      value: reports.filter(r => r.isShared).length,
-      change: '+1',
-      trend: 'up' as const,
-      icon: Share2,
-      color: 'from-orange-500 to-orange-600'
-    }
+    { label: 'Total Reports', value: reports.length, icon: FileText, color: 'from-blue-500 to-blue-600' },
+    { label: 'Active Reports', value: reports.filter((r) => statusOf(r) === 'active').length, icon: Activity, color: 'from-green-500 to-green-600' },
+    { label: 'Scheduled Reports', value: reports.filter((r) => r.schedule).length, icon: Clock, color: 'from-purple-500 to-purple-600' },
+    { label: 'Team Reports', value: reports.filter((r) => r.isShared).length, icon: Share2, color: 'from-orange-500 to-orange-600' },
   ];
 
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case 'sales': return DollarSign;
-      case 'customers': return Users;
-      case 'revenue': return TrendingUp;
-      case 'activities': return Activity;
-      case 'performance': return Target;
-      default: return FileText;
-    }
-  };
-
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'sales': return 'bg-blue-100 text-blue-700';
-      case 'customers': return 'bg-purple-100 text-purple-700';
-      case 'revenue': return 'bg-green-100 text-green-700';
-      case 'activities': return 'bg-orange-100 text-orange-700';
-      case 'performance': return 'bg-pink-100 text-pink-700';
-      default: return 'bg-gray-100 text-gray-700';
-    }
-  };
-
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case 'bar_chart': return BarChart3;
-      case 'pie_chart': return PieChart;
-      case 'line_chart': return TrendingUp;
-      default: return FileText;
-    }
-  };
+  const quickCls = (on: boolean) =>
+    `flex-1 px-3 py-2 border rounded-lg text-sm ${on ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 hover:bg-gray-50'}`;
 
   return (
     <div className="w-full h-full px-3 py-2  space-y-3">
-      {/* Header */}
       <div className="flex items-center justify-end">
         <button
-          onClick={() => setShowBuilder(true)}
+          onClick={() => setBuilder({ report: null })}
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg hover:from-blue-700 hover:to-blue-800 transition-all"
         >
           <Plus className="w-5 h-5" />
@@ -196,12 +218,11 @@ export default function CustomReportsPage() {
         </button>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        {stats.map((stat, index) => {
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={index} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
+            <div key={stat.label} className={`bg-gradient-to-br ${stat.color} rounded-xl p-3 text-white`}>
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-white/80 text-sm">{stat.label}</p>
@@ -209,16 +230,11 @@ export default function CustomReportsPage() {
                 </div>
                 <Icon className="w-12 h-12 text-white/30" />
               </div>
-              <div className="flex items-center gap-1 mt-3">
-                {stat.trend === 'up' && <TrendingUp className="w-4 h-4" />}
-                <span className="text-sm font-medium">{stat.change} this month</span>
-              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Filters */}
       <div className="bg-white rounded-lg border border-gray-200 p-3">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <div>
@@ -263,13 +279,13 @@ export default function CustomReportsPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">Quick Filters</label>
             <div className="flex gap-2">
-              <button className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+              <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly((v) => !v)} className={quickCls(favoritesOnly)}>
                 <Star className="w-4 h-4 inline mr-1 text-yellow-500" />
                 Favorites
               </button>
-              <button className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50">
+              <button type="button" aria-pressed={sharedOnly} onClick={() => setSharedOnly((v) => !v)} className={quickCls(sharedOnly)}>
                 <Share2 className="w-4 h-4 inline mr-1 text-blue-500" />
-                Shared
+                Team
               </button>
             </div>
           </div>
@@ -282,22 +298,29 @@ export default function CustomReportsPage() {
           Loading reports…
         </div>
       )}
-      {loadError && !isLoading && (
+      {(loadError || actionError) && !isLoading && (
         <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
-          {loadError}
+          {loadError || actionError}
+        </div>
+      )}
+      {!isLoading && !loadError && filteredReports.length === 0 && (
+        <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
+          {reports.length === 0 ? 'No reports yet. Create one to analyse your CRM data.' : 'No reports match these filters.'}
         </div>
       )}
 
-      {/* Reports Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {filteredReports.map((report) => {
-          const CategoryIcon = getCategoryIcon(report.category);
-          const TypeIcon = getTypeIcon(report.type);
+          const category = report.category ?? 'custom';
+          const CategoryIcon = getCategoryIcon(category);
+          const TypeIcon = getTypeIcon(report.reportType);
+          const def = report.definition;
+          const busy = busyId === report.id;
+          const sourceLabel = REPORT_SOURCES.find((s) => s.value === sourceOf(report))?.label ?? sourceOf(report);
 
           return (
-            <div key={report.id} className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow">
-              {/* Header */}
+            <div key={report.id} className={`bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg transition-shadow ${busy ? 'opacity-60' : ''}`}>
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-start gap-3 flex-1">
                   <div className="p-2 bg-blue-50 rounded-lg">
@@ -306,82 +329,83 @@ export default function CustomReportsPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-gray-900">{report.name}</h3>
-                      {report.isFavorite && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />}
+                      <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600 capitalize">{statusOf(report)}</span>
                     </div>
                     <p className="text-sm text-gray-600 mt-1">{report.description}</p>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => toggle(report, 'isFavorite')}
+                  disabled={busy}
+                  aria-label={report.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+                  className="p-1 rounded hover:bg-yellow-50"
+                >
+                  <Star className={`w-5 h-5 ${report.isFavorite ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
+                </button>
               </div>
 
-              {/* Metrics & Dimensions */}
               <div className="space-y-3 mb-2">
                 <div>
                   <p className="text-xs font-medium text-gray-500 mb-1">METRICS</p>
                   <div className="flex flex-wrap gap-1">
-                    {report.metrics.map((metric, idx) => (
-                      <span key={idx} className="text-xs px-2 py-1 bg-green-50 text-green-700 rounded">
-                        {metric}
+                    {(def?.metrics?.length ? def.metrics : ['count']).map((metric) => (
+                      <span key={metric} className="text-xs px-2 py-1 bg-green-50 text-green-700 rounded">
+                        {reportColumnLabel(metric)}
                       </span>
                     ))}
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-medium text-gray-500 mb-1">DIMENSIONS</p>
+                  <p className="text-xs font-medium text-gray-500 mb-1">GROUP BY</p>
                   <div className="flex flex-wrap gap-1">
-                    {report.dimensions.map((dimension, idx) => (
-                      <span key={idx} className="text-xs px-2 py-1 bg-purple-50 text-purple-700 rounded">
-                        {dimension}
+                    {(def?.dimensions ?? []).length === 0 && <span className="text-xs text-gray-400">Totals only</span>}
+                    {(def?.dimensions ?? []).map((dimension) => (
+                      <span key={dimension} className="text-xs px-2 py-1 bg-purple-50 text-purple-700 rounded">
+                        {reportColumnLabel(dimension)}
                       </span>
                     ))}
                   </div>
                 </div>
               </div>
 
-              {/* Details Grid */}
               <div className="grid grid-cols-2 gap-2 mb-2 pb-4 border-b border-gray-200">
                 <div>
                   <p className="text-xs text-gray-500">Category</p>
                   <div className="flex items-center gap-1 mt-1">
                     <CategoryIcon className="w-4 h-4 text-gray-400" />
-                    <span className={`text-xs px-2 py-0.5 rounded ${getCategoryColor(report.category)}`}>
-                      {report.category.charAt(0).toUpperCase() + report.category.slice(1)}
+                    <span className={`text-xs px-2 py-0.5 rounded ${getCategoryColor(category)}`}>
+                      {category.charAt(0).toUpperCase() + category.slice(1)}
                     </span>
                   </div>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Data Source</p>
-                  <p className="text-sm font-medium text-gray-900 mt-1 capitalize">
-                    {report.dataSource.replace('_', ' ')}
-                  </p>
+                  <p className="text-sm font-medium text-gray-900 mt-1">{sourceLabel}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Date Range</p>
                   <div className="flex items-center gap-1 mt-1">
                     <Calendar className="w-4 h-4 text-gray-400" />
-                    <span className="text-sm font-medium text-gray-900 capitalize">
-                      {report.dateRange.replace(/_/g, ' ')}
-                    </span>
+                    <span className="text-sm font-medium text-gray-900 capitalize">{(def?.dateRange ?? 'all_time').replace(/_/g, ' ')}</span>
                   </div>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">Filters Applied</p>
                   <p className="text-sm font-medium text-gray-900 mt-1">
-                    {report.filters.length} filter{report.filters.length !== 1 ? 's' : ''}
+                    {def?.filters?.length ?? 0} filter{(def?.filters?.length ?? 0) !== 1 ? 's' : ''}
                   </p>
                 </div>
               </div>
 
-              {/* Activity Stats */}
               <div className="grid grid-cols-4 gap-3 mb-2">
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Runs</p>
-                  <p className="text-lg font-semibold text-gray-900">{report.runCount}</p>
+                  <p className="text-lg font-semibold text-gray-900">{report.runCount ?? 0}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Schedule</p>
-                  <p className="text-sm font-medium text-gray-900 capitalize">
-                    {report.schedule || 'Manual'}
-                  </p>
+                  <p className="text-sm font-medium text-gray-900 capitalize">{report.schedule || 'Manual'}</p>
                 </div>
                 <div className="text-center">
                   <p className="text-xs text-gray-500">Last Run</p>
@@ -390,42 +414,48 @@ export default function CustomReportsPage() {
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-xs text-gray-500">Shared</p>
-                  <p className="text-sm font-medium text-gray-900">
-                    {report.isShared ? report.sharedWith.length : 'No'}
-                  </p>
+                  <p className="text-xs text-gray-500">Team</p>
+                  <p className="text-sm font-medium text-gray-900">{report.isShared ? 'Yes' : 'No'}</p>
                 </div>
               </div>
+              {report.lastError && <p className="text-xs text-red-600 mb-2">Last scheduled run failed: {report.lastError}</p>}
 
-              {/* Footer */}
               <div className="flex items-center justify-between pt-4 border-t border-gray-200">
                 <div className="flex items-center gap-2 text-xs text-gray-500">
                   <Users className="w-4 h-4" />
-                  <span>{report.createdBy}</span>
+                  <span>{report.createdBy || '—'}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
+                <div className="flex items-center gap-1">
+                  <button type="button" title="Run" aria-label="Run report" disabled={busy} onClick={() => runReport(report)} className="p-2 hover:bg-blue-50 rounded-lg">
                     <Play className="w-4 h-4 text-blue-600" />
                   </button>
-                  <button className="p-2 hover:bg-purple-50 rounded-lg transition-colors">
+                  <button type="button" title="Details" aria-label="Report details" onClick={() => setDetails(report)} className="p-2 hover:bg-purple-50 rounded-lg">
                     <Eye className="w-4 h-4 text-purple-600" />
                   </button>
-                  <button className="p-2 hover:bg-green-50 rounded-lg transition-colors">
+                  <button type="button" title="Download CSV" aria-label="Download CSV" disabled={busy} onClick={() => downloadReport(report)} className="p-2 hover:bg-green-50 rounded-lg">
                     <Download className="w-4 h-4 text-green-600" />
                   </button>
-                  <button className="p-2 hover:bg-orange-50 rounded-lg transition-colors">
+                  <button type="button" title="Edit" aria-label="Edit report" onClick={() => setBuilder({ report })} className="p-2 hover:bg-orange-50 rounded-lg">
                     <Edit className="w-4 h-4 text-orange-600" />
                   </button>
-                  <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                  <button type="button" title="Duplicate" aria-label="Duplicate report" disabled={busy} onClick={() => copyReport(report)} className="p-2 hover:bg-gray-50 rounded-lg">
                     <Copy className="w-4 h-4 text-gray-600" />
                   </button>
-                  {report.isShared && (
-                    <button className="p-2 hover:bg-blue-50 rounded-lg transition-colors">
-                      <Share2 className="w-4 h-4 text-blue-600" />
-                    </button>
-                  )}
-                  <button className="p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                  <button
+                    type="button"
+                    title={report.isShared ? 'Remove from team reports' : 'Mark as team report'}
+                    aria-label={report.isShared ? 'Remove from team reports' : 'Mark as team report'}
+                    disabled={busy}
+                    onClick={() => toggle(report, 'isShared')}
+                    className="p-2 hover:bg-blue-50 rounded-lg"
+                  >
+                    <Share2 className={`w-4 h-4 ${report.isShared ? 'text-blue-600' : 'text-gray-400'}`} />
+                  </button>
+                  <button type="button" title="Schedule & delivery" aria-label="Schedule and delivery" onClick={() => setScheduling(report)} className="p-2 hover:bg-gray-50 rounded-lg">
                     <Settings className="w-4 h-4 text-gray-600" />
+                  </button>
+                  <button type="button" title="Delete" aria-label="Delete report" disabled={busy} onClick={() => deleteReport(report)} className="p-2 hover:bg-red-50 rounded-lg">
+                    <Trash2 className="w-4 h-4 text-red-600" />
                   </button>
                 </div>
               </div>
@@ -434,38 +464,85 @@ export default function CustomReportsPage() {
         })}
       </div>
 
-      {/* Report Builder Modal Placeholder */}
-      {showBuilder && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-3  w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-2xl font-bold text-gray-900">Report Builder</h2>
-              <button
-                onClick={() => setShowBuilder(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-              >
-                ✕
+      {builder && (
+        <ReportBuilderDialog
+          report={builder.report}
+          createdBy={user?.fullName}
+          onClose={() => setBuilder(null)}
+          onSaved={(r) => {
+            replace(r);
+            setBuilder(null);
+          }}
+        />
+      )}
+
+      {scheduling && (
+        <ReportScheduleDialog
+          report={scheduling}
+          defaultRecipient={user?.email}
+          onClose={() => setScheduling(null)}
+          onSaved={(r) => {
+            replace(r);
+            setScheduling(null);
+          }}
+        />
+      )}
+
+      {run && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center px-4 py-3 border-b">
+              <h2 className="font-semibold text-gray-900">{run.report.name}</h2>
+              <button type="button" onClick={() => setRun(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="space-y-3">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <p className="text-blue-800 text-sm">
-                  Report builder interface would include data source selection, metric configuration,
-                  dimension selection, filter builder, visualization options, and scheduling settings.
-                </p>
-              </div>
-              <div className="flex justify-end gap-3">
-                <button
-                  onClick={() => setShowBuilder(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                >
-                  Cancel
-                </button>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  Create Report
-                </button>
-              </div>
+            <div className="p-4 overflow-y-auto">
+              <ReportResultTable result={run.result} />
             </div>
+          </div>
+        </div>
+      )}
+
+      {details && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3" role="dialog" aria-modal="true">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
+            <div className="flex justify-between items-center px-4 py-3 border-b">
+              <h2 className="font-semibold text-gray-900">{details.name}</h2>
+              <button type="button" onClick={() => setDetails(null)} aria-label="Close" className="p-1 rounded hover:bg-gray-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <dl className="p-4 grid grid-cols-3 gap-2 text-sm overflow-y-auto">
+              <dt className="text-gray-500">Data source</dt>
+              <dd className="col-span-2">{REPORT_SOURCES.find((s) => s.value === sourceOf(details))?.label ?? sourceOf(details)}</dd>
+              <dt className="text-gray-500">Metrics</dt>
+              <dd className="col-span-2">{(details.definition?.metrics ?? ['count']).map(reportColumnLabel).join(', ')}</dd>
+              <dt className="text-gray-500">Group by</dt>
+              <dd className="col-span-2">{(details.definition?.dimensions ?? []).join(', ') || 'Totals only'}</dd>
+              <dt className="text-gray-500">Filters</dt>
+              <dd className="col-span-2">
+                {(details.definition?.filters ?? []).length === 0
+                  ? 'None'
+                  : details.definition!.filters.map((f, i) => (
+                      <div key={i}>
+                        {f.field} {f.operator.replace(/_/g, ' ')} {f.value}
+                      </div>
+                    ))}
+              </dd>
+              <dt className="text-gray-500">Date range</dt>
+              <dd className="col-span-2">
+                {(details.definition?.dateRange ?? 'all_time').replace(/_/g, ' ')} on {details.definition?.dateField ?? 'createdAt'}
+              </dd>
+              <dt className="text-gray-500">Schedule</dt>
+              <dd className="col-span-2">
+                {details.schedule ? `${details.schedule} to ${(details.recipients ?? []).join(', ') || 'no recipients'}` : 'Manual'}
+              </dd>
+              <dt className="text-gray-500">Created</dt>
+              <dd className="col-span-2">
+                {details.createdBy || '—'} · {details.createdAt ? new Date(details.createdAt).toLocaleString() : ''}
+              </dd>
+            </dl>
           </div>
         </div>
       )}
