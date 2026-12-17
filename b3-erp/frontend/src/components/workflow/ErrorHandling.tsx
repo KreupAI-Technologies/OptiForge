@@ -121,7 +121,7 @@ export default function ErrorHandling() {
     setBusy(f.id)
     try {
       await workflowLogicService.retry(f.id)
-      setNotice(`${f.instanceNumber}: ${f.stepName} queued for retry`)
+      setNotice(`${f.instanceNumber}: resumed at ${f.stepName || 'the failed step'} for another attempt`)
       await load()
     } catch (e) {
       setError(apiError(e))

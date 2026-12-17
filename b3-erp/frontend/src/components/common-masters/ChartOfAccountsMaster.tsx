@@ -211,9 +211,6 @@ export default function ChartOfAccountsMaster() {
 
     return (
       <div key={account.id}>
-      {viewingRecord && (
-        <RecordDetailsDialog title={String(viewingRecord.accountName ?? 'Account')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
-      )}
         <div
           className="flex items-center py-2 px-4 hover:bg-gray-50 border-b border-gray-100"
           style={{ paddingLeft: `${paddingLeft + 16}px` }}
@@ -510,6 +507,10 @@ export default function ChartOfAccountsMaster() {
         </div>
       )}
 
+      {/* One details dialog for the tree and list views alike. */}
+      {viewingRecord && (
+        <RecordDetailsDialog title={String(viewingRecord.accountName ?? 'Account')} record={viewingRecord} onClose={() => setViewingRecord(null)} />
+      )}
       {showModal && (
         <AccountModal
           account={editingAccount}

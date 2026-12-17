@@ -63,6 +63,10 @@ export class SupportDeskService {
   ) {}
 
   async list(f: TicketFilters = {}) {
+    return this.matching(this.where(f), f.sla);
+  }
+
+  private where(f: TicketFilters) {
     const where: any = { isActive: true };
     if (f.status) where.status = { in: f.status.split(',').map((s) => s.trim()) };
     if (f.priority) where.priority = { in: f.priority.split(',').map((s) => s.trim()) };
@@ -75,13 +79,51 @@ export class SupportDeskService {
         [k]: { contains: f.search, mode: 'insensitive' },
       }));
     }
-    const rows = await this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' }, take: 500 });
-    let out = await this.withNames(rows);
-    if (f.sla) {
-      const wanted = f.sla.split(',');
-      out = out.filter((t) => wanted.includes(t.slaStatus));
+    return where;
+  }
+
+  /** One page of the list (1-based), with the total that matches the filters. */
+  async listPage(f: TicketFilters, page = 1, pageSize = 50) {
+    const p = Math.max(1, Math.floor(Number(page)) || 1);
+    const size = Math.min(500, Math.max(1, Math.floor(Number(pageSize)) || 50));
+    const where = this.where(f);
+    if (!f.sla) {
+      const [rows, total] = await Promise.all([
+        this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (p - 1) * size, take: size }),
+        this.prisma.supportTicket.count({ where }),
+      ]);
+      return { items: await this.withNames(rows), total, page: p, pageSize: size };
     }
-    return out;
+    const all = await this.matching(where, f.sla);
+    return { items: all.slice((p - 1) * size, p * size), total: all.length, page: p, pageSize: size };
+  }
+
+  /**
+   * Every ticket matching the filters (no silent cap: the dashboard and the
+   * export count them all). The SLA state depends on the clock, so it is
+   * worked out for every match before anything is paged.
+   */
+  private async matching(where: any, sla?: string) {
+    const now = new Date();
+    const out = await this.withNames(await this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' } }), now);
+    if (!sla) return out;
+    const wanted = sla.split(',').map((s) => s.trim());
+    return out.filter(
+      (t) =>
+        wanted.includes(t.slaStatus) ||
+        // A missed first response is a breach too, even while the resolution target still holds.
+        (wanted.includes('breached') && this.responseBreached(t, now)),
+    );
+  }
+
+  private responseBreached(
+    t: { status: string; firstResponseBreached?: boolean | null; firstResponseAt?: Date | null; firstResponseDue?: Date | null },
+    now: Date,
+  ) {
+    if (t.firstResponseBreached) return true;
+    if (t.status === 'cancelled' || !t.firstResponseDue) return false;
+    const due = new Date(t.firstResponseDue).getTime();
+    return t.firstResponseAt ? new Date(t.firstResponseAt).getTime() > due : now.getTime() > due;
   }
 
   async get(id: string) {
@@ -351,7 +393,7 @@ export class SupportDeskService {
       }
       if (t.status === 'pending') continue; // the clock is with the customer
       const sla = await this.sla.resolve(t.priority);
-      const share = this.sla.elapsedShare(t, now);
+      const share = this.sla.elapsedShare(t, now, sla);
       const step = sla.steps.filter((s) => share >= s.atPercent && s.level > (t.escalationLevel ?? 0)).sort((a, b) => b.level - a.level)[0];
       if (step) {
         await this.raise(t, step.level, step.escalateTo, `${Math.round(step.atPercent * 100)}% of the resolution time used`, 'system');

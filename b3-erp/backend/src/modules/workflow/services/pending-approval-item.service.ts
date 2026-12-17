@@ -74,6 +74,8 @@ export class PendingApprovalItemService {
    * item; approving an earlier one moves it to the next step. A rejection at
    * any step rejects it. Only pending items can be decided, and never by the
    * person who requested them. Every decision is kept in payload.history.
+   * The item is locked while it is decided, so two concurrent decisions are
+   * applied one after the other (the second sees the first's outcome).
    */
   async decide(
     companyId: string,
@@ -81,36 +83,47 @@ export class PendingApprovalItemService {
     decision: 'approve' | 'reject',
     comments?: string,
   ): Promise<PendingApprovalItem> {
-    const item = await this.findOne(companyId, id);
-    if ((item.status ?? 'pending') !== 'pending') {
-      throw new BadRequestException(`This approval is already ${item.status}`);
-    }
-    if (decision === 'reject' && !comments?.trim()) {
-      throw new BadRequestException('A reason is required to reject');
-    }
-    assertNotOwnRecord(item as unknown as Record<string, unknown>);
-    const actor = TenantContext.current();
-    const by = actor?.username ?? actor?.userId ?? 'system';
-    const total = Math.max(1, Number(item.totalSteps ?? 1));
-    const current = Math.min(Math.max(1, Number(item.currentStep ?? 1)), total);
-    const history = Array.isArray(item.payload?.history) ? [...(item.payload.history as unknown[])] : [];
-    history.push({
-      decision,
-      step: current,
-      stepName: item.step ?? null,
-      by,
-      at: new Date().toISOString(),
-      comments: comments?.trim() || null,
+    return this.pendingApprovalRepository.manager.transaction(async (m) => {
+      const repo = m.getRepository(PendingApprovalItem);
+      const item = await repo.findOne({
+        where: { id, companyId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!item) {
+        throw new NotFoundException(`Pending approval with ID ${id} not found`);
+      }
+      if ((item.status ?? 'pending') !== 'pending') {
+        throw new BadRequestException(`This approval is already ${item.status}`);
+      }
+      if (decision === 'reject' && !comments?.trim()) {
+        throw new BadRequestException('A reason is required to reject');
+      }
+      assertNotOwnRecord(item as unknown as Record<string, unknown>);
+      const actor = TenantContext.current();
+      const by = actor?.username ?? actor?.userId ?? 'system';
+      const total = Math.max(1, Number(item.totalSteps ?? 1));
+      const current = Math.min(Math.max(1, Number(item.currentStep ?? 1)), total);
+      const history = Array.isArray(item.payload?.history)
+        ? [...(item.payload.history as unknown[])]
+        : [];
+      history.push({
+        decision,
+        step: current,
+        stepName: item.step ?? null,
+        by,
+        at: new Date().toISOString(),
+        comments: comments?.trim() || null,
+      });
+      item.payload = { ...(item.payload ?? {}), history };
+      if (decision === 'reject') {
+        item.status = 'rejected';
+      } else if (current < total) {
+        item.currentStep = current + 1;
+        item.step = `Step ${current + 1} of ${total}`;
+      } else {
+        item.status = 'approved';
+      }
+      return repo.save(item);
     });
-    item.payload = { ...(item.payload ?? {}), history };
-    if (decision === 'reject') {
-      item.status = 'rejected';
-    } else if (current < total) {
-      item.currentStep = current + 1;
-      item.step = `Step ${current + 1} of ${total}`;
-    } else {
-      item.status = 'approved';
-    }
-    return this.pendingApprovalRepository.save(item);
   }
 }

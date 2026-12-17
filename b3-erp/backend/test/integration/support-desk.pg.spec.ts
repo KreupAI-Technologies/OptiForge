@@ -167,6 +167,15 @@ describePg('Support desk tickets and SLA', () => {
     expect(dash.byPriority.high).toMatchObject({ total: 1, open: 1, breached: 1 });
     expect((await desk(() => svc.list({ sla: 'breached' }))).map((x) => x.id)).toEqual([t.id]);
     expect((await desk(() => svc.list({ escalated: true }))).map((x) => x.id)).toEqual([t.id]);
+    expect(await desk(() => svc.listPage({ sla: 'breached' }, 1, 10))).toMatchObject({ total: 1, page: 1, pageSize: 10 });
+    const all = await desk(() => svc.list({}));
+    const paged = await desk(() => svc.listPage({}, 1, 1));
+    expect(paged).toMatchObject({ total: all.length, pageSize: 1 });
+    expect(paged.items).toHaveLength(1);
+    // A missed first response alone (resolution still on track) shows under breaches.
+    const late = await desk(() => svc.create({ subject: 'No reply yet', description: 'Waiting', priority: 'low', customerName: 'Walk-in' }));
+    await ds.query(`UPDATE support_tickets SET "firstResponseBreached" = true WHERE id = $1`, [late.id]);
+    expect((await desk(() => svc.list({ sla: 'breached' }))).map((x) => x.id).sort()).toEqual([t.id, late.id].sort());
     // company B has no settings: defaults apply
     expect((await as(B, 'other', () => svc.slaDashboard())).usingDefaults).toBe(true);
   });

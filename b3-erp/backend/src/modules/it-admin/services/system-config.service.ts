@@ -6,10 +6,54 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { SystemConfig, ConfigDataType, ConfigCategory } from '../entities/system-config.entity';
+import { SystemConfig, ConfigDataType, ConfigCategory, ConfigStatus } from '../entities/system-config.entity';
 import { CreateSystemConfigDto } from '../dto/create-system-config.dto';
 import { UpdateSystemConfigDto } from '../dto/update-system-config.dto';
 import { AuditLogService } from './audit-log.service';
+
+/**
+ * Keys the IT-admin pages write that the boot seeder may not have created
+ * (seeding can be off, or the database predates them): setValue creates them
+ * on first save instead of failing.
+ */
+export const PAGE_MANAGED_CONFIGS: Array<Pick<SystemConfig, 'key' | 'name' | 'description' | 'category' | 'dataType' | 'module'> & { defaultValue: string }> = [
+  {
+    key: 'company.logo',
+    name: 'Company Logo',
+    description: 'Logo shown on documents and the app header (URL or data URL)',
+    defaultValue: '',
+    category: ConfigCategory.SYSTEM,
+    dataType: ConfigDataType.STRING,
+    module: 'system',
+  },
+  {
+    key: 'it.backup.settings',
+    name: 'Backup Settings',
+    description: 'Database backup schedule and retention, as set on IT Admin > Database > Backup',
+    defaultValue: '{}',
+    category: ConfigCategory.SYSTEM,
+    dataType: ConfigDataType.JSON,
+    module: 'it-admin',
+  },
+  ...(
+    [
+      ['it.session.settings', 'Session Settings', 'Session timeout and concurrency, as set on IT Admin > Security > Sessions'],
+      ['it.branding', 'Branding', 'Colours and logos, as set on IT Admin > Customization > Branding'],
+      ['it.sso.config', 'Single Sign-On', 'SSO provider settings, as set on IT Admin > Security > SSO'],
+      ['preferences.appearance', 'Appearance', 'Theme and layout preferences (Settings > Appearance)'],
+      ['preferences.localization', 'Localization', 'Language, number and date preferences (Settings > Localization)'],
+      ['preferences.notifications', 'Notification Preferences', 'Notification preferences (Settings > Notifications)'],
+    ] as const
+  ).map(([key, name, description]) => ({
+    key,
+    name,
+    description,
+    defaultValue: '{}',
+    category: ConfigCategory.SYSTEM,
+    dataType: ConfigDataType.JSON,
+    module: key.startsWith('it.') ? 'it-admin' : 'settings',
+  })),
+];
 
 @Injectable()
 export class SystemConfigService {
@@ -132,7 +176,19 @@ export class SystemConfigService {
     value: any,
     updatedBy?: string,
   ): Promise<SystemConfig> {
-    const config = await this.findByKey(key);
+    const known = PAGE_MANAGED_CONFIGS.find((c) => c.key === key);
+    const config =
+      (known && (await this.repository.findOne({ where: { key } }))) ||
+      (known
+        ? this.repository.create({
+            ...known,
+            value: known.defaultValue,
+            status: ConfigStatus.ACTIVE,
+            isEditable: true,
+            isSystemConfig: true,
+            createdBy: updatedBy ?? 'SYSTEM',
+          })
+        : await this.findByKey(key));
 
     if (!config.isEditable) {
       throw new BadRequestException('This configuration is not editable');

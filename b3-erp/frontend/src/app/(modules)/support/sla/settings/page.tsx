@@ -216,8 +216,11 @@ export default function SLASettings() {
     setSlaConfigs((cs) => cs.filter((c) => c.id !== id))
     setUnsavedChanges(true)
   }
+  // The engine runs escalation levels 1-3 (each priority's thresholds): reuse a free level, none past 3.
+  const freeLevel = [1, 2, 3].find((l) => !escalationRules.some((r) => Number(r.level) === l))
   const addRule = () => {
-    const level = escalationRules.reduce((m, r) => Math.max(m, Number(r.level) || 0), 0) + 1
+    const level = freeLevel
+    if (!level) return
     setEscalationRules((rs) => [
       ...rs,
       { id: `rule-${Date.now()}`, level, timeThreshold: Math.min(100, 50 + 25 * (level - 1)), unit: 'minutes', escalateTo: 'Manager', notifyChannels: ['Email'], active: true },
@@ -599,7 +602,7 @@ export default function SLASettings() {
                 <h2 className="text-lg font-semibold text-gray-900 mb-1">Escalation Rules</h2>
                 <p className="text-sm text-gray-600">Who a ticket goes to at each level. Tickets escalate when they use the level&apos;s share of the resolution time set per priority on the SLA Configuration tab (run from Support → SLA → Run SLA checks).</p>
               </div>
-              <button onClick={addRule} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2">
+              <button onClick={addRule} disabled={!freeLevel} title={freeLevel ? undefined : 'Levels 1-3 are all configured'} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
                 <Plus className="h-4 w-4" />
                 Add Rule
               </button>

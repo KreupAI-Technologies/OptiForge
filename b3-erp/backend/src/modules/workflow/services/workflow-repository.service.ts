@@ -247,7 +247,12 @@ export class WorkflowRepositoryService {
     instance.status = InstanceStatus.FAILED;
     instance.completedAt = new Date();
     instance.errorMessage = errorMessage;
-    instance.errorDetails = errorDetails ?? {};
+    // Retries already made under an error policy count against its limit on the next failure too.
+    const { retryCount, lastRetryAt, retriedBy, policyId } = instance.errorDetails ?? {};
+    const kept = Object.fromEntries(
+      Object.entries({ retryCount, lastRetryAt, retriedBy, policyId }).filter(([, v]) => v !== undefined),
+    );
+    instance.errorDetails = { ...kept, ...(errorDetails ?? {}) };
     instance.updatedBy = userId ?? 'SYSTEM';
 
     const saved = await this.instanceRepository.save(instance);
