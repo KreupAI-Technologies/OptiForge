@@ -67,6 +67,7 @@ import { InventoryPolicyController } from './controllers/inventory-policy.contro
 import { InventoryPolicyService } from './services/inventory-policy.service';
 import { KittingController } from './controllers/kitting.controller';
 import { KittingService } from './services/kitting.service';
+import { Item } from '../core/entities/item.entity';
 import { ReplenishmentController } from './controllers/replenishment.controller';
 import { ReplenishmentService } from './services/replenishment.service';
 import { BarcodeController } from './controllers/barcode.controller';
@@ -101,6 +102,7 @@ import { WarehouseTaskService } from './services/warehouse-task.service';
       WarehouseTask,
       WarehouseBinStock,
       StockMovementOutboxEntry,
+      Item,
     ]),
     forwardRef(() => WorkflowModule),
     PrismaModule,
