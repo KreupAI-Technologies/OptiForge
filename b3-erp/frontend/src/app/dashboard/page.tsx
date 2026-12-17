@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/AuthContext';
 import {
   Users,
   ShoppingCart,
@@ -178,7 +180,28 @@ function formatCount(n: number): string {
   return n.toLocaleString('en-IN');
 }
 
+/** Module groups for the Active Modules filter. */
+const MODULE_GROUPS: Record<string, string[]> = {
+  All: [],
+  Operations: ['inventory', 'production', 'procurement', 'project-management', 'logistics', 'workflow', 'after-sales-service'],
+  Finance: ['finance', 'estimation', 'sales', 'reports'],
+};
+
+/** Shortcuts behind the Quick Actions button. */
+const QUICK_ACTIONS = [
+  { label: 'New sales order', href: '/sales/orders/create' },
+  { label: 'New purchase order', href: '/procurement/purchase-orders/create' },
+  { label: 'Record a payment', href: '/finance/payments/add' },
+  { label: 'Stock adjustment', href: '/inventory/adjustments/create' },
+  { label: 'New work order', href: '/production/work-orders/add' },
+  { label: 'Approvals', href: '/procurement/approvals' },
+];
+
 export default function DashboardPage() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const [moduleGroup, setModuleGroup] = useState<keyof typeof MODULE_GROUPS>('All');
+  const [quickOpen, setQuickOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
@@ -203,7 +226,8 @@ export default function DashboardPage() {
   const filteredModules = modules.filter((module) => {
     const matchesSearch = module.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       module.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSearch;
+    const group = MODULE_GROUPS[moduleGroup];
+    return matchesSearch && (!group.length || group.includes(module.id));
   });
 
   const megaMenuItems = [
@@ -273,18 +297,30 @@ export default function DashboardPage() {
                     className="w-48 pl-9 pr-3 py-1.5 bg-gray-100/80 border-transparent rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:bg-white transition-all shadow-inner"
                   />
                 </div>
-                <button className="relative p-2 text-gray-400 hover:text-blue-600 transition-all rounded-lg hover:bg-white shadow-sm border border-transparent hover:border-blue-100">
+                <button
+                  onClick={() => router.push('/notifications')}
+                  aria-label="Notifications"
+                  title="Notifications"
+                  className="relative p-2 text-gray-400 hover:text-blue-600 transition-all rounded-lg hover:bg-white shadow-sm border border-transparent hover:border-blue-100"
+                >
                   <Bell className="h-5 w-5" />
-                  <span className="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white animate-pulse shadow-sm"></span>
                 </button>
                 <div className="h-6 w-[1px] bg-gray-200 hidden md:block"></div>
-                <button className="flex items-center space-x-2 p-1 bg-white/50 rounded-lg border border-white/50 hover:bg-white hover:border-blue-100 transition-all shadow-sm">
+                <button
+                  onClick={() => router.push('/profile')}
+                  title="My profile"
+                  className="flex items-center space-x-2 p-1 bg-white/50 rounded-lg border border-white/50 hover:bg-white hover:border-blue-100 transition-all shadow-sm"
+                >
                   <div className="h-7 w-7 bg-gradient-to-br from-indigo-500 via-blue-600 to-blue-700 rounded-md flex items-center justify-center shadow-md transform active:scale-95 transition-transform">
                     <User className="h-3.5 w-3.5 text-white" />
                   </div>
                   <div className="hidden lg:block text-left">
-                    <p className="text-[9px] font-black text-blue-600 uppercase tracking-tight leading-none mb-0.5 whitespace-nowrap">Root Admin</p>
-                    <p className="text-[8px] text-gray-500 font-bold whitespace-nowrap">Superuser</p>
+                    <p className="text-[9px] font-black text-blue-600 uppercase tracking-tight leading-none mb-0.5 whitespace-nowrap">
+                      {user?.fullName || user?.username || 'My profile'}
+                    </p>
+                    <p className="text-[8px] text-gray-500 font-bold whitespace-nowrap">
+                      {user ? (user.isSystemAdmin ? 'System admin' : user.userType || 'User') : ''}
+                    </p>
                   </div>
                 </button>
               </div>
@@ -305,10 +341,30 @@ export default function DashboardPage() {
                 <h2 className="text-2xl font-black text-gray-900 tracking-tight leading-none mb-1">Command Center</h2>
                 <p className="text-sm text-gray-500 font-medium">Enterprise Orchestration & Real-time Oversight</p>
               </div>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-black uppercase tracking-tight text-[10px] hover:bg-blue-700 hover:shadow-lg active:scale-95 transition-all shadow-md">
-                <Zap className="h-4 w-4" />
-                <span>Quick Actions</span>
-              </button>
+              <div className="relative">
+                <button
+                  onClick={() => setQuickOpen((o) => !o)}
+                  aria-expanded={quickOpen}
+                  className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-black uppercase tracking-tight text-[10px] hover:bg-blue-700 hover:shadow-lg active:scale-95 transition-all shadow-md"
+                >
+                  <Zap className="h-4 w-4" />
+                  <span>Quick Actions</span>
+                </button>
+                {quickOpen && (
+                  <div className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-gray-100 bg-white py-1 shadow-lg">
+                    {QUICK_ACTIONS.map((a) => (
+                      <Link
+                        key={a.href}
+                        href={a.href}
+                        onClick={() => setQuickOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+                      >
+                        {a.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Premium Stats Grid */}
@@ -351,8 +407,13 @@ export default function DashboardPage() {
                   <h3 className="text-lg font-black text-gray-900 tracking-tight">Active Modules</h3>
                 </div>
                 <div className="flex bg-gray-100/50 p-0.5 rounded-lg">
-                  {['All', 'Operations', 'Finance'].map(tab => (
-                    <button key={tab} className={`px-3 py-1 text-[10px] font-black uppercase tracking-tight rounded-md transition-all ${tab === 'All' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}>
+                  {(Object.keys(MODULE_GROUPS) as Array<keyof typeof MODULE_GROUPS>).map(tab => (
+                    <button
+                      key={tab}
+                      onClick={() => setModuleGroup(tab)}
+                      aria-pressed={tab === moduleGroup}
+                      className={`px-3 py-1 text-[10px] font-black uppercase tracking-tight rounded-md transition-all ${tab === moduleGroup ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-900'}`}
+                    >
                       {tab}
                     </button>
                   ))}

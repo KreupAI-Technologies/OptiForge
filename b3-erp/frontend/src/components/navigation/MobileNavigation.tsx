@@ -117,10 +117,13 @@ export function MobileNavigation({
                 <Search className="w-5 h-5" />
               </button>
             )}
-            <button className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative">
+            <Link
+              href="/notifications"
+              aria-label="Notifications"
+              className="p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg relative"
+            >
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-            </button>
+            </Link>
           </div>
         </div>
       </header>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { X, AlertTriangle, CheckCircle, Clock, FileText, Upload, Users, MessageSquare, TrendingUp, Calendar, Shield, Eye } from 'lucide-react';
 
 // ============================================================================
@@ -1245,18 +1245,25 @@ export function AddPreventiveMeasuresModal({ isOpen, onClose, onAdd, issue }: Ad
 interface UploadAttachmentsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (data: any) => void;
+  /** Real files to store against the issue, with an optional description. */
+  onUpload: (data: { files: File[]; description: string }) => void;
   issue: any;
 }
 
 export function UploadAttachmentsModal({ isOpen, onClose, onUpload, issue }: UploadAttachmentsModalProps) {
-  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [fileDescription, setFileDescription] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = () => {
-    // Simulated file selection
-    setSelectedFiles(['photo1.jpg', 'document.pdf', 'diagram.png']);
+  const handleFileSelect = () => fileInput.current?.click();
+
+  const handleFilesChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const chosen = Array.from(e.target.files ?? []);
+    setSelectedFiles((prev) => [...prev, ...chosen]);
+    e.target.value = '';
   };
+
+  const removeFile = (index: number) => setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
 
   const handleSubmit = () => {
     onUpload({ files: selectedFiles, description: fileDescription });
@@ -1290,6 +1297,14 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, issue }: Upl
               <Upload className="h-12 w-12 text-gray-400 mb-3" />
               <p className="text-sm font-medium text-gray-900 mb-1">Click to upload or drag and drop</p>
               <p className="text-xs text-gray-500">PNG, JPG, PDF, DOC (max 10MB each)</p>
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                accept="image/*,.pdf,.doc,.docx"
+                className="hidden"
+                onChange={handleFilesChosen}
+              />
               <button
                 onClick={handleFileSelect}
                 className="mt-4 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-700 text-sm font-medium"
@@ -1306,9 +1321,10 @@ export function UploadAttachmentsModal({ isOpen, onClose, onUpload, issue }: Upl
                     <div key={index} className="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
                       <div className="flex items-center space-x-3">
                         <FileText className="h-5 w-5 text-gray-400" />
-                        <span className="text-sm text-gray-900">{file}</span>
+                        <span className="text-sm text-gray-900">{file.name}</span>
+                        <span className="text-xs text-gray-500">{(file.size / 1024).toFixed(0)} KB</span>
                       </div>
-                      <button className="text-red-600 hover:text-red-800 text-sm">Remove</button>
+                      <button onClick={() => removeFile(index)} className="text-red-600 hover:text-red-800 text-sm">Remove</button>
                     </div>
                   ))}
                 </div>
