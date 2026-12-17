@@ -3,6 +3,18 @@ import { ScenarioPlanningService } from '../../../src/modules/production/service
 import { BadRequestException } from '@nestjs/common';
 
 describe('scenario impact model', () => {
+  it('converts week, month and hour durations to days', () => {
+    const out = assessScenario([
+      { name: 'Supply Reduction', scenarioValue: 100, unit: '%' },
+      { name: 'Duration', scenarioValue: 2, unit: 'weeks' },
+      { name: 'Revenue exposed per day', scenarioValue: 1000, unit: 'currency' },
+    ]);
+    expect(out.estimatedRecoveryDays).toBe(14);
+    expect(out.estimatedFinancialImpact).toBe(14000);
+    expect(assessScenario([{ name: 'Outage', scenarioValue: 1, unit: 'month', impact: 'duration' }]).estimatedRecoveryDays).toBe(30);
+    expect(assessScenario([{ name: 'Repair Time', scenarioValue: 36, unit: 'hours' }]).estimatedRecoveryDays).toBe(2);
+  });
+
   it('infers parameter roles from name and unit', () => {
     expect(parameterRole({ name: 'Supply Reduction', scenarioValue: 50, unit: '%' })).toBe('impact');
     expect(parameterRole({ name: 'Duration', scenarioValue: 30, unit: 'days' })).toBe('duration');

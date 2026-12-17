@@ -58,6 +58,13 @@ export class MasterScheduleController {
     return this.masterScheduleService.freeze(id);
   }
 
+  @Post(':id/unfreeze')
+  @ApiOperation({ summary: 'Release a frozen master schedule for changes' })
+  @ApiParam({ name: 'id' })
+  async unfreeze(@Param('id') id: string): Promise<MasterSchedule> {
+    return this.masterScheduleService.unfreeze(id);
+  }
+
   @Get(':id/atp')
   @ApiOperation({ summary: 'Calculate Available-to-Promise' })
   @ApiParam({ name: 'id' })

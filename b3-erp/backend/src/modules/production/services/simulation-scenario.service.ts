@@ -22,6 +22,9 @@ export class SimulationScenarioService {
   ) {}
 
   async create(createDto: Partial<SimulationScenario>): Promise<SimulationScenario> {
+    if (!createDto.scenarioNumber) {
+      throw new BadRequestException('scenarioNumber is required');
+    }
     const existing = await this.simulationScenarioRepository.findOne({
       where: { scenarioNumber: createDto.scenarioNumber },
     });
@@ -32,7 +35,12 @@ export class SimulationScenarioService {
       );
     }
 
-    const scenario = this.simulationScenarioRepository.create(createDto);
+    // created_by is NOT NULL: the signed-in user creates it unless the caller says who.
+    const ctx = TenantContext.current();
+    const scenario = this.simulationScenarioRepository.create({
+      ...createDto,
+      createdBy: createDto.createdBy || ctx?.username || ctx?.userId || 'system',
+    });
     return this.simulationScenarioRepository.save(scenario);
   }
 

@@ -6,6 +6,8 @@ import { CreateNCRDto, UpdateNCRDto, NCRResponseDto } from '../dto';
 import { nextDocumentNumber } from '../../../common/numbering';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Stages after which an NCR no longer counts as open. */
 export const NCR_FINAL_STATUSES: NCRStatus[] = [NCRStatus.CLOSED, NCRStatus.REJECTED];
 
@@ -56,8 +58,9 @@ export class NCRService {
         return results.map((r) => this.mapToResponseDto(r));
     }
 
+    /** By id, or by NCR number (report links and bookmarks carry the number). */
     async findOne(id: string): Promise<NCRResponseDto> {
-        const ncr = await this.ncrRepository.findOne({ where: { id } });
+        const ncr = await this.ncrRepository.findOne({ where: UUID_RE.test(id) ? { id } : { ncrNumber: id } });
         if (!ncr) {
             throw new NotFoundException(`NCR with ID ${id} not found`);
         }

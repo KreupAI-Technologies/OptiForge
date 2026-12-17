@@ -9,6 +9,7 @@ import { fetchReportRows } from '@/services/reports-management.service';
 
 interface OrderRow {
     id: string;
+    number: string;
     date: string;
     customer: string;
     value: number;
@@ -33,6 +34,7 @@ function OrdersStatusContent() {
                 const rows = await fetchReportRows<Partial<OrderRow>>('sales.orders.status');
                 const mapped: OrderRow[] = (Array.isArray(rows) ? rows : []).map((r) => ({
                     id: String(r.id ?? ''),
+                    number: String(r.number ?? r.id ?? ''),
                     date: String(r.date ?? ''),
                     customer: String(r.customer ?? ''),
                     value: Number(r.value ?? 0),
@@ -100,7 +102,7 @@ function OrdersStatusContent() {
                                     key={order.id}
                                     onClick={() => router.push(`/sales/orders/${order.id}`)}
                                 >
-                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{order.id}</td>
+                                    <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-blue-600">{order.number}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-500">{order.date}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-gray-900">{order.customer}</td>
                                     <td className="px-3 py-2 whitespace-nowrap text-sm text-right font-medium">₹{(order.value / 1000).toFixed(0)}K</td>

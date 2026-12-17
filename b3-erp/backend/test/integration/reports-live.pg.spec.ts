@@ -89,9 +89,12 @@ describePg('Live report datasets', () => {
       deliveredOrders: 1,
       onTimeDelivery: 100,
     });
-    const rows = (await live.build(A, 'sales.orders.status'))!.payload.rows as Array<{ id: string; status: string }>;
-    expect(rows.map((r) => r.id).sort()).toEqual(['SO-A1', 'SO-A2', 'SO-A3']);
-    expect(rows.find((r) => r.id === 'SO-A3')!.status).toBe('Shipped');
+    const rows = (await live.build(A, 'sales.orders.status'))!.payload.rows as Array<{ id: string; number: string; status: string }>;
+    expect(rows.map((r) => r.number).sort()).toEqual(['SO-A1', 'SO-A2', 'SO-A3']);
+    expect(rows.find((r) => r.number === 'SO-A3')!.status).toBe('Shipped');
+    // Rows link to the order detail, which looks orders up by database id.
+    const [{ id }] = await ds.query(`SELECT id FROM sales_orders WHERE "orderNumber" = 'SO-A3'`);
+    expect(rows.find((r) => r.number === 'SO-A3')!.id).toBe(id);
   });
 
   it('NCR and CAPA figures come from the quality tables', async () => {
@@ -99,6 +102,39 @@ describePg('Live report datasets', () => {
     expect(r.openNCRs).toBe(1);
     expect(r.closedNCRs).toBe(1);
     expect((r.ncrs as Array<{ number: string; age: number }>)[0]).toMatchObject({ number: 'NCR-1', age: 3 });
+    const [{ id }] = await ds.query(`SELECT id FROM ncrs WHERE "ncrNumber" = 'NCR-1'`);
+    expect((r.ncrs as Array<{ id: string }>)[0].id).toBe(id);
+  });
+
+  it('stock KPIs count each item once across its balances', async () => {
+    const bal = (item: string, wh: string, qty: number, reorder: number | null) =>
+      ds.query(
+        `INSERT INTO stock_balances ("itemId", "itemCode", "itemName", "warehouseId", "warehouseName", uom,
+           "availableQuantity", "reorderLevel", "belowReorderLevel", "companyId")
+         VALUES ($1, $1, $1, $2, $2, 'PCS', $3, $4, $5, $6)`,
+        [item, wh, qty, reorder, reorder != null && qty <= reorder, A],
+      );
+    await bal('SPLIT', 'W1', 0, 5); // empty here, stocked elsewhere: not out of stock
+    await bal('SPLIT', 'W2', 40, 5);
+    await bal('LOW', 'W1', 2, 5);
+    await bal('LOW', 'W2', 0, 5); // one item, low (2 <= 10): not also out of stock
+    await bal('NONE', 'W1', 0, null);
+    const r = (await live.build(A, 'inventory.stock'))!.payload;
+    expect(r).toMatchObject({ totalItems: 3, lowStock: 1, outOfStock: 1 });
+  });
+
+  it('OEE comes from the OEE records, not from work-order lateness', async () => {
+    await ds.query(
+      `INSERT INTO production_oee_records (company_id, record_date, work_center_id, work_center_name,
+         planned_production_time, operating_time, net_operating_time, fully_productive_time,
+         availability, performance, quality, oee, total_count, good_count, reject_count, recorded_by)
+       VALUES ($1, CURRENT_DATE - 1, 'wc1', 'Press', 480, 432, 388.8, 0, 90, 90, 95, 76.95, 100, 95, 5, 'qa')`,
+      [A],
+    );
+    const r = (await live.build(A, 'production.performance'))!.payload;
+    expect(r).toMatchObject({ availability: 90, performance: 90, quality: 95 });
+    expect(Number(r.oee)).toBeCloseTo(77, 0);
+    expect((await live.build(B, 'production.performance'))!.payload).toMatchObject({ oee: 0, availability: 0 });
   });
 
   it('a key without a live definition returns null', async () => {
