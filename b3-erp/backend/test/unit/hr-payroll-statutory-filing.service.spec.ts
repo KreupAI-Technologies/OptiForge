@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PayrollStatutoryFilingService } from '../../src/modules/hr/services/payroll-statutory-filing.service';
 import { PayrollStatutoryFiling } from '../../src/modules/hr/entities/payroll-statutory-filing.entity';
 import { createMockRepository } from '../utils/test-setup';
@@ -23,6 +23,14 @@ describe('PayrollStatutoryFilingService', () => {
 
   beforeEach(async () => {
     repo = createMockRepository<PayrollStatutoryFiling>();
+    // update/remove lock the row inside a transaction; route the
+    // transactional manager back to the repository mock.
+    const manager = {
+      findOne: (_entity: unknown, opts: unknown) => (repo.findOne as jest.Mock)(opts),
+      save: (_entity: unknown, row: unknown) => (repo.save as jest.Mock)(row),
+      remove: (_entity: unknown, row: unknown) => (repo.remove as jest.Mock)(row),
+    };
+    (repo as any).manager = { transaction: (cb: any) => cb(manager) };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PayrollStatutoryFilingService,
@@ -134,6 +142,17 @@ describe('PayrollStatutoryFilingService', () => {
       await expect(service.update('x', {} as any)).rejects.toThrow(
         NotFoundException,
       );
+    });
+
+    it('locks the row and refuses to change a filed return', async () => {
+      repo.findOne.mockResolvedValue({ id: 'f1', status: 'filed' });
+      await expect(service.update('f1', { remarks: 'x' } as any)).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(repo.findOne).toHaveBeenCalledWith(
+        expect.objectContaining({ lock: { mode: 'pessimistic_write' } }),
+      );
+      expect(repo.save).not.toHaveBeenCalled();
     });
   });
 
