@@ -145,6 +145,31 @@ describePg('Project change orders', () => {
     ]);
   });
 
+  it('applies concurrent approvals on one project cumulatively and lets only one decision win', async () => {
+    const p2 = await pm(() =>
+      ds.getRepository(Project).save(
+        ds.getRepository(Project).create({ name: 'Race kitchen', projectCode: 'PRJ-2026-0099', budgetAllocated: 1000, endDate: '2026-06-30' as any }),
+      ),
+    );
+    const cos = [];
+    for (let i = 0; i < 4; i++) {
+      cos.push(await pm(() => service.create({ projectId: p2.id, title: `Extra ${i}`, impactOnCost: 100, impactOnSchedule: 1, submit: true })));
+    }
+    await Promise.all(cos.map((co) => boss(() => service.approve(co.id))));
+    const p = await pm(() => ds.getRepository(Project).findOneByOrFail({ id: p2.id }));
+    expect(Number(p.budgetAllocated)).toBe(1400);
+
+    const racing = await pm(() => service.create({ projectId: p2.id, title: 'Either way', impactOnCost: 50, submit: true }));
+    const results = await Promise.allSettled([
+      boss(() => service.approve(racing.id)),
+      boss(() => service.reject(racing.id, 'No')),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const final = await pm(() => service.findOne(racing.id));
+    const budget = Number((await pm(() => ds.getRepository(Project).findOneByOrFail({ id: p2.id }))).budgetAllocated);
+    expect(final.status === 'Approved' ? budget === 1450 && final.appliedToProject : budget === 1400 && final.status === 'Rejected').toBe(true);
+  });
+
   it('bulk actions, notifications, attachment counts and tenant isolation', async () => {
     const a = await pm(() => service.create({ projectId: project.id, title: 'Drain move', submit: true }));
     const b = await pm(() => service.create({ projectId: project.id, title: 'Draft only' }));

@@ -93,7 +93,7 @@ export const projectPortfolioService = {
     return (Array.isArray(rows) ? rows : []).map(normalise);
   },
   /** New project (POST /projects); used by "Use This Template". */
-  async create(data: { projectName: string; customer: string; projectType?: string; budget?: number; startDate?: string; endDate?: string }) {
+  async create(data: { projectName: string; customer: string; location: string; projectType?: string; budget?: number; startDate: string; endDate: string }) {
     return call<ProjectRow>(() => apiClient.post('/projects', data), 'Failed to create the project');
   },
   async get(id: string) {

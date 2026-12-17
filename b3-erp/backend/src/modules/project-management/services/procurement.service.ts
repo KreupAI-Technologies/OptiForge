@@ -116,6 +116,10 @@ export class ProcurementService {
      * required quantity exceeds current stock are returned, with the computed
      * shortfall and a suggested order quantity.
      */
+    async hasBomHeader(projectId: string): Promise<boolean> {
+        return (await this.bomHeaderRepository.count({ where: { projectId } })) > 0;
+    }
+
     async getPRShortfallItems(projectId: string): Promise<Array<{
         id: string;
         itemId: string;

@@ -135,14 +135,26 @@ export default function ClientApprovalsPage() {
       setError('Choose a document and enter the approver name and e-mail.');
       return;
     }
-    const ok = await run('new', () => pmDocumentApprovals.request({
-      documentId: requestForm.documentId,
-      sentToClient: requestForm.sentToClient,
-      clientEmail: requestForm.clientEmail,
-      dueDate: requestForm.dueDate || undefined,
-      comments: requestForm.comments || undefined,
-    }), 'Approval request sent.');
-    if (ok) { setShowRequestModal(false); setRequestForm(EMPTY_REQUEST); }
+    let emailed = true;
+    const ok = await run('new', async () => {
+      const r = await pmDocumentApprovals.request({
+        documentId: requestForm.documentId,
+        sentToClient: requestForm.sentToClient,
+        clientEmail: requestForm.clientEmail,
+        dueDate: requestForm.dueDate || undefined,
+        comments: requestForm.comments || undefined,
+      });
+      emailed = r.emailSent !== false;
+    }, 'Approval request sent.');
+    if (ok) {
+      setShowRequestModal(false);
+      setRequestForm(EMPTY_REQUEST);
+      if (!emailed) {
+        // The request is recorded (and blocks a second one), so point at Remind to retry delivery.
+        setNotice(null);
+        setError(`Approval request recorded, but the e-mail to ${requestForm.clientEmail} could not be sent (check SMTP settings). Use Remind to retry.`);
+      }
+    }
   };
 
   const submitDecision = async () => {

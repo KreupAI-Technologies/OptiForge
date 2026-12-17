@@ -88,6 +88,20 @@ describePg('Project costing and analytics settings', () => {
     await expect(as(() => costing.findOne(sheet.id), B)).rejects.toThrow(/not found/);
   });
 
+  it('serializes concurrent postings and measures variance against the raised forecast', async () => {
+    const sheet = await as(() =>
+      costing.create({ projectName: 'Busy site', totalBudget: 100000, forecastedCost: 70000 } as any),
+    );
+    await Promise.all(
+      Array.from({ length: 6 }, (_, i) => as(() => costing.addEntry(sheet.id, { category: 'Material', amount: 20000 + i }))),
+    );
+    const after = await as(() => costing.findOne(sheet.id));
+    expect(after.entries).toHaveLength(6);
+    expect(Number(after.actualCost)).toBe(120015);
+    expect(Number(after.forecastedCost)).toBe(120015);
+    expect(Number(after.variance)).toBe(-20015);
+  });
+
   it('keeps one cost-alert threshold per company', async () => {
     const saved = await as(() => configs.save({ kind: 'cost-alerts', name: 'Cost overrun alert', config: { threshold: 10 } } as any));
     await as(() => configs.save({ kind: 'cost-alerts', name: 'Cost overrun alert', config: { threshold: 15 } } as any, saved.id));

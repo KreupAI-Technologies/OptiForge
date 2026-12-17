@@ -27,6 +27,20 @@ export class ProcurementController {
         return this.service.getGRNItems(projectId);
     }
 
+    /**
+     * The shortfall plus whether the project has a released BOM at all, so a
+     * caller can tell "stock covers everything" (hasBom, no items) from "no
+     * BOM to compute from".
+     */
+    @Get('pr-shortfall-items/:projectId/summary')
+    async getPRShortfallSummary(@Param('projectId') projectId: string) {
+        const [hasBom, items] = await Promise.all([
+            this.service.hasBomHeader(projectId),
+            this.service.getPRShortfallItems(projectId),
+        ]);
+        return { hasBom, items };
+    }
+
     @Get('pr-shortfall-items/:projectId')
     getPRShortfallItems(@Param('projectId') projectId: string) {
         return this.service.getPRShortfallItems(projectId);

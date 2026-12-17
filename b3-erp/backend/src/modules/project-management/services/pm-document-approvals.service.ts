@@ -42,7 +42,7 @@ export class PmDocumentApprovalsService {
    * Send a document for approval. The request remembers who raised it so that
    * person cannot also approve it; the linked document moves to Under Review.
    */
-  async request(dto: RequestDocumentApprovalDto): Promise<PmDocumentApprovalEntity> {
+  async request(dto: RequestDocumentApprovalDto): Promise<PmDocumentApprovalEntity & { emailSent: boolean }> {
     let doc: PmDocumentEntity | null = null;
     if (dto.documentId) {
       doc = await this.documents.findOne({ where: { id: dto.documentId } });
@@ -75,8 +75,10 @@ export class PmDocumentApprovalsService {
       doc.status = 'Under Review';
       await this.documents.save(doc);
     }
-    await this.mail(saved, `Approval requested: ${saved.documentName}`, 'has been sent to you for approval');
-    return saved;
+    // Tell the caller whether the approver was actually e-mailed, so a failed
+    // delivery can be retried with a reminder instead of looking successful.
+    const emailSent = await this.mail(saved, `Approval requested: ${saved.documentName}`, 'has been sent to you for approval');
+    return Object.assign(saved, { emailSent });
   }
 
   /** Record an approval. Separation of duties: the requester cannot approve. */
@@ -130,9 +132,16 @@ export class PmDocumentApprovalsService {
       throw new ConflictException(`Request is already ${row.status}.`);
     }
     const sent = await this.mail(row, `Reminder: approval pending for ${row.documentName}`, 'is still waiting for your approval');
-    row.remindersSent = (row.remindersSent ?? 0) + 1;
-    row.lastReminderAt = new Date();
-    const saved = await this.repo.save(row);
+    // Someone may have decided the request while the mail was in flight: touch
+    // only the reminder fields (atomic increment) instead of saving the
+    // snapshot read before sending, which would put the status back to Pending.
+    await this.repo
+      .createQueryBuilder()
+      .update(PmDocumentApprovalEntity)
+      .set({ remindersSent: () => 'reminders_sent + 1', lastReminderAt: new Date() })
+      .where('id = :id', { id })
+      .execute();
+    const saved = await this.findOne(id);
     return Object.assign(saved, { emailSent: sent });
   }
 
