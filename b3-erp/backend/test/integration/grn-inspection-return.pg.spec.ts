@@ -11,6 +11,7 @@ import { PurchaseInvoice } from '../../src/modules/procurement/entities/purchase
 import { PurchaseReturn, PurchaseReturnStatus } from '../../src/modules/procurement/entities/purchase-return.entity';
 import { GoodsReceiptService } from '../../src/modules/procurement/services/goods-receipt.service';
 import { PurchaseReturnService } from '../../src/modules/procurement/services/purchase-return.service';
+import { PurchaseReturnQueryDto } from '../../src/modules/procurement/dto';
 
 /**
  * GAP-23 receiving: inspection accepts/rejects each received line, the
@@ -133,7 +134,14 @@ describePg('GRN inspection and purchase return', () => {
       ['BOLT', 50, 0, GRNItemStatus.ACCEPTED],
     ]);
 
+    // The screen offers this receipt's rejected line for return; other companies do not see it.
+    const returnable = await as(() => returns.returnableGoodsReceipts());
+    expect(returnable.find((g) => g.id === grn.id)).toMatchObject({ grnNumber: grn.grnNumber, rejectedValue: 300 });
+    expect(returnable.find((g) => g.id === grn.id)!.lines.map((l) => l.itemCode)).toEqual(['SS-304']);
+    expect((await as(() => returns.returnableGoodsReceipts(), B)).find((g) => g.id === grn.id)).toBeUndefined();
+
     const ret = await as(() => returns.createFromGoodsReceipt(grn.id, { reason: 'Rejected at inspection' }));
+    expect((await as(() => returns.returnableGoodsReceipts())).find((g) => g.id === grn.id)).toBeUndefined();
     // 3 x 100 + pro-rata tax 180 * 3/10
     expect(ret).toMatchObject({ status: PurchaseReturnStatus.DRAFT, goodsReceiptNumber: grn.grnNumber, vendorId: 'V1', totalAmount: 354 });
     expect((ret.items as any[]).map((i) => [i.itemCode, i.returnQuantity, i.returnReason])).toEqual([['SS-304', 3, 'Scratched surface']]);
@@ -165,6 +173,25 @@ describePg('GRN inspection and purchase return', () => {
       vendorId: 'V1',
     });
     expect(Number(debitNote.totalAmount)).toBe(354);
+    const view = await as(() => returns.debitNote(ret.id));
+    expect(view.debitNote).toMatchObject({ id: shipped.debitNoteId, status: 'Draft', totalAmount: 354 });
+    expect(view.againstInvoice).toBeNull();
+
+    // The list filters by status and text, pages, and stays inside the company.
+    const listed = await as(() =>
+      returns.findAll(Object.assign(new PurchaseReturnQueryDto(), { status: PurchaseReturnStatus.DISPATCHED, search: ret.returnNumber })),
+    );
+    expect(listed.results.map((r) => r.id)).toEqual([ret.id]);
+    expect(listed.pagination.total).toBe(1);
+    const drafts = await as(() =>
+      returns.findAll(Object.assign(new PurchaseReturnQueryDto(), { status: PurchaseReturnStatus.DRAFT, search: ret.returnNumber })),
+    );
+    expect(drafts.results).toHaveLength(0);
+    expect(await as(() => returns.vendors())).toEqual(
+      expect.arrayContaining([expect.objectContaining({ vendorId: 'V1', vendorName: 'Alpha Steels' })]),
+    );
+    expect((await as(() => returns.vendors(), B)).some((v) => v.vendorId === 'V1')).toBe(false);
+    expect((await as(() => returns.findAll(new PurchaseReturnQueryDto()), B)).results.some((r) => r.id === ret.id)).toBe(false);
     expect(shipped.isInventoryAdjusted).toBe(false);
     await expect(as(() => returns.dispatch(ret.id, {}))).rejects.toThrow(/cannot be dispatched/);
     await expect(as(() => returns.cancel(ret.id))).rejects.toThrow(/cannot be cancelled/);

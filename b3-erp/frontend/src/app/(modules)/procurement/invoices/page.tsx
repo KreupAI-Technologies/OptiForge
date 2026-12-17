@@ -359,6 +359,11 @@ export default function InvoiceManagement() {
   const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [search, setSearch] = useState('')
+  // Deep link from a purchase return: /procurement/invoices?search=DN-...
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search')
+    if (q) setSearch(q)
+  }, [])
   const [showFilters, setShowFilters] = useState(false)
   const [matchFilter, setMatchFilter] = useState<'all' | InvoiceView['matchingStatus']>('all')
   const [createMode, setCreateMode] = useState<null | 'create' | 'upload'>(null)

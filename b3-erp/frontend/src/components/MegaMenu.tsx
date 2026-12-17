@@ -126,6 +126,7 @@ const megaMenuData: Record<string, MegaMenuSection[]> = {
         { id: 'po', name: 'Purchase Orders', href: '/procurement/po', description: 'Create and track POs' },
         { id: 'vendors', name: 'Vendor Management', href: '/procurement/vendors', description: 'Supplier database' },
         { id: 'grn', name: 'Goods Receipt', href: '/procurement/grn', description: 'Receive and verify goods' },
+        { id: 'purchase-returns', name: 'Purchase Returns', href: '/procurement/returns', description: 'Return goods, debit notes' },
       ],
     },
   ],

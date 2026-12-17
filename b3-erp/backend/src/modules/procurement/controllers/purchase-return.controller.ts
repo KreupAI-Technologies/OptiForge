@@ -11,8 +11,15 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
-import { PurchaseReturnService } from '../services/purchase-return.service';
 import {
+  PurchaseReturnDebitNoteView,
+  PurchaseReturnService,
+  ReturnableGoodsReceipt,
+} from '../services/purchase-return.service';
+import { PaginatedResponse } from '../../../common/dto/pagination.dto';
+import {
+  CreatePurchaseReturnFromGrnDto,
+  PurchaseReturnQueryDto,
   CompletePurchaseReturnDto,
   DispatchPurchaseReturnDto,
   PurchaseReturnNoteDto,
@@ -33,10 +40,37 @@ export class PurchaseReturnController {
     return this.returnService.create(createDto);
   }
 
+  @Post('from-goods-receipt')
+  @ApiOperation({ summary: 'Return the goods an inspected receipt rejected (creates a draft purchase return)' })
+  createFromGoodsReceipt(@Body() dto: CreatePurchaseReturnFromGrnDto): Promise<PurchaseReturnResponseDto> {
+    return this.returnService.createFromGoodsReceipt(dto.goodsReceiptId, {
+      reason: dto.reason,
+      returnReason: dto.returnReason,
+    });
+  }
+
   @Get()
-  @ApiOperation({ summary: 'Get all purchase returns' })
-  async findAll(@Query() filters?: any): Promise<PurchaseReturnResponseDto[]> {
-    return this.returnService.findAll(filters);
+  @ApiOperation({ summary: 'List purchase returns (filter by status, vendor, receipt, text; paged)' })
+  findAll(@Query() query: PurchaseReturnQueryDto): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
+    return this.returnService.findAll(query);
+  }
+
+  @Get('vendors')
+  @ApiOperation({ summary: 'Vendors that have purchase returns (for the list filter)' })
+  vendors(): Promise<Array<{ vendorId: string; vendorName: string; returns: number }>> {
+    return this.returnService.vendors();
+  }
+
+  @Get('returnable-goods-receipts')
+  @ApiOperation({ summary: 'Inspected goods receipts with rejected goods not yet on a return' })
+  returnableGoodsReceipts(): Promise<ReturnableGoodsReceipt[]> {
+    return this.returnService.returnableGoodsReceipts();
+  }
+
+  @Get(':id/debit-note')
+  @ApiOperation({ summary: 'The supplier debit note raised on dispatch, and the invoice it applies to' })
+  debitNote(@Param('id') id: string): Promise<PurchaseReturnDebitNoteView> {
+    return this.returnService.debitNote(id);
   }
 
   @Get(':id')
