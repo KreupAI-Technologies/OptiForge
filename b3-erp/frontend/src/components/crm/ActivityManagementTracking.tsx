@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Activity, Phone, Mail, Calendar, CheckCircle2, MessageSquare, FileText, Clock, TrendingUp, Users, Target, Bell } from 'lucide-react';
 import { crmService, asArray } from '@/services/crm.service';
 import CrmDataState from './CrmDataState';
+import { ActivityRecordDialog, type ActivityKind, type ActivityRecordInput } from './ActivityRecordDialog';
 
 export interface Activity {
   id: string;
@@ -50,6 +51,28 @@ export default function ActivityManagementTracking() {
   const [filterType, setFilterType] = useState<string>('all');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [realTimeUpdate, setRealTimeUpdate] = useState(0);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [newActivity, setNewActivity] = useState<ActivityKind | null>(null);
+
+  const saveActivity = async (data: ActivityRecordInput) => {
+    const status = data.status === 'completed' || data.status === 'sent' ? 'completed' : 'pending';
+    await crmService.activities.create({
+      type: data.type,
+      subject: data.subject,
+      description: data.description ?? undefined,
+      status,
+      priority: data.priority,
+      startDate: data.scheduledAt ?? undefined,
+      dueDate: data.dueDate ?? undefined,
+      duration: data.durationMinutes ?? undefined,
+      outcome: data.outcome ?? undefined,
+      location: data.location ?? undefined,
+      meetingLink: data.meetingLink ?? undefined,
+      assignedToName: data.assignedTo ?? undefined,
+    } as any);
+    setNewActivity(null);
+    setReloadKey((k) => k + 1);
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -87,7 +110,7 @@ export default function ActivityManagementTracking() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [reloadKey]);
 
   const filteredActivities = activities.filter(activity => {
     if (filterType !== 'all' && activity.type !== filterType) return false;
@@ -200,23 +223,23 @@ export default function ActivityManagementTracking() {
       {/* Quick Actions */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3">
         <div className="flex items-center space-x-3">
-          <button className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+          <button onClick={() => setNewActivity('call')} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
             <Phone className="h-4 w-4" />
             <span>Log Call</span>
           </button>
-          <button className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+          <button onClick={() => setNewActivity('email')} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
             <Mail className="h-4 w-4" />
-            <span>Send Email</span>
+            <span>Log Email</span>
           </button>
-          <button className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+          <button onClick={() => setNewActivity('meeting')} className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
             <Calendar className="h-4 w-4" />
             <span>Schedule Meeting</span>
           </button>
-          <button className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
+          <button onClick={() => setNewActivity('task')} className="flex items-center space-x-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors">
             <CheckCircle2 className="h-4 w-4" />
             <span>Create Task</span>
           </button>
-          <button className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+          <button onClick={() => setNewActivity('note')} className="flex items-center space-x-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
             <FileText className="h-4 w-4" />
             <span>Add Note</span>
           </button>
@@ -379,6 +402,14 @@ export default function ActivityManagementTracking() {
           </div>
         </div>
       </div>
+      {newActivity && (
+        <ActivityRecordDialog
+          mode="create"
+          type={newActivity}
+          onClose={() => setNewActivity(null)}
+          onSave={saveActivity}
+        />
+      )}
     </div>
   );
 }
