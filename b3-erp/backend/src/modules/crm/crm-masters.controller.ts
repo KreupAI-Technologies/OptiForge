@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { CrmMastersService } from './crm-masters.service';
 import { ArticleFeedbackDto } from './dto/knowledge-article.dto';
+import { ResolveTicketDto } from './dto/resolve-ticket.dto';
 import { PrismaBodyPipe } from '../../common/validation/prisma-body.pipe';
 
 // Default company ID for development
@@ -369,7 +370,7 @@ export class CrmMastersController {
     }
 
     @Post('tickets/:id/resolve')
-    async resolveTicket(@Param('id') id: string, @Body() data: { resolution: string }) {
+    async resolveTicket(@Param('id') id: string, @Body() data: ResolveTicketDto) {
         return this.crmMastersService.resolveTicket(id, data.resolution);
     }
 
