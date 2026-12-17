@@ -12,13 +12,17 @@ import {
   UpdateSupportTicketDto,
 } from '../dto/support-ticket.dto';
 import { SupportDeskService } from '../services/support-desk.service';
+import { SupportAutomationEngineService } from '../services/support-automation-engine.service';
 
 /** Support desk tickets and their SLA clock. Company comes from the session. */
 @ApiTags('Support')
 @ApiBearerAuth()
 @Controller('support')
 export class SupportTicketsController {
-  constructor(private readonly desk: SupportDeskService) {}
+  constructor(
+    private readonly desk: SupportDeskService,
+    private readonly automation: SupportAutomationEngineService,
+  ) {}
 
   /** status, priority, sla: one or several, comma separated. */
   @Get('tickets')
@@ -73,8 +77,11 @@ export class SupportTicketsController {
   }
 
   @Post('tickets')
-  create(@Body() body: CreateSupportTicketDto) {
-    return this.desk.create(body);
+  async create(@Body() body: CreateSupportTicketDto) {
+    const created = await this.desk.create(body);
+    // Auto-assignment and "Ticket Created" automation rules; failures are logged, not raised.
+    await this.automation.onTicketCreated(created.id);
+    return this.desk.get(created.id);
   }
 
   @Put('tickets/:id')
