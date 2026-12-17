@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Search, User, Menu, ChevronDown } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import Sidebar from '@/components/Sidebar';
 import MegaMenu from '@/components/MegaMenu';
 import Breadcrumbs from '@/components/Breadcrumbs';
@@ -15,6 +17,8 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children, pageTitle }: DashboardLayoutProps) {
+  const router = useRouter();
+  const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,13 +105,19 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
                 <NotificationCenter />
 
                 {/* User Profile */}
-                <button className="flex items-center space-x-2 p-1.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-all group">
+                <button
+                  onClick={() => router.push('/profile')}
+                  title="My profile"
+                  className="flex items-center space-x-2 p-1.5 text-gray-700 hover:bg-gray-50 rounded-xl transition-all group"
+                >
                   <div className="h-9 w-9 bg-brand-darkBlue rounded-lg flex items-center justify-center shadow-lg shadow-brand-darkBlue/10 group-hover:scale-105 transition-transform">
                     <User className="h-5 w-5 text-white" />
                   </div>
                   <div className="hidden xl:flex flex-col items-start pr-2">
-                    <span className="font-bold text-[13px] leading-tight">Administrator</span>
-                    <span className="text-[10px] text-gray-400 font-medium leading-tight">Super User</span>
+                    <span className="font-bold text-[13px] leading-tight">{user?.fullName || user?.username || 'My profile'}</span>
+                    <span className="text-[10px] text-gray-400 font-medium leading-tight">
+                      {user ? (user.isSystemAdmin ? 'System admin' : user.userType || 'User') : ''}
+                    </span>
                   </div>
                 </button>
               </div>

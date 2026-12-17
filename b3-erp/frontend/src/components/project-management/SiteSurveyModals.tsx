@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Edit, Camera, FileText, AlertTriangle, CheckCircle, MapPin, Ruler, Upload, Download, Eye } from 'lucide-react';
+import { exportToCsv } from '@/lib/export';
 
 // ==================== 1. Schedule Survey Modal ====================
 interface ScheduleSurveyModalProps {
@@ -1416,6 +1417,17 @@ interface ViewFullDetailsModalProps {
   survey: any;
 }
 
+/** Download one survey as a two-column (field, value) CSV report. */
+function downloadSurveyReport(survey: Record<string, unknown>) {
+  const rows = Object.entries(survey)
+    .filter(([, value]) => value === null || ['string', 'number', 'boolean'].includes(typeof value))
+    .map(([field, value]) => ({ field, value: value ?? '' }));
+  exportToCsv(`site-survey-${String(survey.surveyNumber ?? survey.id ?? 'report')}`, rows, [
+    { key: 'field', label: 'Field' },
+    { key: 'value', label: 'Value' },
+  ]);
+}
+
 export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetailsModalProps) {
   if (!isOpen || !survey) return null;
 
@@ -1599,7 +1611,10 @@ export function ViewFullDetailsModal({ isOpen, onClose, survey }: ViewFullDetail
         </div>
 
         <div className="border-t border-gray-200 px-3 py-2 flex justify-end gap-3 bg-gray-50">
-          <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2">
+          <button
+            onClick={() => downloadSurveyReport(survey)}
+            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 flex items-center space-x-2"
+          >
             <Download className="h-4 w-4" />
             <span>Download Report</span>
           </button>

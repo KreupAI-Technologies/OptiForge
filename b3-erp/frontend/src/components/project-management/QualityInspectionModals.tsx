@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { X, ClipboardCheck, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Camera, Edit, Users, TrendingUp, Calendar, Shield, Eye, Download } from 'lucide-react';
 
 // ============================================================================
@@ -559,17 +559,25 @@ export function AddDefectModal({ isOpen, onClose, onAdd, inspection }: AddDefect
 interface UploadPhotosModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (data: any) => void;
+  /** Real files to store against the inspection, with the chosen category. */
+  onUpload: (data: { files: File[]; category: string }) => void;
   inspection: any;
 }
 
 export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: UploadPhotosModalProps) {
-  const [selectedFiles, setSelectedFiles] = useState<string[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [photoCategory, setPhotoCategory] = useState('General');
+  const fileInput = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = () => {
-    setSelectedFiles(['photo1.jpg', 'photo2.jpg', 'photo3.jpg']);
+  const handleFileSelect = () => fileInput.current?.click();
+
+  const handleFilesChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const chosen = Array.from(e.target.files ?? []);
+    setSelectedFiles((prev) => [...prev, ...chosen]);
+    e.target.value = '';
   };
+
+  const removeFile = (index: number) => setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
 
   const handleSubmit = () => {
     onUpload({ files: selectedFiles, category: photoCategory });
@@ -616,6 +624,7 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
             <Camera className="h-12 w-12 text-gray-400 mb-3" />
             <p className="text-sm font-medium text-gray-900 mb-1">Click to upload photos</p>
             <p className="text-xs text-gray-500">JPG, PNG (max 10MB each)</p>
+            <input ref={fileInput} type="file" accept="image/*" multiple className="hidden" onChange={handleFilesChosen} />
             <button
               onClick={handleFileSelect}
               className="mt-4 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 text-sm font-medium"
@@ -632,9 +641,10 @@ export function UploadPhotosModal({ isOpen, onClose, onUpload, inspection }: Upl
                   <div key={index} className="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
                     <div className="flex items-center space-x-3">
                       <Camera className="h-5 w-5 text-gray-400" />
-                      <span className="text-sm text-gray-900">{file}</span>
+                      <span className="text-sm text-gray-900">{file.name}</span>
+                      <span className="text-xs text-gray-500">{(file.size / 1024).toFixed(0)} KB</span>
                     </div>
-                    <button className="text-red-600 hover:text-red-800 text-sm">Remove</button>
+                    <button onClick={() => removeFile(index)} className="text-red-600 hover:text-red-800 text-sm">Remove</button>
                   </div>
                 ))}
               </div>

@@ -28,6 +28,8 @@ import {
   Check,
   AlertCircle
 } from 'lucide-react';
+import { crmService, asArray } from '@/services/crm.service';
+import { AttachmentsService } from '@/services/attachments.service';
 
 // Types
 interface Contact {
@@ -59,7 +61,7 @@ interface ActivityQuickEntryProps {
     outcome?: string;
     duration?: number;
     scheduledDate?: Date;
-  }) => void;
+  }) => void | Promise<{ id?: string } | void>;
   onCancel?: () => void;
   isFloating?: boolean;
   position?: { x: number; y: number };
@@ -113,21 +115,13 @@ const callOutcomes = [
   { id: 'wrong-number', label: 'Wrong Number', icon: AlertCircle, color: 'text-red-600' },
 ];
 
-// Sample contacts
-const sampleContacts: Contact[] = [
-  { id: '1', name: 'John Smith', company: 'Marriott Hotels', email: 'jsmith@marriott.com', phone: '+1 301-380-3001' },
-  { id: '2', name: 'Emily Chen', company: 'Chipotle', email: 'echen@chipotle.com', phone: '+1 303-595-4000' },
-  { id: '3', name: 'Michael Brown', company: 'Google', email: 'mbrown@google.com', phone: '+1 650-253-0000' },
-  { id: '4', name: 'Sarah Johnson', company: 'Mayo Clinic', email: 'sjohnson@mayo.edu', phone: '+1 507-284-2511' },
-  { id: '5', name: 'David Lee', company: 'Stanford University', email: 'dlee@stanford.edu', phone: '+1 650-723-2300' },
-];
 
 /**
  * ActivityQuickEntry - One-click activity logging for CRM
  * Supports calls, emails, meetings, tasks, and notes with minimal friction
  */
 export function ActivityQuickEntry({
-  contacts = sampleContacts,
+  contacts: contactsProp,
   defaultContact,
   defaultType = 'call',
   onSubmit,
@@ -149,6 +143,72 @@ export function ActivityQuickEntry({
   const [priority, setPriority] = useState('medium');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [loadedContacts, setLoadedContacts] = useState<Contact[]>([]);
+  const [contactsError, setContactsError] = useState<string | null>(null);
+  const [showNewContact, setShowNewContact] = useState(false);
+  const [newContact, setNewContact] = useState({ firstName: '', lastName: '', email: '', phone: '' });
+  const [savingContact, setSavingContact] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const contacts = contactsProp ?? loadedContacts;
+
+  // Without a contacts prop, pick from the company's CRM contacts.
+  useEffect(() => {
+    if (contactsProp) return;
+    let mounted = true;
+    crmService.contacts
+      .getAll()
+      .then((res) => {
+        if (!mounted) return;
+        setLoadedContacts(
+          asArray<any>(res).map((c) => ({
+            id: String(c.id),
+            name: `${c.firstName ?? ''} ${c.lastName ?? ''}`.trim(),
+            company: c.customerName ?? '',
+            email: c.email ?? '',
+            phone: c.phone ?? c.mobile ?? '',
+          })),
+        );
+      })
+      .catch((e) => mounted && setContactsError(e instanceof Error ? e.message : 'Failed to load contacts'));
+    return () => {
+      mounted = false;
+    };
+  }, [contactsProp]);
+
+  const createContact = async () => {
+    if (!newContact.firstName.trim() || !newContact.lastName.trim()) {
+      setContactsError('First and last name are required');
+      return;
+    }
+    setSavingContact(true);
+    setContactsError(null);
+    try {
+      const c: any = await crmService.contacts.create({
+        firstName: newContact.firstName.trim(),
+        lastName: newContact.lastName.trim(),
+        email: newContact.email.trim() || undefined,
+        phone: newContact.phone.trim() || undefined,
+      });
+      const contact: Contact = {
+        id: String(c.id),
+        name: `${c.firstName ?? newContact.firstName} ${c.lastName ?? newContact.lastName}`.trim(),
+        company: c.customerName ?? '',
+        email: c.email ?? '',
+        phone: c.phone ?? '',
+      };
+      setLoadedContacts((prev) => [contact, ...prev]);
+      setSelectedContact(contact);
+      setShowNewContact(false);
+      setShowContactSearch(false);
+      setNewContact({ firstName: '', lastName: '', email: '', phone: '' });
+    } catch (e) {
+      setContactsError(e instanceof Error ? e.message : 'Could not create the contact');
+    } finally {
+      setSavingContact(false);
+    }
+  };
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -211,8 +271,16 @@ export function ActivityQuickEntry({
         : undefined,
     };
 
+    setSubmitError(null);
     try {
-      await onSubmit?.(activity);
+      const saved = await onSubmit?.(activity);
+      const savedId = saved && typeof saved === 'object' ? saved.id : undefined;
+      if (savedId && files.length) {
+        for (const file of files) {
+          await AttachmentsService.upload(file, 'crm_activity', savedId);
+        }
+      }
+      setFiles([]);
       setShowSuccess(true);
 
       // Reset form after short delay
@@ -227,6 +295,8 @@ export function ActivityQuickEntry({
         setScheduledTime('');
         if (!defaultContact) setSelectedContact(null);
       }, 1500);
+    } catch (e) {
+      setSubmitError(e instanceof Error ? e.message : 'Failed to save activity');
     } finally {
       setIsSubmitting(false);
     }
@@ -359,11 +429,32 @@ export function ActivityQuickEntry({
                   </button>
                 ))}
               </div>
+              {contactsError && <p className="px-3 py-2 text-xs text-red-600">{contactsError}</p>}
+              {filteredContacts.length === 0 && !contactsError && (
+                <p className="px-3 py-2 text-xs text-gray-500">No contacts match.</p>
+              )}
               <div className="p-2 border-t border-gray-200 dark:border-gray-700">
-                <button className="w-full flex items-center justify-center gap-1 text-sm text-blue-600 hover:text-blue-700 py-1">
-                  <Plus className="w-4 h-4" />
-                  Create New Contact
-                </button>
+                {showNewContact ? (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <input placeholder="First name" value={newContact.firstName} onChange={(e) => setNewContact({ ...newContact, firstName: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input placeholder="Last name" value={newContact.lastName} onChange={(e) => setNewContact({ ...newContact, lastName: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input placeholder="Email" type="email" value={newContact.email} onChange={(e) => setNewContact({ ...newContact, email: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                      <input placeholder="Phone" value={newContact.phone} onChange={(e) => setNewContact({ ...newContact, phone: e.target.value })} className="px-2 py-1 border border-gray-300 rounded text-sm" />
+                    </div>
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => setShowNewContact(false)} className="px-2 py-1 text-sm text-gray-600">Cancel</button>
+                      <button onClick={createContact} disabled={savingContact} className="px-3 py-1 text-sm bg-blue-600 text-white rounded disabled:opacity-50">
+                        {savingContact ? 'Saving…' : 'Create'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button onClick={() => setShowNewContact(true)} className="w-full flex items-center justify-center gap-1 text-sm text-blue-600 hover:text-blue-700 py-1">
+                    <Plus className="w-4 h-4" />
+                    Create New Contact
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -515,9 +606,27 @@ export function ActivityQuickEntry({
       {/* Footer */}
       <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <button className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg" title="Attach file">
+          <button onClick={() => fileInputRef.current?.click()} className="p-2 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg" title="Attach file">
             <Paperclip className="w-4 h-4 text-gray-500" />
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const picked = Array.from(e.target.files ?? []);
+              e.target.value = '';
+              setFiles((prev) => [...prev, ...picked]);
+            }}
+          />
+          {files.length > 0 && (
+            <span className="text-xs text-gray-600">
+              {files.length} file{files.length > 1 ? 's' : ''}
+              <button onClick={() => setFiles([])} className="ml-1 text-red-600" aria-label="Remove attachments">×</button>
+            </span>
+          )}
+          {submitError && <span className="text-xs text-red-600">{submitError}</span>}
         </div>
 
         <div className="flex items-center gap-2">

@@ -1,6 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { Attachment, AttachmentsService } from '@/services/attachments.service';
+
+/** Installation photos are attachments of the activity under this entity type. */
+export const INSTALLATION_PHOTO_ENTITY = 'installation_activity';
 import { X, Plus, Edit, Eye, Wrench, Upload, CheckCircle, AlertTriangle, Users, Calendar, FileText, TrendingUp, Package, Link, Download } from 'lucide-react';
 
 // ==================== 1. Add Installation Activity Modal ====================
@@ -1813,7 +1817,23 @@ interface ViewFullDetailsModalProps {
 }
 
 export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDetailsModalProps) {
+  const [photos, setPhotos] = useState<Attachment[] | null>(null);
+  const [photosError, setPhotosError] = useState<string | null>(null);
+  const [photosLoading, setPhotosLoading] = useState(false);
+
   if (!isOpen) return null;
+
+  const loadPhotos = async () => {
+    setPhotosLoading(true);
+    setPhotosError(null);
+    try {
+      setPhotos(await AttachmentsService.list(INSTALLATION_PHOTO_ENTITY, activity.id));
+    } catch (err) {
+      setPhotosError(err instanceof Error ? err.message : 'Could not load the photos');
+    } finally {
+      setPhotosLoading(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -1986,10 +2006,26 @@ export function ViewFullDetailsModal({ isOpen, onClose, activity }: ViewFullDeta
               <p className="text-sm text-gray-600">Installation Photos</p>
               <p className="font-medium text-gray-900">{activity.photos} photos uploaded</p>
             </div>
-            <button className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
-              View Photos
+            <button
+              onClick={loadPhotos}
+              disabled={photosLoading}
+              className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            >
+              {photosLoading ? 'Loading…' : photos ? 'Refresh Photos' : 'View Photos'}
             </button>
           </div>
+          {photosError && <p className="text-sm text-red-600">{photosError}</p>}
+          {photos && photos.length === 0 && <p className="text-sm text-gray-500">No photos uploaded yet.</p>}
+          {photos && photos.length > 0 && (
+            <div className="grid grid-cols-3 gap-2">
+              {photos.map((p) => (
+                <a key={p.id} href={AttachmentsService.downloadUrl(p.id)} target="_blank" rel="noreferrer" title={p.fileName}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={AttachmentsService.downloadUrl(p.id)} alt={p.fileName} className="h-24 w-full rounded border object-cover" />
+                </a>
+              ))}
+            </div>
+          )}
 
           {/* Remarks */}
           <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">

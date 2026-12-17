@@ -246,6 +246,13 @@ export class KnowledgeBaseService {
         });
     }
 
+    async deleteArticle(id: string) {
+        return this.prisma.crmKnowledgeArticle.update({
+            where: { id },
+            data: { isActive: false, status: 'archived' },
+        });
+    }
+
     async incrementViewCount(id: string) {
         return this.prisma.crmKnowledgeArticle.update({
             where: { id },

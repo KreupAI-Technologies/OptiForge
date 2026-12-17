@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   Search, Plus, HelpCircle, ThumbsUp, ThumbsDown, Eye, Calendar,
   ChevronDown, ChevronUp, Tag, Star, TrendingUp, Edit, Trash2,
@@ -46,6 +47,7 @@ const EMPTY_FORM: FaqFormState = {
 }
 
 export default function FAQs() {
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [sortBy, setSortBy] = useState('popular')
@@ -531,10 +533,16 @@ export default function FAQs() {
               If you couldn't find the answer to your question, try searching our guides and troubleshooting articles, or contact our support team.
             </p>
             <div className="flex items-center gap-3">
-              <button className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors">
+              <button
+                onClick={() => router.push('/support/knowledge/guides')}
+                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors"
+              >
                 Browse Guides
               </button>
-              <button className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors flex items-center gap-2">
+              <button
+                onClick={() => router.push('/support/tickets/create')}
+                className="px-4 py-2 text-sm font-medium text-purple-700 bg-purple-100 rounded-lg hover:bg-purple-200 transition-colors flex items-center gap-2"
+              >
                 <MessageCircle className="h-4 w-4" />
                 Contact Support
               </button>

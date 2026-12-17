@@ -1,12 +1,13 @@
 
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { ApprovalStep } from '../entities/approval-step.entity';
 import { ApprovalComment } from '../entities/approval-comment.entity';
 import { WorkflowDocument } from '../entities/workflow-document.entity';
 import { EventBusService } from './event-bus.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { WorkflowEventType, ApprovalEventPayload } from '../events/event-types';
 
 @Injectable()
@@ -94,7 +95,10 @@ export class ApprovalService {
             (s) => s.stepNumber === approval.currentStep && s.status === 'pending',
         );
 
-        const step = currentSteps.find((s) => s.approverId === userId);
+        // Steps name the approver by user id (or, in older data, username).
+        const ctx = TenantContext.current();
+        const who = ctx ? [ctx.userId, ctx.username] : [userId];
+        const step = currentSteps.find((s) => who.includes(s.approverId));
 
         if (!step) {
             throw new NotFoundException(`No pending approval found for user ${userId} in step ${approval.currentStep}`);
@@ -222,6 +226,42 @@ export class ApprovalService {
             throw new NotFoundException(`Approval ${id} not found`);
         }
         return approval;
+    }
+
+    /**
+     * Approvals for a list: scope 'mine' is what the user raised (createdBy),
+     * 'to_me' what waits on the user at its current step, 'all' everything in
+     * the company. Newest first, at most 500.
+     */
+    async listApprovals(
+        userIds: string[],
+        filters: { scope?: 'mine' | 'to_me' | 'all'; status?: string; approvalType?: string } = {},
+    ): Promise<WorkflowApproval[]> {
+        const where: Record<string, unknown> = {};
+        if (filters.status) where.status = filters.status;
+        if (filters.approvalType) where.approvalType = filters.approvalType;
+        const ids = userIds.filter(Boolean);
+        if (filters.scope === 'mine') {
+            if (!ids.length) return [];
+            where.createdBy = In(ids);
+        }
+        const rows = await this.approvalRepository.find({
+            where,
+            relations: ['steps'],
+            order: { createdAt: 'DESC' },
+            take: 500,
+        });
+        if (filters.scope !== 'to_me') return rows;
+        return rows.filter(
+            (a) =>
+                ['pending', 'in_review'].includes(a.status) &&
+                (a.steps ?? []).some(
+                    (st) =>
+                        st.stepNumber === a.currentStep &&
+                        st.status === 'pending' &&
+                        ids.includes(st.approverId),
+                ),
+        );
     }
 
     async getApprovalHistory(referenceId: string, approvalType: string): Promise<WorkflowApproval[]> {

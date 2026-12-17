@@ -128,10 +128,21 @@ export default function ResourcesListPage() {
  const fetchProjectResources = async (projectId: string) => {
   setIsLoading(true)
   try {
-   const all = await pmPlanningService.listAllocations()
+   const [all, skillRows] = await Promise.all([
+    pmPlanningService.listAllocations(),
+    projectManagementService.listResourceSkills(),
+   ])
    setAllAllocations(all)
    const keyOf = (a: ResourceAllocation) => (a.resourceId || a.resourceName || '').toLowerCase()
+   // Saved skill sets are keyed by employee id, or by name when there is none.
    const skills = new Map<string, string[]>()
+   for (const row of skillRows) {
+    const list = Array.isArray(row.skills) ? row.skills : []
+    if (row.resourceName) skills.set(row.resourceName.toLowerCase(), list)
+    if (row.resourceId) skills.set(row.resourceId.toLowerCase(), list)
+   }
+   const skillsOf = (a: ResourceAllocation) =>
+    skills.get(keyOf(a)) ?? skills.get((a.resourceName || '').toLowerCase()) ?? []
    const mapped: PageResource[] = all
     .filter((a) => a.projectId === projectId)
     .map((a) => {
@@ -145,7 +156,7 @@ export default function ResourcesListPage() {
       department: a.projectPhase || '—',
       email: '',
       phone: '',
-      skills: skills.get(keyOf(a)) ?? [],
+      skills: skillsOf(a),
       currentProject: a.projectName || projects.find((p) => p.id === projectId)?.name || '',
       currentProjectId: projectId,
       allocation: Number(a.allocation || 0),

@@ -1,68 +1,89 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { TroubleshootingGuideDto } from '../dto/knowledge.dto';
+import { TroubleshootingGuide } from '../entities/troubleshooting-guide.entity';
 
 /**
- * In-memory-seeded troubleshooting guides service backing the after-sales
- * knowledge/troubleshooting page. Persistence contract lives in the
- * additive `as_troubleshooting_guides` table (see orphan_after_sales.sql
- * and entities/troubleshooting-guide.entity.ts).
+ * Troubleshooting guides (as_troubleshooting_guides) for the after-sales
+ * knowledge base. Helpful votes go through KnowledgeVoteService (itemType
+ * guide); successRate is the share of helpful votes.
  */
 @Injectable()
 export class TroubleshootingService {
-  private guides: any[] = [
-    {
-      id: 'TG-001',
-      title: 'Refrigerator Not Cooling',
-      symptoms: ['Temperature above set point', 'Compressor running continuously'],
-      causes: ['Dirty condenser coils', 'Low refrigerant', 'Faulty thermostat'],
-      solutions: ['Clean condenser coils', 'Check refrigerant charge', 'Replace thermostat'],
-      difficulty: 'medium',
-      timeEstimate: 45,
-      category: 'Refrigeration',
-      relatedProducts: ['Commercial Refrigerator', 'Cold Room'],
-      successRate: 88,
-      views: 1240,
-      helpful: 312,
-      createdDate: '2025-11-02',
-      updatedDate: '2026-05-18',
-      requiresService: false,
-    },
-    {
-      id: 'TG-002',
-      title: 'Dishwasher Not Draining',
-      symptoms: ['Standing water in tub', 'Error code E24'],
-      causes: ['Clogged drain filter', 'Blocked drain hose', 'Faulty drain pump'],
-      solutions: ['Clean drain filter', 'Clear drain hose', 'Replace drain pump'],
-      difficulty: 'easy',
-      timeEstimate: 30,
-      category: 'Dishwashing',
-      relatedProducts: ['Commercial Dishwasher'],
-      successRate: 92,
-      views: 860,
-      helpful: 205,
-      createdDate: '2025-09-14',
-      updatedDate: '2026-04-30',
-      requiresService: false,
-    },
-    {
-      id: 'TG-003',
-      title: 'Cooking Range Burner Ignition Failure',
-      symptoms: ['Burner clicks but no flame', 'Weak spark'],
-      causes: ['Clogged burner ports', 'Faulty igniter', 'Gas supply issue'],
-      solutions: ['Clean burner ports', 'Replace igniter', 'Verify gas supply pressure'],
-      difficulty: 'hard',
-      timeEstimate: 60,
-      category: 'Cooking',
-      relatedProducts: ['Cooking Range', 'Commercial Cooktop'],
-      successRate: 79,
-      views: 540,
-      helpful: 118,
-      createdDate: '2025-12-01',
-      updatedDate: '2026-06-05',
-      requiresService: true,
-    },
-  ];
+  constructor(
+    @InjectRepository(TroubleshootingGuide)
+    private readonly repo: Repository<TroubleshootingGuide>,
+  ) {}
 
-  getGuides(): any[] {
-    return this.guides;
+  getGuides(filters?: { status?: string; category?: string; search?: string }): Promise<TroubleshootingGuide[]> {
+    const qb = this.repo.createQueryBuilder('g').where("g.status <> 'archived'");
+    if (filters?.status) qb.andWhere('g.status = :status', { status: filters.status });
+    if (filters?.category) qb.andWhere('g.category = :category', { category: filters.category });
+    if (filters?.search) {
+      qb.andWhere('(g.title ILIKE :s OR g.symptom ILIKE :s OR CAST(g.symptoms AS text) ILIKE :s)', {
+        s: `%${filters.search}%`,
+      });
+    }
+    return qb.orderBy('g.helpful', 'DESC').addOrderBy('g.updatedAt', 'DESC').getMany();
+  }
+
+  async get(id: string): Promise<TroubleshootingGuide> {
+    const guide = await this.repo.findOne({ where: { id } });
+    if (!guide || guide.status === 'archived') {
+      throw new NotFoundException('Troubleshooting guide not found');
+    }
+    return guide;
+  }
+
+  create(dto: TroubleshootingGuideDto): Promise<TroubleshootingGuide> {
+    return this.repo.save(this.repo.create(this.fields(dto)));
+  }
+
+  async update(id: string, dto: TroubleshootingGuideDto): Promise<TroubleshootingGuide> {
+    const guide = await this.get(id);
+    Object.assign(guide, this.fields(dto));
+    return this.repo.save(guide);
+  }
+
+  async archive(id: string): Promise<{ id: string; archived: true }> {
+    const guide = await this.get(id);
+    guide.status = 'archived';
+    await this.repo.save(guide);
+    return { id, archived: true };
+  }
+
+  async view(id: string): Promise<TroubleshootingGuide> {
+    const guide = await this.get(id);
+    await this.repo.increment({ id }, 'views', 1);
+    guide.views += 1;
+    return guide;
+  }
+
+  /** After a vote: successRate = helpful share of all votes, in percent. */
+  async refreshSuccessRate(id: string): Promise<TroubleshootingGuide> {
+    const guide = await this.get(id);
+    const total = (guide.helpful ?? 0) + (guide.unhelpful ?? 0);
+    guide.successRate = total ? Math.round(((guide.helpful ?? 0) / total) * 10000) / 100 : 0;
+    return this.repo.save(guide);
+  }
+
+  private fields(dto: TroubleshootingGuideDto): Partial<TroubleshootingGuide> {
+    const clean = (list?: string[]) => (list ?? []).map((s) => s.trim()).filter(Boolean);
+    const symptoms = clean(dto.symptoms);
+    return {
+      title: dto.title.trim(),
+      category: dto.category?.trim() || 'General',
+      difficulty: dto.difficulty ?? 'medium',
+      timeEstimateMinutes: dto.timeEstimateMinutes ?? null,
+      estimatedTime: dto.timeEstimateMinutes != null ? `${dto.timeEstimateMinutes} min` : null,
+      symptoms,
+      symptom: symptoms[0] ?? null,
+      causes: clean(dto.causes),
+      steps: clean(dto.steps),
+      relatedProducts: clean(dto.relatedProducts),
+      requiresService: dto.requiresService ?? false,
+      status: dto.status ?? 'published',
+    } as Partial<TroubleshootingGuide>;
   }
 }

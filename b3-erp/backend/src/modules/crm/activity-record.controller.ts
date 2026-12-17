@@ -23,8 +23,10 @@ export class ActivityRecordController {
     @Query('companyId') companyId?: string,
     @Query('type') type?: string,
     @Query('status') status?: string,
+    @Query('relatedType') relatedType?: string,
+    @Query('relatedId') relatedId?: string,
   ) {
-    return this.service.findAll({ companyId, type, status });
+    return this.service.findAll({ companyId, type, status, relatedType, relatedId });
   }
 
   @Get(':id')
@@ -47,6 +49,12 @@ export class ActivityRecordController {
   @HttpCode(HttpStatus.CREATED)
   create(@Body(new EntityBodyPipe(ActivityRecord)) data: Partial<ActivityRecord>) {
     return this.service.create(data);
+  }
+
+  @Post(':id/complete')
+  @HttpCode(HttpStatus.OK)
+  complete(@Param('id') id: string) {
+    return this.service.complete(id);
   }
 
   @Put(':id')

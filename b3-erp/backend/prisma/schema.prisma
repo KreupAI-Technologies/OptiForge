@@ -20107,6 +20107,10 @@ model InventoryKit {
   componentCount Int       @default(0)
   outputQuantity Float     @default(1)
   outputUOM      String?
+  /// The item the kit makes (items.id), received when an assembly completes.
+  outputItemId   String?
+  outputItemCode String?
+  outputItemName String?
   status         String    @default("active")
   assemblyCount  Int       @default(0)
   lastAssembled  DateTime?
@@ -20136,6 +20140,8 @@ model KittingOrder {
   startDate       DateTime?
   completionDate  DateTime?
   expectedDate    DateTime?
+  /// The posted stock entry that moved this order's stock on completion.
+  stockEntryId    String?
   companyId       String    @default("default-company-id")
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

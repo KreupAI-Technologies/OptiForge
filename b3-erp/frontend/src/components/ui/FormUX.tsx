@@ -887,8 +887,9 @@ export function FieldHelp({
 
   const handleTrigger = (type: 'enter' | 'leave' | 'click' | 'focus' | 'blur') => {
     if (trigger === 'hover') {
-      if (type === 'enter') setIsOpen(true);
-      if (type === 'leave') setIsOpen(false);
+      // Keyboard users reach hover help by focusing the trigger.
+      if (type === 'enter' || type === 'focus') setIsOpen(true);
+      if (type === 'leave' || type === 'blur') setIsOpen(false);
     } else if (trigger === 'click') {
       if (type === 'click') setIsOpen(!isOpen);
     } else if (trigger === 'focus') {
@@ -1009,12 +1010,14 @@ export function HelpIcon({
 
   return (
     <FieldHelp content={content} title={title} trigger="hover" variant="tooltip">
-      <button
-        type="button"
-        className={`text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 ${className}`}
+      {/* Hover/focus trigger for the tooltip, not an action. */}
+      <span
+        tabIndex={0}
+        aria-label={title ?? 'Help'}
+        className={`inline-flex cursor-help text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 ${className}`}
       >
         <HelpCircle className={sizeClasses[size]} />
-      </button>
+      </span>
     </FieldHelp>
   );
 }

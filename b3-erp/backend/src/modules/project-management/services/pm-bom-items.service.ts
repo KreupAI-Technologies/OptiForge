@@ -47,12 +47,16 @@ export class PmBomItemsService {
   }
 
   async create(data: Partial<PmBomItemEntity>): Promise<PmBomItemEntity> {
-    await this.assertUnlocked(data.projectId);
+    // Resolve the effective project (a sub-component inherits its parent's)
+    // before checking the lock, so a parentId-only line can't slip into a
+    // locked BOM.
     if (data.parentId) {
       const parent = await this.findOne(data.parentId);
+      if (parent.locked) throw new ConflictException('The BOM is locked. Unlock it before changing lines.');
       data.projectId = data.projectId ?? parent.projectId;
       data.level = (parent.level ?? 0) + 1;
     }
+    await this.assertUnlocked(data.projectId);
     const row = this.repo.create({ companyId: companyOr(undefined, 'default'), ...data });
     return this.repo.save(row);
   }

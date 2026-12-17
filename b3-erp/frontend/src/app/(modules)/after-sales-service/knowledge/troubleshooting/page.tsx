@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
-import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
-import { Wrench, Search, AlertCircle, CheckCircle, Clock, Zap, Plus, Filter, ChevronDown, ChevronUp, Lightbulb, Target, BookOpen } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { Wrench, Search, AlertCircle, CheckCircle, Clock, Zap, Plus, ChevronDown, ChevronUp, Lightbulb, Target, BookOpen, ThumbsDown, Edit, Trash2 } from 'lucide-react';
+import { ModalWrapper } from '@/components/ui/ModalWrapper';
+import { useToast } from '@/hooks/use-toast';
+import { AfterSalesKnowledgeService, KbGuide, apiErrorMessage } from '@/services/after-sales-knowledge.service';
 
 interface TroubleshootingGuide {
   id: string;
@@ -17,65 +19,215 @@ interface TroubleshootingGuide {
   successRate: number; // percentage
   views: number;
   helpful: number;
+  unhelpful: number;
   createdDate: string;
   updatedDate: string;
   requiresService: boolean;
 }
 
-function mapTroubleshootingGuide(r: any): TroubleshootingGuide {
+function mapTroubleshootingGuide(r: KbGuide): TroubleshootingGuide {
   return {
-    id: String(r?.id ?? ''),
-    title: r?.title ?? '',
-    symptoms: Array.isArray(r?.symptoms) ? r.symptoms : (r?.symptom ? [r.symptom] : []),
-    causes: Array.isArray(r?.causes) ? r.causes : [],
-    solutions: Array.isArray(r?.solutions) ? r.solutions : (Array.isArray(r?.steps) ? r.steps : []),
-    difficulty: (r?.difficulty ?? 'medium') as TroubleshootingGuide['difficulty'],
-    timeEstimate: Number(r?.timeEstimate ?? r?.estimatedTime ?? 0) || 0,
-    category: r?.category ?? 'General',
-    relatedProducts: Array.isArray(r?.relatedProducts) ? r.relatedProducts : [],
-    successRate: Number(r?.successRate ?? 0),
-    views: Number(r?.views ?? 0),
-    helpful: Number(r?.helpful ?? 0),
-    createdDate: r?.createdDate ?? r?.createdAt ?? '',
-    updatedDate: r?.updatedDate ?? r?.updatedAt ?? '',
-    requiresService: Boolean(r?.requiresService),
+    id: r.id,
+    title: r.title,
+    symptoms: r.symptoms?.length ? r.symptoms : r.symptom ? [r.symptom] : [],
+    causes: r.causes ?? [],
+    solutions: r.steps ?? [],
+    difficulty: r.difficulty ?? 'medium',
+    timeEstimate: Number(r.timeEstimateMinutes ?? 0) || 0,
+    category: r.category ?? 'General',
+    relatedProducts: r.relatedProducts ?? [],
+    successRate: Number(r.successRate ?? 0),
+    views: Number(r.views ?? 0),
+    helpful: Number(r.helpful ?? 0),
+    unhelpful: Number(r.unhelpful ?? 0),
+    createdDate: r.createdAt,
+    updatedDate: r.updatedAt,
+    requiresService: Boolean(r.requiresService),
   };
 }
 
+interface GuideForm {
+  title: string;
+  category: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  timeEstimate: string;
+  symptoms: string;
+  causes: string;
+  steps: string;
+  relatedProducts: string;
+  requiresService: boolean;
+}
+
+const EMPTY_GUIDE: GuideForm = {
+  title: '',
+  category: 'Refrigeration',
+  difficulty: 'medium',
+  timeEstimate: '',
+  symptoms: '',
+  causes: '',
+  steps: '',
+  relatedProducts: '',
+  requiresService: false,
+};
+
+const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+
 export default function TroubleshootingPage() {
-  const [mockGuides, setMockGuides] = useState<TroubleshootingGuide[]>([]);
+  const { toast } = useToast();
+  const [guides, setGuides] = useState<TroubleshootingGuide[]>([]);
+  const [myVotes, setMyVotes] = useState<Record<string, boolean>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await AfterSalesPagesService.troubleshooting()) as any[];
-        if (!cancelled) setMockGuides(Array.isArray(raw) ? raw.map(mapTroubleshootingGuide) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load troubleshooting guides');
-          setMockGuides([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<GuideForm>(EMPTY_GUIDE);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'recent' | 'helpful' | 'views'>('helpful');
 
-  const categories = ['Refrigeration', 'Cooking', 'Laundry', 'Dishwashing', 'Technology'];
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      const [rows, votes] = await Promise.all([
+        AfterSalesKnowledgeService.listGuides(),
+        AfterSalesKnowledgeService.myGuideVotes().catch(() => ({})),
+      ]);
+      setGuides(rows.map(mapTroubleshootingGuide));
+      setMyVotes(votes);
+    } catch (err) {
+      setLoadError(apiErrorMessage(err, 'Failed to load troubleshooting guides'));
+      setGuides([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const patch = (id: string, changes: Partial<TroubleshootingGuide>) =>
+    setGuides((prev) => prev.map((g) => (g.id === id ? { ...g, ...changes } : g)));
+
+  const toggle = async (guide: TroubleshootingGuide) => {
+    if (expandedId === guide.id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(guide.id);
+    try {
+      const fresh = await AfterSalesKnowledgeService.viewGuide(guide.id);
+      patch(guide.id, { views: Number(fresh.views) });
+    } catch {
+      /* a missed view count is not worth interrupting the reader */
+    }
+  };
+
+  const handleVote = async (guide: TroubleshootingGuide, helpful: boolean) => {
+    setBusyId(guide.id);
+    try {
+      const res = await AfterSalesKnowledgeService.voteGuide(guide.id, helpful);
+      patch(guide.id, {
+        helpful: res.helpful,
+        unhelpful: res.unhelpful,
+        successRate: Number(res.successRate ?? guide.successRate),
+      });
+      setMyVotes((prev) => ({ ...prev, [guide.id]: res.myVote }));
+    } catch (err) {
+      toast({ title: 'Vote not recorded', description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleArchive = async (guide: TroubleshootingGuide) => {
+    if (!window.confirm(`Remove the guide "${guide.title}"?`)) return;
+    setBusyId(guide.id);
+    try {
+      await AfterSalesKnowledgeService.archiveGuide(guide.id);
+      setGuides((prev) => prev.filter((g) => g.id !== guide.id));
+      toast({ title: 'Guide removed' });
+    } catch (err) {
+      toast({ title: 'Could not remove the guide', description: apiErrorMessage(err), variant: 'destructive' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(EMPTY_GUIDE);
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const openEdit = (g: TroubleshootingGuide) => {
+    setEditingId(g.id);
+    setForm({
+      title: g.title,
+      category: g.category,
+      difficulty: g.difficulty,
+      timeEstimate: g.timeEstimate ? String(g.timeEstimate) : '',
+      symptoms: g.symptoms.join('\n'),
+      causes: g.causes.join('\n'),
+      steps: g.solutions.join('\n'),
+      relatedProducts: g.relatedProducts.join(', '),
+      requiresService: g.requiresService,
+    });
+    setFormError(null);
+    setFormOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const symptoms = lines(form.symptoms);
+    const steps = lines(form.steps);
+    if (form.title.trim().length < 3) return setFormError('The title needs at least 3 characters.');
+    if (!symptoms.length) return setFormError('List at least one symptom.');
+    if (!steps.length) return setFormError('List at least one solution step.');
+    const minutes = parseInt(form.timeEstimate, 10);
+    const body = {
+      title: form.title.trim(),
+      category: form.category.trim() || 'General',
+      difficulty: form.difficulty,
+      timeEstimateMinutes: Number.isFinite(minutes) && minutes >= 0 ? minutes : undefined,
+      symptoms,
+      causes: lines(form.causes),
+      steps,
+      relatedProducts: form.relatedProducts.split(',').map((p) => p.trim()).filter(Boolean),
+      requiresService: form.requiresService,
+    };
+    setSaving(true);
+    setFormError(null);
+    try {
+      if (editingId) {
+        const row = mapTroubleshootingGuide(await AfterSalesKnowledgeService.updateGuide(editingId, body));
+        patch(editingId, row);
+        toast({ title: 'Guide updated' });
+      } else {
+        const row = mapTroubleshootingGuide(await AfterSalesKnowledgeService.createGuide(body));
+        setGuides((prev) => [row, ...prev]);
+        toast({ title: 'Guide published' });
+      }
+      setFormOpen(false);
+    } catch (err) {
+      setFormError(apiErrorMessage(err, 'Could not save the guide'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const categories = Array.from(new Set(['Refrigeration', 'Cooking', 'Laundry', 'Dishwashing', 'Technology', ...guides.map((g) => g.category)])).sort();
   const difficulties = ['easy', 'medium', 'hard'];
 
   const filteredGuides = useMemo(() => {
-    let filtered = mockGuides.filter(guide => {
+    const filtered = guides.filter(guide => {
       const matchesSearch = guide.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         guide.symptoms.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()));
       const matchesCategory = selectedCategory === 'all' || guide.category === selectedCategory;
@@ -93,14 +245,14 @@ export default function TroubleshootingPage() {
     }
 
     return filtered;
-  }, [searchTerm, selectedCategory, selectedDifficulty, sortBy]);
+  }, [guides, searchTerm, selectedCategory, selectedDifficulty, sortBy]);
 
   const stats = {
-    total: mockGuides.length,
-    easy: mockGuides.filter(g => g.difficulty === 'easy').length,
-    medium: mockGuides.filter(g => g.difficulty === 'medium').length,
-    hard: mockGuides.filter(g => g.difficulty === 'hard').length,
-    avgSuccessRate: (mockGuides.reduce((sum, g) => sum + g.successRate, 0) / mockGuides.length).toFixed(0)
+    total: guides.length,
+    easy: guides.filter(g => g.difficulty === 'easy').length,
+    medium: guides.filter(g => g.difficulty === 'medium').length,
+    hard: guides.filter(g => g.difficulty === 'hard').length,
+    avgSuccessRate: guides.length ? (guides.reduce((sum, g) => sum + g.successRate, 0) / guides.length).toFixed(0) : '0'
   };
 
   const getDifficultyColor = (difficulty: string) => {
@@ -123,7 +275,10 @@ export default function TroubleshootingPage() {
           </h1>
           <p className="text-gray-600 mt-1">Diagnose and resolve common appliance issues</p>
         </div>
-        <button className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md">
+        <button
+          onClick={openCreate}
+          className="bg-emerald-600 text-white px-3 py-2 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-md"
+        >
           <Plus className="h-5 w-5" />
           New Guide
         </button>
@@ -206,7 +361,7 @@ export default function TroubleshootingPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <div>
               <label className="text-sm font-medium text-gray-700 mb-2 block">Category</label>
               <select
@@ -247,13 +402,6 @@ export default function TroubleshootingPage() {
                 <option value="recent">Recently Updated</option>
               </select>
             </div>
-
-            <div className="flex items-end">
-              <button className="w-full bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center justify-center gap-2">
-                <Filter className="h-4 w-4" />
-                Apply Filters
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -263,7 +411,7 @@ export default function TroubleshootingPage() {
         {filteredGuides.map((guide) => (
           <div key={guide.id} className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden">
             <button
-              onClick={() => setExpandedId(expandedId === guide.id ? null : guide.id)}
+              onClick={() => toggle(guide)}
               className="w-full px-3 py-2 flex items-start justify-between hover:bg-gray-50 transition-colors text-left"
             >
               <div className="flex-1">
@@ -358,12 +506,41 @@ export default function TroubleshootingPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-gray-200 flex items-center justify-between">
-                  <p className="text-sm text-gray-600">Was this helpful?</p>
+                <div className="pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-green-100 text-green-600 transition-colors text-sm font-medium">
+                    <button
+                      onClick={() => openEdit(guide)}
+                      className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-amber-100 text-amber-700 text-sm font-medium"
+                    >
+                      <Edit className="h-4 w-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleArchive(guide)}
+                      disabled={busyId === guide.id}
+                      className="flex items-center gap-1 px-3 py-2 rounded-lg hover:bg-red-100 text-red-600 text-sm font-medium"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Remove
+                    </button>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm text-gray-600">Was this helpful?</p>
+                    <button
+                      onClick={() => handleVote(guide, true)}
+                      disabled={busyId === guide.id}
+                      className={`flex items-center gap-1 px-3 py-2 rounded-lg text-green-600 transition-colors text-sm font-medium ${myVotes[guide.id] === true ? 'bg-green-100' : 'hover:bg-green-100'}`}
+                    >
                       <CheckCircle className="h-4 w-4" />
                       Yes ({guide.helpful})
+                    </button>
+                    <button
+                      onClick={() => handleVote(guide, false)}
+                      disabled={busyId === guide.id}
+                      className={`flex items-center gap-1 px-3 py-2 rounded-lg text-red-600 transition-colors text-sm font-medium ${myVotes[guide.id] === false ? 'bg-red-100' : 'hover:bg-red-100'}`}
+                    >
+                      <ThumbsDown className="h-4 w-4" />
+                      No ({guide.unhelpful})
                     </button>
                   </div>
                 </div>
@@ -372,7 +549,16 @@ export default function TroubleshootingPage() {
           </div>
         ))}
 
-        {filteredGuides.length === 0 && (
+        {isLoading && (
+          <div className="bg-white rounded-lg border border-gray-200 p-8 text-center text-gray-500 shadow-sm">Loading guides…</div>
+        )}
+        {loadError && !isLoading && (
+          <div className="bg-white rounded-lg border border-red-200 p-6 text-center shadow-sm">
+            <p className="text-red-700 font-medium mb-3">{loadError}</p>
+            <button onClick={load} className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium">Retry</button>
+          </div>
+        )}
+        {!isLoading && !loadError && filteredGuides.length === 0 && (
           <div className="bg-white rounded-lg border border-gray-200 p-12 text-center shadow-sm">
             <Wrench className="h-12 w-12 text-gray-300 mb-2" />
             <p className="text-gray-600 font-medium">No troubleshooting guides found</p>
@@ -380,6 +566,62 @@ export default function TroubleshootingPage() {
           </div>
         )}
       </div>
+      <ModalWrapper isOpen={formOpen} onClose={() => !saving && setFormOpen(false)} title={editingId ? 'Edit Guide' : 'New Troubleshooting Guide'} size="xl">
+        <form onSubmit={handleSave} className="space-y-3">
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Title *</label>
+            <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={300} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
+              <input list="guide-categories" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} maxLength={100} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+              <datalist id="guide-categories">
+                {categories.map((c) => <option key={c} value={c} />)}
+              </datalist>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Difficulty</label>
+              <select value={form.difficulty} onChange={(e) => setForm({ ...form, difficulty: e.target.value as GuideForm['difficulty'] })} className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 mb-1 block">Time estimate (min)</label>
+              <input type="number" min={0} value={form.timeEstimate} onChange={(e) => setForm({ ...form, timeEstimate: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Symptoms * (one per line)</label>
+            <textarea value={form.symptoms} onChange={(e) => setForm({ ...form, symptoms: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Possible causes (one per line)</label>
+            <textarea value={form.causes} onChange={(e) => setForm({ ...form, causes: e.target.value })} rows={3} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Solution steps * (one per line, in order)</label>
+            <textarea value={form.steps} onChange={(e) => setForm({ ...form, steps: e.target.value })} rows={4} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">Related products (comma separated)</label>
+            <input value={form.relatedProducts} onChange={(e) => setForm({ ...form, relatedProducts: e.target.value })} className="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+          </div>
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input type="checkbox" checked={form.requiresService} onChange={(e) => setForm({ ...form, requiresService: e.target.checked })} />
+            May need a service visit
+          </label>
+          {formError && <p className="text-sm text-red-600">{formError}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setFormOpen(false)} disabled={saving} className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button type="submit" disabled={saving} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-60">
+              {saving ? 'Saving…' : editingId ? 'Save changes' : 'Publish guide'}
+            </button>
+          </div>
+        </form>
+      </ModalWrapper>
     </div>
   );
 }

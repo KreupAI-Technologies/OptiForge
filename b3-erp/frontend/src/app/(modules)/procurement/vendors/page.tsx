@@ -254,7 +254,7 @@ export default function VendorManagementPage() {
                 </Link>
                 {/* Same vendor id in finance: one vendor master (GAP-23). */}
                 <Link
-                  href="/finance/payments/add"
+                  href={`/finance/payments/add?type=made&vendorId=${encodeURIComponent(vendor.id)}`}
                   className="text-sm text-gray-400 hover:text-white flex items-center gap-2"
                 >
                   <DollarSign className="w-4 h-4" />

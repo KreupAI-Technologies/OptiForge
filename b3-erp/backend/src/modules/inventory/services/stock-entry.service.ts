@@ -358,7 +358,32 @@ export class StockEntryService {
       });
     }
 
-    for (const { line, warehouseId } of moves.filter((m) => m.dir === 'IN')) {
+    const ins = moves.filter((m) => m.dir === 'IN');
+    // A repack (kit assembly / disassembly) turns the stock it issues into
+    // the stock it receives: lines received without a rate carry the value
+    // issued, shared by quantity, so the movement nets to nothing in the
+    // ledger.
+    const unpriced = ins.filter((m) => !(Number(m.line.rate) > 0));
+    if (entry.entryType === ('REPACK' as any) && valueOut > 0 && unpriced.length === ins.length) {
+      const totalQty = ins.reduce((s, m) => s + Number(m.line.quantity), 0);
+      let left = Math.round(valueOut * 100) / 100;
+      ins.forEach(({ line }, i) => {
+        const share =
+          i === ins.length - 1
+            ? left
+            : Math.round(((valueOut * Number(line.quantity)) / totalQty) * 100) / 100;
+        left = Math.round((left - share) * 100) / 100;
+        (line as any).rate = share / Number(line.quantity);
+      });
+      for (const { line } of ins) {
+        await tx.stockEntryLine.update({
+          where: { id: line.id },
+          data: { rate: line.rate, amount: Number(line.rate) * Number(line.quantity) },
+        });
+      }
+    }
+
+    for (const { line, warehouseId } of ins) {
       const balances: any[] = await tx.$queryRaw`
         SELECT * FROM "stock_balances"
         WHERE "itemId" = ${line.itemId} AND "warehouseId" = ${warehouseId}

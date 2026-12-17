@@ -9,6 +9,7 @@ import { Project, ProjectStatus } from '../../project/entities/project.entity';
 import { Invoice, InvoiceStatus } from '../../finance/entities/invoice.entity';
 import { ToolDeployment, ToolDeploymentStatus } from '../entities/tool-deployment.entity';
 import { HandoverChecklistStep, HandoverStepStatus } from '../entities/handover-checklist-step.entity';
+import { seedHandoverChecklist } from './logistics-installation.service';
 
 export interface ClosureOpenItem {
     key: 'installation' | 'snags' | 'tasks' | 'billing' | 'tools';
@@ -148,6 +149,9 @@ export class ProjectClosureService {
 
     private async completeSteps(projectId: string, titles: string[], notes: string) {
         if (!this.stepRepository) return;
+        // The checklist is seeded lazily on first read; make sure it exists, or
+        // these completions would be lost and the steps later seeded as pending.
+        await seedHandoverChecklist(this.stepRepository.manager, projectId);
         const steps = await this.stepRepository.find({ where: { projectId, title: In(titles) } });
         for (const step of steps) {
             if (step.status === HandoverStepStatus.COMPLETED) continue;

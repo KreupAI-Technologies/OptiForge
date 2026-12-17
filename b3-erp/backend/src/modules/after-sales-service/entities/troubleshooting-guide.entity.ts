@@ -25,8 +25,27 @@ export class TroubleshootingGuide {
   @Column({ type: 'text', nullable: true })
   symptom: string;
 
+  /** Solution steps, in order. */
   @Column({ type: 'jsonb', nullable: true })
-  steps: any[];
+  steps: string[];
+
+  @Column({ type: 'jsonb', nullable: true })
+  symptoms: string[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  causes: string[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  relatedProducts: string[] | null;
+
+  @Column({ type: 'int', nullable: true })
+  timeEstimateMinutes: number | null;
+
+  @Column({ default: false })
+  requiresService: boolean;
+
+  @Column({ type: 'int', default: 0 })
+  unhelpful: number;
 
   @Column({ type: 'int', default: 0 })
   views: number;

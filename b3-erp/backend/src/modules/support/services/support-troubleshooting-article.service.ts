@@ -38,6 +38,20 @@ export class SupportTroubleshootingArticleService {
     return this.repo.save(found);
   }
 
+  /** Counts one read of the record. */
+  async recordView(id: string) {
+    await this.findOne(id);
+    await this.repo.increment({ id }, 'views', 1);
+    return this.findOne(id);
+  }
+
+  /** Counts one "was this helpful?" answer. */
+  async recordFeedback(id: string, helpful: boolean) {
+    await this.findOne(id);
+    await this.repo.increment({ id }, helpful ? 'helpful' : 'notHelpful', 1);
+    return this.findOne(id);
+  }
+
   async remove(id: string): Promise<void> {
     const found = await this.findOne(id);
     await this.repo.remove(found);

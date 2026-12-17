@@ -13,10 +13,14 @@ import {
 import { LeadsService, LeadFilterDto } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadDto } from './dto/update-lead.dto';
+import { ActivityRecordService } from './services/activity-record.service';
 
 @Controller('crm/leads')
 export class LeadsController {
-  constructor(private readonly leadsService: LeadsService) { }
+  constructor(
+    private readonly leadsService: LeadsService,
+    private readonly activities: ActivityRecordService,
+  ) { }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -69,6 +73,13 @@ export class LeadsController {
     const lead = await this.leadsService.findOne(id);
     await this.leadsService.autoAssignLead(lead);
     return this.leadsService.update(id, lead as any);
+  }
+
+  /** Calls, emails, meetings, tasks and notes logged against the lead. */
+  @Get(':id/activities')
+  async getActivities(@Param('id') id: string) {
+    await this.leadsService.findOne(id);
+    return this.activities.timelineFor('lead', id);
   }
 
   @Get(':id')

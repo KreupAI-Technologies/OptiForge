@@ -67,7 +67,7 @@ export const pmDocumentApprovals = {
     const { data } = await apiClient.get('/project-management/document-approvals');
     return Array.isArray(data) ? data : [];
   },
-  async request(input: RequestApprovalInput): Promise<DocumentApproval> {
+  async request(input: RequestApprovalInput): Promise<DocumentApproval & { emailSent?: boolean }> {
     const { data } = await apiClient.post('/project-management/document-approvals/request', input);
     return data;
   },
@@ -326,11 +326,18 @@ export interface ProjectRequisition {
 
 /** Items the project still needs: stock shortfall of its released BOM, else its BOM lines. */
 export async function requisitionCandidates(projectId: string): Promise<RequisitionCandidate[]> {
-  const short = await apiClient
-    .get(`/api/procurement/pr-shortfall-items/${projectId}`)
-    .then((r) => (Array.isArray(r.data) ? r.data : Array.isArray(r.data?.data) ? r.data.data : []))
-    .catch(() => []);
-  if (short.length) {
+  // null: the shortfall could not be computed (no released BOM, or the call
+  // failed). An empty list with a BOM means stock covers everything, so
+  // nothing should be requisitioned.
+  const short: any[] | null = await apiClient
+    .get(`/api/procurement/pr-shortfall-items/${projectId}/summary`)
+    .then((r) => {
+      const body = r.data?.hasBom !== undefined ? r.data : r.data?.data;
+      if (!body?.hasBom) return null;
+      return Array.isArray(body.items) ? body.items : [];
+    })
+    .catch(() => null);
+  if (short) {
     return short.map((s: any) => ({
       key: String(s.id),
       itemId: String(s.itemId),

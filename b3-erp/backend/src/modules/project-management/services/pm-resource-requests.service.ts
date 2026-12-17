@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { PmResourceRequest } from '../entities/pm-resource-request.entity';
 import { PmResourceAllocationEntity } from '../entities/pm-resource-allocation.entity';
 import {
@@ -78,25 +78,41 @@ export class PmResourceRequestsService {
     return row;
   }
 
-  private async pending(id: string, what: string): Promise<PmResourceRequest> {
-    const row = await this.findOne(id);
-    if (row.status !== 'pending') {
-      throw new BadRequestException(`Only a pending request can be ${what} (this one is ${row.status})`);
-    }
-    return row;
+  /**
+   * Runs fn on the request read under a row write lock and checked to be
+   * pending, inside one transaction. Every state transition (edit, approve,
+   * reject, withdraw) goes through here, so they serialize: a second approval
+   * or a racing rejection sees the committed status and is refused.
+   */
+  private withPending<T>(
+    id: string,
+    what: string,
+    fn: (row: PmResourceRequest, em: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    return this.repo.manager.transaction(async (em) => {
+      const row = await em
+        .getRepository(PmResourceRequest)
+        .findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!row) throw new NotFoundException(`Resource request ${id} not found`);
+      if (row.status !== 'pending') {
+        throw new BadRequestException(`Only a pending request can be ${what} (this one is ${row.status})`);
+      }
+      return fn(row, em);
+    });
   }
 
   async update(id: string, dto: UpdatePmResourceRequestDto): Promise<PmResourceRequest> {
-    const row = await this.pending(id, 'edited');
-    Object.assign(row, this.clean(dto));
-    return this.repo.save(row);
+    const data = this.clean(dto);
+    return this.withPending(id, 'edited', (row, em) => {
+      Object.assign(row, data);
+      return em.save(row);
+    });
   }
 
   /** Approve: assign a named resource and create the allocation, in one transaction. */
   async approve(id: string, dto: ApprovePmResourceRequestDto): Promise<PmResourceRequest> {
-    const row = await this.pending(id, 'approved');
-    assertNotOwnRecord({ requestedBy: row.requestedBy });
-    return this.repo.manager.transaction(async (em) => {
+    return this.withPending(id, 'approved', async (row, em) => {
+      assertNotOwnRecord({ requestedBy: row.requestedBy });
       const allocation = await em.save(
         em.create(PmResourceAllocationEntity, {
           companyId: row.companyId,
@@ -127,18 +143,20 @@ export class PmResourceRequestsService {
   }
 
   async reject(id: string, reason: string): Promise<PmResourceRequest> {
-    const row = await this.pending(id, 'rejected');
-    Object.assign(row, {
-      status: 'rejected',
-      rejectedBy: actor(),
-      rejectedAt: new Date(),
-      rejectionReason: reason.trim(),
+    return this.withPending(id, 'rejected', (row, em) => {
+      Object.assign(row, {
+        status: 'rejected',
+        rejectedBy: actor(),
+        rejectedAt: new Date(),
+        rejectionReason: reason.trim(),
+      });
+      return em.save(row);
     });
-    return this.repo.save(row);
   }
 
   async remove(id: string): Promise<void> {
-    const row = await this.pending(id, 'withdrawn');
-    await this.repo.remove(row);
+    await this.withPending(id, 'withdrawn', async (row, em) => {
+      await em.remove(row);
+    });
   }
 }

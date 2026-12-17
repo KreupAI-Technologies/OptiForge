@@ -81,14 +81,17 @@ export function ProjectGantt({ projectId }: { projectId: string }) {
     });
   }, [visible, collapsed]);
 
+  // load() clears the error once the GET succeeds, so a rejected change (a
+  // cyclic dependency, say) is re-shown after the refresh.
   const persist = async (fn: () => Promise<unknown>) => {
+    let failure: string | null = null;
     try {
       await fn();
-      setError(null);
     } catch (e) {
-      setError(apiError(e, 'Save failed'));
+      failure = apiError(e, 'Save failed');
     }
     await load();
+    if (failure) setError(failure);
   };
 
   const onDateChange = (task: Task) =>

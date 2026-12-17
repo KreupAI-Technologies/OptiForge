@@ -87,8 +87,15 @@ export default function ConflictResolutionPage() {
       const person = people.find((p) => p.name === reassignTo);
       await pmPlanningService.updateAllocation(second.id, { resourceName: reassignTo.trim(), resourceId: person?.id ?? '' });
     });
+  // A cumulative conflict has three or more allocations: acknowledge every pair.
   const ignore = (c: ResourceConflict) =>
-    run(() => pmPlanningService.acknowledgeConflict(c.allocations[0].id, c.allocations[1].id));
+    run(async () => {
+      for (let i = 0; i < c.allocations.length; i++) {
+        for (let j = i + 1; j < c.allocations.length; j++) {
+          await pmPlanningService.acknowledgeConflict(c.allocations[i].id, c.allocations[j].id);
+        }
+      }
+    });
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">

@@ -1,12 +1,42 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { In, Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { nextDocumentNumberPrisma } from '../../../common/numbering';
+import { Item } from '../../core/entities/item.entity';
+import { Warehouse } from '../entities/warehouse.entity';
+import { StockEntryType } from '../entities/stock-entry.entity';
+import { StockEntryService } from './stock-entry.service';
+
+interface KitComponentLine {
+  itemCode: string;
+  itemName?: string;
+  quantity: number;
+  uom?: string;
+}
 
 const COMPANY = 'default-company-id';
 
 @Injectable()
 export class KittingService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly stockEntries: StockEntryService,
+    @InjectRepository(Item) private readonly items: Repository<Item>,
+    @InjectRepository(Warehouse) private readonly warehouses: Repository<Warehouse>,
+  ) {}
+
+  /** The item master row for an output item picked by id or code. */
+  private async outputItem(data: any): Promise<Record<string, string | null> | undefined> {
+    if (data.outputItemId === undefined && data.outputItemCode === undefined) return undefined;
+    const key = data.outputItemId || data.outputItemCode;
+    if (!key) return { outputItemId: null, outputItemCode: null, outputItemName: null };
+    const item = await this.items.findOne({
+      where: data.outputItemId ? { id: data.outputItemId } : { itemCode: data.outputItemCode },
+    });
+    if (!item) throw new BadRequestException(`Output item ${key} is not in the item master`);
+    return { outputItemId: item.id, outputItemCode: item.itemCode, outputItemName: item.itemName };
+  }
 
   // ---- Kits ----
   async findAllKits(filters?: { status?: string; search?: string }) {
@@ -44,6 +74,7 @@ export class KittingService {
         componentCount: data.componentCount ?? (Array.isArray(components) ? components.length : 0),
         outputQuantity: data.outputQuantity ?? 1,
         outputUOM: data.outputUOM ?? null,
+        ...((await this.outputItem(data)) ?? {}),
         status: data.status ?? 'active',
         createdBy: data.createdBy ?? null,
         companyId: COMPANY,
@@ -63,6 +94,7 @@ export class KittingService {
         componentCount: data.componentCount,
         outputQuantity: data.outputQuantity,
         outputUOM: data.outputUOM,
+        ...((await this.outputItem(data)) ?? {}),
         status: data.status,
       },
     });
@@ -147,8 +179,15 @@ export class KittingService {
   /**
    * Moves an order through its lifecycle: pending -> in-progress (start /
    * approve) -> completed, with on-hold and cancelled on the side.
-   * Completing a kitting order records the quantity done; an assembly also
-   * counts towards the kit's assembly history.
+   *
+   * Completing moves stock in the order's warehouse through one posted
+   * Repack stock entry: an assembly issues the kit's components (per kit x
+   * quantity done) and receives the kit's output item; a disassembly does
+   * the reverse. The received stock carries the value issued. The order is
+   * claimed (status completed) in a conditional update first, so two
+   * completions can't both move stock, and the stock entry is keyed to the
+   * order, so a retried completion posts it once; a failed post puts the
+   * order back to in-progress.
    */
   async transitionOrder(id: string, action: KittingAction, quantityDone?: number) {
     const order = await this.findOrder(id);
@@ -158,11 +197,11 @@ export class KittingService {
       complete: ['in-progress'],
       cancel: ['pending', 'in-progress', 'on-hold'],
     };
-    if (!allowed[action].includes(order.status)) {
-      throw new BadRequestException(
-        `Order ${order.orderNumber} is ${order.status} and cannot be ${{ start: 'started', hold: 'put on hold', complete: 'completed', cancel: 'cancelled' }[action]}`,
+    const refuse = (status: string) =>
+      new BadRequestException(
+        `Order ${order.orderNumber} is ${status} and cannot be ${{ start: 'started', hold: 'put on hold', complete: 'completed', cancel: 'cancelled' }[action]}`,
       );
-    }
+    if (!allowed[action].includes(order.status)) throw refuse(order.status);
     const now = new Date();
     const data: Record<string, unknown> = {
       status: { start: 'in-progress', hold: 'on-hold', complete: 'completed', cancel: 'cancelled' }[
@@ -170,25 +209,117 @@ export class KittingService {
       ],
     };
     if (action === 'start' && !order.startDate) data.startDate = now;
-    if (action === 'complete') {
-      const done = quantityDone ?? order.quantityOrdered;
-      if (done <= 0 || done > order.quantityOrdered) {
-        throw new BadRequestException(
-          `Quantity done must be between 0 and ${order.quantityOrdered}`,
-        );
-      }
-      data.quantityDone = done;
-      data.completionDate = now;
+    if (action !== 'complete') {
+      return this.prisma.kittingOrder.update({ where: { id }, data });
     }
-    const updated = await this.prisma.kittingOrder.update({ where: { id }, data });
-    if (action === 'complete' && order.orderType === 'assembly' && order.kitNumber) {
-      await this.prisma.inventoryKit.updateMany({
-        where: { kitNumber: order.kitNumber },
-        data: { assemblyCount: { increment: 1 }, lastAssembled: now },
+
+    const done = quantityDone ?? order.quantityOrdered;
+    if (!(done > 0) || done > order.quantityOrdered) {
+      throw new BadRequestException(`Quantity done must be between 0 and ${order.quantityOrdered}`);
+    }
+    // Work out the movement before claiming, so a bad kit leaves the order as is.
+    const plan = await this.stockPlan(order, done);
+
+    const claimed = await this.prisma.kittingOrder.updateMany({
+      where: { id, status: 'in-progress' },
+      data: { status: 'completed', quantityDone: done, completionDate: now },
+    });
+    if (!claimed.count) throw refuse((await this.findOrder(id)).status);
+    try {
+      const entry = await this.stockEntries.postForSource({
+        entryType: StockEntryType.REPACK,
+        postingDate: now.toISOString().slice(0, 10),
+        referenceType: 'Kitting Order',
+        referenceId: order.id,
+        referenceNumber: order.orderNumber,
+        fromWarehouseId: plan.warehouseId,
+        toWarehouseId: plan.warehouseId,
+        remarks: `${order.orderType === 'disassembly' ? 'Disassembly' : 'Assembly'} of ${done} x kit ${order.kitNumber}`,
+        lines: [
+          ...plan.issue.map((l) => ({ ...l, rate: 0, fromLocationId: plan.warehouseId })),
+          ...plan.receive.map((l) => ({ ...l, rate: 0, toLocationId: plan.warehouseId })),
+        ],
+      } as any);
+      const updated = await this.prisma.kittingOrder.update({
+        where: { id },
+        data: { stockEntryId: entry.id },
       });
+      if (order.orderType === 'assembly') {
+        await this.prisma.inventoryKit.updateMany({
+          where: { kitNumber: order.kitNumber! },
+          data: { assemblyCount: { increment: 1 }, lastAssembled: now },
+        });
+      }
+      return updated;
+    } catch (err) {
+      await this.prisma.kittingOrder.updateMany({
+        where: { id, status: 'completed', stockEntryId: null },
+        data: { status: 'in-progress', quantityDone: order.quantityDone, completionDate: null },
+      });
+      throw err;
     }
-    return updated;
+  }
+
+  /**
+   * The lines a completion issues and receives, with item ids from the item
+   * master, and the order's warehouse (by id, code or name).
+   */
+  private async stockPlan(order: { kitNumber: string | null; orderType: string; warehouse: string | null }, done: number) {
+    if (!order.kitNumber) throw new BadRequestException('The order has no kit');
+    const kit = await this.prisma.inventoryKit.findFirst({ where: { kitNumber: order.kitNumber } });
+    if (!kit) throw new BadRequestException(`Kit ${order.kitNumber} not found`);
+    if (!kit.outputItemId) {
+      throw new BadRequestException(
+        `Kit ${kit.kitNumber} has no output item; set the item it makes before completing an order`,
+      );
+    }
+    const components = ((kit.components as unknown as KitComponentLine[]) ?? []).filter(
+      (c) => c?.itemCode && Number(c.quantity) > 0,
+    );
+    if (!components.length) throw new BadRequestException(`Kit ${kit.kitNumber} has no components`);
+    if (!order.warehouse) throw new BadRequestException('Set the warehouse the kit is made in');
+    const wh = order.warehouse.trim();
+    const warehouse = await this.warehouses.findOne({
+      where: [...(isUuid(wh) ? [{ id: wh }] : []), { warehouseCode: wh }, { warehouseName: wh }],
+    });
+    if (!warehouse) throw new BadRequestException(`Warehouse ${wh} not found`);
+
+    const codes = [...new Set(components.map((c) => c.itemCode))];
+    const found = await this.items.find({ where: { itemCode: In(codes) } });
+    const byCode = new Map(found.map((i) => [i.itemCode, i]));
+    const missing = codes.filter((c) => !byCode.has(c));
+    if (missing.length) {
+      throw new BadRequestException(`Not in the item master: ${missing.join(', ')}`);
+    }
+    // A kit's component quantities make outputQuantity units of the kit.
+    const runs = done;
+    const componentLines = components.map((c) => {
+      const item = byCode.get(c.itemCode)!;
+      return {
+        itemId: item.id,
+        itemCode: item.itemCode,
+        itemName: item.itemName,
+        quantity: Number(c.quantity) * runs,
+        uom: c.uom || item.baseUOM || 'Nos',
+      };
+    });
+    const outputLine = {
+      itemId: kit.outputItemId,
+      itemCode: kit.outputItemCode ?? kit.outputItemId,
+      itemName: kit.outputItemName ?? kit.kitName,
+      quantity: Number(kit.outputQuantity || 1) * runs,
+      uom: kit.outputUOM || 'Nos',
+    };
+    const assembly = order.orderType !== 'disassembly';
+    return {
+      warehouseId: warehouse.id,
+      issue: assembly ? componentLines : [outputLine],
+      receive: assembly ? [outputLine] : componentLines,
+    };
   }
 }
+
+const isUuid = (s: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 
 export type KittingAction = 'start' | 'hold' | 'complete' | 'cancel';

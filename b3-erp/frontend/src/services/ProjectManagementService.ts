@@ -1874,6 +1874,12 @@ class ProjectManagementService {
         return response.data;
     }
 
+    /** Every recorded skill set (one row per resource: { resourceId, resourceName, skills }). */
+    async listResourceSkills(): Promise<Array<{ resourceId: string; resourceName?: string; skills: string[] }>> {
+        const res = await apiClient.get<any[]>('/project-resource-skills');
+        return ProjectManagementService.unwrapArray(res);
+    }
+
     async getResourceSkills(resourceId: string): Promise<any> {
         const response = await apiClient.get<any>(`/project-resource-skills/${encodeURIComponent(resourceId)}`);
         return response.data;

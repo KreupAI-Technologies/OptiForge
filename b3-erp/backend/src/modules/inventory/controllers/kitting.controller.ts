@@ -1,6 +1,17 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { PartialType } from '@nestjs/mapped-types';
 import { Type } from 'class-transformer';
-import { IsIn, IsNumber, IsOptional, Min } from 'class-validator';
+import {
+  IsArray,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+  ValidateNested,
+} from 'class-validator';
 import { KittingAction, KittingService } from '../services/kitting.service';
 
 export class KittingTransitionDto {
@@ -13,6 +24,86 @@ export class KittingTransitionDto {
   @Min(0)
   quantityDone?: number;
 }
+
+export class KitComponentDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  itemCode: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  itemName?: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  quantity: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  uom?: string;
+}
+
+export class CreateKitDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  kitNumber?: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  kitName: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  category?: string;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => KitComponentDto)
+  components?: KitComponentDto[];
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  componentCount?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  outputQuantity?: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  outputUOM?: string;
+
+  /** The item the kit makes (items.id); or give its code. Empty clears it. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(36)
+  outputItemId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  outputItemCode?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  status?: string;
+}
+
+export class UpdateKitDto extends PartialType(CreateKitDto) {}
 
 @Controller('inventory/kitting')
 export class KittingController {
@@ -30,12 +121,12 @@ export class KittingController {
   }
 
   @Post('kits')
-  createKit(@Body() body: any) {
+  createKit(@Body() body: CreateKitDto) {
     return this.kittingService.createKit(body);
   }
 
   @Put('kits/:id')
-  updateKit(@Param('id') id: string, @Body() body: any) {
+  updateKit(@Param('id') id: string, @Body() body: UpdateKitDto) {
     return this.kittingService.updateKit(id, body);
   }
 

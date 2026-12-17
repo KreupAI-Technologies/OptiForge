@@ -328,6 +328,22 @@ export class PurchaseInvoiceService {
   }
 
   private async applyMatch(manager: EntityManager, invoice: PurchaseInvoice) {
+    if (invoice.purchaseReturnId) {
+      // A debit note for a purchase return is priced from the return itself:
+      // there is no order quantity to match it against.
+      invoice.matchingStatus = MatchingStatus.NOT_MATCHED;
+      invoice.isMatched = true;
+      invoice.matchedAt = new Date();
+      invoice.matchedBy = this.actor().name;
+      invoice.matchingDetails = [];
+      invoice.matchingExceptions = [];
+      invoice.status = PurchaseInvoiceStatus.MATCHED;
+      const saved = await manager.save(invoice);
+      return {
+        invoice: this.mapToResponse(saved),
+        matchingDetails: { matched: true, isMatched: true, matchingStatus: saved.matchingStatus, details: [], exceptions: [] },
+      };
+    }
     const result = await this.match(manager, invoice);
     invoice.matchingStatus = result.status;
     invoice.isMatched = result.matched;
@@ -545,6 +561,17 @@ export class PurchaseInvoiceService {
         lines: await this.postingLines(manager, invoice),
         postedBy: actor,
       });
+      const owed = Math.round((n(invoice.totalAmount) - n(invoice.tdsAmount) - n(invoice.paidAmount)) * 100) / 100;
+      let balanceAmount = owed;
+      if (invoice.invoiceType === InvoiceType.DEBIT_NOTE) {
+        // A debit note is owed by the supplier: applied to the invoice it is
+        // against (up to that invoice's balance); what is left stays as a
+        // credit with the supplier (a negative balance).
+        const applied = invoice.againstInvoiceId
+          ? await this.applyDebitNote(manager, invoice, owed)
+          : 0;
+        balanceAmount = -Math.round((owed - applied) * 100) / 100 || 0;
+      }
       await manager.update(
         PurchaseInvoice,
         { id },
@@ -556,11 +583,50 @@ export class PurchaseInvoiceService {
           journalEntryNumber: journal.journalNumber,
           status: PurchaseInvoiceStatus.POSTED,
           // What is owed to the supplier: the total less TDS withheld, less anything paid.
-          balanceAmount: Math.round((n(invoice.totalAmount) - n(invoice.tdsAmount) - n(invoice.paidAmount)) * 100) / 100,
+          balanceAmount,
         },
       );
     });
     return this.findOne(id);
+  }
+
+  /**
+   * Reduces the balance of the invoice a posted debit note is against, by the
+   * note's amount up to what is still owed on it. Returns the amount applied.
+   */
+  private async applyDebitNote(
+    manager: EntityManager,
+    note: PurchaseInvoice,
+    amount: number,
+  ): Promise<number> {
+    const target = await manager.findOne(PurchaseInvoice, {
+      where: { id: note.againstInvoiceId! },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (
+      !target ||
+      !target.isPostedToAccounting ||
+      target.vendorId !== note.vendorId ||
+      target.invoiceType === InvoiceType.DEBIT_NOTE ||
+      [PurchaseInvoiceStatus.CANCELLED, PurchaseInvoiceStatus.REJECTED].includes(target.status)
+    ) {
+      return 0;
+    }
+    const r2 = (v: number) => Math.round(v * 100) / 100;
+    const open = Math.max(0, n(target.balanceAmount));
+    const applied = r2(Math.min(open, Math.max(0, amount)));
+    if (applied <= 0) return 0;
+    const balance = r2(open - applied);
+    await manager.update(
+      PurchaseInvoice,
+      { id: target.id },
+      {
+        debitNoteAmount: r2(n(target.debitNoteAmount) + applied),
+        balanceAmount: balance,
+        ...(balance === 0 ? { status: PurchaseInvoiceStatus.PAID } : {}),
+      },
+    );
+    return applied;
   }
 
   async postingLines(manager: EntityManager, invoice: PurchaseInvoice): Promise<PostingLine[]> {
@@ -591,7 +657,11 @@ export class PurchaseInvoiceService {
       : [];
     const received = receipts.reduce((sum, j) => sum + n(j.totalDebit), 0);
 
-    const goods: PostingLine[] = receipts.length
+    const goods: PostingLine[] = invoice.purchaseReturnId
+      ? // A debit note for returned goods: they leave at cost through
+        // PURCHASE_RETURNS (the stock entry credits inventory against it).
+        [{ key: PostingKey.PURCHASE_RETURNS, debit: taxable, description: 'Goods returned to the supplier' }]
+      : receipts.length
       ? [
           {
             key: PostingKey.GRNI,
@@ -690,6 +760,10 @@ export class PurchaseInvoiceService {
       rejectionReason: invoice.rejectionReason,
       journalEntryNumber: invoice.journalEntryNumber,
       createdBy: invoice.createdBy,
+      invoiceType: invoice.invoiceType,
+      debitNoteAmount: Number(invoice.debitNoteAmount ?? 0),
+      purchaseReturnId: invoice.purchaseReturnId ?? null,
+      againstInvoiceId: invoice.againstInvoiceId ?? null,
     };
   }
 }

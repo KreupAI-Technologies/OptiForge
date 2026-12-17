@@ -92,13 +92,13 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
 
   const [showTriggerConfig, setShowTriggerConfig] = useState(false);
   const [showActionConfig, setShowActionConfig] = useState<string | null>(null);
+  const [showActionPicker, setShowActionPicker] = useState(false);
 
   const triggerTypes = [
     { value: 'record_created', label: 'Record Created', icon: Plus },
     { value: 'record_updated', label: 'Record Updated', icon: Edit },
     { value: 'field_changed', label: 'Field Changed', icon: AlertCircle },
-    { value: 'time_based', label: 'Time-Based', icon: Clock },
-    { value: 'manual', label: 'Manual', icon: Play },
+    { value: 'manual', label: 'Manual (Run now)', icon: Play },
   ];
 
   const actionTypes = [
@@ -106,9 +106,7 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
     { value: 'create_task', label: 'Create Task', icon: CheckCircle },
     { value: 'assign_user', label: 'Assign to User', icon: UserPlus },
     { value: 'update_field', label: 'Update Field', icon: Edit },
-    { value: 'notify', label: 'Send Notification', icon: Bell },
     { value: 'add_tag', label: 'Add Tag', icon: Tag },
-    { value: 'webhook', label: 'Call Webhook', icon: Zap },
   ];
 
   const conditionOperators = [
@@ -162,7 +160,11 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
         },
       ],
     });
+    setShowActionPicker(false);
   };
+
+  const setActionConfig = (action: WorkflowAction, key: string, value: unknown) =>
+    handleUpdateAction(action.id, { config: { ...action.config, [key]: value } });
 
   const handleUpdateAction = (id: string, updates: Partial<WorkflowAction>) => {
     setWorkflow({
@@ -240,6 +242,16 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
           >
             {workflow.status.toUpperCase()}
           </span>
+          <select
+            value={workflow.status}
+            onChange={(e) => setWorkflow({ ...workflow, status: e.target.value as Workflow['status'] })}
+            aria-label="Workflow status"
+            className="px-2 py-1 border border-gray-300 rounded text-xs"
+          >
+            <option value="draft">Draft</option>
+            <option value="active">Active (runs automatically)</option>
+            <option value="inactive">Inactive</option>
+          </select>
           {workflow.runCount !== undefined && (
             <span className="text-xs text-gray-600">Executed {workflow.runCount} times</span>
           )}
@@ -304,6 +316,23 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                       </button>
                     ))}
                   </div>
+                  {workflow.trigger.type === 'field_changed' && (
+                    <label className="block mt-3 text-sm text-gray-700">
+                      Field
+                      <select
+                        value={workflow.trigger.config?.field ?? ''}
+                        onChange={(e) =>
+                          setWorkflow({ ...workflow, trigger: { type: 'field_changed', config: { field: e.target.value } } })
+                        }
+                        className="mt-1 w-full px-3 py-2 border border-blue-200 rounded-lg text-sm"
+                      >
+                        <option value="">Any field</option>
+                        {availableFields.map((f) => (
+                          <option key={f.name} value={f.name}>{f.label}</option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                 </div>
               )}
             </div>
@@ -432,12 +461,6 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
 
                   return (
                     <div key={action.id}>
-                      {index > 0 && action.delay && (
-                        <div className="flex items-center space-x-2 my-2 ml-6">
-                          <Clock className="h-4 w-4 text-gray-400" />
-                          <span className="text-xs text-gray-600">Wait {action.delay} minutes</span>
-                        </div>
-                      )}
 
                       <div className="bg-green-50 rounded-lg border border-green-200 p-3">
                         <div className="flex items-center justify-between mb-3">
@@ -470,28 +493,69 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
 
                         {showActionConfig === action.id && (
                           <div className="pt-3 border-t border-green-200 space-y-3">
-                            {/* Action-specific configuration */}
+                            {/* Action-specific configuration. {{field}} is replaced with the lead's value. */}
                             {action.type === 'send_email' && (
                               <>
                                 <input
                                   type="text"
-                                  placeholder="To: email@example.com"
+                                  value={action.config.to ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'to', e.target.value)}
+                                  placeholder="To (blank: the lead's {{email}})"
                                   className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
                                 />
                                 <input
                                   type="text"
+                                  value={action.config.subject ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'subject', e.target.value)}
                                   placeholder="Subject"
                                   className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
                                 />
                                 <textarea
-                                  placeholder="Email body..."
+                                  value={action.config.body ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'body', e.target.value)}
+                                  placeholder="Email body, e.g. Hi {{firstName}}, ..."
                                   className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm resize-none"
                                   rows={3}
                                 />
                               </>
                             )}
+                            {action.type === 'create_task' && (
+                              <>
+                                <input
+                                  type="text"
+                                  value={action.config.subject ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'subject', e.target.value)}
+                                  placeholder="Task subject, e.g. Call {{firstName}} {{lastName}}"
+                                  className="w-full px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                />
+                                <div className="flex gap-2">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={action.config.dueInDays ?? ''}
+                                    onChange={(e) => setActionConfig(action, 'dueInDays', e.target.value === '' ? undefined : Number(e.target.value))}
+                                    placeholder="Due in days"
+                                    className="w-32 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                  />
+                                  <select
+                                    value={action.config.assignee ?? ''}
+                                    onChange={(e) => setActionConfig(action, 'assignee', e.target.value)}
+                                    className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                  >
+                                    <option value="">Lead owner</option>
+                                    {availableUsers.map((user) => (
+                                      <option key={user.id} value={user.name}>{user.name}</option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </>
+                            )}
                             {action.type === 'assign_user' && (
-                              <select className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
+                              <select
+                                value={action.config.user ?? ''}
+                                onChange={(e) => setActionConfig(action, 'user', e.target.value)}
+                                className="w-full px-3 py-2 border border-green-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
+                              >
                                 <option value="">Select user...</option>
                                 {availableUsers.map((user) => (
                                   <option key={user.id} value={user.id}>
@@ -500,20 +564,36 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
                                 ))}
                               </select>
                             )}
-                            <div className="flex items-center space-x-2">
-                              <label className="text-xs text-gray-600">Delay (minutes):</label>
+                            {action.type === 'update_field' && (
+                              <div className="flex gap-2">
+                                <select
+                                  value={action.config.field ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'field', e.target.value)}
+                                  className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                >
+                                  <option value="">Select field...</option>
+                                  {availableFields.map((f) => (
+                                    <option key={f.name} value={f.name}>{f.label}</option>
+                                  ))}
+                                </select>
+                                <input
+                                  type="text"
+                                  value={action.config.value ?? ''}
+                                  onChange={(e) => setActionConfig(action, 'value', e.target.value)}
+                                  placeholder="New value"
+                                  className="flex-1 px-3 py-2 border border-green-200 rounded-lg text-sm"
+                                />
+                              </div>
+                            )}
+                            {action.type === 'add_tag' && (
                               <input
-                                type="number"
-                                min="0"
-                                value={action.delay || 0}
-                                onChange={(e) =>
-                                  handleUpdateAction(action.id, {
-                                    delay: parseInt(e.target.value) || 0,
-                                  })
-                                }
-                                className="w-20 px-2 py-1 border border-green-200 rounded text-sm"
+                                type="text"
+                                value={action.config.tag ?? ''}
+                                onChange={(e) => setActionConfig(action, 'tag', e.target.value)}
+                                placeholder="Tag"
+                                className="w-full px-3 py-2 border border-green-200 rounded-lg text-sm"
                               />
-                            </div>
+                            )}
                           </div>
                         )}
                       </div>
@@ -540,10 +620,25 @@ export const WorkflowBuilder: React.FC<WorkflowBuilderProps> = ({
               </div>
             )}
 
-            {workflow.actions.length > 0 && (
+            {workflow.actions.length > 0 && showActionPicker && (
+              <div className="ml-12 mt-3 flex flex-wrap gap-2">
+                {actionTypes.map((actionType) => (
+                  <button
+                    key={actionType.value}
+                    onClick={() => handleAddAction(actionType.value as ActionType)}
+                    className="px-3 py-1.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-1 text-sm"
+                  >
+                    {React.createElement(actionType.icon, { className: 'h-4 w-4' })}
+                    <span>{actionType.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {workflow.actions.length > 0 && !showActionPicker && (
               <div className="ml-12 mt-3">
                 <button
-                  onClick={() => setShowActionConfig(null)}
+                  onClick={() => setShowActionPicker(true)}
                   className="px-3 py-1.5 border border-green-300 text-green-700 rounded-lg hover:bg-green-50 transition-colors flex items-center space-x-1 text-sm"
                 >
                   <Plus className="h-4 w-4" />

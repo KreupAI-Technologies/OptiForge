@@ -122,8 +122,20 @@ export class PmWbsService {
     const siblings = await em.find(PmWbsNodeEntity, {
       where: parent ? { parentId: parent.id } : { parentId: IsNull(), ...(projectId ? { projectId } : {}) },
     });
-    const n = siblings.length + 1;
-    return parent ? `${parent.code ?? ''}.${n}`.replace(/^\./, '') : String(n);
+    // Continue after the highest suffix in use rather than counting siblings:
+    // after deleting or moving out "1.2", "1.1" and "1.3" remain and a count
+    // would hand out "1.3" again.
+    const prefix = parent ? `${parent.code ?? ''}.`.replace(/^\./, '') : '';
+    const codeOf = (n: number) => `${prefix}${n}`;
+    const used = new Set(siblings.map((x) => x.code));
+    let n = siblings.reduce((max, x) => {
+      const code = x.code ?? '';
+      if (!code.startsWith(prefix)) return max;
+      const tail = code.slice(prefix.length);
+      return /^\d+$/.test(tail) ? Math.max(max, Number(tail)) : max;
+    }, 0) + 1;
+    while (used.has(codeOf(n))) n++;
+    return codeOf(n);
   }
 
   async create(data: PmWbsNodeDto, em: EntityManager = this.repo.manager): Promise<PmWbsNodeEntity> {
@@ -203,8 +215,12 @@ export class PmWbsService {
       row.code = await this.nextCode(em, parent, row.projectId);
       if (parent?.projectId) row.projectId = parent.projectId;
       const saved = await em.save(row);
+      // The whole subtree moves with the node, into the parent's project too.
       const below = await this.descendants(em, id);
-      for (const d of below) d.level += delta;
+      for (const d of below) {
+        d.level += delta;
+        if (parent?.projectId) d.projectId = parent.projectId;
+      }
       if (below.length) await em.save(below);
       if (oldParent) await this.rollUp(em, oldParent);
       if (parent) await this.rollUp(em, parent.id);

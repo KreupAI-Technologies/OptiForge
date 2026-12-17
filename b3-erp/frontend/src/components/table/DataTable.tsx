@@ -701,12 +701,17 @@ export function DataTable<T extends Record<string, any>>({
                         {expandable && (
                           <td
                             className={`${densityStyles.padding} ${bordered ? 'border border-gray-200 dark:border-gray-700' : 'border-b border-gray-200 dark:border-gray-700'}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleExpandRow(rowKey);
-                            }}
                           >
-                            <button className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded">
+                            <button
+                              type="button"
+                              aria-label={isExpanded ? 'Collapse row' : 'Expand row'}
+                              aria-expanded={isExpanded}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleExpandRow(rowKey);
+                              }}
+                              className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded"
+                            >
                               {isExpanded ? (
                                 <ChevronDown className="w-4 h-4 text-gray-500" />
                               ) : (
@@ -742,9 +747,27 @@ export function DataTable<T extends Record<string, any>>({
                             className={`${densityStyles.padding} ${bordered ? 'border border-gray-200 dark:border-gray-700' : 'border-b border-gray-200 dark:border-gray-700'}`}
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <button className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </button>
+                            {(() => {
+                              // Row action: edit the row's first editable cell
+                              // (double-clicking a cell edits that cell).
+                              const firstEditable = visibleColumns.find(c => c.editable);
+                              return (
+                                <button
+                                  type="button"
+                                  title="Edit row"
+                                  aria-label="Edit row"
+                                  disabled={!firstEditable}
+                                  onClick={() => {
+                                    if (firstEditable) {
+                                      startEditing(rowKey, firstEditable.id, getCellValue(row, firstEditable));
+                                    }
+                                  }}
+                                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded disabled:opacity-40"
+                                >
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </button>
+                              );
+                            })()}
                           </td>
                         )}
                       </tr>
