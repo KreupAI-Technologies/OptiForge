@@ -48,10 +48,6 @@
   "app/(modules)/support/changes/pending/page.tsx": 3,
   "app/(modules)/support/changes/scheduled/page.tsx": 2,
   "app/(modules)/support/incidents/critical/page.tsx": 3,
-  "app/(modules)/support/knowledge/create/page.tsx": 12,
-  "app/(modules)/support/knowledge/faqs/page.tsx": 2,
-  "app/(modules)/support/knowledge/guides/page.tsx": 5,
-  "app/(modules)/support/knowledge/troubleshooting/page.tsx": 6,
   "app/(modules)/support/omnichannel/page.tsx": 3,
   "app/(modules)/support/onboarding/page.tsx": 2,
   "app/(modules)/support/problems/known-errors/page.tsx": 2,
@@ -82,7 +78,6 @@
   "components/project-management/SiteSurveyModals.tsx": 1,
   "components/project-management/TasksModals.tsx": 1,
   "components/support/AIAssistedResponses.tsx": 4,
-  "components/support/KnowledgeBaseIntegration.tsx": 2,
   "components/support/OmnichannelRouting.tsx": 1,
   "components/table/DataTable.tsx": 2,
   "components/ui/FormUX.tsx": 1

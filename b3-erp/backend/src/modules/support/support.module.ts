@@ -38,6 +38,7 @@ import { SupportHardwareAssetController } from './controllers/support-hardware-a
 import { SupportSoftwareAssetController } from './controllers/support-software-asset.controller';
 import { SupportScheduledChangeController } from './controllers/support-scheduled-change.controller';
 import { OmnichannelInteractionController } from './controllers/omnichannel-interaction.controller';
+import { SupportKnowledgeArticleController } from './controllers/support-knowledge-article.controller';
 import { ITILController } from './controllers/itil.controller';
 import { SupportReportScheduleController } from './controllers/support-report-schedule.controller';
 import { SupportCustomReportController } from './controllers/support-custom-report.controller';
@@ -117,6 +118,7 @@ import { SupportDeskService } from './services/support-desk.service';
     SupportAgentSkillController,
     SupportEscalationRuleController,
     SupportAssignmentRuleController,
+    SupportKnowledgeArticleController,
     SupportGuideController,
     SupportTroubleshootingArticleController,
     SupportKnownErrorController,
