@@ -34,6 +34,7 @@ export enum MatchingStatus {
 }
 
 @Unique('UQ_purchase_invoices_company_internalInvoiceNumber', ['companyId', 'internalInvoiceNumber'])
+@Unique('UQ_purchase_invoices_company_purchaseReturnId', ['companyId', 'purchaseReturnId'])
 @Entity('purchase_invoices')
 export class PurchaseInvoice {
   /** Owning company; set from the signed-in user, filtered on every read (GAP-32). */
@@ -196,6 +197,18 @@ export class PurchaseInvoice {
 
   @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
   balanceAmount: number;
+
+  /** Posted debit notes applied against this invoice; they reduce what is owed. */
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  debitNoteAmount: number;
+
+  /** A debit note raised for a purchase return: the return it is for (one note per return). */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  purchaseReturnId: string | null;
+
+  /** A debit note: the supplier invoice it reduces, when one is known. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  againstInvoiceId: string | null;
 
   // 3-Way Matching
   @Column({

@@ -8,12 +8,29 @@ import type { Task as CRMTask } from '@/components/crm';
 import { TaskModal, type Task as ModalTask } from '@/components/modals';
 import { ArrowLeft } from 'lucide-react';
 import crmService from '@/services/crm.service';
+import { useAuth } from '@/context/AuthContext';
+
+/** crm_tasks.relatedTo is free text; tasks created from a record store it as JSON. */
+function parseRelatedTo(value: unknown): CRMTask['relatedTo'] {
+  if (!value || typeof value !== 'string') return undefined;
+  try {
+    const v = JSON.parse(value);
+    if (v && typeof v === 'object' && v.type && v.name) return v;
+  } catch {
+    /* plain text */
+  }
+  return { type: 'account', id: '', name: value } as CRMTask['relatedTo'];
+}
 
 export default function TaskManagementPage() {
   const router = useRouter();
   const [tasks, setTasks] = useState<CRMTask[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const { user } = useAuth();
+  const currentUser = { id: user?.id ?? '', name: user?.fullName || user?.username || 'Me' };
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +54,7 @@ export default function TaskManagementPage() {
           dueDate: r.dueDate,
           createdBy: { id: r.createdById ?? '', name: r.createdByName ?? 'Unknown' },
           createdAt: r.createdAt,
-          relatedTo: r.relatedTo ?? undefined,
+          relatedTo: parseRelatedTo(r.relatedTo),
           tags: r.tags ?? [],
           comments: Number(r.comments ?? 0),
           attachments: Number(r.attachments ?? 0),
@@ -55,7 +72,19 @@ export default function TaskManagementPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await fn();
+      setReloadKey((k) => k + 1);
+      return true;
+    } catch (e) {
+      setActionError(e instanceof Error ? e.message : 'The change could not be saved');
+      return false;
+    }
+  };
 
   const [showTaskModal, setShowTaskModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -74,24 +103,18 @@ export default function TaskManagementPage() {
     tags: task.tags,
   });
 
-  const modalTaskToCrmTask = (modalTask: ModalTask, existingTask?: CRMTask): CRMTask => {
-    const now = new Date().toISOString();
-    return {
-      id: modalTask.id || Date.now().toString(),
-      title: modalTask.title,
-      description: modalTask.description,
-      status: modalTask.status === 'done' ? 'completed' : modalTask.status,
-      priority: modalTask.priority === 'urgent' ? 'critical' : modalTask.priority,
-      assignedTo: modalTask.assignee ? { id: '1', name: modalTask.assignee } : existingTask?.assignedTo,
-      dueDate: modalTask.dueDate,
-      createdBy: existingTask?.createdBy || { id: '1', name: 'Current User' },
-      createdAt: existingTask?.createdAt || now,
-      relatedTo: existingTask?.relatedTo,
-      tags: modalTask.tags,
-      comments: existingTask?.comments || 0,
-      attachments: existingTask?.attachments || 0,
-    };
-  };
+  /** TaskModal fields → crm_tasks columns. */
+  const modalTaskToPayload = (modalTask: ModalTask, existingTask?: CRMTask) => ({
+    title: modalTask.title,
+    description: modalTask.description || null,
+    status: modalTask.status === 'done' ? 'completed' : modalTask.status,
+    priority: modalTask.priority === 'urgent' ? 'critical' : modalTask.priority,
+    assignedToName: modalTask.assignee || existingTask?.assignedTo?.name || null,
+    assignedToId: modalTask.assignee ? (existingTask?.assignedTo?.name === modalTask.assignee ? existingTask.assignedTo.id : null) : existingTask?.assignedTo?.id ?? null,
+    dueDate: modalTask.dueDate || null,
+    tags: modalTask.tags ?? [],
+    ...(existingTask ? {} : { createdById: currentUser.id || null, createdByName: currentUser.name }),
+  });
 
   const handleAddTask = () => {
     setEditingTask(undefined);
@@ -111,34 +134,30 @@ export default function TaskManagementPage() {
     setShowDeleteConfirm(true);
   };
 
-  const handleViewTask = (id: string) => {
-    const task = tasks.find(t => t.id === id);
-    if (task) {
-      console.log('Viewing task:', task);
+  // The board's card opens the task's full details in the task form.
+  const handleViewTask = (id: string) => handleEditTask(id);
+
+  const handleStatusChange = async (id: string, status: string) => {
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: status as CRMTask['status'] } : t)));
+    await run(() => crmService.tasks.update(id, { status }));
+  };
+
+  const handleSaveTask = async (modalTask: ModalTask) => {
+    const ok = await run(() =>
+      editingTask
+        ? crmService.tasks.update(editingTask.id, modalTaskToPayload(modalTask, editingTask))
+        : crmService.tasks.create(modalTaskToPayload(modalTask)),
+    );
+    if (ok) {
+      setShowTaskModal(false);
+      setEditingTask(undefined);
     }
   };
 
-  const handleStatusChange = (id: string, status: string) => {
-    setTasks(tasks.map(t =>
-      t.id === id ? { ...t, status: status as CRMTask['status'] } : t
-    ));
-  };
-
-  const handleSaveTask = (modalTask: ModalTask) => {
-    if (editingTask) {
-      const updatedCrmTask = modalTaskToCrmTask(modalTask, editingTask);
-      setTasks(tasks.map(t => t.id === modalTask.id ? updatedCrmTask : t));
-    } else {
-      const newCrmTask = modalTaskToCrmTask(modalTask);
-      setTasks([...tasks, newCrmTask]);
-    }
-    setShowTaskModal(false);
-    setEditingTask(undefined);
-  };
-
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (deleteTarget && deleteTarget.type === 'task') {
-      setTasks(tasks.filter(t => t.id !== deleteTarget.id));
+      const id = deleteTarget.id;
+      await run(() => crmService.tasks.delete(id));
       setDeleteTarget(null);
       setShowDeleteConfirm(false);
     }
@@ -162,6 +181,11 @@ export default function TaskManagementPage() {
             Loading tasks…
           </div>
         )}
+        {actionError && (
+          <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {actionError}
+          </div>
+        )}
         {loadError && !isLoading && (
           <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {loadError}
@@ -176,7 +200,7 @@ export default function TaskManagementPage() {
           </p>
           <TaskBoard
             tasks={tasks}
-            currentUser={{ id: '1', name: 'Sarah Johnson' }}
+            currentUser={currentUser}
             onAddTask={handleAddTask}
             onEditTask={handleEditTask}
             onDeleteTask={handleDeleteTask}

@@ -1,4 +1,19 @@
-import { Body, Controller, Get, NotFoundException, Param, Post, Put, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+  Req,
+} from '@nestjs/common';
+import { Permissions } from '../../common/decorators/permissions.decorator';
+import { KnowledgeVoteDto, TroubleshootingGuideDto } from './dto/knowledge.dto';
+import { KnowledgeVoteService } from './knowledge/knowledge-vote.service';
 import {
   AssignComplaintDto,
   ComplaintNoteDto,
@@ -12,6 +27,8 @@ import {
 } from './dto/feedback.dto';
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
 import { MovementKind, PartsMovementService } from './services/parts-movement.service';
+import { PartsRequisitionService } from './services/parts-requisition.service';
+import { RaiseRequisitionDto, RequisitionDecisionDto } from './dto/parts-requisition.dto';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
 import { ServiceFeedbackService } from './services/service-feedback.service';
 import { TroubleshootingService } from './services/troubleshooting.service';
@@ -129,11 +146,36 @@ export class AfterSalesFeedbackController {
 
 @Controller('after-sales/parts')
 export class AfterSalesPartsController {
-  constructor(private readonly parts: PartsMovementService) {}
+  constructor(
+    private readonly parts: PartsMovementService,
+    private readonly requisitions_: PartsRequisitionService,
+  ) {}
 
   @Get('requisitions')
   requisitions() {
     return this.parts.getRequisitions();
+  }
+
+  /** Raise a requisition from catalog parts (priced and stock-checked from the catalog). */
+  @Post('requisitions/raise')
+  raise(@Body() body: RaiseRequisitionDto, @Req() req: any) {
+    return this.requisitions_.raise(body, req.user?.username ?? req.user?.id);
+  }
+
+  @Post('requisitions/:id/approve')
+  approve(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
+    return this.requisitions_.approve(id, req.user?.username ?? req.user?.id, body.note);
+  }
+
+  @Post('requisitions/:id/reject')
+  reject(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
+    return this.requisitions_.reject(id, req.user?.username ?? req.user?.id, body.note);
+  }
+
+  /** Issue approved quantities from stock; records the consumption against the job. */
+  @Post('requisitions/:id/issue')
+  issue(@Param('id', ParseUUIDPipe) id: string, @Body() body: RequisitionDecisionDto, @Req() req: any) {
+    return this.requisitions_.issue(id, req.user?.username ?? req.user?.id, body.note);
   }
 
   @Get('consumption')
@@ -203,11 +245,58 @@ export class AfterSalesAnalyticsController {
 
 @Controller('after-sales/troubleshooting')
 export class AfterSalesTroubleshootingController {
-  constructor(private readonly troubleshooting: TroubleshootingService) {}
+  constructor(
+    private readonly troubleshooting: TroubleshootingService,
+    private readonly votes: KnowledgeVoteService,
+  ) {}
 
   @Get()
-  guides() {
-    return this.troubleshooting.getGuides();
+  guides(
+    @Query('status') status?: string,
+    @Query('category') category?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.troubleshooting.getGuides({ status, category, search });
+  }
+
+  /** itemId -> helpful for the signed-in user's votes on guides. */
+  @Get('my-votes')
+  myVotes(@Req() req: any) {
+    return this.votes.myVotes('guide', req.user?.id);
+  }
+
+  @Get(':id')
+  guide(@Param('id', ParseUUIDPipe) id: string) {
+    return this.troubleshooting.get(id);
+  }
+
+  @Post()
+  create(@Body() body: TroubleshootingGuideDto) {
+    return this.troubleshooting.create(body);
+  }
+
+  @Put(':id')
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() body: TroubleshootingGuideDto) {
+    return this.troubleshooting.update(id, body);
+  }
+
+  @Delete(':id')
+  archive(@Param('id', ParseUUIDPipe) id: string) {
+    return this.troubleshooting.archive(id);
+  }
+
+  @Post(':id/view')
+  @Permissions('SERVICE_VIEW')
+  view(@Param('id', ParseUUIDPipe) id: string) {
+    return this.troubleshooting.view(id);
+  }
+
+  @Post(':id/vote')
+  @Permissions('SERVICE_VIEW')
+  async vote(@Param('id', ParseUUIDPipe) id: string, @Body() body: KnowledgeVoteDto, @Req() req: any) {
+    const result = await this.votes.vote('guide', id, req.user, body.helpful);
+    const guide = await this.troubleshooting.refreshSuccessRate(id);
+    return { ...result, successRate: Number(guide.successRate) };
   }
 }
 

@@ -30,6 +30,7 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
   const [category, setCategory] = useState(kit?.category ?? '');
   const [outputQuantity, setOutputQuantity] = useState(String(kit?.outputQuantity ?? 1));
   const [outputUOM, setOutputUOM] = useState(kit?.outputUOM ?? 'Nos');
+  const [outputItemCode, setOutputItemCode] = useState(kit?.outputItemCode ?? '');
   const [status, setStatus] = useState(kit?.status ?? 'active');
   const [components, setComponents] = useState(componentsToText(kit?.components));
   const [saving, setSaving] = useState(false);
@@ -56,6 +57,7 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
         componentCount: parsed.length,
         outputQuantity: Number(outputQuantity) || 1,
         outputUOM: outputUOM.trim() || undefined,
+        outputItemCode: outputItemCode.trim(),
         status,
       };
       if (kit) await kittingService.updateKit(kit.id, body);
@@ -105,6 +107,15 @@ export function KitFormDialog({ kit, onClose, onSaved }: { kit: Kit | null; onCl
           </label>
         </div>
         <label className="block text-sm">
+          Output item code (the item this kit makes; received into stock when an assembly completes)
+          <input
+            value={outputItemCode}
+            onChange={(e) => setOutputItemCode(e.target.value)}
+            placeholder="e.g. KIT-BURNER-4"
+            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono"
+          />
+        </label>
+        <label className="block text-sm">
           Components, one per line: item code, quantity, unit, name
           <textarea
             value={components}
@@ -141,7 +152,8 @@ export function KitViewDialog({ kit, onClose, onEdit }: { kit: Kit; onClose: () 
           </button>
         </div>
         <p className="text-sm text-gray-600 mb-2">
-          {kit.category ?? 'No category'} - makes {kit.outputQuantity} {kit.outputUOM ?? ''} - assembled {kit.assemblyCount} time(s) - {kit.status}
+          {kit.category ?? 'No category'} - makes {kit.outputQuantity} {kit.outputUOM ?? ''}{' '}
+          {kit.outputItemCode ? `of ${kit.outputItemCode}${kit.outputItemName ? ` (${kit.outputItemName})` : ''}` : '(no output item set)'} - assembled {kit.assemblyCount} time(s) - {kit.status}
         </p>
         <table className="w-full text-sm">
           <thead>

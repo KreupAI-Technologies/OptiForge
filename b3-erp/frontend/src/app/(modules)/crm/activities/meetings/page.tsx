@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { crmService } from '@/services/crm.service';
+import { ActivityRecordDialog, type ActivityRecordInput } from '@/components/crm/ActivityRecordDialog';
 import { Users, Plus, Search, Calendar, Clock, MapPin, Video, User, CheckCircle, XCircle, AlertCircle, BarChart3, TrendingUp, Edit, Trash2, Eye, FileText } from 'lucide-react';
 
 interface Meeting {
@@ -29,6 +30,30 @@ export default function MeetingsPage() {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [raw, setRaw] = useState<Record<string, any>>({});
+  const [dialog, setDialog] = useState<{ mode: 'create' | 'edit' | 'view'; id?: string } | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const saveRecord = async (data: ActivityRecordInput) => {
+    if (dialog?.id) await crmService.activityRecords.update(dialog.id, data);
+    else await crmService.activityRecords.create(data);
+    setDialog(null);
+    setReloadKey((k) => k + 1);
+  };
+
+  const deleteRecord = async (id: string, name: string) => {
+    if (!window.confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    setBusyId(id);
+    try {
+      await crmService.activityRecords.delete(id);
+      setReloadKey((k) => k + 1);
+    } catch (e: any) {
+      setError(e?.message || 'Delete failed');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -39,6 +64,7 @@ export default function MeetingsPage() {
         const data = await crmService.activityRecords.getAll({ type: 'meeting' });
         const rows = Array.isArray(data) ? data : [];
         if (!mounted) return;
+        setRaw(Object.fromEntries(rows.map((r: any) => [String(r.id), r])));
         setMeetings(rows.map((r: any): Meeting => ({
           id: String(r.id ?? ''),
           title: r.subject ?? '',
@@ -68,7 +94,7 @@ export default function MeetingsPage() {
       }
     })();
     return () => { mounted = false; };
-  }, []);
+  }, [reloadKey]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'scheduled' | 'completed' | 'cancelled'>('all');
@@ -156,6 +182,25 @@ export default function MeetingsPage() {
   return (
     <div className="w-full h-full px-3 py-2 ">
       {error && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{error}</div>)}
+      <div className="flex items-center justify-end gap-3 mb-3">
+        {loading && <span className="text-sm text-gray-500">Loading…</span>}
+        <button
+          onClick={() => setDialog({ mode: 'create' })}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
+        >
+          <Plus className="w-4 h-4" />
+          Schedule Meeting
+        </button>
+      </div>
+      {dialog && (
+        <ActivityRecordDialog
+          mode={dialog.mode}
+          type="meeting"
+          initial={dialog.id ? { ...raw[dialog.id], type: 'meeting' } : { type: 'meeting' }}
+          onClose={() => setDialog(null)}
+          onSave={saveRecord}
+        />
+      )}
       <div className="mb-8">
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-3 mb-8">
@@ -382,15 +427,15 @@ export default function MeetingsPage() {
               </div>
 
               <div className="flex gap-2 ml-4">
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'view', id: meeting.id })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Eye className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">View</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
+                <button onClick={() => setDialog({ mode: 'edit', id: meeting.id })} className="inline-flex items-center gap-1.5 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">
                   <Edit className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">Edit</span>
                 </button>
-                <button className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
+                <button onClick={() => deleteRecord(meeting.id, meeting.title)} disabled={busyId === meeting.id} className="inline-flex items-center gap-1.5 px-3 py-2 border border-red-300 rounded-lg hover:bg-red-50 text-sm">
                   <Trash2 className="w-4 h-4 text-red-600" />
                   <span className="text-red-600">Delete</span>
                 </button>

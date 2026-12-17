@@ -269,4 +269,8 @@ export class PurchaseInvoiceResponseDto {
   @ApiPropertyOptional() rejectionReason?: string;
   @ApiPropertyOptional() journalEntryNumber?: string;
   @ApiPropertyOptional() createdBy?: string;
+  @ApiPropertyOptional() invoiceType?: string;
+  @ApiPropertyOptional() debitNoteAmount?: number;
+  @ApiPropertyOptional() purchaseReturnId?: string | null;
+  @ApiPropertyOptional() againstInvoiceId?: string | null;
 }

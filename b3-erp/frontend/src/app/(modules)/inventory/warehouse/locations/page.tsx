@@ -86,7 +86,9 @@ export default function WarehouseLocationsPage() {
   const { toast } = useToast();
   const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
   const [locations, setLocations] = useState<StockLocation[]>([]);
-  const [binStock, setBinStock] = useState<BinStockRow[]>([]);
+  const [binSummary, setBinSummary] = useState<Record<string, number>>({});
+  // Contents of the location being viewed, fetched for that location only.
+  const [contents, setContents] = useState<{ locationId: string; rows: BinStockRow[] | null; error?: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -104,11 +106,11 @@ export default function WarehouseLocationsPage() {
       const [w, l, s] = await Promise.all([
         stockLocationService.warehouses(),
         stockLocationService.list(),
-        warehouseTaskService.binStock(),
+        warehouseTaskService.binStockSummary(),
       ]);
       setWarehouses(w);
       setLocations(l);
-      setBinStock(s);
+      setBinSummary(Object.fromEntries(s.map((r) => [r.locationId, r.items])));
     } catch (err) {
       setLoadError(apiErrorMessage(err, 'Failed to load warehouse locations'));
     } finally {
@@ -124,7 +126,23 @@ export default function WarehouseLocationsPage() {
     const w = warehouses.find((x) => x.id === id);
     return w ? `${w.warehouseCode} - ${w.warehouseName}` : id;
   };
-  const itemsIn = (locationId: string) => binStock.filter((r) => r.locationId === locationId);
+  const itemCount = (locationId: string) => binSummary[locationId] ?? 0;
+
+  useEffect(() => {
+    if (!selected) {
+      setContents(null);
+      return;
+    }
+    let cancelled = false;
+    setContents({ locationId: selected.id, rows: null });
+    warehouseTaskService
+      .binStock({ locationId: selected.id })
+      .then((rows) => !cancelled && setContents({ locationId: selected.id, rows }))
+      .catch((err) => !cancelled && setContents({ locationId: selected.id, rows: [], error: apiErrorMessage(err, 'Could not load the stock') }));
+    return () => {
+      cancelled = true;
+    };
+  }, [selected]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -172,7 +190,8 @@ export default function WarehouseLocationsPage() {
       toast({ title: 'Warehouse and location code are required', variant: 'destructive' });
       return;
     }
-    const opt = (v: string) => (v.trim() ? v.trim() : undefined);
+    // A field left empty is sent as null so an edit clears it.
+    const opt = (v: string) => (v.trim() ? v.trim() : null);
     const body: StockLocationInput = {
       warehouseId: form.warehouseId,
       locationCode: form.locationCode.trim(),
@@ -183,13 +202,13 @@ export default function WarehouseLocationsPage() {
       rack: opt(form.rack),
       shelf: opt(form.shelf),
       bin: opt(form.bin),
-      maxCapacity: form.maxCapacity.trim() ? Number(form.maxCapacity) : undefined,
+      maxCapacity: form.maxCapacity.trim() ? Number(form.maxCapacity) : null,
       putawaySequence: Number(form.putawaySequence) || 0,
       pickingSequence: Number(form.pickingSequence) || 0,
       isMixedItemAllowed: form.isMixedItemAllowed,
       isFixedLocation: form.isFixedLocation,
-      fixedItemId: form.isFixedLocation ? opt(form.fixedItemId) : undefined,
-      fixedItemName: form.isFixedLocation ? opt(form.fixedItemName) : undefined,
+      fixedItemId: form.isFixedLocation ? opt(form.fixedItemId) : null,
+      fixedItemName: form.isFixedLocation ? opt(form.fixedItemName) : null,
     };
     setSaving(true);
     try {
@@ -237,7 +256,7 @@ export default function WarehouseLocationsPage() {
         capacity: l.maxCapacity == null ? '' : num(l.maxCapacity),
         used: num(l.currentCapacity),
         utilization: num(l.utilizationPercentage),
-        items: itemsIn(l.id).length,
+        items: itemCount(l.id),
         status: l.status,
       })),
     );
@@ -387,7 +406,7 @@ export default function WarehouseLocationsPage() {
                     <td className="px-4 py-3 text-sm text-right font-semibold">{l.maxCapacity == null ? '-' : num(l.maxCapacity)}</td>
                     <td className="px-4 py-3 text-sm text-right">{num(l.currentCapacity)}</td>
                     <td className={`px-4 py-3 text-sm font-bold ${utilColor(util)}`}>{l.maxCapacity == null ? '-' : `${util}%`}</td>
-                    <td className="px-4 py-3 text-sm text-center">{itemsIn(l.id).length}</td>
+                    <td className="px-4 py-3 text-sm text-center">{itemCount(l.id)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusColor[l.status] ?? 'bg-gray-100'}`}>{l.status}</span>
                     </td>
@@ -447,12 +466,16 @@ export default function WarehouseLocationsPage() {
               {selected.isMixedItemAllowed ? ' - mixed items allowed' : ''}
             </p>
             <h3 className="mb-1 text-sm font-semibold">Stock in this location</h3>
-            {itemsIn(selected.id).length === 0 ? (
+            {!contents?.rows ? (
+              <p className="text-sm text-gray-500">Loading…</p>
+            ) : contents.error ? (
+              <p className="text-sm text-red-600">{contents.error}</p>
+            ) : contents.rows.length === 0 ? (
               <p className="text-sm text-gray-500">Empty.</p>
             ) : (
               <table className="w-full text-sm">
                 <tbody>
-                  {itemsIn(selected.id).map((r) => (
+                  {contents.rows.map((r) => (
                     <tr key={r.id} className="border-t">
                       <td className="py-1">{r.itemCode ?? r.itemId}</td>
                       <td className="py-1">{r.itemName}</td>

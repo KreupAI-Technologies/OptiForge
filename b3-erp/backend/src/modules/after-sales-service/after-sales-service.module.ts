@@ -25,6 +25,8 @@ import { WarrantyClaimRecord } from './entities/warranty-claim-record.entity';
 import { ServiceContractRecord } from './entities/service-contract-record.entity';
 import { ServiceInvoiceRecord } from './entities/service-invoice-record.entity';
 import { CrmCustomer } from '../crm/entities/crm-customer.entity';
+import { Attachment } from '../attachments/entities/attachment.entity';
+import { KnowledgeVote } from './entities/knowledge-vote.entity';
 
 // Additive page-backing controllers + services
 import {
@@ -36,6 +38,7 @@ import {
 } from './after-sales-pages.controller';
 import { ServiceFeedbackService } from './services/service-feedback.service';
 import { PartsMovementService } from './services/parts-movement.service';
+import { PartsRequisitionService } from './services/parts-requisition.service';
 import { ServiceAnalyticsService } from './services/service-analytics.service';
 import { TroubleshootingService } from './services/troubleshooting.service';
 import { AfterSalesOverviewService } from './services/after-sales-overview.service';
@@ -45,6 +48,9 @@ import { KnowledgeFaqController } from './knowledge/knowledge-faq.controller';
 import { KnowledgeFaqService } from './knowledge/knowledge-faq.service';
 import { KnowledgeManualController } from './knowledge/knowledge-manual.controller';
 import { KnowledgeManualService } from './knowledge/knowledge-manual.service';
+import { KnowledgeArticleController } from './knowledge/knowledge-article.controller';
+import { KnowledgeArticleService } from './knowledge/knowledge-article.service';
+import { KnowledgeVoteService } from './knowledge/knowledge-vote.service';
 
 // Service Contracts
 import { ServiceContractsController } from './service-contracts/service-contracts.controller';
@@ -105,6 +111,9 @@ import { AfterSalesController } from './after-sales.controller';
       ServiceInvoiceRecord,
       // Read-only: customer details for new service requests.
       CrmCustomer,
+      KnowledgeVote,
+      // Manual files live in the attachments store.
+      Attachment,
     ]),
   ],
   controllers: [
@@ -121,6 +130,7 @@ import { AfterSalesController } from './after-sales.controller';
     ServiceBillingController,
     KnowledgeFaqController,
     KnowledgeManualController,
+    KnowledgeArticleController,
     AfterSalesController,
   ],
   providers: [
@@ -132,8 +142,11 @@ import { AfterSalesController } from './after-sales.controller';
     ServiceBillingService,
     KnowledgeFaqService,
     KnowledgeManualService,
+    KnowledgeArticleService,
+    KnowledgeVoteService,
     ServiceFeedbackService,
     PartsMovementService,
+    PartsRequisitionService,
     ServiceAnalyticsService,
     TroubleshootingService,
     AfterSalesOverviewService,

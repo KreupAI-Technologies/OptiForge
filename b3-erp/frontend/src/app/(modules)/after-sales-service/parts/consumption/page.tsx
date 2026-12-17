@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { AfterSalesPagesService } from '@/services/after-sales-pages.service';
+import { useState, useEffect, useCallback } from 'react';
+import { AfterSalesPartsService } from '@/services/after-sales-parts.service';
+import { apiErrorMessage } from '@/services/after-sales-knowledge.service';
 import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Plus, Package, TrendingUp, TrendingDown, BarChart3, PieChart, Calendar, User, MapPin, Wrench, FileText, Download, Filter, Clock, AlertTriangle, CheckCircle } from 'lucide-react';
 
@@ -55,34 +56,67 @@ interface ConsumptionItem {
 }
 
 function mapPartsConsumption(r: any): PartsConsumption {
-  return { ...(r as PartsConsumption), items: Array.isArray(r?.items) ? r.items : [], attachments: Array.isArray(r?.attachments) ? r.attachments : [] };
+  const items: ConsumptionItem[] = (Array.isArray(r?.items) ? r.items : []).map((i: any) => ({
+    ...i,
+    partNumber: String(i?.partNumber ?? ''),
+    partName: String(i?.partName ?? ''),
+  }));
+  return {
+    ...(r as PartsConsumption),
+    consumptionId: String(r?.consumptionId ?? r?.reference ?? ''),
+    consumedBy: String(r?.consumedBy ?? ''),
+    consumptionDate: String(r?.consumptionDate ?? r?.createdAt ?? '').slice(0, 10),
+    totalValue: Number(r?.totalValue ?? 0),
+    totalItems: Number(r?.totalItems ?? items.length),
+    laborHours: Number(r?.laborHours ?? 0),
+    items,
+    attachments: Array.isArray(r?.attachments) ? r.attachments : [],
+  };
+}
+
+/** One consumption record as a CSV file (a line per part). */
+function downloadConsumptionCsv(c: PartsConsumption) {
+  const esc = (v: unknown) => {
+    const t = String(v ?? '');
+    const safe = /^[=+\-@]/.test(t) ? `'${t}` : t;
+    return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+  };
+  const header = ['Consumption', 'Date', 'Job', 'Customer', 'Part number', 'Part', 'Quantity', 'Unit cost', 'Total cost', 'Stock before', 'Stock after'];
+  const rows = c.items.map((i) => [
+    c.consumptionId, c.consumptionDate, c.workOrderNumber ?? c.serviceRequestId ?? '', c.customerName ?? '',
+    i.partNumber, i.partName, i.quantityConsumed, i.unitCost, i.totalCost, i.stockBefore, i.stockAfter,
+  ]);
+  const csv = [header, ...rows].map((r) => r.map(esc).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${c.consumptionId || 'consumption'}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export default function PartsConsumptionPage() {
-  const [mockConsumptions, setMockConsumptions] = useState<PartsConsumption[]>([]);
+  const router = useRouter();
+  const [consumptions, setConsumptions] = useState<PartsConsumption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await AfterSalesPagesService.partsConsumption()) as any[];
-        if (!cancelled) setMockConsumptions(Array.isArray(raw) ? raw.map(mapPartsConsumption) : []);
-      } catch (err) {
-        if (!cancelled) {
-          setLoadError(err instanceof Error ? err.message : 'Failed to load consumption');
-          setMockConsumptions([]);
-        }
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
+
+  const load = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setConsumptions((await AfterSalesPartsService.consumption()).map(mapPartsConsumption));
+    } catch (err) {
+      setLoadError(apiErrorMessage(err, 'Failed to load consumption'));
+      setConsumptions([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
-  const router = useRouter();
-  const [consumptions, setConsumptions] = useState<PartsConsumption[]>(mockConsumptions);
+
+  useEffect(() => {
+    load();
+  }, [load]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
   const [selectedJobType, setSelectedJobType] = useState<string>('all');
@@ -237,18 +271,12 @@ export default function PartsConsumptionPage() {
             Filters
           </button>
           <button
-            onClick={() => router.push('/after-sales-service/parts/consumption')}
+            onClick={() => router.push('/after-sales-service/parts/requisition')}
+            title="Consumption is recorded when approved requisitions are issued from stock"
             className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             <Plus className="w-4 h-4" />
-            Record Consumption
-          </button>
-          <button
-            onClick={() => router.push('/after-sales-service/parts/consumption')}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-          >
-            <BarChart3 className="w-4 h-4" />
-            Analytics
+            Issue Parts
           </button>
         </div>
       </div>
@@ -400,16 +428,37 @@ export default function PartsConsumptionPage() {
             </select>
             
             <div className="flex gap-2">
-              <button className="flex-1 px-3 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                Apply
-              </button>
-              <button className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
-                Reset
+              <button
+                onClick={() => {
+                  setSearchTerm('');
+                  setSelectedDepartment('all');
+                  setSelectedJobType('all');
+                  setSelectedConsumptionType('all');
+                  setSelectedDateRange('7days');
+                }}
+                className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Reset filters
               </button>
             </div>
           </div>
         )}
       </div>
+
+      {isLoading && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-700">Loading consumption…</div>
+      )}
+      {loadError && !isLoading && (
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{loadError}</span>
+          <button onClick={load} className="font-medium underline">Retry</button>
+        </div>
+      )}
+      {!isLoading && !loadError && consumptions.length === 0 && (
+        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+          No consumption recorded yet. It is recorded when approved requisitions are issued from stock.
+        </div>
+      )}
 
       {/* Consumption Records Table */}
       <div className="bg-white rounded-lg border overflow-hidden">
@@ -576,8 +625,9 @@ export default function PartsConsumptionPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          // Handle download report
+                          downloadConsumptionCsv(consumption);
                         }}
+                        title="Download CSV"
                         className="text-green-600 hover:text-green-900"
                        
                       >

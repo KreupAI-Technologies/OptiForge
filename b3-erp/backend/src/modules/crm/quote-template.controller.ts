@@ -34,6 +34,13 @@ export class QuoteTemplateController {
     return this.service.create(data);
   }
 
+  /** Count a use of the template (a quote is being started from it). */
+  @Post(':id/use')
+  @HttpCode(HttpStatus.OK)
+  use(@Param('id') id: string) {
+    return this.service.recordUse(id);
+  }
+
   @Put(':id')
   update(@Param('id') id: string, @Body(new EntityBodyPipe(QuoteTemplate)) data: Partial<QuoteTemplate>) {
     return this.service.update(id, data);

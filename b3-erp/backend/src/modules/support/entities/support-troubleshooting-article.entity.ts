@@ -62,6 +62,9 @@ export class SupportTroubleshootingArticle {
   @Column({ type: 'json', nullable: true })
   relatedArticles: string[];
 
+  @Column({ type: 'int', default: 0 })
+  notHelpful: number;
+
   @CreateDateColumn()
   createdAt: Date;
 
