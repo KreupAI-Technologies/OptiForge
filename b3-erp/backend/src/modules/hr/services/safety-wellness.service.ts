@@ -159,14 +159,20 @@ export class SafetyWellnessService {
   }
 
   async withdraw(id: string, employeeName?: string): Promise<SafetyWellness> {
-    const p = await this.ofType(id, 'program');
-    const who = (employeeName?.trim() || actor()).toLowerCase();
-    const enrolled: Array<{ name: string }> = p.meta?.enrolled ?? [];
-    if (!enrolled.some((e) => e.name.toLowerCase() === who)) throw new BadRequestException('Not enrolled');
-    const next = enrolled.filter((e) => e.name.toLowerCase() !== who);
-    p.meta = { ...(p.meta ?? {}), enrolled: next };
-    p.participants = next.length;
-    return this.repo.save(p);
+    // Same row lock as enroll(), so concurrent joins / withdrawals do not lose enrolments.
+    return this.repo.manager.transaction(async (m) => {
+      const repo = m.getRepository(SafetyWellness);
+      const p = await repo.findOne({ where: { id }, lock: { mode: 'pessimistic_write' } });
+      if (!p) throw new NotFoundException(`Wellness record ${id} not found`);
+      if (p.recordType !== 'program') throw new BadRequestException('Not a program record');
+      const who = (employeeName?.trim() || actor()).toLowerCase();
+      const enrolled: Array<{ name: string }> = p.meta?.enrolled ?? [];
+      if (!enrolled.some((e) => e.name.toLowerCase() === who)) throw new BadRequestException('Not enrolled');
+      const next = enrolled.filter((e) => e.name.toLowerCase() !== who);
+      p.meta = { ...(p.meta ?? {}), enrolled: next };
+      p.participants = next.length;
+      return repo.save(p);
+    });
   }
 
   async closeProgram(id: string): Promise<SafetyWellness> {

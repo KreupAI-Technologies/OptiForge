@@ -8,6 +8,35 @@ import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context
 const actor = () => TenantContext.current()?.username ?? 'system';
 const today = () => new Date().toISOString().slice(0, 10);
 
+/** Meta keys written only by the workflow methods (who scheduled, resolved, verified...). */
+export const WORKFLOW_META_KEYS = [
+  'scheduledBy',
+  'completedBy',
+  'inspectionId',
+  'inspectionCode',
+  'raisedBy',
+  'correction',
+  'resolvedBy',
+  'resolvedAt',
+  'verifiedBy',
+  'verifiedAt',
+  'verificationNote',
+  'reopenedBy',
+] as const;
+
+export function stripWorkflowMeta(meta: unknown): Record<string, any> {
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return {};
+  const out: Record<string, any> = { ...(meta as Record<string, any>) };
+  for (const k of WORKFLOW_META_KEYS) delete out[k];
+  return out;
+}
+
+function pickWorkflowMeta(meta: Record<string, any> | null | undefined): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const k of WORKFLOW_META_KEYS) if (meta && k in meta) out[k] = meta[k];
+  return out;
+}
+
 export interface InspectionFindingInput {
   title: string;
   severity: string;
@@ -159,13 +188,21 @@ export class SafetyInspectionService {
   }
 
   async create(data: Partial<SafetyInspection> & { companyId: string }): Promise<SafetyInspection> {
-    return this.repo.save(this.repo.create(data));
+    // Workflow state is server-owned: a generic create cannot seed a finding
+    // as already resolved (by someone else) and skip the verification step.
+    const meta = stripWorkflowMeta(data.meta);
+    const status = data.recordType === 'finding' ? 'open' : data.status;
+    return this.repo.save(this.repo.create({ ...data, status, meta }));
   }
 
   async update(id: string, data: Partial<SafetyInspection>): Promise<SafetyInspection> {
     const entity = await this.findOne(id);
-    const { status, recordType, code, companyId, findingsCount, score, completedDate, ...rest } = data as any;
+    const { status, recordType, code, companyId, findingsCount, score, completedDate, meta, ...rest } = data as any;
     Object.assign(entity, rest);
+    if (meta !== undefined) {
+      // Editable meta keys may change; the workflow audit keys keep their stored values.
+      entity.meta = { ...stripWorkflowMeta(meta), ...pickWorkflowMeta(entity.meta) };
+    }
     return this.repo.save(entity);
   }
 
