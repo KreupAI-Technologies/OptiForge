@@ -1564,6 +1564,7 @@ const menuItems: MenuItem[] = [
           { id: 'create-grn', name: 'Create GRN', href: '/procurement/grn/add', description: 'New GRN' },
           { id: 'quality-inspection', name: 'Quality Inspection', href: '/procurement/quality-assurance', description: 'QC at receiving' },
           { id: 'three-way-match', name: '3-Way Matching', href: '/procurement/grn/matching', description: 'PO-GRN-Invoice match' },
+          { id: 'purchase-returns', name: 'Purchase Returns', href: '/procurement/returns', description: 'Return to vendor, debit notes' },
         ],
       },
       {

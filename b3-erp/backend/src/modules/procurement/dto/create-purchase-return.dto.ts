@@ -10,7 +10,8 @@ import {
   Min,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ReturnReason } from '../entities/purchase-return.entity';
+import { PurchaseReturnStatus, ReturnReason } from '../entities/purchase-return.entity';
+import { PaginationDto } from '../../../common/dto/pagination.dto';
 
 export class CreatePurchaseReturnDto {
   @ApiProperty()
@@ -103,6 +104,71 @@ export class PurchaseReturnResponseDto {
   debitNoteNumber?: string | null;
   /** The returned stock was queued to leave the warehouse on dispatch. */
   isInventoryAdjusted?: boolean;
+  purchaseOrderId?: string;
+  purchaseOrderNumber?: string;
+  vendorCode?: string;
+  currency?: string;
+  subtotal?: number;
+  taxAmount?: number;
+  notes?: string;
+  createdBy?: string;
+  updatedAt?: Date;
+  /** Lifecycle, for the status timeline. */
+  approvedBy?: string | null;
+  approvedAt?: Date | null;
+  approvalNotes?: string | null;
+  rejectedBy?: string | null;
+  rejectedAt?: Date | null;
+  rejectionReason?: string | null;
+  dispatchDate?: Date | null;
+  dispatchedBy?: string | null;
+  vehicleNumber?: string | null;
+  driverName?: string | null;
+  transporterName?: string | null;
+  lrNumber?: string | null;
+  eWayBillNumber?: string | null;
+  inventoryAdjustedAt?: Date | null;
+  creditNoteDate?: Date | null;
+}
+
+/** List filters (GAP-23): status, vendor, free text, paging. */
+export class PurchaseReturnQueryDto extends PaginationDto {
+  @IsOptional()
+  @IsEnum(PurchaseReturnStatus)
+  status?: PurchaseReturnStatus;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  vendorId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  goodsReceiptId?: string;
+
+  /** Return number, vendor name or goods receipt number. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+}
+
+/** Return the rejected goods of an inspected goods receipt. */
+export class CreatePurchaseReturnFromGrnDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  goodsReceiptId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reason: string;
+
+  @IsOptional()
+  @IsEnum(ReturnReason)
+  returnReason?: ReturnReason;
 }
 
 /** Purchase return lifecycle (GAP-23). */

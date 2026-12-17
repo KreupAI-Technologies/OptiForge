@@ -9,6 +9,7 @@ import {
   CompletePurchaseReturnDto,
   CreatePurchaseReturnDto,
   DispatchPurchaseReturnDto,
+  PurchaseReturnQueryDto,
   PurchaseReturnResponseDto,
   ReturnRejectedGoodsDto,
   UpdatePurchaseReturnDto,
@@ -21,6 +22,54 @@ import {
   StockMovementOutboxEntry,
 } from '../../inventory/outbox/stock-movement-outbox.entity';
 import { StockEntryType } from '../../inventory/entities/stock-entry.entity';
+import { PaginatedResponse, PaginationDto, paginated } from '../../../common/dto/pagination.dto';
+
+/** A goods receipt whose inspection rejected goods that are not on a return yet. */
+export interface ReturnableGoodsReceipt {
+  id: string;
+  grnNumber: string;
+  grnDate: Date;
+  vendorId: string;
+  vendorName: string;
+  purchaseOrderNumber: string | null;
+  warehouseName: string | null;
+  lines: Array<{
+    id: string;
+    itemCode: string;
+    itemName: string;
+    uom: string;
+    receivedQuantity: number;
+    rejectedQuantity: number;
+    unitPrice: number;
+    rejectionReason: string | null;
+  }>;
+  rejectedValue: number;
+}
+
+/** The supplier debit note a dispatched return raised, and the invoice it applies to. */
+export interface PurchaseReturnDebitNoteView {
+  debitNote: DebitNoteSummary | null;
+  againstInvoice: DebitNoteSummary | null;
+}
+
+export interface DebitNoteSummary {
+  id: string;
+  internalInvoiceNumber: string;
+  vendorInvoiceNumber: string | null;
+  invoiceType: string;
+  invoiceDate: Date;
+  status: string;
+  isApproved: boolean;
+  isPostedToAccounting: boolean;
+  journalEntryNumber: string | null;
+  currency: string;
+  subtotal: number;
+  totalTaxAmount: number;
+  totalAmount: number;
+  balanceAmount: number;
+  debitNoteAmount: number;
+  againstInvoiceId: string | null;
+}
 
 const actor = (): string => TenantContext.current()?.username ?? 'system';
 const round2 = (v: number): number => Math.round(v * 100) / 100;
@@ -59,11 +108,112 @@ export class PurchaseReturnService {
     return this.mapToResponse(saved);
   }
 
-  async findAll(filters?: any): Promise<PurchaseReturnResponseDto[]> {
-    const returns = await this.returnRepository.find({
-      order: { createdAt: 'DESC' },
+  async findAll(query: PurchaseReturnQueryDto = new PurchaseReturnQueryDto()): Promise<PaginatedResponse<PurchaseReturnResponseDto>> {
+    const page = Object.assign(new PaginationDto(), { page: query.page ?? 1, limit: query.limit ?? 50 });
+    const qb = this.returnRepository.createQueryBuilder('r');
+    if (query.status) qb.andWhere('r.status = :status', { status: query.status });
+    if (query.vendorId) qb.andWhere('r.vendorId = :vendorId', { vendorId: query.vendorId });
+    if (query.goodsReceiptId) qb.andWhere('r.goodsReceiptId = :grnId', { grnId: query.goodsReceiptId });
+    const search = query.search?.trim();
+    if (search) {
+      qb.andWhere(
+        '(r.returnNumber ILIKE :q OR r.vendorName ILIKE :q OR r.goodsReceiptNumber ILIKE :q OR r.debitNoteNumber ILIKE :q)',
+        { q: `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%` },
+      );
+    }
+    qb.orderBy('r.createdAt', 'DESC').addOrderBy('r.returnNumber', 'DESC').skip(page.offset).take(page.take);
+    const [rows, total] = await qb.getManyAndCount();
+    return paginated(rows.map((r) => this.mapToResponse(r)), total, page);
+  }
+
+  /** The vendors that have purchase returns, for the list's vendor filter. */
+  async vendors(): Promise<Array<{ vendorId: string; vendorName: string; returns: number }>> {
+    const rows: Array<{ vendorId: string; vendorName: string; returns: string }> = await this.returnRepository
+      .createQueryBuilder('r')
+      .select('r.vendorId', 'vendorId')
+      .addSelect('MAX(r.vendorName)', 'vendorName')
+      .addSelect('COUNT(*)', 'returns')
+      .groupBy('r.vendorId')
+      .orderBy('MAX(r.vendorName)', 'ASC')
+      .getRawMany();
+    return rows.map((v) => ({ vendorId: v.vendorId, vendorName: v.vendorName, returns: Number(v.returns) }));
+  }
+
+  /** Inspected goods receipts with rejected lines not yet on a purchase return. */
+  async returnableGoodsReceipts(): Promise<ReturnableGoodsReceipt[]> {
+    const items = await this.dataSource
+      .getRepository(GoodsReceiptItem)
+      .createQueryBuilder('i')
+      .where('i.rejectedQuantity > 0')
+      .andWhere('(i.isReturnedToVendor = false OR i.isReturnedToVendor IS NULL)')
+      .getMany();
+    const grnIds = [...new Set(items.map((i) => i.goodsReceiptId))];
+    if (!grnIds.length) return [];
+    const grns = await this.dataSource.getRepository(GoodsReceipt).find({
+      where: { id: In(grnIds), qualityCheckCompleted: true },
+      order: { grnDate: 'DESC' },
     });
-    return returns.map(r => this.mapToResponse(r));
+    return grns.map((g) => {
+      const lines = items
+        .filter((i) => i.goodsReceiptId === g.id)
+        .sort((a, b) => Number(a.lineNumber ?? 0) - Number(b.lineNumber ?? 0))
+        .map((i) => ({
+          id: i.id,
+          itemCode: i.itemCode,
+          itemName: i.itemName,
+          uom: i.uom,
+          receivedQuantity: Number(i.receivedQuantity ?? 0),
+          rejectedQuantity: Number(i.rejectedQuantity ?? 0),
+          unitPrice: Number(i.unitPrice ?? 0),
+          rejectionReason: i.rejectionReason ?? null,
+        }));
+      return {
+        id: g.id,
+        grnNumber: g.grnNumber,
+        grnDate: g.grnDate,
+        vendorId: g.vendorId,
+        vendorName: g.vendorName,
+        purchaseOrderNumber: g.purchaseOrderNumber ?? null,
+        warehouseName: g.warehouseName ?? null,
+        lines,
+        rejectedValue: round2(lines.reduce((s, l) => s + l.rejectedQuantity * l.unitPrice, 0)),
+      };
+    });
+  }
+
+  /** The debit note the return raised on dispatch and the invoice it is against. */
+  async debitNote(id: string): Promise<PurchaseReturnDebitNoteView> {
+    const r = await this.load(id);
+    const invoices = this.dataSource.getRepository(PurchaseInvoice);
+    const note =
+      (r.debitNoteId ? await invoices.findOne({ where: { id: r.debitNoteId } }) : null) ??
+      (await invoices.findOne({ where: { purchaseReturnId: r.id } }));
+    if (!note) return { debitNote: null, againstInvoice: null };
+    const against = note.againstInvoiceId
+      ? await invoices.findOne({ where: { id: note.againstInvoiceId } })
+      : null;
+    return { debitNote: this.summary(note), againstInvoice: against ? this.summary(against) : null };
+  }
+
+  private summary(i: PurchaseInvoice): DebitNoteSummary {
+    return {
+      id: i.id,
+      internalInvoiceNumber: i.internalInvoiceNumber,
+      vendorInvoiceNumber: i.vendorInvoiceNumber ?? null,
+      invoiceType: i.invoiceType,
+      invoiceDate: i.invoiceDate,
+      status: i.status,
+      isApproved: !!i.isApproved,
+      isPostedToAccounting: !!i.isPostedToAccounting,
+      journalEntryNumber: i.journalEntryNumber ?? null,
+      currency: i.currency ?? 'INR',
+      subtotal: Number(i.subtotal ?? 0),
+      totalTaxAmount: Number(i.totalTaxAmount ?? 0),
+      totalAmount: Number(i.totalAmount ?? 0),
+      balanceAmount: Number(i.balanceAmount ?? 0),
+      debitNoteAmount: Number(i.debitNoteAmount ?? 0),
+      againstInvoiceId: i.againstInvoiceId ?? null,
+    };
   }
 
   async findOne(id: string): Promise<PurchaseReturnResponseDto> {
@@ -510,6 +660,30 @@ export class PurchaseReturnService {
       debitNoteId: purchaseReturn.debitNoteId ?? null,
       debitNoteNumber: purchaseReturn.debitNoteNumber ?? null,
       isInventoryAdjusted: purchaseReturn.isInventoryAdjusted,
+      purchaseOrderId: purchaseReturn.purchaseOrderId,
+      purchaseOrderNumber: purchaseReturn.purchaseOrderNumber,
+      vendorCode: purchaseReturn.vendorCode,
+      currency: purchaseReturn.currency,
+      subtotal: Number(purchaseReturn.subtotal ?? 0),
+      taxAmount: Number(purchaseReturn.taxAmount ?? 0),
+      notes: purchaseReturn.notes,
+      createdBy: purchaseReturn.createdBy,
+      updatedAt: purchaseReturn.updatedAt,
+      approvedBy: purchaseReturn.approvedBy ?? null,
+      approvedAt: purchaseReturn.approvedAt ?? null,
+      approvalNotes: purchaseReturn.approvalNotes ?? null,
+      rejectedBy: purchaseReturn.rejectedBy ?? null,
+      rejectedAt: purchaseReturn.rejectedAt ?? null,
+      rejectionReason: purchaseReturn.rejectionReason ?? null,
+      dispatchDate: purchaseReturn.dispatchDate ?? null,
+      dispatchedBy: purchaseReturn.dispatchedBy ?? null,
+      vehicleNumber: purchaseReturn.vehicleNumber ?? null,
+      driverName: purchaseReturn.driverName ?? null,
+      transporterName: purchaseReturn.transporterName ?? null,
+      lrNumber: purchaseReturn.lrNumber ?? null,
+      eWayBillNumber: purchaseReturn.eWayBillNumber ?? null,
+      inventoryAdjustedAt: purchaseReturn.inventoryAdjustedAt ?? null,
+      creditNoteDate: purchaseReturn.creditNoteDate ?? null,
     };
   }
 }
