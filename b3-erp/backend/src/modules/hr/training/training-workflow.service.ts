@@ -119,6 +119,12 @@ export class TrainingWorkflowService {
     if (norm(p.status) !== 'active') throw new BadRequestException(`${p.title ?? 'The program'} is ${p.status}; enrolment is only open on an active program`);
     const name = dto.employeeName.trim();
     const who = dto.employeeCode?.trim() || dto.employeeId?.trim();
+    // A waitlist entry is this employee's when its identifier is one of theirs;
+    // the name is the fallback only when either side has no identifier, so a
+    // namesake with a different identifier is never taken for them.
+    const ids = new Set([dto.employeeId, dto.employeeCode].map(norm).filter(Boolean));
+    const isMine = (w: TrainingWaitlist) =>
+      ids.size && norm(w.employeeId) ? ids.has(norm(w.employeeId)) : norm(w.employeeName) === norm(name);
 
     return this.dataSource.transaction(async (m) => {
       // Lock the program row so two enrolments of the same person serialize:
@@ -144,7 +150,8 @@ export class TrainingWorkflowService {
             .where('id = :id', { id: programId }).execute();
         }
         const wl = m.getRepository(TrainingWaitlist);
-        const already = await wl.findOne({ where: { programId, employeeName: name, status: In(['waiting', 'notified']) } });
+        const queued = await wl.find({ where: { programId, status: In(['waiting', 'notified']) } });
+        const already = queued.find(isMine);
         if (already) throw new ConflictException(`${name} is already on the waitlist (position ${already.position})`);
         const ahead = await wl.count({ where: schedule ? { scheduleId: schedule.id } : { programId } });
         const entry = await wl.save(wl.create({
@@ -185,9 +192,7 @@ export class TrainingWorkflowService {
       // A waitlisted employee who got a seat is no longer waiting for one.
       const wl = m.getRepository(TrainingWaitlist);
       const waiting = await wl.find({ where: { programId, status: In(['waiting', 'notified']) } });
-      const mine = waiting.filter((w) =>
-        who ? norm(w.employeeId) === norm(who) || norm(w.employeeName) === norm(name) : norm(w.employeeName) === norm(name),
-      );
+      const mine = waiting.filter(isMine);
       if (mine.length) await wl.update({ id: In(mine.map((w) => w.id)) }, { status: 'enrolled' });
       return { outcome: 'enrolled' as const, enrollment };
     });

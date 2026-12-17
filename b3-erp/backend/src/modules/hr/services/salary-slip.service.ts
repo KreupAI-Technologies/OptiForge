@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
 import { Payroll, PayrollStatus } from '../entities/payroll.entity';
+import { releaseReservations } from './payroll-deductions.sql';
 
 /** Query keys the list may filter on (never interpolate arbitrary keys into SQL). */
 const FILTERABLE = new Set(['payrollId', 'employeeId', 'employeeCode', 'month', 'year', 'status', 'department']);
@@ -19,12 +20,20 @@ export class SalarySlipService {
    * verified; from verification on, the run's approval, ledger posting and
    * payment rely on the slips as they are.
    */
-  private async assertEditable(payrollId: string | null | undefined, slipStatus?: string): Promise<void> {
+  private async assertEditable(
+    payrollId: string | null | undefined,
+    slipStatus?: string,
+    manager: EntityManager = this.repository.manager,
+    lock = false,
+  ): Promise<void> {
     if (slipStatus === SalarySlipStatus.PAID || slipStatus === SalarySlipStatus.CANCELLED) {
       throw new BadRequestException(`A ${String(slipStatus).toLowerCase()} salary slip cannot be changed`);
     }
     if (!payrollId) return;
-    const payroll = await this.repository.manager.findOne(Payroll, { where: { id: payrollId } });
+    const payroll = await manager.findOne(Payroll, {
+      where: { id: payrollId },
+      ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
+    });
     if (!payroll) throw new BadRequestException('Payroll not found');
     if (payroll.status !== PayrollStatus.PROCESSED) {
       throw new BadRequestException(
@@ -76,9 +85,21 @@ export class SalarySlipService {
     return await this.repository.save(entity);
   }
 
+  /**
+   * Delete a slip of a processed run. The loan EMIs, advance instalments and
+   * bonuses it reserved are released in the same transaction, under the run's
+   * row lock (which processing, send-back and cancel also take), so the next
+   * run picks them up instead of skipping them as reserved by a deleted slip.
+   */
   async remove(id: string): Promise<void> {
-    const entity = await this.findOne(id);
-    await this.assertEditable(entity.payrollId, entity.status);
-    await this.repository.remove(entity);
+    const found = await this.findOne(id);
+    await this.repository.manager.transaction(async (manager) => {
+      if (found.payrollId) await this.assertEditable(found.payrollId, undefined, manager, true);
+      const entity = await manager.findOne(SalarySlip, { where: { id } });
+      if (!entity) throw new NotFoundException(`SalarySlip with ID ${id} not found`);
+      await this.assertEditable(entity.payrollId, entity.status, manager);
+      await releaseReservations(manager, [entity.id]);
+      await manager.remove(SalarySlip, entity);
+    });
   }
 }
