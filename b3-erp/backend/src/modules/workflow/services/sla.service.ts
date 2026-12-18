@@ -1,11 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
+import { DataSource, In, Repository } from 'typeorm';
 import { NotificationService } from './notification.service';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { ApprovalStep } from '../entities/approval-step.entity';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { UserRole, UserRoleStatus } from '../../it-admin/entities/user-role.entity';
+import { RoleStatus } from '../../it-admin/entities/role.entity';
+import { UserStatus } from '../../it-admin/entities/user.entity';
 
 export interface SLADefinition {
     id: string;
@@ -145,7 +148,33 @@ export class SLAService {
         @InjectRepository(ApprovalStep)
         private readonly stepRepository: Repository<ApprovalStep>,
         private readonly notificationService: NotificationService,
+        private readonly dataSource?: DataSource,
     ) { }
+
+    /**
+     * Active users of the company who hold one of these RBAC roles (it_roles
+     * code or name, case-insensitive; active, unrevoked, in-date membership).
+     */
+    async usersInRoles(roles: string[], companyId: string | null, now = new Date()): Promise<string[]> {
+        const wanted = [...new Set(roles.map(r => r.trim().toUpperCase()).filter(Boolean))];
+        if (!wanted.length || !this.dataSource || !companyId) return [];
+        const rows = await this.dataSource
+            .getRepository(UserRole)
+            .createQueryBuilder('ur')
+            .innerJoin('ur.role', 'r')
+            .innerJoin('ur.user', 'u')
+            .select('DISTINCT ur.userId', 'userId')
+            .where(`(UPPER(r.code) IN (:...wanted) OR UPPER(REPLACE(r.name, ' ', '_')) IN (:...wanted))`, { wanted })
+            .andWhere('r.status = :active', { active: RoleStatus.ACTIVE })
+            .andWhere('ur.status = :urActive', { urActive: UserRoleStatus.ACTIVE })
+            .andWhere('ur.revokedAt IS NULL')
+            .andWhere('(ur.effectiveFrom IS NULL OR ur.effectiveFrom <= :now)', { now })
+            .andWhere('(ur.effectiveUntil IS NULL OR ur.effectiveUntil > :now)', { now })
+            .andWhere('u.status = :uActive', { uActive: UserStatus.ACTIVE })
+            .andWhere('u.companyId = :companyId', { companyId })
+            .getRawMany<{ userId: string }>();
+        return rows.map(r => r.userId);
+    }
 
     getDefinitions(): readonly SLADefinition[] {
         return SLA_DEFINITIONS;
@@ -247,8 +276,15 @@ export class SLAService {
             this.logger.log(`Auto-approve rule reached for ${key}; left for an approver`);
             return;
         }
-        // No role-to-user lookup here: the overdue approvers and the requester are told.
-        const recipients = new Set([...pending.map(s => s.approverId), approval.createdBy].filter(Boolean));
+        // The rule's roles are resolved to the company's users holding them
+        // (RBAC membership); they and the overdue approvers are told. When
+        // nobody holds the role, the overdue approvers and the requester are.
+        const roles = [rule.escalateToRole, ...(rule.notifyRoles ?? [])].filter((r): r is string => !!r);
+        const holders = await this.usersInRoles(roles, approval.companyId ?? null);
+        const approvers = pending.map(s => s.approverId);
+        const recipients = new Set(
+            (holders.length ? [...holders, ...approvers] : [...approvers, approval.createdBy]).filter(Boolean),
+        );
         for (const userId of recipients) {
             await this.notificationService.notifySLABreached(userId, approval.id, approval.approvalType);
         }
