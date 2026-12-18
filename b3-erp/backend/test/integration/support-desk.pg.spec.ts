@@ -172,6 +172,16 @@ describePg('Support desk tickets and SLA', () => {
     const paged = await desk(() => svc.listPage({}, 1, 1));
     expect(paged).toMatchObject({ total: all.length, pageSize: 1 });
     expect(paged.items).toHaveLength(1);
+    // Pages follow the list order, and the counts cover every match, not the page.
+    const second = await desk(() => svc.listPage({}, 2, 1));
+    if (all.length > 1) expect(second.items[0].id).toBe(all[1].id);
+    expect(paged.counts).toEqual({
+      urgent: all.filter((x) => x.priority === 'urgent').length,
+      unassigned: all.filter((x) => !x.assignedAgentId && ['new', 'assigned', 'in_progress', 'pending'].includes(x.status)).length,
+      atRisk: all.filter((x) => x.slaStatus === 'at_risk').length,
+      breached: all.filter((x) => x.slaStatus === 'breached').length,
+    });
+    expect((await desk(() => svc.listPage({ sla: 'breached' }, 1, 10))).counts.breached).toBe(1);
     // A missed first response alone (resolution still on track) shows under breaches.
     const late = await desk(() => svc.create({ subject: 'No reply yet', description: 'Waiting', priority: 'low', customerName: 'Walk-in' }));
     await ds.query(`UPDATE support_tickets SET "firstResponseBreached" = true WHERE id = $1`, [late.id]);

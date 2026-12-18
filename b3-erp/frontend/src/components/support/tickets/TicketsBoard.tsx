@@ -15,8 +15,11 @@ import {
   TICKET_SLA_TONE,
   TICKET_STATUS_LABEL,
   TICKET_STATUS_TONE,
+  type TicketPage,
 } from '@/services/support-desk.service';
 import { ACTION_LABEL, availableActions, INSTANT, runInstant, TicketAction, TicketActionDialog } from './TicketActions';
+
+const PAGE_SIZE = 50;
 
 export type TicketPreset = 'all' | 'open' | 'assigned' | 'resolved' | 'breached' | 'escalated';
 
@@ -53,6 +56,10 @@ function csv(rows: Ticket[]) {
 export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
   const p = PRESETS[preset];
   const [rows, setRows] = useState<Ticket[]>([]);
+  const [paging, setPaging] = useState<{ key: string; page: number }>({ key: '', page: 1 });
+  const [total, setTotal] = useState(0);
+  const [pageCounts, setPageCounts] = useState<TicketPage['counts']>({ urgent: 0, unassigned: 0, atRisk: 0, breached: 0 });
+  const [exporting, setExporting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -61,41 +68,62 @@ export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
   const [sla, setSla] = useState('');
   const [dialog, setDialog] = useState<{ action: TicketAction; ticket: Ticket } | null>(null);
 
+  const filters = useMemo(
+    () => ({
+      status: p.status,
+      escalated: p.escalated || undefined,
+      priority: priority || undefined,
+      sla: sla || p.sla || undefined,
+      search: search.trim() || undefined,
+    }),
+    [p.status, p.escalated, p.sla, priority, sla, search],
+  );
+
+  // The page belongs to the filters it was picked under: new filters start at page 1.
+  const filtersKey = JSON.stringify(filters);
+  const page = paging.key === filtersKey ? paging.page : 1;
+  const setPage = (fn: (n: number) => number) => setPaging({ key: filtersKey, page: fn(page) });
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      setRows(
-        await supportDesk.list({
-          status: p.status,
-          escalated: p.escalated || undefined,
-          priority: priority || undefined,
-          sla: sla || p.sla || undefined,
-          search: search.trim() || undefined,
-        }),
-      );
+      const res = await supportDesk.listPage(filters, page, PAGE_SIZE);
+      // The last page can empty out (tickets resolved, filters narrowed): step back.
+      if (!res.items.length && page > 1 && res.total > 0) {
+        setPaging({ key: filtersKey, page: Math.max(1, Math.ceil(res.total / PAGE_SIZE)) });
+        return;
+      }
+      setRows(res.items);
+      setTotal(res.total);
+      setPageCounts(res.counts);
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
-  }, [p.status, p.escalated, p.sla, priority, sla, search]);
+  }, [filters, filtersKey, page]);
 
   useEffect(() => {
     const t = setTimeout(load, search ? 300 : 0);
     return () => clearTimeout(t);
   }, [load, search]);
 
-  const counts = useMemo(
-    () => ({
-      total: rows.length,
-      urgent: rows.filter((r) => r.priority === 'urgent').length,
-      unassigned: rows.filter((r) => !r.assignedAgentId && ['new', 'assigned', 'in_progress', 'pending'].includes(r.status)).length,
-      atRisk: rows.filter((r) => r.slaStatus === 'at_risk').length,
-      breached: rows.filter((r) => r.slaStatus === 'breached').length,
-    }),
-    [rows],
-  );
+  const counts = { total, ...pageCounts };
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // The export holds every match, not just the page on screen.
+  const exportAll = async () => {
+    setExporting(true);
+    setError(null);
+    try {
+      csv(await supportDesk.list(filters));
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const act = async (r: Ticket, a: TicketAction) => {
     setError(null);
@@ -138,7 +166,7 @@ export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
           <button onClick={runChecks} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1" title="Flag missed targets and escalate by the SLA settings">
             <Zap className="h-4 w-4" /> Run SLA checks
           </button>
-          <button onClick={() => csv(rows)} disabled={!rows.length} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50">
+          <button onClick={exportAll} disabled={!total || exporting} className="px-3 py-2 text-sm border rounded-lg flex items-center gap-1 disabled:opacity-50">
             <Download className="h-4 w-4" /> Export
           </button>
           <Link href="/support/tickets/create" className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white flex items-center gap-1">
@@ -269,6 +297,24 @@ export function TicketsBoard({ preset = 'all' }: { preset?: TicketPreset }) {
             </tbody>
           </table>
         </div>
+        {total > PAGE_SIZE && (
+          <div className="flex items-center justify-between px-3 py-2 border-t text-sm text-gray-600">
+            <span>
+              {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} of {total}
+            </span>
+            <div className="flex gap-2">
+              <button onClick={() => setPage((n) => Math.max(1, n - 1))} disabled={page <= 1 || loading} className="px-3 py-1 border rounded-lg disabled:opacity-50">
+                Previous
+              </button>
+              <span className="px-2 py-1">
+                Page {page} of {pages}
+              </span>
+              <button onClick={() => setPage((n) => Math.min(pages, n + 1))} disabled={page >= pages || loading} className="px-3 py-1 border rounded-lg disabled:opacity-50">
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {dialog && (
