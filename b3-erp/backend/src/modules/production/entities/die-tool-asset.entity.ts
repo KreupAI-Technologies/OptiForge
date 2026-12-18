@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, Index, Unique } from 'typeorm';
 
 // Net-new orphan settings entity backing /production/die-tool-assets.
-// Additive only — distinct table from anything used by DiesToolsService.
+// Dies and tools master (the old in-memory DiesToolsService mock was removed).
 @Unique('UQ_production_die_tool_assets_company_assetCode', ['companyId', 'assetCode'])
 @Entity('production_die_tool_assets')
 export class DieToolAsset {

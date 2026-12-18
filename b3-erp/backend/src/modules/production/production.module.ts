@@ -230,7 +230,6 @@ import {
   ProductionVarianceService,
 } from './services';
 import { WorkOrderStatusSeederService } from './services/work-order-status-seeder.service';
-import { DiesToolsService } from './services/dies-tools.service';
 import { ProductionPlanningActionsService } from './services/production-planning-actions.service';
 import { ProductionPlanningActionsController } from './controllers/production-planning-actions.controller';
 import { PurchaseRequisition } from '../procurement/entities/purchase-requisition.entity';
@@ -246,7 +245,6 @@ import {
   RoutingController,
   ProductionEntryController,
   MaintenanceLogController,
-  DiesToolsController,
   // Production Planning Controllers
   CapacityPlanController,
   DemandPlanController,
@@ -440,7 +438,6 @@ import {
     RoutingController,
     ProductionEntryController,
     MaintenanceLogController,
-    DiesToolsController,
     // Production Planning Controllers
     CapacityPlanController,
     DemandPlanController,
@@ -526,7 +523,6 @@ import {
     RoutingService,
     ProductionEntryService,
     ProductionPlanningActionsService,
-    DiesToolsService,
     WorkCenterSeederService,
     OperationSeederService,
     WorkOrderStatusSeederService,
@@ -603,7 +599,6 @@ import {
     WorkCenterService,
     RoutingService,
     ProductionEntryService,
-    DiesToolsService,
     MaintenanceLogService,
     // Production Planning Services
     CapacityPlanService,

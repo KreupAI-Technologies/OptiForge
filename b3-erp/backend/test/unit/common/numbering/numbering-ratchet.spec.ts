@@ -27,7 +27,6 @@ const CLOCK_CODE = /`[A-Z][A-Z0-9-]*-\$\{Date\.now\(\)/;
 /** Reviewed: clock-based identifiers that are not document numbers. */
 const CLOCK_ALLOWED: Record<string, string> = {
   'modules/production/services/automation-workflow.service.ts': 'execution id of an in-process run',
-  'modules/production/services/dies-tools.service.ts': 'in-memory tool id',
   'modules/production/services/digital-twin.service.ts': 'simulation run id',
   'modules/project-management/services/emergency-spare.service.ts': 'in-memory request id',
   'modules/project-management/services/ta-settlement.service.ts': 'in-memory claim id',
