@@ -28,15 +28,20 @@ describe('portal finance mappers', () => {
     expect(Object.fromEntries(rows.map((r) => [r.id, r.status]))).toEqual({ paid: 'paid', late: 'overdue', open: 'pending' });
   });
 
-  it('keeps live receipts with the invoices they settle', () => {
+  it('keeps posted receipts net of refunds, with the invoices they settle', () => {
     const rows = toPortalReceipts([
-      { id: 'a', paymentType: 'Receipt', status: 'Processed', paymentNumber: 'RCP-1', amount: '50', paymentDate: '2026-12-02', paymentMethod: 'NEFT', transactionReference: 'UTR9', invoiceAllocations: [{ invoiceNumber: 'INV-1' }] },
+      { id: 'a', paymentType: 'Receipt', status: 'Processed', isPosted: true, paymentNumber: 'RCP-1', amount: '50', paymentDate: '2026-12-02', paymentMethod: 'NEFT', transactionReference: 'UTR9', invoiceAllocations: [{ invoiceNumber: 'INV-1' }] },
       { id: 'b', paymentType: 'Receipt', status: 'Draft', amount: 10 },
-      { id: 'c', paymentType: 'Payment', status: 'Processed', amount: 10 },
+      { id: 'c', paymentType: 'Payment', status: 'Processed', isPosted: true, amount: 10 },
+      { id: 'd', paymentType: 'Receipt', status: 'Approved', isPosted: false, amount: 30 },
+      { id: 'e', paymentType: 'Receipt', status: 'Refunded', isPosted: true, amount: 40, refundAmount: 40 },
+      { id: 'f', paymentType: 'Receipt', status: 'Refunded', isPosted: true, amount: 40, refundAmount: 15, paymentDate: '2026-12-01' },
     ]);
-    expect(rows).toEqual([
-      { id: 'a', receiptNumber: 'RCP-1', invoiceNumber: 'INV-1', date: '2026-12-02', amount: 50, paymentMethod: 'NEFT', transactionId: 'UTR9' },
+    expect(rows.map((r) => [r.id, r.amount])).toEqual([
+      ['a', 50],
+      ['f', 25],
     ]);
+    expect(rows[0]).toMatchObject({ receiptNumber: 'RCP-1', invoiceNumber: 'INV-1', paymentMethod: 'NEFT', transactionId: 'UTR9' });
   });
 
   it('types statement lines from their ledger reference type', () => {

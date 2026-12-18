@@ -73,20 +73,26 @@ export function toPortalInvoices(invoices: FinanceInvoice[], today: string = day
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-/** Receipts that count: not drafts, cancelled, bounced or failed ones. */
-const DEAD_RECEIPT = new Set(['Draft', 'Cancelled', 'Bounced', 'Failed']);
+/**
+ * Receipts the customer has actually paid: posted to the ledger (Processed or
+ * Reconciled; a Submitted or Approved receipt has not settled anything yet),
+ * net of any refund. Fully refunded, bounced, cancelled or failed ones drop out.
+ */
+const SETTLED_RECEIPT = new Set(['Processed', 'Reconciled', 'Refunded']);
 
 export function toPortalReceipts(payments: any[]): PortalReceipt[] {
   return (payments ?? [])
-    .filter((p) => p && (p.paymentType ?? 'Receipt') === 'Receipt' && !DEAD_RECEIPT.has(String(p.status)))
-    .map((p) => ({
+    .filter((p) => p && (p.paymentType ?? 'Receipt') === 'Receipt' && p.isPosted !== false && SETTLED_RECEIPT.has(String(p.status)))
+    .map((p) => ({ p, amount: Math.round((num(p.amount) - num(p.refundAmount)) * 100) / 100 }))
+    .filter(({ amount }) => amount > 0)
+    .map(({ p, amount }) => ({
       id: String(p.id),
       receiptNumber: p.paymentNumber ?? '',
       invoiceNumber: Array.isArray(p.invoiceAllocations)
         ? p.invoiceAllocations.map((a: any) => a?.invoiceNumber).filter(Boolean).join(', ')
         : '',
       date: day(p.paymentDate),
-      amount: num(p.amount),
+      amount,
       paymentMethod: p.paymentMethod ?? '',
       transactionId: p.transactionReference ?? p.chequeNumber ?? p.referenceNumber ?? '',
     }))
