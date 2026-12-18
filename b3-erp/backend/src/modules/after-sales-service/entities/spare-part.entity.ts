@@ -26,14 +26,7 @@ export class SparePart {
     @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
     price: number;
 
-    /**
-     * Legacy after-sales stock count. No longer moved or shown: stock lives in
-     * the inventory ledger under the linked item (itemId).
-     */
-    @Column({ type: 'int', default: 0 })
-    stockLevel: number;
-
-    /** The inventory item (items.id) this part is stocked and issued as. */
+    /** The inventory item (items.id) this part is stocked and issued as; its on-hand quantity is the part's stock. */
     @Column({ type: 'varchar', length: 36, nullable: true })
     itemId: string | null;
 

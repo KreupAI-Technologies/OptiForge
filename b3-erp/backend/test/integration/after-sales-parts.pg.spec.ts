@@ -40,7 +40,6 @@ describePg('After-sales spare parts on a real PostgreSQL', () => {
       partNumber: 'CMP-4500',
       name: 'Compressor 4.5T',
       price: 18000,
-      stockLevel: 99,
       itemId: 'item-cmp',
       itemCode: 'CMP-4500',
       leadTimeDays: 7,
