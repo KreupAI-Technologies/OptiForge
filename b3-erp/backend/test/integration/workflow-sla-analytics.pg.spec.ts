@@ -40,6 +40,7 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
   // A fresh set of services, as after a restart.
   const services = () => ({
     sla: new SLAService(ds.getRepository(WorkflowApproval), ds.getRepository(ApprovalStep), notifications as any),
+    slaWithRoles: new SLAService(ds.getRepository(WorkflowApproval), ds.getRepository(ApprovalStep), notifications as any, ds),
     analytics: new WorkflowAnalyticsService(ds.getRepository(WorkflowApproval)),
     tasks: new UserTaskService(ds.getRepository(WorkflowApproval), approvals),
   });
@@ -184,5 +185,43 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
     notifications.notifySLABreached.mockClear();
     expect(await services().sla.checkAllSLAs()).toBe(0);
     expect(notifications.notifySLABreached).not.toHaveBeenCalled();
+  });
+
+
+  it('escalates to the users holding the rule\'s role in that company, else falls back', async () => {
+    const HEAD_A = '00000000-0000-4000-8000-00000000ead1';
+    const HEAD_B = '00000000-0000-4000-8000-00000000ead2';
+    const OLD_HEAD = '00000000-0000-4000-8000-00000000ead3';
+    const ROLE = '00000000-0000-4000-8000-0000000000e1';
+    await ds.query(`INSERT INTO it_roles (id, code, name, status) VALUES ($1, 'PROCUREMENT_HEAD', 'Procurement Head', 'Active')`, [ROLE]);
+    const user = (id: string, name: string, company: string, status = 'Active') =>
+      ds.query(
+        `INSERT INTO it_users (id, username, email, "passwordHash", "firstName", "lastName", "fullName", "companyId", status)
+         VALUES ($1, $2, $5, 'x', $2, 'H', $2, $3, $4)`,
+        [id, name, company, status, `${name}@x.test`],
+      );
+    await user(HEAD_A, 'wf-sla-head-a', A);
+    await user(HEAD_B, 'wf-sla-head-b', B);
+    await user(OLD_HEAD, 'wf-sla-old-head', A, 'Inactive');
+    for (const u of [HEAD_A, HEAD_B, OLD_HEAD]) {
+      await ds.query(`INSERT INTO it_user_roles ("userId", "roleId", status) VALUES ($1, $2, 'Active')`, [u, ROLE]);
+    }
+    expect(await services().slaWithRoles.usersInRoles(['procurement_head'], A)).toEqual([HEAD_A]);
+
+    const late = (await raise(A, 'PR-A-ROLE', 30)).id;
+    notifications.notifySLABreached.mockClear();
+    expect(await services().slaWithRoles.checkAllSLAs()).toBe(1);
+    const told = notifications.notifySLABreached.mock.calls.map((c) => `${c[0]}:${c[1]}`).sort();
+    // The company's procurement head and the overdue approver; not the requester, nobody from company B.
+    expect(told).toEqual([`${HEAD_A}:${late}`, `mgr:${late}`].sort());
+
+    // Nobody holds the role any more: back to the approver and the requester.
+    await ds.query(`UPDATE it_user_roles SET "revokedAt" = now() WHERE "userId" = $1`, [HEAD_A]);
+    const later = (await raise(A, 'PR-A-ROLE-2', 30)).id;
+    notifications.notifySLABreached.mockClear();
+    expect(await services().slaWithRoles.checkAllSLAs()).toBe(1);
+    expect(notifications.notifySLABreached.mock.calls.map((c) => `${c[0]}:${c[1]}`).sort()).toEqual(
+      [`mgr:${later}`, `requester:${later}`].sort(),
+    );
   });
 });
