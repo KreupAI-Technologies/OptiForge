@@ -56,12 +56,10 @@ import {
 } from './services';
 import { WorkflowRepositoryService } from './services/workflow-repository.service';
 import { WorkflowSeederService } from './services/workflow-seeder.service';
-import { ParallelApprovalService } from './services/parallel-approval.service';
 import { WorkflowTemplateService } from './services/workflow-template.service';
 import { SLAService } from './services/sla.service';
 import { WorkflowAnalyticsService } from './services/workflow-analytics.service';
 import { UserTaskService } from './services/user-task.service';
-import { NotificationService as EnhancedNotificationService } from './services/notification-enhanced.service';
 
 // Controllers
 import { OrderTrackingController } from './controllers/order-tracking.controller';
@@ -228,14 +226,12 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     NotificationProcessor,
 
     // Additional services
-    ParallelApprovalService,
     WorkflowTemplateService,
     SLAService,
     WorkflowAnalyticsService,
     WorkflowEventListener,
     WorkflowGateway,
     UserTaskService,
-    EnhancedNotificationService,
     AutomationRuleService,
     PendingApprovalItemService,
     WorkflowConfigTemplateService,
@@ -249,7 +245,6 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     SalesProductionWorkflowService,
     ProcurementInventoryWorkflowService,
     StateMachineService,
-    ParallelApprovalService,
     WorkflowTemplateService,
     SLAService,
     WorkflowAnalyticsService,
