@@ -150,6 +150,24 @@ const AdvancedPayroll: React.FC = () => {
     };
   }, [selectedRun]);
 
+  const settleRecoveries = async (run: PayrollRun) => {
+    setBusy(`${run.id}:settle`);
+    try {
+      const updated = await PayrollRunsService.settleRecoveries(run.id);
+      const left = updated.metadata?.recoveryErrors ?? [];
+      toast({
+        title: left.length ? `${left.length} recoveries not settled` : `${run.payrollNumber} recoveries settled`,
+        description: left.length ? left.join('; ') : 'Loan EMIs, advance instalments and bonuses on these slips are marked recovered.',
+        variant: left.length ? 'destructive' : undefined,
+      });
+      await loadRuns();
+    } catch (e) {
+      toast({ title: 'Action failed', description: apiError(e, 'Could not settle the recoveries'), variant: 'destructive' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const runAction = async (run: PayrollRun, step: 'process' | 'verify' | 'approve') => {
     setBusy(`${run.id}:${step}`);
     try {
@@ -342,6 +360,14 @@ const AdvancedPayroll: React.FC = () => {
                               label="Approve"
                               busy={busy === `${run.id}:approve`}
                               onClick={() => runAction(run, 'approve')}
+                            />
+                          )}
+                          {run.status === 'Paid' && (
+                            <ActionButton
+                              icon={<RefreshCw className="h-4 w-4" />}
+                              label="Settle recoveries"
+                              busy={busy === `${run.id}:settle`}
+                              onClick={() => settleRecoveries(run)}
                             />
                           )}
                           {HAS_SLIPS.has(run.status) && (
