@@ -60,6 +60,8 @@ export interface PayrollRun {
   remarks?: string | null;
   createdBy?: string | null;
   summary?: Record<string, any> | null;
+  /** recoveryErrors: loan EMIs, advance instalments or bonuses the payment could not settle. */
+  metadata?: { recoveryErrors?: string[] } & Record<string, any> | null;
 }
 
 export interface SalarySlipLine {
@@ -152,6 +154,10 @@ export const PayrollRunsService = {
     return (
       await apiClient.post<PayrollRun>(`/hr/payrolls/${id}/mark-as-paid`, { paymentRef, bankTransactionId })
     ).data;
+  },
+  /** Settles again the loan EMIs, advance instalments and bonuses of a paid run (idempotent). */
+  async settleRecoveries(id: string): Promise<PayrollRun> {
+    return (await apiClient.post<PayrollRun>(`/hr/payrolls/${id}/settle-recoveries`)).data;
   },
   async allSlips(params: { month?: number; year?: number; payrollId?: string } = {}): Promise<SalarySlip[]> {
     const { data } = await apiClient.get<SalarySlip[]>('/hr/salary-slips', { params });

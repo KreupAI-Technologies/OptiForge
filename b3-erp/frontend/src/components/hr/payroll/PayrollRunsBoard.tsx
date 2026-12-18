@@ -41,6 +41,14 @@ type Dialog =
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Payroll runs with the next step each run can take at this stage. */
+/** Outcome of settling a paid run's recoveries, for the notice line. */
+export function recoveryMessage(r: PayrollRun): string {
+  const left = r.metadata?.recoveryErrors ?? [];
+  return left.length
+    ? `${r.payrollNumber}: ${left.length} recover${left.length === 1 ? 'y' : 'ies'} could not be settled (${left.join('; ')})`
+    : `${r.payrollNumber}: loan, advance and bonus recoveries settled`;
+}
+
 export default function PayrollRunsBoard({
   stage,
   title,
@@ -219,6 +227,17 @@ export default function PayrollRunsBoard({
         return (
           <button className={`${button} bg-emerald-600 text-white border-emerald-600`} disabled={b} onClick={() => setDialog({ kind: 'pay', run: r })}>
             Record payment
+          </button>
+        );
+      case 'Paid':
+        return (
+          <button
+            className={`${button} ${r.metadata?.recoveryErrors?.length ? 'bg-amber-600 text-white border-amber-600' : ''}`}
+            disabled={b}
+            title={r.metadata?.recoveryErrors?.length ? `Not settled: ${r.metadata.recoveryErrors.join('; ')}` : 'Mark loan EMIs, advance instalments and bonuses on these slips as recovered'}
+            onClick={() => act(r, () => PayrollRunsService.settleRecoveries(r.id), recoveryMessage)}
+          >
+            Settle recoveries
           </button>
         );
       default:
