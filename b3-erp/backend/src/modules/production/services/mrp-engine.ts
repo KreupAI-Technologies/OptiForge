@@ -109,11 +109,12 @@ const poolLeft = (pool: Pool) => round4(pool.receipts.reduce((s, r) => s + r.qty
 
 /**
  * Explodes demand and nets it per item and supply type, time-phased: each
- * demand (in date order) draws on free stock first, then on receipts due on
- * or before its date. Receipts due later do not cover it: the demand stays
- * short, and the late supply is reported as `lateReceipts` (reschedule in)
- * and offsets the planned order so it is not bought twice. Lines for the
- * same item with different supply types stay separate requirements, so a
+ * demand (in date order) draws on receipts of its own supply type due on or
+ * before its date, then on untyped receipts due by then, and on free stock
+ * last (stock can serve any later demand, a typed receipt only its own
+ * type). Receipts due later do not cover it: the demand stays short, and
+ * the late supply is reported as `lateReceipts` (reschedule in) and
+ * offsets the planned order so it is not bought twice. Lines for the same item with different supply types stay separate requirements, so a
  * customer-provided line neither suppresses nor redirects a purchased one.
  */
 export function computeMaterialRequirements(
@@ -197,16 +198,17 @@ export function computeMaterialRequirements(
     let stockLeft = Math.max(0, Number(freeStock.get(itemId) ?? 0));
     for (const e of itemEvents) {
       const req = groups.get(e.key)!;
-      const fromStock = Math.min(stockLeft, e.qty);
+      // Draw the least flexible supply first: receipts of this supply type due
+      // in time, then untyped receipts due in time, and free stock last, since
+      // stock can still cover any later demand of any supply type.
+      const got = drawPool(own(req), e.qty, e.date);
+      const gotShared = drawPool(shared, round4(e.qty - got), e.date);
+      req.scheduledReceipts = round4(req.scheduledReceipts + got + gotShared);
+      let open = round4(e.qty - got - gotShared);
+      const fromStock = Math.min(stockLeft, open);
       stockLeft = round4(stockLeft - fromStock);
       req.onHand = round4(req.onHand + fromStock);
-      let open = round4(e.qty - fromStock);
-      if (open > 0) {
-        const got = drawPool(own(req), open, e.date);
-        const gotShared = drawPool(shared, round4(open - got), e.date);
-        req.scheduledReceipts = round4(req.scheduledReceipts + got + gotShared);
-        open = round4(open - got - gotShared);
-      }
+      open = round4(open - fromStock);
       if (open > 0) {
         req.shortageQuantity = round4(req.shortageQuantity + open);
         if (!req.shortageDate) req.shortageDate = new Date(e.date);
