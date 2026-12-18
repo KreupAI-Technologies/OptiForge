@@ -205,19 +205,18 @@ export default function PurchaseRequisitionPage({ params }: { params: { id: stri
 
 ## Backend Integration - Creating Approval Tasks
 
-When creating an approval workflow, create a user task:
+Create the approval; the approvers' task inbox (`GET /api/workflow/tasks/inbox/:userId`) is
+read from its pending steps, so there is no separate task to create. The
+`APPROVAL_REQUIRED` event the approval emits notifies the first approvers.
 
 ```typescript
 // In your service (e.g., SalesOrderService)
-import { UserTaskService } from '../workflow/services/user-task.service';
-import { NotificationService } from '../workflow/services/notification-enhanced.service';
-
 async createSalesOrder(orderData, userId) {
     // 1. Create the order
     const order = await this.orderRepository.save(orderData);
 
-    // 2. Create approval
-    const approval = await this.approvalService.createApproval(
+    // 2. Create approval (its pending steps are the approvers' tasks)
+    await this.approvalService.createApproval(
         order.projectId,
         'sales-order',
         order.id,
@@ -228,32 +227,6 @@ async createSalesOrder(orderData, userId) {
         ],
         userId,
         `Sales Order #${order.orderNumber}`
-    );
-
-    // 3. Create user task
-    await this.userTaskService.createTask({
-        taskType: 'approval',
-        title: 'Sales Order Approval Required',
-        description: `Approve sales order #${order.orderNumber} for ${order.customerName}`,
-        module: 'sales',
-        moduleUrl: `/sales/orders/${order.id}`,
-        referenceId: order.id,
-        referenceNumber: order.orderNumber,
-        priority: order.totalAmount > 50000 ? 'high' : 'medium',
-        assignedTo: 'SALES_MANAGER_ID',
-        assignedBy: userId,
-        actions: [
-            { id: 'approve', label: 'Approve', action: 'approve', requiresComment: false },
-            { id: 'reject', label: 'Reject', action: 'reject', requiresComment: true }
-        ],
-    });
-
-    // 4. Send notification
-    await this.notificationService.notifyApprovalRequired(
-        'SALES_MANAGER_ID',
-        'Sales Order',
-        order.orderNumber,
-        `/sales/orders/${order.id}`
     );
 
     return order;

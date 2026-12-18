@@ -53,7 +53,6 @@ async function runWorkflowSimulation() {
             { provide: getRepositoryToken(QualityGate), useValue: { ...mockRepository } },
             { provide: getRepositoryToken(QualityGateItem), useValue: { ...mockRepository } },
             { provide: getRepositoryToken(Defect), useValue: { ...mockRepository } },
-            { provide: 'ParallelApprovalService', useValue: {} }, // Mock if needed
         ],
     }).compile();
 

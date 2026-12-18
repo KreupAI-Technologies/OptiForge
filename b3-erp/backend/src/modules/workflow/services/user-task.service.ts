@@ -1,8 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
-import { ApprovalStep } from '../entities/approval-step.entity';
+import { ApprovalService } from './approval.service';
 
 export interface UserTask {
     id: string;
@@ -49,16 +49,21 @@ export interface Document {
     url: string;
 }
 
+/**
+ * The task inbox. A task is a pending approval step assigned to the user, read
+ * from workflow_approvals / approval_steps (company-scoped by the tenant query
+ * filter); acting on one goes through ApprovalService so the decision is
+ * persisted, audited and emits the usual approval events. There is no separate
+ * task store.
+ */
 @Injectable()
 export class UserTaskService {
     private readonly logger = new Logger(UserTaskService.name);
-    private tasks: Map<string, UserTask> = new Map();
 
     constructor(
         @InjectRepository(WorkflowApproval)
         private approvalRepository: Repository<WorkflowApproval>,
-        @InjectRepository(ApprovalStep)
-        private stepRepository: Repository<ApprovalStep>
+        private readonly approvalService: ApprovalService,
     ) { }
 
     async getUserInbox(userId: string, filters?: {
@@ -67,21 +72,16 @@ export class UserTaskService {
         module?: string;
         taskType?: string;
     }): Promise<UserTask[]> {
-        // Get all tasks for user from database
         const approvals = await this.approvalRepository.createQueryBuilder('approval')
             .leftJoinAndSelect('approval.steps', 'steps')
             .where('steps.approverId = :userId', { userId })
             .andWhere('steps.status = :status', { status: 'pending' })
+            // A later step of a sequential approval is not the approver's turn yet.
+            .andWhere('steps.stepNumber = approval.currentStep')
             .getMany();
 
-        // Convert to user tasks
-        const tasks: UserTask[] = approvals.map(approval => this.convertToUserTask(approval, userId));
+        let filtered: UserTask[] = approvals.map(approval => this.convertToUserTask(approval, userId));
 
-        // Merge withany in-memory tasks
-        const allTasks = [...tasks, ...Array.from(this.tasks.values()).filter(t => t.assignedTo === userId)];
-
-        // Apply filters
-        let filtered = allTasks;
         if (filters?.status) {
             filtered = filtered.filter(t => t.status === filters.status);
         }
@@ -109,11 +109,6 @@ export class UserTaskService {
     }
 
     async getTaskById(taskId: string): Promise<UserTask | null> {
-        // Try in-memory first
-        const memTask = this.tasks.get(taskId);
-        if (memTask) return memTask;
-
-        // Try database
         const approval = await this.approvalRepository.findOne({
             where: { id: taskId },
             relations: ['steps'],
@@ -121,60 +116,45 @@ export class UserTaskService {
 
         if (!approval) return null;
 
-        return this.convertToUserTask(approval, approval.steps[0]?.approverId);
+        const pending = approval.steps.find(
+            s => s.stepNumber === approval.currentStep && s.status === 'pending',
+        );
+        return this.convertToUserTask(approval, pending?.approverId ?? approval.steps[0]?.approverId);
     }
 
-    async createTask(task: Omit<UserTask, 'id' | 'createdAt' | 'status'>): Promise<UserTask> {
-        const newTask: UserTask = {
-            ...task,
-            id: `task-${Date.now()}`,
-            status: 'pending',
-            createdAt: new Date(),
-        };
-
-        this.tasks.set(newTask.id, newTask);
-        this.logger.log(`Created task ${newTask.id} for user ${newTask.assignedTo}`);
-
-        return newTask;
-    }
-
+    /**
+     * Approve, reject or send back the approval behind a task. "send-back" is
+     * recorded as a rejection with the comment, which returns the item to its
+     * requester. The approver is the signed-in user (ApprovalService checks it).
+     */
     async updateTaskStatus(
         taskId: string,
         userId: string,
         action: string,
         comment?: string
     ): Promise<UserTask> {
-        const task = await this.getTaskById(taskId);
-        if (!task) {
-            throw new Error(`Task ${taskId} not found`);
-        }
-
-        if (task.assignedTo !== userId) {
-            throw new Error(`Task ${taskId} is not assigned to user ${userId}`);
-        }
-
-        // Update task status based on action
+        let decision: 'approve' | 'reject';
         if (action === 'approve') {
-            task.status = 'completed';
+            decision = 'approve';
         } else if (action === 'reject' || action === 'send-back') {
-            task.status = 'completed';
+            decision = 'reject';
+        } else {
+            throw new BadRequestException(`Unsupported task action "${action}"`);
+        }
+        if (decision === 'reject' && !comment?.trim()) {
+            throw new BadRequestException(`A comment is required to ${action} a task`);
         }
 
-        // Add comment if provided
-        if (comment) {
-            if (!task.comments) task.comments = [];
-            task.comments.push({
-                id: `comment-${Date.now()}`,
-                userId,
-                userName: `User ${userId}`,
-                comment,
-                createdAt: new Date(),
-            });
-        }
-
-        this.tasks.set(taskId, task);
+        const approval = await this.approvalService.processAction(
+            taskId,
+            userId,
+            decision,
+            action === 'send-back' ? `Sent back: ${comment}` : comment,
+        );
         this.logger.log(`User ${userId} performed action ${action} on task ${taskId}`);
 
+        const task = this.convertToUserTask(approval, userId);
+        task.status = 'completed';
         return task;
     }
 

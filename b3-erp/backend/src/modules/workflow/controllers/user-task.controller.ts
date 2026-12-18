@@ -1,14 +1,10 @@
-import { Controller, Get, Post, Put, Body, Param, Query, Res, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Query } from '@nestjs/common';
 import { UserTaskService } from '../services/user-task.service';
-import { NotificationService as EnhancedNotificationService } from '../services/notification-enhanced.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Response } from 'express';
 
 @Controller('api/workflow/tasks')
 export class UserTaskController {
     constructor(
         private readonly taskService: UserTaskService,
-        private readonly notificationService: EnhancedNotificationService
     ) { }
 
     @Get('inbox/:userId')
@@ -71,74 +67,5 @@ export class UserTaskController {
             data: task,
             message: `Task ${body.action}ed successfully`,
         };
-    }
-
-    @Get('notifications/:userId')
-    async getUserNotifications(
-        @Param('userId') userId: string,
-        @Query('unreadOnly') unreadOnly?: string
-    ) {
-        const notifications = await this.notificationService.getUserNotifications(
-            userId,
-            unreadOnly === 'true'
-        );
-
-        return {
-            success: true,
-            data: notifications,
-        };
-    }
-
-    @Get('notifications/:userId/count')
-    async getUnreadCount(@Param('userId') userId: string) {
-        const count = await this.notificationService.getUnreadCount(userId);
-        return {
-            success: true,
-            data: { count },
-        };
-    }
-
-    @Put('notifications/:id/read')
-    async markNotificationAsRead(@Param('id') id: string) {
-        await this.notificationService.markAsRead(id);
-        return {
-            success: true,
-            message: 'Notification marked as read',
-        };
-    }
-
-    @Put('notifications/:userId/read-all')
-    async markAllAsRead(@Param('userId') userId: string) {
-        await this.notificationService.markAllAsRead(userId);
-        return {
-            success: true,
-            message: 'All notifications marked as read',
-        };
-    }
-
-    // Server-Sent Events for real-time notifications
-    @Get('notifications/:userId/stream')
-    async streamNotifications(
-        @Param('userId') userId: string,
-        @Res() res: Response
-    ) {
-        res.setHeader('Content-Type', 'text/event-stream');
-        res.setHeader('Cache-Control', 'no-cache');
-        res.setHeader('Connection', 'keep-alive');
-        res.flushHeaders();
-
-        // Send initial connection success
-        res.write(`data: ${JSON.stringify({ type: 'connected', userId })}\n\n`);
-
-        // TODO: Set up EventEmitter listener and send events
-        // For now, keep connection open
-        const keepAlive = setInterval(() => {
-            res.write(': keep-alive\n\n');
-        }, 30000);
-
-        res.on('close', () => {
-            clearInterval(keepAlive);
-            res.end();
-        });
     }
 }
