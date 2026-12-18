@@ -71,7 +71,6 @@ import {
   SupplierDiversityProgram,
 } from './entities';
 import {
-  ApprovalThresholdSeederService,
   BomReceiptService,
   GoodsReceiptService,
   ProcurementBudgetService,
@@ -222,7 +221,6 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
     SupplierDiversityProgramController,
   ],
   providers: [
-    ApprovalThresholdSeederService,
     AuditTrailService,
     BomReceiptService,
     ContractService,
@@ -266,7 +264,6 @@ import { SupplierEngagementService } from './services/supplier-engagement.servic
     ProcurementAutomationEvaluatorService,
   ],
   exports: [
-    ApprovalThresholdSeederService,
     AuditTrailService,
     BomReceiptService,
     ContractService,
