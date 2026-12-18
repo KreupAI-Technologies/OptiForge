@@ -85,20 +85,53 @@ export class SupportDeskService {
     return where;
   }
 
-  /** One page of the list (1-based), with the total that matches the filters. */
+  /**
+   * One page of the list (1-based), with the total that matches the filters
+   * and the board's counts over every match (not just this page): urgent,
+   * open and unassigned, at risk and breached. The SLA state depends on the
+   * clock, so it is worked out on a narrow read of every match first; only
+   * the page's rows are then loaded in full.
+   */
   async listPage(f: TicketFilters, page = 1, pageSize = 50) {
     const p = Math.max(1, Math.floor(Number(page)) || 1);
     const size = Math.min(500, Math.max(1, Math.floor(Number(pageSize)) || 50));
     const where = this.where(f);
-    if (!f.sla) {
-      const [rows, total] = await Promise.all([
-        this.prisma.supportTicket.findMany({ where, orderBy: { createdAt: 'desc' }, skip: (p - 1) * size, take: size }),
-        this.prisma.supportTicket.count({ where }),
-      ]);
-      return { items: await this.withNames(rows), total, page: p, pageSize: size };
-    }
-    const all = await this.matching(where, f.sla);
-    return { items: all.slice((p - 1) * size, p * size), total: all.length, page: p, pageSize: size };
+    const now = new Date();
+    const light = await this.prisma.supportTicket.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        priority: true,
+        status: true,
+        assignedAgentId: true,
+        createdAt: true,
+        resolutionDue: true,
+        resolvedAt: true,
+        resolutionBreached: true,
+        firstResponseBreached: true,
+        firstResponseAt: true,
+        firstResponseDue: true,
+      },
+    });
+    const wanted = f.sla ? f.sla.split(',').map((s) => s.trim()) : null;
+    const states = light.map((t) => ({ t, sla: this.sla.state(t, now) }));
+    const matches = wanted
+      ? states.filter(
+          ({ t, sla }) => wanted.includes(sla) || (wanted.includes('breached') && this.responseBreached(t, now)),
+        )
+      : states;
+    const counts = {
+      urgent: matches.filter(({ t }) => t.priority === 'urgent').length,
+      unassigned: matches.filter(({ t }) => !t.assignedAgentId && isOpen(t.status)).length,
+      atRisk: matches.filter(({ sla }) => sla === 'at_risk').length,
+      breached: matches.filter(({ sla }) => sla === 'breached').length,
+    };
+    const ids = matches.slice((p - 1) * size, p * size).map(({ t }) => t.id);
+    const loaded = ids.length ? await this.prisma.supportTicket.findMany({ where: { id: { in: ids } } }) : [];
+    const byId = new Map(loaded.map((r) => [r.id, r]));
+    const rows = ids.map((id) => byId.get(id)).filter((r): r is NonNullable<typeof r> => !!r);
+    return { items: await this.withNames(rows, now), total: matches.length, page: p, pageSize: size, counts };
   }
 
   /**

@@ -224,6 +224,14 @@ export interface Agent {
 
 const base = '/support';
 
+export interface TicketPage {
+  items: Ticket[];
+  total: number;
+  page: number;
+  pageSize: number;
+  counts: { urgent: number; unassigned: number; atRisk: number; breached: number };
+}
+
 export const supportDesk = {
   list: (q: {
     status?: string;
@@ -234,6 +242,21 @@ export const supportDesk = {
     customerId?: string;
     search?: string;
   } = {}) => call<Ticket[]>(() => apiClient.get(`${base}/tickets`, { params: q }), 'Could not load tickets'),
+  /** One page (1-based) of the same list, with the total and the board counts over every match. */
+  listPage: (
+    q: {
+      status?: string;
+      priority?: string;
+      sla?: string;
+      escalated?: boolean;
+      assignedAgentId?: string;
+      customerId?: string;
+      search?: string;
+    },
+    page: number,
+    pageSize: number,
+  ) =>
+    call<TicketPage>(() => apiClient.get(`${base}/tickets`, { params: { ...q, page, pageSize } }), 'Could not load tickets'),
   get: (id: string) => call<Ticket>(() => apiClient.get(`${base}/tickets/${id}`), 'Could not load the ticket'),
   create: (body: TicketInput) => call<Ticket>(() => apiClient.post(`${base}/tickets`, body), 'Could not create the ticket'),
   update: (id: string, body: Partial<TicketInput>) =>
