@@ -24,18 +24,18 @@
 -- ============================================================================
 DELETE FROM after_sales_spare_parts WHERE "partNumber" LIKE 'DEMO-SP-%';
 INSERT INTO after_sales_spare_parts
-  ("partNumber", name, description, category, price, "stockLevel", compatibility, "leadTimeDays", "isActive", "createdAt", "updatedAt")
+  ("partNumber", name, description, category, price, compatibility, "leadTimeDays", "isActive", "createdAt", "updatedAt")
 VALUES
-  ('DEMO-SP-001','Combi Oven Door Gasket','Silicone door gasket for 10-tray combi ovens, high-temp rated','Gaskets & Seals',185.00,42,'CV-Pro 10,CV-Pro 20,SteamMax 10',5,true,'2025-10-05 09:00:00','2026-06-10 09:00:00'),
-  ('DEMO-SP-002','Combi Oven Heating Element 9kW','Immersion heating element 9kW / 400V for combi steam generator','Heating Elements',640.00,14,'CV-Pro 10,CV-Pro 20',10,true,'2025-10-05 09:05:00','2026-05-18 09:00:00'),
-  ('DEMO-SP-003','Combi Oven Control PCB','Main controller PCB with display driver, firmware v4.2','Electronics',1250.00,8,'CV-Pro 10,CV-Pro 20,CV-Pro 6',15,true,'2025-10-12 10:00:00','2026-07-02 09:00:00'),
-  ('DEMO-SP-004','Blast Chiller Compressor 1.5HP','Hermetic R452A compressor for blast chillers up to 50kg','Compressors',980.00,6,'ChillRapid 50,ChillRapid 80',20,true,'2025-10-12 10:10:00','2026-08-14 09:00:00'),
-  ('DEMO-SP-005','Chiller Evaporator Fan Motor','Axial fan motor 230V 34W with 300mm blade','Motors & Fans',145.00,25,'ChillRapid 50,ChillRapid 80,ColdStore 400',7,true,'2025-11-02 09:00:00','2026-04-20 09:00:00'),
-  ('DEMO-SP-006','Dishwasher Rinse Pump','Rinse booster pump 0.37kW for hood-type dishwashers','Pumps',420.00,11,'WashPro H500,WashPro C900',12,true,'2025-11-02 09:15:00','2026-06-25 09:00:00'),
-  ('DEMO-SP-007','Dishwasher Wash Arm Assembly','Stainless rotating wash arm with jets, upper position','Wash System',95.00,30,'WashPro H500',5,true,'2025-11-20 09:00:00','2026-03-15 09:00:00'),
-  ('DEMO-SP-008','Solenoid Water Inlet Valve','Dual water inlet solenoid valve 3/4in 230V','Valves',68.00,48,'CV-Pro 10,WashPro H500,SteamMax 10',4,true,'2025-12-01 09:00:00','2026-05-05 09:00:00'),
-  ('DEMO-SP-009','Fryer Thermostat 0-200C','Capillary thermostat with safety cut-out for gas fryers','Controls',110.00,22,'FryMaster G20,FryMaster G40',6,true,'2025-12-15 09:00:00','2026-07-19 09:00:00'),
-  ('DEMO-SP-010','Griddle Plate Scraper Kit','Consumable scraper blades and handle kit for chrome griddles','Consumables',35.00,60,'GrillChef 900,GrillChef 600',3,true,'2026-01-10 09:00:00','2026-08-01 09:00:00');
+  ('DEMO-SP-001','Combi Oven Door Gasket','Silicone door gasket for 10-tray combi ovens, high-temp rated','Gaskets & Seals',185.00,'CV-Pro 10,CV-Pro 20,SteamMax 10',5,true,'2025-10-05 09:00:00','2026-06-10 09:00:00'),
+  ('DEMO-SP-002','Combi Oven Heating Element 9kW','Immersion heating element 9kW / 400V for combi steam generator','Heating Elements',640.00,'CV-Pro 10,CV-Pro 20',10,true,'2025-10-05 09:05:00','2026-05-18 09:00:00'),
+  ('DEMO-SP-003','Combi Oven Control PCB','Main controller PCB with display driver, firmware v4.2','Electronics',1250.00,'CV-Pro 10,CV-Pro 20,CV-Pro 6',15,true,'2025-10-12 10:00:00','2026-07-02 09:00:00'),
+  ('DEMO-SP-004','Blast Chiller Compressor 1.5HP','Hermetic R452A compressor for blast chillers up to 50kg','Compressors',980.00,'ChillRapid 50,ChillRapid 80',20,true,'2025-10-12 10:10:00','2026-08-14 09:00:00'),
+  ('DEMO-SP-005','Chiller Evaporator Fan Motor','Axial fan motor 230V 34W with 300mm blade','Motors & Fans',145.00,'ChillRapid 50,ChillRapid 80,ColdStore 400',7,true,'2025-11-02 09:00:00','2026-04-20 09:00:00'),
+  ('DEMO-SP-006','Dishwasher Rinse Pump','Rinse booster pump 0.37kW for hood-type dishwashers','Pumps',420.00,'WashPro H500,WashPro C900',12,true,'2025-11-02 09:15:00','2026-06-25 09:00:00'),
+  ('DEMO-SP-007','Dishwasher Wash Arm Assembly','Stainless rotating wash arm with jets, upper position','Wash System',95.00,'WashPro H500',5,true,'2025-11-20 09:00:00','2026-03-15 09:00:00'),
+  ('DEMO-SP-008','Solenoid Water Inlet Valve','Dual water inlet solenoid valve 3/4in 230V','Valves',68.00,'CV-Pro 10,WashPro H500,SteamMax 10',4,true,'2025-12-01 09:00:00','2026-05-05 09:00:00'),
+  ('DEMO-SP-009','Fryer Thermostat 0-200C','Capillary thermostat with safety cut-out for gas fryers','Controls',110.00,'FryMaster G20,FryMaster G40',6,true,'2025-12-15 09:00:00','2026-07-19 09:00:00'),
+  ('DEMO-SP-010','Griddle Plate Scraper Kit','Consumable scraper blades and handle kit for chrome griddles','Consumables',35.00,'GrillChef 900,GrillChef 600',3,true,'2026-01-10 09:00:00','2026-08-01 09:00:00');
 
 -- ============================================================================
 -- AFTER-SALES: parts movement (requisition / consumption / return)

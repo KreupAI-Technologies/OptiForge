@@ -142,9 +142,9 @@ describePg('After-sales requisition issue through the stock ledger', () => {
     motorItem = await items.save({ itemCode: 'ITM-MTR', itemName: 'Fan motor 0.5kW', baseUOM: 'PCS', companyId: CO } as any);
     sealItem = await items.save({ itemCode: 'ITM-SEAL', itemName: 'Door seal', baseUOM: 'PCS', companyId: CO } as any);
     const parts = ds.getRepository(SparePart);
-    motor = await parts.save({ partNumber: 'MTR-1', name: 'Fan motor', price: 2500, stockLevel: 50 } as any);
-    seal = await parts.save({ partNumber: 'SEAL-2', name: 'Door seal', price: 400, stockLevel: 50 } as any);
-    loose = await parts.save({ partNumber: 'KNOB-9', name: 'Knob', price: 50, stockLevel: 50 } as any);
+    motor = await parts.save({ partNumber: 'MTR-1', name: 'Fan motor', price: 2500 } as any);
+    seal = await parts.save({ partNumber: 'SEAL-2', name: 'Door seal', price: 400 } as any);
+    loose = await parts.save({ partNumber: 'KNOB-9', name: 'Knob', price: 50 } as any);
 
     await receive(motorItem, 5, 1800, main);
     await receive(motorItem, 4, 1800, site);
@@ -194,8 +194,6 @@ describePg('After-sales requisition issue through the stock ledger', () => {
     expect(await balance(motorItem, main)).toBe(3);
     expect(await balance(motorItem, site)).toBe(4);
     expect(await balance(sealItem, main)).toBe(0);
-    // The legacy counter is no longer moved.
-    expect((await ds.getRepository(SparePart).findOneByOrFail({ id: motor.id })).stockLevel).toBe(50);
 
     const entry = await raw.stockEntry.findFirstOrThrow({
       where: { referenceType: REQUISITION_STOCK_REFERENCE, referenceId: req.id },

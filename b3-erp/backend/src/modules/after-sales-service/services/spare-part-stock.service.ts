@@ -7,7 +7,7 @@ import { Warehouse, WarehouseStatus, WarehouseType } from '../../inventory/entit
 import { SparePart } from '../entities/spare-part.entity';
 
 /** A catalog part as the pages see it: stock comes from the inventory ledger. */
-export type CatalogPartView = Omit<SparePart, 'stockLevel'> & {
+export type CatalogPartView = SparePart & {
   /** On-hand quantity of the linked item over all warehouses; null when the part is not linked. */
   stockLevel: number | null;
   stockSource: 'inventory' | 'unlinked';
@@ -18,8 +18,7 @@ const isUuid = (s: string) =>
 
 /**
  * Links after-sales spare parts to inventory items and reads their stock from
- * the inventory balances (stock_balances), which the stock ledger keeps. The
- * old after_sales_spare_parts.stockLevel counter is no longer used.
+ * the inventory balances (stock_balances), which the stock ledger keeps.
  */
 @Injectable()
 export class SparePartStockService {
@@ -48,14 +47,11 @@ export class SparePartStockService {
   /** Catalog rows with their inventory stock (null for parts not linked to an item). */
   async withStock(parts: SparePart[]): Promise<CatalogPartView[]> {
     const stock = await this.onHand(parts.map((p) => p.itemId ?? ''));
-    return parts.map((p) => {
-      const { stockLevel: _legacy, ...rest } = p;
-      return {
-        ...rest,
-        stockLevel: p.itemId ? (stock.get(p.itemId) ?? 0) : null,
-        stockSource: p.itemId ? 'inventory' : 'unlinked',
-      };
-    });
+    return parts.map((p) => ({
+      ...p,
+      stockLevel: p.itemId ? (stock.get(p.itemId) ?? 0) : null,
+      stockSource: p.itemId ? 'inventory' : 'unlinked',
+    }));
   }
 
   /** Links a part to an inventory item (by id or code), or unlinks it with null. */
