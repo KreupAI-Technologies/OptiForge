@@ -39,6 +39,13 @@ export class WorkflowConfigTemplate {
   @Column({ type: 'json', nullable: true })
   stepDetails: Record<string, unknown>[];
 
+  /**
+   * Approval-template fields without a column of their own (approval type,
+   * code, version, entityType, SLA and notification settings, built-in key).
+   */
+  @Column({ type: 'jsonb', nullable: true })
+  metadata: Record<string, any> | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
