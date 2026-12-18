@@ -5,7 +5,6 @@ import { Repository } from 'typeorm';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { NotificationService } from '../services/notification.service';
-import { SLAService } from '../services/sla.service';
 import { WorkflowEventType, ApprovalEventPayload, WorkOrderEventPayload } from '../events/event-types';
 import { WorkflowHistory, HistoryEventType } from '../entities/workflow-history.entity';
 
@@ -15,7 +14,6 @@ export class WorkflowEventListener {
 
     constructor(
         private readonly notificationService: NotificationService,
-        private readonly slaService: SLAService,
         @InjectRepository(WorkflowHistory)
         private historyRepository: Repository<WorkflowHistory>,
         @InjectQueue('workflow')
@@ -66,8 +64,7 @@ export class WorkflowEventListener {
     async handleApprovalRequired(payload: ApprovalEventPayload) {
         this.logger.log(`Approval required for ${payload.entityType} ${payload.entityId}`);
 
-        // Start SLA tracking (default 24 hours for now)
-        this.slaService.startSLATracking(payload.approvalId, payload.currentLevel, 24);
+        // SLA tracking is derived from the approval steps (SLAService).
 
         // Notify approvers
         for (const userId of payload.requiredApprovers) {
@@ -84,9 +81,6 @@ export class WorkflowEventListener {
     async handleApprovalGranted(payload: ApprovalEventPayload) {
         this.logger.log(`Approval granted for ${payload.entityType} ${payload.entityId}`);
 
-        // Stop SLA tracking
-        this.slaService.stopSLATracking(payload.approvalId, payload.currentLevel);
-
         // Notify requester
         await this.notificationService.notifyApprovalApproved(
             payload.userId, // This is the approver, we need requesterId in payload usually
@@ -99,9 +93,6 @@ export class WorkflowEventListener {
     @OnEvent(WorkflowEventType.APPROVAL_REJECTED)
     async handleApprovalRejected(payload: ApprovalEventPayload) {
         this.logger.log(`Approval rejected for ${payload.entityType} ${payload.entityId}`);
-
-        // Stop SLA tracking
-        this.slaService.stopSLATracking(payload.approvalId, payload.currentLevel);
 
         // Notify requester
         await this.notificationService.notifyApprovalRejected(
