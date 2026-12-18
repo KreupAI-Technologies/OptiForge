@@ -1,4 +1,8 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { WorkflowApproval } from '../entities/workflow-approval.entity';
+import { trackStep } from './sla.service';
 
 export interface WorkflowMetrics {
     totalWorkflows: number;
@@ -48,94 +52,44 @@ export interface StepPerformance {
     slaStatus: 'met' | 'breached';
 }
 
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Approval workflow analytics, computed from workflow_approvals and
+ * approval_steps (company-scoped by the tenant query filter) rather than from
+ * process memory: an approval is a workflow, its steps are the stages, and SLA
+ * targets come from SLAService.
+ */
 @Injectable()
 export class WorkflowAnalyticsService {
-    private readonly logger = new Logger(WorkflowAnalyticsService.name);
-    private workflowPerformance: Map<string, WorkflowPerformance> = new Map();
+    constructor(
+        @InjectRepository(WorkflowApproval)
+        private readonly approvalRepository: Repository<WorkflowApproval>,
+    ) { }
 
-    trackWorkflowStart(
-        workflowId: string,
-        workflowType: string,
-        steps: Array<{ stepNumber: number; approverId: string; slaTarget: number }>
-    ): void {
-        const performance: WorkflowPerformance = {
-            workflowId,
-            workflowType,
-            startTime: new Date(),
-            steps: steps.map(s => ({
-                stepNumber: s.stepNumber,
-                startTime: new Date(),
-                approverId: s.approverId,
-                slaTarget: s.slaTarget,
-                slaStatus: 'met',
-            })),
-            slaStatus: 'met',
-        };
-
-        this.workflowPerformance.set(workflowId, performance);
-        this.logger.log(`Tracking started for workflow ${workflowId}`);
-    }
-
-    trackStepCompletion(
-        workflowId: string,
-        stepNumber: number,
-        decision: 'approved' | 'rejected'
-    ): void {
-        const performance = this.workflowPerformance.get(workflowId);
-        if (!performance) return;
-
-        const step = performance.steps.find(s => s.stepNumber === stepNumber);
-        if (!step) return;
-
-        step.endTime = new Date();
-        step.duration = (step.endTime.getTime() - step.startTime.getTime()) / (60 * 60 * 1000);
-        step.decision = decision;
-
-        // Check SLA
-        if (step.duration > step.slaTarget) {
-            step.slaStatus = 'breached';
-            performance.slaStatus = 'breached';
-        }
-
-        this.logger.log(`Step ${stepNumber} completed for workflow ${workflowId}`);
-    }
-
-    trackWorkflowCompletion(workflowId: string): void {
-        const performance = this.workflowPerformance.get(workflowId);
-        if (!performance) return;
-
-        performance.endTime = new Date();
-        performance.totalDuration = (performance.endTime.getTime() - performance.startTime.getTime()) / (60 * 60 * 1000);
-
-        this.logger.log(`Workflow ${workflowId} completed in ${performance.totalDuration} hours`);
-    }
-
-    getWorkflowMetrics(
+    async getWorkflowMetrics(
         workflowType?: string,
         startDate?: Date,
-        endDate?: Date
-    ): WorkflowMetrics {
-        const workflows = Array.from(this.workflowPerformance.values()).filter(wf => {
-            if (workflowType && wf.workflowType !== workflowType) return false;
-            if (startDate && wf.startTime < startDate) return false;
-            if (endDate && wf.startTime > endDate) return false;
-            return true;
-        });
+        endDate?: Date,
+    ): Promise<WorkflowMetrics> {
+        const qb = this.approvalRepository.createQueryBuilder('approval')
+            .leftJoinAndSelect('approval.steps', 'steps');
+        if (workflowType) qb.andWhere('approval.approvalType = :workflowType', { workflowType });
+        if (startDate) qb.andWhere('approval.createdAt >= :startDate', { startDate });
+        if (endDate) qb.andWhere('approval.createdAt <= :endDate', { endDate });
+        const now = new Date();
+        const workflows = (await qb.getMany()).map(a => this.toPerformance(a, now));
 
         const completed = workflows.filter(wf => wf.endTime);
         const pending = workflows.filter(wf => !wf.endTime);
-        const rejected = workflows.filter(wf =>
-            wf.steps.some(s => s.decision === 'rejected')
-        );
+        const rejected = workflows.filter(wf => wf.steps.some(s => s.decision === 'rejected'));
 
         const avgCompletionTime = completed.length > 0
             ? completed.reduce((sum, wf) => sum + (wf.totalDuration || 0), 0) / completed.length
             : 0;
 
         const slaCompliant = workflows.filter(wf => wf.slaStatus === 'met').length;
-        const slaComplianceRate = workflows.length > 0
-            ? (slaCompliant / workflows.length) * 100
-            : 0;
+        const slaComplianceRate = workflows.length > 0 ? (slaCompliant / workflows.length) * 100 : 0;
 
         return {
             totalWorkflows: workflows.length,
@@ -149,12 +103,51 @@ export class WorkflowAnalyticsService {
         };
     }
 
+    async getWorkflowPerformance(workflowId: string): Promise<WorkflowPerformance | null> {
+        const approval = await this.approvalRepository.findOne({ where: { id: workflowId }, relations: ['steps'] });
+        return approval ? this.toPerformance(approval, new Date()) : null;
+    }
+
+    /** One approval as a workflow run: each step timed from when it was reached. */
+    private toPerformance(approval: WorkflowApproval, now: Date): WorkflowPerformance {
+        const steps: StepPerformance[] = (approval.steps ?? [])
+            .slice()
+            .sort((a, b) => a.stepNumber - b.stepNumber)
+            .flatMap(step => {
+                const sla = trackStep(approval, step.stepNumber, now);
+                if (!sla) return []; // not reached yet
+                const endTime = step.status !== 'pending' && step.decidedAt ? new Date(step.decidedAt) : undefined;
+                const finishedAt = endTime ?? now;
+                const breached = finishedAt.getTime() - sla.startTime.getTime() > sla.slaHours * HOUR_MS;
+                return [{
+                    stepNumber: step.stepNumber,
+                    startTime: sla.startTime,
+                    endTime,
+                    duration: endTime ? (endTime.getTime() - sla.startTime.getTime()) / HOUR_MS : undefined,
+                    approverId: step.approverId,
+                    decision: step.status === 'approved' || step.status === 'rejected' ? step.status : undefined,
+                    slaTarget: sla.slaHours,
+                    slaStatus: breached ? 'breached' : 'met',
+                } as StepPerformance];
+            });
+        const endTime = approval.completedAt ? new Date(approval.completedAt) : undefined;
+        return {
+            workflowId: approval.id,
+            workflowType: approval.approvalType,
+            startTime: approval.createdAt,
+            endTime,
+            totalDuration: endTime ? (endTime.getTime() - approval.createdAt.getTime()) / HOUR_MS : undefined,
+            steps,
+            slaStatus: steps.some(s => s.slaStatus === 'breached') ? 'breached' : 'met',
+        };
+    }
+
     private identifyBottlenecks(workflows: WorkflowPerformance[]): BottleneckInfo[] {
         const stepStats = new Map<string, { totalTime: number; count: number; backlog: number }>();
 
         workflows.forEach(wf => {
             wf.steps.forEach(step => {
-                const key = `${step.stepNumber}-${step.approverId}`;
+                const key = `${step.stepNumber}|${step.approverId}`;
                 const current = stepStats.get(key) || { totalTime: 0, count: 0, backlog: 0 };
 
                 if (step.duration) {
@@ -177,8 +170,8 @@ export class WorkflowAnalyticsService {
             // Consider it a bottleneck if avg time > 24 hours or backlog > 5
             if (avgTime > 24 || stats.backlog > 5) {
                 bottlenecks.push({
-                    stepName: `Step ${key.split('-')[0]}`,
-                    approverRole: key.split('-')[1],
+                    stepName: `Step ${key.slice(0, key.indexOf('|'))}`,
+                    approverRole: key.slice(key.indexOf('|') + 1),
                     averageWaitTime: avgTime,
                     backlogCount: stats.backlog,
                 });
@@ -232,24 +225,5 @@ export class WorkflowAnalyticsService {
         });
 
         return metrics.sort((a, b) => b.totalApprovals - a.totalApprovals);
-    }
-
-    getWorkflowPerformance(workflowId: string): WorkflowPerformance | null {
-        return this.workflowPerformance.get(workflowId) || null;
-    }
-
-    clearOldData(daysToKeep: number = 90): void {
-        const cutoffDate = new Date();
-        cutoffDate.setDate(cutoffDate.getDate() - daysToKeep);
-
-        let deleted = 0;
-        this.workflowPerformance.forEach((perf, id) => {
-            if (perf.startTime < cutoffDate) {
-                this.workflowPerformance.delete(id);
-                deleted++;
-            }
-        });
-
-        this.logger.log(`Cleared ${deleted} old workflow records`);
     }
 }

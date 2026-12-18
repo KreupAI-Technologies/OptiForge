@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { WorkflowApproval } from '../entities/workflow-approval.entity';
 import { ApprovalService } from './approval.service';
+import { trackStep } from './sla.service';
 
 export interface UserTask {
     id: string;
@@ -72,13 +73,19 @@ export class UserTaskService {
         module?: string;
         taskType?: string;
     }): Promise<UserTask[]> {
-        const approvals = await this.approvalRepository.createQueryBuilder('approval')
-            .leftJoinAndSelect('approval.steps', 'steps')
+        const matches = await this.approvalRepository.createQueryBuilder('approval')
+            .innerJoin('approval.steps', 'steps')
+            .select('approval.id', 'id')
             .where('steps.approverId = :userId', { userId })
             .andWhere('steps.status = :status', { status: 'pending' })
             // A later step of a sequential approval is not the approver's turn yet.
             .andWhere('steps.stepNumber = approval.currentStep')
-            .getMany();
+            .distinct(true)
+            .getRawMany<{ id: string }>();
+        // Load every step: the SLA clock of a later step starts at the earlier step's decision.
+        const approvals = matches.length
+            ? await this.approvalRepository.find({ where: { id: In(matches.map(m => m.id)) }, relations: ['steps'] })
+            : [];
 
         let filtered: UserTask[] = approvals.map(approval => this.convertToUserTask(approval, userId));
 
@@ -179,6 +186,7 @@ export class UserTaskService {
 
     private convertToUserTask(approval: WorkflowApproval, userId: string): UserTask {
         const currentStep = approval.steps.find(s => s.approverId === userId && s.status === 'pending');
+        const sla = trackStep(approval, currentStep?.stepNumber ?? approval.currentStep) ?? undefined;
 
         return {
             id: approval.id,
@@ -193,7 +201,9 @@ export class UserTaskService {
             status: 'pending',
             assignedTo: userId,
             assignedBy: approval.createdBy,
-            dueDate: currentStep?.decidedAt, // Would come from SLA
+            dueDate: sla?.dueTime,
+            slaDueDate: sla?.dueTime,
+            slaStatus: sla?.status,
             createdAt: approval.createdAt,
             actions: [
                 {

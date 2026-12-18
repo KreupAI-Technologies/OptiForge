@@ -1,7 +1,17 @@
-import { Controller, Get, Post, Param } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
 import { SLAService } from '../services/sla.service';
 import { WorkflowAnalyticsService } from '../services/workflow-analytics.service';
 
+const parseDate = (value: string | undefined, name: string): Date | undefined => {
+    if (!value) return undefined;
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+        throw new BadRequestException(`${name} must be a date`);
+    }
+    return date;
+};
+
+/** Approval analytics and SLA status, derived from the persisted approvals of the caller's company. */
 @Controller('api/workflow/analytics')
 export class WorkflowAnalyticsController {
     constructor(
@@ -10,51 +20,58 @@ export class WorkflowAnalyticsController {
     ) { }
 
     @Get('metrics')
-    getMetrics() {
+    async getMetrics(
+        @Query('workflowType') workflowType?: string,
+        @Query('startDate') startDate?: string,
+        @Query('endDate') endDate?: string,
+    ) {
         return {
             success: true,
-            data: this.analyticsService.getWorkflowMetrics(),
+            data: await this.analyticsService.getWorkflowMetrics(
+                workflowType,
+                parseDate(startDate, 'startDate'),
+                parseDate(endDate, 'endDate'),
+            ),
+        };
+    }
+
+    @Get('sla/definitions')
+    getSLADefinitions() {
+        return {
+            success: true,
+            data: this.slaService.getDefinitions(),
         };
     }
 
     @Get('sla/active')
-    getActiveSLAs() {
+    async getActiveSLAs() {
         return {
             success: true,
-            data: this.slaService.getAllActiveSLAs(),
+            data: await this.slaService.getAllActiveSLAs(),
         };
     }
 
     @Get('sla/breached')
-    getBreachedSLAs() {
+    async getBreachedSLAs() {
         return {
             success: true,
-            data: this.slaService.getBreachedSLAs(),
+            data: await this.slaService.getBreachedSLAs(),
         };
     }
 
     @Get('sla/warnings')
-    getWarningSLAs() {
+    async getWarningSLAs() {
         return {
             success: true,
-            data: this.slaService.getWarningSLAs(),
+            data: await this.slaService.getWarningSLAs(),
         };
     }
 
     @Get('workflow/:id')
-    getWorkflowPerformance(@Param('id') id: string) {
+    async getWorkflowPerformance(@Param('id') id: string) {
         return {
             success: true,
-            data: this.analyticsService.getWorkflowPerformance(id),
-        };
-    }
-
-    @Post('cleanup')
-    cleanupOldData() {
-        this.analyticsService.clearOldData(90);
-        return {
-            success: true,
-            message: 'Old data cleaned up successfully',
+            data: await this.analyticsService.getWorkflowPerformance(id),
         };
     }
 }
