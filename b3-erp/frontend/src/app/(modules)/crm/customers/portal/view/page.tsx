@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
+import { InvoiceService, InvoiceType, PAYMENT_METHODS, type Invoice as FinanceInvoice } from '@/services/invoice.service';
+import apiClient from '@/lib/api-client';
+import { toPortalInvoices, toPortalReceipts, toPortalStatement } from './_lib/portal-finance';
 import Link from 'next/link';
 import { Shell } from '@/components/sales/DialogShell';
 import { exportToCsv, printCurrentView } from '@/lib/export';
@@ -24,8 +27,9 @@ interface Invoice {
   date: string;
   dueDate: string;
   amount: number;
+  /** Still owed. */
+  amountDue: number;
   status: 'paid' | 'pending' | 'overdue';
-  pdfUrl?: string;
 }
 
 interface Receipt {
@@ -103,12 +107,25 @@ export default function CustomerPortalViewPage() {
 
   const [customerInfo, setCustomerInfo] = useState(customerInfoSeed);
   const [mockOrders, setMockOrders] = useState<Order[]>([]);
-  // No CRM endpoints exist for portal invoices / receipts / statement /
-  // documents, so those panels fall back to their (empty) live state. The
-  // orders panel is fed from the customer's quotes and support from tickets.
-  const [mockInvoices] = useState<Invoice[]>([]);
-  const [mockReceipts] = useState<Receipt[]>([]);
-  const [mockStatementTransactions] = useState<StatementTransaction[]>([]);
+  // Orders come from the customer's quotes and support from tickets.
+  // Invoices, receipts and the statement come from Finance: the customer's
+  // id is the party id on their invoices and payments. Documents have no
+  // portal store, so that panel stays empty.
+  const [mockInvoices, setMockInvoices] = useState<Invoice[]>([]);
+  const [financeInvoices, setFinanceInvoices] = useState<Map<string, FinanceInvoice>>(new Map());
+  const [mockReceipts, setMockReceipts] = useState<Receipt[]>([]);
+  const [statementTransactions, setStatementTransactions] = useState<StatementTransaction[]>([]);
+  const [statementSummary, setStatementSummary] = useState<{ opening: number; closing: number; from: string; to: string } | null>(null);
+  const [statementError, setStatementError] = useState<string | null>(null);
+  const [financeReload, setFinanceReload] = useState(0);
+  const [payment, setPayment] = useState<{ method: string; amount: string; reference: string; date: string }>({
+    method: 'Bank Transfer',
+    amount: '',
+    reference: '',
+    date: new Date().toISOString().slice(0, 10),
+  });
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+  const [paymentSaving, setPaymentSaving] = useState(false);
   const [mockTickets, setMockTickets] = useState<SupportTicket[]>([]);
   const [mockDocuments] = useState<Document[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -119,9 +136,56 @@ export default function CustomerPortalViewPage() {
   const [ticketDetail, setTicketDetail] = useState<any | null>(null);
   const [ticketError, setTicketError] = useState<string | null>(null);
 
-  const statementTransactions = mockStatementTransactions.filter(
-    (t) => (!statementRange.from || t.date >= statementRange.from) && (!statementRange.to || t.date <= statementRange.to),
-  );
+  // Invoices and receipts for this customer, from Finance.
+  useEffect(() => {
+    if (!portalCustomerId) return;
+    let cancelled = false;
+    (async () => {
+      const [invoices, payments] = await Promise.all([
+        InvoiceService.getAllInvoices({ type: InvoiceType.SALES, customerId: portalCustomerId })
+          .then((r) => r.data)
+          .catch(() => [] as FinanceInvoice[]),
+        apiClient
+          .get<any[]>('/finance/payments', { params: { partyId: portalCustomerId, paymentType: 'Receipt' } })
+          .then((r) => (Array.isArray(r.data) ? r.data : []))
+          .catch(() => [] as any[]),
+      ]);
+      if (cancelled) return;
+      setFinanceInvoices(new Map(invoices.map((i) => [i.id, i])));
+      setMockInvoices(toPortalInvoices(invoices));
+      setMockReceipts(toPortalReceipts(payments));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [portalCustomerId, financeReload]);
+
+  // Statement of account from the posted ledger, for the chosen period
+  // (the server defaults to the current month).
+  useEffect(() => {
+    if (!portalCustomerId) return;
+    let cancelled = false;
+    setStatementError(null);
+    InvoiceService.getStatement(portalCustomerId, {
+      side: 'Customer',
+      from: statementRange.from || undefined,
+      to: statementRange.to || undefined,
+    })
+      .then((st) => {
+        if (cancelled) return;
+        setStatementTransactions(toPortalStatement(st));
+        setStatementSummary({ opening: st.openingBalance, closing: st.closingBalance, from: st.from, to: st.to });
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setStatementTransactions([]);
+        setStatementSummary(null);
+        setStatementError(e instanceof Error ? e.message : 'Could not load the statement');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [portalCustomerId, statementRange, financeReload]);
 
   const openTicket = async (id: string) => {
     setTicketError(null);
@@ -302,6 +366,8 @@ export default function CustomerPortalViewPage() {
 
   const handlePayInvoice = (invoice: Invoice) => {
     setSelectedInvoice(invoice);
+    setPayment((p) => ({ ...p, amount: String(invoice.amountDue), reference: '' }));
+    setPaymentError(null);
     setShowPaymentModal(true);
   };
 
@@ -332,11 +398,33 @@ export default function CustomerPortalViewPage() {
     setTimeout(() => setShowToast(false), 3000);
   };
 
-  const handlePaymentSubmit = () => {
-    setToastMessage('Payment submitted successfully!');
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
-    setShowPaymentModal(false);
+  // Records the customer's payment as a draft receipt in Finance > Payments;
+  // it settles the invoice once it is approved and posted there.
+  const handlePaymentSubmit = async () => {
+    const invoice = selectedInvoice && financeInvoices.get(selectedInvoice.id);
+    if (!invoice) {
+      setPaymentError('This invoice is no longer available');
+      return;
+    }
+    setPaymentSaving(true);
+    setPaymentError(null);
+    try {
+      const saved = await InvoiceService.recordPayment(invoice, {
+        paymentDate: payment.date,
+        paymentMethod: payment.method as (typeof PAYMENT_METHODS)[number],
+        amount: Number(payment.amount),
+        reference: payment.reference.trim() || undefined,
+      });
+      setShowPaymentModal(false);
+      setFinanceReload((n) => n + 1);
+      setToastMessage(`Receipt ${saved.paymentNumber} recorded as a draft in Finance > Payments`);
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch (e) {
+      setPaymentError(e instanceof Error ? e.message : 'Could not record the payment');
+    } finally {
+      setPaymentSaving(false);
+    }
   };
 
   return (
@@ -802,7 +890,7 @@ export default function CustomerPortalViewPage() {
                             onClick={() => handlePayInvoice(invoice)}
                             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm"
                           >
-                            Pay Now
+                            Record Payment
                           </button>
                         )}
                       </div>
@@ -924,7 +1012,7 @@ export default function CustomerPortalViewPage() {
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
                     <div className="bg-blue-50 rounded-lg p-3">
                       <div className="text-sm text-blue-600 mb-1">Opening Balance</div>
-                      <div className="text-xl font-bold text-blue-900">$0</div>
+                      <div className="text-xl font-bold text-blue-900">${(statementSummary?.opening ?? 0).toLocaleString()}</div>
                     </div>
                     <div className="bg-red-50 rounded-lg p-3">
                       <div className="text-sm text-red-600 mb-1">Total Debits</div>
@@ -940,7 +1028,7 @@ export default function CustomerPortalViewPage() {
                     </div>
                     <div className="bg-orange-50 rounded-lg p-3">
                       <div className="text-sm text-orange-600 mb-1">Closing Balance</div>
-                      <div className="text-xl font-bold text-orange-900">${customerInfo.currentBalance.toLocaleString()}</div>
+                      <div className="text-xl font-bold text-orange-900">${(statementSummary?.closing ?? 0).toLocaleString()}</div>
                     </div>
                   </div>
 
@@ -976,6 +1064,12 @@ export default function CustomerPortalViewPage() {
                   </div>
                 </div>
 
+                {statementError && <p className="px-3 py-2 text-sm text-red-600">{statementError}</p>}
+                {statementSummary && (
+                  <p className="px-3 py-1 text-xs text-gray-500">
+                    Posted ledger, {statementSummary.from} to {statementSummary.to}
+                  </p>
+                )}
                 {/* Transactions Table */}
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-200">
@@ -1299,7 +1393,7 @@ export default function CustomerPortalViewPage() {
                   }}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 >
-                  Pay Now
+                  Record Payment
                 </button>
               )}
             </div>
@@ -1438,7 +1532,7 @@ export default function CustomerPortalViewPage() {
           <div className="bg-white rounded-lg p-3 max-w-md w-full">
             <div className="flex justify-between items-start mb-2">
               <div>
-                <h3 className="text-xl font-bold">Make Payment</h3>
+                <h3 className="text-xl font-bold">Record Payment</h3>
                 <p className="text-sm text-gray-500">{selectedInvoice.invoiceNumber}</p>
               </div>
               <button
@@ -1451,48 +1545,59 @@ export default function CustomerPortalViewPage() {
 
             <div className="space-y-2">
               <div className="bg-blue-50 rounded-lg p-3">
-                <p className="text-sm text-blue-600 mb-1">Amount to Pay</p>
-                <p className="text-3xl font-bold text-blue-900">${selectedInvoice.amount.toLocaleString()}</p>
+                <p className="text-sm text-blue-600 mb-1">Still owed</p>
+                <p className="text-3xl font-bold text-blue-900">${selectedInvoice.amountDue.toLocaleString()}</p>
               </div>
+              <p className="text-xs text-gray-500">
+                Records the payment as a draft receipt in Finance &gt; Payments. It settles the invoice once it is approved and posted there.
+              </p>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
-                  <option>Bank Transfer</option>
-                  <option>Credit Card</option>
-                  <option>Debit Card</option>
-                  <option>Wire Transfer</option>
-                  <option>Cheque</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
-                <input
-                  type="text"
-                  placeholder="1234 5678 9012 3456"
+                <select
+                  value={payment.method}
+                  onChange={(e) => setPayment((p) => ({ ...p, method: e.target.value }))}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
+                >
+                  {PAYMENT_METHODS.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Expiry Date</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Amount Received</label>
                   <input
-                    type="text"
-                    placeholder="MM/YY"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={payment.amount}
+                    onChange={(e) => setPayment((p) => ({ ...p, amount: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">CVV</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Payment Date</label>
                   <input
-                    type="text"
-                    placeholder="123"
+                    type="date"
+                    value={payment.date}
+                    onChange={(e) => setPayment((p) => ({ ...p, date: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Reference (UTR, cheque no.)</label>
+                <input
+                  type="text"
+                  value={payment.reference}
+                  onChange={(e) => setPayment((p) => ({ ...p, reference: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              {paymentError && <p className="text-sm text-red-600">{paymentError}</p>}
             </div>
 
             <div className="mt-6 flex justify-end gap-2">
@@ -1504,9 +1609,10 @@ export default function CustomerPortalViewPage() {
               </button>
               <button
                 onClick={handlePaymentSubmit}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                disabled={paymentSaving}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
               >
-                Submit Payment
+                {paymentSaving ? 'Recording…' : 'Record Payment'}
               </button>
             </div>
           </div>
