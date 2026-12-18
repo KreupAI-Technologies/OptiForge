@@ -182,7 +182,7 @@ function isoWeek(d: Date) {
   return Math.ceil(((t.getTime() - y0.getTime()) / 86400000 + 1) / 7);
 }
 
-/** Groups requirements by ISO week of their required date. */
+/** Groups requirements by ISO week of their required date; projected on hand starts from all free stock. */
 export function buildTimePhases(requirements: any[]) {
   const weeks = new Map<string, { start: Date; gross: number; receipts: number; release: number; onHand: number }>();
   for (const r of requirements ?? []) {
@@ -199,7 +199,10 @@ export function buildTimePhases(requirements: any[]) {
     weeks.set(key, w);
   }
   const sorted = Array.from(weeks.values()).sort((a, b) => a.start.getTime() - b.start.getTime());
-  let projected = sorted[0]?.onHand ?? 0;
+  // The run splits an item's free stock across its requirements (one per
+  // supply type), which can fall in different weeks: all of it is on hand
+  // before the first week, so it opens the projection once.
+  let projected = sorted.reduce((sum, w) => sum + w.onHand, 0);
   return sorted.map((w) => {
     projected = projected + w.receipts - w.gross;
     const end = new Date(w.start.getTime() + 6 * 86400000);

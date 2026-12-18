@@ -122,6 +122,25 @@ describe('GAP-23 production planning wiring', () => {
       }
     });
 
+    it('uses on-time receipts of the same supply type before shared stock', () => {
+      const reqs = computeMaterialRequirements(
+        [
+          wo('WO-1', 5, day(4), [{ ...line('a', 1), supplyType: 'Purchase' }]),
+          wo('WO-2', 5, day(11), [{ ...line('a', 1), supplyType: 'Customer Provided' }]),
+        ],
+        new Map([['a', 5]]),
+        { scheduledReceipts: new Map([['a', [{ quantity: 5, dueDate: day(1), orderType: 'purchase' }]]]) },
+      );
+      const purchase = reqs.find((r) => r.supplyType === 'purchase')!;
+      const customer = reqs.find((r) => r.supplyType === 'customer_provided')!;
+      // The purchase receipt covers the purchased line; stock is left for the customer-provided one.
+      expect(purchase.scheduledReceipts).toBe(5);
+      expect(purchase.shortageQuantity).toBe(0);
+      expect(customer.onHand).toBe(5);
+      expect(customer.shortageQuantity).toBe(0);
+      expect(reqs.every((r) => r.plannedOrderQuantity === 0)).toBe(true);
+    });
+
     it('skips orders with nothing left to produce', () => {
       const reqs = computeMaterialRequirements(
         [{ workOrderId: 'w', workOrderNumber: 'W', itemId: 'fg', itemCode: 'FG', remainingQuantity: 0, requiredDate: day(1), bomQuantity: 1, lines: [line('a', 1)] }],
