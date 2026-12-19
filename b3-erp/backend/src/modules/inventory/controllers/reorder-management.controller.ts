@@ -30,6 +30,12 @@ export class ReorderManagementController {
         return this.reorderService.generateReorderSuggestions();
     }
 
+    @Get('open-requisitions')
+    @ApiOperation({ summary: 'Items already on an open replenishment requisition' })
+    async openRequisitions() {
+        return this.reorderService.openReplenishmentLines();
+    }
+
     @Post('suggestions/:id/approve')
     @ApiOperation({ summary: 'Approve reorder suggestion' })
     @ApiParam({ name: 'id' })

@@ -206,6 +206,7 @@ export class ProductionPlanService {
       mrpRunDate: plan.mrpRunDate,
       isFrozen: plan.isFrozen,
       notes: plan.notes,
+      customFields: plan.customFields,
       createdBy: plan.createdBy,
       updatedBy: plan.updatedBy,
       createdAt: plan.createdAt,

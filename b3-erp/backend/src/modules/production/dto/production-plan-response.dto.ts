@@ -74,6 +74,9 @@ export class ProductionPlanResponseDto {
   @ApiPropertyOptional()
   notes?: string;
 
+  @ApiPropertyOptional({ description: 'Custom fields (product line, shift plan, planner)' })
+  customFields?: Record<string, any>;
+
   @ApiPropertyOptional()
   createdBy?: string;
 

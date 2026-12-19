@@ -1,6 +1,4 @@
 {
-  "app/(modules)/inventory/stock/low-stock/page.tsx": 1,
-  "app/(modules)/production/ppg/page.tsx": 3,
   "app/hr/expenses/settings/approval/page.tsx": 1,
   "app/hr/expenses/settings/categories/page.tsx": 3,
   "app/hr/expenses/settings/policies/page.tsx": 1,

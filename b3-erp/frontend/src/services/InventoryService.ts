@@ -304,6 +304,12 @@ class InventoryService {
         return response.data;
     }
 
+    /** Items already on an open replenishment requisition. */
+    async getOpenReplenishment(): Promise<Array<{ itemId: string; prId: string; prNumber: string; status: string; quantity: number }>> {
+        const response = await apiClient.get<any[]>('/inventory/reorder/open-requisitions');
+        return this.unwrapArray(response);
+    }
+
     async createPurchaseRequisition(suggestionId: string, quantity?: number): Promise<{ prId: string }> {
         const response = await apiClient.post<{ prId: string }>(
             `/inventory/reorder/suggestions/${suggestionId}/create-pr`,

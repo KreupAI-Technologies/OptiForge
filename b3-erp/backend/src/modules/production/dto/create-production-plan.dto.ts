@@ -5,6 +5,7 @@ import {
   IsNumber,
   IsNotEmpty,
   IsDateString,
+  Min,
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
@@ -77,6 +78,12 @@ export class CreateProductionPlanDto {
   @IsNumber()
   @IsOptional()
   plannedProductionQuantity?: number;
+
+  @ApiPropertyOptional({ description: 'Available capacity in hours for the period' })
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  availableCapacityHours?: number;
 
   @ApiPropertyOptional({ description: 'Work center ID' })
   @IsString()

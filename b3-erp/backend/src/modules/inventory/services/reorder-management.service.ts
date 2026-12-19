@@ -327,6 +327,32 @@ export class ReorderManagementService {
     };
   }
 
+  /**
+   * Open replenishment requisitions (draft, submitted or approved), one entry
+   * per item line, so screens can show which low items are already on order.
+   */
+  async openReplenishmentLines(): Promise<
+    Array<{ itemId: string; prId: string; prNumber: string; status: string; quantity: number }>
+  > {
+    const prs = await this.dataSource
+      .getRepository(PurchaseRequisition)
+      .createQueryBuilder('pr')
+      .where('pr.status IN (:...open)', { open: [PRStatus.DRAFT, PRStatus.SUBMITTED, PRStatus.APPROVED] })
+      .andWhere(`pr.purpose LIKE 'Replenishment:%'`)
+      .orderBy('pr.createdAt', 'DESC')
+      .take(1000)
+      .getMany();
+    return prs.flatMap((pr) =>
+      (pr.items ?? []).map((line) => ({
+        itemId: line.itemId,
+        prId: pr.id,
+        prNumber: pr.prNumber,
+        status: pr.status,
+        quantity: Number(line.quantity) || 0,
+      })),
+    );
+  }
+
   /** Creates a real draft purchase requisition for the item. */
   async createPurchaseRequisition(
     suggestionId: string,

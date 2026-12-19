@@ -54,7 +54,8 @@ interface PlanModalProps {
   isOpen: boolean;
   onClose: () => void;
   plan?: ProductionPlan | null;
-  onSave: (plan: Partial<ProductionPlan>) => void;
+  /** Saves through the API; a rejection keeps the dialog open with its message. */
+  onSave: (plan: Partial<ProductionPlan>) => Promise<void>;
 }
 
 export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
@@ -64,21 +65,28 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
     productLine: plan?.productLine || '',
     startDate: plan?.startDate || '',
     endDate: plan?.endDate || '',
-    status: plan?.status || 'draft',
     totalCapacity: plan?.totalCapacity || 0,
-    usedCapacity: plan?.usedCapacity || 0,
-    capacityUnit: plan?.capacityUnit || 'hours',
     shiftPlan: plan?.shiftPlan || '2 Shifts - Day & Evening',
     planner: plan?.planner || '',
     notes: plan?.notes || '',
   });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(formData);
-    onClose();
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(formData);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the plan');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -122,33 +130,14 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Product Line *</label>
-                <select
+                <label className="block text-sm font-medium text-gray-700 mb-1">Product Line</label>
+                <input
+                  type="text"
                   value={formData.productLine}
                   onChange={(e) => setFormData({ ...formData, productLine: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="">Select Product Line</option>
-                  <option value="Kitchen Equipment Line A">Kitchen Equipment Line A</option>
-                  <option value="Oven Manufacturing Line B">Oven Manufacturing Line B</option>
-                  <option value="Refrigeration Line C">Refrigeration Line C</option>
-                  <option value="Fabrication Shop 1">Fabrication Shop 1</option>
-                  <option value="Mixer Assembly Line D">Mixer Assembly Line D</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status *</label>
-                <select
-                  value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="draft">Draft</option>
-                  <option value="scheduled">Scheduled</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+                  placeholder="Line or product family"
+                />
               </div>
             </div>
           </div>
@@ -181,37 +170,15 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Total Capacity *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Available Capacity (hours)</label>
                 <input
                   type="number"
-                  required
+                  min={0}
                   value={formData.totalCapacity}
-                  onChange={(e) => setFormData({ ...formData, totalCapacity: parseInt(e.target.value) })}
+                  onChange={(e) => setFormData({ ...formData, totalCapacity: Number(e.target.value) || 0 })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   placeholder="500"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Used Capacity</label>
-                <input
-                  type="number"
-                  value={formData.usedCapacity}
-                  onChange={(e) => setFormData({ ...formData, usedCapacity: parseInt(e.target.value) })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="420"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Capacity Unit *</label>
-                <select
-                  value={formData.capacityUnit}
-                  onChange={(e) => setFormData({ ...formData, capacityUnit: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="hours">Hours</option>
-                  <option value="units">Units</option>
-                  <option value="pieces">Pieces</option>
-                </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Shift Plan *</label>
@@ -237,10 +204,9 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
             </h3>
             <div className="grid grid-cols-1 gap-2">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Planner *</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Planner</label>
                 <input
                   type="text"
-                  required
                   value={formData.planner}
                   onChange={(e) => setFormData({ ...formData, planner: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -260,6 +226,10 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
             </div>
           </div>
 
+          {error && (
+            <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          )}
+
           {/* Actions */}
           <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-200">
             <button
@@ -271,9 +241,10 @@ export function PlanModal({ isOpen, onClose, plan, onSave }: PlanModalProps) {
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              disabled={saving}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              {plan ? 'Update Plan' : 'Create Plan'}
+              {saving ? 'Saving...' : plan ? 'Update Plan' : 'Create Plan'}
             </button>
           </div>
         </form>
