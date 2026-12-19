@@ -1284,6 +1284,41 @@ export interface PmBoqLineTemplate {
     isValid?: boolean;
 }
 
+export interface ResourcePerson {
+    id: string;
+    name: string;
+    department: string | null;
+    designation: string | null;
+}
+
+export interface ResourceWorkloadPerson {
+    userId: string;
+    name: string;
+    department: string | null;
+    designation: string | null;
+    roles: string[];
+    allocation: number;
+    available: number;
+    band: 'over' | 'high' | 'optimal' | 'under';
+    recommendation: string;
+    activeProjects: number;
+    hoursAllocated: number;
+    hoursSpent: number;
+    skills: string[];
+    assignments: { id: string; projectId: string; projectName: string; role: string | null; allocation: number; startDate: string | null; endDate: string | null; inWindow: boolean }[];
+}
+
+export interface ResourceWorkload {
+    from: string;
+    to: string;
+    summary: { people: number; over: number; high: number; optimal: number; under: number; averageAllocation: number };
+    people: ResourceWorkloadPerson[];
+    forecast: {
+        months: { month: string; requiredFte: number; poolFte: number; overbookedFte: number; spareFte: number; peopleBooked: number }[];
+        byDepartment: { department: string; people: number; firstMonthFte: number; peakFte: number; lastMonthFte: number }[];
+    };
+}
+
 class ProjectManagementService {
     private bomValidations: BOMValidation[] = [
         {
@@ -1509,6 +1544,22 @@ class ProjectManagementService {
     async transferResource(data: any): Promise<any> {
         const response = await apiClient.post<any>('/project-resources/transfer', data);
         return response.data;
+    }
+
+    /** Active users who can be put on a project. */
+    async getResourcePeople(): Promise<ResourcePerson[]> {
+        const response = await apiClient.get<ResourcePerson[]>('/project-resources/people');
+        const data = (response as any)?.data ?? response;
+        return Array.isArray(data) ? data : [];
+    }
+
+    /** People booked on live projects between two days, with a monthly demand forecast. */
+    async getResourceWorkload(from?: string, to?: string): Promise<ResourceWorkload> {
+        const q = new URLSearchParams();
+        if (from) q.set('from', from);
+        if (to) q.set('to', to);
+        const response = await apiClient.get<ResourceWorkload>(`/project-resources/workload?${q.toString()}`);
+        return ((response as any)?.data ?? response) as ResourceWorkload;
     }
 
     // Compute workload-balancing recommendations across current allocations.

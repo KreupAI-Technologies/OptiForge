@@ -31,6 +31,16 @@ export class ProjectResourcesController {
         return this.resourcesService.findAll(projectId);
     }
 
+    @Get('people')
+    people() {
+        return this.resourcesService.people();
+    }
+
+    @Get('workload')
+    workload(@Query('from') from?: string, @Query('to') to?: string) {
+        return this.resourcesService.workload(from, to);
+    }
+
     @Get(':id')
     findOne(@Param('id') id: string) {
         return this.resourcesService.findOne(id);

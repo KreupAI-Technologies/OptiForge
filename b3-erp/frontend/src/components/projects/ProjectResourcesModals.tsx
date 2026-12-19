@@ -1,7 +1,89 @@
 'use client';
 
-import { useState } from 'react';
-import { X, Users, Calendar, Clock, Target, TrendingUp, AlertCircle, UserPlus, UserMinus, Award, BarChart3, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Users, Calendar, Clock, Target, TrendingUp, AlertCircle, UserPlus, UserMinus, Award, BarChart3, Zap, Loader2 } from 'lucide-react';
+import {
+  projectManagementService,
+  type Project,
+  type ResourcePerson,
+  type ResourceWorkload,
+  type ResourceWorkloadPerson,
+} from '@/services/ProjectManagementService';
+import { useLoader } from '@/components/ui/LiveTabShell';
+
+const localDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const daysFromToday = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return localDay(d);
+};
+
+/** Projects and people for the pickers, loaded when a modal opens. */
+function usePickLists(enabled: boolean) {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [people, setPeople] = useState<ResourcePerson[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    Promise.all([
+      projectManagementService.getProjects().catch(() => [] as Project[]),
+      projectManagementService.getResourcePeople().catch(() => [] as ResourcePerson[]),
+    ]).then(([p, u]) => {
+      if (cancelled) return;
+      setProjects(p);
+      setPeople(u);
+    });
+    return () => { cancelled = true; };
+  }, [enabled]);
+  return { projects, people };
+}
+
+const bandTone = {
+  over: 'bg-red-100 text-red-800',
+  high: 'bg-orange-100 text-orange-800',
+  optimal: 'bg-green-100 text-green-800',
+  under: 'bg-blue-100 text-blue-800',
+} as const;
+const bandBar = {
+  over: 'bg-red-500',
+  high: 'bg-orange-500',
+  optimal: 'bg-green-500',
+  under: 'bg-blue-500',
+} as const;
+
+function WorkloadState({ loading, error, retry }: { loading: boolean; error: string | null; retry: () => void }) {
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center p-6 text-sm text-gray-500">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading workload…
+      </div>
+    );
+  }
+  if (error) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        {error} <button onClick={retry} className="ml-2 font-semibold underline">Retry</button>
+      </div>
+    );
+  }
+  return null;
+}
+
+function DateRange({ from, to, onFrom, onTo, tone }: { from: string; to: string; onFrom: (v: string) => void; onTo: (v: string) => void; tone: string }) {
+  return (
+    <div className={`grid grid-cols-2 gap-2 rounded-lg border p-3 ${tone}`}>
+      <label className="text-sm font-medium">
+        From
+        <input type="date" value={from} onChange={(e) => onFrom(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900" />
+      </label>
+      <label className="text-sm font-medium">
+        To
+        <input type="date" value={to} min={from} onChange={(e) => onTo(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-gray-900" />
+      </label>
+    </div>
+  );
+}
 
 // Modal 1: Allocate Resource Modal (Blue Gradient)
 interface AllocateResourceModalProps {
@@ -24,6 +106,7 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
     notes: '',
   });
 
+  const { projects, people } = usePickLists(isOpen);
   if (!isOpen) return null;
 
   const handleSubmit = () => {
@@ -67,9 +150,9 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">Select Resource</option>
-                <option value="E-307">Rahul Kumar - Engineer</option>
-                <option value="E-101">Amit Singh - Project Manager</option>
-                <option value="E-512">Vikram Reddy - Developer</option>
+                {people.map((u) => (
+                  <option key={u.id} value={u.id}>{u.name}{u.designation ? ` - ${u.designation}` : ''}</option>
+                ))}
               </select>
             </div>
           )}
@@ -82,11 +165,9 @@ export function AllocateResourceModal({ isOpen, onClose, onAllocate, resource }:
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">Select Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
-              <option value="PRJ-004">ITC Grand - Bakery Setup</option>
-              <option value="PRJ-005">BigBasket - Cold Room</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -205,15 +286,10 @@ export function BulkAllocationModal({ isOpen, onClose, onAllocate }: BulkAllocat
   const [endDate, setEndDate] = useState('');
   const [allocation, setAllocation] = useState('100');
 
+  const { projects, people } = usePickLists(isOpen);
   if (!isOpen) return null;
 
-  const resources = [
-    { id: 'E-307', name: 'Rahul Kumar', role: 'Engineer', available: true },
-    { id: 'E-101', name: 'Amit Singh', role: 'Project Manager', available: true },
-    { id: 'E-512', name: 'Vikram Reddy', role: 'Developer', available: true },
-    { id: 'E-205', name: 'Priya Sharma', role: 'Designer', available: true },
-    { id: 'E-408', name: 'Karthik Iyer', role: 'QA Engineer', available: false },
-  ];
+  const resources = people.map((u) => ({ id: u.id, name: u.name, role: u.designation ?? u.department ?? '', available: true }));
 
   const toggleResource = (id: string) => {
     setSelectedResources(prev =>
@@ -287,9 +363,9 @@ export function BulkAllocationModal({ isOpen, onClose, onAllocate }: BulkAllocat
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             >
               <option value="">Select Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -358,23 +434,23 @@ export function BulkAllocationModal({ isOpen, onClose, onAllocate }: BulkAllocat
 interface ResourceDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** A row from the resources list; its userId picks the person. */
   resource: any;
 }
 
 export function ResourceDetailsModal({ isOpen, onClose, resource }: ResourceDetailsModalProps) {
   if (!isOpen || !resource) return null;
+  return <ResourceDetailsBody onClose={onClose} resource={resource} />;
+}
 
-  const allocations = [
-    { project: 'Taj Hotels - Commercial Kitchen', role: 'Lead Engineer', allocation: 60, startDate: '2025-01-01', endDate: '2025-03-31' },
-    { project: 'ITC Grand - Bakery Setup', role: 'Consultant', allocation: 30, startDate: '2025-01-15', endDate: '2025-02-15' },
-  ];
-
-  const skills = ['Project Management', 'AutoCAD', 'Team Leadership', 'Quality Control', 'Electrical Systems'];
+function ResourceDetailsBody({ onClose, resource }: { onClose: () => void; resource: any }) {
+  const userId: string = resource.userId ?? resource.id;
+  const { data, loading, error, retry } = useLoader(() => projectManagementService.getResourceWorkload(), [userId]);
+  const person: ResourceWorkloadPerson | undefined = data?.people.find((p) => p.userId === userId);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-white bg-opacity-20 rounded-lg">
@@ -387,83 +463,91 @@ export function ResourceDetailsModal({ isOpen, onClose, resource }: ResourceDeta
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
-          {/* Profile Section */}
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-2xl font-bold text-purple-900">{resource.name}</h3>
-                <p className="text-purple-700 font-medium mt-1">{resource.role}</p>
-                <p className="text-purple-600 text-sm">{resource.dept} Department</p>
-                <p className="text-purple-600 text-sm mt-2">Employee ID: {resource.id}</p>
-              </div>
-              <div className="text-right">
-                <div className="inline-flex items-center px-3 py-1 bg-purple-100 rounded-full">
-                  <span className="text-sm font-semibold text-purple-900">Utilization: {resource.utilization}%</span>
+          <WorkloadState loading={loading && !data} error={error} retry={retry} />
+          {data && (
+            <>
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-2xl font-bold text-purple-900">{person?.name ?? resource.name}</h3>
+                    <p className="text-purple-700 font-medium mt-1">{person?.designation ?? resource.role}</p>
+                    {(person?.department ?? resource.dept) && <p className="text-purple-600 text-sm">{person?.department ?? resource.dept}</p>}
+                  </div>
+                  {person && (
+                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${bandTone[person.band]}`}>
+                      Next 30 days: {person.allocation}%
+                    </span>
+                  )}
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-600 font-medium">Total Allocation</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">90%</p>
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-sm text-green-600 font-medium">Active Projects</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">2</p>
-            </div>
-            <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-              <p className="text-sm text-orange-600 font-medium">Billable Hours</p>
-              <p className="text-2xl font-bold text-orange-900 mt-1">156</p>
-            </div>
-          </div>
-
-          {/* Current Allocations */}
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Current Allocations</h4>
-            <div className="space-y-3">
-              {allocations.map((alloc, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{alloc.project}</p>
-                      <p className="text-sm text-gray-600 mt-1">Role: {alloc.role}</p>
-                      <p className="text-sm text-gray-600">Duration: {alloc.startDate} to {alloc.endDate}</p>
+              {person ? (
+                <>
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                      <p className="text-sm text-blue-600 font-medium">Booked, next 30 days</p>
+                      <p className="text-2xl font-bold text-blue-900 mt-1">{person.allocation}%</p>
                     </div>
-                    <div className="text-right">
-                      <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
-                        {alloc.allocation}%
-                      </span>
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                      <p className="text-sm text-green-600 font-medium">Active projects</p>
+                      <p className="text-2xl font-bold text-green-900 mt-1">{person.activeProjects}</p>
+                    </div>
+                    <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                      <p className="text-sm text-orange-600 font-medium">Hours spent / planned</p>
+                      <p className="text-2xl font-bold text-orange-900 mt-1">{person.hoursSpent} / {person.hoursAllocated}</p>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
 
-          {/* Skills */}
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Skills & Expertise</h4>
-            <div className="flex flex-wrap gap-2">
-              {skills.map((skill, index) => (
-                <span key={index} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">
-                  {skill}
-                </span>
-              ))}
-            </div>
-          </div>
+                  <div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Assignments on live projects</h4>
+                    {person.assignments.length === 0 ? (
+                      <p className="text-sm text-gray-500">No assignments on live projects.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {person.assignments.map((a) => (
+                          <div key={a.id} className={`border rounded-lg p-3 ${a.inWindow ? 'border-gray-200' : 'border-dashed border-gray-200 opacity-70'}`}>
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <p className="font-semibold text-gray-900">{a.projectName}</p>
+                                {a.role && <p className="text-sm text-gray-600 mt-1">Role: {a.role}</p>}
+                                <p className="text-sm text-gray-600">
+                                  {a.startDate ?? 'Open start'} to {a.endDate ?? 'open end'}
+                                  {!a.inWindow && ' (outside the next 30 days)'}
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold">
+                                {a.allocation}%
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-3">Skills</h4>
+                    {person.skills.length === 0 ? (
+                      <p className="text-sm text-gray-500">No skills recorded. Use Manage Skills to add them.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {person.skills.map((skill) => (
+                          <span key={skill} className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium">{skill}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-gray-500">This person has no project assignments yet.</p>
+              )}
+            </>
+          )}
         </div>
 
-        {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 sticky bottom-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-          >
+          <button onClick={onClose} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
             Close
           </button>
         </div>
@@ -471,7 +555,6 @@ export function ResourceDetailsModal({ isOpen, onClose, resource }: ResourceDeta
     </div>
   );
 }
-
 // Modal 4: Edit Allocation Modal (Orange Gradient)
 interface EditAllocationModalProps {
   isOpen: boolean;
@@ -638,6 +721,7 @@ export function TransferResourceModal({ isOpen, onClose, onTransfer, resource }:
   const [transferDate, setTransferDate] = useState('');
   const [reason, setReason] = useState('');
 
+  const { projects, people } = usePickLists(isOpen);
   if (!isOpen) return null;
 
   const handleSubmit = () => {
@@ -680,9 +764,9 @@ export function TransferResourceModal({ isOpen, onClose, onTransfer, resource }:
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             >
               <option value="">Select Current Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -694,9 +778,9 @@ export function TransferResourceModal({ isOpen, onClose, onTransfer, resource }:
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
             >
               <option value="">Select New Project</option>
-              <option value="PRJ-004">ITC Grand - Bakery Setup</option>
-              <option value="PRJ-005">BigBasket - Cold Room</option>
-              <option value="PRJ-006">Marriott - Kitchen Renovation</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -759,24 +843,29 @@ export function TransferResourceModal({ isOpen, onClose, onTransfer, resource }:
 interface ResourceAvailabilityModalProps {
   isOpen: boolean;
   onClose: () => void;
-  startDate: string;
-  endDate: string;
+  /** Initial window (yyyy-mm-dd); defaults to the next 30 days. */
+  startDate?: string;
+  endDate?: string;
 }
 
 export function ResourceAvailabilityModal({ isOpen, onClose, startDate, endDate }: ResourceAvailabilityModalProps) {
   if (!isOpen) return null;
+  return <ResourceAvailabilityBody onClose={onClose} startDate={startDate} endDate={endDate} />;
+}
 
-  const availableResources = [
-    { id: 'E-205', name: 'Priya Sharma', role: 'Designer', dept: 'Design', availability: 100 },
-    { id: 'E-408', name: 'Karthik Iyer', role: 'QA Engineer', dept: 'Quality', availability: 80 },
-    { id: 'E-610', name: 'Deepak Verma', role: 'Engineer', dept: 'Engineering', availability: 50 },
-    { id: 'E-712', name: 'Sneha Patel', role: 'Developer', dept: 'IT', availability: 100 },
-  ];
+function ResourceAvailabilityBody({ onClose, startDate, endDate }: { onClose: () => void; startDate?: string; endDate?: string }) {
+  const [from, setFrom] = useState(startDate || daysFromToday(0));
+  const [to, setTo] = useState(endDate || daysFromToday(30));
+  const valid = !!from && !!to && from <= to;
+  const { data, loading, error, retry } = useLoader(
+    () => (valid ? projectManagementService.getResourceWorkload(from, to) : Promise.resolve(null as ResourceWorkload | null)),
+    [from, to],
+  );
+  const free = (data?.people ?? []).filter((p) => p.available > 0).sort((a, b) => b.available - a.available);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gradient-to-r from-teal-600 to-teal-700 px-3 py-2 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-white bg-opacity-20 rounded-lg">
@@ -789,50 +878,47 @@ export function ResourceAvailabilityModal({ isOpen, onClose, startDate, endDate 
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
-          <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
-            <p className="text-sm font-medium text-teal-900">Date Range</p>
-            <p className="text-lg font-semibold text-teal-700">{startDate} to {endDate}</p>
-          </div>
-
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Available Resources ({availableResources.length})</h4>
-            <div className="space-y-3">
-              {availableResources.map(resource => (
-                <div key={resource.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900">{resource.name}</p>
-                      <p className="text-sm text-gray-600">{resource.role} - {resource.dept} Department</p>
-                      <p className="text-sm text-gray-500">ID: {resource.id}</p>
-                    </div>
-                    <div className="text-right">
-                      <div className="inline-flex items-center px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-sm font-semibold">
-                        {resource.availability}% Available
-                      </div>
-                      <div className="mt-2">
-                        <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-teal-500"
-                            style={{ width: `${resource.availability}%` }}
-                          />
+          <DateRange from={from} to={to} onFrom={setFrom} onTo={setTo} tone="bg-teal-50 border-teal-200 text-teal-900" />
+          {!valid && <p className="text-sm text-red-600">Pick a start date on or before the end date.</p>}
+          <WorkloadState loading={loading && !data} error={error} retry={retry} />
+          {data && (
+            <div>
+              <h4 className="text-lg font-semibold text-gray-900 mb-1">People with free time ({free.length} of {data.summary.people})</h4>
+              <p className="text-xs text-gray-500 mb-3">Free time = 100% less their bookings on live projects that overlap these dates.</p>
+              {free.length === 0 ? (
+                <p className="text-sm text-gray-500">Everyone in the project pool is fully booked in this window.</p>
+              ) : (
+                <div className="space-y-3">
+                  {free.map((p) => (
+                    <div key={p.userId} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <p className="font-semibold text-gray-900">{p.name}</p>
+                          <p className="text-sm text-gray-600">{[p.designation, p.department].filter(Boolean).join(' - ') || 'No designation'}</p>
+                          {p.skills.length > 0 && <p className="text-xs text-gray-500">Skills: {p.skills.join(', ')}</p>}
+                        </div>
+                        <div className="text-right">
+                          <div className="inline-flex items-center px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-sm font-semibold">
+                            {p.available}% free
+                          </div>
+                          <div className="mt-2">
+                            <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
+                              <div className="h-full bg-teal-500" style={{ width: `${p.available}%` }} />
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 sticky bottom-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
-          >
+          <button onClick={onClose} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors">
             Close
           </button>
         </div>
@@ -849,25 +935,21 @@ interface WorkloadBalancingModalProps {
 }
 
 export function WorkloadBalancingModal({ isOpen, onClose, onBalance }: WorkloadBalancingModalProps) {
-  const [selectedDepartment, setSelectedDepartment] = useState('all');
-
   if (!isOpen) return null;
+  return <WorkloadBalancingBody onClose={onClose} onBalance={onBalance} />;
+}
 
-  const workloadData = [
-    { id: 'E-307', name: 'Rahul Kumar', utilization: 92, recommendation: 'Reduce by 12%', color: 'red' },
-    { id: 'E-101', name: 'Amit Singh', utilization: 88, recommendation: 'Reduce by 8%', color: 'yellow' },
-    { id: 'E-205', name: 'Priya Sharma', utilization: 35, recommendation: 'Can take +45%', color: 'green' },
-    { id: 'E-408', name: 'Karthik Iyer', utilization: 42, recommendation: 'Can take +38%', color: 'green' },
-  ];
-
-  const handleAutoBalance = () => {
-    onBalance({ department: selectedDepartment, method: 'auto' });
-  };
+function WorkloadBalancingBody({ onClose, onBalance }: { onClose: () => void; onBalance: (data: any) => void }) {
+  const [department, setDepartment] = useState('all');
+  const { data, loading, error, retry } = useLoader(() => projectManagementService.getResourceWorkload(), []);
+  const departments = [...new Set((data?.people ?? []).map((p) => p.department || 'Unassigned'))].sort();
+  const rows = (data?.people ?? []).filter((p) => department === 'all' || (p.department || 'Unassigned') === department);
+  const count = (band: ResourceWorkloadPerson['band'] | 'busy') =>
+    rows.filter((p) => (band === 'busy' ? p.band === 'over' || p.band === 'high' : p.band === band)).length;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gradient-to-r from-yellow-600 to-yellow-700 px-3 py-2 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-white bg-opacity-20 rounded-lg">
@@ -880,110 +962,94 @@ export function WorkloadBalancingModal({ isOpen, onClose, onBalance }: WorkloadB
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
             <div className="flex items-start space-x-3">
               <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-yellow-900">Workload Analysis</p>
-                <p className="text-sm text-yellow-700 mt-1">
-                  Optimize resource utilization by redistributing work from over-utilized to under-utilized team members.
-                </p>
-              </div>
+              <p className="text-sm text-yellow-800">
+                Bookings on live projects over the next 30 days{data ? ` (${data.from} to ${data.to})` : ''}. Move work from people above 85% to people below 60%.
+              </p>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Department Filter</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
             <select
-              value={selectedDepartment}
-              onChange={(e) => setSelectedDepartment(e.target.value)}
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
             >
-              <option value="all">All Departments</option>
-              <option value="engineering">Engineering</option>
-              <option value="projects">Projects</option>
-              <option value="it">IT</option>
-              <option value="design">Design</option>
+              <option value="all">All departments</option>
+              {departments.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
             </select>
           </div>
 
-          {/* Summary Stats */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-600 font-medium">Over-utilized</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">2</p>
-              <p className="text-xs text-red-600 mt-1">Above 85%</p>
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-sm text-green-600 font-medium">Optimal</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">8</p>
-              <p className="text-xs text-green-600 mt-1">60-85%</p>
-            </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-600 font-medium">Under-utilized</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">2</p>
-              <p className="text-xs text-blue-600 mt-1">Below 60%</p>
-            </div>
-          </div>
-
-          {/* Workload Table */}
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Team Workload</h4>
-            <div className="space-y-3">
-              {workloadData.map(resource => (
-                <div key={resource.id} className="border border-gray-200 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <div>
-                      <p className="font-semibold text-gray-900">{resource.name}</p>
-                      <p className="text-sm text-gray-600">ID: {resource.id}</p>
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                      resource.color === 'red' ? 'bg-red-100 text-red-800' :
-                      resource.color === 'yellow' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-green-100 text-green-800'
-                    }`}>
-                      {resource.utilization}%
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden mb-2">
-                    <div
-                      className={`h-full ${
-                        resource.utilization > 85 ? 'bg-red-500' :
-                        resource.utilization > 60 ? 'bg-yellow-500' :
-                        'bg-green-500'
-                      }`}
-                      style={{ width: `${resource.utilization}%` }}
-                    />
-                  </div>
-                  <p className="text-sm text-gray-600">{resource.recommendation}</p>
+          <WorkloadState loading={loading && !data} error={error} retry={retry} />
+          {data && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-sm text-red-600 font-medium">Over-utilised</p>
+                  <p className="text-2xl font-bold text-red-900 mt-1">{count('busy')}</p>
+                  <p className="text-xs text-red-600 mt-1">Above 85%</p>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                  <p className="text-sm text-green-600 font-medium">Optimal</p>
+                  <p className="text-2xl font-bold text-green-900 mt-1">{count('optimal')}</p>
+                  <p className="text-xs text-green-600 mt-1">60-85%</p>
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-600 font-medium">Under-utilised</p>
+                  <p className="text-2xl font-bold text-blue-900 mt-1">{count('under')}</p>
+                  <p className="text-xs text-blue-600 mt-1">Below 60%</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-3">Team workload</h4>
+                {rows.length === 0 ? (
+                  <p className="text-sm text-gray-500">Nobody in this department has project assignments.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {rows.map((p) => (
+                      <div key={p.userId} className="border border-gray-200 rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <div>
+                            <p className="font-semibold text-gray-900">{p.name}</p>
+                            <p className="text-sm text-gray-600">{p.activeProjects} active project{p.activeProjects === 1 ? '' : 's'}{p.department ? ` - ${p.department}` : ''}</p>
+                          </div>
+                          <span className={`px-3 py-1 rounded-full text-sm font-semibold ${bandTone[p.band]}`}>{p.allocation}%</span>
+                        </div>
+                        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden mb-2">
+                          <div className={`h-full ${bandBar[p.band]}`} style={{ width: `${Math.min(100, p.allocation)}%` }} />
+                        </div>
+                        <p className="text-sm text-gray-600">{p.recommendation}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 sticky bottom-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
-          >
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors">
             Cancel
           </button>
           <button
-            onClick={handleAutoBalance}
+            onClick={() => onBalance({ department: department === 'all' ? undefined : department, method: 'auto' })}
             className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
           >
-            Auto-Balance Workload
+            Get Recommendations
           </button>
         </div>
       </div>
     </div>
   );
 }
-
 // Modal 8: Request Resource Modal (Pink Gradient)
 interface RequestResourceModalProps {
   isOpen: boolean;
@@ -1004,6 +1070,7 @@ export function RequestResourceModal({ isOpen, onClose, onRequest }: RequestReso
     justification: '',
   });
 
+  const { projects, people } = usePickLists(isOpen);
   if (!isOpen) return null;
 
   const handleSubmit = () => {
@@ -1038,9 +1105,9 @@ export function RequestResourceModal({ isOpen, onClose, onRequest }: RequestReso
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent"
             >
               <option value="">Select Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -1184,6 +1251,7 @@ export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: R
     handoverNotes: '',
   });
 
+  const { projects } = usePickLists(isOpen);
   if (!isOpen) return null;
 
   const handleSubmit = () => {
@@ -1226,9 +1294,9 @@ export function ReleaseResourceModal({ isOpen, onClose, onRelease, resource }: R
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-transparent"
             >
               <option value="">Select Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -1472,6 +1540,7 @@ export function TimeTrackingModal({ isOpen, onClose, onSubmit, resource }: TimeT
     billable: true,
   });
 
+  const { projects } = usePickLists(isOpen);
   if (!isOpen) return null;
 
   const handleSubmit = () => {
@@ -1523,9 +1592,9 @@ export function TimeTrackingModal({ isOpen, onClose, onSubmit, resource }: TimeT
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
             >
               <option value="">Select Project</option>
-              <option value="PRJ-001">Taj Hotels - Commercial Kitchen</option>
-              <option value="PRJ-002">L&T Campus - Industrial Kitchen</option>
-              <option value="PRJ-003">Siemens - Switchgear Unit</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
             </select>
           </div>
 
@@ -1610,31 +1679,33 @@ export function TimeTrackingModal({ isOpen, onClose, onSubmit, resource }: TimeT
 interface ResourceForecastModalProps {
   isOpen: boolean;
   onClose: () => void;
-  startDate: string;
-  endDate: string;
+  /** Initial window (yyyy-mm-dd); defaults to this month and the next five. */
+  startDate?: string;
+  endDate?: string;
 }
 
 export function ResourceForecastModal({ isOpen, onClose, startDate, endDate }: ResourceForecastModalProps) {
   if (!isOpen) return null;
+  return <ResourceForecastBody onClose={onClose} startDate={startDate} endDate={endDate} />;
+}
 
-  const forecastData = [
-    { month: 'Feb 2025', required: 45, available: 44, shortage: 1, surplus: 0 },
-    { month: 'Mar 2025', required: 52, available: 44, shortage: 8, surplus: 0 },
-    { month: 'Apr 2025', required: 38, available: 44, shortage: 0, surplus: 6 },
-    { month: 'May 2025', required: 41, available: 44, shortage: 0, surplus: 3 },
-  ];
-
-  const departmentForecast = [
-    { dept: 'Engineering', current: 25, projected: 32, variance: +7 },
-    { dept: 'Projects', current: 12, projected: 15, variance: +3 },
-    { dept: 'IT', current: 8, projected: 6, variance: -2 },
-    { dept: 'Design', current: 5, projected: 8, variance: +3 },
-  ];
+function ResourceForecastBody({ onClose, startDate, endDate }: { onClose: () => void; startDate?: string; endDate?: string }) {
+  const now = new Date();
+  const [from, setFrom] = useState(startDate || localDay(new Date(now.getFullYear(), now.getMonth(), 1)));
+  const [to, setTo] = useState(endDate || localDay(new Date(now.getFullYear(), now.getMonth() + 6, 0)));
+  const valid = !!from && !!to && from <= to;
+  const { data, loading, error, retry } = useLoader(
+    () => (valid ? projectManagementService.getResourceWorkload(from, to) : Promise.resolve(null as ResourceWorkload | null)),
+    [from, to],
+  );
+  const months = data?.forecast.months ?? [];
+  const avgRequired = months.length ? Math.round((months.reduce((s, m) => s + m.requiredFte, 0) / months.length) * 10) / 10 : 0;
+  const peakOver = months.length ? Math.max(...months.map((m) => m.overbookedFte)) : 0;
+  const peakSpare = months.length ? Math.max(...months.map((m) => m.spareFte)) : 0;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-lg shadow-xl w-full  max-h-[90vh] overflow-hidden flex flex-col">
-        {/* Header */}
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="bg-gradient-to-r from-emerald-600 to-emerald-700 px-3 py-2 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center space-x-3">
             <div className="p-2 bg-white bg-opacity-20 rounded-lg">
@@ -1647,104 +1718,94 @@ export function ResourceForecastModal({ isOpen, onClose, startDate, endDate }: R
           </button>
         </div>
 
-        {/* Content */}
         <div className="flex-1 overflow-y-auto p-3 space-y-3">
-          <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-            <p className="text-sm font-medium text-emerald-900">Forecast Period</p>
-            <p className="text-lg font-semibold text-emerald-700">{startDate} to {endDate}</p>
-          </div>
-
-          {/* Summary Stats */}
-          <div className="grid grid-cols-4 gap-2">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-              <p className="text-sm text-blue-600 font-medium">Avg Required</p>
-              <p className="text-2xl font-bold text-blue-900 mt-1">44</p>
-            </div>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-sm text-green-600 font-medium">Available</p>
-              <p className="text-2xl font-bold text-green-900 mt-1">44</p>
-            </div>
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-sm text-red-600 font-medium">Peak Shortage</p>
-              <p className="text-2xl font-bold text-red-900 mt-1">8</p>
-            </div>
-            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
-              <p className="text-sm text-emerald-600 font-medium">Max Surplus</p>
-              <p className="text-2xl font-bold text-emerald-900 mt-1">6</p>
-            </div>
-          </div>
-
-          {/* Monthly Forecast */}
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Monthly Resource Forecast</h4>
-            <div className="overflow-x-auto">
-              <table className="w-full border border-gray-200 rounded-lg">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Month</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Required</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Available</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Shortage</th>
-                    <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Surplus</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {forecastData.map((row, index) => (
-                    <tr key={index} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.month}</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">{row.required}</td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">{row.available}</td>
-                      <td className="px-4 py-3 text-sm text-right">
-                        {row.shortage > 0 ? (
-                          <span className="text-red-600 font-semibold">-{row.shortage}</span>
-                        ) : (
-                          <span className="text-gray-400">-</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right">
-                        {row.surplus > 0 ? (
-                          <span className="text-green-600 font-semibold">+{row.surplus}</span>
-                        ) : (
-                          <span className="text-gray-400">-</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Department Forecast */}
-          <div>
-            <h4 className="text-lg font-semibold text-gray-900 mb-3">Department-wise Forecast</h4>
-            <div className="space-y-3">
-              {departmentForecast.map((dept, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold text-gray-900">{dept.dept}</p>
-                    <span className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                      dept.variance > 0 ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'
-                    }`}>
-                      {dept.variance > 0 ? '+' : ''}{dept.variance}
-                    </span>
-                  </div>
-                  <div className="flex items-center space-x-4 text-sm">
-                    <span className="text-gray-600">Current: <span className="font-semibold text-gray-900">{dept.current}</span></span>
-                    <span className="text-gray-600">Projected: <span className="font-semibold text-gray-900">{dept.projected}</span></span>
-                  </div>
+          <DateRange from={from} to={to} onFrom={setFrom} onTo={setTo} tone="bg-emerald-50 border-emerald-200 text-emerald-900" />
+          {!valid && <p className="text-sm text-red-600">Pick a start date on or before the end date.</p>}
+          <WorkloadState loading={loading && !data} error={error} retry={retry} />
+          {data && (
+            <>
+              <p className="text-xs text-gray-500">
+                Demand = bookings on live projects in full-time equivalents (100% = 1). The pool is everyone with a project assignment ({data.summary.people}).
+              </p>
+              <div className="grid grid-cols-4 gap-2">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-600 font-medium">Avg demand (FTE)</p>
+                  <p className="text-2xl font-bold text-blue-900 mt-1">{avgRequired}</p>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                  <p className="text-sm text-green-600 font-medium">Pool</p>
+                  <p className="text-2xl font-bold text-green-900 mt-1">{data.summary.people}</p>
+                </div>
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-sm text-red-600 font-medium">Peak double-booking (FTE)</p>
+                  <p className="text-2xl font-bold text-red-900 mt-1">{peakOver}</p>
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                  <p className="text-sm text-emerald-600 font-medium">Peak spare (FTE)</p>
+                  <p className="text-2xl font-bold text-emerald-900 mt-1">{peakSpare}</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-3">Month by month</h4>
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-200 rounded-lg">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Month</th>
+                        <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Demand (FTE)</th>
+                        <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">People booked</th>
+                        <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Double-booked</th>
+                        <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Spare</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {months.map((row) => (
+                        <tr key={row.month} className="hover:bg-gray-50">
+                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.month}</td>
+                          <td className="px-4 py-3 text-sm text-right text-gray-900">{row.requiredFte}</td>
+                          <td className="px-4 py-3 text-sm text-right text-gray-900">{row.peopleBooked} / {row.poolFte}</td>
+                          <td className="px-4 py-3 text-sm text-right">
+                            {row.overbookedFte > 0 ? <span className="text-red-600 font-semibold">{row.overbookedFte}</span> : <span className="text-gray-400">-</span>}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-right">
+                            {row.spareFte > 0 ? <span className="text-green-600 font-semibold">{row.spareFte}</span> : <span className="text-gray-400">-</span>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="text-lg font-semibold text-gray-900 mb-3">By department (FTE)</h4>
+                {data.forecast.byDepartment.length === 0 ? (
+                  <p className="text-sm text-gray-500">No project assignments yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {data.forecast.byDepartment.map((d) => (
+                      <div key={d.department} className="border border-gray-200 rounded-lg p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="font-semibold text-gray-900">{d.department}</p>
+                          <span className="text-sm text-gray-600">{d.people} {d.people === 1 ? 'person' : 'people'}</span>
+                        </div>
+                        <div className="flex items-center space-x-4 text-sm">
+                          <span className="text-gray-600">First month: <span className="font-semibold text-gray-900">{d.firstMonthFte}</span></span>
+                          <span className="text-gray-600">Peak: <span className="font-semibold text-gray-900">{d.peakFte}</span></span>
+                          <span className="text-gray-600">Last month: <span className="font-semibold text-gray-900">{d.lastMonthFte}</span></span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </div>
 
-        {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 sticky bottom-0">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
-          >
+          <button onClick={onClose} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors">
             Close
           </button>
         </div>

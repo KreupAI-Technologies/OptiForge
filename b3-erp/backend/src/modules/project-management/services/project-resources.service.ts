@@ -1,7 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { ProjectResource } from '../entities/project-resource.entity';
+import { PmResourceSkill } from '../entities/pm-resource-skill.entity';
+import { User, UserStatus } from '../../it-admin/entities/user.entity';
+import { resourceWorkload } from './resource-workload';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const localDay = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 import {
     CreateProjectResourceDto,
     UpdateProjectResourceDto,
@@ -25,6 +33,74 @@ export class ProjectResourcesService {
         return this.resourceRepository.find({
             where: { projectId },
             order: { createdAt: 'ASC' }
+        });
+    }
+
+    /** Active users of the company who can be put on a project (id, name, department, designation). */
+    async people() {
+        const users = await this.resourceRepository.manager.getRepository(User).find({
+            where: { status: UserStatus.ACTIVE },
+            select: { id: true, fullName: true, firstName: true, lastName: true, username: true, department: true, designation: true },
+            order: { fullName: 'ASC' },
+        });
+        return users.map((u) => ({
+            id: u.id,
+            name: u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username,
+            department: u.department ?? null,
+            designation: u.designation ?? null,
+        }));
+    }
+
+    /**
+     * Who is booked on live projects between two days (default: the next 30 days),
+     * with a month-by-month demand forecast. See resource-workload.ts.
+     */
+    async workload(fromQ?: string, toQ?: string) {
+        const today = new Date();
+        const from = fromQ || localDay(today);
+        const to = toQ || localDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 30));
+        if (!DAY.test(from) || !DAY.test(to) || Number.isNaN(Date.parse(from)) || Number.isNaN(Date.parse(to)) || from > to) {
+            throw new BadRequestException('from and to must be yyyy-mm-dd days with from <= to');
+        }
+        if (Date.parse(to) - Date.parse(from) > 731 * 86_400_000) {
+            throw new BadRequestException('The window can be at most two years');
+        }
+        const rows = await this.resourceRepository.find({ relations: { project: true } });
+        const userIds = [...new Set(rows.map((r) => r.userId))];
+        const manager = this.resourceRepository.manager;
+        const [users, skills] = await Promise.all([
+            userIds.length
+                ? manager.getRepository(User).find({
+                      where: { id: In(userIds) },
+                      select: { id: true, fullName: true, firstName: true, lastName: true, username: true, department: true, designation: true },
+                  })
+                : Promise.resolve([] as User[]),
+            manager.getRepository(PmResourceSkill).find(),
+        ]);
+        return resourceWorkload({
+            assignments: rows.map((r) => ({
+                id: r.id,
+                projectId: r.projectId,
+                projectName: r.project?.name ?? null,
+                projectStatus: r.project?.status ?? null,
+                userId: r.userId,
+                role: r.role,
+                allocationPercentage: r.allocationPercentage,
+                startDate: r.startDate,
+                endDate: r.endDate,
+                totalHoursAllocated: r.totalHoursAllocated,
+                totalHoursSpent: r.totalHoursSpent,
+            })),
+            people: users.map((u) => ({
+                id: u.id,
+                name: u.fullName || [u.firstName, u.lastName].filter(Boolean).join(' ') || u.username,
+                department: u.department,
+                designation: u.designation,
+            })),
+            skills: skills.map((s) => ({ resourceId: s.resourceId, skills: Array.isArray(s.skills) ? (s.skills as string[]) : [] })),
+            from,
+            to,
+            monthLabels: MONTHS,
         });
     }
 
