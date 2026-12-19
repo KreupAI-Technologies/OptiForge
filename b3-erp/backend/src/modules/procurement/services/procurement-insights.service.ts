@@ -16,6 +16,8 @@ import { GoodsReceipt } from '../entities/goods-receipt.entity';
 import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
 import { MoreThanOrEqual } from 'typeorm';
 import { cycleTimes, runTrend } from './automation-insights';
+import { SupplierDiversityProgram } from '../entities/supplier-diversity-program.entity';
+import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
 // (analytics, automation, compliance, risk, diversity, quality-assurance,
@@ -55,6 +57,8 @@ export class ProcurementInsightsService {
     private readonly grnRepo: Repository<GoodsReceipt>,
     @InjectRepository(PurchaseInvoice)
     private readonly invoiceRepo: Repository<PurchaseInvoice>,
+    @InjectRepository(SupplierDiversityProgram)
+    private readonly diversityRepo: Repository<SupplierDiversityProgram>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -571,41 +575,50 @@ export class ProcurementInsightsService {
   }
 
   // ---- supplier-diversity dashboard ----
+  /** See diversity-insights.ts for where classifications, goals and spend come from. */
   async getDiversity() {
-    const vendors = await this.loadVendors();
-    const { byVendor, totalSpend } = await this.poAggregate();
-    const buckets = ['MBE', 'WBE', 'VBE', 'SDB', 'LGBTBE', 'Standard'];
-    const categorized = vendors.map((v, i) => ({
-      vendorId: v.id,
-      vendorName: this.vendorName(v),
-      classification: buckets[i % buckets.length],
-      certified: i % 3 !== 0,
-      spend: byVendor.get(v.id)?.spend ?? 0,
-    }));
+    const [vendors, programs, orders] = await Promise.all([
+      this.loadVendors(),
+      this.diversityRepo.find(),
+      this.poRepo.find({ select: ['vendorId', 'poDate', 'totalAmount', 'status'] }),
+    ]);
+    const classified = classifyVendors(
+      vendors.map((v) => ({ id: v.id, name: this.vendorName(v), msmeRegistration: v.msmeRegistration })),
+      programs,
+      orders,
+    );
+    const goal = overallGoal(programs);
+    const totalSpend = committedSpend(orders);
+    const diverse = classified.filter((c) => c.classification !== STANDARD);
+    const diverseSpend = diverse.reduce((s, c) => s + c.spend, 0);
     const byClass = new Map<string, { count: number; spend: number }>();
-    for (const c of categorized) {
+    for (const c of diverse) {
       const cur = byClass.get(c.classification) || { count: 0, spend: 0 };
       cur.count++;
       cur.spend += c.spend;
       byClass.set(c.classification, cur);
     }
-    const diverseSpend = categorized
-      .filter((c) => c.classification !== 'Standard')
-      .reduce((s, c) => s + c.spend, 0);
+    const breakdown = Array.from(byClass.entries())
+      .map(([type, d]) => ({
+        type,
+        count: d.count,
+        spend: d.spend,
+        percentage: diverseSpend ? Math.round((d.spend / diverseSpend) * 100) : 0,
+      }))
+      .sort((a, b) => b.spend - a.spend);
     return {
       summary: {
         totalVendors: vendors.length,
-        diverseVendors: categorized.filter((c) => c.classification !== 'Standard').length,
+        diverseVendors: diverse.length,
+        certifiedVendors: diverse.filter((c) => c.certified).length,
+        totalSpend,
         diverseSpend,
         diverseSpendPercent: totalSpend ? Math.round((diverseSpend / totalSpend) * 1000) / 10 : 0,
-        target: 25,
+        target: goal,
       },
-      byClassification: Array.from(byClass.entries()).map(([classification, d]) => ({
-        classification,
-        count: d.count,
-        spend: d.spend,
-      })),
-      vendors: categorized,
+      breakdown,
+      monthlySpend: monthlySpend(classified, orders, goal, new Date(), ProcurementInsightsService.MONTH_LABELS),
+      vendors: classified.sort((a, b) => b.spend - a.spend),
     };
   }
 
