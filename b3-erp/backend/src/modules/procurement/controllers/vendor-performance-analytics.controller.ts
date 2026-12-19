@@ -13,9 +13,10 @@ export class VendorPerformanceAnalyticsController {
     private readonly service: VendorPerformanceAnalyticsService,
   ) {}
 
-  @Get('metrics')
+  /** ?period=month|quarter|year (default quarter), ?category= vendor category. */
+  @Get('overview')
   @HttpCode(HttpStatus.OK)
-  async getMetrics(@Query('category') category?: string) {
-    return this.service.getVendorMetrics(category);
+  async overview(@Query('period') period?: string, @Query('category') category?: string) {
+    return this.service.overview(period || 'quarter', category);
   }
 }

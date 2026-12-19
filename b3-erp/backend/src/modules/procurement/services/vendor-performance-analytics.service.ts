@@ -1,28 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { VendorEvaluation } from '../entities/vendor-evaluation.entity';
 import { PurchaseOrder } from '../entities/purchase-order.entity';
+import { GoodsReceipt } from '../entities/goods-receipt.entity';
+import { ProcurementInspection } from '../entities/procurement-inspection.entity';
+import { Vendor } from '../entities/vendor.entity';
+import { Period, VendorPerformanceOverview, vendorPerformance } from './vendor-performance-insights';
 
-export interface VendorPerformanceMetric {
-  vendorId: string;
-  vendorName: string;
-  vendorCode: string;
-  category: string;
-  overallScore: number;
-  qualityScore: number;
-  deliveryScore: number;
-  priceScore: number;
-  serviceScore: number;
-  complianceScore: number;
-  onTimeDeliveryRate: number;
-  defectRate: number;
-  orderVolume: number;
-  totalSpend: number;
-  riskLevel: 'low' | 'medium' | 'high';
-  trend: 'improving' | 'stable' | 'declining';
-}
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PERIODS: Period[] = ['month', 'quarter', 'year'];
 
+/**
+ * Vendor performance dashboard. Reads are scoped to the signed-in company by
+ * the tenant context; see vendor-performance-insights.ts for the figures.
+ */
 @Injectable()
 export class VendorPerformanceAnalyticsService {
   constructor(
@@ -30,72 +22,42 @@ export class VendorPerformanceAnalyticsService {
     private readonly evaluationRepo: Repository<VendorEvaluation>,
     @InjectRepository(PurchaseOrder)
     private readonly poRepo: Repository<PurchaseOrder>,
+    @InjectRepository(GoodsReceipt)
+    private readonly grnRepo: Repository<GoodsReceipt>,
+    @InjectRepository(ProcurementInspection)
+    private readonly inspectionRepo: Repository<ProcurementInspection>,
+    @InjectRepository(Vendor)
+    private readonly vendorRepo: Repository<Vendor>,
   ) {}
 
-  private riskFromScore(score: number): 'low' | 'medium' | 'high' {
-    if (score >= 80) return 'low';
-    if (score >= 65) return 'medium';
-    return 'high';
-  }
-
-  async getVendorMetrics(
-    category?: string,
-  ): Promise<VendorPerformanceMetric[]> {
-    const evaluations = await this.evaluationRepo.find({
-      order: { evaluationDate: 'DESC' },
+  async overview(period = 'quarter', category?: string): Promise<VendorPerformanceOverview> {
+    if (!PERIODS.includes(period as Period)) {
+      throw new BadRequestException(`period must be one of ${PERIODS.join(', ')}`);
+    }
+    const [vendors, evaluations, orders, receipts, inspections] = await Promise.all([
+      this.vendorRepo.find({ select: ['id', 'vendorName', 'tradeName', 'vendorCode', 'category'] }),
+      this.evaluationRepo.find(),
+      this.poRepo.find({ select: ['id', 'vendorId', 'status', 'poDate', 'deliveryDate', 'totalAmount'] }),
+      this.grnRepo.find({
+        select: ['purchaseOrderId', 'vendorId', 'status', 'grnDate', 'totalAcceptedAmount', 'totalRejectedAmount'],
+      }),
+      this.inspectionRepo.find(),
+    ]);
+    return vendorPerformance({
+      vendors: vendors.map((v) => ({
+        id: v.id,
+        name: v.tradeName || v.vendorName || v.vendorCode,
+        code: v.vendorCode,
+        category: v.category,
+      })),
+      evaluations,
+      orders,
+      receipts,
+      inspections,
+      period: period as Period,
+      category,
+      today: new Date(),
+      monthLabels: MONTH_LABELS,
     });
-
-    // Aggregate PO order volume + spend per vendor
-    const poRows = await this.poRepo
-      .createQueryBuilder('po')
-      .select('po.vendorId', 'vendorId')
-      .addSelect('COUNT(po.id)', 'orderVolume')
-      .addSelect('COALESCE(SUM(po.totalAmount), 0)', 'totalSpend')
-      .groupBy('po.vendorId')
-      .getRawMany();
-
-    const poMap = new Map<string, { orderVolume: number; totalSpend: number }>();
-    for (const r of poRows) {
-      poMap.set(String(r.vendorId), {
-        orderVolume: Number(r.orderVolume) || 0,
-        totalSpend: Number(r.totalSpend) || 0,
-      });
-    }
-
-    // Keep latest evaluation per vendor (evaluations already sorted DESC)
-    const seen = new Set<string>();
-    const metrics: VendorPerformanceMetric[] = [];
-
-    for (const e of evaluations) {
-      if (seen.has(e.vendorId)) continue;
-      if (category && category !== 'all' && e.vendorCategory !== category) {
-        continue;
-      }
-      seen.add(e.vendorId);
-
-      const po = poMap.get(e.vendorId) || { orderVolume: 0, totalSpend: 0 };
-      const overall = Number(e.overallScore) || 0;
-
-      metrics.push({
-        vendorId: e.vendorId,
-        vendorName: e.vendorName,
-        vendorCode: e.vendorCode,
-        category: e.vendorCategory || 'General',
-        overallScore: overall,
-        qualityScore: Number(e.qualityScore) || 0,
-        deliveryScore: Number(e.deliveryScore) || 0,
-        priceScore: Number(e.priceScore) || 0,
-        serviceScore: Number(e.serviceScore) || 0,
-        complianceScore: Number(e.complianceScore) || 0,
-        onTimeDeliveryRate: Number(e.onTimeDeliveryPercentage) || 0,
-        defectRate: Number(e.defectRate) || 0,
-        orderVolume: po.orderVolume,
-        totalSpend: po.totalSpend,
-        riskLevel: this.riskFromScore(overall),
-        trend: 'stable',
-      });
-    }
-
-    return metrics;
   }
 }
