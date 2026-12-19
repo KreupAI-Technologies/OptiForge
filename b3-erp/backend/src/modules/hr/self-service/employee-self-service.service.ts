@@ -24,6 +24,7 @@ import {
 
 /** Attachment entityType for files an employee uploads to their own record. */
 export const MY_DOCUMENT_ATTACHMENT_TYPE = 'hr-employee-document';
+export const MY_LEAVE_ATTACHMENT_TYPE = 'hr-leave-document';
 
 /** Payslip statuses an employee may see: the run has produced them. Drafts and held slips stay with HR. */
 const VISIBLE_SLIPS = [SalarySlipStatus.GENERATED, SalarySlipStatus.SENT, SalarySlipStatus.PAID];
@@ -34,6 +35,7 @@ export interface SelfUser {
   employeeId?: string | null;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const iso = (d: Date | string | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : null);
 
 /**
@@ -63,8 +65,13 @@ export class EmployeeSelfServiceService {
   /** The employee record of the signed-in user. */
   async me(user: SelfUser): Promise<Employee> {
     let emp: Employee | null = null;
-    if (user.employeeId) {
-      emp = await this.employees.findOne({ where: { id: user.employeeId }, relations: ['department', 'designation'] });
+    const ref = user.employeeId?.trim();
+    if (ref) {
+      // The user's employee link holds the employee id or, on older accounts, the employee code.
+      emp = await this.employees.findOne({
+        where: UUID_RE.test(ref) ? [{ id: ref }, { employeeCode: ref }] : { employeeCode: ref },
+        relations: ['department', 'designation'],
+      });
     }
     if (!emp && user.id) {
       emp = await this.employees.findOne({ where: { userId: user.id }, relations: ['department', 'designation'] });
@@ -175,9 +182,30 @@ export class EmployeeSelfServiceService {
 
   async applyLeave(user: SelfUser, dto: ApplyMyLeaveDto) {
     const e = await this.me(user);
-    const { submit, ...rest } = dto;
-    const created = await this.leave.create({ ...rest, employeeId: e.id, submit: submit !== false });
+    const { submit, attachmentIds, ...rest } = dto;
+    const attachments = await this.leaveAttachments(e.id, attachmentIds ?? []);
+    const created = await this.leave.create({
+      ...rest,
+      ...(attachments.length ? { attachments } : {}),
+      employeeId: e.id,
+      submit: submit !== false,
+    });
     return { id: created.id, applicationNumber: created.applicationNumber, status: created.status };
+  }
+
+  private async leaveAttachments(employeeId: string, ids: string[]) {
+    if (!ids.length) return [];
+    const files = await this.attachments.find({ where: { id: In([...new Set(ids)]) } });
+    const own = files.filter((f) => f.entityType === MY_LEAVE_ATTACHMENT_TYPE && f.entityId === employeeId);
+    if (own.length !== new Set(ids).size) {
+      throw new BadRequestException(`Upload supporting documents as ${MY_LEAVE_ATTACHMENT_TYPE} for your own record first`);
+    }
+    return own.map((f) => ({
+      id: f.id,
+      name: f.fileName,
+      url: `/api/v1/attachments/${f.id}/download`,
+      uploadedAt: f.createdAt,
+    }));
   }
 
   private async myApplication(user: SelfUser, id: string) {

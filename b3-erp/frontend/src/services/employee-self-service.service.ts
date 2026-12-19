@@ -78,6 +78,8 @@ export interface ApplyLeaveInput {
   reason: string;
   contactPhone?: string;
   handoverTo?: string;
+  /** Attachments uploaded as MY_LEAVE_ATTACHMENT_TYPE on the caller's own employee id. */
+  attachmentIds?: string[];
 }
 
 export interface MyPayslip {
@@ -148,6 +150,7 @@ export interface MyTraining {
 }
 
 export const MY_DOCUMENT_ATTACHMENT_TYPE = 'hr-employee-document';
+export const MY_LEAVE_ATTACHMENT_TYPE = 'hr-leave-document';
 
 const get = async <T>(url: string, params?: Record<string, unknown>) => (await apiClient.get<T>(url, { params })).data;
 const post = async <T>(url: string, body?: unknown) => (await apiClient.post<T>(url, body ?? {})).data;
