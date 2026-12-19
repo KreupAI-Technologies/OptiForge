@@ -31,9 +31,11 @@ import {
 import MegaMenu from '@/components/MegaMenu';
 import Sidebar from '@/components/Sidebar';
 import { StatHighlight, ModuleLink, PremiumCard } from '@/components/dashboard/DashboardWidgets';
+import { ProductionPanel, ActivityFeed } from '@/components/dashboard/OverviewPanels';
 import {
   dashboardOverviewService,
-  type DashboardOverviewMetrics,
+  formatCount,
+  type DashboardOverviewResponse,
 } from '@/services/dashboard-overview.service';
 
 // Module definitions
@@ -45,7 +47,6 @@ const modules = [
     icon: Users,
     href: '/crm',
     color: 'bg-gradient-to-br from-blue-500 to-blue-600',
-    stats: { total: 1234, new: 45 },
   },
   {
     id: 'sales',
@@ -54,7 +55,6 @@ const modules = [
     icon: ShoppingCart,
     href: '/sales',
     color: 'bg-gradient-to-br from-green-500 to-emerald-600',
-    stats: { total: 856, new: 23 },
   },
   {
     id: 'estimation',
@@ -63,7 +63,6 @@ const modules = [
     icon: Calculator,
     href: '/estimation',
     color: 'bg-gradient-to-br from-purple-500 to-pink-600',
-    stats: { total: 432, new: 12 },
   },
   {
     id: 'inventory',
@@ -72,7 +71,6 @@ const modules = [
     icon: Package,
     href: '/inventory',
     color: 'bg-gradient-to-br from-orange-500 to-amber-600',
-    stats: { total: 3421, new: 87 },
   },
   {
     id: 'production',
@@ -81,7 +79,6 @@ const modules = [
     icon: Factory,
     href: '/production',
     color: 'bg-gradient-to-br from-red-500 to-rose-600',
-    stats: { total: 234, new: 15 },
   },
   {
     id: 'procurement',
@@ -90,7 +87,6 @@ const modules = [
     icon: ShoppingBag,
     href: '/procurement',
     color: 'bg-gradient-to-br from-indigo-500 to-indigo-600',
-    stats: { total: 567, new: 28 },
   },
   {
     id: 'project-management',
@@ -99,7 +95,6 @@ const modules = [
     icon: FolderKanban,
     href: '/project-management/dashboard',
     color: 'bg-gradient-to-br from-cyan-500 to-cyan-600',
-    stats: { total: 10, new: 2 },
   },
   {
     id: 'finance',
@@ -108,7 +103,6 @@ const modules = [
     icon: DollarSign,
     href: '/finance',
     color: 'bg-gradient-to-br from-yellow-500 to-orange-600',
-    stats: { total: 2341, new: 156 },
   },
   {
     id: 'hr',
@@ -117,7 +111,6 @@ const modules = [
     icon: UserCog,
     href: '/hr',
     color: 'bg-gradient-to-br from-pink-500 to-rose-600',
-    stats: { total: 145, new: 3 },
   },
   {
     id: 'workflow',
@@ -126,7 +119,6 @@ const modules = [
     icon: Workflow,
     href: '/workflow',
     color: 'bg-gradient-to-br from-cyan-500 to-teal-600',
-    stats: { total: 89, new: 7 },
   },
   {
     id: 'reports',
@@ -135,7 +127,6 @@ const modules = [
     icon: BarChart3,
     href: '/reports',
     color: 'bg-gradient-to-br from-teal-500 to-emerald-600',
-    stats: { total: 432, new: 21 },
   },
   {
     id: 'logistics',
@@ -144,7 +135,6 @@ const modules = [
     icon: Truck,
     href: '/logistics',
     color: 'bg-gradient-to-br from-lime-500 to-green-600',
-    stats: { total: 312, new: 18 },
   },
   {
     id: 'after-sales-service',
@@ -153,7 +143,6 @@ const modules = [
     icon: Wrench,
     href: '/after-sales-service/dashboard',
     color: 'bg-gradient-to-br from-emerald-500 to-teal-600',
-    stats: { total: 287, new: 24 },
   },
   {
     id: 'support',
@@ -162,7 +151,6 @@ const modules = [
     icon: Headphones,
     href: '/support',
     color: 'bg-gradient-to-br from-rose-500 to-red-600',
-    stats: { total: 156, new: 9 },
   },
   {
     id: 'it-admin',
@@ -171,14 +159,9 @@ const modules = [
     icon: Settings,
     href: '/it-admin',
     color: 'bg-gradient-to-br from-gray-500 to-slate-600',
-    stats: { total: 45, new: 2 },
   },
 ];
 
-function formatCount(n: number): string {
-  if (!Number.isFinite(n)) return '0';
-  return n.toLocaleString('en-IN');
-}
 
 /** Module groups for the Active Modules filter. */
 const MODULE_GROUPS: Record<string, string[]> = {
@@ -205,15 +188,16 @@ export default function DashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
-  const [metrics, setMetrics] = useState<DashboardOverviewMetrics | null>(null);
+  const [overview, setOverview] = useState<(DashboardOverviewResponse & { error?: string }) | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
+  const metrics = overview?.metrics ?? null;
 
   useEffect(() => {
     let active = true;
     dashboardOverviewService
       .getOverview()
       .then((res) => {
-        if (active) setMetrics(res.metrics);
+        if (active) setOverview(res);
       })
       .finally(() => {
         if (active) setMetricsLoading(false);
@@ -367,33 +351,39 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {overview?.error && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                Could not load the overview ({overview.error}).
+              </div>
+            )}
+
             {/* Premium Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               <StatHighlight
                 label="Orders Flow"
-                value={metricsLoading ? '—' : formatCount(metrics?.totalOrders ?? 0)}
-                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.customers ?? 0)} customers`}
+                value={metricsLoading ? '—' : formatCount(metrics?.totalOrders)}
+                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.customers)} customers`}
                 icon={ShoppingCart}
                 colorClass="bg-blue-600"
               />
               <StatHighlight
                 label="Invoices"
-                value={metricsLoading ? '—' : formatCount(metrics?.totalInvoices ?? 0)}
-                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.openTickets ?? 0)} open tickets`}
+                value={metricsLoading ? '—' : formatCount(metrics?.totalInvoices)}
+                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.openTickets)} open tickets`}
                 icon={DollarSign}
                 colorClass="bg-emerald-600"
               />
               <StatHighlight
-                label="Manufacturing"
-                value={metricsLoading ? '—' : formatCount(metrics?.production ?? 0)}
-                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.employees ?? 0)} employees`}
+                label="Active Work Orders"
+                value={metricsLoading ? '—' : formatCount(metrics?.production)}
+                subValue={metricsLoading ? 'Loading…' : `${formatCount(metrics?.employees)} employees`}
                 icon={Factory}
                 colorClass="bg-orange-600"
               />
               <StatHighlight
                 label="Stock Level"
-                value={metricsLoading ? '—' : formatCount(metrics?.inventoryItems ?? 0)}
-                subValue={metricsLoading ? 'Loading…' : '• Live stock catalog'}
+                value={metricsLoading ? '—' : formatCount(metrics?.inventoryItems)}
+                subValue={metricsLoading ? 'Loading…' : 'Items in the item master'}
                 icon={Package}
                 colorClass="bg-indigo-600"
               />
@@ -429,7 +419,7 @@ export default function DashboardPage() {
                     href={module.href}
                     icon={module.icon}
                     color={module.color}
-                    stats={module.stats}
+                    stats={overview?.modules?.[module.id] ?? null}
                   />
                 ))}
               </div>
@@ -445,107 +435,10 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {/* Intelligence Section */}
+            {/* Production and activity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <PremiumCard className="lg:col-span-2 p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-black text-gray-900">Production Intelligence</h3>
-                  <BarChart3 className="w-5 h-5 text-blue-600" />
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                  <div className="bg-blue-50 p-3 rounded-xl">
-                    <p className="text-[10px] font-bold text-blue-600 uppercase tracking-tight mb-1">Active Jobs</p>
-                    <p className="text-2xl font-black text-blue-900">47</p>
-                    <p className="text-[9px] text-blue-500 font-medium">↑ 12 from yesterday</p>
-                  </div>
-                  <div className="bg-green-50 p-3 rounded-xl">
-                    <p className="text-[10px] font-bold text-green-600 uppercase tracking-tight mb-1">Completed Today</p>
-                    <p className="text-2xl font-black text-green-900">23</p>
-                    <p className="text-[9px] text-green-500 font-medium">↑ 8% efficiency</p>
-                  </div>
-                  <div className="bg-orange-50 p-3 rounded-xl">
-                    <p className="text-[10px] font-bold text-orange-600 uppercase tracking-tight mb-1">On Hold</p>
-                    <p className="text-2xl font-black text-orange-900">5</p>
-                    <p className="text-[9px] text-orange-500 font-medium">Awaiting materials</p>
-                  </div>
-                  <div className="bg-purple-50 p-3 rounded-xl">
-                    <p className="text-[10px] font-bold text-purple-600 uppercase tracking-tight mb-1">Machine Util.</p>
-                    <p className="text-2xl font-black text-purple-900">87%</p>
-                    <p className="text-[9px] text-purple-500 font-medium">↑ 3% this week</p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-bold text-gray-700">CNC Machine #1</span>
-                    </div>
-                    <span className="text-[10px] font-black text-green-600 uppercase">Running</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-bold text-gray-700">Edge Bander #2</span>
-                    </div>
-                    <span className="text-[10px] font-black text-green-600 uppercase">Running</span>
-                  </div>
-                  <div className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-bold text-gray-700">Laser Cutter #1</span>
-                    </div>
-                    <span className="text-[10px] font-black text-yellow-600 uppercase">Maintenance</span>
-                  </div>
-                </div>
-              </PremiumCard>
-              <PremiumCard className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-black text-gray-900">Recent Activity</h3>
-                  <UserCog className="w-5 h-5 text-purple-600" />
-                </div>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <ShoppingCart className="w-4 h-4 text-blue-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-gray-800 truncate">New order #SO-2456</p>
-                      <p className="text-[10px] text-gray-500">Kitchen Project - ₹4.5L</p>
-                    </div>
-                    <span className="text-[9px] text-gray-400 whitespace-nowrap">2m ago</span>
-                  </div>
-                  <div className="flex items-start gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                    <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Package className="w-4 h-4 text-green-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-gray-800 truncate">Stock received</p>
-                      <p className="text-[10px] text-gray-500">Marine Plywood - 50 sheets</p>
-                    </div>
-                    <span className="text-[9px] text-gray-400 whitespace-nowrap">15m ago</span>
-                  </div>
-                  <div className="flex items-start gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                    <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Factory className="w-4 h-4 text-orange-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-gray-800 truncate">Production complete</p>
-                      <p className="text-[10px] text-gray-500">WO-1892 - 45 cabinets</p>
-                    </div>
-                    <span className="text-[9px] text-gray-400 whitespace-nowrap">1h ago</span>
-                  </div>
-                  <div className="flex items-start gap-3 p-2 hover:bg-gray-50 rounded-lg transition-colors">
-                    <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Truck className="w-4 h-4 text-purple-600" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-gray-800 truncate">Dispatch scheduled</p>
-                      <p className="text-[10px] text-gray-500">DO-892 - Mumbai Site</p>
-                    </div>
-                    <span className="text-[9px] text-gray-400 whitespace-nowrap">2h ago</span>
-                  </div>
-                </div>
-              </PremiumCard>
+              <ProductionPanel data={overview?.productionPanel ?? null} loading={metricsLoading} />
+              <ActivityFeed items={overview?.activity ?? []} loading={metricsLoading} />
             </div>
           </div>
         </main>

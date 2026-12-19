@@ -1,11 +1,11 @@
 /**
  * Dashboard Overview Service
- * Thin fetch wrapper backing the root landing page (`/`) and the
- * command-center page (`/dashboard`) KPI tiles.
+ * Backs the root landing page (`/`) and the command-center page
+ * (`/dashboard`): cross-module counts, per-module cards, the production
+ * panel and the recent-activity feed (GET /dashboard/overview).
  *
- * Endpoint lives on the NestJS domain backend under /api/v1 and returns
- * raw JSON (no { data } envelope). Tenant scoping via the signed-in company (the server resolves it)
- * header + a `companyId` query param.
+ * The server scopes everything to the signed-in company (auth cookie). A
+ * count the server could not read comes back as null and is shown as "—".
  */
 
 const API_BASE_URL =
@@ -13,104 +13,116 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_DOMAIN_API_URL ||
   'http://localhost:3001/api/v1';
 
-/** Resolve the active company id (falls back to the seeded demo tenant). */
-function getCompanyId(): string {
-  if (typeof window !== 'undefined') {
-    try {
-      const raw = localStorage.getItem('user');
-      if (raw) {
-        const u = JSON.parse(raw);
-        if (u?.companyId) return String(u.companyId);
-      }
-    } catch {
-      /* ignore */
-    }
-  }
-  return process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'test';
-}
-
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const companyId = getCompanyId();
-  const sep = path.includes('?') ? '&' : '?';
-  const url = `${API_BASE_URL}${path}${sep}companyId=${encodeURIComponent(companyId)}`;
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Dashboard API error ${response.status}: ${response.statusText}`);
-  }
-  const text = await response.text();
-  return (text ? JSON.parse(text) : {}) as T;
-}
-
 export interface DashboardOverviewMetrics {
-  totalOrders: number;
-  totalInvoices: number;
-  inventoryItems: number;
-  production: number;
-  employees: number;
-  customers: number;
-  openTickets: number;
+  totalOrders: number | null;
+  totalInvoices: number | null;
+  inventoryItems: number | null;
+  /** Work orders released, in progress or on hold. */
+  production: number | null;
+  employees: number | null;
+  customers: number | null;
+  openTickets: number | null;
 }
 
 export interface DashboardOverviewTile {
   key: string;
   label: string;
-  value: number;
+  value: number | null;
+}
+
+/** One module card: `total` counts `unit`; `new` = created in the last `newWindowDays`. */
+export interface ModuleSummary {
+  unit: string;
+  total: number | null;
+  new: number | null;
+}
+
+export interface ProductionPanel {
+  released: number | null;
+  inProgress: number | null;
+  onHold: number | null;
+  completedToday: number | null;
+  workCenters: Array<{ id: string; code: string; name: string; status: string }>;
+}
+
+export interface ActivityItem {
+  id: string;
+  at: string;
+  module: string;
+  title: string;
+  detail: string;
 }
 
 export interface DashboardOverviewResponse {
   generatedAt: string;
+  newWindowDays: number;
   metrics: DashboardOverviewMetrics;
+  modules: Record<string, ModuleSummary>;
+  productionPanel: ProductionPanel | null;
+  activity: ActivityItem[];
   tiles: DashboardOverviewTile[];
 }
 
-const EMPTY_METRICS: DashboardOverviewMetrics = {
-  totalOrders: 0,
-  totalInvoices: 0,
-  inventoryItems: 0,
-  production: 0,
-  employees: 0,
-  customers: 0,
-  openTickets: 0,
+export const EMPTY_METRICS: DashboardOverviewMetrics = {
+  totalOrders: null,
+  totalInvoices: null,
+  inventoryItems: null,
+  production: null,
+  employees: null,
+  customers: null,
+  openTickets: null,
 };
+
+/** "1,234" for a count, "—" when it is unknown. */
+export function formatCount(n: number | null | undefined): string {
+  return typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('en-IN') : '—';
+}
+
+/** "5m ago", "3h ago", "2d ago" relative to `now`. */
+export function timeAgo(iso: string, now: Date = new Date()): string {
+  const diff = Math.max(0, now.getTime() - new Date(iso).getTime());
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
 
 export const dashboardOverviewService = {
   /**
-   * Fetch cross-module KPI counts. Always resolves to a fully-populated,
-   * render-safe object; on error it returns zeroed metrics so callers can
-   * render tiles without a null guard.
+   * Fetch the overview. On error the counts are null (shown as "—") and
+   * `error` says why, so a failed call never reads as an empty company.
    */
-  async getOverview(): Promise<DashboardOverviewResponse> {
+  async getOverview(): Promise<DashboardOverviewResponse & { error?: string }> {
     try {
-      const res = await request<Partial<DashboardOverviewResponse>>('/dashboard/overview');
-      const metrics = { ...EMPTY_METRICS, ...(res?.metrics ?? {}) };
+      const response = await fetch(`${API_BASE_URL}/dashboard/overview`, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      if (!response.ok) {
+        throw new Error(`Dashboard API error ${response.status}`);
+      }
+      const res = (await response.json()) as Partial<DashboardOverviewResponse>;
       return {
-        generatedAt: res?.generatedAt ?? new Date().toISOString(),
-        metrics,
-        tiles: Array.isArray(res?.tiles) && res!.tiles!.length > 0
-          ? res!.tiles!
-          : [
-              { key: 'totalOrders', label: 'Total Orders', value: metrics.totalOrders },
-              { key: 'totalInvoices', label: 'Invoices', value: metrics.totalInvoices },
-              { key: 'production', label: 'Production', value: metrics.production },
-              { key: 'inventoryItems', label: 'Inventory Items', value: metrics.inventoryItems },
-            ],
+        generatedAt: res.generatedAt ?? new Date().toISOString(),
+        newWindowDays: res.newWindowDays ?? 7,
+        metrics: { ...EMPTY_METRICS, ...(res.metrics ?? {}) },
+        modules: res.modules ?? {},
+        productionPanel: res.productionPanel ?? null,
+        activity: Array.isArray(res.activity) ? res.activity : [],
+        tiles: Array.isArray(res.tiles) ? res.tiles : [],
       };
-    } catch {
+    } catch (err) {
       return {
         generatedAt: new Date().toISOString(),
+        newWindowDays: 7,
         metrics: { ...EMPTY_METRICS },
-        tiles: [
-          { key: 'totalOrders', label: 'Total Orders', value: 0 },
-          { key: 'totalInvoices', label: 'Invoices', value: 0 },
-          { key: 'production', label: 'Production', value: 0 },
-          { key: 'inventoryItems', label: 'Inventory Items', value: 0 },
-        ],
+        modules: {},
+        productionPanel: null,
+        activity: [],
+        tiles: [],
+        error: err instanceof Error ? err.message : 'Could not load the overview',
       };
     }
   },

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Settings, User, Bell, Shield, Database, Globe, Palette, Zap, ChevronRight, Loader2, AlertCircle } from 'lucide-react';
-import { dashboardOverviewService, type DashboardOverviewMetrics } from '@/services/dashboard-overview.service';
+import { dashboardOverviewService, formatCount, type DashboardOverviewMetrics } from '@/services/dashboard-overview.service';
 
 const settingsCategories = [
   {
@@ -195,19 +195,19 @@ export default function SettingsPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
                 <p className="text-sm text-gray-600 mb-1">Employees</p>
-                <p className="font-semibold text-gray-900">{metrics?.employees ?? 0}</p>
+                <p className="font-semibold text-gray-900">{formatCount(metrics?.employees)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Customers</p>
-                <p className="font-semibold text-gray-900">{metrics?.customers ?? 0}</p>
+                <p className="font-semibold text-gray-900">{formatCount(metrics?.customers)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Inventory Items</p>
-                <p className="font-semibold text-gray-900">{metrics?.inventoryItems ?? 0}</p>
+                <p className="font-semibold text-gray-900">{formatCount(metrics?.inventoryItems)}</p>
               </div>
               <div>
                 <p className="text-sm text-gray-600 mb-1">Open Tickets</p>
-                <p className="font-semibold text-gray-900">{metrics?.openTickets ?? 0}</p>
+                <p className="font-semibold text-gray-900">{formatCount(metrics?.openTickets)}</p>
               </div>
             </div>
           )}
