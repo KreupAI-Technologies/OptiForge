@@ -10,16 +10,22 @@ import {
 } from '@nestjs/common';
 import { LogisticsManagementService } from '../services/logistics-management.service';
 import { PrismaBodyPipe } from '../../../common/validation/prisma-body.pipe';
+import { companyOr } from '../../../common/tenancy/tenant-context';
 
 // Exposes the (previously unrouted) LogisticsManagementService methods that
 // power the fleet-maintenance, driver-compliance, load-planning, dispatch,
 // analytics/reports and analytics/spend dashboard pages.
+/** Server-owned on a maintenance job: number, totals and the completion stamp. */
+const MAINTENANCE_BODY = {
+  deny: ['maintenanceCode', 'companyId', 'totalCost', 'completedAt', 'completedBy', 'isActive'],
+};
+
 @Controller('logistics/management')
 export class LogisticsManagementController {
   constructor(private readonly service: LogisticsManagementService) {}
 
   private company(companyId?: string): string {
-    return companyId || 'default-company-id';
+    return companyOr(companyId, 'default-company-id');
   }
 
   // ---- Fleet maintenance ----
@@ -40,7 +46,7 @@ export class LogisticsManagementController {
   @Post('vehicle-maintenance')
   createVehicleMaintenance(
     @Headers('x-company-id') companyId: string,
-    @Body(new PrismaBodyPipe('VehicleMaintenance')) data: any,
+    @Body(new PrismaBodyPipe('VehicleMaintenance', MAINTENANCE_BODY)) data: any,
   ) {
     return this.service.createVehicleMaintenance({
       companyId: this.company(companyId),
@@ -52,7 +58,7 @@ export class LogisticsManagementController {
   updateVehicleMaintenance(
     @Headers('x-company-id') companyId: string,
     @Param('id') id: string,
-    @Body(new PrismaBodyPipe('VehicleMaintenance')) data: any,
+    @Body(new PrismaBodyPipe('VehicleMaintenance', MAINTENANCE_BODY)) data: any,
   ) {
     return this.service.updateVehicleMaintenance(id, this.company(companyId), data);
   }

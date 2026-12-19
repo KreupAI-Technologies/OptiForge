@@ -1,5 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { nextDocumentNumberPrisma } from '../../../common/numbering/document-sequence';
+import { assertStatusChange, maintenanceCosts, maintenanceStatus } from './vehicle-maintenance-rules';
 
 @Injectable()
 export class LogisticsManagementService {
@@ -246,15 +249,73 @@ export class LogisticsManagementService {
     });
   }
 
+  /**
+   * A maintenance job for one of the company's vehicles. The number (VM-YYYY-#####),
+   * costs and completion stamp are set here, not by the client.
+   */
   async createVehicleMaintenance(data: any) {
-    return this.prisma.vehicleMaintenance.create({ data });
+    const vehicle = await this.companyVehicle(data?.vehicleId);
+    if (!vehicle) throw new BadRequestException('Choose one of the company\'s vehicles.');
+    if (!String(data?.description ?? '').trim()) throw new BadRequestException('Describe the work.');
+    const companyId = TenantContext.companyId() ?? data.companyId ?? vehicle.companyId;
+    const status = maintenanceStatus(data.status);
+    const maintenanceCode = await nextDocumentNumberPrisma(this.prisma, 'VehicleMaintenance', 'maintenanceCode', {
+      companyId,
+      format: (n) => `VM-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+    });
+    return this.prisma.vehicleMaintenance.create({
+      data: {
+        ...data,
+        ...maintenanceCosts(data),
+        ...this.completion(status, data),
+        companyId,
+        vehicleId: vehicle.id,
+        maintenanceCode,
+        status,
+      },
+      include: { vehicle: true },
+    });
   }
 
-  async updateVehicleMaintenance(id: string, companyId: string, data: any) {
+  async updateVehicleMaintenance(id: string, _companyId: string, data: any) {
+    const current = /^[0-9a-f-]{36}$/i.test(id)
+      ? await this.prisma.vehicleMaintenance.findFirst({ where: { id, isActive: true } })
+      : null;
+    if (!current) throw new NotFoundException('Maintenance job not found.');
+    if (data?.vehicleId && data.vehicleId !== current.vehicleId) {
+      const vehicle = await this.companyVehicle(data.vehicleId);
+      if (!vehicle) throw new BadRequestException('Choose one of the company\'s vehicles.');
+    }
+    const status = maintenanceStatus(data?.status, current.status as any);
+    assertStatusChange(current.status, status);
+    const merged = { ...current, ...data };
     return this.prisma.vehicleMaintenance.update({
       where: { id },
-      data,
+      data: {
+        ...data,
+        ...maintenanceCosts(merged),
+        ...(current.status === status ? {} : this.completion(status, merged)),
+        status,
+      },
+      include: { vehicle: true },
     });
+  }
+
+  private companyVehicle(id: unknown) {
+    const value = String(id ?? '');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) return null;
+    return this.prisma.vehicle.findFirst({ where: { id: value } });
+  }
+
+  /** Completing a job records when and by whom (and the service date if missing). */
+  private completion(status: string, data: any): Record<string, unknown> {
+    if (status !== 'completed') return {};
+    const now = new Date();
+    return {
+      completedAt: now,
+      completedBy: TenantContext.current()?.username ?? null,
+      actualDate: data?.actualDate ?? now,
+    };
   }
 
   // ============================================
