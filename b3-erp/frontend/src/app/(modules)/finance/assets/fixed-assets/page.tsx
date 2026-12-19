@@ -193,12 +193,12 @@ export default function FixedAssetsPage() {
       return;
     }
     const confirmed = confirm(
-      `Post monthly depreciation of ${formatCurrency(monthly)} for ${asset.assetName}?`,
+      `Post an extra depreciation adjustment of ${formatCurrency(monthly)} for ${asset.assetName}? The monthly run already books the regular charge.`,
     );
     if (!confirmed) return;
     setDepreciatingId(asset.id);
     try {
-      await FinanceService.manualDepreciationEntry(asset.assetCode, Math.round(monthly));
+      await FinanceService.manualDepreciationEntry(asset.assetCode, Math.round(monthly), 'One-month adjustment');
       showToast(`Depreciation of ${formatCurrency(monthly)} posted for ${asset.assetName}`, 'success');
       setRefreshKey((k) => k + 1);
     } catch (err) {

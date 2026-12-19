@@ -1,3 +1,5 @@
+import { Type } from 'class-transformer';
+import { IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 import {
   Controller,
   Get,
@@ -17,6 +19,13 @@ import {
   UpdateFixedAssetDto,
 } from '../services/fixed-asset.service';
 
+export class ManualDepreciationDto {
+  @IsOptional() @IsString() assetId?: string;
+  @IsOptional() @IsString() assetCode?: string;
+  @Type(() => Number) @IsNumber() @Min(0.01) amount: number;
+  @IsOptional() @IsString() @MaxLength(500) note?: string;
+}
+
 @ApiTags('Finance - Fixed Assets')
 @Controller('finance/fixed-assets')
 export class FixedAssetController {
@@ -35,8 +44,8 @@ export class FixedAssetController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Run one depreciation period for all active assets' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Depreciation run summary' })
-  async runDepreciation(): Promise<any> {
-    return this.service.runDepreciation();
+  async runDepreciation(@Query('periodId') periodId?: string): Promise<any> {
+    return this.service.runDepreciation(periodId || undefined);
   }
 
   @Post('depreciation/manual-entry')
@@ -44,11 +53,12 @@ export class FixedAssetController {
   @ApiOperation({ summary: 'Post a manual depreciation adjustment for one asset' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Updated asset' })
   async manualDepreciation(
-    @Body() body: { assetId?: string; assetCode?: string; amount: number },
+    @Body() body: ManualDepreciationDto,
   ): Promise<any> {
     return this.service.manualDepreciationEntry(
       body.assetId || body.assetCode || '',
       Number(body.amount),
+      body.note,
     );
   }
 

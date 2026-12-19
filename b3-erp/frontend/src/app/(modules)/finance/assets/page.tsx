@@ -87,12 +87,12 @@ export default function AssetsManagementPage() {
   const [runMessage, setRunMessage] = useState<string | null>(null)
 
   const handleRunDepreciation = async () => {
-    if (!window.confirm('Run depreciation for all active assets up to today?')) return
+    if (!window.confirm("Book this month's depreciation for all active assets and post it to the ledger?")) return
     setRunning(true)
     setRunMessage(null)
     try {
       const r = await FinanceService.runDepreciation()
-      setRunMessage(`Depreciation run ${r.runDate}: ${r.processed} assets processed, ${r.skipped} skipped, total ${Number(r.totalDepreciation).toFixed(2)}`)
+      setRunMessage(`${r.periodName}: ${r.processed} assets depreciated (total ${Number(r.totalDepreciation).toFixed(2)})` + (r.alreadyDone ? `, ${r.alreadyDone} already done for this period` : '') + (r.skipped ? `, ${r.skipped} fully depreciated` : ''))
       setReloadKey((k) => k + 1)
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Depreciation run failed')
