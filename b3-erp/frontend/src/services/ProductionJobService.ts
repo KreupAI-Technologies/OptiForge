@@ -33,7 +33,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': COMPANY_ID,
       ...(init?.headers || {}),
     },
   });

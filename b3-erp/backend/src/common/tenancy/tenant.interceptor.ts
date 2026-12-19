@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { TenantContext, TenantContextValue } from './tenant-context';
 
 export const COMPANY_HEADER = 'x-company-id';
+export const COMPANY_COOKIE = 'active_company';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -17,17 +18,26 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * - an ordinary user: always their own company; anything the client sends is
  *   overwritten. A user with no company is refused.
  * - a system admin: the company in the x-company-id header if given, else
- *   their own company, else unscoped (null).
+ *   the one picked in the app (active_company cookie), else their own
+ *   company, else unscoped (null).
  */
 function actor(user: any): Pick<TenantContextValue, 'userId' | 'username' | 'employeeId'> {
   return { userId: user.id, username: user.username, employeeId: user.employeeId ?? null };
 }
 
-export function resolveTenant(user: any, headerValue?: string | string[]): TenantContextValue {
+export function resolveTenant(
+  user: any,
+  headerValue?: string | string[],
+  cookieValue?: string,
+): TenantContextValue {
   const header = Array.isArray(headerValue) ? headerValue[0] : headerValue;
   const isSystemAdmin = !!user?.isSystemAdmin;
 
   if (isSystemAdmin) {
+    // The company a system admin picked in the app (cookie); a header wins.
+    if (!header && cookieValue && UUID_RE.test(cookieValue)) {
+      return { companyId: cookieValue, ...actor(user), isSystemAdmin };
+    }
     if (header) {
       if (!UUID_RE.test(header)) {
         throw new ForbiddenException(`Invalid ${COMPANY_HEADER} header`);
@@ -78,7 +88,7 @@ export class TenantInterceptor implements NestInterceptor {
       return next.handle();
     }
 
-    const tenant = resolveTenant(user, req.headers?.[COMPANY_HEADER]);
+    const tenant = resolveTenant(user, req.headers?.[COMPANY_HEADER], req.cookies?.[COMPANY_COOKIE]);
 
     if (tenant.companyId) {
       // Only rewrite companyId where the client sent one: adding a field the

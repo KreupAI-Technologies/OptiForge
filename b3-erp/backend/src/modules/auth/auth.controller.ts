@@ -16,6 +16,7 @@ const MFA_THROTTLE = { long: { limit: 10, ttl: 60_000 } };
 
 import {
     ACCESS_COOKIE,
+    COMPANY_COOKIE,
     REFRESH_COOKIE,
     accessCookieOptions,
     authCookieSettings,
@@ -45,6 +46,7 @@ export class AuthController {
     private clearAuthCookies(res: Response) {
         res.clearCookie(ACCESS_COOKIE, clearCookieOptions(this.cookies));
         res.clearCookie(REFRESH_COOKIE, clearCookieOptions(this.cookies));
+        res.clearCookie(COMPANY_COOKIE, clearCookieOptions(this.cookies));
     }
 
     @Public()

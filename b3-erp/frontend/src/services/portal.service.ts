@@ -3,7 +3,7 @@
  *
  * Typed client for the customer-facing portal pages under
  * src/app/(modules)/portal/*. Talks to the NestJS domain backend
- * (port 3001, /api/v1) with the x-company-id header.
+ * (port 3001, /api/v1) the signed-in company (the server resolves it).
  *
  * Reads are defensive and always resolve to an array.
  */
@@ -13,7 +13,7 @@ const API_BASE_URL =
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
   });
   if (!res.ok) {

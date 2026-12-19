@@ -207,7 +207,7 @@ class CostEstimateService {
       {
         method: 'GET',
         credentials: 'include',
-        headers: { 'x-company-id': tenant },
+        headers: {},
       }
     );
     if (!res.ok) {

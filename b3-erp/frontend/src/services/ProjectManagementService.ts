@@ -2958,7 +2958,7 @@ class ProjectManagementService {
 
     // ---------------------------------------------------------------------
     // Top-level PROJECTS pages (b3-erp/frontend/src/app/projects/...).
-    // These endpoints return BARE JSON arrays and require the x-company-id
+    // These endpoints return BARE JSON arrays and require the signed-in company (the server resolves it)
     // tenant header. `projectsGet` is a projects-scoped fetch helper (kept
     // distinct from pmList to avoid clobbering concurrent PM-module edits).
     // ---------------------------------------------------------------------
@@ -2966,7 +2966,7 @@ class ProjectManagementService {
         try {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
@@ -3007,7 +3007,7 @@ class ProjectManagementService {
         try {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
@@ -3024,7 +3024,7 @@ class ProjectManagementService {
         try {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
@@ -3043,7 +3043,7 @@ class ProjectManagementService {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3242,7 +3242,7 @@ class ProjectManagementService {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3261,7 +3261,7 @@ class ProjectManagementService {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -3280,7 +3280,7 @@ class ProjectManagementService {
             const companyId = process.env.NEXT_PUBLIC_COMPANY_ID || 'test';
             const res = await fetchWithAuth(`${API_BASE_URL}${path}`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', 'x-company-id': companyId },
+                headers: { 'Content-Type': 'application/json' },
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const text = await res.text();

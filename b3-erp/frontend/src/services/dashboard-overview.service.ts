@@ -4,7 +4,7 @@
  * command-center page (`/dashboard`) KPI tiles.
  *
  * Endpoint lives on the NestJS domain backend under /api/v1 and returns
- * raw JSON (no { data } envelope). Tenant scoping via the `x-company-id`
+ * raw JSON (no { data } envelope). Tenant scoping via the signed-in company (the server resolves it)
  * header + a `companyId` query param.
  */
 
@@ -37,7 +37,6 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': companyId,
       ...options?.headers,
     },
   });

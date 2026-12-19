@@ -3,7 +3,7 @@
  * Thin fetch wrapper backing the /advanced-features AI Insights and OCR pages.
  *
  * Endpoints live on the NestJS domain backend under /api/v1 and return raw
- * JSON (no envelope). Tenant scoping via the `x-company-id` header +
+ * JSON (no envelope). Tenant scoping via the signed-in company (the server resolves it) +
  * a `companyId` query param, mirroring dashboard-overview.service.ts.
  */
 
@@ -34,7 +34,6 @@ async function request<T>(path: string): Promise<T> {
   const response = await fetch(url, {
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': companyId,
     },
   });
   if (!response.ok) {

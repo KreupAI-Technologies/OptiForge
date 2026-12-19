@@ -32,7 +32,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': COMPANY_ID,
     },
     ...init,
   });
@@ -125,7 +124,7 @@ async function downloadReportBlob(
   fallbackName: string,
 ): Promise<void> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'x-company-id': COMPANY_ID, ...(init.headers ?? {}) },
+    headers: { ...(init.headers ?? {}) },
     ...init,
   });
   if (!res.ok) {

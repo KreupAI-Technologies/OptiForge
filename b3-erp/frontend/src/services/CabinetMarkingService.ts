@@ -13,7 +13,6 @@ const BASE = `${API_BASE_URL}/api/project-management/cabinet-marking`;
 
 const headers = {
     'Content-Type': 'application/json',
-    'x-company-id': process.env.NEXT_PUBLIC_COMPANY_ID || 'test',
 };
 
 export interface CabinetMarkingTaskRecord {

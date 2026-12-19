@@ -9,7 +9,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Helper Functions
 // ============================================================================
 
-// Default tenant/company header expected by NestJS controllers (x-company-id).
+// The server scopes every call to the signed-in company.
 const DEFAULT_COMPANY_ID =
   process.env.NEXT_PUBLIC_DEFAULT_COMPANY_ID || 'test';
 
@@ -19,7 +19,6 @@ async function request<T>(endpoint: string, options?: RequestInit): Promise<T> {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': DEFAULT_COMPANY_ID,
       ...options?.headers,
     },
   });

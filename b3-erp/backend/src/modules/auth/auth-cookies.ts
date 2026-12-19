@@ -29,6 +29,8 @@ type Env = Record<string, string | undefined>;
 
 export const ACCESS_COOKIE = 'access_token';
 export const REFRESH_COOKIE = 'refresh_token';
+/** A system admin's chosen company (see ActiveCompanyController). */
+export const COMPANY_COOKIE = 'active_company';
 
 export type SameSite = 'lax' | 'strict' | 'none';
 
@@ -135,4 +137,9 @@ export function refreshCookieOptions(s: AuthCookieSettings = authCookieSettings(
  * match the ones it was set with. */
 export function clearCookieOptions(s: AuthCookieSettings = authCookieSettings()): CookieOptions {
   return base(s);
+}
+
+/** Lives as long as the refresh token: a new login keeps the admin's company. */
+export function companyCookieOptions(s: AuthCookieSettings = authCookieSettings()): CookieOptions {
+  return { ...base(s), maxAge: REFRESH_MAX_AGE };
 }

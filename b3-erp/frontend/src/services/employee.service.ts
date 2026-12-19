@@ -481,7 +481,7 @@ export class EmployeeService {
    */
   static async getAllEmployeesRaw(): Promise<any[]> {
     return this.request<any[]>('/hr/employees', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 

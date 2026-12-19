@@ -5,7 +5,7 @@ const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-001';
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'x-company-id': COMPANY_ID },
+    headers: { 'Content-Type': 'application/json' },
     ...init,
   });
   if (!res.ok) {
@@ -61,7 +61,7 @@ export const supportPagesService = {
   // --- Onboarding checklist tasks (net-new: /support/onboarding/tasks) ---
   async getOnboardingTasks(): Promise<OnboardingTask[]> {
     const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks`, {
-      headers: { 'Content-Type': 'application/json', 'x-company-id': ONBOARDING_COMPANY },
+      headers: { 'Content-Type': 'application/json' },
     });
     if (!res.ok) throw new Error(`Request failed (${res.status}) for /support/onboarding/tasks`);
     return asArray<OnboardingTask>(await res.json());
@@ -69,7 +69,7 @@ export const supportPagesService = {
   async updateOnboardingTask(id: string, data: Partial<OnboardingTask>): Promise<OnboardingTask> {
     const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks/${id}`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'x-company-id': ONBOARDING_COMPANY },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
     if (!res.ok) throw new Error(`Request failed (${res.status}) for onboarding task ${id}`);

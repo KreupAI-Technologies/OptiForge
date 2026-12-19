@@ -1,6 +1,6 @@
 // Estimation Pricing service (live, fetch-based).
 // Hits the NestJS domain backend (b3-erp) at NEXT_PUBLIC_API_URL and sends the
-// required x-company-id header. Backend returns bare JSON arrays (no envelope).
+// the signed-in company (the server resolves it). Backend returns bare JSON arrays (no envelope).
 // Endpoint source of truth: estimation/controllers/pricing.controller.ts
 //   @Controller('estimation/pricing')
 
@@ -42,7 +42,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': COMPANY_ID,
     },
     ...init,
   });

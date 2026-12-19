@@ -3,7 +3,7 @@
  *
  * Typed client for the project detail page
  * src/app/(modules)/project-management/view/[id]. Talks to the NestJS domain
- * backend (port 3001, /api/v1) with the x-company-id header.
+ * backend (port 3001, /api/v1) the signed-in company (the server resolves it).
  *
  * Endpoints (project-management module):
  *   GET /projects/:id                        — single project
@@ -18,7 +18,7 @@ const API_BASE_URL =
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
   });
   if (!res.ok) {

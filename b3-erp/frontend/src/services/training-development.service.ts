@@ -18,14 +18,13 @@ const COMPANY_ID = 'company-1';
 
 /**
  * Central fetch wrapper: prefixes the NestJS base URL, attaches `credentials: 'include'`
- * for the Keycloak JWT cookie, and sends `x-company-id` (mirroring the other HR services).
+ * for the Keycloak JWT cookie, the signed-in company (the server resolves it) (mirroring the other HR services).
  */
 function trainFetch(path: string, init: RequestInit = {}): Promise<Response> {
   return fetch(`${API_BASE_URL}${path}`, {
     credentials: 'include',
     ...init,
     headers: {
-      'x-company-id': COMPANY_ID,
       ...(init.headers ?? {}),
     },
   });

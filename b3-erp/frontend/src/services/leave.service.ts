@@ -595,7 +595,7 @@ export class LeaveService {
    */
   static async getAllLeaveTypesRaw(): Promise<any[]> {
     return this.request<any[]>('/hr/leave-types', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -605,7 +605,7 @@ export class LeaveService {
    */
   static async getAllLeaveApplicationsRaw(): Promise<any[]> {
     return this.request<any[]>('/hr/leave-applications', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -925,7 +925,7 @@ export class LeaveService {
    */
   static async getAllLeaveBalances(): Promise<any[]> {
     return this.request<any[]>('/hr/leave-balances', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
