@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { projectManagementService, Project, BOMValidation } from '@/services/ProjectManagementService';
+import { projectManagementService, Project, type BOMReception } from '@/services/ProjectManagementService';
 
 export default function BOMValidationPage() {
   const router = useRouter();
@@ -29,7 +29,10 @@ export default function BOMValidationPage() {
     specs: false,
     quantities: false,
   });
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [bom, setBom] = useState<BOMReception | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  // Submitted = the project's current BOM is verified or released (locked).
+  const isSubmitted = !!bom && bom.status !== 'draft';
 
   useEffect(() => {
     if (projectId) {
@@ -58,14 +61,15 @@ export default function BOMValidationPage() {
   const loadProjectData = async (id: string) => {
     setLoading(true);
     try {
-      const [project, validation] = await Promise.all([
+      const [project, boms] = await Promise.all([
         projectManagementService.getProject(id),
-        projectManagementService.getBOMValidation(id)
+        projectManagementService.getBOMReceptions(id)
       ]);
       setSelectedProject(project);
-      if (validation) {
-        setChecks(validation.checks);
-        setIsSubmitted(validation.isSubmitted);
+      const current = boms.find((b) => b.isLatest) ?? boms[0] ?? null;
+      setBom(current);
+      if (current && current.status !== 'draft') {
+        setChecks({ drawings: true, accessories: true, specs: true, quantities: true });
       }
     } catch (error) {
       toast({
@@ -96,31 +100,29 @@ export default function BOMValidationPage() {
       return;
     }
 
+    if (!bom) {
+      toast({ title: "No BOM", description: "Create the project BOM before validating it.", variant: "destructive" });
+      return;
+    }
+    setSubmitting(true);
     try {
-      const validation: BOMValidation = {
-        projectId,
-        checks,
-        isSubmitted: true,
-        submittedAt: new Date().toISOString()
-      };
-      await projectManagementService.updateBOMValidation(validation);
-      setIsSubmitted(true);
+      // Verify locks the BOM as the signed-in user; release hands it to procurement.
+      await projectManagementService.verifyBom(bom.id);
+      await projectManagementService.releaseBom(bom.id);
+      setBom({ ...bom, status: 'released' });
 
       toast({
         title: "BOM Submitted",
-        description: `Technical design for ${selectedProject?.name} has been submitted to Procurement.`,
+        description: `${bom.name} v${bom.version} for ${selectedProject?.name} is verified and released to Procurement.`,
       });
-
-      // Navigate back to project list after a delay
-      setTimeout(() => {
-        router.push('/project-management/technical/validation');
-      }, 2000);
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to submit validation.",
+        description: error instanceof Error ? error.message : "Failed to submit validation.",
       });
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -289,7 +291,7 @@ export default function BOMValidationPage() {
                   <AlertTriangle className="w-5 h-5" />
                   Technical Approval
                 </CardTitle>
-                <CardDescription className="text-yellow-800/70 font-medium">Lead Engineer confirmation</CardDescription>
+                <CardDescription className="text-yellow-800/70 font-medium">{bom ? `${bom.name} v${bom.version} (${bom.status}, ${bom.itemsCount} lines)` : "This project has no BOM yet"}</CardDescription>
               </CardHeader>
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
@@ -319,7 +321,7 @@ export default function BOMValidationPage() {
                 <Button
                   className={`w-full h-12 font-bold shadow-lg transition-all active:scale-[0.98] ${isSubmitted ? 'bg-green-600 hover:bg-green-700 shadow-green-100' : 'bg-yellow-600 hover:bg-yellow-700 shadow-yellow-100'}`}
                   onClick={handleSubmit}
-                  disabled={isSubmitted || !allChecked}
+                  disabled={isSubmitted || !allChecked || submitting || !bom}
                 >
                   {isSubmitted ? (
                     <>

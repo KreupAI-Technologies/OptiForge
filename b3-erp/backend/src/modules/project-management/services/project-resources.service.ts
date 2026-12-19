@@ -5,6 +5,7 @@ import { ProjectResource } from '../entities/project-resource.entity';
 import { PmResourceSkill } from '../entities/pm-resource-skill.entity';
 import { User, UserStatus } from '../../it-admin/entities/user.entity';
 import { resourceWorkload } from './resource-workload';
+import { supervisorLoad } from './supervisor-load';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,6 +50,19 @@ export class ProjectResourcesService {
             department: u.department ?? null,
             designation: u.designation ?? null,
         }));
+    }
+
+    /** Active users with how many live projects each supervises; `assigned` = supervises projectId. */
+    async supervisors(projectId?: string) {
+        const [people, rows] = await Promise.all([
+            this.people(),
+            this.resourceRepository.find({ relations: { project: true } }),
+        ]);
+        return supervisorLoad(
+            people,
+            rows.map((r) => ({ userId: r.userId, projectId: r.projectId, role: r.role ?? null, projectStatus: r.project?.status ?? null })),
+            projectId,
+        );
     }
 
     /**

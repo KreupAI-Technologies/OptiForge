@@ -5,6 +5,7 @@ import { ProjectTask } from '../entities/project-task.entity';
 import { BOMHeader, BOMStatus } from '../entities/bom-header.entity';
 import { BOMDetail } from '../entities/bom-detail.entity';
 import { Item } from '../../core/entities/item.entity';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
 
 @Injectable()
 export class TechnicalDesignService {
@@ -85,18 +86,22 @@ export class TechnicalDesignService {
         }
     }
 
-    async verifyAndLockBOM(headerId: string, verifiedBy: string): Promise<BOMHeader> {
+    /** Verify (lock) a draft BOM as the signed-in user; needs at least one line, all quantities above 0. */
+    async verifyAndLockBOM(headerId: string): Promise<BOMHeader> {
         const header = await this.getBOM(headerId);
-
-        // Check for zero quantities or missing items
+        if (header.status !== BOMStatus.DRAFT) {
+            throw new BadRequestException(`BOM is ${header.status}; only a draft can be verified`);
+        }
+        if (!header.details?.length) throw new BadRequestException('BOM has no lines');
         for (const detail of header.details) {
-            if (detail.quantity <= 0) {
+            if (Number(detail.quantity) <= 0) {
                 throw new BadRequestException(`Invalid quantity for item ${detail.itemId}`);
             }
         }
 
+        const ctx = TenantContext.current();
         header.status = BOMStatus.VERIFIED;
-        header.verifiedBy = verifiedBy;
+        header.verifiedBy = (ctx?.username ?? ctx?.userId ?? null) as any;
         header.verifiedAt = new Date();
 
         return this.bomHeaderRepository.save(header);

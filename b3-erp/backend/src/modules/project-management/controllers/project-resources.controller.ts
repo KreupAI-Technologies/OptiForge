@@ -36,6 +36,11 @@ export class ProjectResourcesController {
         return this.resourcesService.people();
     }
 
+    @Get('supervisors')
+    supervisors(@Query('projectId') projectId?: string) {
+        return this.resourcesService.supervisors(projectId || undefined);
+    }
+
     @Get('workload')
     workload(@Query('from') from?: string, @Query('to') to?: string) {
         return this.resourcesService.workload(from, to);
