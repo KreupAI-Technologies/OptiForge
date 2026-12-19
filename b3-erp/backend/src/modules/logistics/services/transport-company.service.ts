@@ -4,8 +4,9 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { TransportCompany, TransportCompanyStatus } from '../entities';
+import { In, MoreThanOrEqual, Repository } from 'typeorm';
+import { FreightCharge, Shipment, TransportCompany, TransportCompanyStatus } from '../entities';
+import { CarrierScore, emptyScore, scoreCarriers } from './carrier-scorecard';
 import {
   CreateTransportCompanyDto,
   UpdateTransportCompanyDto,
@@ -17,6 +18,10 @@ export class TransportCompanyService {
   constructor(
     @InjectRepository(TransportCompany)
     private readonly transportCompanyRepository: Repository<TransportCompany>,
+    @InjectRepository(Shipment)
+    private readonly shipmentRepository: Repository<Shipment>,
+    @InjectRepository(FreightCharge)
+    private readonly chargeRepository: Repository<FreightCharge>,
   ) {}
 
   async create(
@@ -155,7 +160,11 @@ export class TransportCompanyService {
     return this.mapToResponseDto(updated);
   }
 
-  async getPerformance(id: string): Promise<any> {
+  /**
+   * Performance of one carrier, computed from its shipments and freight
+   * charges (the stored counters on the carrier row are never maintained).
+   */
+  async getPerformance(id: string) {
     const company = await this.transportCompanyRepository.findOne({
       where: { id },
     });
@@ -164,19 +173,53 @@ export class TransportCompanyService {
       throw new NotFoundException(`Transport Company with ID ${id} not found`);
     }
 
+    const score = (await this.scores([id])).get(id) ?? emptyScore();
     return {
       companyId: company.id,
       companyCode: company.companyCode,
       companyName: company.companyName,
-      performanceRating: company.performanceRating,
-      totalShipmentsHandled: company.totalShipmentsHandled,
-      onTimeDeliveries: company.onTimeDeliveries,
-      onTimeDeliveryRate: company.onTimeDeliveryRate,
-      damagedShipments: company.damagedShipments,
-      lostShipments: company.lostShipments,
-      customerComplaints: company.customerComplaints,
-      totalBusinessValue: company.totalBusinessValue,
+      performanceRating: company.performanceRating ?? null,
+      ...score,
     };
+  }
+
+  /** Every carrier of the company with its computed scorecard. */
+  async scorecard(since?: Date): Promise<Array<TransportCompanyResponseDto & { score: CarrierScore }>> {
+    const companies = await this.transportCompanyRepository.find({
+      order: { companyName: 'ASC' },
+    });
+    const scores = await this.scores(companies.map((c) => c.id), since);
+    return companies.map((c) => ({
+      ...this.mapToResponseDto(c),
+      score: scores.get(c.id) ?? emptyScore(),
+    }));
+  }
+
+  /** Scores of the given carriers; `since` limits them to shipments and charges created from that date. */
+  private async scores(ids: string[], since?: Date): Promise<Map<string, CarrierScore>> {
+    if (!ids.length) return new Map();
+    const from = since ? { createdAt: MoreThanOrEqual(since) } : {};
+    const shipments = await this.shipmentRepository.find({
+      where: { transportCompanyId: In(ids), ...from },
+      select: [
+        'id',
+        'transportCompanyId',
+        'status',
+        'plannedDeliveryDate',
+        'actualDeliveryDate',
+        'dispatchedDate',
+        'freightCharges',
+      ],
+    });
+    const shipmentIds = shipments.map((s) => s.id);
+    const charges = await this.chargeRepository.find({
+      where: [
+        { transportCompanyId: In(ids), ...from },
+        ...(shipmentIds.length ? [{ shipmentId: In(shipmentIds), ...from }] : []),
+      ],
+      select: ['id', 'shipmentId', 'transportCompanyId', 'totalAmount'],
+    });
+    return scoreCarriers(shipments, charges);
   }
 
   private mapToResponseDto(

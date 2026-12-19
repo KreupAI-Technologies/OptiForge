@@ -6,12 +6,3 @@ export { default as ExceptionHandling } from './ExceptionHandling';
 export { default as DockScheduling } from './DockScheduling';
 export { default as FreightCostAnalytics } from './FreightCostAnalytics';
 export { default as CustomerVisibilityPortal } from './CustomerVisibilityPortal';
-
-// Type exports from LiveTelematicsTracking
-export type {
-  ShipmentStatus,
-  VehicleStatus,
-  LiveShipment,
-  VehicleTelemetry,
-} from './LiveTelematicsTracking';
-

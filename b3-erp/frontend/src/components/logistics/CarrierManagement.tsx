@@ -1,95 +1,76 @@
 'use client';
 
-import React from 'react';
-import { Truck, Star, TrendingUp, DollarSign, Clock, Package } from 'lucide-react';
+import { Star } from 'lucide-react';
+import { logisticsInsightsService, type CarrierScorecardRow } from '@/services/logistics-insights.service';
+import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell';
 
+const pct = (v: number | null) => (v == null ? '—' : `${v}%`);
+
+/** Carrier scorecard: volume, on-time rate and freight cost computed from each carrier's shipments. */
 export default function CarrierManagement() {
-  const carriers = [
-    { id: 'CAR-001', name: 'Blue Dart Express', rating: 4.8, onTimePerf: 96, totalShipments: 850, avgCost: 450, status: 'active' },
-    { id: 'CAR-002', name: 'DTDC Courier', rating: 4.5, onTimePerf: 92, totalShipments: 620, avgCost: 380, status: 'active' },
-    { id: 'CAR-003', name: 'Delhivery Logistics', rating: 4.6, onTimePerf: 94, totalShipments: 720, avgCost: 420, status: 'active' },
-  ];
-
+  const { data, loading, error, retry } = useLoader<CarrierScorecardRow[]>(() => logisticsInsightsService.carrierScorecard());
+  const rows = (data ?? []).slice().sort((a, b) => b.score.shipments - a.score.shipments);
+  const shipments = rows.reduce((a, r) => a + r.score.shipments, 0);
+  const measured = rows.reduce((a, r) => a + r.score.measured, 0);
+  const onTime = rows.reduce((a, r) => a + r.score.onTime, 0);
+  const cost = rows.reduce((a, r) => a + r.score.freightCost, 0);
   return (
-    <div className="w-full h-full bg-gradient-to-br from-gray-50 via-indigo-50 to-purple-50 p-3">
-      <div className="">
-        <div className="mb-3">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Carrier Management System</h1>
-          <p className="text-gray-600">Manage carrier partnerships and performance</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-gray-200">
-            <p className="text-sm text-gray-600 mb-1">Active Carriers</p>
-            <p className="text-3xl font-bold text-indigo-600">{carriers.length}</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-green-200">
-            <p className="text-sm text-gray-600 mb-1">Avg On-Time %</p>
-            <p className="text-3xl font-bold text-green-600">94.2%</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-purple-200">
-            <p className="text-sm text-gray-600 mb-1">Total Shipments</p>
-            <p className="text-3xl font-bold text-purple-600">2,190</p>
-          </div>
-          <div className="bg-white rounded-xl shadow-lg p-3 border border-orange-200">
-            <p className="text-sm text-gray-600 mb-1">Avg Cost/Shipment</p>
-            <p className="text-3xl font-bold text-orange-600">₹417</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-3">
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">Carrier Performance</h2>
-
-          <div className="space-y-2">
-            {carriers.map((carrier) => (
-              <div key={carrier.id} className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-lg p-3 border border-indigo-200">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <Truck className="w-6 h-6 text-indigo-600" />
-                    <div>
-                      <h3 className="font-semibold text-gray-900">{carrier.name}</h3>
-                      <p className="text-sm text-gray-600">Carrier ID: {carrier.id}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-yellow-500">
-                    <Star className="w-5 h-5 fill-yellow-500" />
-                    <span className="font-bold text-gray-900">{carrier.rating}</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <div className="bg-white rounded-lg p-3">
-                    <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
-                      <Clock className="w-4 h-4" />
-                      On-Time Performance
-                    </p>
-                    <p className="text-lg font-bold text-green-600">{carrier.onTimePerf}%</p>
-                  </div>
-                  <div className="bg-white rounded-lg p-3">
-                    <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
-                      <Package className="w-4 h-4" />
-                      Total Shipments
-                    </p>
-                    <p className="text-lg font-bold text-gray-900">{carrier.totalShipments}</p>
-                  </div>
-                  <div className="bg-white rounded-lg p-3">
-                    <p className="text-xs text-gray-600 mb-1 flex items-center gap-1">
-                      <DollarSign className="w-4 h-4" />
-                      Avg Cost
-                    </p>
-                    <p className="text-lg font-bold text-orange-600">₹{carrier.avgCost}</p>
-                  </div>
-                  <div className="bg-white rounded-lg p-3">
-                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                      {carrier.status.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+    <LiveTabShell
+      title="Carrier Management"
+      description="On-time = delivered on or before the planned day. Cost = freight charges on the carrier's shipments."
+      href="/logistics/carriers/performance"
+      hrefLabel="Open carrier performance"
+      loading={loading}
+      error={error}
+      empty={rows.length === 0}
+      emptyText="No carriers yet. Add one under Logistics → Carriers."
+      onRetry={retry}
+    >
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatCard label="Active carriers" value={rows.filter((r) => r.status === 'Active').length} tone="text-indigo-600" />
+        <StatCard label="On-time (measured)" value={measured ? `${Math.round((onTime / measured) * 1000) / 10}%` : '—'} tone="text-green-600" />
+        <StatCard label="Shipments" value={shipments} tone="text-purple-600" />
+        <StatCard label="Avg cost / shipment" value={shipments ? money(cost / shipments) : '—'} tone="text-orange-600" />
       </div>
-    </div>
+      <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500">
+            <tr>
+              <th className="px-3 py-2">Carrier</th>
+              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2 text-right">Rating</th>
+              <th className="px-3 py-2 text-right">Shipments</th>
+              <th className="px-3 py-2 text-right">In transit</th>
+              <th className="px-3 py-2 text-right">On-time</th>
+              <th className="px-3 py-2 text-right">Failed</th>
+              <th className="px-3 py-2 text-right">Avg transit (days)</th>
+              <th className="px-3 py-2 text-right">Freight cost</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="px-3 py-2">
+                  <div className="font-medium text-gray-900">{r.companyName}</div>
+                  <div className="text-xs text-gray-500">{r.companyCode}{r.city ? ` · ${r.city}` : ''}</div>
+                </td>
+                <td className="px-3 py-2">{r.status}</td>
+                <td className="px-3 py-2 text-right">
+                  {r.performanceRating != null ? (
+                    <span className="inline-flex items-center gap-1"><Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />{Number(r.performanceRating).toFixed(1)}</span>
+                  ) : '—'}
+                </td>
+                <td className="px-3 py-2 text-right">{r.score.shipments}</td>
+                <td className="px-3 py-2 text-right">{r.score.active}</td>
+                <td className="px-3 py-2 text-right">{pct(r.score.onTimeRate)}{r.score.measured ? <span className="text-xs text-gray-400"> ({r.score.onTime}/{r.score.measured})</span> : null}</td>
+                <td className="px-3 py-2 text-right">{r.score.failed}</td>
+                <td className="px-3 py-2 text-right">{r.score.avgTransitDays ?? '—'}</td>
+                <td className="px-3 py-2 text-right">{money(r.score.freightCost)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </LiveTabShell>
   );
 }
