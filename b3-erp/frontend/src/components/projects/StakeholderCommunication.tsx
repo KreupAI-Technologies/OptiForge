@@ -1,7 +1,7 @@
 'use client'
 
 import { projectManagementService } from '@/services/ProjectManagementService'
-import { LiveTabShell, StatCard, useLoader } from './LiveTabShell'
+import { LiveTabShell, StatCard, useLoader } from '@/components/ui/LiveTabShell'
 
 interface StakeholderRow {
   key: string

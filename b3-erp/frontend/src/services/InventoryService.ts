@@ -89,12 +89,25 @@ export interface AgingReport {
     }[];
 }
 
+export interface ABCAnalysisItem {
+    itemId: string;
+    itemCode: string;
+    itemName: string;
+    value: number;
+    quantity: number;
+    cumulativePercentage: number;
+    class: 'A' | 'B' | 'C';
+}
+
+/** Items ranked by stock value: A = first 80% of value, B the next 15%, C the rest. */
 export interface ABCAnalysis {
     reportDate: string;
     warehouseId?: string;
+    totalValue?: number;
     aClass: { count: number; value: number; percentage: number };
     bClass: { count: number; value: number; percentage: number };
     cClass: { count: number; value: number; percentage: number };
+    items?: ABCAnalysisItem[];
 }
 
 export interface ValuationReport {

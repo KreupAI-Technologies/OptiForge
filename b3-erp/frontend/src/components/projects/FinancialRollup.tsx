@@ -1,7 +1,7 @@
 'use client'
 
 import { projectManagementService, type Project } from '@/services/ProjectManagementService'
-import { LiveTabShell, StatCard, money, useLoader } from './LiveTabShell'
+import { LiveTabShell, StatCard, money, useLoader } from '@/components/ui/LiveTabShell'
 
 /** Budget against spend for every project, rolled up to the portfolio. */
 export default function FinancialRollup() {

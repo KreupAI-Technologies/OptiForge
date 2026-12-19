@@ -3,6 +3,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateStockBalanceDto, UpdateStockBalanceDto, StockBalanceResponseDto } from '../dto';
 import { EventBusService } from '../../workflow/services/event-bus.service';
+import { abcAnalysis, agingBuckets, belowReorder, valuationByCategory, type BalanceRow } from './stock-analytics';
 
 @Injectable()
 export class StockBalanceService {
@@ -76,86 +77,33 @@ export class StockBalanceService {
   }
 
   async getAgingReport(warehouseId?: string): Promise<any> {
-    const where: any = {};
-    if (warehouseId) {
-      where.warehouseId = warehouseId;
-    }
-
-    const balances = await this.prisma.stockBalance.findMany({ where });
-
-    return {
-      reportDate: new Date(),
-      warehouseId,
-      agingBuckets: [
-        { range: '0-30 days', count: 0, value: 0 },
-        { range: '31-60 days', count: 0, value: 0 },
-        { range: '61-90 days', count: 0, value: 0 },
-        { range: '90-180 days', count: 0, value: 0 },
-        { range: '180+ days', count: 0, value: 0 },
-      ],
-    };
+    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
+    return { reportDate: new Date(), warehouseId, agingBuckets: agingBuckets(balances as BalanceRow[]) };
   }
 
   async getABCAnalysis(warehouseId?: string): Promise<any> {
-    const where: any = {};
-    if (warehouseId) {
-      where.warehouseId = warehouseId;
-    }
-
-    const balances = await this.prisma.stockBalance.findMany({ where });
-
-    return {
-      reportDate: new Date(),
-      warehouseId,
-      aClass: { count: 0, value: 0, percentage: 70 },
-      bClass: { count: 0, value: 0, percentage: 20 },
-      cClass: { count: 0, value: 0, percentage: 10 },
-    };
+    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
+    return { reportDate: new Date(), warehouseId, ...abcAnalysis(balances as BalanceRow[]) };
   }
 
   async getValuationReport(warehouseId?: string, asOfDate?: string): Promise<any> {
-    const where: any = {};
-    if (warehouseId) {
-      where.warehouseId = warehouseId;
-    }
-
-    const balances = await this.prisma.stockBalance.findMany({ where });
-    const totalValue = balances.reduce(
-      (sum: number, b: any) => sum + (Number(b.stockValue) || 0),
-      0,
-    );
-
+    const balances = await this.prisma.stockBalance.findMany({ where: warehouseId ? { warehouseId } : {} });
+    const totalValue = balances.reduce((sum: number, b: any) => sum + (Number(b.stockValue) || 0), 0);
     return {
       reportDate: asOfDate || new Date(),
       warehouseId,
       totalValue,
-      itemCount: balances.length,
-      byCategory: [],
+      itemCount: new Set(balances.map((b: any) => b.itemId)).size,
+      byCategory: valuationByCategory(balances as BalanceRow[]),
     };
   }
 
   async getReorderAnalysis(warehouseId?: string): Promise<any> {
-    const where: any = {
-      isBelowReorderLevel: true, // Assuming this is the field name in Prisma
-    };
-
-    if (warehouseId) {
-      where.warehouseId = warehouseId;
-    }
-
-    const balances = await this.prisma.stockBalance.findMany({ where });
-
-    return {
-      asOf: new Date(),
-      itemCount: balances.length,
-      itemsBelowReorder: balances.map((b: any) => ({
-        itemId: b.itemId,
-        itemCode: b.itemCode,
-        itemName: b.itemName,
-        available: b.availableQuantity,
-        reorderLevel: b.reorderLevel,
-      })),
-    };
+    const balances = await this.prisma.stockBalance.findMany({
+      where: { reorderLevel: { gt: 0 }, ...(warehouseId ? { warehouseId } : {}) },
+    });
+    const items = belowReorder(balances as BalanceRow[]);
+    return { reportDate: new Date(), asOf: new Date(), warehouseId, itemCount: items.length, itemsBelowReorder: items };
   }
 
   async findOne(id: string): Promise<StockBalanceResponseDto> {
