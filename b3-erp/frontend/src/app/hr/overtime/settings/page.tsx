@@ -112,12 +112,12 @@ export default function OTSettingsPage() {
   });
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/hr/overtime-settings/rates?companyId=default-company-id`)
+    fetch(`${API_BASE_URL}/hr/overtime-settings/rates`, { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : []))
       .then((rows) => setOtRates(Array.isArray(rows) ? rows.map(mapRate) : []))
       .catch(() => setOtRates([]));
 
-    fetch(`${API_BASE_URL}/hr/overtime-settings?companyId=default-company-id`)
+    fetch(`${API_BASE_URL}/hr/overtime-settings`, { credentials: 'include' })
       .then((res) => (res.ok ? res.json() : null))
       .then((s) => {
         if (s?.ot_rules) setOtRules((prev) => ({ ...prev, ...s.ot_rules }));
@@ -179,6 +179,7 @@ export default function OTSettingsPage() {
   const handleSaveSettings = async () => {
     try {
       await fetch(`${API_BASE_URL}/hr/overtime-settings`, {
+        credentials: 'include',
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ companyId: 'default-company-id', otRules, compOffRules }),
@@ -192,6 +193,7 @@ export default function OTSettingsPage() {
   const handleAddRate = async (rateData: Omit<OTRate, 'id'>) => {
     try {
       const res = await fetch(`${API_BASE_URL}/hr/overtime-settings/rates`, {
+        credentials: 'include',
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ companyId: 'default-company-id', ...rateData }),

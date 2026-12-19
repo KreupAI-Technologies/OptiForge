@@ -7,6 +7,7 @@ const API_BASE =
 
 async function apiRequest<T>(endpoint: string): Promise<T> {
   const res = await fetch(`${API_BASE}${endpoint}`, {
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
   });
   if (!res.ok) {

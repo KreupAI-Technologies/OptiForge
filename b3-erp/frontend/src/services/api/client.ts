@@ -88,6 +88,7 @@ export class ApiClient {
 
     async get<T>(endpoint: string): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
             method: 'GET',
             ...baseOptions(),
         });
@@ -96,6 +97,7 @@ export class ApiClient {
 
     async post<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
             method: 'POST',
             ...withBody(data),
         });
@@ -104,6 +106,7 @@ export class ApiClient {
 
     async put<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
             method: 'PUT',
             ...withBody(data),
         });
@@ -112,6 +115,7 @@ export class ApiClient {
 
     async patch<T>(endpoint: string, data: unknown): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
             method: 'PATCH',
             ...withBody(data),
         });
@@ -120,6 +124,7 @@ export class ApiClient {
 
     async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            credentials: 'include',
             method: 'DELETE',
             ...baseOptions(),
         });
@@ -134,6 +139,7 @@ export class ApiClient {
         headers?: Record<string, string>;
     }): Promise<ApiResponse<T>> {
         const response = await fetch(`${this.baseUrl}${options.url}`, {
+            credentials: 'include',
             method: options.method,
             ...baseOptions(),
             body: options.data ? JSON.stringify(options.data) : undefined,

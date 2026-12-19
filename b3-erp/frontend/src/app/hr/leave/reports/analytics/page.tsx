@@ -12,7 +12,7 @@ export default function LeaveAnalyticsPage() {
   useEffect(() => {
     async function loadData() {
       try {
-        const res = await fetch(`${API_BASE_URL}/hr/leave-applications?companyId=default-company-id`);
+        const res = await fetch(`${API_BASE_URL}/hr/leave-applications`, { credentials: 'include' });
         if (!res.ok) return;
         const data = await res.json();
         const list = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);

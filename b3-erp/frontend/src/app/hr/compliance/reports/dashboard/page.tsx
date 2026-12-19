@@ -13,8 +13,8 @@ export default function Page() {
     async function loadData() {
       try {
         const [licenseRes, auditRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/hr/compliance-licenses/summary?companyId=default-company-id`),
-          fetch(`${API_BASE_URL}/hr/compliance-audits/summary?companyId=default-company-id`),
+          fetch(`${API_BASE_URL}/hr/compliance-licenses/summary`, { credentials: 'include' }),
+          fetch(`${API_BASE_URL}/hr/compliance-audits/summary`, { credentials: 'include' }),
         ]);
         const licenseSummary = licenseRes.ok ? await licenseRes.json() : {};
         const auditSummary = auditRes.ok ? await auditRes.json() : {};

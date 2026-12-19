@@ -61,6 +61,7 @@ export const supportPagesService = {
   // --- Onboarding checklist tasks (net-new: /support/onboarding/tasks) ---
   async getOnboardingTasks(): Promise<OnboardingTask[]> {
     const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks`, {
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
     });
     if (!res.ok) throw new Error(`Request failed (${res.status}) for /support/onboarding/tasks`);
@@ -68,6 +69,7 @@ export const supportPagesService = {
   },
   async updateOnboardingTask(id: string, data: Partial<OnboardingTask>): Promise<OnboardingTask> {
     const res = await fetch(`${API_BASE_URL}/support/onboarding/tasks/${id}`, {
+      credentials: 'include',
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),

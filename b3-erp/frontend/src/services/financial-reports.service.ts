@@ -193,6 +193,7 @@ export class FinancialReportsService {
     options?: RequestInit
   ): Promise<T> {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      credentials: 'include',
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -286,6 +287,7 @@ export class FinancialReportsService {
     const response = await fetch(
       `${API_BASE_URL}/finance/${reportType}/export/pdf?${queryParams.toString()}`,
       {
+        credentials: 'include',
         headers: {
           Accept: 'application/pdf',
         },
@@ -313,6 +315,7 @@ export class FinancialReportsService {
     const response = await fetch(
       `${API_BASE_URL}/finance/${reportType}/export/excel?${queryParams.toString()}`,
       {
+        credentials: 'include',
         headers: {
           Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         },
