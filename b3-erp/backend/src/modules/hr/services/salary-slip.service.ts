@@ -4,6 +4,7 @@ import { EntityManager, Repository } from 'typeorm';
 import { SalarySlip, SalarySlipStatus } from '../entities/salary-slip.entity';
 import { Payroll, PayrollStatus } from '../entities/payroll.entity';
 import { releaseReservations } from './payroll-deductions.sql';
+import { whereColumnsEqual } from '../../../common/query/safe-columns';
 
 /** Query keys the list may filter on (never interpolate arbitrary keys into SQL). */
 const FILTERABLE = new Set(['payrollId', 'employeeId', 'employeeCode', 'month', 'year', 'status', 'department']);
@@ -51,13 +52,10 @@ export class SalarySlipService {
   async findAll(filters?: any): Promise<any[]> {
     const query = this.repository.createQueryBuilder('entity');
     
-    if (filters) {
-      Object.keys(filters).forEach(key => {
-        if (FILTERABLE.has(key) && filters[key]) {
-          query.andWhere(`entity.${key} = :${key}`, { [key]: filters[key] });
-        }
-      });
-    }
+    whereColumnsEqual(
+      query,
+      Object.fromEntries(Object.entries(filters ?? {}).filter(([key]) => FILTERABLE.has(key))),
+    );
     
     query.orderBy('entity.year', 'DESC').addOrderBy('entity.month', 'DESC').addOrderBy('entity.employeeName', 'ASC');
     return await query.getMany();

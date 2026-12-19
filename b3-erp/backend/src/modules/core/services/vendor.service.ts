@@ -9,6 +9,7 @@ import { Repository } from 'typeorm';
 import { Vendor, VendorRating } from '../entities/vendor.entity';
 import { CreateVendorDto } from '../dto/create-vendor.dto';
 import { UpdateVendorDto } from '../dto/update-vendor.dto';
+import { orderByColumn } from '../../../common/query/safe-columns';
 
 export interface VendorFilters {
   search?: string;
@@ -111,7 +112,7 @@ export class VendorService {
     }
 
     // Apply sorting
-    queryBuilder.orderBy(`vendor.${sortBy}`, sortOrder);
+    orderByColumn(queryBuilder, sortBy, sortOrder, 'createdAt');
 
     // Apply pagination
     const skip = (page - 1) * limit;

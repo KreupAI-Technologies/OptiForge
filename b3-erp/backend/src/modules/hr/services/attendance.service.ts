@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Attendance } from '../entities/attendance.entity';
+import { whereColumnsEqual } from '../../../common/query/safe-columns';
 
 @Injectable()
 export class AttendanceService {
@@ -69,13 +70,7 @@ export class AttendanceService {
   async findAll(filters?: any): Promise<any[]> {
     const query = this.repository.createQueryBuilder('entity');
 
-    if (filters) {
-      Object.keys(filters).forEach(key => {
-        if (filters[key]) {
-          query.andWhere(`entity.${key} = :${key}`, { [key]: filters[key] });
-        }
-      });
-    }
+    whereColumnsEqual(query, filters);
 
     return await query.getMany();
   }
