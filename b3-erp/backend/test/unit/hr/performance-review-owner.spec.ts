@@ -4,7 +4,9 @@ import { PerformanceWorkflowService } from '../../../src/modules/hr/performance/
 import { ReviewStatus } from '../../../src/modules/hr/entities/performance-review.entity';
 
 // Employee codes resolve to themselves, as if the login carried employee codes.
-const ds: any = { getRepository: () => ({ findOne: async ({ where }: any) => ({ id: where.employeeCode }) }) };
+const ds: any = {
+  getRepository: () => ({ findOne: async ({ where }: any) => ({ id: (Array.isArray(where) ? where[1] : where).employeeCode }) }),
+};
 
 const rows = [
   { id: 'r1', employeeId: 'e-ravi', employeeName: 'Ravi', reviewerId: 'e-mgr', status: ReviewStatus.MANAGER_REVIEW },

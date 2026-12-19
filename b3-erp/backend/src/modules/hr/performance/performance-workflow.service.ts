@@ -5,6 +5,7 @@ import { nextDocumentNumber } from '../../../common/numbering/document-sequence'
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { Employee, EmployeeStatus } from '../entities/employee.entity';
 import { PerformanceGoal } from '../entities/performance-goal.entity';
+import { sessionEmployee } from '../services/session-employee';
 import {
   OverallRating,
   PerformanceReview,
@@ -25,7 +26,6 @@ import {
 /** performance-goals recordType holding colleagues' feedback on a review. */
 export const PEER_FEEDBACK = 'peer-feedback';
 const actor = () => TenantContext.current()?.username ?? 'system';
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const norm = (s?: string | null) => String(s ?? '').trim().toLowerCase();
 const isoDate = (d: unknown) => (d ? new Date(d as any).toISOString().slice(0, 10) : null);
 
@@ -156,11 +156,8 @@ export class PerformanceWorkflowService {
    * its employee code (it_users.employeeId), so a code is looked up.
    */
   private async myEmployeeId(): Promise<string | null> {
-    const ref = TenantContext.current()?.employeeId;
-    if (!ref) return null;
-    if (UUID_RE.test(ref)) return ref;
-    const e = await this.dataSource.getRepository(Employee).findOne({ where: { employeeCode: ref }, select: ['id'] });
-    return e?.id ?? null;
+    if (!TenantContext.current()?.employeeId) return null;
+    return (await sessionEmployee(this.dataSource))?.id ?? null;
   }
 
   /** The signed-in employee's own reviews, newest first. */
