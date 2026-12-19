@@ -76,6 +76,7 @@ export class WorkOrderService {
     itemId?: string;
     workCenterId?: string;
     customerId?: string;
+    productionPlanId?: string;
   }): Promise<WorkOrderResponseDto[]> {
     const query = this.workOrderRepository.createQueryBuilder('wo');
 
@@ -90,6 +91,12 @@ export class WorkOrderService {
     if (filters?.workCenterId) {
       query.andWhere('wo.workCenterId = :workCenterId', {
         workCenterId: filters.workCenterId,
+      });
+    }
+
+    if (filters?.productionPlanId) {
+      query.andWhere('wo.productionPlanId = :productionPlanId', {
+        productionPlanId: filters.productionPlanId,
       });
     }
 

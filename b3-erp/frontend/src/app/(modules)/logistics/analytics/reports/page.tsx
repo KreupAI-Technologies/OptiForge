@@ -31,13 +31,8 @@ interface Report {
   category: string;
   description: string;
   frequency: 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'yearly' | 'on-demand';
-  lastGenerated: string;
-  generatedBy: string;
-  fileSize: string;
   format: 'PDF' | 'Excel' | 'CSV';
-  recipients: string[];
   status: 'available' | 'generating' | 'scheduled';
-  scheduleTime?: string;
 }
 
 interface ReportCategory {
@@ -74,14 +69,8 @@ export default function ReportsPage() {
       category: 'Delivery',
       description: 'Daily summary of deliveries, on-time performance, and exceptions',
       frequency: 'daily',
-      lastGenerated: '2024-10-21 08:00 AM',
-      generatedBy: 'System',
-      fileSize: '2.3 MB',
       format: 'PDF',
-      recipients: ['logistics@company.com', 'operations@company.com'],
-      status: 'available',
-      scheduleTime: '08:00 AM'
-    },
+      status: 'available',},
     {
       id: 2,
       reportName: 'Weekly Fleet Utilization Report',
@@ -89,14 +78,8 @@ export default function ReportsPage() {
       category: 'Fleet',
       description: 'Weekly analysis of fleet utilization, idle time, and efficiency metrics',
       frequency: 'weekly',
-      lastGenerated: '2024-10-20 06:00 PM',
-      generatedBy: 'Admin User',
-      fileSize: '4.1 MB',
       format: 'Excel',
-      recipients: ['fleet@company.com', 'management@company.com'],
-      status: 'available',
-      scheduleTime: 'Monday 06:00 PM'
-    },
+      status: 'available',},
     {
       id: 3,
       reportName: 'Monthly Logistics Spend Report',
@@ -104,14 +87,8 @@ export default function ReportsPage() {
       category: 'Spend',
       description: 'Comprehensive monthly spend analysis across all logistics categories',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 09:00 AM',
-      generatedBy: 'Finance Team',
-      fileSize: '8.7 MB',
       format: 'Excel',
-      recipients: ['finance@company.com', 'cfo@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 09:00 AM'
-    },
+      status: 'available',},
     {
       id: 4,
       reportName: 'Driver Performance Scorecard',
@@ -119,14 +96,8 @@ export default function ReportsPage() {
       category: 'Drivers',
       description: 'Individual driver performance metrics, safety records, and KPIs',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 10:00 AM',
-      generatedBy: 'HR Manager',
-      fileSize: '3.5 MB',
       format: 'PDF',
-      recipients: ['hr@company.com', 'operations@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 10:00 AM'
-    },
+      status: 'available',},
     {
       id: 5,
       reportName: 'Route Optimization Analysis',
@@ -134,14 +105,8 @@ export default function ReportsPage() {
       category: 'Routes',
       description: 'Analysis of route efficiency with optimization recommendations',
       frequency: 'weekly',
-      lastGenerated: '2024-10-20 03:00 PM',
-      generatedBy: 'System',
-      fileSize: '5.2 MB',
       format: 'PDF',
-      recipients: ['planning@company.com', 'operations@company.com'],
-      status: 'available',
-      scheduleTime: 'Sunday 03:00 PM'
-    },
+      status: 'available',},
     {
       id: 6,
       reportName: 'Customer Delivery Satisfaction Report',
@@ -149,14 +114,8 @@ export default function ReportsPage() {
       category: 'Delivery',
       description: 'Customer feedback, ratings, and delivery satisfaction metrics',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 11:00 AM',
-      generatedBy: 'Customer Service',
-      fileSize: '2.8 MB',
       format: 'Excel',
-      recipients: ['service@company.com', 'management@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 11:00 AM'
-    },
+      status: 'available',},
     {
       id: 7,
       reportName: 'Quarterly Logistics KPI Dashboard',
@@ -164,14 +123,8 @@ export default function ReportsPage() {
       category: 'Analytics',
       description: 'Comprehensive quarterly review of all logistics KPIs and trends',
       frequency: 'quarterly',
-      lastGenerated: '2024-10-01 12:00 PM',
-      generatedBy: 'Executive Team',
-      fileSize: '12.4 MB',
       format: 'PDF',
-      recipients: ['ceo@company.com', 'coo@company.com', 'management@company.com'],
-      status: 'available',
-      scheduleTime: '1st of quarter, 12:00 PM'
-    },
+      status: 'available',},
     {
       id: 8,
       reportName: 'Fuel Consumption & Cost Report',
@@ -179,14 +132,8 @@ export default function ReportsPage() {
       category: 'Fuel',
       description: 'Detailed fuel consumption patterns, costs, and efficiency analysis',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 02:00 PM',
-      generatedBy: 'Finance Team',
-      fileSize: '4.6 MB',
       format: 'Excel',
-      recipients: ['finance@company.com', 'fleet@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 02:00 PM'
-    },
+      status: 'available',},
     {
       id: 9,
       reportName: 'Vehicle Maintenance & Downtime Report',
@@ -194,14 +141,8 @@ export default function ReportsPage() {
       category: 'Fleet',
       description: 'Maintenance schedules, costs, and downtime analysis',
       frequency: 'weekly',
-      lastGenerated: '2024-10-20 04:00 PM',
-      generatedBy: 'Maintenance Team',
-      fileSize: '3.9 MB',
       format: 'PDF',
-      recipients: ['maintenance@company.com', 'fleet@company.com'],
-      status: 'available',
-      scheduleTime: 'Friday 04:00 PM'
-    },
+      status: 'available',},
     {
       id: 10,
       reportName: 'Carrier Performance Comparison',
@@ -209,14 +150,8 @@ export default function ReportsPage() {
       category: 'Carriers',
       description: 'Comparative analysis of carrier performance, costs, and service levels',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 03:00 PM',
-      generatedBy: 'Procurement Team',
-      fileSize: '6.1 MB',
       format: 'Excel',
-      recipients: ['procurement@company.com', 'logistics@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 03:00 PM'
-    },
+      status: 'available',},
     {
       id: 11,
       reportName: 'On-Time Delivery Trend Analysis',
@@ -224,14 +159,8 @@ export default function ReportsPage() {
       category: 'Delivery',
       description: 'Historical trends of on-time delivery performance with forecasting',
       frequency: 'weekly',
-      lastGenerated: '2024-10-20 05:00 PM',
-      generatedBy: 'Analytics Team',
-      fileSize: '3.2 MB',
       format: 'PDF',
-      recipients: ['analytics@company.com', 'operations@company.com'],
-      status: 'available',
-      scheduleTime: 'Sunday 05:00 PM'
-    },
+      status: 'available',},
     {
       id: 12,
       reportName: 'Load Planning Efficiency Report',
@@ -239,14 +168,8 @@ export default function ReportsPage() {
       category: 'Planning',
       description: 'Load utilization, planning efficiency, and consolidation opportunities',
       frequency: 'weekly',
-      lastGenerated: '2024-10-20 02:00 PM',
-      generatedBy: 'Planning Team',
-      fileSize: '4.4 MB',
       format: 'Excel',
-      recipients: ['planning@company.com', 'operations@company.com'],
-      status: 'available',
-      scheduleTime: 'Friday 02:00 PM'
-    },
+      status: 'available',},
     {
       id: 13,
       reportName: 'Executive Logistics Summary',
@@ -254,14 +177,8 @@ export default function ReportsPage() {
       category: 'Management',
       description: 'High-level executive summary of key logistics metrics and insights',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 04:00 PM',
-      generatedBy: 'Executive Team',
-      fileSize: '1.8 MB',
       format: 'PDF',
-      recipients: ['ceo@company.com', 'board@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 04:00 PM'
-    },
+      status: 'available',},
     {
       id: 14,
       reportName: 'Compliance & Safety Report',
@@ -269,14 +186,8 @@ export default function ReportsPage() {
       category: 'Safety',
       description: 'Driver compliance, safety incidents, and regulatory adherence',
       frequency: 'monthly',
-      lastGenerated: '2024-10-01 05:00 PM',
-      generatedBy: 'Safety Officer',
-      fileSize: '5.3 MB',
       format: 'PDF',
-      recipients: ['safety@company.com', 'compliance@company.com', 'hr@company.com'],
-      status: 'available',
-      scheduleTime: '1st of month, 05:00 PM'
-    },
+      status: 'available',},
     {
       id: 15,
       reportName: 'Ad-Hoc Custom Analysis',
@@ -284,17 +195,13 @@ export default function ReportsPage() {
       category: 'Analytics',
       description: 'Custom report generated on-demand based on specific requirements',
       frequency: 'on-demand',
-      lastGenerated: '2024-10-18 03:30 PM',
-      generatedBy: 'Analytics Team',
-      fileSize: '7.2 MB',
       format: 'Excel',
-      recipients: ['analytics@company.com'],
       status: 'available'
     }
   ]);
 
-  // `reports` above is a static catalog of report definitions (not live data),
-  // so it stays hardcoded. Live delivery/dashboard metrics are fetched into a
+  // `reports` above is the catalog of report definitions; each one is built
+  // from live data when opened or downloaded. Live delivery/dashboard metrics are fetched into a
   // guarded state for use when KPI slots are added to the JSX.
   const [metrics, setMetrics] = useState<any>(null);
 
@@ -317,13 +224,13 @@ export default function ReportsPage() {
   }, []);
 
   const categories: ReportCategory[] = [
-    { name: 'Delivery', count: 3, icon: Package, color: 'blue' },
-    { name: 'Fleet', count: 2, icon: Truck, color: 'green' },
-    { name: 'Drivers', count: 1, icon: Users, color: 'purple' },
-    { name: 'Spend', count: 1, icon: DollarSign, color: 'orange' },
-    { name: 'Routes', count: 1, icon: MapPin, color: 'red' },
-    { name: 'Analytics', count: 2, icon: BarChart3, color: 'indigo' },
-    { name: 'Management', count: 1, icon: TrendingUp, color: 'pink' }
+    { name: 'Delivery', count: reports.filter((r) => r.category === 'Delivery').length, icon: Package, color: 'blue' },
+    { name: 'Fleet', count: reports.filter((r) => r.category === 'Fleet').length, icon: Truck, color: 'green' },
+    { name: 'Drivers', count: reports.filter((r) => r.category === 'Drivers').length, icon: Users, color: 'purple' },
+    { name: 'Spend', count: reports.filter((r) => r.category === 'Spend').length, icon: DollarSign, color: 'orange' },
+    { name: 'Routes', count: reports.filter((r) => r.category === 'Routes').length, icon: MapPin, color: 'red' },
+    { name: 'Analytics', count: reports.filter((r) => r.category === 'Analytics').length, icon: BarChart3, color: 'indigo' },
+    { name: 'Management', count: reports.filter((r) => r.category === 'Management').length, icon: TrendingUp, color: 'pink' }
   ];
 
   const getStatusColor = (status: string) => {
@@ -470,50 +377,10 @@ export default function ReportsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 mb-2 text-sm">
-                <div>
-                  <div className="text-gray-600">Last Generated</div>
-                  <div className="font-medium text-gray-900">{report.lastGenerated}</div>
-                </div>
-                <div>
-                  <div className="text-gray-600">Generated By</div>
-                  <div className="font-medium text-gray-900">{report.generatedBy}</div>
-                </div>
-                <div>
-                  <div className="text-gray-600">File Size</div>
-                  <div className="font-medium text-gray-900">{report.fileSize}</div>
-                </div>
-                <div>
-                  <div className="text-gray-600">Format</div>
-                  <div className="font-medium text-gray-900">{report.format}</div>
-                </div>
-              </div>
-
-              {report.scheduleTime && (
-                <div className="mb-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                  <div className="flex items-center space-x-2 text-sm">
-                    <Clock className="w-4 h-4 text-blue-600" />
-                    <span className="text-blue-700">
-                      <span className="font-medium">Scheduled:</span> {report.scheduleTime}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              <div className="mb-2">
-                <div className="text-xs text-gray-600 mb-2">Recipients ({report.recipients.length})</div>
-                <div className="flex flex-wrap gap-1">
-                  {report.recipients.slice(0, 2).map((recipient, idx) => (
-                    <span key={idx} className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                      {recipient}
-                    </span>
-                  ))}
-                  {report.recipients.length > 2 && (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs">
-                      +{report.recipients.length - 2} more
-                    </span>
-                  )}
-                </div>
+              <div className="mb-2 text-sm">
+                <div className="text-gray-600">Format</div>
+                <div className="font-medium text-gray-900">{report.format}</div>
+                <p className="mt-1 text-xs text-gray-500">Generated from live data when opened or downloaded.</p>
               </div>
 
               <div className="flex items-center space-x-2 pt-4 border-t border-gray-200">

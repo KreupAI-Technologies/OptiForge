@@ -26,6 +26,7 @@ import { DepartmentService } from '@/services/department.service';
 import { AttendanceService } from '@/services/attendance.service';
 import { LeaveService, LeaveApplicationStatus } from '@/services/leave.service';
 import { PayrollService } from '@/services/payroll.service';
+import { fetchUpcomingHrEvents, type UpcomingHrEvent } from '@/services/hr-upcoming-events.service';
 
 interface DashboardStats {
   totalEmployees: number;
@@ -153,12 +154,10 @@ export default function HRDashboardPage() {
     loadDashboardData();
   }, []);
 
-  const upcomingEvents = [
-    { title: 'Performance Reviews', date: '2025-02-01', type: 'review' },
-    { title: 'Town Hall Meeting', date: '2025-02-05', type: 'meeting' },
-    { title: 'Training: Leadership', date: '2025-02-10', type: 'training' },
-    { title: 'Team Building Activity', date: '2025-02-15', type: 'event' }
-  ];
+  const [upcomingEvents, setUpcomingEvents] = useState<UpcomingHrEvent[]>([]);
+  useEffect(() => {
+    fetchUpcomingHrEvents().then(setUpcomingEvents).catch(() => setUpcomingEvents([]));
+  }, []);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -421,6 +420,9 @@ export default function HRDashboardPage() {
             Upcoming Events
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+            {upcomingEvents.length === 0 && (
+              <div className="text-sm text-gray-400">No upcoming holidays, trainings or review deadlines.</div>
+            )}
             {upcomingEvents.map((event, index) => (
               <div
                 key={index}

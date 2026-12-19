@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { workOrderService } from '@/services/work-order.service';
 import { X, Calendar, Factory, Package, Users, Clock, TrendingUp, Activity, FileText, Download, CheckCircle, AlertTriangle, Info, Plus, Trash2 } from 'lucide-react';
 
 interface ProductionPlan {
@@ -22,6 +23,10 @@ interface ProductionPlan {
   shiftPlan: string;
   planner: string;
   notes: string;
+  /** Recorded steps: created, submitted, approved, MRP run, frozen. */
+  events?: { label: string; at: string; by?: string }[];
+  /** MRP shortages recorded on the plan. */
+  shortages?: { itemCode?: string; itemName?: string; requiredQuantity?: number; availableQuantity?: number; shortageQuantity?: number; uom?: string }[];
 }
 
 interface WorkOrder {
@@ -286,24 +291,42 @@ interface ViewPlanModalProps {
 
 export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
   const [activeTab, setActiveTab] = useState<'overview' | 'workorders' | 'materials' | 'timeline'>('overview');
+  const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
+  const [woError, setWoError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !plan?.id) return;
+    let cancelled = false;
+    setWoError(null);
+    workOrderService
+      .getAllWorkOrders({ productionPlanId: plan.id })
+      .then((rows) => {
+        if (cancelled) return;
+        setWorkOrders(
+          rows.map((wo) => ({
+            id: wo.id,
+            woNumber: wo.workOrderNumber,
+            product: wo.productName,
+            quantity: wo.plannedQuantity,
+            status: String(wo.status),
+            startDate: (wo.plannedStartDate ?? '').slice(0, 10),
+            endDate: (wo.plannedEndDate ?? '').slice(0, 10),
+          })),
+        );
+      })
+      .catch((e) => {
+        if (!cancelled) setWoError(e instanceof Error ? e.message : 'Could not load work orders');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, plan?.id]);
 
   if (!isOpen || !plan) return null;
 
-  const mockWorkOrders: WorkOrder[] = [
-    { id: '1', woNumber: 'WO-2025-001', product: 'Commercial Oven 48"', quantity: 10, status: 'Completed', startDate: '2025-10-14', endDate: '2025-10-16' },
-    { id: '2', woNumber: 'WO-2025-002', product: 'Prep Table Stainless', quantity: 15, status: 'In Progress', startDate: '2025-10-15', endDate: '2025-10-18' },
-    { id: '3', woNumber: 'WO-2025-003', product: 'Industrial Mixer', quantity: 8, status: 'Scheduled', startDate: '2025-10-17', endDate: '2025-10-20' },
-  ];
-
-  const mockMaterials: Material[] = [
-    { id: '1', itemCode: 'SS-304-001', itemName: 'Stainless Steel Sheet 304', requiredQty: 500, availableQty: 500, unit: 'kg', status: 'available' },
-    { id: '2', itemCode: 'MTR-001', itemName: 'Electric Motor 3HP', requiredQty: 20, availableQty: 18, unit: 'pcs', status: 'partial' },
-    { id: '3', itemCode: 'GLZ-001', itemName: 'Tempered Glass Panel', requiredQty: 30, availableQty: 0, unit: 'pcs', status: 'unavailable' },
-  ];
-
-  const capacityPercentage = Math.round((plan.usedCapacity / plan.totalCapacity) * 100);
-  const materialsPercentage = Math.round((plan.materialsReady / plan.materialsRequired) * 100);
-  const completionPercentage = Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100);
+  const capacityPercentage = (plan.totalCapacity > 0 ? Math.round((plan.usedCapacity / plan.totalCapacity) * 100) : 0);
+  const materialsPercentage = (plan.materialsRequired > 0 ? Math.round((plan.materialsReady / plan.materialsRequired) * 100) : 0);
+  const completionPercentage = (plan.workOrdersTotal > 0 ? Math.round((plan.workOrdersCompleted / plan.workOrdersTotal) * 100) : 0);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -459,7 +482,11 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Work Orders</h3>
               <div className="space-y-3">
-                {mockWorkOrders.map((wo) => (
+                {woError && <p className="text-sm text-red-600">{woError}</p>}
+                {!woError && workOrders.length === 0 && (
+                  <p className="text-sm text-gray-500">No work orders have been released from this plan yet.</p>
+                )}
+                {workOrders.map((wo) => (
                   <div key={wo.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50">
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
@@ -496,36 +523,22 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Materials Requirement</h3>
               <div className="space-y-3">
-                {mockMaterials.map((material) => (
-                  <div key={material.id} className="border border-gray-200 rounded-lg p-3">
+                <p className="text-sm text-gray-600">
+                  {plan.materialsRequired} component{plan.materialsRequired === 1 ? '' : 's'} required by the last MRP run, {plan.shortages?.length ?? 0} short.
+                </p>
+                {(plan.shortages ?? []).map((m, i) => (
+                  <div key={`${m.itemCode ?? i}`} className="border border-red-200 bg-red-50 rounded-lg p-3">
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3">
-                          <span className="font-mono text-sm text-gray-600">{material.itemCode}</span>
-                          <span
-                            className={`px-2 py-1 text-xs font-semibold rounded-full ${
-                              material.status === 'available'
-                                ? 'bg-green-100 text-green-700'
-                                : material.status === 'partial'
-                                ? 'bg-yellow-100 text-yellow-700'
-                                : 'bg-red-100 text-red-700'
-                            }`}
-                          >
-                            {material.status === 'available' ? 'Available' : material.status === 'partial' ? 'Partial' : 'Unavailable'}
-                          </span>
-                        </div>
-                        <p className="text-base font-semibold text-gray-900 mt-1">{material.itemName}</p>
-                        <div className="flex items-center space-x-4 mt-2">
-                          <span className="text-sm text-gray-600">
-                            Required: <span className="font-semibold">{material.requiredQty} {material.unit}</span>
-                          </span>
-                          <span className="text-sm text-gray-600">
-                            Available: <span className="font-semibold">{material.availableQty} {material.unit}</span>
-                          </span>
+                      <div>
+                        <span className="font-mono text-sm text-gray-600">{m.itemCode ?? '—'}</span>
+                        <p className="text-base font-semibold text-gray-900">{m.itemName ?? 'Component'}</p>
+                        <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600">
+                          {m.requiredQuantity != null && <span>Required: <span className="font-semibold">{m.requiredQuantity} {m.uom ?? ''}</span></span>}
+                          {m.availableQuantity != null && <span>Available: <span className="font-semibold">{m.availableQuantity} {m.uom ?? ''}</span></span>}
+                          {m.shortageQuantity != null && <span>Short: <span className="font-semibold text-red-700">{m.shortageQuantity} {m.uom ?? ''}</span></span>}
                         </div>
                       </div>
-                      {material.status === 'available' && <CheckCircle className="h-6 w-6 text-green-600" />}
-                      {material.status === 'unavailable' && <AlertTriangle className="h-6 w-6 text-red-600" />}
+                      <AlertTriangle className="h-6 w-6 text-red-600" />
                     </div>
                   </div>
                 ))}
@@ -538,57 +551,23 @@ export function ViewPlanModal({ isOpen, onClose, plan }: ViewPlanModalProps) {
             <div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Production Timeline</h3>
               <div className="space-y-2">
-                <div className="flex items-start space-x-3">
-                  <div className="flex-shrink-0 mt-1">
-                    <div className="h-8 w-8 bg-green-500 rounded-full flex items-center justify-center">
-                      <CheckCircle className="h-5 w-5 text-white" />
+                {(plan.events ?? []).length === 0 && <p className="text-sm text-gray-500">No steps recorded yet.</p>}
+                {(plan.events ?? []).map((e) => (
+                  <div key={e.label} className="flex items-start space-x-3">
+                    <div className="flex-shrink-0 mt-1">
+                      <div className="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center">
+                        <CheckCircle className="h-5 w-5 text-white" />
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-gray-900">{e.label}</p>
+                      <p className="text-xs text-gray-500 mt-1">
+                        {new Date(e.at).toLocaleString()}
+                        {e.by ? ` · ${e.by}` : ''}
+                      </p>
                     </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Plan Created</p>
-                    <p className="text-sm text-gray-600">Production plan PPG-2025-W42 created</p>
-                    <p className="text-xs text-gray-500 mt-1">{plan.startDate} 09:00 AM</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <div className="flex-shrink-0 mt-1">
-                    <div className="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center">
-                      <Activity className="h-5 w-5 text-white" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Plan Scheduled</p>
-                    <p className="text-sm text-gray-600">Plan scheduled for execution with {plan.workOrdersTotal} work orders</p>
-                    <p className="text-xs text-gray-500 mt-1">{plan.startDate} 10:30 AM</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <div className="flex-shrink-0 mt-1">
-                    <div className="h-8 w-8 bg-yellow-500 rounded-full flex items-center justify-center">
-                      <Clock className="h-5 w-5 text-white" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Production Started</p>
-                    <p className="text-sm text-gray-600">Production started on {plan.productLine}</p>
-                    <p className="text-xs text-gray-500 mt-1">{plan.startDate} 06:00 AM</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3">
-                  <div className="flex-shrink-0 mt-1">
-                    <div className="h-8 w-8 bg-purple-500 rounded-full flex items-center justify-center">
-                      <TrendingUp className="h-5 w-5 text-white" />
-                    </div>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-900">Progress Update</p>
-                    <p className="text-sm text-gray-600">{plan.workOrdersCompleted} work orders completed - {plan.onSchedulePercentage}% on schedule</p>
-                    <p className="text-xs text-gray-500 mt-1">Today 02:30 PM</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
           )}

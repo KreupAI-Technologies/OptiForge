@@ -30,13 +30,15 @@ export class WorkOrderController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'itemId', required: false })
   @ApiQuery({ name: 'workCenterId', required: false })
+  @ApiQuery({ name: 'productionPlanId', required: false })
   @ApiResponse({ status: HttpStatus.OK, type: [WorkOrderResponseDto] })
   async findAll(
     @Query('status') status?: any,
     @Query('itemId') itemId?: string,
     @Query('workCenterId') workCenterId?: string,
+    @Query('productionPlanId') productionPlanId?: string,
   ): Promise<WorkOrderResponseDto[]> {
-    return this.workOrderService.findAll({ status, itemId, workCenterId });
+    return this.workOrderService.findAll({ status, itemId, workCenterId, productionPlanId });
   }
 
   @Get(':id')

@@ -107,6 +107,7 @@ export interface WorkOrderFilters {
   fromDate?: string;
   toDate?: string;
   salesOrderId?: string;
+  productionPlanId?: string;
   search?: string;
 }
 
@@ -206,6 +207,7 @@ class WorkOrderService {
     if (filters.status) params.append('status', toApiStatus(filters.status));
     if (filters.productId) params.append('itemId', filters.productId);
     if (filters.workCenterId) params.append('workCenterId', filters.workCenterId);
+    if (filters.productionPlanId) params.append('productionPlanId', filters.productionPlanId);
     const qs = params.toString();
     const response = await apiClient.get<ApiWorkOrder[]>(`/production/work-order${qs ? `?${qs}` : ''}`);
     let orders = (response.data ?? []).map(mapApiWorkOrder);
