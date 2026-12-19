@@ -800,21 +800,25 @@ export interface DrawingTimeline {
     progress: number;
 }
 
+/** An active user as a supervisor candidate (GET /project-resources/supervisors). */
 export interface Supervisor {
     id: string;
     name: string;
-    role: string;
-    exp: string;
-    projects: number;
-    status: 'Available' | 'Busy';
+    department: string | null;
+    designation: string | null;
+    activeProjects: number;
+    assigned: boolean;
 }
 
+/** One site-readiness check (api/logistics-installation/readiness). */
 export interface SiteReadiness {
+    id: string;
     projectId: string;
-    isReady: boolean | null;
-    lastChecked: string;
-    checkList: { item: string; completed: boolean }[];
-    comments?: string;
+    item: string;
+    status: 'ready' | 'not_ready' | 'waiting';
+    verifiedBy: string | null;
+    notes: string | null;
+    updatedAt: string;
 }
 
 export interface TechnicalDocument {
@@ -872,18 +876,6 @@ export interface ShutterSpecs {
     wood: { core: string; finish: string; edgeBand: string; notes: string };
     stone: { material: string; thickness: string; edgeProfile: string; notes: string };
     metal: { material: string; gauge: string; finish: string; notes: string };
-}
-
-export interface BOMValidation {
-    projectId: string;
-    checks: {
-        drawings: boolean;
-        accessories: boolean;
-        specs: boolean;
-        quantities: boolean;
-    };
-    isSubmitted: boolean;
-    submittedAt?: string;
 }
 
 /** A project BOM as the procurement flow sees it (GET /api/procurement/boms/:projectId). */
@@ -1337,14 +1329,6 @@ export interface ResourceWorkload {
 }
 
 class ProjectManagementService {
-    private bomValidations: BOMValidation[] = [
-        {
-            projectId: 'proj-001',
-            checks: { drawings: true, accessories: true, specs: true, quantities: false },
-            isSubmitted: false
-        }
-    ];
-
     private siteVisits: SiteVisit[] = [
         { id: '1', projectId: 'proj-001', date: '2025-01-24', time: '10:00 AM', location: 'Taj Hotels', contactName: 'Client Representative', status: 'Confirmed' },
         { id: '2', projectId: 'proj-001', date: '2025-01-26', time: '02:00 PM', location: 'BigBasket', contactName: 'Site Manager', status: 'Pending' },
@@ -1395,26 +1379,6 @@ class ProjectManagementService {
             assignedDesigner: 'Senior Technical Designer',
             status: 'Not Started',
             progress: 0,
-        },
-    ];
-
-    private supervisors: Supervisor[] = [
-        { id: 'SUP-001', name: 'Anil Kumar', role: 'Senior Supervisor', exp: '8 years', projects: 2, status: 'Available' },
-        { id: 'SUP-002', name: 'Rajesh Singh', role: 'Site Engineer', exp: '5 years', projects: 1, status: 'Available' },
-        { id: 'SUP-003', name: 'Vikram Malhotra', role: 'Project Manager', exp: '12 years', projects: 4, status: 'Busy' },
-    ];
-
-    private siteReadinessRecords: SiteReadiness[] = [
-        {
-            projectId: 'proj-001',
-            isReady: null,
-            lastChecked: '2025-02-01',
-            checkList: [
-                { item: 'Civil work completed', completed: false },
-                { item: 'Flooring installed', completed: false },
-                { item: 'Power & water points available', completed: false },
-                { item: 'Access for material delivery clear', completed: false },
-            ],
         },
     ];
 
@@ -1948,25 +1912,26 @@ class ProjectManagementService {
     }
 
     // Team Assignment
-    async getSupervisors(): Promise<Supervisor[]> {
-        return this.supervisors;
+    /** Active users with their live supervised-project count; `assigned` is relative to projectId. */
+    async getSupervisors(projectId?: string): Promise<Supervisor[]> {
+        const qs = projectId ? `?projectId=${encodeURIComponent(projectId)}` : '';
+        const response = await apiClient.get<Supervisor[]>(`/project-resources/supervisors${qs}`);
+        return response.data ?? [];
     }
 
-    // Site Readiness
-    async getSiteReadiness(projectId: string): Promise<SiteReadiness | null> {
-        return this.siteReadinessRecords.find(r => r.projectId === projectId) || null;
+    /** The project's readiness checks (the standard list is created on first read). */
+    async getSiteReadiness(projectId: string): Promise<SiteReadiness[]> {
+        return this.pmModuleGet<SiteReadiness>(`/api/logistics-installation/readiness/${projectId}`);
     }
 
-    async updateSiteReadiness(record: SiteReadiness): Promise<void> {
-        const index = this.siteReadinessRecords.findIndex(r => r.projectId === record.projectId);
-        if (index >= 0) {
-            this.siteReadinessRecords[index] = record;
-        } else {
-            this.siteReadinessRecords.push(record);
-        }
+    async addSiteReadinessCheck(projectId: string, item: string, notes?: string): Promise<SiteReadiness | null> {
+        return this.pmModulePost<SiteReadiness>(`/api/logistics-installation/readiness/${projectId}`, { item, ...(notes ? { notes } : {}) });
     }
 
-    // Technical Sharing
+    async updateSiteReadiness(id: string, data: { status?: SiteReadiness['status']; notes?: string }): Promise<SiteReadiness | null> {
+        return this.pmModulePatch<SiteReadiness>(`/api/logistics-installation/readiness/${id}`, data);
+    }
+
     async getTechnicalDocuments(projectId: string): Promise<TechnicalDocument[]> {
         return this.technicalDocuments.filter(d => d.projectId === projectId);
     }
@@ -2029,17 +1994,14 @@ class ProjectManagementService {
     }
 
     // BOM Validation
-    async getBOMValidation(projectId: string): Promise<BOMValidation | null> {
-        return this.bomValidations.find(v => v.projectId === projectId) || null;
+    /** Verify (lock) a draft project BOM as the signed-in user. */
+    async verifyBom(bomHeaderId: string): Promise<unknown> {
+        return this.pmModulePatch<unknown>(`/api/technical-design/bom/${bomHeaderId}/verify`, {});
     }
 
-    async updateBOMValidation(validation: BOMValidation): Promise<void> {
-        const index = this.bomValidations.findIndex(v => v.projectId === validation.projectId);
-        if (index >= 0) {
-            this.bomValidations[index] = validation;
-        } else {
-            this.bomValidations.push(validation);
-        }
+    /** Release a verified project BOM to procurement. */
+    async releaseBom(bomHeaderId: string): Promise<unknown> {
+        return this.pmModulePatch<unknown>(`/api/technical-design/bom/${bomHeaderId}/release`, {});
     }
 
     // BOM Reception

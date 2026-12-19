@@ -28,8 +28,8 @@ export class TechnicalDesignController {
     }
 
     @Patch('bom/:id/verify')
-    verifyBOM(@Param('id') id: string, @Body('verifiedBy') verifiedBy: string) {
-        return this.service.verifyAndLockBOM(id, verifiedBy);
+    verifyBOM(@Param('id') id: string) {
+        return this.service.verifyAndLockBOM(id);
     }
 
     @Patch('bom/:id/release')

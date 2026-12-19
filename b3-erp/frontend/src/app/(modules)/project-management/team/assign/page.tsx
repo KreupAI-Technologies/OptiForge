@@ -55,10 +55,11 @@ export default function AssignSupervisorPage() {
     try {
       const [project, sups] = await Promise.all([
         projectManagementService.getProject(id),
-        projectManagementService.getSupervisors()
+        projectManagementService.getSupervisors(id)
       ]);
       setSelectedProject(project);
       setSupervisors(sups);
+      setAssignedSupervisor(sups.find((s) => s.assigned) ?? null);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -75,23 +76,20 @@ export default function AssignSupervisorPage() {
     if (!projectId) return;
     setAssigning(true);
     try {
-      // Persist the assignment as a project-resource with a Supervisor role,
-      // and record the supervisor on the project record itself.
+      // One supervisor per project: the assignment is a project resource with
+      // role Supervisor; an earlier supervisor's rows are removed.
+      const rows = await projectManagementService.getResources(projectId);
+      for (const r of rows.filter((r) => /supervisor/i.test(r.role ?? '') && r.userId !== supervisor.id)) {
+        await projectManagementService.deleteResource(r.id);
+      }
       await projectManagementService.createResource({
         projectId,
         userId: String(supervisor.id),
         role: 'Supervisor',
         allocationPercentage: 100,
       });
-      try {
-        await projectManagementService.updateProject(projectId, {
-          supervisorId: String(supervisor.id),
-          supervisorName: supervisor.name,
-        });
-      } catch {
-        /* project may not expose a supervisor field; resource assignment already persisted */
-      }
-      setAssignedSupervisor(supervisor);
+      setSupervisors(await projectManagementService.getSupervisors(projectId));
+      setAssignedSupervisor({ ...supervisor, assigned: true });
       toast({
         title: "Supervisor Assigned",
         description: `${supervisor.name} has been assigned to ${selectedProject?.name}.`,
@@ -107,9 +105,28 @@ export default function AssignSupervisorPage() {
     }
   };
 
+  // Delete this person's supervisor rows on the project.
+  const handleRemove = async () => {
+    if (!projectId || !assignedSupervisor) return;
+    setAssigning(true);
+    try {
+      const rows = await projectManagementService.getResources(projectId);
+      const mine = rows.filter((r) => r.userId === assignedSupervisor.id && /supervisor/i.test(r.role ?? ''));
+      for (const r of mine) await projectManagementService.deleteResource(r.id);
+      setSupervisors(await projectManagementService.getSupervisors(projectId));
+      setAssignedSupervisor(null);
+      toast({ title: "Assignment removed", description: `${assignedSupervisor.name} no longer supervises this project.` });
+    } catch (error) {
+      toast({ variant: "destructive", title: "Error", description: error instanceof Error ? error.message : "Could not remove the assignment." });
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   const filteredSupervisors = supervisors.filter(s =>
     s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    s.role.toLowerCase().includes(searchQuery.toLowerCase())
+    (s.designation ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (s.department ?? '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   if (!projectId) {
@@ -222,28 +239,28 @@ export default function AssignSupervisorPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-semibold text-gray-900">{person.name}</h4>
-                          {person.status === 'Available' && (
-                            <Badge variant="outline" className="text-[10px] h-4 px-1 bg-green-50 text-green-700 border-green-200">Available</Badge>
+                          {person.activeProjects === 0 && (
+                            <Badge variant="outline" className="text-[10px] h-4 px-1 bg-green-50 text-green-700 border-green-200">Free</Badge>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500">{person.role} • {person.exp} exp</p>
+                        <p className="text-xs text-gray-500">{[person.designation, person.department].filter(Boolean).join(' • ') || '—'}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="text-right hidden sm:block">
-                        <p className="text-[10px] text-gray-500 uppercase tracking-wider">Active Projects</p>
-                        <p className="font-medium text-gray-900 text-sm">{person.projects}</p>
+                        <p className="text-[10px] text-gray-500 uppercase tracking-wider">Supervising</p>
+                        <p className="font-medium text-gray-900 text-sm">{person.activeProjects}</p>
                       </div>
                       <Button
                         size="sm"
-                        disabled={person.status === 'Busy' || assignedSupervisor?.id === person.id || assigning}
-                        variant={person.status === 'Busy' ? 'ghost' : assignedSupervisor?.id === person.id ? 'outline' : 'default'}
+                        disabled={assignedSupervisor?.id === person.id || assigning}
+                        variant={assignedSupervisor?.id === person.id ? 'outline' : 'default'}
                         onClick={() => handleAssign(person)}
                         className="min-w-[100px]"
                       >
                         {assignedSupervisor?.id === person.id ? (
                           <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3" /> Assigned</span>
-                        ) : person.status === 'Busy' ? 'Unavailable' : assigning ? 'Assigning…' : 'Assign'}
+                        ) : assigning ? 'Assigning…' : 'Assign'}
                       </Button>
                     </div>
                   </div>
@@ -276,19 +293,19 @@ export default function AssignSupervisorPage() {
                     </div>
                     <div>
                       <h3 className="font-bold text-xl text-gray-900">{assignedSupervisor.name}</h3>
-                      <p className="text-sm text-blue-600 font-medium">{assignedSupervisor.role}</p>
+                      <p className="text-sm text-blue-600 font-medium">{assignedSupervisor.designation || 'Supervisor'}</p>
                     </div>
                     <div className="pt-4 grid grid-cols-2 gap-2 border-t text-sm">
                       <div className="p-2 bg-gray-50 rounded-lg">
-                        <p className="text-gray-500 text-xs">Experience</p>
-                        <p className="font-semibold">{assignedSupervisor.exp}</p>
+                        <p className="text-gray-500 text-xs">Department</p>
+                        <p className="font-semibold">{assignedSupervisor.department || '—'}</p>
                       </div>
                       <div className="p-2 bg-gray-50 rounded-lg">
-                        <p className="text-gray-500 text-xs">Projects</p>
-                        <p className="font-semibold">{assignedSupervisor.projects}</p>
+                        <p className="text-gray-500 text-xs">Supervising</p>
+                        <p className="font-semibold">{assignedSupervisor.activeProjects}</p>
                       </div>
                     </div>
-                    <Button variant="outline" className="w-full text-red-600 hover:text-red-700 hover:bg-red-50" onClick={() => setAssignedSupervisor(null)}>
+                    <Button variant="outline" className="w-full text-red-600 hover:text-red-700 hover:bg-red-50" disabled={assigning} onClick={handleRemove}>
                       Remove Assignment
                     </Button>
                   </div>
