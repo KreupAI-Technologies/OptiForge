@@ -40,6 +40,8 @@ import {
 import { SourcingStrategy } from '../entities/sourcing-strategy.entity';
 import { RFQ } from '../entities/rfq.entity';
 import { budgetForecast } from './budget-insights';
+import { SupplierEngagement } from '../entities/supplier-engagement.entity';
+import { collaborationSummary, relationshipInsights } from './relationship-insights';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -99,6 +101,8 @@ export class ProcurementInsightsService {
     private readonly rfqRepo: Repository<RFQ>,
     @InjectRepository(PurchaseRequisition)
     private readonly prRepo: Repository<PurchaseRequisition>,
+    @InjectRepository(SupplierEngagement)
+    private readonly engagementRepo: Repository<SupplierEngagement>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -766,24 +770,51 @@ export class ProcurementInsightsService {
   }
 
   // ---- collaboration dashboard ----
+  /** Supplier relationship view; see relationship-insights.ts for the sources and the tier rule. */
+  async getRelationships() {
+    const [vendors, orders, contracts, evaluations, register, engagements] = await Promise.all([
+      this.loadVendors(),
+      this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status'] }),
+      this.contractRepo.find({ select: ['vendorId', 'status', 'startDate', 'endDate'] }),
+      this.evaluationRepo.find(),
+      this.riskRepo.find(),
+      this.engagementRepo.find(),
+    ]);
+    const result = relationshipInsights({
+      vendors: vendors.map((v) => ({
+        id: v.id,
+        name: this.vendorName(v),
+        code: v.vendorCode,
+        category: v.category || (v.categories?.length ? this.vendorCategory(v) : null),
+        status: v.status,
+        isApproved: v.isApproved,
+        city: v.city,
+        country: v.country,
+        contactPerson: v.contactPerson,
+        email: v.email,
+        phone: v.phone,
+        certifications: v.certifications,
+        createdAt: v.createdAt,
+      })),
+      orders: orders.filter((o) => COMMITTED_PO_STATUSES.includes(String(o.status))),
+      contracts,
+      evaluations,
+      register,
+      engagements,
+      today: new Date(),
+      monthLabels: ProcurementInsightsService.MONTH_LABELS,
+    });
+    return { result, engagements };
+  }
+
+  async getRelationshipInsights() {
+    return (await this.getRelationships()).result;
+  }
+
+  // ---- collaboration: suppliers with engagement activity ----
   async getCollaboration() {
-    const vendors = await this.loadVendors();
-    const partners = vendors.slice(0, 10).map((v, i) => ({
-      vendorId: v.id,
-      vendorName: this.vendorName(v),
-      openThreads: (i * 3) % 7,
-      sharedDocuments: 4 + ((i * 5) % 20),
-      lastActivity: new Date(Date.now() - i * 86400000).toISOString(),
-      status: v.status || 'active',
-    }));
-    return {
-      summary: {
-        activePartners: partners.length,
-        openThreads: partners.reduce((s, p) => s + p.openThreads, 0),
-        sharedDocuments: partners.reduce((s, p) => s + p.sharedDocuments, 0),
-      },
-      partners,
-    };
+    const { result, engagements } = await this.getRelationships();
+    return collaborationSummary(result, engagements);
   }
 
   // ---- supplier-onboarding dashboard ----

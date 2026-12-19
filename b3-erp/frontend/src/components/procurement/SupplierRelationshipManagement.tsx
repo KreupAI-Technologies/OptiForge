@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { vendorService } from '@/services/VendorService'
 import {
   ENGAGEMENT_TYPE_LABEL,
   EngagementType,
@@ -11,6 +10,8 @@ import {
   engagementError,
   supplierEngagementService,
 } from '@/services/supplier-engagement.service'
+import { procurementPagesService } from '@/services/procurement-pages.service'
+import { money, useLoader } from '@/components/ui/LiveTabShell'
 import {
   Users,
   Building2,
@@ -27,43 +28,18 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
-  Mail,
-  Phone,
-  Globe,
   MapPin,
-  Package,
-  DollarSign,
-  Percent,
-  Target,
-  Zap,
   Heart,
   ThumbsUp,
-  RefreshCw,
-  Download,
-  Upload,
-  Plus,
-  Search,
-  Filter,
-  MoreVertical,
-  Edit,
   Eye,
-  ChevronRight,
-  ArrowUpRight,
-  ArrowDownRight,
-  Briefcase,
-  Settings,
   XCircle,
   ClipboardCheck,
-  TrendingDown,
-  BookOpen
+  BookOpen,
+  HelpCircle,
 } from 'lucide-react'
 import {
   LineChart,
   Line,
-  AreaChart,
-  Area,
-  BarChart,
-  Bar,
   PieChart as RePieChart,
   Pie,
   Cell,
@@ -80,114 +56,106 @@ import {
   Radar,
   ScatterChart,
   Scatter,
-  ZAxis
+  ZAxis,
 } from 'recharts'
 
+type Tier = 'strategic' | 'preferred' | 'approved' | 'probation'
+type Health = 'excellent' | 'good' | 'attention' | 'critical' | 'unassessed'
+
+/** One supplier as GET /procurement/insights/relationships returns it. */
 interface Supplier {
   id: string
   name: string
+  code: string | null
   category: string
-  status: 'active' | 'inactive' | 'suspended' | 'onboarding'
-  tier: 'strategic' | 'preferred' | 'approved' | 'probation'
-  performanceScore: number
-  riskScore: number
-  spend: number
-  contracts: number
+  status: string
+  approved: boolean
   location: string
-  contact: {
-    name: string
-    email: string
-    phone: string
-  }
+  contact: { name: string; email: string; phone: string }
   certifications: string[]
-  lastReview: string
-  nextReview: string
+  tier: Tier
+  spend: number
+  spendShare: number
+  activeContracts: number
+  performanceScore: number | null
+  health: Health
+  riskLevel: 'critical' | 'high' | 'medium' | 'low' | 'unassessed'
+  openRisks: number
+  lastReview: string | null
+  lastEngagement: string | null
+  nextEngagement: string | null
+  engagementScore: number | null
+  openActionItems: number
+  overdueActionItems: number
+  scores: { quality: number; delivery: number; price: number; responsiveness: number; compliance: number } | null
 }
+
+interface RelationshipInsights {
+  tierRule: string
+  summary: {
+    totalSuppliers: number
+    activeSuppliers: number
+    newThisQuarter: number
+    strategic: number
+    evaluated: number
+    avgPerformance: number | null
+    vendorsAtRisk: number
+    spendAtRiskShare: number
+    engagementScore: number | null
+    scoredEngagements: number
+    upcomingEngagements: number
+    openActionItems: number
+    totalSpend: number
+  }
+  health: Record<Exclude<Health, 'unassessed'>, number> & { unassessed: number; evaluated: number }
+  alerts: Array<{ kind: 'risk' | 'action' | 'review' | 'excellence'; supplierId: string; supplierName: string; message: string }>
+  performanceTrend: Array<{ month: string; strategic: number | null; preferred: number | null; approved: number | null; probation: number | null }>
+  categoryDistribution: Array<{ name: string; value: number; suppliers: number }>
+  riskMatrix: Array<{ supplier: string; impact: number; probability: number; spend: number }>
+  relationshipHealth: Array<{ aspect: string; score: number | null }>
+  suppliers: Supplier[]
+}
+
+const TIER_CLASS: Record<Tier, string> = {
+  strategic: 'bg-purple-100 text-purple-700',
+  preferred: 'bg-blue-100 text-blue-700',
+  approved: 'bg-green-100 text-green-700',
+  probation: 'bg-yellow-100 text-yellow-700',
+}
+const RISK_CLASS: Record<Supplier['riskLevel'], string> = {
+  critical: 'text-red-700',
+  high: 'text-red-600',
+  medium: 'text-amber-600',
+  low: 'text-green-600',
+  unassessed: 'text-gray-500',
+}
+const ALERT_STYLE = {
+  risk: { icon: AlertTriangle, iconClass: 'text-red-500', title: 'Performance risk', href: '/procurement/risk-management', link: 'Review risk', linkClass: 'text-red-600 hover:text-red-700' },
+  action: { icon: Clock, iconClass: 'text-amber-500', title: 'Overdue action items', href: '', link: 'Open action items', linkClass: 'text-amber-600 hover:text-amber-700' },
+  review: { icon: HelpCircle, iconClass: 'text-blue-500', title: 'Key supplier not evaluated', href: '/procurement/supplier-scorecard', link: 'Evaluate', linkClass: 'text-blue-600 hover:text-blue-700' },
+  excellence: { icon: Star, iconClass: 'text-green-500', title: 'Excellent performance', href: '/procurement/supplier-scorecard', link: 'View scorecard', linkClass: 'text-green-600 hover:text-green-700' },
+} as const
+
+const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0)
+const scoreText = (n: number | null) => (n === null ? '—' : String(n))
 
 export default function SupplierRelationshipManagement() {
   const [activeTab, setActiveTab] = useState('overview')
-  const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null)
-  const [filterTier, setFilterTier] = useState('all')
+  const [selectedSupplier] = useState<Supplier | null>(null)
+  const [filterTier, setFilterTier] = useState<'all' | Tier>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [showScorecards, setShowScorecards] = useState(false)
   const [showHealthDashboard, setShowHealthDashboard] = useState(true)
 
-  // Mock data
-  const [suppliers, setSuppliers] = useState<Supplier[]>([])
-
-  useEffect(() => {
-    let cancelled = false
-    const statusMap: Record<string, Supplier['status']> = {
-      ACTIVE: 'active', INACTIVE: 'inactive', BLACKLISTED: 'suspended', SUSPENDED: 'suspended', ONBOARDING: 'onboarding',
-    }
-    const load = async () => {
-      try {
-        const res = await vendorService.getVendors()
-        const list = Array.isArray((res as any)?.data) ? (res as any).data : (Array.isArray(res) ? res : [])
-        if (!cancelled && list.length) {
-          setSuppliers(list.map((v: any, idx: number): Supplier => ({
-            id: v.id ?? v.vendorCode ?? `SUP${idx + 1}`,
-            name: v.legalName ?? v.vendorName ?? v.name ?? '—',
-            category: v.category ?? '—',
-            status: statusMap[String(v.status ?? '').toUpperCase()] ?? 'active',
-            tier: v.isApproved ? 'approved' : 'probation',
-            performanceScore: Number(v.averageRating ?? 0) * 20,
-            riskScore: 0,
-            spend: Number(v.totalPurchases ?? 0),
-            contracts: 0,
-            location: v.address ?? '—',
-            contact: {
-              name: v.contactPerson ?? '—',
-              email: v.email ?? '',
-              phone: v.phone ?? '',
-            },
-            certifications: [],
-            lastReview: (v.lastPurchaseDate ?? '').toString().slice(0, 10),
-            nextReview: '',
-          })))
-        }
-      } catch {
-        // keep sample data on error
-      }
-    }
-    load()
-    return () => { cancelled = true }
-  }, [])
-
-  const performanceTrend = [
-    { month: 'Jan', strategic: 88, preferred: 82, approved: 75 },
-    { month: 'Feb', strategic: 89, preferred: 83, approved: 76 },
-    { month: 'Mar', strategic: 91, preferred: 84, approved: 77 },
-    { month: 'Apr', strategic: 90, preferred: 85, approved: 78 },
-    { month: 'May', strategic: 92, preferred: 85, approved: 79 },
-    { month: 'Jun', strategic: 93, preferred: 86, approved: 80 }
-  ]
-
-  const categoryDistribution = [
-    { name: 'IT Services', value: 3500000, suppliers: 8 },
-    { name: 'Raw Materials', value: 5200000, suppliers: 12 },
-    { name: 'Logistics', value: 2800000, suppliers: 6 },
-    { name: 'Components', value: 1500000, suppliers: 15 },
-    { name: 'Professional Services', value: 980000, suppliers: 5 },
-    { name: 'Facilities', value: 620000, suppliers: 3 }
-  ]
-
-  const riskMatrix = [
-    { supplier: 'Global Tech Solutions', impact: 85, probability: 15, spend: 3500000 },
-    { supplier: 'Premier Manufacturing', impact: 90, probability: 25, spend: 5200000 },
-    { supplier: 'Express Logistics', impact: 75, probability: 30, spend: 2800000 },
-    { supplier: 'Quality Components', impact: 60, probability: 40, spend: 1500000 },
-    { supplier: 'Pro Services Group', impact: 50, probability: 20, spend: 980000 }
-  ]
-
-  const relationshipHealth = [
-    { aspect: 'Communication', score: 85 },
-    { aspect: 'Quality', score: 88 },
-    { aspect: 'Delivery', score: 82 },
-    { aspect: 'Innovation', score: 75 },
-    { aspect: 'Cost Competitiveness', score: 80 },
-    { aspect: 'Responsiveness', score: 90 }
-  ]
+  const insights = useLoader<RelationshipInsights>(() => procurementPagesService.getRelationshipInsights())
+  const data = insights.data
+  const suppliers = useMemo(() => data?.suppliers ?? [], [data])
+  const visibleSuppliers = suppliers.filter(
+    (s) =>
+      (filterTier === 'all' || s.tier === filterTier) &&
+      (!searchTerm.trim() || `${s.name} ${s.code ?? ''} ${s.category}`.toLowerCase().includes(searchTerm.trim().toLowerCase())),
+  )
+  const scorecardSuppliers = suppliers.filter((s) => s.scores).slice(0, 4)
 
   const [engagements, setEngagements] = useState<SupplierEngagement[]>([])
   const loadEngagements = React.useCallback(async () => {
@@ -256,6 +224,7 @@ export default function SupplierRelationshipManagement() {
       })
       setScheduleForm((f) => ({ ...f, open: false }))
       await loadEngagements()
+      insights.retry()
       openEngagement(created)
     } catch (err) {
       setEngError(engagementError(err, 'Failed to schedule'))
@@ -270,6 +239,7 @@ export default function SupplierRelationshipManagement() {
     try {
       const updated = await fn()
       setEngagements((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))
+      insights.retry()
       openEngagement(updated)
     } catch (err) {
       setEngError(engagementError(err, 'The update failed'))
@@ -283,6 +253,7 @@ export default function SupplierRelationshipManagement() {
       const updated = await supplierEngagementService.setActionItem(e.id, itemId, done)
       setEngagements((prev) => prev.map((x) => (x.id === updated.id ? updated : x)))
       if (openEng?.id === updated.id) setOpenEng(updated)
+      insights.retry()
     } catch (err) {
       setEngError(engagementError(err, 'Failed to update the action item'))
     }
@@ -299,6 +270,15 @@ export default function SupplierRelationshipManagement() {
   const handlePerformanceReview = () => openSchedule('review')
   const handleSupplierDevelopment = () => openSchedule('development')
 
+  const s = data?.summary
+  const h = data?.health
+  const healthCards = [
+    { key: 'excellent' as const, label: 'Excellent', range: 'Score 90–100', icon: CheckCircle, border: 'border-green-500', iconClass: 'text-green-600', bar: 'bg-green-500' },
+    { key: 'good' as const, label: 'Good', range: 'Score 75–89', icon: ThumbsUp, border: 'border-blue-500', iconClass: 'text-blue-600', bar: 'bg-blue-500' },
+    { key: 'attention' as const, label: 'Needs attention', range: 'Score 60–74', icon: AlertCircle, border: 'border-amber-500', iconClass: 'text-amber-600', bar: 'bg-amber-500' },
+    { key: 'critical' as const, label: 'Critical', range: 'Score below 60', icon: AlertTriangle, border: 'border-red-500', iconClass: 'text-red-600', bar: 'bg-red-500' },
+  ]
+
   return (
     <div className="p-6 space-y-3 bg-gray-50 min-h-screen">
       {/* Header */}
@@ -309,57 +289,45 @@ export default function SupplierRelationshipManagement() {
               <Users className="w-8 h-8 text-blue-600" />
               Supplier Relationship Management
             </h1>
-            <p className="text-gray-600 mt-2">Build and maintain strong partnerships with your supply chain</p>
+            <p className="text-gray-600 mt-2">Tiers, health and engagement from purchase orders, contracts, evaluations and supplier meetings</p>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={handleScheduleQBR}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2"
-            >
+            <button onClick={handleScheduleQBR} className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               Schedule QBR
             </button>
-            <button
-              onClick={handleLogMeetings}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2"
-            >
+            <button onClick={handleLogMeetings} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2">
               <FileText className="w-4 h-4" />
               Log Meeting
             </button>
-            <button
-              onClick={handleTrackActionItems}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2"
-            >
+            <button onClick={handleTrackActionItems} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition flex items-center gap-2">
               <ClipboardCheck className="w-4 h-4" />
               Action Items
             </button>
-            <button
-              onClick={handleMeasureSatisfaction}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2"
-            >
+            <button onClick={handleMeasureSatisfaction} className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition flex items-center gap-2">
               <Heart className="w-4 h-4" />
               Satisfaction
             </button>
           </div>
         </div>
 
-        {/* Additional Action Buttons Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <button
-            onClick={handlePerformanceReview}
-            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center justify-center gap-2"
-          >
+          <button onClick={handlePerformanceReview} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center justify-center gap-2">
             <BarChart3 className="w-4 h-4" />
             <span>Performance Review</span>
           </button>
-          <button
-            onClick={handleSupplierDevelopment}
-            className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition flex items-center justify-center gap-2"
-          >
+          <button onClick={handleSupplierDevelopment} className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition flex items-center justify-center gap-2">
             <BookOpen className="w-4 h-4" />
             <span>Supplier Development</span>
           </button>
         </div>
+
+        {insights.error && (
+          <div className="mt-4 text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2 flex items-center justify-between">
+            <span>Could not load supplier relationships: {insights.error}</span>
+            <button onClick={insights.retry} className="underline">Retry</button>
+          </div>
+        )}
 
         {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mt-6">
@@ -368,11 +336,8 @@ export default function SupplierRelationshipManagement() {
               <span className="text-blue-600 text-sm font-medium">Total Suppliers</span>
               <Building2 className="w-5 h-5 text-blue-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">147</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">+12 this quarter</span>
-            </div>
+            <div className="text-2xl font-bold text-gray-900">{insights.loading && !s ? '…' : s?.totalSuppliers ?? 0}</div>
+            <div className="text-sm text-gray-600 mt-2">{s?.activeSuppliers ?? 0} active · {s?.newThisQuarter ?? 0} added this quarter</div>
           </div>
 
           <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-3 rounded-lg">
@@ -380,8 +345,8 @@ export default function SupplierRelationshipManagement() {
               <span className="text-purple-600 text-sm font-medium">Strategic Partners</span>
               <Award className="w-5 h-5 text-purple-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">18</div>
-            <div className="text-sm text-gray-600">12% of total</div>
+            <div className="text-2xl font-bold text-gray-900">{s?.strategic ?? 0}</div>
+            <div className="text-sm text-gray-600">{pct(s?.strategic ?? 0, s?.totalSuppliers ?? 0)}% of suppliers</div>
           </div>
 
           <div className="bg-gradient-to-br from-green-50 to-green-100 p-3 rounded-lg">
@@ -389,20 +354,17 @@ export default function SupplierRelationshipManagement() {
               <span className="text-green-600 text-sm font-medium">Avg Performance</span>
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">87.5</div>
-            <div className="flex items-center gap-1 mt-2">
-              <ArrowUpRight className="w-4 h-4 text-green-600" />
-              <span className="text-sm text-green-600">+2.3 points</span>
-            </div>
+            <div className="text-2xl font-bold text-gray-900">{scoreText(s?.avgPerformance ?? null)}</div>
+            <div className="text-sm text-gray-600 mt-2">latest evaluation of {s?.evaluated ?? 0} supplier(s)</div>
           </div>
 
           <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-amber-600 text-sm font-medium">Risk Level</span>
+              <span className="text-amber-600 text-sm font-medium">At Risk</span>
               <Shield className="w-5 h-5 text-amber-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">Low</div>
-            <div className="text-sm text-gray-600">28% avg risk score</div>
+            <div className="text-2xl font-bold text-gray-900">{s?.vendorsAtRisk ?? 0}</div>
+            <div className="text-sm text-gray-600">{s?.spendAtRiskShare ?? 0}% of committed spend</div>
           </div>
 
           <div className="bg-gradient-to-br from-rose-50 to-rose-100 p-3 rounded-lg">
@@ -410,8 +372,8 @@ export default function SupplierRelationshipManagement() {
               <span className="text-rose-600 text-sm font-medium">Engagement Score</span>
               <Heart className="w-5 h-5 text-rose-600" />
             </div>
-            <div className="text-2xl font-bold text-gray-900">92%</div>
-            <div className="text-sm text-gray-600">Very High</div>
+            <div className="text-2xl font-bold text-gray-900">{scoreText(s?.engagementScore ?? null)}</div>
+            <div className="text-sm text-gray-600">{s?.scoredEngagements ?? 0} scored review(s)/survey(s), last 12 months</div>
           </div>
         </div>
       </div>
@@ -425,8 +387,10 @@ export default function SupplierRelationshipManagement() {
                 <Activity className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Supplier Health Monitoring</h2>
-                <p className="text-sm text-gray-600">Real-time supplier health indicators and risk alerts</p>
+                <h2 className="text-lg font-bold text-gray-900">Supplier Health</h2>
+                <p className="text-sm text-gray-600">
+                  Bands from each supplier&apos;s latest evaluation · {h?.unassessed ?? 0} supplier(s) not evaluated yet
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -437,109 +401,59 @@ export default function SupplierRelationshipManagement() {
                 <BarChart3 className="w-4 h-4" />
                 {showScorecards ? 'Hide' : 'View'} Scorecards
               </button>
-              <button
-                onClick={() => setShowHealthDashboard(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
+              <button onClick={() => setShowHealthDashboard(false)} className="text-gray-400 hover:text-gray-600">
                 ×
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-2">
-            {/* Health Indicator 1 */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-green-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Excellent Health</span>
-                <CheckCircle className="w-5 h-5 text-green-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">24</div>
-              <div className="text-xs text-gray-600 mt-1">Score: 90-100</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                  <div className="bg-green-500 h-2 rounded-full" style={{ width: '72%' }} />
+            {healthCards.map((c) => {
+              const count = h?.[c.key] ?? 0
+              const share = pct(count, h?.evaluated ?? 0)
+              const Icon = c.icon
+              return (
+                <div key={c.key} className={`bg-white rounded-lg p-3 border-l-4 ${c.border}`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-medium text-gray-600">{c.label}</span>
+                    <Icon className={`w-5 h-5 ${c.iconClass}`} />
+                  </div>
+                  <div className="text-3xl font-bold text-gray-900">{count}</div>
+                  <div className="text-xs text-gray-600 mt-1">{c.range}</div>
+                  <div className="mt-2 flex items-center gap-1">
+                    <div className="flex-1 bg-gray-200 rounded-full h-2">
+                      <div className={`${c.bar} h-2 rounded-full`} style={{ width: `${share}%` }} />
+                    </div>
+                    <span className="text-xs text-gray-600">{share}%</span>
+                  </div>
                 </div>
-                <span className="text-xs text-gray-600">72%</span>
-              </div>
-            </div>
-
-            {/* Health Indicator 2 */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Good Health</span>
-                <ThumbsUp className="w-5 h-5 text-blue-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">18</div>
-              <div className="text-xs text-gray-600 mt-1">Score: 75-89</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                  <div className="bg-blue-500 h-2 rounded-full" style={{ width: '18%' }} />
-                </div>
-                <span className="text-xs text-gray-600">18%</span>
-              </div>
-            </div>
-
-            {/* Health Indicator 3 */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-amber-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Needs Attention</span>
-                <AlertCircle className="w-5 h-5 text-amber-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">8</div>
-              <div className="text-xs text-gray-600 mt-1">Score: 60-74</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                  <div className="bg-amber-500 h-2 rounded-full" style={{ width: '8%' }} />
-                </div>
-                <span className="text-xs text-gray-600">8%</span>
-              </div>
-            </div>
-
-            {/* Health Indicator 4 */}
-            <div className="bg-white rounded-lg p-3 border-l-4 border-red-500">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-600">Critical</span>
-                <AlertTriangle className="w-5 h-5 text-red-600" />
-              </div>
-              <div className="text-3xl font-bold text-gray-900">2</div>
-              <div className="text-xs text-gray-600 mt-1">Score: Below 60</div>
-              <div className="mt-2 flex items-center gap-1">
-                <div className="flex-1 bg-gray-200 rounded-full h-2">
-                  <div className="bg-red-500 h-2 rounded-full" style={{ width: '2%' }} />
-                </div>
-                <span className="text-xs text-gray-600">2%</span>
-              </div>
-            </div>
+              )
+            })}
           </div>
 
-          {/* Quick Alerts */}
+          {/* Alerts derived from evaluations, engagements and spend */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-red-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Financial Risk Detected</h4>
-                <p className="text-xs text-gray-600 mt-1">Quality Components Inc - Credit score dropped 15 points</p>
-                <Link href="/procurement/risk-management" className="text-xs text-red-600 hover:text-red-700 font-medium mt-1 inline-block">Review Details →</Link>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Clock className="w-5 h-5 text-amber-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Delivery Performance Drop</h4>
-                <p className="text-xs text-gray-600 mt-1">Express Logistics - On-time delivery fell to 82% (target: 95%)</p>
-                <Link href="/procurement/vendor-performance" className="text-xs text-amber-600 hover:text-amber-700 font-medium mt-1 inline-block">View Metrics →</Link>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg p-3 flex items-start gap-3">
-              <Star className="w-5 h-5 text-green-500 mt-0.5" />
-              <div className="flex-1">
-                <h4 className="text-sm font-semibold text-gray-900">Excellence Achievement</h4>
-                <p className="text-xs text-gray-600 mt-1">Global Tech Solutions - 6 months of perfect performance</p>
-                <Link href="/procurement/collaboration" className="text-xs text-green-600 hover:text-green-700 font-medium mt-1 inline-block">Send Recognition →</Link>
-              </div>
-            </div>
+            {(data?.alerts ?? []).length === 0 && (
+              <div className="bg-white rounded-lg p-3 text-sm text-gray-500 md:col-span-3">No supplier alerts.</div>
+            )}
+            {(data?.alerts ?? []).map((a) => {
+              const st = ALERT_STYLE[a.kind]
+              const Icon = st.icon
+              return (
+                <div key={`${a.kind}-${a.supplierId}`} className="bg-white rounded-lg p-3 flex items-start gap-3">
+                  <Icon className={`w-5 h-5 mt-0.5 ${st.iconClass}`} />
+                  <div className="flex-1">
+                    <h4 className="text-sm font-semibold text-gray-900">{st.title}</h4>
+                    <p className="text-xs text-gray-600 mt-1">{a.supplierName}: {a.message}</p>
+                    {st.href ? (
+                      <Link href={st.href} className={`text-xs font-medium mt-1 inline-block ${st.linkClass}`}>{st.link} →</Link>
+                    ) : (
+                      <button onClick={handleTrackActionItems} className={`text-xs font-medium mt-1 ${st.linkClass}`}>{st.link} →</button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
@@ -550,112 +464,64 @@ export default function SupplierRelationshipManagement() {
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               <BarChart3 className="w-6 h-6 text-blue-600" />
-              Detailed Supplier Scorecards
+              Supplier Scorecards (top spend, evaluated)
             </h2>
-            <button
-              onClick={() => setShowScorecards(false)}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
-            >
+            <button onClick={() => setShowScorecards(false)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
               Close Scorecards
             </button>
           </div>
-
+          {scorecardSuppliers.length === 0 && (
+            <p className="text-sm text-gray-500">
+              No supplier has been evaluated yet. <Link href="/procurement/supplier-scorecard" className="text-blue-600 underline">Evaluate a supplier</Link>.
+            </p>
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {suppliers.slice(0, 4).map((supplier) => (
+            {scorecardSuppliers.map((supplier) => (
               <div key={supplier.id} className="border border-gray-200 rounded-lg p-5 bg-gray-50">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h3 className="text-lg font-bold text-gray-900">{supplier.name}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        supplier.tier === 'strategic' ? 'bg-purple-100 text-purple-700' :
-                        supplier.tier === 'preferred' ? 'bg-blue-100 text-blue-700' :
-                        supplier.tier === 'approved' ? 'bg-green-100 text-green-700' :
-                        'bg-gray-100 text-gray-700'
-                      }`}>
-                        {supplier.tier.toUpperCase()}
-                      </span>
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{supplier.tier.toUpperCase()}</span>
                       <span className="text-xs text-gray-600">{supplier.category}</span>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-blue-600">{supplier.performanceScore}</div>
-                    <div className="text-xs text-gray-600">Overall Score</div>
+                    <div className="text-3xl font-bold text-blue-600">{scoreText(supplier.performanceScore)}</div>
+                    <div className="text-xs text-gray-600">Evaluated {supplier.lastReview ?? '—'}</div>
                   </div>
                 </div>
-
-                {/* Scorecard Metrics */}
                 <div className="space-y-3">
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-600">Quality</span>
-                      <span className="font-medium text-gray-900">{supplier.performanceScore - 2}/100</span>
+                  {([
+                    ['Quality', supplier.scores!.quality, 'bg-green-500'],
+                    ['Delivery', supplier.scores!.delivery, 'bg-blue-500'],
+                    ['Price', supplier.scores!.price, 'bg-amber-500'],
+                    ['Responsiveness', supplier.scores!.responsiveness, 'bg-purple-500'],
+                    ['Compliance', supplier.scores!.compliance, 'bg-teal-500'],
+                  ] as const).map(([label, value, bar]) => (
+                    <div key={label}>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="text-gray-600">{label}</span>
+                        <span className="font-medium text-gray-900">{value}/100</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className={`${bar} h-2 rounded-full`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+                      </div>
                     </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{ width: `${supplier.performanceScore - 2}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-600">Delivery</span>
-                      <span className="font-medium text-gray-900">{supplier.performanceScore + 3}/100</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-blue-500 h-2 rounded-full" style={{ width: `${supplier.performanceScore + 3}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-600">Cost Competitiveness</span>
-                      <span className="font-medium text-gray-900">{supplier.performanceScore - 5}/100</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-amber-500 h-2 rounded-full" style={{ width: `${supplier.performanceScore - 5}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-600">Innovation</span>
-                      <span className="font-medium text-gray-900">{supplier.performanceScore - 8}/100</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-purple-500 h-2 rounded-full" style={{ width: `${supplier.performanceScore - 8}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="text-gray-600">Compliance</span>
-                      <span className="font-medium text-gray-900">{supplier.performanceScore + 1}/100</span>
-                    </div>
-                    <div className="w-full bg-gray-200 rounded-full h-2">
-                      <div className="bg-teal-500 h-2 rounded-full" style={{ width: `${supplier.performanceScore + 1}%` }} />
-                    </div>
-                  </div>
+                  ))}
                 </div>
-
-                {/* Key Stats */}
                 <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-200">
                   <div>
-                    <div className="text-xs text-gray-600">Spend</div>
-                    <div className="text-sm font-bold text-gray-900">${(supplier.spend / 1000000).toFixed(1)}M</div>
+                    <div className="text-xs text-gray-600">Committed spend</div>
+                    <div className="text-sm font-bold text-gray-900">{money(supplier.spend)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600">Contracts</div>
-                    <div className="text-sm font-bold text-gray-900">{supplier.contracts}</div>
+                    <div className="text-xs text-gray-600">Active contracts</div>
+                    <div className="text-sm font-bold text-gray-900">{supplier.activeContracts}</div>
                   </div>
                   <div>
                     <div className="text-xs text-gray-600">Risk</div>
-                    <div className={`text-sm font-bold ${
-                      supplier.riskScore < 25 ? 'text-green-600' :
-                      supplier.riskScore < 50 ? 'text-amber-600' :
-                      'text-red-600'
-                    }`}>
-                      {supplier.riskScore < 25 ? 'Low' : supplier.riskScore < 50 ? 'Medium' : 'High'}
-                    </div>
+                    <div className={`text-sm font-bold capitalize ${RISK_CLASS[supplier.riskLevel]}`}>{supplier.riskLevel}</div>
                   </div>
                 </div>
               </div>
@@ -667,14 +533,12 @@ export default function SupplierRelationshipManagement() {
       {/* Tabs */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="flex gap-1 p-1 bg-gray-100 rounded-t-xl">
-          {['overview', 'suppliers', 'performance', 'engagement', 'risk', 'collaboration'].map((tab) => (
+          {['overview', 'suppliers', 'risk', 'engagement'].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
-                activeTab === tab
-                  ? 'bg-white text-blue-600 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                activeTab === tab ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
               {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -685,61 +549,71 @@ export default function SupplierRelationshipManagement() {
         <div className="p-6">
           {activeTab === 'overview' && (
             <div className="space-y-3">
-              {/* Performance Trends */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Performance by Tier</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">Evaluation Scores by Tier</h3>
+                  <p className="text-xs text-gray-500 mb-2">Average overall score of evaluations made each month, by the supplier&apos;s current tier</p>
                   <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={performanceTrend}>
+                    <LineChart data={data?.performanceTrend ?? []}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
                       <XAxis dataKey="month" stroke="#6B7280" />
-                      <YAxis stroke="#6B7280" domain={[70, 100]} />
+                      <YAxis stroke="#6B7280" domain={[0, 100]} />
                       <Tooltip contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #E5E7EB' }} />
                       <Legend />
-                      <Line type="monotone" dataKey="strategic" stroke="#3B82F6" strokeWidth={2} dot={{ r: 4 }} name="Strategic" />
-                      <Line type="monotone" dataKey="preferred" stroke="#10B981" strokeWidth={2} dot={{ r: 4 }} name="Preferred" />
-                      <Line type="monotone" dataKey="approved" stroke="#F59E0B" strokeWidth={2} dot={{ r: 4 }} name="Approved" />
+                      <Line type="monotone" dataKey="strategic" stroke="#8B5CF6" strokeWidth={2} dot={{ r: 4 }} name="Strategic" connectNulls />
+                      <Line type="monotone" dataKey="preferred" stroke="#3B82F6" strokeWidth={2} dot={{ r: 4 }} name="Preferred" connectNulls />
+                      <Line type="monotone" dataKey="approved" stroke="#10B981" strokeWidth={2} dot={{ r: 4 }} name="Approved" connectNulls />
+                      <Line type="monotone" dataKey="probation" stroke="#F59E0B" strokeWidth={2} dot={{ r: 4 }} name="Probation" connectNulls />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
 
                 <div className="bg-gray-50 p-3 rounded-lg">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Spend by Category</h3>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <RePieChart>
-                      <Pie
-                        data={categoryDistribution}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={100}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {categoryDistribution.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value: number) => `$${(value / 1000000).toFixed(2)}M`} />
-                    </RePieChart>
-                  </ResponsiveContainer>
+                  <h3 className="text-lg font-semibold text-gray-900">Committed Spend by Supplier Category</h3>
+                  <p className="text-xs text-gray-500 mb-2">Approved purchase orders onwards</p>
+                  {(data?.categoryDistribution ?? []).length === 0 ? (
+                    <p className="text-sm text-gray-500 py-12 text-center">No committed purchase orders with a known supplier yet.</p>
+                  ) : (
+                    <ResponsiveContainer width="100%" height={300}>
+                      <RePieChart>
+                        <Pie
+                          data={data?.categoryDistribution ?? []}
+                          cx="50%"
+                          cy="50%"
+                          labelLine={false}
+                          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                          outerRadius={100}
+                          fill="#8884d8"
+                          dataKey="value"
+                        >
+                          {(data?.categoryDistribution ?? []).map((entry, index) => (
+                            <Cell key={`cell-${entry.name}`} fill={COLORS[index % COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip formatter={(value: number) => money(value)} />
+                      </RePieChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
 
-              {/* Relationship Health Radar */}
               <div className="bg-gray-50 p-3 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">Relationship Health Metrics</h3>
-                <ResponsiveContainer width="100%" height={350}>
-                  <RadarChart data={relationshipHealth}>
-                    <PolarGrid stroke="#E5E7EB" />
-                    <PolarAngleAxis dataKey="aspect" stroke="#6B7280" />
-                    <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
-                    <Radar name="Score" dataKey="score" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
-                    <Legend />
-                    <Tooltip />
-                  </RadarChart>
-                </ResponsiveContainer>
+                <h3 className="text-lg font-semibold text-gray-900">Relationship Health</h3>
+                <p className="text-xs text-gray-500 mb-2">Average of the latest evaluation sub-scores; engagement = average review and survey score (last 12 months)</p>
+                {(data?.relationshipHealth ?? []).every((x) => x.score === null) ? (
+                  <p className="text-sm text-gray-500 py-12 text-center">No evaluations or scored engagements yet.</p>
+                ) : (
+                  <ResponsiveContainer width="100%" height={350}>
+                    <RadarChart data={(data?.relationshipHealth ?? []).map((x) => ({ ...x, score: x.score ?? 0 }))}>
+                      <PolarGrid stroke="#E5E7EB" />
+                      <PolarAngleAxis dataKey="aspect" stroke="#6B7280" />
+                      <PolarRadiusAxis angle={90} domain={[0, 100]} stroke="#6B7280" />
+                      <Radar name="Score" dataKey="score" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.5} />
+                      <Legend />
+                      <Tooltip />
+                    </RadarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
 
               {/* Upcoming Activities */}
@@ -789,87 +663,86 @@ export default function SupplierRelationshipManagement() {
 
           {activeTab === 'suppliers' && (
             <div className="space-y-2">
-              {/* Suppliers Grid */}
+              <div className="flex flex-col md:flex-row gap-2">
+                <input
+                  className="flex-1 px-3 py-2 border rounded-lg"
+                  placeholder="Search by name, code or category"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <select className="px-3 py-2 border rounded-lg" value={filterTier} onChange={(e) => setFilterTier(e.target.value as 'all' | Tier)}>
+                  <option value="all">All tiers</option>
+                  <option value="strategic">Strategic</option>
+                  <option value="preferred">Preferred</option>
+                  <option value="approved">Approved</option>
+                  <option value="probation">Probation</option>
+                </select>
+              </div>
+              <p className="text-xs text-gray-500">Tier rule: {data?.tierRule}</p>
+              {visibleSuppliers.length === 0 && <p className="text-sm text-gray-500">No suppliers match.</p>}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {suppliers.map((supplier) => (
+                {visibleSuppliers.map((supplier) => (
                   <div key={supplier.id} className="bg-white border border-gray-200 rounded-lg p-3 hover:shadow-md transition">
                     <div className="flex items-start justify-between mb-3">
                       <div>
                         <div className="flex items-center gap-2">
                           <h4 className="font-semibold text-gray-900">{supplier.name}</h4>
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                            supplier.tier === 'strategic' ? 'bg-purple-100 text-purple-700' :
-                            supplier.tier === 'preferred' ? 'bg-blue-100 text-blue-700' :
-                            supplier.tier === 'approved' ? 'bg-green-100 text-green-700' :
-                            'bg-yellow-100 text-yellow-700'
-                          }`}>
-                            {supplier.tier}
-                          </span>
+                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${TIER_CLASS[supplier.tier]}`}>{supplier.tier}</span>
                         </div>
-                        <div className="text-sm text-gray-600 mt-1">{supplier.category}</div>
+                        <div className="text-sm text-gray-600 mt-1">{supplier.category}{supplier.code ? ` · ${supplier.code}` : ''}</div>
                       </div>
                       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
                         supplier.status === 'active' ? 'bg-green-100 text-green-700' :
-                        supplier.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
-                        supplier.status === 'suspended' ? 'bg-red-100 text-red-700' :
-                        'bg-blue-100 text-blue-700'
+                        supplier.status === 'blacklisted' ? 'bg-red-100 text-red-700' :
+                        'bg-gray-100 text-gray-700'
                       }`}>
-                        {supplier.status === 'active' && <CheckCircle className="w-3 h-3" />}
-                        {supplier.status === 'inactive' && <XCircle className="w-3 h-3" />}
-                        {supplier.status === 'suspended' && <AlertTriangle className="w-3 h-3" />}
-                        {supplier.status === 'onboarding' && <Clock className="w-3 h-3" />}
-                        {supplier.status}
+                        {supplier.status === 'active' ? <CheckCircle className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}
+                        {supplier.status.replace(/_/g, ' ')}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 mb-3">
                       <div>
-                        <div className="text-xs text-gray-500">Performance</div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${
-                                supplier.performanceScore >= 85 ? 'bg-green-500' :
-                                supplier.performanceScore >= 70 ? 'bg-yellow-500' :
-                                'bg-red-500'
-                              }`}
-                              style={{ width: `${supplier.performanceScore}%` }}
-                            />
+                        <div className="text-xs text-gray-500">Latest evaluation</div>
+                        {supplier.performanceScore === null ? (
+                          <div className="text-sm text-gray-500">Not evaluated</div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 bg-gray-200 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full ${supplier.performanceScore >= 85 ? 'bg-green-500' : supplier.performanceScore >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                                style={{ width: `${Math.min(100, supplier.performanceScore)}%` }}
+                              />
+                            </div>
+                            <span className="text-sm font-medium">{supplier.performanceScore}</span>
                           </div>
-                          <span className="text-sm font-medium">{supplier.performanceScore}%</span>
-                        </div>
+                        )}
                       </div>
                       <div>
-                        <div className="text-xs text-gray-500">Risk Score</div>
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${
-                                supplier.riskScore <= 30 ? 'bg-green-500' :
-                                supplier.riskScore <= 60 ? 'bg-yellow-500' :
-                                'bg-red-500'
-                              }`}
-                              style={{ width: `${supplier.riskScore}%` }}
-                            />
-                          </div>
-                          <span className="text-sm font-medium">{supplier.riskScore}%</span>
+                        <div className="text-xs text-gray-500">Risk</div>
+                        <div className={`text-sm font-medium capitalize ${RISK_CLASS[supplier.riskLevel]}`}>
+                          {supplier.riskLevel}{supplier.openRisks ? ` · ${supplier.openRisks} open` : ''}
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 text-sm text-gray-600 mb-3">
-                      <span className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4" />
-                        ${(supplier.spend / 1000000).toFixed(1)}M
-                      </span>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600 mb-3">
+                      <span>Spend {money(supplier.spend)} ({supplier.spendShare}%)</span>
                       <span className="flex items-center gap-1">
                         <FileText className="w-4 h-4" />
-                        {supplier.contracts} contracts
+                        {supplier.activeContracts} active contract(s)
                       </span>
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-4 h-4" />
-                        {supplier.location}
-                      </span>
+                      {supplier.location && (
+                        <span className="flex items-center gap-1">
+                          <MapPin className="w-4 h-4" />
+                          {supplier.location}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-gray-500 mb-3">
+                      Last engagement {supplier.lastEngagement ?? '—'} · next {supplier.nextEngagement ?? '—'}
+                      {supplier.openActionItems ? ` · ${supplier.openActionItems} open action item(s)` : ''}
+                      {supplier.overdueActionItems ? ` (${supplier.overdueActionItems} overdue)` : ''}
                     </div>
 
                     <div className="flex items-center gap-2 pt-3 border-t border-gray-200">
@@ -885,6 +758,104 @@ export default function SupplierRelationshipManagement() {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {activeTab === 'risk' && (
+            <div className="space-y-3">
+              <div className="bg-gray-50 p-3 rounded-lg">
+                <h3 className="text-lg font-semibold text-gray-900">Supplier Risk Matrix</h3>
+                <p className="text-xs text-gray-500 mb-2">Impact = share of committed spend; likelihood = 100 minus the latest evaluation score; bubble = spend</p>
+                {(data?.riskMatrix ?? []).length === 0 ? (
+                  <p className="text-sm text-gray-500 py-12 text-center">Needs suppliers that are both evaluated and have committed spend.</p>
+                ) : (
+                  <ResponsiveContainer width="100%" height={360}>
+                    <ScatterChart>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
+                      <XAxis type="number" dataKey="probability" name="Likelihood" domain={[0, 100]} stroke="#6B7280" />
+                      <YAxis type="number" dataKey="impact" name="Spend share %" domain={[0, 100]} stroke="#6B7280" />
+                      <ZAxis type="number" dataKey="spend" range={[60, 400]} name="Spend" />
+                      <Tooltip
+                        cursor={{ strokeDasharray: '3 3' }}
+                        content={({ payload }) => {
+                          const p = payload?.[0]?.payload as RelationshipInsights['riskMatrix'][number] | undefined
+                          return p ? (
+                            <div className="bg-white border rounded p-2 text-xs">
+                              <div className="font-semibold">{p.supplier}</div>
+                              <div>Spend share {p.impact}% · likelihood {p.probability}</div>
+                              <div>Spend {money(p.spend)}</div>
+                            </div>
+                          ) : null
+                        }}
+                      />
+                      <Scatter data={data?.riskMatrix ?? []} fill="#EF4444" />
+                    </ScatterChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="text-left text-gray-500 border-b">
+                      <th className="py-2">Supplier</th>
+                      <th>Risk</th>
+                      <th>Evaluation</th>
+                      <th>Open register risks</th>
+                      <th className="text-right">Spend share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {suppliers
+                      .filter((x) => x.riskLevel !== 'unassessed' || x.openRisks > 0)
+                      .map((x) => (
+                        <tr key={x.id} className="border-b">
+                          <td className="py-2">{x.name}</td>
+                          <td className={`capitalize ${RISK_CLASS[x.riskLevel]}`}>{x.riskLevel}</td>
+                          <td>{scoreText(x.performanceScore)}</td>
+                          <td>{x.openRisks}</td>
+                          <td className="text-right">{x.spendShare}%</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'engagement' && (
+            <div className="space-y-2">
+              <p className="text-sm text-gray-600">
+                {s?.upcomingEngagements ?? 0} upcoming · {s?.openActionItems ?? 0} open action item(s)
+              </p>
+              {engagements.length === 0 && <p className="text-sm text-gray-500">No engagements yet.</p>}
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b">
+                    <th className="py-2">Date</th>
+                    <th>Type</th>
+                    <th>Supplier</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Open items</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...engagements]
+                    .sort((x, y) => y.scheduledDate.localeCompare(x.scheduledDate))
+                    .map((e) => (
+                      <tr key={e.id} className="border-b hover:bg-gray-50 cursor-pointer" onClick={() => openEngagement(e)}>
+                        <td className="py-2">{e.scheduledDate}</td>
+                        <td>{ENGAGEMENT_TYPE_LABEL[e.type]}</td>
+                        <td>{e.supplierName || 'All suppliers'}</td>
+                        <td>{e.subject}</td>
+                        <td className="capitalize">{e.status}</td>
+                        <td>{SCORED_ENGAGEMENTS.includes(e.type) ? scoreText(e.score ?? null) : '—'}</td>
+                        <td>{e.actionItems.filter((a) => !a.done).length}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
