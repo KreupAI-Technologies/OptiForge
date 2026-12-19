@@ -50,7 +50,7 @@ export const WORKFLOW_PHASES: Omit<ChecklistPhase, 'steps'>[] = [
 export const MASTER_CHECKLIST_STEPS: Record<string, Omit<ChecklistStep, 'status' | 'order'>[]> = {
     'phase-1': [
         { id: 'p1-project-setup', name: 'Project Setup', description: 'Create & configure project', href: '/project-management' },
-        { id: 'p1-upload-boq', name: 'Upload BOQ', description: 'Bill of Quantities', href: '/project-management/documents/upload/boq' },
+        { id: 'p1-upload-boq', name: 'Upload BOQ', description: 'Bill of Quantities', href: '/project-management/documents/upload/boq-enhanced' },
         { id: 'p1-upload-drawings', name: 'Upload Drawings', description: 'Technical Drawings', href: '/project-management/documents/upload/drawings' },
         { id: 'p1-upload-renders', name: 'Upload Renders', description: '3D Visualizations', href: '/project-management/documents/upload/renders' },
         { id: 'p1-sales-handover', name: 'Sales Handover', description: 'Sales to project team', href: '/sales/handover' },

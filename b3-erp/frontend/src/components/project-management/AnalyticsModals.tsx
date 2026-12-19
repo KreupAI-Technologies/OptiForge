@@ -1,4 +1,5 @@
 'use client';
+import { exportToCsv } from '@/lib/export';
 
 import { useEffect, useState } from 'react';
 import { projectAnalyticsService, AnalyticsConfig } from '@/services/project-analytics.service';
@@ -26,7 +27,7 @@ import {
 // INTERFACES
 // ============================================================
 
-interface ProjectMetrics {
+export interface ProjectMetrics {
   totalProjects: number;
   activeProjects: number;
   completedProjects: number;
@@ -730,11 +731,34 @@ interface DrillDownDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
   metric: string | null;
-  data: any;
+  /** The figures behind the clicked metric, as the page computed them. */
+  data: Record<string, number> | null;
+  /** Project-type breakdown from the analytics summary. */
+  breakdown?: Array<{ type: string; count: number; revenue: number; successRate: number }>;
 }
 
-export function DrillDownDetailsModal({ isOpen, onClose, metric, data }: DrillDownDetailsModalProps) {
+const DRILL_LABELS: Record<string, string> = {
+  total: 'Total', active: 'Active', completed: 'Completed', revenue: 'Revenue', cost: 'Cost',
+  margin: 'Margin %', profit: 'Profit', avgDuration: 'Avg duration (days)', onTimeDelivery: 'On-time %', delayed: 'Delayed',
+};
+const MONEY_KEYS = new Set(['revenue', 'cost', 'profit']);
+const crore = (n: number) => `₹${(n / 10000000).toFixed(2)}Cr`;
+
+export function DrillDownDetailsModal({ isOpen, onClose, metric, data, breakdown = [] }: DrillDownDetailsModalProps) {
   if (!isOpen || !metric) return null;
+  const entries = Object.entries(data ?? {});
+  const totalRevenue = breakdown.reduce((a, b) => a + (Number(b.revenue) || 0), 0);
+  const exportRows = () =>
+    exportToCsv(
+      `drill-down-${metric.toLowerCase().replace(/\s+/g, '-')}`,
+      breakdown.map((b) => ({
+        type: b.type,
+        projects: b.count,
+        revenue: b.revenue,
+        shareOfRevenue: totalRevenue ? Math.round((b.revenue / totalRevenue) * 1000) / 10 : 0,
+        successRate: b.successRate,
+      })),
+    );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -750,73 +774,57 @@ export function DrillDownDetailsModal({ isOpen, onClose, metric, data }: DrillDo
         </div>
 
         <div className="p-6 space-y-3">
-          {/* Summary Cards */}
-          <div className="grid grid-cols-4 gap-2">
-            <div className="bg-blue-50 p-3 rounded-lg">
-              <p className="text-xs text-gray-600 mb-1">Total Value</p>
-              <p className="text-2xl font-bold text-blue-700">₹12.5Cr</p>
-            </div>
-            <div className="bg-green-50 p-3 rounded-lg">
-              <p className="text-xs text-gray-600 mb-1">Growth</p>
-              <p className="text-2xl font-bold text-green-700">+18%</p>
-            </div>
-            <div className="bg-purple-50 p-3 rounded-lg">
-              <p className="text-xs text-gray-600 mb-1">Trend</p>
-              <p className="text-2xl font-bold text-purple-700">
-                <TrendingUp className="h-8 w-8" />
-              </p>
-            </div>
-            <div className="bg-orange-50 p-3 rounded-lg">
-              <p className="text-xs text-gray-600 mb-1">vs Target</p>
-              <p className="text-2xl font-bold text-orange-700">104%</p>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {entries.map(([key, value]) => (
+              <div key={key} className="bg-indigo-50 p-3 rounded-lg">
+                <p className="text-xs text-gray-600 mb-1">{DRILL_LABELS[key] ?? key}</p>
+                <p className="text-2xl font-bold text-indigo-700">
+                  {MONEY_KEYS.has(key) ? crore(Number(value) || 0) : (Number(value) || 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+            ))}
           </div>
 
-          {/* Detailed Breakdown */}
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
-              <h3 className="text-sm font-semibold text-gray-900">Detailed Breakdown</h3>
+              <h3 className="text-sm font-semibold text-gray-900">By Project Type</h3>
             </div>
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Value</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">% of Total</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Trend</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {[
-                  { name: 'Commercial Kitchen', value: 5200, percentage: 41.6, trend: '+15%' },
-                  { name: 'Cold Room', value: 3800, percentage: 30.4, trend: '+22%' },
-                  { name: 'Industrial Kitchen', value: 2800, percentage: 22.4, trend: '+12%' },
-                  { name: 'Others', value: 700, percentage: 5.6, trend: '+8%' },
-                ].map((item, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-900">{item.name}</td>
-                    <td className="px-4 py-3 text-right text-gray-900">₹{item.value / 100}Cr</td>
-                    <td className="px-4 py-3 text-right text-gray-600">{item.percentage}%</td>
-                    <td className="px-4 py-3 text-right text-green-600 font-medium">{item.trend}</td>
+            {breakdown.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-gray-500">No project-type figures yet.</p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Projects</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Revenue</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">% of Revenue</th>
+                    <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Success Rate</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Trend Chart Placeholder */}
-          <div className="bg-white border border-gray-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2">Historical Trend</h4>
-            <div className="h-48 bg-gradient-to-br from-indigo-100 to-indigo-50 rounded-lg flex items-center justify-center">
-              <BarChart3 className="h-16 w-16 text-indigo-400" />
-            </div>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {breakdown.map((b) => (
+                    <tr key={b.type} className="hover:bg-gray-50">
+                      <td className="px-4 py-3 text-gray-900">{b.type}</td>
+                      <td className="px-4 py-3 text-right text-gray-900">{b.count}</td>
+                      <td className="px-4 py-3 text-right text-gray-900">{crore(Number(b.revenue) || 0)}</td>
+                      <td className="px-4 py-3 text-right text-gray-600">
+                        {totalRevenue ? `${Math.round((b.revenue / totalRevenue) * 1000) / 10}%` : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-right text-gray-600">{b.successRate}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end space-x-3 rounded-b-lg">
           <button
-            onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 flex items-center space-x-2"
+            onClick={exportRows}
+            disabled={breakdown.length === 0}
+            className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 flex items-center space-x-2 disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             <span>Export Details</span>
@@ -837,25 +845,76 @@ export function DrillDownDetailsModal({ isOpen, onClose, metric, data }: DrillDo
 // MODAL 6: COMPARISON ANALYSIS MODAL (Teal Gradient)
 // ============================================================
 
+export type ComparisonPeriod = 'currentMonth' | 'lastMonth' | 'currentQuarter' | 'lastQuarter' | 'currentYear' | 'lastYear';
+
+const PERIOD_LABELS: Record<ComparisonPeriod, string> = {
+  currentMonth: 'Current Month',
+  lastMonth: 'Last Month',
+  currentQuarter: 'Current Quarter',
+  lastQuarter: 'Last Quarter',
+  currentYear: 'Current Year',
+  lastYear: 'Last Year',
+};
+
+/** First and last day (YYYY-MM-DD) of a comparison period, relative to today. */
+export function periodRange(period: ComparisonPeriod, today = new Date()): { start: string; end: string } {
+  const y = today.getFullYear();
+  const m = today.getMonth();
+  const q = Math.floor(m / 3) * 3;
+  const span: Record<ComparisonPeriod, [Date, Date]> = {
+    currentMonth: [new Date(y, m, 1), new Date(y, m + 1, 0)],
+    lastMonth: [new Date(y, m - 1, 1), new Date(y, m, 0)],
+    currentQuarter: [new Date(y, q, 1), new Date(y, q + 3, 0)],
+    lastQuarter: [new Date(y, q - 3, 1), new Date(y, q, 0)],
+    currentYear: [new Date(y, 0, 1), new Date(y, 11, 31)],
+    lastYear: [new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)],
+  };
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const [a, b] = span[period];
+  return { start: iso(a), end: iso(b) };
+}
+
 interface ComparisonAnalysisModalProps {
   isOpen: boolean;
   onClose: () => void;
-  metrics: ProjectMetrics;
+  /** Metrics of the projects that end (or start) inside the range. */
+  metricsFor: (range: { start: string; end: string }) => ProjectMetrics;
 }
 
-export function ComparisonAnalysisModal({ isOpen, onClose, metrics }: ComparisonAnalysisModalProps) {
-  const [compareType, setCompareType] = useState('periodOverPeriod');
-  const [period1, setPeriod1] = useState('currentMonth');
-  const [period2, setPeriod2] = useState('previousMonth');
+export function ComparisonAnalysisModal({ isOpen, onClose, metricsFor }: ComparisonAnalysisModalProps) {
+  const [period1, setPeriod1] = useState<ComparisonPeriod>('currentMonth');
+  const [period2, setPeriod2] = useState<ComparisonPeriod>('lastMonth');
 
   if (!isOpen) return null;
 
+  const a = metricsFor(periodRange(period1));
+  const b = metricsFor(periodRange(period2));
+  const change = (x: number, y: number) => (y ? Math.round(((x - y) / Math.abs(y)) * 1000) / 10 : null);
   const comparisonData = [
-    { metric: 'Total Projects', period1: metrics.totalProjects, period2: 42, change: +7.1 },
-    { metric: 'Revenue', period1: metrics.totalRevenue, period2: 106000000, change: +17.9 },
-    { metric: 'Profit Margin', period1: metrics.profitMargin, period2: 26.9, change: +5.6 },
-    { metric: 'On-Time Delivery', period1: metrics.onTimeDelivery, period2: 82, change: -4.9 },
-  ];
+    { metric: 'Total Projects', kind: 'count', period1: a.totalProjects, period2: b.totalProjects },
+    { metric: 'Revenue', kind: 'money', period1: a.totalRevenue, period2: b.totalRevenue },
+    { metric: 'Profit Margin', kind: 'pct', period1: a.profitMargin, period2: b.profitMargin },
+    { metric: 'On-Time Delivery', kind: 'pct', period1: a.onTimeDelivery, period2: b.onTimeDelivery },
+  ].map((r) => ({ ...r, change: change(r.period1, r.period2) }));
+  const show = (kind: string, v: number) => (kind === 'money' ? `₹${(v / 10000000).toFixed(1)}Cr` : kind === 'pct' ? `${v}%` : String(v));
+  const insights = comparisonData
+    .filter((r) => r.change != null && r.change !== 0)
+    .map((r) => `${r.metric} ${r.change! > 0 ? 'up' : 'down'} ${Math.abs(r.change!)}% (${PERIOD_LABELS[period1]} vs ${PERIOD_LABELS[period2]})`);
+
+  const periodSelect = (value: ComparisonPeriod, set: (p: ComparisonPeriod) => void, label: string) => (
+    <div>
+      <label className="block text-sm font-semibold text-gray-700 mb-2">{label}</label>
+      <select
+        value={value}
+        onChange={(e) => set(e.target.value as ComparisonPeriod)}
+        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
+      >
+        {(Object.keys(PERIOD_LABELS) as ComparisonPeriod[]).map((p) => (
+          <option key={p} value={p}>{PERIOD_LABELS[p]}</option>
+        ))}
+      </select>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -871,75 +930,32 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metrics }: Comparison
         </div>
 
         <div className="p-6 space-y-3">
-          {/* Comparison Type */}
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Compare Type</label>
-              <select
-                value={compareType}
-                onChange={(e) => setCompareType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="periodOverPeriod">Period over Period</option>
-                <option value="projectType">By Project Type</option>
-                <option value="department">By Department</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Period 1</label>
-              <select
-                value={period1}
-                onChange={(e) => setPeriod1(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="currentMonth">Current Month</option>
-                <option value="lastMonth">Last Month</option>
-                <option value="currentQuarter">Current Quarter</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">Period 2</label>
-              <select
-                value={period2}
-                onChange={(e) => setPeriod2(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500"
-              >
-                <option value="previousMonth">Previous Month</option>
-                <option value="previousQuarter">Previous Quarter</option>
-                <option value="previousYear">Previous Year</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-2 gap-2">
+            {periodSelect(period1, setPeriod1, 'Period 1')}
+            {periodSelect(period2, setPeriod2, 'Period 2')}
           </div>
+          <p className="text-xs text-gray-500">Projects are counted in the period their end date (or start date) falls in.</p>
 
-          {/* Comparison Table */}
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Metric</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Period 1</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Period 2</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{PERIOD_LABELS[period1]}</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">{PERIOD_LABELS[period2]}</th>
                   <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Change</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {comparisonData.map((row, index) => (
-                  <tr key={index} className="hover:bg-gray-50">
+                {comparisonData.map((row) => (
+                  <tr key={row.metric} className="hover:bg-gray-50">
                     <td className="px-4 py-3 font-medium text-gray-900">{row.metric}</td>
-                    <td className="px-4 py-3 text-right text-gray-900">
-                      {row.metric.includes('Revenue') ? `₹${(row.period1 / 10000000).toFixed(1)}Cr` :
-                       row.metric.includes('Margin') || row.metric.includes('Delivery') ? `${row.period1}%` :
-                       row.period1}
-                    </td>
-                    <td className="px-4 py-3 text-right text-gray-600">
-                      {row.metric.includes('Revenue') ? `₹${(row.period2 / 10000000).toFixed(1)}Cr` :
-                       row.metric.includes('Margin') || row.metric.includes('Delivery') ? `${row.period2}%` :
-                       row.period2}
-                    </td>
+                    <td className="px-4 py-3 text-right text-gray-900">{show(row.kind, row.period1)}</td>
+                    <td className="px-4 py-3 text-right text-gray-600">{show(row.kind, row.period2)}</td>
                     <td className={`px-4 py-3 text-right font-semibold ${
-                      row.change > 0 ? 'text-green-600' : 'text-red-600'
+                      row.change == null ? 'text-gray-400' : row.change >= 0 ? 'text-green-600' : 'text-red-600'
                     }`}>
-                      {row.change > 0 ? '+' : ''}{row.change}%
+                      {row.change == null ? '—' : `${row.change > 0 ? '+' : ''}${row.change}%`}
                     </td>
                   </tr>
                 ))}
@@ -947,15 +963,14 @@ export function ComparisonAnalysisModal({ isOpen, onClose, metrics }: Comparison
             </table>
           </div>
 
-          {/* Insights */}
-          <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
-            <h4 className="text-sm font-semibold text-gray-900 mb-2">Key Insights</h4>
-            <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-              <li>Revenue growth of 17.9% indicates strong business expansion</li>
-              <li>Profit margin improved by 5.6% through cost optimization</li>
-              <li>On-time delivery decreased by 4.9%, requires attention</li>
-            </ul>
-          </div>
+          {insights.length > 0 && (
+            <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
+              <h4 className="text-sm font-semibold text-gray-900 mb-2">Changes</h4>
+              <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
+                {insights.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="bg-gray-50 px-3 py-2 flex justify-end rounded-b-lg">

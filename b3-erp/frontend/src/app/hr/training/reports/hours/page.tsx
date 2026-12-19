@@ -1,7 +1,8 @@
 'use client';
 import { exportToCsv } from '@/lib/export';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { trainingHoursReport, type EnrollmentRow, type TrainingRange } from '@/components/hr/training-hours';
 import {
   Clock,
   Search,
@@ -28,23 +29,11 @@ import {
   Cell
 } from 'recharts';
 
-const trainingTypeData = [
-  { name: 'Online Courses', value: 450, color: '#8b5cf6' },
-  { name: 'Workshops', value: 300, color: '#ec4899' },
-  { name: 'On-the-Job', value: 250, color: '#f59e0b' },
-  { name: 'Seminars', value: 150, color: '#3b82f6' },
-];
-
-interface MonthlyHoursRecord {
-  month: string;
-  technical: number;
-  softSkills: number;
-  compliance: number;
-}
+const MODE_COLORS = ['#8b5cf6', '#ec4899', '#f59e0b', '#3b82f6', '#10b981', '#6b7280'];
 
 export default function TrainingHoursPage() {
-  const [timeRange, setTimeRange] = useState('Last 6 Months');
-  const [monthlyHoursData, setMonthlyHoursData] = useState<MonthlyHoursRecord[]>([]);
+  const [timeRange, setTimeRange] = useState<TrainingRange>('Last 6 Months');
+  const [enrollments, setEnrollments] = useState<EnrollmentRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -54,18 +43,12 @@ export default function TrainingHoursPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const raw = (await HrPagesService.trainingEnrollments()) as any[];
-        const mapped: MonthlyHoursRecord[] = (Array.isArray(raw) ? raw : []).map((r) => ({
-          month: r.month ?? r.period ?? '',
-          technical: Number(r.technical ?? 0),
-          softSkills: Number(r.softSkills ?? 0),
-          compliance: Number(r.compliance ?? 0),
-        }));
-        if (!cancelled) setMonthlyHoursData(mapped);
+        const raw = (await HrPagesService.trainingEnrollments()) as EnrollmentRow[];
+        if (!cancelled) setEnrollments(Array.isArray(raw) ? raw : []);
       } catch (err) {
         if (!cancelled) {
           setLoadError(err instanceof Error ? err.message : 'Failed to load training hours');
-          setMonthlyHoursData([]);
+          setEnrollments([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -76,6 +59,13 @@ export default function TrainingHoursPage() {
       cancelled = true;
     };
   }, []);
+
+  const report = useMemo(() => trainingHoursReport(enrollments, timeRange), [enrollments, timeRange]);
+  const change =
+    report.previousTotalHours > 0
+      ? Math.round(((report.totalHours - report.previousTotalHours) / report.previousTotalHours) * 100)
+      : null;
+  const fmt = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 1 });
 
   return (
     <div className="p-6 space-y-3">
@@ -92,12 +82,12 @@ export default function TrainingHoursPage() {
           <select
             className="bg-white border border-gray-300 text-gray-700 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5"
             value={timeRange}
-            onChange={(e) => setTimeRange(e.target.value)}
+            onChange={(e) => setTimeRange(e.target.value as TrainingRange)}
           >
             <option>Last 6 Months</option>
             <option>Year to Date</option>
           </select>
-          <button type="button" onClick={() => exportToCsv('training-hours', monthlyHoursData)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
+          <button type="button" onClick={() => exportToCsv('training-hours', report.months)} className="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm transition-colors">
             <Download className="w-4 h-4 mr-2" />
             Export Data
           </button>
@@ -121,23 +111,27 @@ export default function TrainingHoursPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm text-center">
           <h3 className="text-gray-500 text-sm font-medium uppercase">Total Training Hours</h3>
-          <p className="text-3xl font-extrabold text-gray-900 mt-2">1,150</p>
-          <p className="text-xs text-green-600 mt-1">+12% vs last period</p>
+          <p className="text-3xl font-extrabold text-gray-900 mt-2">{fmt(report.totalHours)}</p>
+          <p className="text-xs text-gray-500 mt-1">
+            {change == null ? 'No hours in the previous period' : `${change >= 0 ? '+' : ''}${change}% vs previous period`}
+          </p>
         </div>
         <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm text-center">
           <h3 className="text-gray-500 text-sm font-medium uppercase">Avg Hours / Employee</h3>
-          <p className="text-3xl font-extrabold text-gray-900 mt-2">24.5</p>
-          <p className="text-xs text-green-600 mt-1">Target: 20.0</p>
+          <p className="text-3xl font-extrabold text-gray-900 mt-2">{fmt(report.avgPerEmployee)}</p>
+          <p className="text-xs text-gray-400 mt-1">{report.employees} employees trained</p>
         </div>
         <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm text-center">
           <h3 className="text-gray-500 text-sm font-medium uppercase">Peak Month</h3>
-          <p className="text-3xl font-extrabold text-gray-900 mt-2">June</p>
-          <p className="text-xs text-gray-400 mt-1">325 hours logged</p>
+          <p className="text-3xl font-extrabold text-gray-900 mt-2">{report.peakMonth?.month ?? '—'}</p>
+          <p className="text-xs text-gray-400 mt-1">
+            {report.peakMonth ? `${fmt(report.peakMonth.hours)} hours logged` : 'No hours logged'}
+          </p>
         </div>
         <div className="bg-white p-3 rounded-xl border border-gray-200 shadow-sm text-center">
-          <h3 className="text-gray-500 text-sm font-medium uppercase">Most Popular Type</h3>
-          <p className="text-2xl font-bold text-gray-900 mt-2">Online Courses</p>
-          <p className="text-xs text-gray-400 mt-1">39% of total time</p>
+          <h3 className="text-gray-500 text-sm font-medium uppercase">Most Used Mode</h3>
+          <p className="text-2xl font-bold text-gray-900 mt-2">{report.topMode?.name ?? '—'}</p>
+          <p className="text-xs text-gray-400 mt-1">{report.topMode ? `${report.topMode.share}% of total time` : 'No hours logged'}</p>
         </div>
       </div>
 
@@ -147,7 +141,7 @@ export default function TrainingHoursPage() {
           <h3 className="text-lg font-bold text-gray-900 mb-3">Monthly Training Volume Trend</h3>
           <div className="h-80">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlyHoursData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+              <AreaChart data={report.months} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorTech" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
@@ -166,6 +160,7 @@ export default function TrainingHoursPage() {
                 <Area type="monotone" dataKey="technical" stackId="1" stroke="#8b5cf6" fill="url(#colorTech)" name="Technical Skills" />
                 <Area type="monotone" dataKey="softSkills" stackId="1" stroke="#ec4899" fill="url(#colorSoft)" name="Soft Skills" />
                 <Area type="monotone" dataKey="compliance" stackId="1" stroke="#f59e0b" fill="#f59e0b" name="Compliance" />
+                <Area type="monotone" dataKey="other" stackId="1" stroke="#9ca3af" fill="#d1d5db" name="Other" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -173,19 +168,19 @@ export default function TrainingHoursPage() {
 
         {/* Training Type Breakdown */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-3 flex flex-col items-center justify-center">
-          <h3 className="text-lg font-bold text-gray-900 mb-2 w-full text-left">Hours by Training Type</h3>
+          <h3 className="text-lg font-bold text-gray-900 mb-2 w-full text-left">Hours by Delivery Mode</h3>
           <div className="w-full h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={trainingTypeData}
+                  data={report.byMode}
                   innerRadius={60}
                   outerRadius={80}
                   paddingAngle={5}
                   dataKey="value"
                 >
-                  {trainingTypeData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                  {report.byMode.map((entry, index) => (
+                    <Cell key={entry.name} fill={MODE_COLORS[index % MODE_COLORS.length]} />
                   ))}
                 </Pie>
                 <Tooltip />

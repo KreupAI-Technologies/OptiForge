@@ -14,6 +14,7 @@ import { ProductionOrphanService } from '@/services/production/production-orphan
 import { ProductionAdvancedService as api } from '@/services/production/production-advanced.service';
 import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { toSkillMatrix } from '@/components/industry4/skill-matrix';
+import { dashboardFigures } from '@/components/industry4/dashboard-figures';
 import { operatorFromMemberId, toWorkload } from '@/components/industry4/workload-insights';
 import type { TimeframeType } from '@/components/industry4/WorkloadBalanceCharts';
 import apiClient from '@/lib/api-client';
@@ -156,6 +157,13 @@ export default function HumanCentricPage() {
   const ncrs = useApiList(() => api.getNcrs());
   const stations = useApiList(() => api.getOperatorWorkstations());
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const figures = useMemo(
+    () =>
+      workOrders.loading
+        ? null
+        : dashboardFigures(workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items),
+    [workOrders.loading, workOrders.items, oee.items, maintenance.items, ncrs.items, stations.items],
+  );
   const roleLoading = workOrders.loading || oee.loading || maintenance.loading || ncrs.loading || stations.loading;
   useEffect(() => {
     if (!roleLoading) setLastUpdated(new Date());
@@ -345,7 +353,7 @@ export default function HumanCentricPage() {
   const renderContent = () => {
     switch (currentView) {
       case 'personalized':
-        return <PersonalizedDashboard />;
+        return <PersonalizedDashboard figures={figures} />;
       case 'role-based':
         return (
           <RoleBasedViews
@@ -428,7 +436,7 @@ export default function HumanCentricPage() {
           </>
         );
       default:
-        return <PersonalizedDashboard />;
+        return <PersonalizedDashboard figures={figures} />;
     }
   };
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { uploadPmDocument } from '@/components/project-management/upload-pm-document';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,6 +18,7 @@ export default function UploadRendersPage() {
   const [project, setProject] = useState('');
   const [viewType, setViewType] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
   const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
@@ -45,22 +47,21 @@ export default function UploadRendersPage() {
 
   const handleSubmit = async () => {
     setIsUploading(true);
+    setUploadError(null);
     try {
       const proj = projects.find((p) => p.id === project);
-      await Promise.all(files.map((f) => projectManagementService.createPmDocument({
-        companyId: 'default-company-id',
-        projectId: project,
-        projectName: proj?.name ?? '',
-        documentName: f.name,
-        documentType: 'Render',
-        category: viewType || 'Renders',
-        version: '1.0',
-        fileFormat: f.name.split('.').pop() ?? '',
-        fileSize: `${(f.size / 1024 / 1024).toFixed(2)} MB`,
-        status: 'Pending Approval',
-      } as any)));
+      // One at a time: each document gets its file stored before the next.
+      for (const f of files) {
+        await uploadPmDocument(f, {
+          projectId: project,
+          projectName: proj?.name ?? '',
+          documentType: 'Render',
+          category: viewType || 'Renders',
+        });
+      }
       router.push('/project-management/documents');
-    } catch {
+    } catch (e: any) {
+      setUploadError(e?.response?.data?.message ?? e?.message ?? 'Upload failed');
       setIsUploading(false);
     }
   };
@@ -197,6 +198,9 @@ export default function UploadRendersPage() {
                 </div>
               )}
             </CardContent>
+            {uploadError && (
+              <div className="mx-6 mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{uploadError}</div>
+            )}
             <div className="p-6 border-t bg-gray-50 rounded-b-lg flex justify-end gap-3">
               <Button variant="outline" onClick={() => setFiles([])}>Clear Gallery</Button>
               <Button

@@ -445,7 +445,7 @@ export default function DocumentsPage() {
                 <DropdownMenuLabel>Select Document Type</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/project-management/documents/upload/boq" className="cursor-pointer">
+                  <Link href="/project-management/documents/upload/boq-enhanced" className="cursor-pointer">
                     <FileText className="mr-2 h-4 w-4" />
                     <span>Bill of Quantities (BOQ)</span>
                   </Link>
