@@ -100,6 +100,13 @@ export class StockBalanceController {
     return this.stockBalanceService.getReorderAnalysis(warehouseId);
   }
 
+  @Get(':id/insights')
+  @ApiOperation({ summary: 'Stock balance with its ledger, other locations of the item and movement analytics' })
+  @ApiParam({ name: 'id' })
+  async insights(@Param('id') id: string) {
+    return this.stockBalanceService.insights(id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get stock balance by ID' })
   @ApiParam({ name: 'id' })

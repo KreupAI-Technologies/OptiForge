@@ -15,6 +15,7 @@ import {
 } from '../entities/stock-entry.entity';
 import { LEDGER_OUTBOX_EVENT } from '../../finance/posting/ledger-outbox.entity';
 import { stockPostingDocument } from '../../finance/posting/stock-posting-rules';
+import { LedgerEntryInput, stockLedger } from './stock-ledger';
 
 /** Sources that post their own ledger journal for the stock they bring in. */
 export const LEDGER_POSTED_BY_SOURCE = ['Goods Receipt'];
@@ -131,17 +132,25 @@ export class StockEntryService {
     return entries.map((e) => this.mapToResponseDto(e));
   }
 
-  async getStockLedger(filters?: any): Promise<any> {
-    return {
-      filters,
-      entries: [],
-      summary: {
-        openingBalance: 0,
-        totalIn: 0,
-        totalOut: 0,
-        closingBalance: 0,
+  /** Stock ledger from posted entries; see stock-ledger.ts. */
+  async getStockLedger(filters: { itemId?: string; warehouseId?: string; startDate?: string; endDate?: string } = {}) {
+    for (const d of [filters.startDate, filters.endDate]) {
+      if (d && Number.isNaN(new Date(d).getTime())) {
+        throw new BadRequestException(`Invalid date: ${d}`);
+      }
+    }
+    const entries = await this.prisma.stockEntry.findMany({
+      where: {
+        isPosted: true,
+        ...(filters.itemId ? { lines: { some: { itemId: filters.itemId } } } : {}),
+        ...(filters.endDate ? { postingDate: { lte: new Date(filters.endDate) } } : {}),
       },
-    };
+      include: { lines: true },
+    });
+    return stockLedger(
+      entries.map((e) => ({ ...e, entryType: this.toDisplay(StockEntryType, e.entryType) })) as unknown as LedgerEntryInput[],
+      filters,
+    );
   }
 
   async findOne(id: string): Promise<StockEntryResponseDto> {
