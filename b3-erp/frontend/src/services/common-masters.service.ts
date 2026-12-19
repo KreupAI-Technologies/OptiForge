@@ -706,16 +706,6 @@ class CommonMastersService {
     }
 
     /**
-     * Get all financial accounts
-     */
-    async getAllAccounts(companyId?: string): Promise<Account[]> {
-        const params = new URLSearchParams();
-        if (companyId) params.append('companyId', companyId);
-        const response = await apiClient.get<Account[]>(`/common-masters/accounts?${params.toString()}`);
-        return unwrap(response) || [];
-    }
-
-    /**
      * Get all bank accounts
      */
     async getAllBankAccounts(companyId?: string): Promise<BankAccount[]> {
@@ -988,19 +978,6 @@ class CommonMastersService {
     // ===========================
     // ACCOUNT CRUD
     // ===========================
-    async createAccount(data: Partial<Account> & { accountCode: string; accountName: string; accountType: string; companyId: string }): Promise<Account> {
-        const response = await apiClient.post<Account>('/common-masters/accounts', data);
-        return unwrap(response);
-    }
-
-    async updateAccount(id: string, data: Partial<Account>): Promise<Account> {
-        const response = await apiClient.put<Account>(`/common-masters/accounts/${id}`, data);
-        return unwrap(response);
-    }
-
-    async deleteAccount(id: string): Promise<void> {
-        await apiClient.delete(`/common-masters/accounts/${id}`);
-    }
 
     // ===========================
     // BANK ACCOUNT CRUD

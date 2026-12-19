@@ -1784,8 +1784,8 @@ class ProjectManagementService {
     }
 
     async updateProject(id: string, data: any): Promise<Project> {
-        const response = await apiClient.put<Project>(`/projects/${id}`, data); // or patch
-        return response.data; // Assuming patch is supported or use put
+        const response = await apiClient.patch<Project>(`/projects/${id}`, data);
+        return response.data;
     }
 
     async deleteProject(id: string): Promise<void> {
@@ -1936,7 +1936,7 @@ class ProjectManagementService {
     }
 
     async updateBudget(id: string, data: any): Promise<ProjectBudget> {
-        const response = await apiClient.put<ProjectBudget>(`/project-budgets/${id}`, data);
+        const response = await apiClient.patch<ProjectBudget>(`/project-budgets/${id}`, data);
         return response.data;
     }
 

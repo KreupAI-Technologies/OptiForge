@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Filter, Edit, Trash2, Eye, Calculator, TrendingUp, DollarSign, BookOpen, ChevronRight, ChevronDown, Building, Download, Upload, Grid, List } from 'lucide-react';
-import { commonMastersService, Account } from '@/services/common-masters.service';
+import type { Account } from '@/services/common-masters.service';
 import { FinanceService, AccountType, AccountStatus } from '@/services/finance.service';
 import { RecordDetailsDialog } from '@/components/logistics/RecordDialogs';
 import { exportReport } from '@/lib/report-export';
@@ -18,6 +18,29 @@ const accountSubTypes = {
 const currencies = ['USD', 'EUR', 'GBP', 'CAD'];
 const taxCategories = ['Standard Rate', 'Reduced Rate', 'Zero Rate', 'Exempt', 'Non-taxable'];
 
+const TYPE_KEY: Record<string, string> = {
+  Asset: 'asset', Liability: 'liability', Equity: 'equity', Income: 'revenue', Revenue: 'revenue', Expense: 'expense',
+};
+
+/** A finance chart-of-accounts row as this master screen shows it. */
+export function toMasterAccount(a: any): Account {
+  return {
+    id: String(a.id),
+    accountCode: a.accountCode ?? a.code ?? '',
+    accountName: a.accountName ?? a.name ?? '',
+    parentId: a.parentAccountId ?? a.parentId ?? undefined,
+    level: Number(a.level ?? 0),
+    accountType: TYPE_KEY[a.accountType ?? a.type] ?? String(a.accountType ?? a.type ?? '').toLowerCase(),
+    accountSubType: a.accountSubType ?? undefined,
+    status: (a.isActive ?? (a.status ? String(a.status).toUpperCase() === 'ACTIVE' : true)) ? 'active' : 'inactive',
+    description: a.description ?? undefined,
+    isControlAccount: a.allowPosting === false,
+    allowPosting: a.allowPosting !== false,
+    currency: a.currency ?? 'INR',
+    balanceInfo: { currentBalance: Number(a.currentBalance ?? 0) },
+  };
+}
+
 export default function ChartOfAccountsMaster() {
   const [viewingRecord, setViewingRecord] = useState<Record<string, unknown> | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
@@ -30,8 +53,10 @@ export default function ChartOfAccountsMaster() {
   const fetchAccounts = async () => {
     try {
       setLoading(true);
-      const data = await commonMastersService.getAllAccounts();
-      setAccounts(data);
+      // The ledger's own chart (finance/chart-of-accounts): the one postings use
+      // and the one the edit/delete calls below change.
+      const raw = (await FinanceService.getChartOfAccounts()) as any[];
+      setAccounts((raw ?? []).map(toMasterAccount));
     } catch (error) {
       console.error('Failed to fetch accounts:', error);
     } finally {
