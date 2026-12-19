@@ -4,7 +4,7 @@ import { RequestContext } from '../logging/request-context';
 import { TenantContext } from '../tenancy/tenant-context';
 import { AuditAction, AuditEvent } from './audit-event.entity';
 
-const SENSITIVE =
+export const SENSITIVE =
   /pass(word)?|secret|token|hash|salt|mfa|otp|totp|recovery|api[-_]?key|private[-_]?key/i;
 const MAX_STRING = 2000;
 const SKIP_TABLES = new Set(['audit_events', 'typeorm_migrations']);

@@ -1176,10 +1176,24 @@ class ItAdminServiceClass {
     });
   }
 
-  async restoreBackupRecord(id: string): Promise<BackupRecordDto> {
-    return request<BackupRecordDto>(`/it-admin/backup-records/${id}/restore`, {
-      method: 'POST',
-    });
+  /**
+   * Downloads every row the signed-in company owns as newline-delimited JSON
+   * (credential columns masked). Returns the file and its suggested name.
+   */
+  async downloadCompanyExport(): Promise<{ blob: Blob; filename: string }> {
+    const res = await fetch(`${API_BASE_URL}/it-admin/company-export`, { credentials: 'include' });
+    if (!res.ok) {
+      let message = `Export failed (${res.status})`;
+      try {
+        message = (await res.json())?.message ?? message;
+      } catch {
+        /* not JSON */
+      }
+      throw new Error(message);
+    }
+    const disposition = res.headers.get('Content-Disposition') ?? '';
+    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'company-export.ndjson';
+    return { blob: await res.blob(), filename };
   }
 
   async pauseImport(id: string): Promise<BackupRecordDto> {

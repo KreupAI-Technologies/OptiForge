@@ -66,123 +66,10 @@ const ComplianceAuditPage = () => {
     setToast({ message, type });
   };
 
-  const [requirements, setRequirements] = useState<ComplianceRequirement[]>([
-    {
-      id: '1',
-      category: 'GDPR',
-      requirement: 'Data Protection',
-      description: 'Ensure personal data is processed securely and in compliance with GDPR',
-      status: 'Compliant',
-      compliance: 95,
-      lastChecked: '2025-10-20',
-      nextReview: '2025-11-20',
-      owner: 'Rajesh Kumar',
-      priority: 'High',
-      controls: 12,
-      violations: 0,
-    },
-    {
-      id: '2',
-      category: 'GDPR',
-      requirement: 'Right to Access',
-      description: 'Users can request access to their personal data',
-      status: 'Compliant',
-      compliance: 100,
-      lastChecked: '2025-10-18',
-      nextReview: '2025-11-18',
-      owner: 'Priya Sharma',
-      priority: 'High',
-      controls: 8,
-      violations: 0,
-    },
-    {
-      id: '3',
-      category: 'SOC 2',
-      requirement: 'Access Control',
-      description: 'Implement proper access control mechanisms',
-      status: 'Partially Compliant',
-      compliance: 78,
-      lastChecked: '2025-10-19',
-      nextReview: '2025-11-19',
-      owner: 'Vikram Singh',
-      priority: 'Critical',
-      controls: 15,
-      violations: 3,
-    },
-    {
-      id: '4',
-      category: 'SOC 2',
-      requirement: 'Encryption',
-      description: 'Encrypt sensitive data at rest and in transit',
-      status: 'Compliant',
-      compliance: 92,
-      lastChecked: '2025-10-21',
-      nextReview: '2025-11-21',
-      owner: 'Sneha Reddy',
-      priority: 'High',
-      controls: 10,
-      violations: 1,
-    },
-    {
-      id: '5',
-      category: 'ISO 27001',
-      requirement: 'Security Policy',
-      description: 'Maintain comprehensive information security policies',
-      status: 'Compliant',
-      compliance: 88,
-      lastChecked: '2025-10-15',
-      nextReview: '2025-11-15',
-      owner: 'Rajesh Kumar',
-      priority: 'High',
-      controls: 18,
-      violations: 0,
-    },
-    {
-      id: '6',
-      category: 'ISO 27001',
-      requirement: 'Incident Response',
-      description: 'Have documented incident response procedures',
-      status: 'Non-Compliant',
-      compliance: 45,
-      lastChecked: '2025-10-10',
-      nextReview: '2025-11-10',
-      owner: 'Anjali Desai',
-      priority: 'Critical',
-      controls: 8,
-      violations: 5,
-    },
-    {
-      id: '7',
-      category: 'PCI DSS',
-      requirement: 'Payment Security',
-      description: 'Secure payment card information',
-      status: 'Compliant',
-      compliance: 96,
-      lastChecked: '2025-10-21',
-      nextReview: '2025-11-21',
-      owner: 'Vikram Singh',
-      priority: 'Critical',
-      controls: 20,
-      violations: 0,
-    },
-    {
-      id: '8',
-      category: 'HIPAA',
-      requirement: 'Data Privacy',
-      description: 'Protect health information privacy',
-      status: 'Partially Compliant',
-      compliance: 72,
-      lastChecked: '2025-10-17',
-      nextReview: '2025-11-17',
-      owner: 'Deepika Rao',
-      priority: 'High',
-      controls: 14,
-      violations: 2,
-    },
-  ]);
+  const [requirements, setRequirements] = useState<ComplianceRequirement[]>([]);
+  const [requirementsError, setRequirementsError] = useState<string | null>(null);
 
-  // Load the compliance requirements catalog from the backend. The hardcoded
-  // array above serves as the initial value until the fetch resolves.
+  // Load the compliance requirements catalog from the backend.
   useEffect(() => {
     let cancelled = false;
     ItAdminService.getComplianceRequirements()
@@ -207,8 +94,8 @@ const ComplianceAuditPage = () => {
           })),
         );
       })
-      .catch(() => {
-        // keep the fallback catalog on error
+      .catch((e) => {
+        if (!cancelled) setRequirementsError(e instanceof Error ? e.message : 'Failed to load compliance requirements');
       });
     return () => {
       cancelled = true;
@@ -416,6 +303,10 @@ const ComplianceAuditPage = () => {
             </button>
           </div>
         </div>
+
+      {requirementsError && (
+        <div className="mx-3 mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{requirementsError}</div>
+      )}
 
       {/* Statistics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-7 gap-2">
