@@ -61,6 +61,27 @@ export class LeaveEncashment {
   @Column({ type: 'varchar', default: 'pending' })
   status: string;
 
+  /** hr_leave_types row the days come from. */
+  @Column({ type: 'varchar', length: 36, nullable: true })
+  leaveTypeId: string | null;
+
+  /** hr_leave_balances.year the days are taken from. */
+  @Column({ type: 'int', nullable: true })
+  balanceYear: number | null;
+
+  @Column({ type: 'text', nullable: true })
+  rejectionReason: string | null;
+
+  @Column({ type: 'varchar', nullable: true })
+  createdBy: string | null;
+
+  /** Approval levels already given under the matching encashment rule. */
+  @Column({ type: 'int', default: 0 })
+  approvalLevel: number;
+
+  @Column({ type: 'jsonb', nullable: true })
+  approvalTrail: { level: number; role: string | null; by: string; at: string }[] | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

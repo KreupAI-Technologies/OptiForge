@@ -113,9 +113,6 @@ export class HrPagesService {
   static leaveTypes<T = any[]>(): Promise<T> {
     return request<T>('/hr/leave-types');
   }
-  static leaveEncashments<T = any[]>(): Promise<T> {
-    return request<T>('/hr/leave-encashments');
-  }
 
   // ---- Training ----------------------------------------------------------
   static trainingPrograms<T = any[]>(): Promise<T> {

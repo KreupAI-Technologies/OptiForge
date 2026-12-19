@@ -117,3 +117,35 @@ export function ruleProblems(rule: Partial<PolicyRule>): string[] {
   if (!orderedLevels(rule as PolicyRule).length) out.push('Add at least one approval level with a role');
   return out;
 }
+
+export interface ApprovalTrailEntry {
+  level: number;
+  role: string | null;
+  by: string;
+  at: string;
+}
+
+/**
+ * The next approval on a record that has `done` levels approved under
+ * `levels` (empty = one approval by anyone). Returns the level to approve
+ * (null when no rule applies), whether it completes the approval, and the
+ * reason this user can't approve it, if any (apart from the role check,
+ * which needs the database).
+ */
+export function nextApproval(
+  levels: ExpenseApprovalLevel[],
+  trail: ApprovalTrailEntry[],
+  done: number,
+  who: string,
+): { level: ExpenseApprovalLevel | null; final: boolean; refusal?: string } {
+  const level = levels[done] ?? null;
+  if (!level) return { level: null, final: true };
+  if (trail.some((t) => t.by === who)) {
+    return {
+      level,
+      final: done + 1 >= levels.length,
+      refusal: 'You already approved an earlier level; another approver must take this level',
+    };
+  }
+  return { level, final: done + 1 >= levels.length };
+}
