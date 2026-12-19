@@ -1,3 +1,7 @@
+import { PmTechnicalPlan } from './entities/pm-technical-plan.entity';
+import { PmAccessoryItem } from './entities/pm-accessory-item.entity';
+import { TechnicalPlanService } from './services/technical-plan.service';
+import { TechnicalPlanController } from './controllers/technical-plan.controller';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProjectService } from './project.service';
@@ -272,6 +276,8 @@ import { FieldAttendanceService } from './services/field-attendance.service';
 @Module({
     imports: [TypeOrmModule.forFeature([
         Project,
+        PmTechnicalPlan,
+        PmAccessoryItem,
         ProjectSpareRequest,
         ExpenseClaim,
         Attendance,
@@ -372,6 +378,7 @@ import { FieldAttendanceService } from './services/field-attendance.service';
         PmProjectCategoryEntity
     ]), NotificationsModule, AttachmentsModule],
     controllers: [
+        TechnicalPlanController,
         ProjectController,
         MobileController,
         ProjectFinancialsController,
@@ -446,6 +453,7 @@ import { FieldAttendanceService } from './services/field-attendance.service';
         PmProjectCategoriesController
     ],
     providers: [
+        TechnicalPlanService,
         FieldAttendanceService,
         ProjectService,
         ProjectFinancialsService,

@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from '@/hooks/use-toast';
-import { projectManagementService, Project, TechnicalDrawingTimeline } from '@/services/ProjectManagementService';
+import { projectManagementService, Project } from '@/services/ProjectManagementService';
 
 export default function DrawingTimelinePage() {
   const router = useRouter();
@@ -77,7 +77,7 @@ export default function DrawingTimelinePage() {
         setStartDate(tData.startDate);
         setEstimatedDays(tData.estimatedDays);
         setCompletionDate(tData.completionDate);
-        setIsConfirmed(tData.isConfirmed);
+        setIsConfirmed(true);
       } else {
         setIsConfirmed(false);
         // Default values already set
@@ -102,18 +102,17 @@ export default function DrawingTimelinePage() {
 
     const resCount = parseInt(resources || '1');
     const resourceFactor = 2 / (resCount > 0 ? resCount : 1); // Base 2 designers
-    const totalDays = Math.ceil(baseDays * resourceFactor);
+    const totalDays = Math.max(1, Math.ceil(baseDays * resourceFactor));
 
     setEstimatedDays(totalDays);
 
-    const start = new Date(startDate);
-    const end = new Date(start);
+    // Same rule as the server: working days (Mon-Fri) counted in UTC days.
+    const [y, m, d] = startDate.split('-').map(Number);
+    const end = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
     let daysAdded = 0;
-
-    // Add working days only (skip weekends)
     while (daysAdded < totalDays) {
-      end.setDate(end.getDate() + 1);
-      if (end.getDay() !== 0 && end.getDay() !== 6) {
+      end.setUTCDate(end.getUTCDate() + 1);
+      if (end.getUTCDay() !== 0 && end.getUTCDay() !== 6) {
         daysAdded++;
       }
     }
@@ -123,32 +122,28 @@ export default function DrawingTimelinePage() {
 
   const handleConfirm = async () => {
     try {
-      const timelineData: TechnicalDrawingTimeline = {
-        projectId: projectId!,
+      // The server computes the dates (working days) and schedules the
+      // "Production drawings" task on the project.
+      const saved = await projectManagementService.confirmDrawingTimeline(projectId!, {
         complexity,
-        resources: parseInt(resources),
+        resources: parseInt(resources) || 1,
         startDate,
-        estimatedDays,
-        completionDate,
-        isConfirmed: true,
-      };
-
-      await projectManagementService.updateDrawingTimeline(timelineData);
+      });
+      if (saved) {
+        setEstimatedDays(saved.estimatedDays);
+        setCompletionDate(saved.completionDate);
+      }
       setIsConfirmed(true);
 
       toast({
         title: "Timeline Confirmed",
-        description: `Drawing schedule for ${selectedProject?.name} set to end on ${completionDate}`,
+        description: `Drawing schedule for ${selectedProject?.name} set to end on ${saved?.completionDate ?? completionDate}; the task is on the project schedule.`,
       });
-
-      setTimeout(() => {
-        router.push('/project-management/technical/drawings');
-      }, 2000);
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to save timeline confirmation.",
+        description: error instanceof Error ? error.message : "Failed to save timeline confirmation.",
       });
     }
   };

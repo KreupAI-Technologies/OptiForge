@@ -9,8 +9,8 @@ export class BriefingsController {
   constructor(private readonly service: BriefingsService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyOr(companyId, 'default'), status);
+  findAll(@Query('companyId') companyId?: string, @Query('status') status?: string, @Query('projectId') projectId?: string) {
+    return this.service.findAll(companyOr(companyId, 'default'), status, projectId || undefined);
   }
 
   @Get(':id')
