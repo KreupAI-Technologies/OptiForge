@@ -68,6 +68,10 @@ const InventoryWarehousePage = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [warehouses, setWarehouses] = useState<Warehouse[]>([])
+  const [actionError, setActionError] = useState<string | null>(null)
+  const errText = (err: unknown, fallback: string) =>
+    ((err as any)?.response?.data?.message && [].concat((err as any).response.data.message).join('; ')) ||
+    (err instanceof Error ? err.message : fallback)
 
   // Fetch warehouses on mount
   useEffect(() => {
@@ -83,6 +87,13 @@ const InventoryWarehousePage = () => {
         warehouseService.getCapacityUtilization()
       ])
 
+      // Stock held per warehouse (items with a balance, stock value)
+      const summaries = await Promise.all(
+        warehouseData.map((wh) => warehouseService.getWarehouseStockSummary(wh.id).catch(() => null)),
+      )
+      const summaryMap = new Map<string, any>()
+      summaries.forEach((sm: any) => sm && summaryMap.set(sm.warehouseId, sm))
+
       // Create a map for quick capacity lookup
       const capacityMap = new Map<string, CapacityUtilization>()
       capacityData.forEach(cap => capacityMap.set(cap.warehouseId, cap))
@@ -91,34 +102,39 @@ const InventoryWarehousePage = () => {
       const mappedWarehouses: Warehouse[] = warehouseData.map(wh => {
         const capacity = capacityMap.get(wh.id)
         const typeMapping: Record<string, 'main' | 'regional' | 'factory' | 'distribution'> = {
-          [WarehouseType.FINISHED_GOODS]: 'main',
-          [WarehouseType.RAW_MATERIAL]: 'factory',
-          [WarehouseType.WIP]: 'factory',
-          [WarehouseType.SPARE_PARTS]: 'distribution',
-          [WarehouseType.GENERAL]: 'regional',
-          [WarehouseType.COLD_STORAGE]: 'distribution',
+          [WarehouseType.MAIN]: 'main',
+          [WarehouseType.BRANCH]: 'regional',
+          [WarehouseType.TRANSIT]: 'distribution',
+          [WarehouseType.VENDOR]: 'distribution',
+          [WarehouseType.CUSTOMER]: 'distribution',
+          [WarehouseType.QUARANTINE]: 'factory',
+          [WarehouseType.SCRAP]: 'factory',
         }
         const statusMapping: Record<string, 'active' | 'inactive' | 'maintenance'> = {
           [WarehouseStatus.ACTIVE]: 'active',
           [WarehouseStatus.INACTIVE]: 'inactive',
+          [WarehouseStatus.CLOSED]: 'inactive',
           [WarehouseStatus.MAINTENANCE]: 'maintenance',
         }
+        const summary = summaryMap.get(wh.id)
 
         return {
           id: wh.id,
           warehouseId: wh.code,
           name: wh.name,
-          location: `${wh.address.street}, ${wh.address.city}`,
+          location: [wh.address.street, wh.address.city].filter(Boolean).join(', ') || '—',
           type: typeMapping[wh.type] || 'regional',
           capacity: wh.totalCapacity,
-          currentStockValue: Math.round(wh.usedCapacity * 100), // Placeholder value
-          utilizationPercent: capacity ? Math.round(capacity.utilizationPercentage) : Math.round((wh.usedCapacity / wh.totalCapacity) * 100),
+          currentStockValue: Number(summary?.totalValue ?? 0),
+          utilizationPercent: capacity
+            ? Math.round(capacity.utilizationPercentage)
+            : wh.totalCapacity > 0 ? Math.round((wh.usedCapacity / wh.totalCapacity) * 100) : 0,
           manager: wh.managerName || wh.contactPerson || 'Unassigned',
           status: statusMapping[wh.status] || 'inactive',
           address: wh.address.street,
           contactNumber: wh.contactPhone || '',
-          establishedDate: wh.createdAt.split('T')[0],
-          totalItems: Math.round(wh.usedCapacity / 10), // Placeholder
+          establishedDate: wh.createdAt ? wh.createdAt.slice(0, 10) : '',
+          totalItems: Number(summary?.totalItems ?? 0),
           city: wh.address.city
         }
       })
@@ -264,16 +280,16 @@ const InventoryWarehousePage = () => {
   const handleCreateWarehouse = async (data: WarehouseData) => {
     try {
       const typeMapping: Record<string, WarehouseType> = {
-        'main': WarehouseType.FINISHED_GOODS,
-        'production': WarehouseType.WIP,
-        'distribution': WarehouseType.SPARE_PARTS,
-        'regional': WarehouseType.GENERAL,
+        'main': WarehouseType.MAIN,
+        'production': WarehouseType.BRANCH,
+        'distribution': WarehouseType.TRANSIT,
+        'regional': WarehouseType.BRANCH,
       }
 
       await warehouseService.createWarehouse({
         code: data.warehouseId,
         name: data.warehouseName,
-        type: typeMapping[data.warehouseType] || WarehouseType.GENERAL,
+        type: typeMapping[data.warehouseType] || WarehouseType.BRANCH,
         address: {
           street: data.location.address,
           city: data.location.city,
@@ -292,8 +308,7 @@ const InventoryWarehousePage = () => {
       await fetchWarehouses()
       setIsCreateWarehouseOpen(false)
     } catch (err) {
-      console.error('Failed to create warehouse:', err)
-      // Could show a toast or error message here
+      setActionError(errText(err, 'Failed to create the warehouse'))
     }
   }
 
@@ -311,15 +326,15 @@ const InventoryWarehousePage = () => {
     if (!matched?.id) return
     try {
       const typeMapping: Record<string, WarehouseType> = {
-        'main': WarehouseType.FINISHED_GOODS,
-        'production': WarehouseType.WIP,
-        'distribution': WarehouseType.SPARE_PARTS,
-        'regional': WarehouseType.GENERAL,
+        'main': WarehouseType.MAIN,
+        'production': WarehouseType.BRANCH,
+        'distribution': WarehouseType.TRANSIT,
+        'regional': WarehouseType.BRANCH,
       }
       await warehouseService.updateWarehouse(matched.id, {
         code: selectedWarehouse.warehouseCode,
         name: selectedWarehouse.warehouseName,
-        type: typeMapping[selectedWarehouse.warehouseType] || WarehouseType.GENERAL,
+        type: typeMapping[selectedWarehouse.warehouseType] || WarehouseType.BRANCH,
         address: {
           street: selectedWarehouse.location?.address,
           city: selectedWarehouse.location?.city,
@@ -336,7 +351,7 @@ const InventoryWarehousePage = () => {
       await fetchWarehouses()
       setIsViewWarehouseOpen(false)
     } catch (err) {
-      console.error('Failed to update warehouse:', err)
+      setActionError(errText(err, 'Failed to update the warehouse'))
     }
   }
 
@@ -377,7 +392,7 @@ const InventoryWarehousePage = () => {
       setSelectedWarehouseIdForZone('')
       await fetchWarehouses()
     } catch (err) {
-      console.error('Failed to create zone:', err)
+      setActionError(errText(err, 'Failed to create the zone'))
     }
   }
 
@@ -411,6 +426,12 @@ const InventoryWarehousePage = () => {
   return (
     <div className="w-full min-h-screen px-3 py-2">
       <div className="w-full h-full space-y-3">
+        {actionError && (
+          <div className="flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <span>{actionError}</span>
+            <button onClick={() => setActionError(null)} className="text-red-500 hover:text-red-700">✕</button>
+          </div>
+        )}
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
           {stats.map((stat, index) => {

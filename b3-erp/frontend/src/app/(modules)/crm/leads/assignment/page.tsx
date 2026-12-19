@@ -182,7 +182,7 @@ export default function LeadAssignmentPage() {
             activeLeads: mine.filter((l) => l.status !== 'won' && l.status !== 'lost').length,
             closedDeals: won,
             conversionRate: mine.length ? parseFloat(((won / mine.length) * 100).toFixed(1)) : 0,
-            status: u.status === 'active' ? 'active' : 'busy',
+            status: u.status === UserStatus.ACTIVE ? 'active' : 'busy',
           };
         });
         setSalesReps(mappedReps);
