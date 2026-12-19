@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Users, Award, BarChart3, GitBranch, FileText, Gavel, FileSignature, Rocket, Send, Trophy } from 'lucide-react'
+import { Users, Award, BarChart3, GitBranch, FileText, FileSignature, Rocket, Send, Trophy } from 'lucide-react'
 
 import {
   VendorCollaboration,
@@ -9,16 +9,16 @@ import {
   BidComparison,
   ApprovalWorkflow,
   AuditTrail,
-  SourcingIntegration,
   ContractGeneration
 } from '@/components/rfq'
+import type { RfqTabProps } from '@/components/rfq'
 import { procurementRFQService, ProcurementRFQ } from '@/services/procurement-rfq.service'
 
 interface Tab {
   id: string
   label: string
   icon: React.ElementType
-  component: React.ComponentType
+  component: React.ComponentType<RfqTabProps>
 }
 
 export default function RFQAdvancedFeatures() {
@@ -29,6 +29,7 @@ export default function RFQAdvancedFeatures() {
   const [rfqLoading, setRfqLoading] = useState(true)
   const [rfqError, setRfqError] = useState<string | null>(null)
 
+  const [reloadTick, setReloadTick] = useState(0)
   useEffect(() => {
     let active = true
     setRfqLoading(true)
@@ -47,7 +48,7 @@ export default function RFQAdvancedFeatures() {
     return () => {
       active = false
     }
-  }, [])
+  }, [reloadTick])
 
   const rfqStats = {
     total: rfqs.length,
@@ -60,9 +61,8 @@ export default function RFQAdvancedFeatures() {
     { id: 'collaboration', label: 'Vendor Collaboration', icon: Users, component: VendorCollaboration },
     { id: 'scoring', label: 'Response Scoring', icon: Award, component: ResponseScoring },
     { id: 'comparison', label: 'Bid Comparison', icon: BarChart3, component: BidComparison },
-    { id: 'approval', label: 'Approval Workflow', icon: GitBranch, component: ApprovalWorkflow },
-    { id: 'audit', label: 'Audit Trail', icon: FileText, component: AuditTrail },
-    { id: 'sourcing', label: 'Sourcing Integration', icon: Gavel, component: SourcingIntegration },
+    { id: 'approval', label: 'Pipeline & Awards', icon: GitBranch, component: ApprovalWorkflow },
+    { id: 'audit', label: 'History', icon: FileText, component: AuditTrail },
     { id: 'contract', label: 'Contract Generation', icon: FileSignature, component: ContractGeneration }
   ]
 
@@ -160,12 +160,14 @@ export default function RFQAdvancedFeatures() {
         </div>
 
         <div className="p-6">
-          <ActiveComponent />
+          {rfqLoading ? null : rfqError ? null : (
+            <ActiveComponent rfqs={rfqs} reload={() => setReloadTick((t) => t + 1)} />
+          )}
         </div>
 
         <div className="bg-white shadow-lg p-3 text-center">
           <p className="text-sm text-gray-600">
-            RFQ Advanced Features • Vendor portals, weighted scoring, bid analytics, multi-level approvals, audit logging, sourcing events, and contract automation
+            RFQ Advanced Features • Vendor portals, weighted scoring, bid analytics, awards, RFQ history, and contract generation
           </p>
         </div>
       </div>
