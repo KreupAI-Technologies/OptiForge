@@ -22,7 +22,8 @@ import {
     Loader2,
 } from 'lucide-react';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
-import { LogisticsService, DeliveryCoordinationDto } from '@/services/logistics.service';
+import { LogisticsService, DeliveryCoordinationDto, type NotificationLogDto, type NotifyRecipientDto } from '@/services/logistics.service';
+import ProjectNotifyPanel from '@/components/logistics/ProjectNotifyPanel';
 
 interface ProjectInfo {
     id: string;
@@ -48,14 +49,6 @@ async function resolveCoordination(
     });
 }
 
-interface NotificationRecipient {
-    id: string;
-    name: string;
-    role: string;
-    phone: string;
-    email: string;
-    selected: boolean;
-}
 
 export default function TransporterNotificationPage() {
     const router = useRouter();
@@ -69,15 +62,10 @@ export default function TransporterNotificationPage() {
     const [isLoadingProjects, setIsLoadingProjects] = useState(true);
 
     // Page data state
-    const [recipients, setRecipients] = useState<NotificationRecipient[]>([
-        { id: '1', name: 'TCI Express - Dispatch Coordinator', role: 'Transporter', phone: '+91 98765 11111', email: 'dispatch@tciexpress.com', selected: true },
-        { id: '2', name: 'Driver: Ramesh Kumar', role: 'Assigned Driver', phone: '+91 98765 22222', email: 'ramesh.driver@tci.com', selected: true },
-        { id: '3', name: 'Logistics Manager', role: 'Internal', phone: '+91 98765 33333', email: 'logistics@b3macbis.com', selected: true },
-    ]);
 
     const [notificationSent, setNotificationSent] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [submitting, setSubmitting] = useState(false);
+    const [coordination, setCoordination] = useState<DeliveryCoordinationDto | null>(null);
 
     useEffect(() => {
         loadProjects();
@@ -125,53 +113,29 @@ export default function TransporterNotificationPage() {
         p.clientName.toLowerCase().includes(projectSearch.toLowerCase())
     );
 
-    const handleToggleRecipient = (id: string) => {
-        setRecipients(recipients.map(r =>
-            r.id === id ? { ...r, selected: !r.selected } : r
-        ));
-    };
-
-    const handleSendNotification = async () => {
-        if (!selectedProject || submitting) return;
-        const selectedCount = recipients.filter(r => r.selected).length;
-        const transporter = recipients.find(r => r.role === 'Transporter')?.name;
-        setSubmitting(true);
-        try {
-            const coordination = await resolveCoordination(selectedProject, {
-                transporter,
-            });
-            const selectedRecipients = recipients.filter(r => r.selected);
-            await LogisticsService.notify({
-                audience: 'transporter',
-                channel: 'email',
-                projectId: selectedProject.id,
-                woNumber: selectedProject.projectCode || selectedProject.id,
-                coordinationId: coordination.id,
-                subject: `Pickup Request - ${selectedProject.name}`,
-                message: `Please arrange pickup for ${selectedProject.name} (${selectedProject.clientName}). Please confirm receipt and provide driver details.`,
-                recipients: selectedRecipients.map(r => ({ name: r.name, role: r.role, phone: r.phone, email: r.email })),
-            });
-            await LogisticsService.updateDeliveryCoordination(coordination.id, {
-                transporterNotified: true,
-                ...(transporter ? { transporter } : {}),
-                status: 'Transporter Notified',
-            });
-            setNotificationSent(true);
-            toast({
-                title: 'Transporter Notified',
-                description: `Pickup coordination marked as notified for ${selectedCount} recipient(s)`,
-                variant: 'success',
-            });
-        } catch (err) {
-            console.error('Error notifying transporter:', err);
-            toast({
-                title: 'Failed to Notify',
-                description: err instanceof Error ? err.message : 'Could not update transporter notification',
-                variant: 'destructive',
-            });
-        } finally {
-            setSubmitting(false);
+    // The delivery coordination of the selected project, if one exists yet.
+    useEffect(() => {
+        if (!selectedProject) {
+            setCoordination(null);
+            return;
         }
+        const woNumber = selectedProject.projectCode || selectedProject.id;
+        LogisticsService.getDeliveryCoordinations()
+            .then((list) => setCoordination(list.find((c) => c.woNumber === woNumber) ?? null))
+            .catch(() => setCoordination(null));
+    }, [selectedProject]);
+
+    const handleSent = async (_log: NotificationLogDto, recipients: NotifyRecipientDto[]) => {
+        if (!selectedProject) return;
+        const record = coordination ?? (await resolveCoordination(selectedProject));
+        const updated = await LogisticsService.updateDeliveryCoordination(record.id, {
+            transporterNotified: true,
+            status: 'Transporter Notified',
+            ...(recipients.find((r) => r.role === 'Transporter') ? { transporter: recipients.find((r) => r.role === 'Transporter')!.name } : {}),
+        });
+        setCoordination(updated ?? record);
+        setNotificationSent(true);
+        toast({ title: 'Transporter Notified', description: `Email sent to ${recipients.length} recipient(s)`, variant: 'success' });
     };
 
     // Project Selection View
@@ -274,132 +238,12 @@ export default function TransporterNotificationPage() {
                 </div>
             </div>
 
-            {/* Shipment Summary */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Shipment Details</CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    <div>
-                        <div className="text-sm text-muted-foreground">Order Number</div>
-                        <div className="font-medium">ORD-KT-345</div>
-                    </div>
-                    <div>
-                        <div className="text-sm text-muted-foreground">Destination</div>
-                        <div className="font-medium">Bangalore, KA</div>
-                    </div>
-                    <div>
-                        <div className="text-sm text-muted-foreground">Pickup Date</div>
-                        <div className="font-medium">Dec 18, 2024</div>
-                    </div>
-                    <div>
-                        <div className="text-sm text-muted-foreground">Total Weight</div>
-                        <div className="font-medium">475 kg</div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Recipients */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Select Recipients</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-3">
-                        {recipients.map((recipient) => (
-                            <div
-                                key={recipient.id}
-                                className={`p-4 rounded-lg border cursor-pointer hover:bg-muted/50 ${recipient.selected ? 'border-orange-600 bg-orange-50' : ''
-                                    }`}
-                                onClick={() => handleToggleRecipient(recipient.id)}
-                            >
-                                <div className="flex items-start justify-between">
-                                    <div className="flex items-start gap-3">
-                                        <input
-                                            type="checkbox"
-                                            checked={recipient.selected}
-                                            onChange={() => handleToggleRecipient(recipient.id)}
-                                            className="h-5 w-5 rounded border-gray-300 text-orange-600 focus:ring-orange-500 mt-1"
-                                        />
-                                        <div>
-                                            <div className="font-medium">{recipient.name}</div>
-                                            <Badge variant="outline" className="mt-1">{recipient.role}</Badge>
-                                            <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-                                                <div className="flex items-center gap-2">
-                                                    <MessageSquare className="h-3 w-3" />
-                                                    {recipient.phone}
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <Mail className="h-3 w-3" />
-                                                    {recipient.email}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Notification Content Preview */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Notification Preview</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="p-4 bg-muted/30 rounded-lg space-y-2">
-                        <div className="font-medium">Subject: Pickup Request - {selectedProject.name}</div>
-                        <div className="text-sm text-muted-foreground whitespace-pre-line">
-                            {`Dear Transporter,
-
-Please arrange pickup for the following shipment:
-
-Project: ${selectedProject.name}
-Customer: ${selectedProject.clientName}
-Pickup Date: Dec 18, 2024
-Pickup Time: 9:00 AM - 11:00 AM
-
-Shipment Details:
-- Total Packages: 18
-- Total Weight: 475 kg
-- Package Type: Wooden Crates & Boxes
-
-Please confirm receipt and provide driver details.
-
-Regards,
-Logistics Team - B3 MACBIS`}
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-2">
-                {!notificationSent ? (
-                    <Button
-                        onClick={handleSendNotification}
-                        disabled={recipients.filter(r => r.selected).length === 0 || submitting}
-                        size="lg"
-                    >
-                        {submitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                        Send Notification ({recipients.filter(r => r.selected).length} recipient{recipients.filter(r => r.selected).length !== 1 ? 's' : ''})
-                    </Button>
-                ) : (
-                    <Card className="flex-1 border-l-4 border-l-green-500 bg-green-50">
-                        <CardContent className="pt-6 flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-green-600">
-                                <CheckCircle2 className="h-5 w-5" />
-                                <span className="font-medium">Notifications sent successfully</span>
-                            </div>
-                            <Button onClick={() => router.push('/logistics/loading')}>
-                                Continue to Loading <ArrowRight className="ml-2 h-4 w-4" />
-                            </Button>
-                        </CardContent>
-                    </Card>
-                )}
-            </div>
+            <ProjectNotifyPanel
+                project={selectedProject}
+                audience="transporter"
+                coordination={coordination}
+                onSent={handleSent}
+            />
         </div>
     );
 }

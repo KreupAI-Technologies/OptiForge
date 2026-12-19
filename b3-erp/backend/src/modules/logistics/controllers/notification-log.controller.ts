@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Post, Body, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiQuery } from '@nestjs/swagger';
 import {
   NotificationLogService,
@@ -14,10 +14,24 @@ export class NotificationLogController {
   @Post('notify')
   @ApiOperation({
     summary:
-      'Record a logistics notification (site / transporter). Persists the record only; no external provider is called.',
+      'Email a logistics notification (site / transporter) and log the outcome per recipient.',
   })
   async notify(@Body() body: NotifyRequest): Promise<NotificationLog> {
     return this.service.notify(body);
+  }
+
+  @Get('recipients')
+  @ApiOperation({ summary: "Who can be told about a project's delivery (carriers, drivers, installers, site contact)" })
+  @ApiQuery({ name: 'projectId', required: true })
+  @ApiQuery({ name: 'audience', required: true, enum: ['transporter', 'site'] })
+  @ApiQuery({ name: 'woNumber', required: false })
+  async recipients(
+    @Query('projectId') projectId: string,
+    @Query('audience') audience: string,
+    @Query('woNumber') woNumber?: string,
+  ) {
+    if (!projectId) throw new BadRequestException('projectId is required');
+    return this.service.recipients(projectId, audience, woNumber);
   }
 
   @Get()
