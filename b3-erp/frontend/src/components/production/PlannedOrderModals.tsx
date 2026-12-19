@@ -43,13 +43,6 @@ interface ApprovalData {
   termsAccepted: boolean
 }
 
-interface ConvertToPOData {
-  poNumber: string
-  expectedDeliveryDate: string
-  termsAndConditions: string
-  vendorConfirmation: boolean
-}
-
 // Create Planned Order Modal
 interface CreatePlannedOrderModalProps {
   isOpen: boolean
@@ -762,230 +755,84 @@ interface ConvertToPOModalProps {
   isOpen: boolean
   onClose: () => void
   order: PlannedOrder | null
-  onConvert: (data: ConvertToPOData) => void
+  /** Releases the order; resolves when the document is created. */
+  onConvert: () => Promise<void>
 }
 
+/**
+ * Release a planned order: a buy order becomes a purchase requisition, a make
+ * order a draft work order. Numbers, vendor and prices are settled on that
+ * document (RFQ / PO), not here.
+ */
 export function ConvertToPOModal({ isOpen, onClose, order, onConvert }: ConvertToPOModalProps) {
-  const [poData, setPoData] = useState<ConvertToPOData>({
-    poNumber: '',
-    expectedDeliveryDate: '',
-    termsAndConditions: '',
-    vendorConfirmation: false
-  })
-
-  const [errors, setErrors] = useState<Record<string, string>>({})
-
-  // Generate auto PO number
-  const generatePONumber = () => {
-    const year = new Date().getFullYear()
-    const random = Math.floor(Math.random() * 9000) + 1000
-    return `PO-${year}-${random}`
-  }
-
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-
-    if (!poData.poNumber) newErrors.poNumber = 'PO Number is required'
-    if (!poData.expectedDeliveryDate) newErrors.expectedDeliveryDate = 'Expected delivery date is required'
-    if (!poData.vendorConfirmation) newErrors.vendorConfirmation = 'Vendor confirmation is required'
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = () => {
-    if (validateForm()) {
-      onConvert(poData)
-      handleClose()
-    }
-  }
-
-  const handleClose = () => {
-    setPoData({
-      poNumber: '',
-      expectedDeliveryDate: '',
-      termsAndConditions: '',
-      vendorConfirmation: false
-    })
-    setErrors({})
-    onClose()
-  }
-
-  // Auto-generate PO number when modal opens
-  if (isOpen && !poData.poNumber) {
-    setPoData({ ...poData, poNumber: generatePONumber() })
-  }
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   if (!isOpen || !order) return null
 
+  const target =
+    order.orderType === 'purchase'
+      ? 'a purchase requisition for Procurement'
+      : order.orderType === 'production'
+        ? 'a draft work order'
+        : null
+
+  const release = async () => {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      await onConvert()
+      onClose()
+    } catch (e) {
+      const msg = (e as any)?.response?.data?.message ?? (e instanceof Error ? e.message : 'Release failed')
+      setError(Array.isArray(msg) ? msg.join('; ') : String(msg))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden">
         <div className="bg-gradient-to-r from-purple-600 to-purple-700 px-3 py-2 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="bg-white/20 p-2 rounded-lg">
               <ShoppingCart className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white">Convert to Purchase Order</h2>
-              <p className="text-sm text-purple-100">Transform planned order into a formal PO</p>
+              <h2 className="text-xl font-bold text-white">Release planned order</h2>
+              <p className="text-purple-100 text-sm">{order.plannedOrderNumber}</p>
             </div>
           </div>
-          <button onClick={handleClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
+          <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg">
             <X className="h-5 w-5" />
           </button>
         </div>
-
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-          {/* Planned Order Summary */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <Package className="h-5 w-5 text-purple-600" />
-              Planned Order Summary
-            </h3>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3">
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                <div>
-                  <p className="text-sm text-purple-600">Planned Order</p>
-                  <p className="font-semibold text-purple-900">{order.plannedOrderNumber}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-purple-600">Material</p>
-                  <p className="font-semibold text-purple-900">{order.materialCode}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-purple-600">Material Name</p>
-                  <p className="font-semibold text-purple-900 text-xs">{order.materialName}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-purple-600">Quantity</p>
-                  <p className="font-semibold text-purple-900">{order.quantity.toLocaleString()} {order.uom}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-purple-600">Supplier</p>
-                  <p className="font-semibold text-purple-900">{order.supplier}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-purple-600">Estimated Cost</p>
-                  <p className="font-semibold text-purple-900">
-                    {order.estimatedCost > 0 ? `₹${order.estimatedCost.toLocaleString()}` : '-'}
-                  </p>
-                </div>
-              </div>
-            </div>
+        <div className="p-4 space-y-3 text-sm">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="text-gray-500">Item</div>
+            <div className="text-gray-900">{order.materialCode} · {order.materialName}</div>
+            <div className="text-gray-500">Quantity</div>
+            <div className="text-gray-900">{order.quantity} {order.uom}</div>
+            <div className="text-gray-500">Needed by</div>
+            <div className="text-gray-900">{order.plannedReceiptDate ? new Date(order.plannedReceiptDate).toLocaleDateString('en-IN') : '—'}</div>
           </div>
-
-          {/* PO Details */}
-          <div className="mb-3">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-purple-600" />
-              Purchase Order Details
-            </h3>
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    PO Number <span className="text-red-500">*</span>
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={poData.poNumber}
-                      onChange={(e) => setPoData({ ...poData, poNumber: e.target.value })}
-                      className={`flex-1 px-3 py-2 border ${errors.poNumber ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500`}
-                      placeholder="PO-2025-XXXX"
-                    />
-                    <button
-                      onClick={() => setPoData({ ...poData, poNumber: generatePONumber() })}
-                      className="px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-sm font-medium"
-                    >
-                      Generate
-                    </button>
-                  </div>
-                  {errors.poNumber && <p className="text-xs text-red-500 mt-1">{errors.poNumber}</p>}
-                  <p className="text-xs text-gray-500 mt-1">Auto-generated, but can be edited</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Expected Delivery Date <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={poData.expectedDeliveryDate}
-                    onChange={(e) => setPoData({ ...poData, expectedDeliveryDate: e.target.value })}
-                    className={`w-full px-3 py-2 border ${errors.expectedDeliveryDate ? 'border-red-500' : 'border-gray-300'} rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500`}
-                  />
-                  {errors.expectedDeliveryDate && <p className="text-xs text-red-500 mt-1">{errors.expectedDeliveryDate}</p>}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Terms and Conditions
-                </label>
-                <textarea
-                  value={poData.termsAndConditions}
-                  onChange={(e) => setPoData({ ...poData, termsAndConditions: e.target.value })}
-                  rows={4}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  placeholder="Enter specific terms and conditions for this purchase order..."
-                />
-                <p className="text-xs text-gray-500 mt-1">Include payment terms, delivery conditions, quality requirements, etc.</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Vendor Confirmation */}
-          <div className="mb-3">
-            <label className={`flex items-start gap-3 cursor-pointer p-3 rounded-lg border-2 ${errors.vendorConfirmation ? 'border-red-300 bg-red-50' : 'border-gray-200 hover:bg-gray-50'}`}>
-              <input
-                type="checkbox"
-                checked={poData.vendorConfirmation}
-                onChange={(e) => setPoData({ ...poData, vendorConfirmation: e.target.checked })}
-                className="w-5 h-5 text-purple-600 rounded focus:ring-purple-500 mt-0.5"
-              />
-              <div>
-                <span className="text-sm font-medium text-gray-900">Vendor Confirmation Required</span>
-                <p className="text-xs text-gray-600 mt-1">
-                  I confirm that the vendor has been contacted and has agreed to the order specifications, delivery timeline, and pricing. The vendor is ready to receive and process this purchase order.
-                </p>
-              </div>
-            </label>
-            {errors.vendorConfirmation && <p className="text-xs text-red-500 mt-2">{errors.vendorConfirmation}</p>}
-          </div>
-
-          {/* Info Box */}
-          <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-            <div className="flex items-start gap-2">
-              <AlertCircle className="h-5 w-5 text-purple-600 flex-shrink-0 mt-0.5" />
-              <div className="text-sm text-purple-800">
-                <p className="font-semibold mb-1">Converting to Purchase Order</p>
-                <ul className="list-disc list-inside space-y-1 text-xs">
-                  <li>A formal PO document will be generated</li>
-                  <li>The planned order status will change to "Converted"</li>
-                  <li>Vendor will receive the official purchase order</li>
-                  <li>Budget commitment will be finalized</li>
-                  <li>Order tracking will switch to PO tracking system</li>
-                </ul>
-              </div>
-            </div>
-          </div>
+          {target ? (
+            <p className="text-gray-700">Releasing creates {target}, linked to this planned order.</p>
+          ) : (
+            <p className="text-amber-700">Transfer orders are released as stock transfers in Inventory.</p>
+          )}
+          {error && <p className="text-red-600">{error}</p>}
         </div>
-
-        <div className="bg-gray-50 px-3 py-2 flex justify-end gap-3 border-t border-gray-200">
+        <div className="px-4 py-3 border-t border-gray-200 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2 border border-gray-300 rounded-lg text-sm">Cancel</button>
           <button
-            onClick={handleClose}
-            className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+            onClick={release}
+            disabled={!target || busy}
+            className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm disabled:opacity-50"
           >
-            Cancel
-          </button>
-          <button
-            onClick={handleSubmit}
-            className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2"
-          >
-            <ShoppingCart className="h-4 w-4" />
-            Convert to PO
+            {busy ? 'Releasing…' : 'Release'}
           </button>
         </div>
       </div>
