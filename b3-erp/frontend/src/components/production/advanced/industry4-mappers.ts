@@ -203,11 +203,17 @@ export function toTrackedAssets(trackers: any[]): TrackedAsset[] {
 /** Work centres as live machines for the monitoring grid. */
 export function toMachines(workCenters: any[], workOrders: any[], health: any[]): Machine[] {
   return workCenters.map((wc) => {
-    const h = health.find((x) => x.workCenterId === wc.id || x.equipmentCode === wc.workCenterCode);
+    const h = health
+      .filter((x) => x.workCenterId === wc.id || x.equipmentCode === wc.workCenterCode)
+      .sort((x, y) => date(y.assessmentDate, new Date(0)).getTime() - date(x.assessmentDate, new Date(0)).getTime())[0];
     const jobs = workOrders.filter((w) => w.workCenterId === wc.id);
     const running = jobs.filter((w) => w.status === 'In Progress');
     const alerts: string[] = [];
     if (h && num(h.healthScore) < 60) alerts.push(`Health score ${num(h.healthScore)}`);
+    const power = (Array.isArray(h?.sensorReadings) ? h.sensorReadings : []).find((r: any) =>
+      /kw|power/i.test(`${r?.unit ?? ''} ${r?.sensorName ?? ''}`),
+    );
+    if (wc.nextMaintenanceDate && date(wc.nextMaintenanceDate).getTime() < Date.now()) alerts.push('Maintenance overdue');
     for (const p of h?.predictedFailures ?? []) alerts.push(`${p.component}: ${p.failureType}`);
     return {
       id: wc.id,
@@ -215,15 +221,18 @@ export function toMachines(workCenters: any[], workOrders: any[], health: any[])
       type: wc.workCenterType ?? '',
       status: running.length ? 'running' : machineStatus(wc.status, h ? num(h.healthScore) : undefined),
       efficiency: num(wc.efficiency ?? wc.capacityUtilizationPercentage),
-      temperature: num(h?.thermalAnalysis?.currentTemperature),
-      powerConsumption: 0,
-      cycleTime: 0,
+      temperature: h?.thermalAnalysis?.currentTemperature != null ? num(h.thermalAnalysis.currentTemperature) : null,
+      powerConsumption: power != null ? num(power.value) : null,
+      cycleTime: null,
       partsProduced: running.reduce((s, w) => s + num(w.producedQuantity), 0),
       targetParts: running.reduce((s, w) => s + num(w.plannedQuantity), 0),
-      lastMaintenance: h ? new Date(Date.now() - num(h.hoursSinceMaintenance) * 3_600_000) : date(wc.updatedAt),
-      nextMaintenance: date(h?.nextMaintenanceDue),
+      lastMaintenance: wc.lastMaintenanceDate ? date(wc.lastMaintenanceDate) : null,
+      nextMaintenance: wc.nextMaintenanceDate ? date(wc.nextMaintenanceDate) : h?.nextMaintenanceDue ? date(h.nextMaintenanceDue) : null,
       alerts,
-      operator: undefined,
+      operator: (Array.isArray(wc.assignedOperators) ? wc.assignedOperators : [])
+        .map((o: any) => o?.operatorName)
+        .filter(Boolean)
+        .join(', ') || undefined,
     };
   });
 }

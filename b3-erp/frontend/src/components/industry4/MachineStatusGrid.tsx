@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Cpu,
   Activity,
@@ -27,24 +27,27 @@ export interface Machine {
   type: string;
   status: MachineStatus;
   efficiency: number;
-  temperature: number;
-  powerConsumption: number;
-  cycleTime: number;
+  /** Latest assessed temperature, °C; null when not measured. */
+  temperature: number | null;
+  /** Power draw, kW; null when not measured. */
+  powerConsumption: number | null;
+  /** Cycle time, seconds; null when not recorded. */
+  cycleTime: number | null;
   partsProduced: number;
   targetParts: number;
-  lastMaintenance: Date;
-  nextMaintenance: Date;
+  lastMaintenance: Date | null;
+  nextMaintenance: Date | null;
   alerts: string[];
   operator?: string;
 }
 
 export interface MachineStatusGridProps {
-  productionLineId?: string;
-  refreshInterval?: number;
+  /** Name of the selected line, shown in the header. */
+  lineName?: string;
   onMachineClick?: (machine: Machine) => void;
   onAlertClick?: (machineId: string, alert: string) => void;
-  /** Real machines. When given, nothing is simulated. */
-  data?: Machine[];
+  /** Machines (work centres) from the backend. */
+  data: Machine[];
   /** Reloads machines from the source. */
   onRefresh?: () => void;
 }
@@ -126,7 +129,7 @@ function MachineCard({
 }) {
   const config = statusConfig[machine.status];
   const StatusIcon = config.icon;
-  const progressPercent = (machine.partsProduced / machine.targetParts) * 100;
+  const progressPercent = machine.targetParts > 0 ? (machine.partsProduced / machine.targetParts) * 100 : 0;
 
   return (
     <div
@@ -180,8 +183,8 @@ function MachineCard({
           <Thermometer className="w-4 h-4 text-gray-400" />
           <div>
             <p className="text-xs text-gray-500">Temp</p>
-            <p className={`text-sm font-semibold ${machine.temperature <= 60 ? 'text-green-600' : machine.temperature <= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
-              {machine.temperature}°C
+            <p className={`text-sm font-semibold ${machine.temperature == null ? 'text-gray-400' : machine.temperature <= 60 ? 'text-green-600' : machine.temperature <= 75 ? 'text-yellow-600' : 'text-red-600'}`}>
+              {machine.temperature == null ? '—' : `${machine.temperature}°C`}
             </p>
           </div>
         </div>
@@ -191,7 +194,7 @@ function MachineCard({
           <div>
             <p className="text-xs text-gray-500">Power</p>
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-              {machine.powerConsumption}kW
+              {machine.powerConsumption == null ? '—' : `${machine.powerConsumption}kW`}
             </p>
           </div>
         </div>
@@ -201,7 +204,7 @@ function MachineCard({
           <div>
             <p className="text-xs text-gray-500">Cycle</p>
             <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-              {machine.cycleTime}s
+              {machine.cycleTime == null ? '—' : `${machine.cycleTime}s`}
             </p>
           </div>
         </div>
@@ -265,8 +268,7 @@ function MachineCard({
 // ============================================================================
 
 export function MachineStatusGrid({
-  productionLineId = 'line-1',
-  refreshInterval = 3000,
+  lineName = 'All lines',
   onMachineClick,
   onAlertClick,
   data,
@@ -278,66 +280,11 @@ export function MachineStatusGrid({
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [statusFilter, setStatusFilter] = useState<MachineStatus | 'all'>('all');
 
-  // Generate simulated machine data
-  const generateMachineData = useCallback((): Machine[] => {
-    const machineTypes = ['CNC Mill', 'CNC Lathe', 'Press', 'Welder', 'Assembly', 'Inspection'];
-    const operators = ['John D.', 'Sarah M.', 'Mike R.', 'Emily K.', 'Chris P.', null];
-    const alerts = [
-      'Temperature exceeding threshold',
-      'Maintenance overdue',
-      'Low coolant level',
-      'Vibration anomaly detected',
-      'Power fluctuation',
-    ];
-
-    return Array.from({ length: 12 }, (_, i) => {
-      const randomStatus = (): MachineStatus => {
-        const rand = Math.random();
-        if (rand > 0.7) return 'running';
-        if (rand > 0.5) return 'running';
-        if (rand > 0.35) return 'idle';
-        if (rand > 0.2) return 'warning';
-        if (rand > 0.1) return 'maintenance';
-        if (rand > 0.05) return 'error';
-        return 'offline';
-      };
-
-      const status = randomStatus();
-      const hasAlerts = status === 'warning' || status === 'error' || Math.random() > 0.8;
-
-      return {
-        id: `machine-${i + 1}`,
-        name: `Machine ${String(i + 1).padStart(2, '0')}`,
-        type: machineTypes[i % machineTypes.length],
-        status,
-        efficiency: status === 'running' ? 75 + Math.random() * 20 : status === 'idle' ? 0 : 40 + Math.random() * 30,
-        temperature: 45 + Math.random() * 35,
-        powerConsumption: status === 'running' ? 15 + Math.random() * 10 : status === 'idle' ? 2 : 8 + Math.random() * 5,
-        cycleTime: 30 + Math.random() * 60,
-        partsProduced: Math.floor(Math.random() * 800),
-        targetParts: 1000,
-        lastMaintenance: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
-        nextMaintenance: new Date(Date.now() + Math.random() * 14 * 24 * 60 * 60 * 1000),
-        alerts: hasAlerts ? alerts.slice(0, Math.floor(Math.random() * 3) + 1) : [],
-        operator: operators[Math.floor(Math.random() * operators.length)] || undefined,
-      };
-    });
-  }, []);
-
-  // Fetch/update machine data
   useEffect(() => {
-    const fetchData = () => {
-      setMachines(data ?? generateMachineData());
-      setLastUpdate(new Date());
-      setIsLoading(false);
-    };
-
-    fetchData();
-    if (data) return undefined;
-    const interval = setInterval(fetchData, refreshInterval);
-
-    return () => clearInterval(interval);
-  }, [generateMachineData, refreshInterval, data]);
+    setMachines(data);
+    setLastUpdate(new Date());
+    setIsLoading(false);
+  }, [data]);
 
   // Filter machines
   const filteredMachines = machines.filter(m =>
@@ -372,7 +319,7 @@ export function MachineStatusGrid({
             </div>
             <div>
               <h2 className="text-lg font-semibold">Machine Status Grid</h2>
-              <p className="text-sm text-indigo-100">Production Line: {productionLineId}</p>
+              <p className="text-sm text-indigo-100">{lineName}</p>
             </div>
           </div>
 
@@ -382,9 +329,7 @@ export function MachineStatusGrid({
             </span>
             <button
               onClick={() => {
-                if (onRefresh) onRefresh();
-                else setMachines(generateMachineData());
-                setLastUpdate(new Date());
+                onRefresh?.();
               }}
               className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               aria-label="Refresh machines"
@@ -446,7 +391,7 @@ export function MachineStatusGrid({
         {filteredMachines.length === 0 && (
           <div className="text-center py-12 text-gray-500">
             <Cpu className="w-12 h-12 mb-3 text-gray-300" />
-            <p>No machines match the selected filter</p>
+            <p>{machines.length === 0 ? 'No work centres set up yet. Add them under Production > Work Centres.' : 'No machines match the selected filter'}</p>
           </div>
         )}
       </div>

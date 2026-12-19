@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Activity,
   Gauge,
@@ -194,82 +194,39 @@ function CircularGauge({
 // ============================================================================
 
 export interface LiveOEEDashboardProps {
-  productionLineId?: string;
-  refreshInterval?: number;
+  /** OEE of the latest recorded day (see monitoring-insights oeeView); null when nothing is recorded. */
+  data: (OEEData & {
+    day: string;
+    records: number;
+    plannedMinutes: number;
+    operatingMinutes: number;
+    goodCount: number;
+    totalCount: number;
+    avgCycleTime: number | null;
+  }) | null;
+  /** Name of the selected line, or "All lines". */
+  lineName?: string;
+  loading?: boolean;
   showDetails?: boolean;
-  onAlert?: (type: string, value: number) => void;
 }
 
 export function LiveOEEDashboard({
-  productionLineId = 'line-1',
-  refreshInterval = 5000,
+  data,
+  lineName = 'All lines',
+  loading = false,
   showDetails = true,
-  onAlert,
 }: LiveOEEDashboardProps) {
-  const [oeeData, setOeeData] = useState<OEEData>({
-    availability: 0,
-    performance: 0,
-    quality: 0,
-    oee: 0,
-    target: 85,
-    trend: 'stable',
-    lastUpdated: new Date(),
-  });
-  const [isConnected, setIsConnected] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Simulated WebSocket data fetch
-  const fetchOEEData = useCallback(() => {
-    // Simulate real-time data with some randomness
-    const baseAvailability = 92;
-    const basePerformance = 88;
-    const baseQuality = 97;
-
-    const newData: OEEData = {
-      availability: Math.min(100, Math.max(70, baseAvailability + (Math.random() - 0.5) * 10)),
-      performance: Math.min(100, Math.max(65, basePerformance + (Math.random() - 0.5) * 12)),
-      quality: Math.min(100, Math.max(85, baseQuality + (Math.random() - 0.5) * 6)),
-      oee: 0,
-      target: 85,
-      trend: Math.random() > 0.5 ? 'up' : Math.random() > 0.5 ? 'down' : 'stable',
-      lastUpdated: new Date(),
-    };
-
-    // Calculate OEE
-    newData.oee = (newData.availability * newData.performance * newData.quality) / 10000;
-
-    // Check for alerts
-    if (onAlert) {
-      if (newData.availability < 80) onAlert('availability', newData.availability);
-      if (newData.performance < 75) onAlert('performance', newData.performance);
-      if (newData.quality < 90) onAlert('quality', newData.quality);
-      if (newData.oee < newData.target) onAlert('oee', newData.oee);
-    }
-
-    setOeeData(newData);
-    setIsConnected(true);
-    setConnectionStatus('connected');
-  }, [onAlert]);
-
-  // Start/stop data fetching
-  useEffect(() => {
-    setConnectionStatus('connecting');
-
-    // Initial fetch
-    setTimeout(() => {
-      fetchOEEData();
-    }, 500);
-
-    // Set up interval
-    intervalRef.current = setInterval(fetchOEEData, refreshInterval);
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [fetchOEEData, refreshInterval]);
+  if (!data) {
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 text-sm text-gray-500 dark:text-gray-400">
+        <div className="flex items-center gap-2 font-semibold text-gray-900 dark:text-white mb-1">
+          <Gauge className="w-5 h-5" /> OEE Monitor
+        </div>
+        {loading ? 'Loading OEE records…' : `No OEE records for ${lineName}. OEE appears here once shifts are recorded under Production > OEE.`}
+      </div>
+    );
+  }
+  const oeeData = data;
 
   const getOEEStatus = () => {
     if (oeeData.oee >= oeeData.target) {
@@ -283,6 +240,7 @@ export function LiveOEEDashboard({
 
   const status = getOEEStatus();
   const StatusIcon = status.icon;
+  const hours = (m: number) => (m / 60).toFixed(1);
 
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
@@ -294,28 +252,17 @@ export function LiveOEEDashboard({
               <Gauge className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold">Live OEE Monitor</h2>
-              <p className="text-sm text-blue-100">Production Line: {productionLineId}</p>
+              <h2 className="text-lg font-semibold">OEE Monitor</h2>
+              <p className="text-sm text-blue-100">
+                {lineName} · {oeeData.day} · {oeeData.records} record{oeeData.records === 1 ? '' : 's'}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Connection Status */}
-            <div className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${
-                connectionStatus === 'connected' ? 'bg-green-400 animate-pulse' :
-                connectionStatus === 'connecting' ? 'bg-yellow-400 animate-pulse' :
-                'bg-red-400'
-              }`} />
-              <span className="text-xs text-blue-100 capitalize">{connectionStatus}</span>
-            </div>
-
-            {/* OEE Status Badge */}
-            <span className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${status.color}`}>
-              <StatusIcon className="w-3 h-3" />
-              {status.label}
-            </span>
-          </div>
+          <span className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${status.color}`}>
+            <StatusIcon className="w-3 h-3" />
+            {status.label} ({oeeData.target}%)
+          </span>
         </div>
       </div>
 
@@ -363,10 +310,10 @@ export function LiveOEEDashboard({
               <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <Activity className="w-4 h-4" />
-                  <span className="text-xs font-medium">Uptime</span>
+                  <span className="text-xs font-medium">Run time</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {((oeeData.availability / 100) * 8).toFixed(1)}h / 8h
+                  {hours(oeeData.operatingMinutes)}h / {hours(oeeData.plannedMinutes)}h
                 </p>
               </div>
 
@@ -376,7 +323,7 @@ export function LiveOEEDashboard({
                   <span className="text-xs font-medium">Cycle Time</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {(60 / (oeeData.performance / 100 * 0.8 + 0.2)).toFixed(1)}s
+                  {oeeData.avgCycleTime == null ? '—' : `${oeeData.avgCycleTime.toFixed(1)}s`}
                 </p>
               </div>
 
@@ -386,17 +333,17 @@ export function LiveOEEDashboard({
                   <span className="text-xs font-medium">Good Parts</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {Math.round(oeeData.quality * 10)} / {Math.round(100 * 10)}
+                  {oeeData.goodCount.toLocaleString()} / {oeeData.totalCount.toLocaleString()}
                 </p>
               </div>
 
               <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
                 <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
                   <RefreshCw className="w-4 h-4" />
-                  <span className="text-xs font-medium">Last Update</span>
+                  <span className="text-xs font-medium">Last recorded</span>
                 </div>
                 <p className="text-lg font-bold text-gray-900 dark:text-white">
-                  {oeeData.lastUpdated.toLocaleTimeString()}
+                  {oeeData.lastUpdated.toLocaleString()}
                 </p>
               </div>
             </div>
