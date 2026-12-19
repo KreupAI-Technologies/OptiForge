@@ -144,57 +144,6 @@ export interface LeaveApplicationFilters {
   limit?: number;
 }
 
-const generateLeaveBalances = (): LeaveBalance[] => {
-  const employees = [
-    { id: 'emp-001', name: 'Rajesh Kumar' },
-    { id: 'emp-002', name: 'Priya Sharma' },
-    { id: 'emp-003', name: 'Amit Patel' },
-    { id: 'emp-004', name: 'Sneha Reddy' },
-    { id: 'emp-005', name: 'Mohammed Khan' },
-    { id: 'emp-006', name: 'Vikram Singh' },
-    { id: 'emp-007', name: 'Anita Desai' },
-    { id: 'emp-008', name: 'Deepak Verma' },
-    { id: 'emp-009', name: 'Sanjay Gupta' },
-    { id: 'emp-010', name: 'Kavita Nair' },
-  ];
-
-  const balances: LeaveBalance[] = [];
-  const year = new Date().getFullYear();
-
-  for (const emp of employees) {
-    // Common leave types for all employees
-    const commonLeaveTypes = [
-      { id: 'lt-001', name: 'Casual Leave', code: LeaveTypeCode.CASUAL, entitled: 12 },
-      { id: 'lt-002', name: 'Sick Leave', code: LeaveTypeCode.SICK, entitled: 10 },
-      { id: 'lt-003', name: 'Annual Leave', code: LeaveTypeCode.ANNUAL, entitled: 21 },
-    ];
-
-    for (const lt of commonLeaveTypes) {
-      const used = Math.floor(Math.random() * (lt.entitled * 0.5));
-      const pending = Math.floor(Math.random() * 2);
-      const carryForward = lt.code === LeaveTypeCode.ANNUAL ? Math.floor(Math.random() * 5) : 0;
-
-      balances.push({
-        id: `lb-${emp.id}-${lt.id}`,
-        employeeId: emp.id,
-        employeeName: emp.name,
-        leaveTypeId: lt.id,
-        leaveTypeName: lt.name,
-        leaveTypeCode: lt.code,
-        year,
-        entitledDays: lt.entitled,
-        usedDays: used,
-        pendingDays: pending,
-        balanceDays: lt.entitled + carryForward - used - pending,
-        carryForwardDays: carryForward,
-        createdAt: new Date(`${year}-01-01`),
-        updatedAt: new Date(),
-      });
-    }
-  }
-
-  return balances;
-};
 
 // ============================================================================
 // Leave Service Class

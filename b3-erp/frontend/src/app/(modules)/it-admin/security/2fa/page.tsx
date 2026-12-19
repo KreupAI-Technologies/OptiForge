@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Shield, Smartphone, Key, QrCode, CheckCircle2, XCircle, Clock, AlertTriangle, Mail, MessageSquare, Settings, Users, Download, X, BarChart3, Eye, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService, type TwoFactorEnrollmentStatusDto } from '@/services/it-admin.service';
 
@@ -70,9 +71,8 @@ interface TwoFactorStats {
 
 const TwoFactorAuthPage = () => {
   const [activeTab, setActiveTab] = useState('settings');
-  const [showQRCode, setShowQRCode] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
-  const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Enrolled' | 'Pending' | 'Not Enrolled'>('all');
   const [selectedUser, setSelectedUser] = useState<UserTwoFactorStatus | null>(null);
 
   useEffect(() => {
@@ -185,7 +185,8 @@ const TwoFactorAuthPage = () => {
     },
   };
 
-  const enrollmentRate = Math.round((stats.enrolled / stats.totalUsers) * 100);
+  const enrollmentRate = stats.totalUsers > 0 ? Math.round((stats.enrolled / stats.totalUsers) * 100) : 0;
+  const visibleUsers = statusFilter === 'all' ? userStatuses : userStatuses.filter(u => u.status === statusFilter);
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -282,28 +283,11 @@ const TwoFactorAuthPage = () => {
     exportToCsv('2fa-enrollment', userStatuses as unknown as Record<string, unknown>[]);
   };
 
-  const handleStatsCardClick = (type: string) => {
-    switch (type) {
-      case 'total':
-        setActiveTab('users');
-        setToast({ message: 'Showing all users', type: 'info' });
-        break;
-      case 'enrolled':
-        setActiveTab('users');
-        setToast({ message: 'Showing enrolled users', type: 'success' });
-        break;
-      case 'pending':
-        setActiveTab('users');
-        setToast({ message: 'Showing pending users', type: 'info' });
-        break;
-      case 'not-enrolled':
-        setActiveTab('users');
-        setToast({ message: 'Showing not enrolled users', type: 'error' });
-        break;
-      case 'analytics':
-        setShowAnalyticsModal(true);
-        break;
-    }
+  const handleStatsCardClick = (type: 'total' | 'enrolled' | 'pending' | 'not-enrolled') => {
+    setActiveTab('users');
+    setStatusFilter(
+      type === 'enrolled' ? 'Enrolled' : type === 'pending' ? 'Pending' : type === 'not-enrolled' ? 'Not Enrolled' : 'all',
+    );
   };
 
   const handleViewUserDetails = (user: UserTwoFactorStatus) => {
@@ -408,17 +392,14 @@ const TwoFactorAuthPage = () => {
           <div className="text-2xl font-bold text-orange-600">{stats.mandatoryUsers}</div>
         </div>
 
-        <button
-          onClick={() => handleStatsCardClick('analytics')}
-          className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl shadow-sm border-2 border-purple-200 p-3 hover:border-purple-500 hover:shadow-lg transition-all text-left"
-        >
+        <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl shadow-sm border-2 border-purple-200 p-3">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-purple-600 font-medium">Analytics</span>
+            <span className="text-sm text-purple-600 font-medium">Enrollment rate</span>
             <BarChart3 className="w-4 h-4 text-purple-600" />
           </div>
-          <div className="text-sm font-semibold text-purple-900">{enrollmentRate}% Rate</div>
-          <p className="text-xs text-purple-600 mt-1">View insights</p>
-        </button>
+          <div className="text-2xl font-bold text-purple-900">{enrollmentRate}%</div>
+          <p className="text-xs text-purple-600 mt-1">{stats.enrolled} of {stats.totalUsers} users</p>
+        </div>
       </div>
 
       {/* Enrollment Progress */}
@@ -824,6 +805,20 @@ const TwoFactorAuthPage = () => {
         {/* Users Tab */}
         {activeTab === 'users' && (
           <div className="p-6">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              {(['all', 'Enrolled', 'Pending', 'Not Enrolled'] as const).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setStatusFilter(f)}
+                  className={`px-3 py-1 rounded-full text-sm font-medium ${statusFilter === f ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+                >
+                  {f === 'all' ? `All (${stats.totalUsers})` : f}
+                </button>
+              ))}
+            </div>
+            {visibleUsers.length === 0 && (
+              <p className="py-6 text-center text-sm text-gray-500">No users match this filter.</p>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
@@ -841,7 +836,7 @@ const TwoFactorAuthPage = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {userStatuses.map((user) => (
+                  {visibleUsers.map((user) => (
                     <tr
                       key={user.id}
                       onClick={() => handleViewUserDetails(user)}
@@ -962,80 +957,24 @@ const TwoFactorAuthPage = () => {
                   </li>
                 </ol>
 
-                <div className="flex items-center justify-center mb-2">
-                  {showQRCode ? (
-                    <div className="bg-white p-3 rounded-lg">
-                      <div className="w-48 h-48 bg-gray-200 flex items-center justify-center">
-                        <QrCode className="w-32 h-32 text-gray-400" />
-                      </div>
-                      <div className="mt-3 text-center">
-                        <p className="text-xs text-gray-600 mb-1">Setup Key:</p>
-                        <code className="text-xs bg-gray-100 px-2 py-1 rounded">ABCD EFGH IJKL MNOP</code>
-                      </div>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => setShowQRCode(true)}
-                      className="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                      Show QR Code
-                    </button>
-                  )}
-                </div>
+                <p className="text-sm text-blue-800">
+                  Each user enrols from{' '}
+                  <Link href="/profile" className="font-medium underline">
+                    Profile → Security
+                  </Link>
+                  , which shows their own QR code and setup key. Users who must use 2FA and have not enrolled are asked to
+                  enrol at their next sign-in.
+                </p>
               </div>
 
-              {/* SMS Setup */}
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              {/* Other methods */}
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-sm text-gray-700">
                 <div className="flex items-center gap-3 mb-2">
-                  <MessageSquare className="w-6 h-6 text-green-600" />
-                  <h3 className="font-semibold text-green-900">Setup SMS Authentication</h3>
+                  <MessageSquare className="w-6 h-6 text-gray-500" />
+                  <h3 className="font-semibold text-gray-900">SMS and email codes</h3>
                 </div>
-                
-                <ol className="space-y-3 text-sm text-green-800">
-                  <li className="flex gap-2">
-                    <span className="font-medium">1.</span>
-                    <span>Go to your profile settings</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">2.</span>
-                    <span>Add or verify your mobile phone number</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">3.</span>
-                    <span>Select SMS as your 2FA method</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">4.</span>
-                    <span>Enter the verification code sent to your phone</span>
-                  </li>
-                </ol>
-              </div>
-
-              {/* Email Setup */}
-              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                <div className="flex items-center gap-3 mb-2">
-                  <Mail className="w-6 h-6 text-purple-600" />
-                  <h3 className="font-semibold text-purple-900">Setup Email Authentication</h3>
-                </div>
-                
-                <ol className="space-y-3 text-sm text-purple-800">
-                  <li className="flex gap-2">
-                    <span className="font-medium">1.</span>
-                    <span>Ensure your email address is verified</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">2.</span>
-                    <span>Go to your profile settings</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">3.</span>
-                    <span>Select Email as your 2FA method</span>
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="font-medium">4.</span>
-                    <span>You will receive a code via email during each login</span>
-                  </li>
-                </ol>
+                Sign-in verification uses authenticator apps and backup codes. SMS and email one-time codes are not sent
+                yet, so enabling those methods in Settings does not offer them at sign-in.
               </div>
 
               {/* Backup Codes */}
