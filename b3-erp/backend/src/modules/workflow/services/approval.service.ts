@@ -7,6 +7,7 @@ import { ApprovalStep } from '../entities/approval-step.entity';
 import { ApprovalComment } from '../entities/approval-comment.entity';
 import { WorkflowDocument } from '../entities/workflow-document.entity';
 import { EventBusService } from './event-bus.service';
+import { AttachmentsService } from '../../attachments/services/attachments.service';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { WorkflowEventType, ApprovalEventPayload } from '../events/event-types';
 
@@ -25,6 +26,7 @@ export class ApprovalService {
         private documentRepository: Repository<WorkflowDocument>,
         private readonly eventBusService: EventBusService,
         private readonly dataSource: DataSource,
+        private readonly attachments: AttachmentsService,
     ) { }
 
     /**
@@ -309,11 +311,18 @@ export class ApprovalService {
         }
         const approval = await this.getApproval(approvalId);
 
+        const { fileUrl } = await this.attachments.storeForRecord(
+            file,
+            'workflow-approval',
+            approvalId,
+            userId ?? null,
+        );
+
         const document = this.documentRepository.create({
             projectId: approval.projectId,
             documentType,
             fileName: file.originalname,
-            fileUrl: `local://workflow-attachments/${Date.now()}-${file.originalname}`,
+            fileUrl,
             fileSize: file.size,
             mimeType: file.mimetype,
             version: '1.0',

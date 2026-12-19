@@ -70,6 +70,7 @@ describePg('Workflow SLA and analytics from approval_steps', () => {
       ds.getRepository(WorkflowDocument),
       { emit: jest.fn() } as any,
       ds,
+      {} as any,
     );
   });
 

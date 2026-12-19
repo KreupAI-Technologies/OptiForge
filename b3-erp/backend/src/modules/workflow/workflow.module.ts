@@ -100,6 +100,7 @@ import { WorkflowProcessor, NotificationProcessor } from './processors';
 // Listeners
 import { WorkflowEventListener } from './listeners/workflow-event.listener';
 import { WorkflowGateway } from './gateways/workflow.gateway';
+import { AttachmentsModule } from '../attachments/attachments.module';
 
 @Module({
   imports: [
@@ -181,6 +182,7 @@ import { WorkflowGateway } from './gateways/workflow.gateway';
     forwardRef(() => QualityModule),
     ProjectManagementModule,
     NotificationsModule,
+    AttachmentsModule,
     forwardRef(() => SalesModule),
   ],
   controllers: [

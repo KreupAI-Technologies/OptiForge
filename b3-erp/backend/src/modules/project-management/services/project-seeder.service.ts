@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Project, ProjectStatus, ProjectPriority } from '../../project/entities/project.entity';
-import { ProjectAttachment, AttachmentCategory } from '../../project/entities/project-attachment.entity';
 import { CompanySeeder } from '../../../common/seeding';
 
 @CompanySeeder('demo', 60)
@@ -12,8 +11,6 @@ export class ProjectSeederService {
     constructor(
         @InjectRepository(Project)
         private projectRepository: Repository<Project>,
-        @InjectRepository(ProjectAttachment)
-        private attachmentRepository: Repository<ProjectAttachment>,
     ) { }
 
     async seedCompany(): Promise<void> {
@@ -77,18 +74,9 @@ export class ProjectSeederService {
 
         for (const projectData of projects) {
             const project = this.projectRepository.create(projectData);
-            const savedProject = await this.projectRepository.save(project);
-
-            // Seed sample attachment
-            const attachment = this.attachmentRepository.create({
-                projectId: savedProject.id,
-                fileName: `AwardLetter_${savedProject.projectCode}.pdf`,
-                fileUrl: `/uploads/projects/${savedProject.id}/award_letter.pdf`,
-                category: AttachmentCategory.CONFIRMATION,
-                mimeType: 'application/pdf',
-                fileSize: 1024 * 500, // 500 KB
-            });
-            await this.attachmentRepository.save(attachment);
+            // No sample attachment: a row pointing at a file that was never
+            // stored only gives a broken download.
+            await this.projectRepository.save(project);
         }
 
         console.log('Project seeder completed.');

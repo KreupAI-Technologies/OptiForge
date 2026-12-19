@@ -10,6 +10,7 @@ import { Project, ProjectStatus, HandoverStatus } from '../project/entities/proj
 import { ProjectAttachment, AttachmentCategory } from '../project/entities/project-attachment.entity';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
+import { AttachmentsService } from '../attachments/services/attachments.service';
 
 const ARCHIVED = 'archived';
 const EDITABLE_FIELDS = new Set([
@@ -26,11 +27,22 @@ export class ProjectService {
         private projectRepository: Repository<Project>,
         @InjectRepository(ProjectAttachment)
         private attachmentRepository: Repository<ProjectAttachment>,
+        private readonly attachments: AttachmentsService,
     ) { }
 
     // ... existing methods ...
 
     async addAttachments(projectId: string, files: Array<Express.Multer.File>, category: AttachmentCategory, comments?: string): Promise<ProjectAttachment[]> {
+        if (!files?.length) {
+            throw new BadRequestException('At least one file is required');
+        }
+        // Check the category before any bytes are stored, so a bad request
+        // leaves no orphaned file behind.
+        if (!Object.values(AttachmentCategory).includes(category)) {
+            throw new BadRequestException(
+                `category must be one of: ${Object.values(AttachmentCategory).join(', ')}`,
+            );
+        }
         const project = await this.findOne(projectId);
         const savedAttachments: ProjectAttachment[] = [];
 
@@ -51,10 +63,18 @@ export class ProjectService {
                 );
             }
 
+            // Keep the bytes (S3 or local disk); the row links to their download.
+            const { fileUrl } = await this.attachments.storeForRecord(
+                file,
+                'project',
+                project.id,
+                TenantContext.current()?.userId ?? null,
+            );
+
             const attachment = this.attachmentRepository.create({
                 projectId: project.id,
                 fileName: file.originalname,
-                fileUrl: `/uploads/projects/${project.id}/v${nextVersion}_${file.originalname}`,
+                fileUrl,
                 category: category,
                 mimeType: file.mimetype,
                 fileSize: file.size,
