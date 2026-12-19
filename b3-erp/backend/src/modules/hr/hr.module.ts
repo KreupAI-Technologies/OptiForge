@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 // HR mock-page wiring (orphan-endpoint build) — direct imports
 import { HrTeam } from './entities/hr-team.entity';
 import { LeaveEncashment } from './entities/leave-encashment.entity';
+import { LeaveEncashmentRule } from './entities/leave-encashment-rule.entity';
 import { TrainingEnrollment } from './entities/training-enrollment.entity';
 import { ElearningCourse } from './entities/elearning-course.entity';
 import { SkillAssessment } from './entities/skill-assessment.entity';
@@ -462,6 +463,7 @@ import { CardControlsModule } from './cards/card-controls.module';
       // HR mock-page wiring (orphan-endpoint build)
       HrTeam,
       LeaveEncashment,
+      LeaveEncashmentRule,
       TrainingEnrollment,
       ElearningCourse,
       SkillAssessment,

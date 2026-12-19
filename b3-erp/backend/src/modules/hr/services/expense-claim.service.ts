@@ -10,13 +10,12 @@ import { DataSource, Repository } from 'typeorm';
 import { assertNotOwnRecord } from '../../../common/approvals/segregation-of-duties';
 import { nextDocumentNumber } from '../../../common/numbering/document-sequence';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
-import { RoleStatus } from '../../it-admin/entities/role.entity';
-import { UserRole, UserRoleStatus } from '../../it-admin/entities/user-role.entity';
 import { ExpenseApprovalRule } from '../entities/expense-approval-rule.entity';
 import { ExpenseCategory } from '../entities/expense-category.entity';
 import { ExpenseClaim } from '../entities/expense-claim.entity';
 import { actor, stripWorkflow, today, transition } from '../expenses/approval-flow';
-import { findCategory, matchRule, orderedLevels, policyViolations } from '../expenses/expense-policy';
+import { findCategory, matchRule, nextApproval, orderedLevels, policyViolations } from '../expenses/expense-policy';
+import { signedInUserHoldsRole } from '../expenses/role-check';
 
 /**
  * Expense claims (kind expense, travel or reimbursement):
@@ -54,27 +53,6 @@ export class ExpenseClaimService {
       problems.push(`Claims under "${rule.name}" need a description that explains the expense`);
     }
     if (problems.length) throw new BadRequestException(problems.join('; '));
-  }
-
-  /** Whether the signed-in user holds this RBAC role (code or name) in the company. */
-  private async holdsRole(role: string): Promise<boolean> {
-    const ctx = TenantContext.current();
-    if (!ctx?.userId || !ctx.companyId || !/^[0-9a-f-]{36}$/i.test(ctx.userId)) return false;
-    const wanted = role.trim().toUpperCase();
-    const now = new Date();
-    const n = await this.dataSource
-      .getRepository(UserRole)
-      .createQueryBuilder('ur')
-      .innerJoin('ur.role', 'r')
-      .where('ur.userId = :userId', { userId: ctx.userId })
-      .andWhere(`(UPPER(r.code) = :wanted OR UPPER(REPLACE(r.name, ' ', '_')) = :wanted OR UPPER(r.name) = :wanted)`, { wanted })
-      .andWhere('r.status = :active', { active: RoleStatus.ACTIVE })
-      .andWhere('ur.status = :urActive', { urActive: UserRoleStatus.ACTIVE })
-      .andWhere('ur.revokedAt IS NULL')
-      .andWhere('(ur.effectiveFrom IS NULL OR ur.effectiveFrom <= :now)', { now })
-      .andWhere('(ur.effectiveUntil IS NULL OR ur.effectiveUntil > :now)', { now })
-      .getCount();
-    return n > 0;
   }
 
   /** The approval levels a claim needs (empty = one approval by anyone else). */
@@ -176,18 +154,13 @@ export class ExpenseClaimService {
     const who = actor();
     const trail = c.approvalTrail ?? [];
     const done = c.approvalLevel ?? 0;
-    const level = levels[done];
-    if (level) {
-      if (trail.some((t) => t.by === who)) {
-        throw new ForbiddenException('You already approved an earlier level of this claim; another approver must take this level');
-      }
-      if (!TenantContext.current()?.isSystemAdmin && !(await this.holdsRole(level.role))) {
-        throw new ForbiddenException(`Level ${level.level} of this claim needs a holder of the ${level.role} role`);
-      }
+    const step = nextApproval(levels, trail, done, who);
+    if (step.refusal) throw new ForbiddenException(step.refusal);
+    if (step.level && !TenantContext.current()?.isSystemAdmin && !(await signedInUserHoldsRole(this.dataSource, step.level.role))) {
+      throw new ForbiddenException(`Level ${step.level.level} of this claim needs a holder of the ${step.level.role} role`);
     }
-    const nextTrail = [...trail, { level: done + 1, role: level?.role ?? null, by: who, at: new Date().toISOString() }];
-    const final = !level || done + 1 >= levels.length;
-    const patch: Partial<ExpenseClaim> = final
+    const nextTrail = [...trail, { level: done + 1, role: step.level?.role ?? null, by: who, at: new Date().toISOString() }];
+    const patch: Partial<ExpenseClaim> = step.final
       ? { status: 'approved', approver: who, approvedDate: today(), approvalLevel: done + 1, approvalTrail: nextTrail }
       : { approvalLevel: done + 1, approvalTrail: nextTrail };
     const res = await this.repo.update({ id, status: 'pending', approvalLevel: done }, patch as any);
