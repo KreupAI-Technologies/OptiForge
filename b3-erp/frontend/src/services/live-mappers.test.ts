@@ -59,3 +59,27 @@ describe('API response mappers (no mock data left)', () => {
     });
   });
 });
+
+describe('Codex follow-ups on the live mappers', () => {
+  it('turns a numeric BOM version into text', () => {
+    const bom = mapApiBOM({ id: 'b', bomCode: 'B', bomName: 'B', itemId: 'i', itemCode: 'I', itemName: 'I',
+      bomType: 'Manufacture', status: 'Active', version: 2, quantity: 1, items: [] } as any);
+    expect(bom.version).toBe('2');
+    expect(() => bom.version.replace('v', '')).not.toThrow();
+  });
+
+  it('names API order statuses the way the screens do', () => {
+    const status = (s: string) => mapApiSalesOrder({ id: 's', status: s, items: [] } as any).status;
+    expect(status('in_production')).toBe('In Production');
+    expect(status('ready_for_dispatch')).toBe('In Production');
+    expect(status('handover_pending')).toBe('Approved');
+    expect(status('completed')).toBe('Delivered');
+    expect(status('confirmed')).toBe('Confirmed');
+  });
+
+  it('keeps outbound purchase returns out of inbound returns', () => {
+    const type = (t: string) => mapApiStockEntry({ id: 'e', entryType: t, status: 'Draft', lines: [] }).entryType;
+    expect(type('Purchase Return')).toBe(StockEntryType.ISSUE);
+    expect(type('Sales Return')).toBe(StockEntryType.RETURN);
+  });
+});

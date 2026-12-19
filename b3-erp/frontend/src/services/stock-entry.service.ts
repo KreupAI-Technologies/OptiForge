@@ -145,8 +145,10 @@ export interface StockLedgerFilters {
 /** The API's entry types, grouped under this screen model's types. */
 const API_TYPES: Record<StockEntryType, string[]> = {
   [StockEntryType.RECEIPT]: ['Material Receipt', 'Purchase Receipt', 'Production Receipt'],
-  [StockEntryType.ISSUE]: ['Material Issue', 'Sales Issue', 'Production Issue'],
-  [StockEntryType.RETURN]: ['Purchase Return', 'Sales Return'],
+  // A purchase return sends stock back out to the vendor, so it is an issue here;
+  // RETURN is inbound only (the receipts screen lists it).
+  [StockEntryType.ISSUE]: ['Material Issue', 'Sales Issue', 'Production Issue', 'Purchase Return'],
+  [StockEntryType.RETURN]: ['Sales Return'],
   [StockEntryType.ADJUSTMENT]: ['Stock Reconciliation', 'Material Transfer', 'Repack'],
   [StockEntryType.OPENING_BALANCE]: ['Opening Stock'],
   [StockEntryType.SCRAP]: ['Scrap'],

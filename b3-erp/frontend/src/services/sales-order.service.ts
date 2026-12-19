@@ -181,6 +181,25 @@ const addressText = (a: unknown): string => {
 
 const opt = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
+/** The API's lower-case order statuses, as the screens name them. */
+const SCREEN_STATUS: Record<string, SalesOrder['status']> = {
+  draft: 'Draft',
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  approved: 'Approved',
+  handover_pending: 'Approved',
+  handover_accepted: 'In Production',
+  in_production: 'In Production',
+  ready_for_dispatch: 'In Production',
+  shipped: 'Shipped',
+  delivered: 'Delivered',
+  completed: 'Delivered',
+  cancelled: 'Cancelled',
+};
+
+export const toScreenStatus = (s: unknown): SalesOrder['status'] =>
+  SCREEN_STATUS[String(s ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_')] ?? 'Draft';
+
 export function mapApiSalesOrder(o: ApiSalesOrder): SalesOrder {
   return {
     id: o.id,
@@ -194,7 +213,7 @@ export function mapApiSalesOrder(o: ApiSalesOrder): SalesOrder {
     orderDate: o.orderDate,
     expectedDeliveryDate: o.promisedDeliveryDate ?? o.requestedDeliveryDate ?? '',
     actualDeliveryDate: opt(o.deliveredAt),
-    status: o.status as SalesOrder['status'],
+    status: toScreenStatus(o.status),
     paymentStatus: o.paymentStatus as SalesOrder['paymentStatus'],
     paymentTerms: o.paymentTerms ?? '',
     shippingAddress: addressText(o.shippingAddress),
@@ -223,7 +242,7 @@ class SalesOrderService {
     if (!filters) return '';
     const params = new URLSearchParams();
     if (filters.search) params.append('search', filters.search);
-    if (filters.status) params.append('status', filters.status);
+    if (filters.status) params.append('status', String(filters.status).toLowerCase().replace(/\s+/g, '_'));
     if (filters.paymentStatus) params.append('paymentStatus', filters.paymentStatus);
     if (filters.customerId) params.append('customerId', filters.customerId);
     if (filters.salesPersonId) params.append('salesPersonId', filters.salesPersonId);
