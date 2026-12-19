@@ -50,12 +50,11 @@ describe('FinanceService', () => {
 
     const [url] = fetchMock.mock.calls[0];
     expect(url).toContain(`${BASE}/finance/chart-of-accounts?`);
-    expect(url).toContain('type=ASSET');
-    expect(url).toContain('status=ACTIVE');
-    expect(url).toContain('search=cash');
+    expect(url).toContain('accountType=Asset');
+    expect(url).toContain('isActive=true');
   });
 
-  it('createAccount POSTs the DTO as a JSON body', async () => {
+  it('createAccount POSTs the ledger fields with type defaults', async () => {
     const created = { id: 'acc-99', code: '9000', name: 'New' };
     const fetchMock = mockFetchOnce(created);
 
@@ -65,7 +64,13 @@ describe('FinanceService', () => {
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe(`${BASE}/finance/chart-of-accounts`);
     expect(options.method).toBe('POST');
-    expect(JSON.parse(options.body)).toEqual(dto);
+    expect(JSON.parse(options.body)).toEqual({
+      accountCode: '9000',
+      accountName: 'New',
+      accountType: 'Expense',
+      accountSubType: 'Operating Expense',
+      normalBalance: 'Debit',
+    });
     expect(result).toEqual(created);
   });
 

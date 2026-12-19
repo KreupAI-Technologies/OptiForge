@@ -1,3 +1,4 @@
+import { toDepartmentApi } from './department.service';
 /**
  * HR Pages Service
  * Thin fetch wrapper backing the remaining HR mock-only pages
@@ -72,13 +73,13 @@ export class HrPagesService {
   static createDepartment<T = any>(payload: Record<string, unknown>): Promise<T> {
     return request<T>('/hr/departments', {
       method: 'POST',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(toDepartmentApi(payload)),
     });
   }
   static updateDepartment<T = any>(id: string, payload: Record<string, unknown>): Promise<T> {
     return request<T>(`/hr/departments/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(payload),
+      body: JSON.stringify(toDepartmentApi(payload)),
     });
   }
   static deleteDepartment<T = any>(id: string): Promise<T> {

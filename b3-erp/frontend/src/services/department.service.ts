@@ -9,10 +9,23 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/a
 // Interfaces
 // ============================================================================
 
+/** Values stored by the backend (hr_departments.status). */
 export enum DepartmentStatus {
-  ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  ARCHIVED = 'ARCHIVED',
+  ACTIVE = 'Active',
+  INACTIVE = 'Inactive',
+}
+
+/** Screen DTO to the department API body: costCenter -> costCenterName, budget kept in metadata. */
+export function toDepartmentApi(data: Record<string, any>): Record<string, unknown> {
+  const { budget, costCenter, ...rest } = data;
+  const body: Record<string, unknown> = { ...rest };
+  if (rest.status !== undefined) {
+    body.status = String(rest.status).toLowerCase() === 'inactive' ? DepartmentStatus.INACTIVE : DepartmentStatus.ACTIVE;
+  }
+  if (costCenter !== undefined) body.costCenterName = costCenter;
+  if (budget !== undefined && budget !== null) body.metadata = { budget: Number(budget) };
+  for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
+  return body;
 }
 
 export interface Department {
@@ -104,7 +117,7 @@ export class DepartmentService {
   static async createDepartment(data: CreateDepartmentDto): Promise<Department> {
     return this.request<Department>('/hr/departments', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toDepartmentApi(data)),
     });
   }
 
@@ -114,7 +127,7 @@ export class DepartmentService {
   static async updateDepartment(id: string, data: UpdateDepartmentDto): Promise<Department> {
     return this.request<Department>(`/hr/departments/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toDepartmentApi(data)),
     });
   }
 
