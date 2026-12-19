@@ -17,6 +17,8 @@ import { PurchaseInvoice } from '../entities/purchase-invoice.entity';
 import { MoreThanOrEqual } from 'typeorm';
 import { cycleTimes, runTrend } from './automation-insights';
 import { SupplierDiversityProgram } from '../entities/supplier-diversity-program.entity';
+import { ProcurementRiskAssessment } from '../entities/procurement-risk-assessment.entity';
+import { registerSummary, registerTrend, vendorSignals } from './risk-insights';
 import { classifyVendors, committedSpend, monthlySpend, overallGoal, STANDARD } from './diversity-insights';
 
 // Read-only aggregation layer that powers the procurement dashboard pages
@@ -59,6 +61,8 @@ export class ProcurementInsightsService {
     private readonly invoiceRepo: Repository<PurchaseInvoice>,
     @InjectRepository(SupplierDiversityProgram)
     private readonly diversityRepo: Repository<SupplierDiversityProgram>,
+    @InjectRepository(ProcurementRiskAssessment)
+    private readonly riskRepo: Repository<ProcurementRiskAssessment>,
   ) {}
 
   // Rolling window of the last N calendar months as { key: 'YYYY-MM', label }.
@@ -481,97 +485,44 @@ export class ProcurementInsightsService {
   }
 
   // ---- risk-management dashboard ----
+  /** The risk register plus vendor signals; see risk-insights.ts. */
   async getRisk() {
-    const vendors = await this.loadVendors();
-    const { byVendor } = await this.poAggregate();
-    const assessments = vendors.map((v) => {
-      const rating = Number(v.rating) || 0;
-      const score = Math.max(10, Math.min(95, Math.round(100 - rating * 15)));
-      const level: 'low' | 'medium' | 'high' = score >= 70 ? 'high' : score >= 45 ? 'medium' : 'low';
-      return {
-        vendorId: v.id,
-        vendorName: this.vendorName(v),
-        category: this.vendorCategory(v),
-        riskScore: score,
-        riskLevel: level,
-        spendExposure: byVendor.get(v.id)?.spend ?? 0,
-        factors: {
-          financial: Math.round(score * 0.9),
-          operational: Math.round(score * 0.8),
-          compliance: Math.round(score * 0.7),
-          geographic: Math.round(score * 0.6),
-        },
-      };
-    });
-    const counts = { high: 0, medium: 0, low: 0 } as Record<string, number>;
-    for (const a of assessments) counts[a.riskLevel]++;
-
-    // riskTrends[]: monthly severity counts from real vendor-evaluation rows
-    // (evaluationDate + overallScore -> severity band). Empty if no evaluations.
-    const evaluations = await this.evaluationRepo.find();
-    const window = this.lastMonths(6);
-    const trendMap = new Map<
-      string,
-      { critical: number; high: number; medium: number; low: number }
-    >();
-    for (const w of window)
-      trendMap.set(w.key, { critical: 0, high: 0, medium: 0, low: 0 });
-    for (const e of evaluations) {
-      const key = this.monthKey(e.evaluationDate);
-      if (!key || !trendMap.has(key)) continue;
-      const score = Number(e.overallScore) || 0;
-      const bucket = trendMap.get(key)!;
-      // lower score = higher risk
-      if (score < 50) bucket.critical++;
-      else if (score < 70) bucket.high++;
-      else if (score < 85) bucket.medium++;
-      else bucket.low++;
-    }
-    const riskTrends = evaluations.length
-      ? window.map((w) => ({ month: w.label, ...trendMap.get(w.key)! }))
-      : []; // no evaluation history -> empty (not fabricated)
-
-    // mitigationProgress[]: real action-item completion from vendor evaluations.
-    // Groups action items by their category label and reports % completed.
-    const mitigationBuckets = new Map<
-      string,
-      { total: number; done: number }
-    >();
-    for (const e of evaluations) {
-      const items = Array.isArray(e.actionItems) ? e.actionItems : [];
-      for (const it of items) {
-        const name = e.vendorCategory || this.mapEvalCategory(e) || 'General';
-        const b = mitigationBuckets.get(name) || { total: 0, done: 0 };
-        b.total++;
-        if (String(it?.status).toLowerCase() === 'completed') b.done++;
-        mitigationBuckets.set(name, b);
-      }
-    }
-    const mitigationProgress = Array.from(mitigationBuckets.entries()).map(
-      ([name, b]) => {
-        const completion = b.total
-          ? Math.round((b.done / b.total) * 100)
-          : 0;
-        return { name, completion, onTrack: completion >= 60 };
-      },
-    ); // empty when no evaluation action items exist
-
+    const [vendors, register, evaluations, orders] = await Promise.all([
+      this.loadVendors(),
+      this.riskRepo.find(),
+      this.evaluationRepo.find({
+        select: ['vendorId', 'evaluationDate', 'overallScore', 'qualityScore', 'deliveryScore', 'priceScore', 'complianceScore'],
+      }),
+      this.poRepo.find({ select: ['vendorId', 'totalAmount', 'status'] }),
+    ]);
+    const now = new Date();
+    const reg = registerSummary(register, now);
+    const signals = vendorSignals(
+      vendors.map((v) => ({ id: v.id, name: this.vendorName(v) })),
+      orders,
+      evaluations,
+      register,
+    );
+    const atRisk = signals.filter((s) => s.level === 'critical' || s.level === 'high');
     return {
       summary: {
-        totalAssessed: assessments.length,
-        highRisk: counts.high,
-        mediumRisk: counts.medium,
-        lowRisk: counts.low,
-        totalExposure: assessments.reduce((s, a) => s + a.spendExposure, 0),
+        openRisks: reg.open,
+        totalRisks: reg.total,
+        critical: reg.byLevel.critical,
+        high: reg.byLevel.high,
+        medium: reg.byLevel.medium,
+        low: reg.byLevel.low,
+        overdueReviews: reg.overdueReviews,
+        vendorsEvaluated: signals.filter((s) => s.level !== 'unassessed').length,
+        vendorsAtRisk: atRisk.length,
+        spendAtRisk: atRisk.reduce((n, s) => n + s.spend, 0),
+        topVendorShare: signals.length ? Math.max(...signals.map((s) => s.spendShare)) : 0,
       },
-      assessments: assessments.sort((a, b) => b.riskScore - a.riskScore),
-      riskTrends,
-      mitigationProgress,
+      matrix: reg.matrix,
+      byCategory: reg.byCategory,
+      riskTrends: registerTrend(register, now, ProcurementInsightsService.MONTH_LABELS),
+      vendors: signals,
     };
-  }
-
-  private mapEvalCategory(e: VendorEvaluation): string {
-    return e.vendorCategory || 'General';
   }
 
   // ---- supplier-diversity dashboard ----
