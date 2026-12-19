@@ -1,652 +1,165 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { estimationPricingService } from '@/services/estimation-pricing.service';
-import {
-  ArrowLeft,
-  Edit,
-  FileText,
-  DollarSign,
-  TrendingUp,
-  CheckCircle,
-  Activity,
-  Package,
-  MoreVertical,
-  Download,
-  Send,
-  Clock,
-  Building2,
-  User,
-  Percent,
-  Calendar,
-  AlertCircle,
-  Copy,
-  Archive,
-  Users,
-  Target,
-  Tag,
-} from 'lucide-react';
-import { exportReport } from '@/lib/report-export';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { AlertCircle, ArrowLeft, Copy, Edit, Power, Trash2 } from 'lucide-react';
+import { estimationPriceListService, type PriceList } from '@/services/estimation-price-list.service';
+import { toFormValues, toPayload } from '@/components/estimation/price-list-form';
 
-interface PriceItem {
-  id: string;
-  itemCode: string;
-  description: string;
-  category: string;
-  basePrice: number;
-  discountPercent: number;
-  finalPrice: number;
-  marginPercent: number;
-  unit: string;
-  currency: string;
-}
-
-interface PriceList {
-  id: string;
-  priceListNumber: string;
-  priceListName: string;
-  description: string;
-  status: 'draft' | 'under_review' | 'approved' | 'active' | 'expired' | 'archived';
-  customerSegment: 'retail' | 'wholesale' | 'distributor' | 'oem' | 'premium' | 'all';
-  currency: string;
-  effectiveFrom: string;
-  effectiveTo: string;
-  totalItems: number;
-  averageMarginPercent: number;
-  discountRange: string;
-  createdBy: string;
-  createdDate: string;
-  approvedBy: string | null;
-  approvedDate: string | null;
-  lastModified: string;
-  modifiedBy: string;
-  linkedProducts: number;
-  priceRevision: number;
-  region: string;
-  taxIncluded: boolean;
-}
-
-interface PriceHistory {
-  id: string;
-  priceListId: string;
-  type: 'status_change' | 'price_update' | 'approval' | 'revision' | 'note';
-  title: string;
-  description: string;
-  performedBy: string;
-  timestamp: string;
-  metadata?: {
-    previousStatus?: string;
-    newStatus?: string;
-    itemsAffected?: number;
-    revisionFrom?: number;
-    revisionTo?: number;
-    averagePriceChange?: string;
-  };
-}
-
-interface PriceStage {
-  id: string;
-  name: string;
-  status: 'completed' | 'current' | 'pending';
-  date?: string;
-  icon: any;
-  color: string;
-}
-
-const getPriceStages = (priceList: PriceList): PriceStage[] => {
-  const stages: PriceStage[] = [
-    { id: 'draft', name: 'Draft', status: 'completed', date: priceList.createdDate, icon: FileText, color: 'gray' },
-    { id: 'under_review', name: 'Under Review', status: 'completed', date: '2025-09-22', icon: AlertCircle, color: 'yellow' },
-    { id: 'approved', name: 'Approved', status: 'completed', date: priceList.approvedDate || undefined, icon: CheckCircle, color: 'green' },
-    { id: 'active', name: 'Active', status: priceList.status === 'active' ? 'current' : priceList.status === 'expired' || priceList.status === 'archived' ? 'completed' : 'pending', date: priceList.effectiveFrom, icon: TrendingUp, color: 'blue' },
-    { id: 'expired', name: 'Expired', status: priceList.status === 'expired' || priceList.status === 'archived' ? 'completed' : 'pending', date: priceList.status === 'expired' || priceList.status === 'archived' ? priceList.effectiveTo : undefined, icon: Clock, color: 'red' },
-  ];
-
-  return stages;
-};
-
-const historyIcons = {
-  status_change: Activity,
-  price_update: DollarSign,
-  approval: CheckCircle,
-  revision: FileText,
-  note: FileText,
-};
-
-const historyColors = {
-  status_change: 'bg-orange-100 text-orange-600 border-orange-200',
-  price_update: 'bg-purple-100 text-purple-600 border-purple-200',
-  approval: 'bg-green-100 text-green-600 border-green-200',
-  revision: 'bg-blue-100 text-blue-600 border-blue-200',
-  note: 'bg-yellow-100 text-yellow-600 border-yellow-200',
-};
-
-const statusColors = {
+const statusClass: Record<string, string> = {
+  active: 'bg-green-100 text-green-800',
   draft: 'bg-gray-100 text-gray-700',
-  under_review: 'bg-yellow-100 text-yellow-700',
-  approved: 'bg-green-100 text-green-700',
-  active: 'bg-blue-100 text-blue-700',
-  expired: 'bg-red-100 text-red-700',
-  archived: 'bg-gray-100 text-gray-700',
+  inactive: 'bg-yellow-100 text-yellow-800',
+  expired: 'bg-red-100 text-red-800',
 };
+const day = (v?: string | null) => (v ? String(v).slice(0, 10) : '—');
+const cap = (s?: string | null) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '—');
 
-const segmentColors = {
-  retail: 'bg-purple-100 text-purple-700',
-  wholesale: 'bg-blue-100 text-blue-700',
-  distributor: 'bg-green-100 text-green-700',
-  oem: 'bg-orange-100 text-orange-700',
-  premium: 'bg-pink-100 text-pink-700',
-  all: 'bg-gray-100 text-gray-700',
-};
-
-export default function ViewPricingPage() {
+export default function ViewPriceListPage() {
   const router = useRouter();
   const params = useParams();
-  const priceListId = params.id as string;
+  const id = params.id as string;
+  const [p, setP] = useState<PriceList | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const [priceList, setPriceList] = useState<PriceList | null>(null);
-  const [priceItems] = useState<PriceItem[]>([]);
-  const [duplicating, setDuplicating] = useState(false);
+  const msg = (err: any, fallback: string) => err?.response?.data?.message ?? err?.message ?? fallback;
 
-  // Copy this pricing as a new draft (new number; approval and customer
-  // response are not carried over) and open it.
-  const handleDuplicate = async () => {
-    setDuplicating(true);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      const raw = (await estimationPricingService.findOne('default', priceListId)) as any;
-      const {
-        id: _id, pricingNumber: _n, companyId: _c, createdAt: _ca, updatedAt: _ua, approvedBy: _ab, approvedAt: _aa,
-        approvalNotes: _an, sentToCustomerAt: _s, customerResponseAt: _cr, customerFeedback: _cf, createdBy: _cb, updatedBy: _ub,
-        status: _st, ...rest
-      } = raw ?? {};
-      const copy = (await estimationPricingService.create('default', {
-        ...rest,
-        title: `${raw?.title ?? 'Pricing'} (Copy)`,
-      })) as any;
-      router.push(`/estimation/pricing/view/${copy.id}`);
-    } catch (e) {
-      setLoadError(e instanceof Error ? e.message : 'Could not duplicate the pricing');
+      setP(await estimationPriceListService.findOne('', id));
+    } catch (err) {
+      setError(msg(err, 'Failed to load the price list'));
     } finally {
-      setDuplicating(false);
+      setLoading(false);
     }
-  };
-  const [priceHistory] = useState<PriceHistory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  }, [id]);
 
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      setIsLoading(true);
-      setLoadError(null);
-      try {
-        const raw = (await estimationPricingService.findOne('default', priceListId)) as any;
-        if (!cancelled && raw) {
-          setPriceList({
-            id: raw.id ?? priceListId,
-            priceListNumber: raw.pricingNumber ?? raw.priceListNumber ?? '',
-            priceListName: raw.name ?? raw.priceListName ?? '',
-            description: raw.description ?? '',
-            status: (String(raw.status ?? '').toLowerCase().replace(/\s+/g, '_') as PriceList['status']) || 'draft',
-            customerSegment: (String(raw.customerSegment ?? 'all').toLowerCase() as PriceList['customerSegment']) || 'all',
-            currency: raw.currency ?? 'INR',
-            effectiveFrom: raw.effectiveFrom ?? '',
-            effectiveTo: raw.effectiveTo ?? '',
-            totalItems: raw.totalItems != null ? Number(raw.totalItems) : 0,
-            averageMarginPercent: raw.marginPercent != null ? Number(raw.marginPercent) : 0,
-            discountRange: raw.discountRange ?? '',
-            createdBy: raw.createdBy ?? '',
-            createdDate: raw.createdDate ?? '',
-            approvedBy: raw.approvedBy ?? null,
-            approvedDate: raw.approvedDate ?? null,
-            lastModified: raw.lastModified ?? '',
-            modifiedBy: raw.modifiedBy ?? '',
-            linkedProducts: raw.linkedProducts != null ? Number(raw.linkedProducts) : 0,
-            priceRevision: raw.priceRevision != null ? Number(raw.priceRevision) : 0,
-            region: raw.region ?? '',
-            taxIncluded: Boolean(raw.taxIncluded),
-          });
-        }
-      } catch (err) {
-        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load pricing');
-      } finally {
-        if (!cancelled) setIsLoading(false);
-      }
-    };
     load();
-    return () => { cancelled = true; };
-  }, [priceListId]);
+  }, [load]);
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'items' | 'history'>('overview');
+  const run = async (fn: () => Promise<void>, fallback: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (err) {
+      setError(msg(err, fallback));
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  const tabs = [
-    { id: 'overview', name: 'Overview', icon: FileText },
-    { id: 'items', name: 'Price Items', icon: Package },
-    { id: 'history', name: 'Price History', icon: Activity },
-  ];
+  if (loading) return <div className="p-6 text-sm text-gray-600">Loading…</div>;
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 px-3 py-2">
-      {isLoading && (<div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-700">Loading pricing...</div>)}
-      {loadError && !isLoading && (<div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{loadError}</div>)}
-      {!isLoading && !priceList ? (
-        <div className="p-6 text-gray-500">Price list not found.</div>
-      ) : !priceList ? null : (
-      <>
-      {/* Header */}
-      <div className="mb-3">
-        <button
-          onClick={() => router.push('/estimation/pricing')}
-          className="flex items-center space-x-2 text-gray-600 hover:text-gray-900 mb-2"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="font-medium">Back to Price Lists</span>
-        </button>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-3">
-          {/* Price List Header Info */}
-          <div className="flex items-start justify-between mb-3">
-            <div className="flex items-start space-x-4">
-              <div className="h-16 w-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center">
-                <DollarSign className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">{priceList.priceListName}</h1>
-                <p className="text-lg text-gray-600 mt-1">{priceList.priceListNumber}</p>
-                <div className="flex items-center space-x-3 mt-2 flex-wrap gap-2">
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[priceList.status]}`}>
-                    {priceList.status.replace('_', ' ').charAt(0).toUpperCase() + priceList.status.replace('_', ' ').slice(1)}
-                  </span>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${segmentColors[priceList.customerSegment]}`}>
-                    {priceList.customerSegment.charAt(0).toUpperCase() + priceList.customerSegment.slice(1)}
-                  </span>
-                  <span className="text-sm text-gray-500">Revision: {priceList.priceRevision}</span>
-                  <span className="text-sm text-gray-500">Created by: {priceList.createdBy}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => router.push(`/estimation/pricing/edit/${priceListId}`)}
-                className="flex items-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-              >
-                <Edit className="h-4 w-4" />
-                <span>Edit</span>
-              </button>
-              <button onClick={() => priceList && exportReport(`Pricing ${priceList.id}`, { ...priceList, items: priceItems })} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-                <Download className="h-4 w-4" />
-                <span>Export</span>
-              </button>
-              <button onClick={handleDuplicate} className="flex items-center space-x-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-                <Copy className="h-4 w-4" />
-                <span>Duplicate</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
-            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 border border-blue-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <Package className="h-5 w-5 text-blue-600" />
-                <p className="text-xs font-medium text-blue-600 uppercase">Total Items</p>
-              </div>
-              <p className="text-2xl font-bold text-blue-900">{priceList.totalItems}</p>
-              <p className="text-xs text-blue-600 mt-1">{priceList.linkedProducts} products linked</p>
-            </div>
-            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 border border-green-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <TrendingUp className="h-5 w-5 text-green-600" />
-                <p className="text-xs font-medium text-green-600 uppercase">Average Margin</p>
-              </div>
-              <p className="text-2xl font-bold text-green-900">{priceList.averageMarginPercent}%</p>
-              <p className="text-xs text-green-600 mt-1">Discount: {priceList.discountRange}</p>
-            </div>
-            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 border border-purple-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <Calendar className="h-5 w-5 text-purple-600" />
-                <p className="text-xs font-medium text-purple-600 uppercase">Effective Period</p>
-              </div>
-              <p className="text-sm font-bold text-purple-900">{priceList.effectiveFrom}</p>
-              <p className="text-xs text-purple-600 mt-1">to {priceList.effectiveTo}</p>
-            </div>
-            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 border border-orange-200">
-              <div className="flex items-center space-x-2 mb-2">
-                <CheckCircle className="h-5 w-5 text-orange-600" />
-                <p className="text-xs font-medium text-orange-600 uppercase">Status</p>
-              </div>
-              <p className="text-lg font-bold text-orange-900 capitalize">{priceList.status.replace('_', ' ')}</p>
-              <p className="text-xs text-orange-600 mt-1">{priceList.region}</p>
-            </div>
-          </div>
-
-          {/* Progress Tracker */}
-          <div className="bg-gradient-to-br from-gray-50 to-green-50 rounded-lg p-3 border border-gray-200">
-            <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Price List Progress</h3>
-            <div className="relative">
-              <div className="flex items-center justify-between">
-                {getPriceStages(priceList).map((stage, index) => {
-                  const StageIcon = stage.icon;
-                  const isLast = index === getPriceStages(priceList).length - 1;
-
-                  return (
-                    <div key={stage.id} className="flex items-center flex-1">
-                      <div className="flex flex-col items-center relative z-10">
-                        {/* Stage Icon */}
-                        <div className={`h-12 w-12 rounded-full flex items-center justify-center border-2 transition-all ${
-                          stage.status === 'completed'
-                            ? 'bg-green-500 border-green-600'
-                            : stage.status === 'current'
-                            ? 'bg-blue-500 border-blue-600 ring-4 ring-blue-200'
-                            : 'bg-gray-200 border-gray-300'
-                        }`}>
-                          <StageIcon className={`h-6 w-6 ${
-                            stage.status === 'completed' || stage.status === 'current'
-                              ? 'text-white'
-                              : 'text-gray-400'
-                          }`} />
-                        </div>
-
-                        {/* Stage Name */}
-                        <div className="mt-2 text-center">
-                          <p className={`text-xs font-semibold ${
-                            stage.status === 'current' ? 'text-blue-900' : 'text-gray-700'
-                          }`}>
-                            {stage.name}
-                          </p>
-                          {stage.date && (
-                            <p className="text-xs text-gray-500 mt-0.5">{stage.date}</p>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Connector Line */}
-                      {!isLast && (
-                        <div className={`flex-1 h-1 mx-2 rounded ${
-                          stage.status === 'completed' ? 'bg-green-500' : 'bg-gray-300'
-                        }`}></div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+    <div className="min-h-screen bg-gray-50 p-3 space-y-3 max-w-5xl">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <button onClick={() => router.push('/estimation/pricing')} className="p-2 hover:bg-white rounded-lg" aria-label="Back">
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{p?.priceListName ?? 'Price list'}</h1>
+            {p && <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusClass[p.status] ?? statusClass.draft}`}>{cap(p.status)}</span>}
           </div>
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="mb-3">
-        <div className="border-b border-gray-200 bg-white rounded-t-lg">
-          <nav className="flex space-x-8 px-6">
-            {tabs.map((tab) => {
-              const TabIcon = tab.icon;
-              return (
+        {p && (
+          <div className="flex flex-wrap gap-2">
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const next = p.status === 'active' ? 'inactive' : 'active';
+                  if (next === 'active' && !p.effectiveFrom) throw new Error('Set an effective-from date before activating');
+                  setP(await estimationPriceListService.update('', id, { status: next }));
+                }, 'Failed to change the status')
+              }
+              className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+            >
+              <Power className="w-4 h-4" /> {p.status === 'active' ? 'Deactivate' : 'Activate'}
+            </button>
+            <button
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  const copy = await estimationPriceListService.create('', {
+                    ...toPayload(toFormValues(p)),
+                    priceListName: `${p.priceListName} (copy)`,
+                    status: 'draft',
+                  });
+                  router.push(`/estimation/pricing/edit/${copy.id}`);
+                }, 'Failed to duplicate')
+              }
+              className="px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm flex items-center gap-2 hover:bg-gray-50"
+            >
+              <Copy className="w-4 h-4" /> Duplicate
+            </button>
+            <button onClick={() => router.push(`/estimation/pricing/edit/${id}`)} className="px-3 py-2 bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2 hover:bg-blue-700">
+              <Edit className="w-4 h-4" /> Edit
+            </button>
+            {!confirmDelete ? (
+              <button onClick={() => setConfirmDelete(true)} className="px-3 py-2 bg-white border border-red-300 text-red-700 rounded-lg text-sm flex items-center gap-2 hover:bg-red-50">
+                <Trash2 className="w-4 h-4" /> Delete
+              </button>
+            ) : (
+              <span className="flex items-center gap-2 text-sm">
+                Delete this price list?
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                    activeTab === tab.id
-                      ? 'border-blue-600 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                  }`}
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      await estimationPriceListService.delete('', id);
+                      router.push('/estimation/pricing');
+                    }, 'Failed to delete')
+                  }
+                  className="px-3 py-1.5 bg-red-600 text-white rounded-lg"
                 >
-                  <TabIcon className="h-5 w-5" />
-                  <span>{tab.name}</span>
+                  Delete
                 </button>
-              );
-            })}
-          </nav>
+                <button onClick={() => setConfirmDelete(false)} className="px-3 py-1.5 border border-gray-300 rounded-lg">Keep</button>
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {error && (
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" /> {error}
         </div>
-      </div>
+      )}
 
-      {/* Tab Content */}
-      <div className="bg-white rounded-lg border border-gray-200 p-3">
-        {/* Overview Tab */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {/* Price List Information */}
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-blue-600" />
-                Price List Details
-              </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Price List Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.priceListName}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Price List Number</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.priceListNumber}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Description</p>
-                  <p className="text-sm text-gray-900">{priceList.description}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Currency</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.currency}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Tax Included</p>
-                  <span className={`px-2 py-1 text-xs font-semibold rounded ${
-                    priceList.taxIncluded ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                  }`}>
-                    {priceList.taxIncluded ? 'Yes' : 'No'}
-                  </span>
-                </div>
+      {p && (
+        <div className="bg-white rounded-xl border border-gray-200 p-3">
+          <dl className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+            {[
+              ['Type', cap(p.priceType)],
+              ['Customer segment', p.customerSegment || '—'],
+              ['Currency', p.currency],
+              ['Effective from', day(p.effectiveFrom)],
+              ['Effective to', day(p.effectiveTo)],
+              ['Items', String(p.totalItems ?? 0)],
+              ['Average margin', p.averageMargin ? `${Number(p.averageMargin).toFixed(1)}%` : '—'],
+              ['Last updated', p.updatedAt ? new Date(p.updatedAt).toLocaleString('en-IN') : '—'],
+              ['Created', p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN') : '—'],
+            ].map(([k, val]) => (
+              <div key={k}>
+                <dt className="text-gray-500">{k}</dt>
+                <dd className="font-medium text-gray-900">{val}</dd>
               </div>
-            </div>
-
-            {/* Customer Segment */}
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Users className="h-5 w-5 mr-2 text-blue-600" />
-                Customer Segment
-              </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Segment</p>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${segmentColors[priceList.customerSegment]}`}>
-                    {priceList.customerSegment.charAt(0).toUpperCase() + priceList.customerSegment.slice(1)}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Region</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.region}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Total Items</p>
-                  <p className="text-sm text-gray-900">{priceList.totalItems} items</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Linked Products</p>
-                  <p className="text-sm text-gray-900">{priceList.linkedProducts} products</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Effective Dates */}
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <Calendar className="h-5 w-5 mr-2 text-blue-600" />
-                Effective Period
-              </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Effective From</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.effectiveFrom}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Effective To</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.effectiveTo}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Status</p>
-                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${statusColors[priceList.status]}`}>
-                    {priceList.status.replace('_', ' ').charAt(0).toUpperCase() + priceList.status.replace('_', ' ').slice(1)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Key Dates & Users */}
-            <div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
-                <User className="h-5 w-5 mr-2 text-blue-600" />
-                Created & Approved By
-              </h3>
-              <div className="bg-gray-50 rounded-lg p-3 space-y-3">
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created Date</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.createdDate}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Created By</p>
-                  <p className="text-sm text-gray-900">{priceList.createdBy}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Approved Date</p>
-                  <p className="text-sm font-semibold text-gray-900">{priceList.approvedDate || 'Pending'}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Approved By</p>
-                  <p className="text-sm text-gray-900">{priceList.approvedBy || 'Pending'}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Last Modified</p>
-                  <p className="text-sm text-gray-900">{priceList.lastModified} by {priceList.modifiedBy}</p>
-                </div>
-              </div>
-            </div>
+            ))}
+          </dl>
+          <div className="mt-3 pt-3 border-t border-gray-100 text-sm">
+            <p className="text-gray-500">Description</p>
+            <p className="text-gray-900 whitespace-pre-line">{p.description || '—'}</p>
           </div>
-        )}
-
-        {/* Price Items Tab */}
-        {activeTab === 'items' && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Price Items Breakdown</h3>
-              <button onClick={() => priceList && exportReport(`Pricing ${priceList.id} items`, priceItems)} className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                <Download className="h-4 w-4" />
-                <span>Export Items</span>
-              </button>
-            </div>
-
-            {/* Items Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
-                  <tr>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Item Code</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Description</th>
-                    <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase">Category</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Base Price</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Discount %</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Final Price</th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold text-gray-700 uppercase">Margin %</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200">
-                  {priceItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-4 py-3 text-sm font-medium text-gray-900">{item.itemCode}</td>
-                      <td className="px-4 py-3">
-                        <p className="text-sm font-medium text-gray-900">{item.description}</p>
-                        <p className="text-xs text-gray-500">Unit: {item.unit}</p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                          {item.category}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-right text-gray-900">₹{item.basePrice.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right font-semibold text-orange-700">{item.discountPercent}%</td>
-                      <td className="px-4 py-3 text-sm text-right font-bold text-green-900">₹{item.finalPrice.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-sm text-right font-bold text-blue-900">{item.marginPercent}%</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* Price History Tab */}
-        {activeTab === 'history' && (
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xl font-bold text-gray-900">Price Change History</h3>
-            </div>
-
-            {/* History Timeline */}
-            <div className="space-y-2">
-              {priceHistory.length === 0 && (
-                <p className="text-sm text-gray-500">No price history recorded.</p>
-              )}
-              {priceHistory
-                .map((history, index) => {
-                  const HistoryIcon = historyIcons[history.type];
-                  const isLast = index === priceHistory.length - 1;
-
-                  return (
-                    <div key={history.id} className="relative">
-                      {!isLast && (
-                        <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
-                      )}
-
-                      <div className="flex items-start space-x-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${historyColors[history.type]}`}>
-                          <HistoryIcon className="h-5 w-5" />
-                        </div>
-
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
-                          <div className="flex items-start justify-between mb-2">
-                            <div>
-                              <h4 className="text-base font-bold text-gray-900">{history.title}</h4>
-                              <p className="text-sm text-gray-500 mt-1">
-                                by {history.performedBy} • {history.timestamp}
-                              </p>
-                            </div>
-                          </div>
-
-                          <p className="text-sm text-gray-700 mb-3">{history.description}</p>
-
-                          {history.metadata && (
-                            <div className="flex flex-wrap gap-2 text-xs text-gray-600">
-                              {history.metadata.itemsAffected && (
-                                <div className="flex items-center space-x-1">
-                                  <Package className="h-4 w-4" />
-                                  <span>{history.metadata.itemsAffected} items affected</span>
-                                </div>
-                              )}
-                              {history.metadata.revisionFrom && history.metadata.revisionTo && (
-                                <div className="flex items-center space-x-1">
-                                  <Copy className="h-4 w-4" />
-                                  <span>Rev {history.metadata.revisionFrom} → Rev {history.metadata.revisionTo}</span>
-                                </div>
-                              )}
-                              {history.metadata.averagePriceChange && (
-                                <div className="flex items-center space-x-1">
-                                  <TrendingUp className="h-4 w-4" />
-                                  <span>Avg. Change: {history.metadata.averagePriceChange}</span>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-            </div>
-          </div>
-        )}
-      </div>
-      </>
+        </div>
       )}
     </div>
   );
