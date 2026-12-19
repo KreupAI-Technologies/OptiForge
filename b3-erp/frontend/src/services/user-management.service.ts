@@ -46,16 +46,45 @@ export interface User {
 }
 
 export interface CreateUserDto {
-  employeeId: string;
+  /** Login name; defaults to the part of the email before @. */
+  username?: string;
+  /** HR employee id or employee code the login belongs to, when there is one. */
+  employeeId?: string;
   email: string;
   firstName: string;
   lastName: string;
   phone?: string;
-  department: string;
-  jobTitle: string;
-  roleId: string;
+  department?: string;
+  jobTitle?: string;
+  roleId?: string;
   password: string;
+  /** Ask for a new password at first login (default true). */
+  mustChangePassword?: boolean;
   twoFactorEnabled?: boolean;
+}
+
+/** Login name from an email: letters, digits, dots, underscores and hyphens (the API's rule). */
+export function usernameFrom(email: string): string {
+  return (email.split('@')[0] || '').replace(/[^A-Za-z0-9._-]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 50);
+}
+
+/** CreateUserDto keys only; the API refuses unknown ones. */
+export function toBackendCreate(data: CreateUserDto): Record<string, unknown> {
+  const out: Record<string, unknown> = {
+    username: data.username?.trim() || usernameFrom(data.email),
+    email: data.email.trim(),
+    password: data.password,
+    firstName: data.firstName.trim(),
+    lastName: data.lastName.trim(),
+    phoneNumber: data.phone?.trim() || undefined,
+    department: data.department?.trim() || undefined,
+    designation: data.jobTitle?.trim() || undefined,
+    employeeId: data.employeeId?.trim() || undefined,
+    roleIds: data.roleId ? [data.roleId] : undefined,
+    mustChangePassword: data.mustChangePassword ?? true,
+  };
+  for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+  return out;
 }
 
 export interface UpdateUserDto {
@@ -212,10 +241,11 @@ export class UserManagementService {
    */
   static async createUser(data: CreateUserDto): Promise<User> {
 
-    return this.request<User>('/it-admin/users', {
+    const raw = await this.request<any>('/it-admin/users', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(toBackendCreate(data)),
     });
+    return mapBackendUser(raw);
   }
 
   /**
@@ -223,11 +253,17 @@ export class UserManagementService {
    */
   static async updateUser(id: string, data: UpdateUserDto): Promise<User> {
 
-    const raw = await this.request<any>(`/it-admin/users/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(toBackendUpdate(data)),
-    });
-    return mapBackendUser(raw);
+    const body = toBackendUpdate(data);
+    let raw: any = Object.keys(body).length
+      ? await this.request<any>(`/it-admin/users/${id}`, { method: 'PUT', body: JSON.stringify(body) })
+      : null;
+    // Status changes have their own endpoints (the edit body has no status).
+    if (data.status === UserStatus.ACTIVE) raw = await this.activateUser(id);
+    else if (data.status === UserStatus.INACTIVE) raw = await this.deactivateUser(id, 'Deactivated by an administrator');
+    else if (data.status === UserStatus.SUSPENDED) {
+      raw = await this.request<any>(`/it-admin/users/${id}/suspend`, { method: 'PATCH' });
+    }
+    return mapBackendUser(raw ?? (await this.request<any>(`/it-admin/users/${id}`)));
   }
 
   /**
@@ -247,7 +283,11 @@ export class UserManagementService {
 
     return this.request<{ success: boolean; message: string }>(`/it-admin/users/${id}/change-password`, {
       method: 'PATCH',
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword,
+        confirmPassword: data.confirmPassword,
+      }),
     });
   }
 

@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, X, Mail, Phone, Building2, Briefcase, Calendar, Lock } from 'lucide-react';
 import { userManagementService } from '@/services/user-management.service';
+import { RoleService, RoleStatus, type Role } from '@/services/role.service';
+import { HrPagesService } from '@/services/hr-pages.service';
 
 export default function CreateUserPage() {
   const router = useRouter();
@@ -23,8 +25,23 @@ export default function CreateUserPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const departments = ['Operations', 'Sales', 'IT', 'HR', 'Finance', 'Marketing', 'Procurement', 'Production'];
-  const roles = ['Administrator', 'Manager', 'Executive', 'Specialist', 'Analyst', 'Technician', 'Operator'];
+  const [departments, setDepartments] = useState<string[]>([]);
+  const [roles, setRoles] = useState<Role[]>([]);
+  useEffect(() => {
+    let live = true;
+    RoleService.getAllRoles()
+      .then((r) => live && setRoles(r.filter((x) => x.status === RoleStatus.ACTIVE)))
+      .catch((err) => live && setErrors((e) => ({ ...e, submit: err instanceof Error ? err.message : 'Could not load roles' })));
+    HrPagesService.departments<any>()
+      .then((d) => {
+        const rows: any[] = Array.isArray(d) ? d : d?.data ?? [];
+        if (live) setDepartments(rows.map((x) => String(x.name ?? '')).filter(Boolean).sort());
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -56,15 +73,14 @@ export default function CreateUserPage() {
     setIsSubmitting(true);
     try {
       await userManagementService.createUser({
-        employeeId: formData.email.split('@')[0],
         email: formData.email,
         firstName: formData.firstName,
         lastName: formData.lastName,
         phone: formData.phone,
         department: formData.department,
-        jobTitle: formData.role,
         roleId: formData.role,
         password: formData.password,
+        mustChangePassword: true,
       });
       // Show success message and redirect
       router.push('/it-admin/users/active');
@@ -230,7 +246,7 @@ export default function CreateUserPage() {
                 >
                   <option value="">Select Role</option>
                   {roles.map(role => (
-                    <option key={role} value={role}>{role}</option>
+                    <option key={role.id} value={role.id}>{role.name}</option>
                   ))}
                 </select>
                 {errors.role && <p className="text-red-600 text-sm mt-1">{errors.role}</p>}

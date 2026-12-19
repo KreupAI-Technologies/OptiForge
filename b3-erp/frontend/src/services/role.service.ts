@@ -19,7 +19,60 @@ export interface Permission {
   name: string;
   description: string;
   module: string;
+  /** The permission's single action (view, create, edit, delete, approve, export). */
+  action?: string;
   actions: string[];
+}
+
+/** Permission row from /it-admin/permissions. */
+export function toPermission(raw: any): Permission {
+  const action = raw?.action ? String(raw.action) : undefined;
+  return {
+    id: String(raw?.id ?? ''),
+    code: String(raw?.code ?? ''),
+    name: String(raw?.name ?? raw?.code ?? ''),
+    description: String(raw?.description ?? ''),
+    module: String(raw?.module ?? ''),
+    action,
+    actions: action ? [action] : Array.isArray(raw?.actions) ? raw.actions : [],
+  };
+}
+
+/**
+ * Role row from /it-admin/roles: the API calls the level hierarchyLevel and
+ * holds permissions as rolePermissions[].permission.
+ */
+export function toRole(raw: any): Role {
+  const granted: any[] = Array.isArray(raw?.rolePermissions)
+    ? raw.rolePermissions.filter((rp: any) => rp?.isGranted !== false && rp?.permission)
+    : [];
+  return {
+    ...raw,
+    level: Number(raw?.hierarchyLevel ?? raw?.level ?? 0),
+    permissions: granted.length ? granted.map((rp) => toPermission(rp.permission)) : Array.isArray(raw?.permissions) ? raw.permissions.map(toPermission) : [],
+    userCount: Number(raw?.userCount ?? 0),
+    isSystemRole: Boolean(raw?.isSystemRole),
+    status: raw?.status === RoleStatus.INACTIVE ? RoleStatus.INACTIVE : RoleStatus.ACTIVE,
+  };
+}
+
+/** Screen role fields -> CreateRoleDto / UpdateRoleDto keys. */
+function toRoleApi(data: Partial<CreateRoleDto & UpdateRoleDto>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (data.code !== undefined) out.code = data.code;
+  if (data.name !== undefined) out.name = data.name;
+  if (data.description !== undefined) out.description = data.description;
+  if (data.level !== undefined && data.level !== null) out.hierarchyLevel = Number(data.level) || undefined;
+  if (data.permissionIds !== undefined) out.permissionIds = data.permissionIds;
+  if (data.status !== undefined) out.status = data.status;
+  if (data.applicableModules !== undefined) out.applicableModules = data.applicableModules;
+  for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+  return out;
+}
+
+/** Role code from a name: uppercase letters, digits and underscores (the API's rule). */
+export function roleCodeFrom(name: string): string {
+  return name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 50);
 }
 
 export interface Role {
@@ -43,6 +96,8 @@ export interface CreateRoleDto {
   description: string;
   level?: number;
   permissionIds: string[];
+  status?: RoleStatus;
+  applicableModules?: string[];
 }
 
 export interface UpdateRoleDto {
@@ -51,6 +106,7 @@ export interface UpdateRoleDto {
   level?: number;
   permissionIds?: string[];
   status?: RoleStatus;
+  applicableModules?: string[];
 }
 
 // ============================================================================
@@ -75,7 +131,9 @@ export class RoleService {
     });
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
+      const body = await response.json().catch(() => null);
+      const msg = Array.isArray(body?.message) ? body.message.join('; ') : body?.message;
+      throw new Error(msg || `API Error: ${response.statusText}`);
     }
 
     return response.json();
@@ -86,7 +144,8 @@ export class RoleService {
    */
   static async getAllRoles(): Promise<Role[]> {
 
-    return this.request<Role[]>('/it-admin/roles');
+    const rows = await this.request<any>('/it-admin/roles');
+    return (Array.isArray(rows) ? rows : rows?.data ?? []).map(toRole);
   }
 
   /**
@@ -94,7 +153,7 @@ export class RoleService {
    */
   static async getRoleById(id: string): Promise<Role> {
 
-    return this.request<Role>(`/it-admin/roles/${id}`);
+    return toRole(await this.request<any>(`/it-admin/roles/${id}`));
   }
 
   /**
@@ -102,10 +161,12 @@ export class RoleService {
    */
   static async createRole(data: CreateRoleDto): Promise<Role> {
 
-    return this.request<Role>('/it-admin/roles', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
+    return toRole(
+      await this.request<any>('/it-admin/roles', {
+        method: 'POST',
+        body: JSON.stringify(toRoleApi(data)),
+      }),
+    );
   }
 
   /**
@@ -113,10 +174,12 @@ export class RoleService {
    */
   static async updateRole(id: string, data: UpdateRoleDto): Promise<Role> {
 
-    return this.request<Role>(`/it-admin/roles/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
+    return toRole(
+      await this.request<any>(`/it-admin/roles/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(toRoleApi(data)),
+      }),
+    );
   }
 
   /**
@@ -134,7 +197,8 @@ export class RoleService {
    */
   static async getAllPermissions(): Promise<Permission[]> {
 
-    return this.request<Permission[]>('/it-admin/permissions');
+    const rows = await this.request<any>('/it-admin/permissions');
+    return (Array.isArray(rows) ? rows : rows?.data ?? []).map(toPermission);
   }
 
   /**

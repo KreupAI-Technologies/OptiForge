@@ -9,7 +9,8 @@ import { RecordFormDialog, type FieldDef } from '@/components/logistics/RecordDi
 interface SystemConfig {
   id: string;
   settingName: string;
-  category: 'security' | 'performance' | 'integration' | 'backup' | 'email' | 'notification';
+  /** API category (System, Security, Email, ...), lower-cased for filtering. */
+  category: string;
   currentValue: string;
   defaultValue: string;
   description: string;
@@ -40,7 +41,7 @@ const CONFIG_FIELDS: FieldDef[] = [
   { name: 'description', label: 'Description', type: 'textarea' },
 ];
 
-const CATEGORY_VALUES = ['security', 'performance', 'integration', 'backup', 'email', 'notification'] as const;
+const CATEGORY_VALUES = ['System', 'Security', 'Email', 'Notification', 'Authentication', 'API', 'Integration', 'Feature Flag', 'Business Rule', 'Custom'] as const;
 
 export default function SystemPage() {
   const [configs, setConfigs] = useState<SystemConfig[]>([]);
@@ -73,10 +74,7 @@ export default function SystemPage() {
         // map it defensively to this page's SystemConfig model.
         const raw = (await SystemConfigService.getAllConfigs()) as any[];
         const mapped: SystemConfig[] = (Array.isArray(raw) ? raw : []).map((c) => {
-          const rawCategory = String(c.category ?? '').toLowerCase();
-          const category = (CATEGORY_VALUES as readonly string[]).includes(rawCategory)
-            ? (rawCategory as SystemConfig['category'])
-            : 'integration';
+          const category = String(c.category ?? 'Custom').toLowerCase();
           return {
             id: String(c.id ?? c.key ?? ''),
             settingName: c.name ?? c.key ?? '',
@@ -85,12 +83,12 @@ export default function SystemPage() {
             defaultValue: String(c.defaultValue ?? ''),
             description: c.description ?? '',
             lastModified: c.updatedAt ? String(c.updatedAt).split('T')[0] : '',
-            modifiedBy: c.lastModifiedBy ?? '—',
-            dataType: c.valueType ?? 'string',
-            validationRule: c.validationPattern ?? '',
-            status: (c.isEditable ?? true) ? 'active' : 'inactive',
+            modifiedBy: c.lastModifiedBy ?? c.updatedBy ?? '—',
+            dataType: c.dataType ?? c.valueType ?? 'String',
+            validationRule: Array.isArray(c.allowedValues) && c.allowedValues.length ? `One of: ${c.allowedValues.join(', ')}` : '',
+            status: String(c.status ?? 'Active').toLowerCase() === 'active' ? 'active' : 'inactive',
             isRequired: Boolean(c.isRequired),
-            module: c.category ?? '',
+            module: c.module ?? c.category ?? '',
             priority: Number(c.priority ?? 0),
             tags: Array.isArray(c.tags) ? c.tags : [],
           };
@@ -179,11 +177,13 @@ export default function SystemPage() {
     switch (category) {
       case 'security':
         return 'bg-red-100 text-red-800';
-      case 'performance':
+      case 'system':
+      case 'authentication':
         return 'bg-blue-100 text-blue-800';
       case 'integration':
         return 'bg-purple-100 text-purple-800';
-      case 'backup':
+      case 'feature flag':
+      case 'business rule':
         return 'bg-green-100 text-green-800';
       case 'email':
         return 'bg-yellow-100 text-yellow-800';
@@ -331,12 +331,9 @@ export default function SystemPage() {
                 className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-fuchsia-500 focus:border-transparent"
               >
                 <option value="all">All Categories</option>
-                <option value="security">Security</option>
-                <option value="performance">Performance</option>
-                <option value="integration">Integration</option>
-                <option value="backup">Backup</option>
-                <option value="email">Email</option>
-                <option value="notification">Notification</option>
+                {CATEGORY_VALUES.map((c) => (
+                  <option key={c} value={c.toLowerCase()}>{c}</option>
+                ))}
               </select>
 
               <select

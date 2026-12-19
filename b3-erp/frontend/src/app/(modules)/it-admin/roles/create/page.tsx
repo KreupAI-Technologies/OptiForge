@@ -1,403 +1,229 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Save, Shield, Users, CheckSquare, Square, Copy, Eye, X, CheckCircle, AlertTriangle } from 'lucide-react';
-import { ItAdminService } from '@/services/it-admin.service';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft, Save, Shield, AlertTriangle, Search } from 'lucide-react';
+import { RoleService, RoleStatus, roleCodeFrom, type Permission, type Role } from '@/services/role.service';
+import { RolePermissionMatrix } from '@/components/it-admin/RolePermissionMatrix';
 
-interface PermissionAction {
-  create: boolean;
-  read: boolean;
-  update: boolean;
-  delete: boolean;
-  export: boolean;
-  approve: boolean;
-}
-
-interface ModulePermission {
-  module: string;
-  resources: {
-    name: string;
-    actions: PermissionAction;
-  }[];
-}
-
-interface RoleTemplate {
-  id: string;
-  name: string;
-  description: string;
-  permissions: ModulePermission[];
-}
-
-export default function CreateRolePage() {
+/**
+ * Create a role, or view / edit one (?roleId=...&mode=view|edit). The
+ * permission grid is the real permission catalogue (module x action).
+ */
+function RoleForm() {
   const router = useRouter();
-  const [roleName, setRoleName] = useState('');
-  const [roleDescription, setRoleDescription] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
-  const [permissions, setPermissions] = useState<ModulePermission[]>([
-    {
-      module: 'User Management',
-      resources: [
-        { name: 'Users', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Roles', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } }
-      ]
-    },
-    {
-      module: 'Sales',
-      resources: [
-        { name: 'Orders', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Quotations', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Invoices', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } }
-      ]
-    },
-    {
-      module: 'Production',
-      resources: [
-        { name: 'Work Orders', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'BOM', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Quality', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } }
-      ]
-    },
-    {
-      module: 'Inventory',
-      resources: [
-        { name: 'Stock', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Transfers', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Adjustments', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } }
-      ]
-    },
-    {
-      module: 'Finance',
-      resources: [
-        { name: 'Payments', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } },
-        { name: 'Budgets', actions: { create: false, read: false, update: false, delete: false, export: false, approve: false } }
-      ]
-    }
-  ]);
+  const params = useSearchParams();
+  const roleId = params.get('roleId');
+  const mode: 'create' | 'edit' | 'view' = roleId ? (params.get('mode') === 'view' ? 'view' : 'edit') : 'create';
 
-  const templates: RoleTemplate[] = [
-    {
-      id: 'manager',
-      name: 'Manager Template',
-      description: 'Full departmental access with approval rights',
-      permissions: [
-        {
-          module: 'Sales',
-          resources: [
-            { name: 'Orders', actions: { create: true, read: true, update: true, delete: false, export: true, approve: true } },
-            { name: 'Quotations', actions: { create: true, read: true, update: true, delete: false, export: true, approve: true } }
-          ]
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [role, setRole] = useState<Role | null>(null);
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [codeTouched, setCodeTouched] = useState(false);
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<RoleStatus>(RoleStatus.ACTIVE);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [filter, setFilter] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const [perms, existing] = await Promise.all([
+          RoleService.getAllPermissions(),
+          roleId ? RoleService.getRoleById(roleId) : Promise.resolve(null),
+        ]);
+        if (!live) return;
+        setPermissions(perms);
+        if (existing) {
+          setRole(existing);
+          setName(existing.name);
+          setCode(existing.code);
+          setDescription(existing.description ?? '');
+          setStatus(existing.status);
+          setSelected(new Set(existing.permissions.map((p) => p.id)));
         }
-      ]
-    },
-    {
-      id: 'supervisor',
-      name: 'Supervisor Template',
-      description: 'Operational access without deletion rights',
-      permissions: [
-        {
-          module: 'Production',
-          resources: [
-            { name: 'Work Orders', actions: { create: true, read: true, update: true, delete: false, export: false, approve: false } }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'operator',
-      name: 'Operator Template',
-      description: 'Limited access for task execution',
-      permissions: [
-        {
-          module: 'Production',
-          resources: [
-            { name: 'Work Orders', actions: { create: false, read: true, update: true, delete: false, export: false, approve: false } }
-          ]
-        }
-      ]
-    },
-    {
-      id: 'viewer',
-      name: 'Read-Only Template',
-      description: 'View and export access only',
-      permissions: [
-        {
-          module: 'Sales',
-          resources: [
-            { name: 'Orders', actions: { create: false, read: true, update: false, delete: false, export: true, approve: false } }
-          ]
-        }
-      ]
-    }
-  ];
+      } catch (err) {
+        if (live) setError(err instanceof Error ? err.message : 'Could not load the role');
+      } finally {
+        if (live) setLoading(false);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [roleId]);
 
-  const toggleModulePermissions = (moduleIndex: number, action: keyof PermissionAction) => {
-    const newPermissions = [...permissions];
-    const allEnabled = newPermissions[moduleIndex].resources.every(r => r.actions[action]);
-    newPermissions[moduleIndex].resources.forEach(r => {
-      r.actions[action] = !allEnabled;
-    });
-    setPermissions(newPermissions);
-  };
+  const readOnly = mode === 'view' || Boolean(role?.isSystemRole);
 
-  const toggleResourcePermission = (moduleIndex: number, resourceIndex: number, action: keyof PermissionAction) => {
-    const newPermissions = [...permissions];
-    newPermissions[moduleIndex].resources[resourceIndex].actions[action] = !newPermissions[moduleIndex].resources[resourceIndex].actions[action];
-    setPermissions(newPermissions);
-  };
-
-  const applyTemplate = (templateId: string) => {
-    setSelectedTemplate(templateId);
-    const template = templates.find(t => t.id === templateId);
-    if (template) {
-      // Reset all permissions first
-      const resetPermissions = permissions.map(module => ({
-        ...module,
-        resources: module.resources.map(resource => ({
-          ...resource,
-          actions: { create: false, read: false, update: false, delete: false, export: false, approve: false }
-        }))
-      }));
-      setPermissions(resetPermissions);
-    }
-  };
-
-  const handleSave = async () => {
-    if (!roleName.trim()) return;
+  const save = async () => {
+    if (!name.trim()) return setError('Enter a role name');
+    const roleCode = code.trim() || roleCodeFrom(name);
+    if (!/^[A-Z0-9_]+$/.test(roleCode)) return setError('Role code may contain uppercase letters, digits and underscores only');
+    const permissionIds = [...selected];
+    const modules = [...new Set(permissions.filter((p) => selected.has(p.id)).map((p) => p.module))];
+    setSaving(true);
+    setError(null);
     try {
-      await ItAdminService.createRole({
-        name: roleName,
-        description: roleDescription,
-        applicableModules: permissions.map((m) => m.module),
-        permissions: permissions as any,
-        status: 'active',
-      });
+      if (mode === 'create') {
+        await RoleService.createRole({
+          code: roleCode,
+          name: name.trim(),
+          description: description.trim(),
+          permissionIds,
+          status,
+          applicableModules: modules,
+        });
+      } else if (roleId) {
+        await RoleService.updateRole(roleId, {
+          name: name.trim(),
+          description: description.trim(),
+          status,
+          permissionIds,
+          applicableModules: modules,
+        });
+      }
       router.push('/it-admin/roles');
-    } catch {
-      // Keep the user on the page on failure.
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the role');
+    } finally {
+      setSaving(false);
     }
   };
+
+  const title = mode === 'create' ? 'Create Role' : mode === 'edit' ? 'Edit Role' : 'Role';
 
   return (
     <div className="min-h-screen bg-gray-50 px-3 py-2">
-      <div className="mb-3 flex items-center gap-2">
-        <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg">
-          <ArrowLeft className="w-5 h-5 text-gray-600" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Create New Role</h1>
-          <p className="text-sm text-gray-500 mt-1">Define role details and assign permissions</p>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button onClick={() => router.back()} className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Back">
+            <ArrowLeft className="w-5 h-5 text-gray-600" />
+          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+              <Shield className="w-6 h-6 text-blue-600" />
+              {title}
+            </h1>
+            <p className="text-sm text-gray-500 mt-1">
+              {selected.size} of {permissions.length} permissions granted
+            </p>
+          </div>
         </div>
+        {!readOnly && (
+          <button
+            onClick={save}
+            disabled={saving || loading}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            {saving ? 'Saving…' : 'Save role'}
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        {/* Role Details */}
-        <div className="lg:col-span-1 space-y-3">
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Shield className="w-5 h-5 text-blue-600" />
-              <h2 className="text-lg font-bold text-gray-900">Role Details</h2>
-            </div>
+      {error && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <AlertTriangle className="h-4 w-4" />
+          {error}
+        </div>
+      )}
+      {role?.isSystemRole && (
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+          System roles are managed by the platform and cannot be changed.
+        </div>
+      )}
 
-            <div className="space-y-2">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Role Name *</label>
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading…</p>
+      ) : (
+        <>
+          <div className="mb-3 grid grid-cols-1 gap-3 rounded-lg border border-gray-200 bg-white p-4 md:grid-cols-3">
+            <label className="block text-sm">
+              <span className="font-medium text-gray-700">Role name *</span>
+              <input
+                value={name}
+                disabled={readOnly}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (mode === 'create' && !codeTouched) setCode(roleCodeFrom(e.target.value));
+                }}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+                placeholder="e.g. Store Supervisor"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-gray-700">Code *</span>
+              <input
+                value={code}
+                disabled={readOnly || mode !== 'create'}
+                onChange={(e) => {
+                  setCodeTouched(true);
+                  setCode(e.target.value.toUpperCase());
+                }}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono"
+                placeholder="STORE_SUPERVISOR"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="font-medium text-gray-700">Status</span>
+              <select
+                value={status}
+                disabled={readOnly}
+                onChange={(e) => setStatus(e.target.value as RoleStatus)}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              >
+                <option value={RoleStatus.ACTIVE}>Active</option>
+                <option value={RoleStatus.INACTIVE}>Inactive</option>
+              </select>
+            </label>
+            <label className="block text-sm md:col-span-3">
+              <span className="font-medium text-gray-700">Description</span>
+              <textarea
+                value={description}
+                disabled={readOnly}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={2}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
+              />
+            </label>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-white p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-gray-900">Permissions</h2>
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <input
-                  type="text"
-                  value={roleName}
-                  onChange={(e) => setRoleName(e.target.value)}
-                  placeholder="e.g., Production Manager"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Filter modules"
+                  className="rounded-lg border border-gray-300 py-1.5 pl-8 pr-3 text-sm"
                 />
               </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <textarea
-                  value={roleDescription}
-                  onChange={(e) => setRoleDescription(e.target.value)}
-                  placeholder="Brief description of role responsibilities"
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
-              </div>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={handleSave}
-                  className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium flex items-center justify-center gap-2"
-                >
-                  <Save className="w-4 h-4" />
-                  Save Role
-                </button>
-                <button
-                  onClick={() => router.back()}
-                  className="px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
-                >
-                  Cancel
-                </button>
-              </div>
             </div>
+            <RolePermissionMatrix
+              permissions={permissions}
+              selected={selected}
+              onChange={setSelected}
+              readOnly={readOnly}
+              filter={filter}
+            />
           </div>
-
-          {/* Templates */}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Copy className="w-5 h-5 text-purple-600" />
-              <h2 className="text-lg font-bold text-gray-900">Templates</h2>
-            </div>
-
-            <div className="space-y-2">
-              {templates.map((template) => (
-                <button
-                  key={template.id}
-                  onClick={() => applyTemplate(template.id)}
-                  className={`w-full text-left p-3 rounded-lg border-2 transition-all ${
-                    selectedTemplate === template.id
-                      ? 'border-purple-500 bg-purple-50'
-                      : 'border-gray-200 hover:border-purple-300'
-                  }`}
-                >
-                  <p className="font-semibold text-gray-900 mb-1">{template.name}</p>
-                  <p className="text-xs text-gray-600">{template.description}</p>
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-4 bg-purple-50 border border-purple-200 rounded-lg p-3">
-              <p className="text-xs text-purple-700">
-                Templates provide preset permissions. Customize them after applying.
-              </p>
-            </div>
-          </div>
-
-          {/* Permission Summary */}
-          <div className="bg-white rounded-xl border border-gray-200 p-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Users className="w-5 h-5 text-green-600" />
-              <h2 className="text-lg font-bold text-gray-900">Summary</h2>
-            </div>
-
-            <div className="space-y-2">
-              {permissions.map((module) => {
-                const totalActions = module.resources.reduce((acc, r) =>
-                  acc + Object.values(r.actions).filter(Boolean).length, 0
-                );
-                return (
-                  <div key={module.module} className="flex justify-between items-center p-2 bg-gray-50 rounded">
-                    <span className="text-sm font-medium text-gray-700">{module.module}</span>
-                    <span className="text-xs text-gray-600">{totalActions} permissions</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {/* Permissions Matrix */}
-        <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-3">
-          <h2 className="text-lg font-bold text-gray-900 mb-2">Assign Permissions</h2>
-
-          <div className="space-y-3">
-            {permissions.map((module, moduleIndex) => (
-              <div key={module.module} className="border border-gray-200 rounded-lg overflow-hidden">
-                <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
-                  <h3 className="font-semibold text-gray-900">{module.module}</h3>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-gray-50 border-b border-gray-200">
-                      <tr>
-                        <th className="text-left px-4 py-2 text-xs font-semibold text-gray-600">Resource</th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'create')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Create
-                          </button>
-                        </th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'read')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Read
-                          </button>
-                        </th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'update')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Update
-                          </button>
-                        </th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'delete')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Delete
-                          </button>
-                        </th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'export')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Export
-                          </button>
-                        </th>
-                        <th className="text-center px-2 py-2">
-                          <button
-                            onClick={() => toggleModulePermissions(moduleIndex, 'approve')}
-                            className="text-xs font-semibold text-gray-600 hover:text-blue-600"
-                          >
-                            Approve
-                          </button>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-200">
-                      {module.resources.map((resource, resourceIndex) => (
-                        <tr key={resource.name} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{resource.name}</td>
-                          {(Object.keys(resource.actions) as Array<keyof PermissionAction>).map((action) => (
-                            <td key={action} className="px-2 py-3 text-center">
-                              <button
-                                onClick={() => toggleResourcePermission(moduleIndex, resourceIndex, action)}
-                                className="mx-auto"
-                              >
-                                {resource.actions[action] ? (
-                                  <CheckSquare className="w-5 h-5 text-blue-600" />
-                                ) : (
-                                  <Square className="w-5 h-5 text-gray-300" />
-                                )}
-                              </button>
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <h3 className="text-sm font-semibold text-blue-900 mb-2">Permission Guidelines:</h3>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>" Click column headers to toggle all permissions for that action in a module</li>
-              <li>" Click individual checkboxes to fine-tune resource permissions</li>
-              <li>" Use templates as starting points and customize as needed</li>
-              <li>" Review the summary panel to ensure appropriate access levels</li>
-            </ul>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
+  );
+}
+
+export default function CreateRolePage() {
+  return (
+    <Suspense fallback={<div className="p-4 text-sm text-gray-500">Loading…</div>}>
+      <RoleForm />
+    </Suspense>
   );
 }
