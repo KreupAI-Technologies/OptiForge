@@ -88,7 +88,7 @@ const statusColors = {
 };
 
 const LEAD_SOURCES = ['Website', 'Referral', 'Trade Show', 'LinkedIn', 'Cold Call'];
-const ASSIGNED_USERS = ['Sarah Johnson', 'Michael Chen', 'David Park'];
+const SAVED_FILTERS_KEY = 'crm.leads.savedFilters';
 const LEAD_STATUSES: Lead['status'][] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
 
 export default function LeadsPage() {
@@ -128,13 +128,34 @@ export default function LeadsPage() {
   const [valueMaxFilter, setValueMaxFilter] = useState<string>('');
   const [dateFromFilter, setDateFromFilter] = useState<string>('');
   const [dateToFilter, setDateToFilter] = useState<string>('');
+  // Saved filters are a personal view setting, kept in this browser.
   const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SAVED_FILTERS_KEY);
+      if (raw) setSavedFilters(JSON.parse(raw));
+    } catch {
+      /* ignore unreadable storage */
+    }
+  }, []);
   const [showSaveFilterDialog, setShowSaveFilterDialog] = useState(false);
   const [filterName, setFilterName] = useState('');
 
   // Import/Export State
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [leadsReloadKey, setLeadsReloadKey] = useState(0);
+  // Leads are assigned to CRM sales team members (by name, which team performance matches on).
+  const [assignableUsers, setAssignableUsers] = useState<string[]>([]);
+  useEffect(() => {
+    crmService.teamMembers
+      .getAll()
+      .then((rows) =>
+        setAssignableUsers(
+          Array.from(new Set((rows ?? []).filter((m: any) => m.status !== 'inactive').map((m: any) => String(m.name ?? '')).filter(Boolean))).sort(),
+        ),
+      )
+      .catch(() => setAssignableUsers([]));
+  }, []);
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState<{ created: number; failed: string[] } | null>(null);
   const [activityDialog, setActivityDialog] = useState<ActivityKind | null>(null);
@@ -299,16 +320,18 @@ export default function LeadsPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDeleteLead = () => {
+  const confirmDeleteLead = async () => {
     if (leadToDelete) {
-      setLeads(leads.filter((l) => l.id !== leadToDelete.id));
+      const lead = leadToDelete;
       setShowDeleteDialog(false);
       setLeadToDelete(null);
-      addToast({
-        title: 'Lead Deleted',
-        message: `${leadToDelete.name} has been successfully deleted.`,
-        variant: 'success'
-      });
+      try {
+        await LeadService.deleteLead(lead.id);
+        setLeads((rows) => rows.filter((l) => l.id !== lead.id));
+        addToast({ title: 'Lead Deleted', message: `${lead.name} has been deleted.`, variant: 'success' });
+      } catch (err) {
+        addToast({ title: 'Lead not deleted', message: err instanceof Error ? err.message : 'The lead was not deleted.', variant: 'error' });
+      }
     }
   };
 
@@ -331,61 +354,49 @@ export default function LeadsPage() {
     }
   };
 
-  const handleBulkDelete = () => {
-    setLeads(leads.filter(l => !selectedLeadIds.has(l.id)));
+  /** Runs one request per selected lead, reloads, and reports how many failed. */
+  const applyToSelected = async (run: (id: string) => Promise<unknown>, done: string) => {
+    const ids = Array.from(selectedLeadIds);
+    const results = await Promise.allSettled(ids.map(run));
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    setSelectedLeadIds(new Set());
+    setLeadsReloadKey((k) => k + 1);
+    addToast(
+      failed === 0
+        ? { title: done, message: `${ids.length} lead${ids.length > 1 ? 's' : ''} updated.`, variant: 'success' }
+        : { title: done, message: `${ids.length - failed} of ${ids.length} leads updated; ${failed} failed.`, variant: 'warning' },
+    );
+  };
+
+  const handleBulkDelete = async () => {
     setShowBulkDeleteDialog(false);
-    addToast({
-      title: 'Leads Deleted',
-      message: `${selectedLeadIds.size} leads have been successfully deleted.`,
-      variant: 'success'
-    });
-    setSelectedLeadIds(new Set());
+    await applyToSelected((id) => LeadService.deleteLead(id), 'Leads Deleted');
   };
 
-  const handleBulkAssign = () => {
+  const handleBulkAssign = async () => {
     if (!bulkAssignUser) return;
-
-    setLeads(leads.map(lead =>
-      selectedLeadIds.has(lead.id)
-        ? { ...lead, assignedTo: bulkAssignUser }
-        : lead
-    ));
+    const user = bulkAssignUser;
     setShowBulkAssignDialog(false);
-    addToast({
-      title: 'Leads Assigned',
-      message: `${selectedLeadIds.size} leads have been assigned to ${bulkAssignUser}.`,
-      variant: 'success'
-    });
-    setSelectedLeadIds(new Set());
     setBulkAssignUser('');
+    await applyToSelected((id) => LeadService.updateLead(id, { assignedTo: user }), `Leads Assigned to ${user}`);
   };
 
-  const handleBulkStatusChange = () => {
-    setLeads(leads.map(lead =>
-      selectedLeadIds.has(lead.id)
-        ? { ...lead, status: bulkStatus }
-        : lead
-    ));
+  const handleBulkStatusChange = async () => {
+    const status = bulkStatus;
     setShowBulkStatusDialog(false);
-    addToast({
-      title: 'Status Updated',
-      message: `${selectedLeadIds.size} leads have been updated to ${bulkStatus}.`,
-      variant: 'success'
-    });
-    setSelectedLeadIds(new Set());
+    await applyToSelected((id) => LeadService.updateLead(id, { status }), 'Status Updated');
   };
 
   // Inline Status Update
-  const handleStatusChange = (leadId: string, newStatus: Lead['status']) => {
-    setLeads(leads.map(lead =>
-      lead.id === leadId ? { ...lead, status: newStatus } : lead
-    ));
+  const handleStatusChange = async (leadId: string, newStatus: Lead['status']) => {
     setStatusDropdownOpen(null);
-    addToast({
-      title: 'Status Updated',
-      message: `Lead status has been updated to ${newStatus}.`,
-      variant: 'success'
-    });
+    try {
+      await LeadService.updateLead(leadId, { status: newStatus });
+      setLeads((rows) => rows.map((lead) => (lead.id === leadId ? { ...lead, status: newStatus } : lead)));
+      addToast({ title: 'Status Updated', message: `Lead status has been updated to ${newStatus}.`, variant: 'success' });
+    } catch (err) {
+      addToast({ title: 'Status not changed', message: err instanceof Error ? err.message : 'The lead was not updated.', variant: 'error' });
+    }
   };
 
   // Export to CSV
@@ -444,7 +455,13 @@ export default function LeadsPage() {
       }
     };
 
-    setSavedFilters([...savedFilters, newFilter]);
+    const next = [...savedFilters, newFilter];
+    setSavedFilters(next);
+    try {
+      window.localStorage.setItem(SAVED_FILTERS_KEY, JSON.stringify(next));
+    } catch {
+      /* storage full or blocked: the filter lasts for this visit */
+    }
     setShowSaveFilterDialog(false);
     setFilterName('');
     addToast({
@@ -762,7 +779,7 @@ export default function LeadsPage() {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Users</option>
-                  {ASSIGNED_USERS.map(user => (
+                  {assignableUsers.map(user => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>
@@ -1160,7 +1177,7 @@ export default function LeadsPage() {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-2"
             >
               <option value="">Select User...</option>
-              {ASSIGNED_USERS.map(user => (
+              {assignableUsers.map(user => (
                 <option key={user} value={user}>{user}</option>
               ))}
             </select>

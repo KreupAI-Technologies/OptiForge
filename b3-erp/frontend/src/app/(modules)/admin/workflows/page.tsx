@@ -35,7 +35,6 @@ interface WorkflowChain {
     createdAt: string
     updatedAt: string
     usageCount?: number
-    successRate?: number
 }
 
 export default function WorkflowsListPage() {
@@ -48,6 +47,9 @@ export default function WorkflowsListPage() {
     const [error, setError] = useState<string | null>(null)
 
     // Fetch workflows from service
+    const [actionError, setActionError] = useState<string | null>(null)
+    const [reload, setReload] = useState(0)
+
     useEffect(() => {
         const fetchWorkflows = async () => {
             setIsLoading(true)
@@ -61,12 +63,11 @@ export default function WorkflowsListPage() {
                     name: template.name,
                     entityType: template.entityType || template.category.toLowerCase().replace(' ', '_'),
                     isActive: template.status === WorkflowStatus.ACTIVE,
-                    levelCount: template.steps.length || 2,
+                    levelCount: template.steps?.length ?? 0,
                     avgSlaHours: template.slaSettings?.warningDays ? template.slaSettings.warningDays * 24 : 48,
                     createdAt: new Date(template.createdAt).toISOString().split('T')[0],
                     updatedAt: new Date(template.updatedAt).toISOString().split('T')[0],
                     usageCount: template.instanceCount || 0,
-                    successRate: Math.floor(Math.random() * 15) + 85, // Mock success rate for now
                 }))
 
                 setWorkflows(transformedWorkflows)
@@ -80,7 +81,7 @@ export default function WorkflowsListPage() {
         }
 
         fetchWorkflows()
-    }, [])
+    }, [reload])
 
     // Filter workflows
     useEffect(() => {
@@ -105,43 +106,56 @@ export default function WorkflowsListPage() {
         setFilteredWorkflows(filtered)
     }, [workflows, searchTerm, filterStatus, filterPhase])
 
+    const act = async (run: () => Promise<unknown>, failure: string) => {
+        setActionError(null)
+        try {
+            await run()
+            setReload((n) => n + 1)
+        } catch (err) {
+            setActionError(err instanceof Error ? err.message : failure)
+        }
+    }
+
     const handleToggleActive = (id: string) => {
-        setWorkflows((prev) =>
-            prev.map((wf) => (wf.id === id ? { ...wf, isActive: !wf.isActive } : wf))
+        const workflow = workflows.find((wf) => wf.id === id)
+        if (!workflow) return
+        void act(
+            () => WorkflowService.updateTemplate(id, { isActive: !workflow.isActive } as any),
+            'Could not change the workflow status',
         )
     }
 
+    // Deleting archives the template on the server; running instances keep their copy.
     const handleDelete = (id: string) => {
-        if (confirm('Are you sure you want to delete this workflow?')) {
-            setWorkflows((prev) => prev.filter((wf) => wf.id !== id))
-        }
+        if (!confirm('Are you sure you want to delete this workflow?')) return
+        void act(() => WorkflowService.deleteTemplate(id), 'Could not delete the workflow')
     }
 
     const handleDuplicate = (id: string) => {
-        const workflow = workflows.find((wf) => wf.id === id)
-        if (workflow) {
-            const duplicate = {
-                ...workflow,
-                id: `${Date.now()}`,
-                name: `${workflow.name} (Copy)`,
+        void act(async () => {
+            const template = await WorkflowService.getTemplateById(id)
+            await WorkflowService.importTemplate({
+                ...template,
+                name: `${template.name} (Copy)`,
+                code: undefined,
+                status: 'inactive',
                 isActive: false,
-                usageCount: 0,
-            }
-            setWorkflows((prev) => [...prev, duplicate])
-        }
+            })
+        }, 'Could not duplicate the workflow')
     }
 
     const stats = {
         total: workflows.length,
         active: workflows.filter((wf) => wf.isActive).length,
         inactive: workflows.filter((wf) => !wf.isActive).length,
-        avgSuccessRate: Math.round(
-            workflows.reduce((sum, wf) => sum + (wf.successRate || 0), 0) / workflows.length
-        ),
+        totalRuns: workflows.reduce((sum, wf) => sum + (wf.usageCount || 0), 0),
     }
 
     return (
         <div className="p-6 space-y-3">
+            {(error || actionError) && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError || error}</div>
+            )}
             {/* Header */}
             <div className="flex justify-between items-start">
                 <div>
@@ -198,8 +212,8 @@ export default function WorkflowsListPage() {
                 <div className="bg-white p-3 rounded-lg border border-gray-200">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-sm text-gray-500">Avg Success Rate</p>
-                            <p className="text-2xl font-bold text-blue-600">{stats.avgSuccessRate}%</p>
+                            <p className="text-sm text-gray-500">Times Used</p>
+                            <p className="text-2xl font-bold text-blue-600">{stats.totalRuns}</p>
                         </div>
                         <BarChart3 className="h-8 w-8 text-blue-400" />
                     </div>
@@ -279,9 +293,6 @@ export default function WorkflowsListPage() {
                                     Usage
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Success Rate
-                                </th>
-                                <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Status
                                 </th>
                                 <th className="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -319,16 +330,6 @@ export default function WorkflowsListPage() {
                                     </td>
                                     <td className="px-3 py-2 text-sm text-gray-900">
                                         {workflow.usageCount || 0} times
-                                    </td>
-                                    <td className="px-3 py-2">
-                                        <div className="flex items-center">
-                                            <span className={`text-sm font-medium ${(workflow.successRate || 0) >= 90 ? 'text-green-600' :
-                                                (workflow.successRate || 0) >= 75 ? 'text-yellow-600' :
-                                                    'text-red-600'
-                                                }`}>
-                                                {workflow.successRate || 0}%
-                                            </span>
-                                        </div>
                                     </td>
                                     <td className="px-3 py-2">
                                         <button

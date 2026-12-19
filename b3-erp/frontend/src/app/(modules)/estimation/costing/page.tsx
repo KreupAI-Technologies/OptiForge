@@ -124,9 +124,16 @@ export default function CostingPage() {
     totalValue: estimations.reduce((sum, e) => sum + e.finalPrice, 0),
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this estimation?')) {
-      setEstimations(estimations.filter((e) => e.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this estimation?')) return;
+    setActionError(null);
+    try {
+      await costEstimateService.delete(COMPANY_ID, id);
+      setEstimations((rows) => rows.filter((e) => e.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the estimation');
     }
   };
 
@@ -137,6 +144,9 @@ export default function CostingPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading cost estimates…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
