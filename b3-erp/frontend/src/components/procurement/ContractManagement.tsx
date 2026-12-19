@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { procurementContractService } from '@/services/procurement-contract.service'
 import { exportToCsv } from '@/lib/export'
+import { byType, compliance, deadlines, lifecycle, valueTrend } from './contract-insights'
 import { useRouter } from 'next/navigation'
 import {
   FileText,
@@ -120,7 +121,6 @@ export default function ContractManagement() {
   const [actionBusy, setActionBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // Sample data — used as fallback until the backend returns contracts.
   const [contracts, setContracts] = useState<Contract[]>([])
 
   const contractTypeMap: Record<string, Contract['type']> = {
@@ -323,75 +323,11 @@ export default function ContractManagement() {
     void loadContracts()
   }, [loadContracts])
 
-  const milestones: ContractMilestone[] = [
-    {
-      id: 'MS-001',
-      contractId: 'CTR-2024-001',
-      title: 'Quarterly Performance Review',
-      dueDate: '2024-03-31',
-      status: 'pending',
-      responsible: 'John Matthews'
-    },
-    {
-      id: 'MS-002',
-      contractId: 'CTR-2024-002',
-      title: 'Price Negotiation Deadline',
-      dueDate: '2024-02-28',
-      status: 'pending',
-      value: 100000,
-      responsible: 'Sarah Chen'
-    },
-    {
-      id: 'MS-003',
-      contractId: 'CTR-2024-001',
-      title: 'Annual Audit',
-      dueDate: '2024-06-30',
-      status: 'pending',
-      responsible: 'Audit Team'
-    },
-    {
-      id: 'MS-004',
-      contractId: 'CTR-2024-004',
-      title: 'License Renewal Decision',
-      dueDate: '2024-04-01',
-      status: 'pending',
-      responsible: 'Lisa Wong'
-    }
-  ]
-
-  const contractValueTrend = [
-    { month: 'Jan', active: 8500000, new: 450000, expired: 200000 },
-    { month: 'Feb', active: 8750000, new: 680000, expired: 150000 },
-    { month: 'Mar', active: 9100000, new: 520000, expired: 300000 },
-    { month: 'Apr', active: 9300000, new: 750000, expired: 100000 },
-    { month: 'May', active: 9600000, new: 380000, expired: 250000 },
-    { month: 'Jun', active: 9850000, new: 620000, expired: 180000 }
-  ]
-
-  const contractsByType = [
-    { type: 'Master Agreement', count: 12, value: 4500000 },
-    { type: 'Purchase', count: 28, value: 3200000 },
-    { type: 'Service', count: 18, value: 2800000 },
-    { type: 'Framework', count: 8, value: 1500000 },
-    { type: 'NDA', count: 45, value: 0 }
-  ]
-
-  const contractLifecycle = [
-    { stage: 'Initiation', days: 5, contracts: 3 },
-    { stage: 'Negotiation', days: 15, contracts: 8 },
-    { stage: 'Approval', days: 7, contracts: 5 },
-    { stage: 'Execution', days: 2, contracts: 2 },
-    { stage: 'Active', days: 730, contracts: 68 },
-    { stage: 'Renewal', days: 30, contracts: 12 }
-  ]
-
-  const complianceMetrics = [
-    { metric: 'On-time Renewals', value: 92, target: 95, status: 'warning' },
-    { metric: 'Compliance Score', value: 88, target: 90, status: 'warning' },
-    { metric: 'Risk Assessment', value: 95, target: 85, status: 'good' },
-    { metric: 'Audit Readiness', value: 78, target: 90, status: 'critical' },
-    { metric: 'Vendor Performance', value: 86, target: 85, status: 'good' }
-  ]
+  const milestones = deadlines(contracts)
+  const contractValueTrend = valueTrend(contracts)
+  const contractsByType = byType(contracts)
+  const contractLifecycle = lifecycle(contracts)
+  const complianceMetrics = compliance(contracts)
 
   const upcomingRenewals = contracts
     .filter(c => c.renewalDate && new Date(c.renewalDate) > new Date())
@@ -684,7 +620,7 @@ export default function ContractManagement() {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex - 1 px - 4 py - 2 rounded - lg font - medium transition ${
+              className={`flex-1 px-4 py-2 rounded-lg font-medium transition ${
   activeTab === tab
     ? 'bg-white text-blue-600 shadow-sm'
     : 'text-gray-600 hover:text-gray-900'
@@ -765,10 +701,11 @@ export default function ContractManagement() {
                   <h3 className="text-lg font-semibold text-gray-900">Upcoming Milestones & Deadlines</h3>
                 </div>
                 <div className="p-4 space-y-3">
-                  {milestones.filter(m => m.status === 'pending').map((milestone) => (
+                  {milestones.length === 0 && <div className="text-sm text-gray-500">No renewals or contract end dates in the next 90 days.</div>}
+                  {milestones.map((milestone) => (
                     <div key={milestone.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
                       <div className="flex items-center gap-2">
-                        <div className={`p - 2 rounded - lg ${
+                        <div className={`p-2 rounded-lg ${
   milestone.status === 'completed' ? 'bg-green-100 text-green-600' :
     milestone.status === 'overdue' ? 'bg-red-100 text-red-600' :
       'bg-yellow-100 text-yellow-600'
@@ -872,7 +809,7 @@ export default function ContractManagement() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline - flex items - center gap - 1 px - 2 py - 1 rounded - full text - xs font - medium ${
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
   contract.status === 'active' ? 'bg-green-100 text-green-700' :
     contract.status === 'expiring' ? 'bg-amber-100 text-amber-700' :
       contract.status === 'negotiation' ? 'bg-blue-100 text-blue-700' :
@@ -890,7 +827,7 @@ export default function ContractManagement() {
                           <div className="flex items-center gap-2">
                             <div className="flex-1 bg-gray-200 rounded-full h-2">
                               <div
-                                className={`h - 2 rounded - full ${
+                                className={`h-2 rounded-full ${
   contract.compliance >= 90 ? 'bg-green-500' :
     contract.compliance >= 70 ? 'bg-yellow-500' :
       'bg-red-500'
@@ -902,7 +839,7 @@ export default function ContractManagement() {
                           </div>
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline - flex items - center gap - 1 px - 2 py - 1 rounded - full text - xs font - medium ${
+                          <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
   contract.risk === 'low' ? 'bg-green-100 text-green-700' :
     contract.risk === 'medium' ? 'bg-yellow-100 text-yellow-700' :
       'bg-red-100 text-red-700'
@@ -1028,7 +965,7 @@ export default function ContractManagement() {
                   <div className="flex justify-between relative">
                     {['Request', 'Draft', 'Review', 'Negotiate', 'Approve', 'Execute', 'Manage', 'Renew/Close'].map((step, index) => (
                       <div key={step} className="flex flex-col items-center">
-                        <div className={`w - 16 h - 16 rounded - full flex items - center justify - center z - 10 ${
+                        <div className={`w-16 h-16 rounded-full flex items-center justify-center z-10 ${
   index <= 5 ? 'bg-green-500 text-white' :
     index === 6 ? 'bg-yellow-500 text-white animate-pulse' :
       'bg-gray-300 text-gray-600'
@@ -1149,7 +1086,7 @@ export default function ContractManagement() {
               {/* Compliance Dashboard */}
               <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
                 {complianceMetrics.map((metric) => (
-                  <div key={metric.metric} className={`p - 4 rounded - lg border ${
+                  <div key={metric.metric} className={`p-4 rounded-lg border ${
   metric.status === 'good' ? 'bg-green-50 border-green-200' :
     metric.status === 'warning' ? 'bg-yellow-50 border-yellow-200' :
       'bg-red-50 border-red-200'
@@ -1161,12 +1098,12 @@ export default function ContractManagement() {
                     </div>
                     <div className="mt-2 bg-gray-200 rounded-full h-2">
                       <div
-                        className={`h - 2 rounded - full ${
+                        className={`h-2 rounded-full ${
   metric.status === 'good' ? 'bg-green-500' :
     metric.status === 'warning' ? 'bg-yellow-500' :
       'bg-red-500'
 } `}
-                        style={{ width: `${ (metric.value / metric.target) * 100 }% ` }}
+                        style={{ width: `${Math.min(100, metric.target ? (metric.value / metric.target) * 100 : 0)}%` }}
                       />
                     </div>
                   </div>
@@ -1187,7 +1124,7 @@ export default function ContractManagement() {
                   ].map((issue, index) => (
                     <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center gap-3">
-                        <div className={`p - 2 rounded - lg ${
+                        <div className={`p-2 rounded-lg ${
   issue.severity === 'critical' ? 'bg-red-100 text-red-600' :
     issue.severity === 'high' ? 'bg-orange-100 text-orange-600' :
       issue.severity === 'medium' ? 'bg-yellow-100 text-yellow-600' :
@@ -1274,7 +1211,7 @@ export default function ContractManagement() {
                             </div>
                           </div>
                           <div className="text-right">
-                            <div className={`text - 2xl font - bold ${
+                            <div className={`text-2xl font-bold ${
   daysUntilRenewal <= 30 ? 'text-red-600' :
     daysUntilRenewal <= 60 ? 'text-yellow-600' :
       'text-green-600'
@@ -1317,7 +1254,7 @@ export default function ContractManagement() {
                           className="rounded border-gray-300"
                           readOnly
                         />
-                        <span className={`text - sm ${ task.completed ? 'text-gray-500 line-through' : 'text-gray-900' } `}>
+                        <span className={`text-sm ${ task.completed ? 'text-gray-500 line-through' : 'text-gray-900' } `}>
                           {task.task}
                         </span>
                       </label>
