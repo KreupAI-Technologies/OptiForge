@@ -306,20 +306,6 @@ class ProductionMRPService {
     }
   }
 
-  async getMRPRunSummary(id: string): Promise<{ runId: string; summary: MRPRun['summary']; messages: MRPRun['messages'] }> {
-    try {
-      const response = await apiClient.get<{ runId: string; summary: MRPRun['summary']; messages: MRPRun['messages'] }>(
-        `${this.baseUrl}/mrp-runs/${id}/summary`
-      );
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching MRP summary, using mock data:', error);
-      const run = MOCK_MRP_RUNS.find((r) => r.id === id);
-      if (!run) throw new Error(`MRP Run with ID ${id} not found`);
-      return { runId: run.id, summary: run.summary, messages: run.messages };
-    }
-  }
-
   // Planned Orders
   async findAllPlannedOrders(filters?: {
     status?: PlannedOrderStatus;

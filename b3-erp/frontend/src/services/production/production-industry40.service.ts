@@ -387,18 +387,6 @@ class ProductionIndustry40Service {
     }
   }
 
-  async getDigitalTwinSensorData(id: string): Promise<DigitalTwin['sensors']> {
-    try {
-      const response = await apiClient.get<DigitalTwin['sensors']>(`${this.baseUrl}/digital-twins/${id}/sensors`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching sensor data, using mock data:', error);
-      const twin = MOCK_DIGITAL_TWINS.find((t) => t.id === id);
-      if (!twin) throw new Error(`Digital Twin with ID ${id} not found`);
-      return twin.sensors || [];
-    }
-  }
-
   // Equipment Health
   async findAllEquipmentHealth(filters?: { healthStatus?: HealthStatus }): Promise<EquipmentHealth[]> {
     try {
@@ -478,24 +466,6 @@ class ProductionIndustry40Service {
         status: 'acknowledged',
         acknowledgedBy,
         acknowledgedAt: new Date().toISOString(),
-      };
-      return MOCK_AI_INSIGHTS[index];
-    }
-  }
-
-  async resolveInsight(id: string, resolvedBy: string): Promise<AIInsight> {
-    try {
-      const response = await apiClient.post<AIInsight>(`${this.baseUrl}/ai-insights/${id}/resolve`, { resolvedBy });
-      return response.data;
-    } catch (error) {
-      console.error('API Error resolving insight, using mock data:', error);
-      const index = MOCK_AI_INSIGHTS.findIndex((i) => i.id === id);
-      if (index === -1) throw new Error(`AI Insight with ID ${id} not found`);
-      MOCK_AI_INSIGHTS[index] = {
-        ...MOCK_AI_INSIGHTS[index],
-        status: 'resolved',
-        resolvedBy,
-        resolvedAt: new Date().toISOString(),
       };
       return MOCK_AI_INSIGHTS[index];
     }

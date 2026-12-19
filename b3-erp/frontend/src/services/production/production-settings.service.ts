@@ -377,19 +377,6 @@ class ProductionSettingsService {
     }
   }
 
-  async updateProductionLine(id: string, data: Partial<ProductionLine>): Promise<ProductionLine> {
-    try {
-      const response = await apiClient.patch<ProductionLine>(`${this.baseUrl}/production-lines/${id}`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error updating production line, using mock data:', error);
-      const index = MOCK_PRODUCTION_LINES.findIndex((l) => l.id === id);
-      if (index === -1) throw new Error(`Production Line with ID ${id} not found`);
-      MOCK_PRODUCTION_LINES[index] = { ...MOCK_PRODUCTION_LINES[index], ...data, updatedAt: new Date().toISOString() };
-      return MOCK_PRODUCTION_LINES[index];
-    }
-  }
-
   async getLineCapacityUtilization(id: string): Promise<{
     lineId: string;
     lineName: string;

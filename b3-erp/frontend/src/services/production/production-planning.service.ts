@@ -346,19 +346,6 @@ class ProductionPlanningService {
     }
   }
 
-  async updateCapacityPlan(id: string, data: Partial<CapacityPlan>): Promise<CapacityPlan> {
-    try {
-      const response = await apiClient.patch<CapacityPlan>(`${this.baseUrl}/capacity-plans/${id}`, data);
-      return response.data;
-    } catch (error) {
-      console.error('API Error updating capacity plan, using mock data:', error);
-      const index = MOCK_CAPACITY_PLANS.findIndex((p) => p.id === id);
-      if (index === -1) throw new Error(`Capacity Plan with ID ${id} not found`);
-      MOCK_CAPACITY_PLANS[index] = { ...MOCK_CAPACITY_PLANS[index], ...data, updatedAt: new Date().toISOString() };
-      return MOCK_CAPACITY_PLANS[index];
-    }
-  }
-
   async calculateUtilization(id: string): Promise<{ planId: string; utilization: number; requiredCapacity: number; availableCapacity: number }> {
     try {
       const response = await apiClient.get<{ planId: string; utilization: number; requiredCapacity: number; availableCapacity: number }>(

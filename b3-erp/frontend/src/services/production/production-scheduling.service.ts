@@ -423,26 +423,6 @@ class ProductionSchedulingService {
     }
   }
 
-  async checkResourceConflicts(
-    resourceId: string,
-    startTime: string,
-    endTime: string
-  ): Promise<{ hasConflicts: boolean; conflicts: ResourceAllocation[] }> {
-    try {
-      const response = await apiClient.post<{ hasConflicts: boolean; conflicts: ResourceAllocation[] }>(
-        `${this.baseUrl}/resource-allocations/check-conflicts`,
-        { resourceId, startTime, endTime }
-      );
-      return response.data;
-    } catch (error) {
-      console.error('API Error checking conflicts, using mock data:', error);
-      const conflicts = MOCK_ALLOCATIONS.filter(
-        (a) => a.resourceId === resourceId && a.startTime < endTime && a.endTime > startTime
-      );
-      return { hasConflicts: conflicts.length > 0, conflicts };
-    }
-  }
-
   async getResourceUtilization(
     resourceId: string,
     startDate: string,
@@ -483,18 +463,6 @@ class ProductionSchedulingService {
     }
   }
 
-  async resequenceJobs(id: string, method: 'fifo' | 'edd' | 'spt' | 'priority'): Promise<JobSequence> {
-    try {
-      const response = await apiClient.post<JobSequence>(`${this.baseUrl}/job-sequences/${id}/resequence`, { method });
-      return response.data;
-    } catch (error) {
-      console.error('API Error resequencing jobs, using mock data:', error);
-      const index = MOCK_SEQUENCES.findIndex((s) => s.id === id);
-      if (index === -1) throw new Error(`Job Sequence with ID ${id} not found`);
-      MOCK_SEQUENCES[index] = { ...MOCK_SEQUENCES[index], sequencingMethod: method, updatedAt: new Date().toISOString() };
-      return MOCK_SEQUENCES[index];
-    }
-  }
 }
 
 export const productionSchedulingService = new ProductionSchedulingService();

@@ -54,23 +54,24 @@ function mapServiceWorkCenterToLocal(wc: ServiceWorkCenter): WorkCenter {
     'Decommissioned': 'inactive',
   };
 
+
   // Derive operating hours from schedule if available
   const workingDay = wc.schedule?.find(s => s.isWorkingDay);
-  const operatingHours = workingDay
+  const operatingHours = workingDay?.startTime
     ? `${workingDay.startTime} - ${workingDay.endTime}`
-    : '08:00 - 17:00';
+    : 'No shifts set';
 
   return {
     id: wc.id,
     code: wc.workCenterCode,
     name: wc.workCenterName,
-    department: wc.departmentName || 'Production',
-    location: wc.locationName || 'Main Facility',
+    department: wc.departmentName || '-',
+    location: wc.locationName || '-',
     type: wc.type,
     capacity: wc.capacity.capacityPerDay,
-    operators: wc.operators?.length > 0 ? wc.operators.length : 4, // Use actual operators count or default
+    operators: wc.operators?.length ?? 0,
     efficiency: wc.capacity.efficiency,
-    status: statusMap[wc.status] || 'active',
+    status: statusMap[wc.status] || 'inactive',
     costPerHour: wc.costs.laborRate + wc.costs.overheadRate,
     workingHours: operatingHours,
   };
