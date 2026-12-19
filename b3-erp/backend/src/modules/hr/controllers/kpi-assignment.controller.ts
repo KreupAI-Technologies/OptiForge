@@ -1,3 +1,5 @@
+import { Type } from 'class-transformer';
+import { IsNumber } from 'class-validator';
 import {
   Body,
   Controller,
@@ -14,6 +16,13 @@ import { KpiAssignment } from '../entities/kpi-assignment.entity';
 
 import { EntityBodyPipe } from '../../../common/validation/entity-body.pipe';
 import { companyOr } from '../../../common/tenancy/tenant-context';
+/** A measured KPI value. */
+export class KpiProgressDto {
+  @Type(() => Number)
+  @IsNumber()
+  actualValue: number;
+}
+
 @ApiTags('HR - KPI Assignments')
 @Controller('hr/kpi-assignments')
 export class KpiAssignmentController {
@@ -31,6 +40,23 @@ export class KpiAssignmentController {
       kpiMasterId,
       status,
     });
+  }
+
+  /** Assignments with target, achievement and status. */
+  @Get('tracking')
+  tracking(@Query('employeeId') employeeId?: string) {
+    return this.service.tracking({ employeeId: employeeId || undefined });
+  }
+
+  /** Dashboard: status counts, top performers, departments and periods. */
+  @Get('summary')
+  summary() {
+    return this.service.summary();
+  }
+
+  @Post(':id/progress')
+  recordProgress(@Param('id') id: string, @Body() body: KpiProgressDto) {
+    return this.service.recordProgress(id, body.actualValue);
   }
 
   @Get(':id')
