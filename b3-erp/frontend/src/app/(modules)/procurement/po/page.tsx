@@ -181,9 +181,17 @@ export default function PurchaseOrdersPage() {
     totalValue: purchaseOrders.reduce((sum, po) => sum + po.grandTotal, 0),
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this purchase order?')) {
-      setPurchaseOrders(purchaseOrders.filter((po) => po.id !== id));
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  // Only draft POs can be deleted; the server refuses the rest (cancel them instead).
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this purchase order?')) return;
+    setActionError(null);
+    try {
+      await purchaseOrderService.deletePurchaseOrder(id);
+      setPurchaseOrders((rows) => rows.filter((po) => po.id !== id));
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete the purchase order');
     }
   };
 
@@ -194,6 +202,9 @@ export default function PurchaseOrdersPage() {
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-300 border-t-blue-600" />
           Loading purchase orders…
         </div>
+      )}
+      {actionError && (
+        <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{actionError}</div>
       )}
       {loadError && !isLoading && (
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
