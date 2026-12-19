@@ -365,11 +365,6 @@ class SustainabilityService {
     await apiClient.delete(`/production/sustainability/green-suppliers/${id}`);
   }
 
-  async addCertification(id: string, certification: any): Promise<GreenSupplier> {
-    const response = await apiClient.post<GreenSupplier>(`/production/sustainability/green-suppliers/${id}/certification`, certification);
-    return response.data;
-  }
-
   async conductAssessment(id: string, assessment: any): Promise<GreenSupplier> {
     const response = await apiClient.post<GreenSupplier>(`/production/sustainability/green-suppliers/${id}/assessment`, assessment);
     return response.data;

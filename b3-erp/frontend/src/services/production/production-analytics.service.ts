@@ -327,39 +327,6 @@ class ProductionAnalyticsService {
     }
   }
 
-  async getOEESummary(workCenterId: string): Promise<{
-    averageOEE: number;
-    averageAvailability: number;
-    averagePerformance: number;
-    averageQuality: number;
-    topLosses: { lossType: string; totalDuration: number; percentage: number }[];
-  }> {
-    try {
-      const response = await apiClient.get<{
-        averageOEE: number;
-        averageAvailability: number;
-        averagePerformance: number;
-        averageQuality: number;
-        topLosses: { lossType: string; totalDuration: number; percentage: number }[];
-      }>(`${this.baseUrl}/oee-records/summary/${workCenterId}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching OEE summary, using mock data:', error);
-      const records = MOCK_OEE_RECORDS.filter((r) => r.workCenterId === workCenterId);
-      const avgOEE = records.reduce((sum, r) => sum + r.oee, 0) / records.length;
-      return {
-        averageOEE: avgOEE,
-        averageAvailability: records.reduce((sum, r) => sum + r.availability, 0) / records.length,
-        averagePerformance: records.reduce((sum, r) => sum + r.performance, 0) / records.length,
-        averageQuality: records.reduce((sum, r) => sum + r.quality, 0) / records.length,
-        topLosses: [
-          { lossType: 'Equipment Failure', totalDuration: 20, percentage: 4.2 },
-          { lossType: 'Minor Stops', totalDuration: 25, percentage: 5.2 },
-        ],
-      };
-    }
-  }
-
   // Productivity Metrics
   async findAllProductivityMetrics(filters?: { metricType?: MetricType; workCenterId?: string }): Promise<ProductivityMetric[]> {
     try {
@@ -447,42 +414,6 @@ class ProductionAnalyticsService {
     }
   }
 
-  async getDowntimeAnalysis(workCenterId: string, days: number = 30): Promise<{
-    totalDowntimeMinutes: number;
-    plannedDowntime: number;
-    unplannedDowntime: number;
-    categoryBreakdown: { category: string; minutes: number; percentage: number }[];
-    topCauses: { cause: string; occurrences: number; totalMinutes: number }[];
-  }> {
-    try {
-      const response = await apiClient.get<{
-        totalDowntimeMinutes: number;
-        plannedDowntime: number;
-        unplannedDowntime: number;
-        categoryBreakdown: { category: string; minutes: number; percentage: number }[];
-        topCauses: { cause: string; occurrences: number; totalMinutes: number }[];
-      }>(`${this.baseUrl}/downtime-records/analysis/${workCenterId}?days=${days}`);
-      return response.data;
-    } catch (error) {
-      console.error('API Error fetching downtime analysis, using mock data:', error);
-      const records = MOCK_DOWNTIME.filter((d) => d.workCenterId === workCenterId);
-      const total = records.reduce((sum, d) => sum + d.durationMinutes, 0);
-      const planned = records.filter((d) => d.isPlanned).reduce((sum, d) => sum + d.durationMinutes, 0);
-      return {
-        totalDowntimeMinutes: total,
-        plannedDowntime: planned,
-        unplannedDowntime: total - planned,
-        categoryBreakdown: [
-          { category: 'breakdown', minutes: 20, percentage: 55.6 },
-          { category: 'setup', minutes: 16, percentage: 44.4 },
-        ],
-        topCauses: [
-          { cause: 'Equipment failure', occurrences: 1, totalMinutes: 20 },
-          { cause: 'Tool changeover', occurrences: 1, totalMinutes: 16 },
-        ],
-      };
-    }
-  }
 }
 
 export const productionAnalyticsService = new ProductionAnalyticsService();

@@ -102,7 +102,7 @@ function mapWorkOrderToDisplay(wo: WorkOrder): ProductionOrderDisplay {
     startDate: wo.plannedStartDate,
     dueDate: wo.plannedEndDate,
     workCenter: wo.scheduledWorkCenterName || 'Not Assigned',
-    operator: 'Production Team',
+    operator: '-',
     efficiency: wo.plannedQuantity > 0 ? Math.round((wo.completedQuantity / wo.plannedQuantity) * 100) : 0,
   };
 }
@@ -122,10 +122,10 @@ function mapWorkCenterToDisplay(wc: WorkCenter): WorkCenterDisplay {
     status: statusMap[wc.status] || 'idle',
     currentJob: wc.currentJobNumber || 'None',
     utilizationRate: wc.capacity.utilization,
-    oee: Math.round((wc.capacity.efficiency * wc.capacity.utilization) / 100),
-    availability: Math.round(wc.capacity.efficiency * 0.95), // Estimate
+    oee: Math.round(wc.oeePercentage),
+    availability: Math.round(wc.uptimePercentage),
     performance: Math.round(wc.capacity.efficiency),
-    quality: 95, // Default quality metric
+    quality: Math.round(wc.firstPassYield),
   };
 }
 
