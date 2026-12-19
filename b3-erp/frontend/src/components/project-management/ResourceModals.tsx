@@ -964,6 +964,9 @@ export function ResourceCalendarModal({ isOpen, onClose, resource, allocations =
                   {resource.employeeId ? 'No upcoming leave.' : 'This resource is not linked to an employee record.'}
                 </p>
               )}
+              {leaves.length === 0 && (
+                <p className="text-sm text-gray-500">No time away booked for {resource.name}.</p>
+              )}
               {leaves.map(leave => (
                 <div key={leave.id} className="border border-orange-200 bg-orange-50 rounded-lg p-3">
                   <div className="flex items-center justify-between">
@@ -1814,9 +1817,14 @@ export function CostRatesModal({ isOpen, onClose, resource, onSubmit }: CostRate
 interface AvailabilityPlanningModalProps extends BaseModalProps {
   resource: Resource;
   onSubmit: (data: any) => void;
+  /** The resource's allocations; time away is booked as "Unavailable: <type>". */
+  allocations?: AllocationRow[];
 }
 
-export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit }: AvailabilityPlanningModalProps) {
+const UNAVAILABLE_PREFIX = 'Unavailable: ';
+const DAY_MS = 86_400_000;
+
+export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit, allocations = [] }: AvailabilityPlanningModalProps) {
   const [leaveData, setLeaveData] = useState({
     leaveType: '',
     startDate: '',
@@ -1824,10 +1832,22 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit 
     reason: '',
   });
 
-  const [leaves, setLeaves] = useState([
-    { id: 1, type: 'Annual Leave', start: '2024-03-10', end: '2024-03-15', days: 5, status: 'Approved' },
-    { id: 2, type: 'Training', start: '2024-04-05', end: '2024-04-07', days: 3, status: 'Pending' },
-  ]);
+  const leaves = allocations
+    .filter((a) => (a.projectName ?? '').startsWith(UNAVAILABLE_PREFIX))
+    .map((a) => {
+      const start = (a.startDate ?? '').slice(0, 10);
+      const end = (a.endDate ?? '').slice(0, 10);
+      const span = start && end ? Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS) + 1 : null;
+      return {
+        id: a.id,
+        type: (a.projectName ?? '').slice(UNAVAILABLE_PREFIX.length) || 'Leave',
+        start: start || '—',
+        end: end || '—',
+        days: span,
+        status: a.status,
+      };
+    })
+    .sort((x, y) => x.start.localeCompare(y.start));
 
   if (!isOpen) return null;
 
@@ -1931,14 +1951,17 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit 
           <div>
             <h3 className="font-semibold text-gray-900 mb-2">Scheduled Unavailability</h3>
             <div className="space-y-3">
+              {leaves.length === 0 && (
+                <p className="text-sm text-gray-500">No time away booked for {resource.name}.</p>
+              )}
               {leaves.map(leave => (
                 <div key={leave.id} className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-semibold text-gray-900">{leave.type}</h4>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${
-                      leave.status === 'Approved' ? 'bg-green-100 text-green-700' :
-                      leave.status === 'Pending' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-red-100 text-red-700'
+                      ['Approved', 'Active', 'Confirmed'].includes(leave.status) ? 'bg-green-100 text-green-700' :
+                      ['Pending', 'Planned', 'Tentative'].includes(leave.status) ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-gray-100 text-gray-700'
                     }`}>
                       {leave.status}
                     </span>
@@ -1954,7 +1977,7 @@ export function AvailabilityPlanningModal({ isOpen, onClose, resource, onSubmit 
                     </div>
                     <div>
                       <p className="text-gray-600">Duration</p>
-                      <p className="font-medium">{leave.days} days</p>
+                      <p className="font-medium">{leave.days === null ? '—' : `${leave.days} days`}</p>
                     </div>
                   </div>
                 </div>

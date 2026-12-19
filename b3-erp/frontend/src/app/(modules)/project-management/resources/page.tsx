@@ -828,6 +828,7 @@ export default function ResourcesListPage() {
       onClose={() => closeModal('availabilityPlanning')}
       resource={selectedResource}
       onSubmit={(data) => handleModalSubmit('availabilityPlanning', data)}
+      allocations={allocationsOf(selectedResource)}
      />
 
      <ResourceHistoryModal

@@ -16,6 +16,7 @@ import {
   TrendingDown,
   FileText
 } from 'lucide-react';
+import { monthRange } from '@/lib/local-day';
 
 interface LedgerEntry {
   id: string;
@@ -43,8 +44,8 @@ interface AccountLedger {
 
 export default function GeneralLedgerPage() {
   const [selectedAccount, setSelectedAccount] = useState('');
-  const [startDate, setStartDate] = useState('2025-01-01');
-  const [endDate, setEndDate] = useState('2025-01-31');
+  const [startDate, setStartDate] = useState(() => monthRange().from);
+  const [endDate, setEndDate] = useState(() => monthRange().to);
   const [searchTerm, setSearchTerm] = useState('');
   const [voucherTypeFilter, setVoucherTypeFilter] = useState('all');
   const [showReconciled, setShowReconciled] = useState(true);

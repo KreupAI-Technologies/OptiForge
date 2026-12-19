@@ -85,3 +85,23 @@ it('performance is null with nothing decided', () => {
   const p = performance(rows)
   expect(p[2].value).toBe(50)
 })
+
+describe('requisitionTimeline', () => {
+  const { requisitionTimeline, daysInProcess } = jest.requireActual('./requisition-insights')
+  const pr: any = {
+    requestDate: '2026-12-01', createdAt: '2026-12-01T09:00:00Z', requestedByName: 'Asha',
+    infoRequestedAt: '2026-12-02T10:00:00Z', infoRequestedBy: 'Ravi', infoRequestMessage: 'Need quotes',
+    approvedAt: '2026-12-04T10:00:00Z', approvedByName: 'Ravi',
+    purchaseOrders: [{ poId: 'p', poNumber: 'PO-1', createdAt: '2026-12-05T10:00:00Z' }],
+  }
+
+  it('lists recorded steps oldest first', () => {
+    expect(requisitionTimeline(pr).map((e: any) => e.kind)).toEqual(['raised', 'info', 'approved', 'ordered'])
+    expect(requisitionTimeline(pr)[1].note).toBe('Need quotes')
+  })
+
+  it('counts days to the decision, or to today while open', () => {
+    expect(daysInProcess(pr)).toBe(3)
+    expect(daysInProcess({ requestDate: '2026-12-01' } as any, new Date('2026-12-11T00:00:00Z'))).toBe(10)
+  })
+})

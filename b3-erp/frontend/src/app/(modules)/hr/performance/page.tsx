@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, Eye, Edit, Download, ChevronLeft, ChevronRight, Award, TrendingUp, Clock, CheckCircle, AlertCircle, Star } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { PerformanceManagementService } from '@/services/performance-management.service';
+import { goalCounts, toReviewView, type ReviewStage } from '@/components/hr/performance/review-view';
 
 interface PerformanceReview {
   id: string;
@@ -16,7 +17,7 @@ interface PerformanceReview {
   reviewType: 'annual' | 'mid_year' | 'probation' | 'quarterly';
   rating: number;
   ratingLabel: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'overdue';
+  status: ReviewStage;
   reviewer: string;
   goalsSet: number;
   goalsAchieved: number;
@@ -31,6 +32,7 @@ const statusColors = {
   in_progress: 'bg-blue-100 text-blue-700 border-blue-200',
   completed: 'bg-green-100 text-green-700 border-green-200',
   overdue: 'bg-red-100 text-red-700 border-red-200',
+  cancelled: 'bg-gray-100 text-gray-600 border-gray-200',
 };
 
 const statusLabels = {
@@ -38,6 +40,7 @@ const statusLabels = {
   in_progress: 'In Progress',
   completed: 'Completed',
   overdue: 'Overdue',
+  cancelled: 'Cancelled',
 };
 
 const reviewTypeColors = {
@@ -99,25 +102,29 @@ export default function PerformancePage() {
       try {
         // Backend (GET /hr/performance-reviews) returns raw ORM rows; map defensively.
         const raw = (await PerformanceManagementService.getHrPerformanceReviews()) as any[];
-        const mapped: PerformanceReview[] = raw.map((r) => ({
-          id: String(r.id ?? ''),
-          reviewId: r.reviewNumber ?? r.reviewId ?? r.code ?? String(r.id ?? ''),
-          employeeId: r.employeeCode ?? r.employeeId ?? r.employee?.employeeCode ?? '',
-          employeeName: r.employeeName ?? r.employee?.fullName ?? r.employeeCode ?? '',
-          department: r.department ?? r.employee?.department?.name ?? '',
-          reviewPeriod: r.reviewPeriod ?? r.period ?? '',
-          reviewType: (r.reviewType ?? 'annual') as PerformanceReview['reviewType'],
-          rating: Number(r.overallRating ?? r.rating ?? 0),
-          ratingLabel: r.ratingLabel ?? '',
-          status: (r.status ?? 'pending') as PerformanceReview['status'],
-          reviewer: r.reviewerName ?? r.reviewer ?? '',
-          goalsSet: Number(r.goalsSet ?? 0),
-          goalsAchieved: Number(r.goalsAchieved ?? 0),
-          keyAchievements: Array.isArray(r.keyAchievements) ? r.keyAchievements : [],
-          improvementAreas: Array.isArray(r.improvementAreas) ? r.improvementAreas : [],
-          reviewDate: r.reviewDate ?? '',
-          nextReviewDate: r.nextReviewDate ?? '',
-        }));
+        const mapped: PerformanceReview[] = raw.map((r) => {
+          const v = toReviewView(r);
+          const goals = goalCounts(v);
+          return {
+            id: v.id,
+            reviewId: v.reviewNumber || v.id,
+            employeeId: v.employeeCode,
+            employeeName: v.employeeName || v.employeeCode,
+            department: v.department,
+            reviewPeriod: v.period,
+            reviewType: v.kind,
+            rating: v.rating ?? 0,
+            ratingLabel: v.ratingLabel,
+            status: v.stage,
+            reviewer: v.reviewer,
+            goalsSet: goals.set,
+            goalsAchieved: goals.achieved,
+            keyAchievements: v.achievements ? v.achievements.split('\n').filter(Boolean) : [],
+            improvementAreas: v.areasOfImprovement,
+            reviewDate: v.reviewDate || v.scheduledDate,
+            nextReviewDate: v.nextReviewDate,
+          };
+        });
         if (!cancelled) setReviews(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -327,7 +334,7 @@ export default function PerformancePage() {
                       </div>
                     </div>
                     <div className={`text-sm font-bold mt-1 ${getRatingColor(review.rating)}`}>
-                      {review.rating.toFixed(1)} - {review.ratingLabel}
+                      {review.rating ? `${review.rating.toFixed(1)}${review.ratingLabel ? ` - ${review.ratingLabel}` : ''}` : 'Not rated yet'}
                     </div>
                   </td>
                   <td className="px-3 py-2">

@@ -841,6 +841,7 @@ export default function PurchaseRequisitionWorkflow() {
         isOpen={isTrackStatusModalOpen}
         onClose={() => setIsTrackStatusModalOpen(false)}
         requisition={selectedRequisition}
+        source={raw.find((r) => r.id === selectedRequisition?.id) ?? null}
       />
     </div>
   )

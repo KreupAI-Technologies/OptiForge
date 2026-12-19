@@ -2,6 +2,9 @@
 
 import React, { useState } from 'react'
 import RecordAttachments from './RecordAttachments'
+import { exportToCsv } from '@/lib/export'
+import { requisitionTimeline, daysInProcess, type TimelineKind } from './requisition-insights'
+import type { PurchaseRequisition } from '@/services/purchase-requisition.service'
 import {
   X,
   FileText,
@@ -551,7 +554,7 @@ export function ApproveRejectModal({ isOpen, onClose, requisition, action, onSub
               </div>
               <div>
                 <span className="text-gray-600">Total Amount:</span>
-                <span className="ml-2 font-medium text-blue-600">${requisition?.totalAmount?.toLocaleString()}</span>
+                <span className="ml-2 font-medium text-blue-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-gray-600">Priority:</span>
@@ -845,7 +848,7 @@ export function ConvertToPOModal({ isOpen, onClose, requisition, onSubmit }: Con
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600">Requisition Total</p>
-                <p className="text-2xl font-bold text-purple-600">${requisition?.totalAmount?.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-purple-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</p>
               </div>
             </div>
           </div>
@@ -1128,59 +1131,28 @@ interface TrackStatusModalProps {
   isOpen: boolean
   onClose: () => void
   requisition: any
+  /** The requisition as the API returned it, for its recorded history. */
+  source?: PurchaseRequisition | null
 }
 
-export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusModalProps) {
-  const [showExport, setShowExport] = useState(false)
+export function TrackStatusModal({ isOpen, onClose, requisition, source }: TrackStatusModalProps) {
 
-  // Mock timeline data
-  const timeline = [
-    {
-      date: '2024-02-15 09:30',
-      status: 'submitted',
-      user: 'John Smith',
-      action: 'Submitted requisition',
-      description: 'Initial submission for IT Equipment',
-      icon: Send,
-      color: 'blue'
-    },
-    {
-      date: '2024-02-15 14:20',
-      status: 'level1_approved',
-      user: 'Tom Wilson',
-      action: 'Level 1 Approval',
-      description: 'Approved by Department Manager',
-      comments: 'Budget allocation confirmed',
-      icon: CheckCircle,
-      color: 'green'
-    },
-    {
-      date: '2024-02-16 10:15',
-      status: 'pending',
-      user: 'Sarah Johnson',
-      action: 'Pending Review',
-      description: 'Currently with Finance Manager',
-      icon: Clock,
-      color: 'yellow'
-    },
-    {
-      date: '2024-02-17 11:00',
-      status: 'info_requested',
-      user: 'Sarah Johnson',
-      action: 'Information Requested',
-      description: 'Additional quotes required',
-      comments: 'Please provide 2 alternative supplier quotes',
-      icon: MessageSquare,
-      color: 'orange'
-    }
-  ]
-
+  const timeline = source ? requisitionTimeline(source) : []
+  const elapsed = source ? daysInProcess(source) : null
+  const stageLabel = source?.infoRequested ? 'Information requested' : (source?.status ?? requisition?.status ?? '—')
   const metrics = [
-    { label: 'Current Stage', value: 'Finance Review', icon: Activity, color: 'blue' },
-    { label: 'Days in Process', value: '3', icon: Clock, color: 'purple' },
-    { label: 'Approval Level', value: '2 of 3', icon: TrendingUp, color: 'green' },
-    { label: 'Next Approver', value: 'Sarah Johnson', icon: User, color: 'orange' }
+    { label: 'Current Stage', value: stageLabel, icon: Activity, color: 'blue' },
+    { label: 'Days in Process', value: elapsed === null ? '—' : String(elapsed), icon: Clock, color: 'purple' },
+    { label: 'Items', value: String(source?.items?.length ?? requisition?.items ?? 0), icon: TrendingUp, color: 'green' },
+    { label: source?.approvedAt ? 'Approved By' : source?.rejectedAt ? 'Rejected By' : 'Requested By', value: (source?.approvedAt ? source?.approvedByName : source?.rejectedAt ? source?.rejectedByName : source?.requestedByName) || requisition?.requestor || '—', icon: User, color: 'orange' },
   ]
+  const styleOf: Record<TimelineKind, { icon: any; color: string }> = {
+    raised: { icon: Send, color: 'blue' },
+    info: { icon: MessageSquare, color: 'orange' },
+    approved: { icon: CheckCircle, color: 'green' },
+    rejected: { icon: X, color: 'red' },
+    ordered: { icon: Package, color: 'blue' },
+  }
 
   if (!isOpen) return null
 
@@ -1237,7 +1209,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
               </div>
               <div>
                 <span className="text-gray-600">Total Amount:</span>
-                <span className="ml-2 font-medium text-blue-600">${requisition?.totalAmount?.toLocaleString()}</span>
+                <span className="ml-2 font-medium text-blue-600">₹{requisition?.totalAmount?.toLocaleString('en-IN')}</span>
               </div>
               <div>
                 <span className="text-gray-600">Priority:</span>
@@ -1255,7 +1227,8 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-semibold text-gray-900">Status Timeline</h3>
               <button
-                onClick={() => setShowExport(true)}
+                onClick={() => exportToCsv(`${requisition?.prNumber ?? 'requisition'}-timeline`, timeline.map((e) => ({ at: e.at, action: e.action, user: e.user, note: e.note ?? '' })))}
+                disabled={timeline.length === 0}
                 className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
               >
                 <Download className="w-4 h-4" />
@@ -1264,8 +1237,12 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
             </div>
 
             <div className="space-y-2">
+              {timeline.length === 0 && (
+                <p className="text-sm text-gray-500">No recorded steps yet.</p>
+              )}
               {timeline.map((event, index) => {
-                const IconComponent = event.icon
+                const IconComponent = styleOf[event.kind].icon
+                const eventColor = styleOf[event.kind].color
                 const isLast = index === timeline.length - 1
 
                 return (
@@ -1273,17 +1250,17 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
                     {/* Timeline line */}
                     <div className="flex flex-col items-center">
                       <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                        event.color === 'blue' ? 'bg-blue-100' :
-                        event.color === 'green' ? 'bg-green-100' :
-                        event.color === 'yellow' ? 'bg-yellow-100' :
-                        event.color === 'orange' ? 'bg-orange-100' :
+                        eventColor === 'blue' ? 'bg-blue-100' :
+                        eventColor === 'green' ? 'bg-green-100' :
+                        eventColor === 'red' ? 'bg-red-100' :
+                        eventColor === 'orange' ? 'bg-orange-100' :
                         'bg-gray-100'
                       }`}>
                         <IconComponent className={`w-5 h-5 ${
-                          event.color === 'blue' ? 'text-blue-600' :
-                          event.color === 'green' ? 'text-green-600' :
-                          event.color === 'yellow' ? 'text-yellow-600' :
-                          event.color === 'orange' ? 'text-orange-600' :
+                          eventColor === 'blue' ? 'text-blue-600' :
+                          eventColor === 'green' ? 'text-green-600' :
+                          eventColor === 'red' ? 'text-red-600' :
+                          eventColor === 'orange' ? 'text-orange-600' :
                           'text-gray-600'
                         }`} />
                       </div>
@@ -1298,19 +1275,18 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
                         <div className="flex items-start justify-between mb-2">
                           <div>
                             <h4 className="font-semibold text-gray-900">{event.action}</h4>
-                            <p className="text-sm text-gray-600 mt-1">{event.description}</p>
                           </div>
-                          <span className="text-xs text-gray-500">{event.date}</span>
+                          <span className="text-xs text-gray-500">{new Date(event.at).toLocaleString('en-IN')}</span>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-gray-600 mt-2">
                           <User className="w-4 h-4" />
                           <span>{event.user}</span>
                         </div>
-                        {event.comments && (
+                        {event.note && (
                           <div className="mt-3 p-3 bg-white rounded border border-gray-200">
                             <p className="text-sm text-gray-700 flex items-start gap-2">
                               <MessageSquare className="w-4 h-4 mt-0.5 text-gray-400" />
-                              {event.comments}
+                              {event.note}
                             </p>
                           </div>
                         )}
@@ -1322,18 +1298,19 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
             </div>
           </div>
 
-          {/* Current Status Alert */}
-          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
-              <div>
-                <p className="text-sm font-medium text-yellow-900">Action Required</p>
-                <p className="text-sm text-yellow-700 mt-1">
-                  This requisition is awaiting additional information. Please provide the requested quotes to proceed with approval.
-                </p>
+          {source?.infoRequested && (
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-yellow-900">Action Required</p>
+                  <p className="text-sm text-yellow-700 mt-1">
+                    {source.infoRequestMessage || 'The approver asked for more information. Edit and resubmit the requisition.'}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* Related Documents */}
           <div className="bg-gray-50 p-3 rounded-lg">
@@ -1349,7 +1326,7 @@ export function TrackStatusModal({ isOpen, onClose, requisition }: TrackStatusMo
         {/* Footer */}
         <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-t border-gray-200">
           <div className="text-sm text-gray-600">
-            Last updated: {new Date().toLocaleString()}
+            Last updated: {source?.updatedAt ? new Date(source.updatedAt).toLocaleString('en-IN') : '—'}
           </div>
           <button
             onClick={onClose}

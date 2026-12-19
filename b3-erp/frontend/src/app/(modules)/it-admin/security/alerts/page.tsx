@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Bell, AlertTriangle, Shield, Lock, Users, Activity, XCircle, CheckCircle2, Clock, Settings, Mail, Smartphone, Download, Eye, Trash2 } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { ItAdminService, SecurityAlertDto, AlertRuleDto } from '@/services/it-admin.service';
+import { isToday } from '@/lib/local-day';
 
 interface SecurityAlert {
   id: string;
@@ -120,7 +121,7 @@ const SecurityAlertsPage = () => {
     totalAlerts: alerts.length,
     criticalAlerts: alerts.filter(a => a.severity === 'Critical').length,
     openAlerts: alerts.filter(a => a.status === 'Open').length,
-    resolvedToday: alerts.filter(a => a.status === 'Resolved' && a.timestamp.includes('2025-10-21')).length,
+    resolvedToday: alerts.filter(a => a.status === 'Resolved' && isToday(a.timestamp)).length,
     activeRules: alertRules.filter(r => r.enabled).length,
     failedLogins: alerts.filter(a => a.type === 'Failed Login').length,
   };

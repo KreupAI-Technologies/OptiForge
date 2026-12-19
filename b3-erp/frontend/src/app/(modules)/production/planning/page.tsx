@@ -48,6 +48,7 @@ import {
   Copy,
   Trash2,
 } from 'lucide-react';
+import { localDay } from '@/lib/local-day';
 
 // TypeScript Interfaces
 interface MPSPeriod {
@@ -131,9 +132,9 @@ interface DemandSource {
 const ProductionPlanningPage = () => {
   // State Management
   const [viewMode, setViewMode] = useState<'weekly' | 'monthly'>('weekly');
-  const [dateRange, setDateRange] = useState({
-    start: '2025-10-17',
-    end: '2025-12-31',
+  const [dateRange, setDateRange] = useState(() => {
+    const today = new Date();
+    return { start: localDay(today), end: localDay(new Date(today.getFullYear(), today.getMonth() + 3, 0)) };
   });
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
   const [showScenario, setShowScenario] = useState(false);

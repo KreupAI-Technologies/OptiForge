@@ -4,10 +4,13 @@ import { useState, useEffect } from 'react';
 import { Search, Download, Eye, CheckCircle, XCircle, AlertCircle, RefreshCw, X } from 'lucide-react';
 import { exportToCsv } from '@/lib/export';
 import { AuditLogService, AuditLog as ServiceAuditLog } from '@/services/audit-log.service';
+import { isToday } from '@/lib/local-day';
 
 interface AuditLog {
   id: string;
   timestamp: string;
+  /** Raw ISO time, for date filters. */
+  at: string;
   user: string;
   actionType: 'login' | 'logout' | 'create' | 'update' | 'delete' | 'export' | 'approve' | 'reject';
   module: string;
@@ -39,6 +42,7 @@ export default function AuditPage() {
         // Transform service audit logs to page format
         const transformedLogs: AuditLog[] = result.data.map((log: ServiceAuditLog) => ({
           id: log.id,
+          at: String(log.timestamp),
           timestamp: new Date(log.timestamp).toLocaleString('en-IN', {
             year: 'numeric',
             month: '2-digit',
@@ -109,7 +113,7 @@ export default function AuditPage() {
   const criticalEvents = auditLogs.filter(l => l.severity === 'critical').length;
   const failedLogins = auditLogs.filter(l => l.actionType === 'login' && (l.severity === 'warning' || l.severity === 'error')).length;
   const changesToday = auditLogs.filter(l =>
-    l.timestamp.startsWith('2025-10-17') &&
+    isToday(l.at) &&
     (l.actionType === 'create' || l.actionType === 'update' || l.actionType === 'delete')
   ).length;
 

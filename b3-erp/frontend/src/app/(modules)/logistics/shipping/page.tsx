@@ -36,6 +36,7 @@ import {
 import { toast } from '@/hooks/use-toast';
 import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '@/services/shipment.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
+import { isToday } from '@/lib/local-day';
 
 // ShipmentOrder Interface for UI display
 interface ShipmentOrder {
@@ -182,7 +183,7 @@ export default function LogisticsShippingPage() {
     pending: shipmentOrders.filter(s => s.status === 'pending').length,
     inTransit: shipmentOrders.filter(s => s.status === 'in_transit').length,
     deliveredToday: shipmentOrders.filter(s =>
-      s.status === 'delivered' && s.actual_delivery === '2025-01-17'
+      s.status === 'delivered' && isToday(s.actual_delivery)
     ).length,
     delayed: shipmentOrders.filter(s => s.status === 'delayed').length,
     totalShipments: shipmentOrders.length,

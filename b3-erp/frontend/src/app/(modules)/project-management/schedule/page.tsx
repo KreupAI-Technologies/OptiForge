@@ -95,7 +95,7 @@ export default function ScheduleGanttPage() {
  };
 
  const [viewMode, setViewMode] = useState<'days' | 'weeks' | 'months'>('weeks');
- const [currentDate, setCurrentDate] = useState(new Date('2024-03-15'));
+ const [currentDate, setCurrentDate] = useState(() => new Date());
  const [filterPhase, setFilterPhase] = useState('All');
 
  // Modal states

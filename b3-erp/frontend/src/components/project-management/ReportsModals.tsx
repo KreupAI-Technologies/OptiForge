@@ -1984,11 +1984,11 @@ interface ReportHistoryModalProps {
 export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryModalProps) {
   if (!isOpen || !report) return null;
 
-  const historyEntries = [
-    { date: report.lastGenerated, action: 'Generated', user: report.generatedBy, version: '1.0' },
-    { date: '2024-05-25', action: 'Shared', user: 'Rajesh Kumar', version: '1.0' },
-    { date: '2024-05-20', action: 'Downloaded', user: 'Priya Sharma', version: '1.0' },
-  ];
+  // Only what the report record holds: its last generation. Shares and
+  // downloads are not tracked, so none are shown.
+  const historyEntries = report.lastGenerated
+    ? [{ date: report.lastGenerated, action: 'Generated', user: report.generatedBy || '—' }]
+    : [];
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
@@ -2016,6 +2016,9 @@ export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryMod
           <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-900">Activity Timeline</h3>
             <div className="relative border-l-2 border-violet-200 ml-3 pl-6 space-y-3">
+              {historyEntries.length === 0 && (
+                <p className="text-sm text-gray-500">This report has not been generated yet.</p>
+              )}
               {historyEntries.map((entry, index) => (
                 <div key={index} className="relative">
                   <div className="absolute -left-[29px] top-1 w-4 h-4 bg-violet-600 rounded-full border-2 border-white" />
@@ -2025,7 +2028,6 @@ export function ReportHistoryModal({ isOpen, onClose, report }: ReportHistoryMod
                       <span className="text-xs text-gray-500">{entry.date}</span>
                     </div>
                     <p className="text-sm text-gray-600">By: {entry.user}</p>
-                    <p className="text-xs text-gray-500 mt-1">Version: {entry.version}</p>
                   </div>
                 </div>
               ))}

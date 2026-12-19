@@ -19,6 +19,7 @@ import {
 import { stockEntryService, StockEntryType } from '@/services/stock-entry.service';
 import { exportToCsv } from '@/lib/export';
 import { useRouter } from 'next/navigation';
+import { isToday } from '@/lib/local-day';
 
 interface Receipt {
   id: number;
@@ -155,7 +156,7 @@ export default function InventoryReceiptPage() {
 
   const totalReceipts = receipts.length;
   const pendingReceipts = receipts.filter(r => r.status === 'pending').length;
-  const completedToday = receipts.filter(r => r.status === 'completed' && r.receiptDate === '2025-01-22').length;
+  const completedToday = receipts.filter(r => r.status === 'completed' && isToday(r.receiptDate)).length;
   const qualityHold = receipts.filter(r => r.status === 'quality-hold').length;
 
   const filteredReceipts = receipts.filter(receipt => {

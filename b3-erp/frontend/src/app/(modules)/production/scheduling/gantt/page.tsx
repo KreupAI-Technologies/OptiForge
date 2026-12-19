@@ -41,7 +41,7 @@ export default function GanttChartPage() {
   const router = useRouter();
   const [viewMode, setViewMode] = useState<'day' | 'week' | 'month'>('week');
   const [filterStation, setFilterStation] = useState<string>('all');
-  const [currentDate, setCurrentDate] = useState(new Date('2025-10-20'));
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const [tasks, setTasks] = useState<GanttTask[]>([]);
   const [isLoading, setIsLoading] = useState(true);
