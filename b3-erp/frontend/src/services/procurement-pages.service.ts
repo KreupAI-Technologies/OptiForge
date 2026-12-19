@@ -200,7 +200,13 @@ export const procurementPagesService = {
   async getSpendVendorAnalysis(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/vendors')); },
   async getSpendCategoryAnalysis(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/categories')); },
   async getSpendMaverick(): Promise<any> { return request('/procurement/spend-analysis/maverick'); },
-  async getSpendSavings(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/savings')); },
+  async getSpendSavings(startDate?: string, endDate?: string): Promise<any[]> {
+    if (startDate && endDate) return asArray(await request(`/procurement/spend-analysis/savings?startDate=${startDate}&endDate=${endDate}`));
+    return asArray(await request('/procurement/spend-analysis/savings'));
+  },
+  async getSpendDashboard(startDate: string, endDate: string): Promise<any> {
+    return request(`/procurement/spend-analysis/dashboard?startDate=${startDate}&endDate=${endDate}`);
+  },
   async getSpendAbc(dimension: 'vendor' | 'category' | 'item' = 'vendor'): Promise<any[]> { return asArray(await request(`/procurement/spend-analysis/abc?dimension=${dimension}`)); },
   async getSpendTrend(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/trend')); },
   async getSpendByDepartment(): Promise<any[]> { return asArray(await request('/procurement/spend-analysis/departments')); },
