@@ -19,7 +19,7 @@ const COMPANY_ID = 'company-1';
 /**
  * Central fetch wrapper for this service. Prefixes the NestJS base URL, attaches
  * `credentials: 'include'` so the Keycloak JWT cookie rides along, and sends the
- * `x-company-id` header (mirroring the other HR services) so multi-tenant scoping
+ * the signed-in company (the server resolves it) (mirroring the other HR services) so multi-tenant scoping
  * works on the NestJS backend.
  */
 function docFetch(path: string, init: RequestInit = {}): Promise<Response> {
@@ -27,7 +27,6 @@ function docFetch(path: string, init: RequestInit = {}): Promise<Response> {
     credentials: 'include',
     ...init,
     headers: {
-      'x-company-id': COMPANY_ID,
       ...(init.headers ?? {}),
     },
   });

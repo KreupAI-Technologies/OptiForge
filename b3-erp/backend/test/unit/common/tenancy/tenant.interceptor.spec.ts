@@ -30,6 +30,14 @@ describe('resolveTenant', () => {
     expect(resolveTenant({ id: 'a', isSystemAdmin: true }).companyId).toBeNull();
   });
 
+  it('uses the company an admin picked in the app (cookie); a header wins', () => {
+    const admin = { id: 'a', isSystemAdmin: true, companyId: A };
+    expect(resolveTenant(admin, undefined, B).companyId).toBe(B);
+    expect(resolveTenant(admin, A, B).companyId).toBe(A);
+    expect(resolveTenant(admin, undefined, 'junk').companyId).toBe(A);
+    expect(resolveTenant({ id: 'u', companyId: A }, undefined, B).companyId).toBe(A);
+  });
+
   it('rejects a malformed header for admins', () => {
     expect(() => resolveTenant({ id: 'a', isSystemAdmin: true }, "x' OR 1=1")).toThrow(
       ForbiddenException,

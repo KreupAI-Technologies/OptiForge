@@ -8,7 +8,7 @@ const API_BASE_URL =
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
   });
@@ -21,7 +21,7 @@ async function getJson<T>(path: string): Promise<T> {
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify(body),
   });
@@ -34,7 +34,7 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 async function putJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify(body),
   });
@@ -47,7 +47,7 @@ async function putJson<T>(path: string, body: unknown): Promise<T> {
 async function deleteJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
   });
   if (!res.ok) {

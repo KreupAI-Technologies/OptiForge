@@ -284,7 +284,7 @@ class SalesOrderService {
   /**
    * Create a sales order against the Prisma-backed NestJS endpoint using the
    * backend-native payload shape (`items` with camelCase line fields) plus the
-   * required x-company-id header. Returns the created order (raw backend shape).
+   * the signed-in company (the server resolves it). Returns the created order (raw backend shape).
    * Used by /sales/orders/create-enhanced.
    */
   async createOrderEnhanced(payload: {
@@ -316,7 +316,7 @@ class SalesOrderService {
       url: '/sales-masters/orders-v2',
       method: 'POST',
       data: { ...body, companyId },
-      headers: { 'x-company-id': companyId },
+      headers: {},
     });
     // NestJS returns the created entity directly (not wrapped); fall back safely.
     const wrapped = response as unknown as { data?: Record<string, unknown> } & Record<string, unknown>;

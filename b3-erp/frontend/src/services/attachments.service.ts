@@ -48,7 +48,7 @@ export interface ParsedSpreadsheet {
 
 function companyHeaders(): Record<string, string> {
   const companyId = getCompanyId();
-  return { 'x-company-id': companyId };
+  return {};
 }
 
 async function asJson<T>(res: Response): Promise<T> {

@@ -31,7 +31,6 @@ async function getList<T>(path: string): Promise<T[]> {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-company-id': COMPANY_ID,
       },
     });
     if (!res.ok) return [];
@@ -46,7 +45,6 @@ async function getOne<T>(path: string): Promise<T | null> {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       headers: {
         'Content-Type': 'application/json',
-        'x-company-id': COMPANY_ID,
       },
     });
     if (!res.ok) return null;

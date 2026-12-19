@@ -20,7 +20,6 @@ export interface MepDrawing {
 function headers(): Record<string, string> {
   return {
     'Content-Type': 'application/json',
-    'x-company-id': process.env.NEXT_PUBLIC_COMPANY_ID || 'test',
   };
 }
 

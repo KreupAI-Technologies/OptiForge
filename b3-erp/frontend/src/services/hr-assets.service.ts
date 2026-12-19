@@ -8,7 +8,7 @@ const API_BASE_URL =
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     cache: 'no-store',
   });
@@ -25,7 +25,7 @@ async function sendJson<T>(
 ): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: body != null ? JSON.stringify(body) : undefined,
   });

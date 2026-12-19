@@ -31,10 +31,9 @@ export interface AutomationRuleDTO {
 class WorkflowAutomationService {
   private baseUrl = '/workflow/automation-rules';
 
-  // The backend automation-rules controller reads the tenant from the
-  // `x-company-id` header on every endpoint, so send it consistently.
+  // The server scopes every endpoint to the signed-in company.
   private companyHeader(companyId: string): Record<string, string> {
-    return { 'x-company-id': companyId };
+    return {};
   }
 
   async findAll(
@@ -100,7 +99,7 @@ class WorkflowAutomationService {
   /**
    * Trigger a rule run now. The backend records the execution (bumps
    * executionCount + lastRun) and returns the updated rule plus a run summary.
-   * Requires the `x-company-id` header for tenant resolution.
+   * Requires the signed-in company (the server resolves it) for tenant resolution.
    */
   async run(
     companyId: string,

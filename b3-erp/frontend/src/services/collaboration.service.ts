@@ -169,7 +169,7 @@ export const collaborationService = new CollaborationService();
 // ============================================================================
 // COLLABORATION ORPHAN PAGES — files / folders / channels / messages
 // Direct fetch against the NestJS collaboration module (port 3001, /api/v1)
-// with the x-company-id header. Reads are defensive and resolve to an array.
+// the signed-in company (the server resolves it). Reads are defensive and resolve to an array.
 // ============================================================================
 
 const COLLAB_API_BASE_URL =
@@ -177,7 +177,7 @@ const COLLAB_API_BASE_URL =
 
 async function collabGetJson<T>(path: string): Promise<T> {
   const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
     credentials: 'include',
   });
@@ -188,7 +188,7 @@ async function collabGetJson<T>(path: string): Promise<T> {
 async function collabPostJson<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(`${COLLAB_API_BASE_URL}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-company-id': 'test' },
+    headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify(body),
   });

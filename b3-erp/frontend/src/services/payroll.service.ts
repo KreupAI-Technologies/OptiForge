@@ -372,7 +372,7 @@ export class PayrollService {
    */
   static async getSalaryStructures(): Promise<any[]> {
     return this.request<any[]>('/hr/salary-structures', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -383,7 +383,7 @@ export class PayrollService {
   static async updateSalaryStructure(id: string, data: Record<string, any>): Promise<any> {
     return this.request<any>(`/hr/salary-structures/${id}`, {
       method: 'PUT',
-      headers: { 'x-company-id': 'test' },
+      headers: {},
       body: JSON.stringify(data),
     });
   }
@@ -394,7 +394,7 @@ export class PayrollService {
    */
   static async getTaxRecords(): Promise<any[]> {
     return this.request<any[]>('/hr/tax-records', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -766,11 +766,11 @@ export class PayrollService {
 
   /**
    * Get salary component definitions (backs hr/payroll/components).
-   * Called with no query params; scoped by x-company-id header.
+   * Called with no query params; scoped to the signed-in company by the server.
    */
   static async getSalaryComponents(): Promise<any[]> {
     return this.request<any[]>('/hr/salary-components', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -779,7 +779,7 @@ export class PayrollService {
    */
   static async getSalaryTemplates(): Promise<any[]> {
     return this.request<any[]>('/hr/salary-templates', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -789,7 +789,7 @@ export class PayrollService {
   static async createSalaryTemplate(data: Record<string, any>): Promise<any> {
     return this.request<any>('/hr/salary-templates', {
       method: 'POST',
-      headers: { 'x-company-id': 'test' },
+      headers: {},
       body: JSON.stringify(data),
     });
   }
@@ -800,7 +800,7 @@ export class PayrollService {
   static async updateSalaryTemplate(id: string, data: Record<string, any>): Promise<any> {
     return this.request<any>(`/hr/salary-templates/${id}`, {
       method: 'PUT',
-      headers: { 'x-company-id': 'test' },
+      headers: {},
       body: JSON.stringify(data),
     });
   }
@@ -811,7 +811,7 @@ export class PayrollService {
   static async deleteSalaryTemplate(id: string): Promise<void> {
     await this.request<void>(`/hr/salary-templates/${id}`, {
       method: 'DELETE',
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 
@@ -820,7 +820,7 @@ export class PayrollService {
    */
   static async getPayrollCalendar(): Promise<any[]> {
     return this.request<any[]>('/hr/payroll-calendar', {
-      headers: { 'x-company-id': 'test' },
+      headers: {},
     });
   }
 

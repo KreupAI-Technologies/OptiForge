@@ -1,5 +1,6 @@
 'use client';
 
+import CompanySwitcher from '@/components/layout/CompanySwitcher';
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -101,6 +102,9 @@ export default function DashboardLayout({ children, pageTitle }: DashboardLayout
 
               {/* User Actions */}
               <div className="flex items-center space-x-2">
+                {/* System admins: company being worked in */}
+                <CompanySwitcher />
+
                 {/* Notification Center */}
                 <NotificationCenter />
 

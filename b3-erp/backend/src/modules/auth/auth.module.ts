@@ -3,6 +3,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
+import { ActiveCompanyController } from './active-company.controller';
 import { AuthController } from './auth.controller';
 import { ItAdminModule } from '../it-admin/it-admin.module';
 import { LocalStrategy } from './strategies/local.strategy';
@@ -33,7 +34,7 @@ import { MfaService } from './mfa/mfa.service';
         }),
     ],
     providers: [AuthService, MfaService, LocalStrategy, JwtStrategy],
-    controllers: [AuthController],
+    controllers: [AuthController, ActiveCompanyController],
     exports: [AuthService],
 })
 export class AuthModule { }

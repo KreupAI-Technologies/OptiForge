@@ -5,7 +5,7 @@
  *
  * All endpoints live on the NestJS domain backend under /api/v1 and return
  * raw JSON arrays (no { data } envelope). Tenant scoping via the
- * `x-company-id` header + a `companyId` query param (backend accepts either).
+ * the signed-in company (the server resolves it) + a `companyId` query param (backend accepts either).
  */
 
 const API_BASE_URL =
@@ -38,7 +38,6 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'x-company-id': companyId,
       ...options?.headers,
     },
   });
