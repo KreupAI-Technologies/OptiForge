@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { Smartphone, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
-import { AssetManagementService } from '@/services/asset-management.service';
 
 interface MobileAsset {
   id: string;
@@ -40,17 +39,16 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      const asset = await AssetManagementService.createAsset({
-        assetName: `${addForm.brand} ${addForm.model}`.trim() || 'Mobile',
+      const asset = await HrAssetsService.createAssetItem('mobile', {
         brand: addForm.brand,
         model: addForm.model,
-        serialNumber: addForm.imei,
-        purchasePrice: Number(addForm.cost) || undefined,
+        imei: addForm.imei,
+        cost: Number(addForm.cost) || 0,
         location: addForm.location,
       });
       const newRow: MobileAsset = {
-        id: asset?.id || Date.now().toString(),
-        assetTag: asset?.assetTag || asset?.assetCode || '',
+        id: asset.id,
+        assetTag: asset.assetTag ?? '',
         brand: addForm.brand,
         model: addForm.model,
         imei: addForm.imei,

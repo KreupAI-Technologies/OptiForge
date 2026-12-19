@@ -462,6 +462,33 @@ export class HrAssetsService {
     return sendJson<AssetReturn>('/hr/asset-returns', 'POST', { companyId, ...payload });
   }
 
+  /** Registers an asset item (laptop, desktop, monitor, mobile, furniture); the API assigns its tag. */
+  static async createAssetItem(assetClass: string, payload: Partial<AssetItem>): Promise<AssetItem> {
+    return sendJson<AssetItem>('/hr/asset-items', 'POST', { ...payload, assetClass, status: payload.status ?? 'available' });
+  }
+
+  /** Hands an asset item to an employee (custody record + item status). */
+  static async allocateAssetItem(
+    id: string,
+    body: { employeeName: string; employeeCode?: string; department?: string },
+  ): Promise<AssetItem> {
+    return sendJson<AssetItem>(`/hr/asset-items/${id}/allocate`, 'POST', body);
+  }
+
+  /** Adds a stock line of accessories; the API assigns its code. */
+  static async createInventoryItem(payload: Partial<AssetInventory>): Promise<AssetInventory> {
+    return sendJson<AssetInventory>('/hr/asset-inventory', 'POST', payload);
+  }
+
+  /** Registers a pool vehicle; the API assigns its number. */
+  static async createVehicle(payload: Partial<Vehicle>): Promise<Vehicle> {
+    return sendJson<Vehicle>('/hr/vehicles', 'POST', payload);
+  }
+
+  static async updateVehicle(id: string, payload: Partial<Vehicle>): Promise<Vehicle> {
+    return sendJson<Vehicle>(`/hr/vehicles/${id}`, 'PUT', payload);
+  }
+
   static async createAssetMaintenance(
     payload: Partial<AssetMaintenance>,
     companyId = 'company-1',

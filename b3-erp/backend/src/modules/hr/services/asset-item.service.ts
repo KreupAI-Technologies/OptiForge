@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AssetItem } from '../entities/asset-item.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class AssetItemService {
@@ -25,7 +26,15 @@ export class AssetItemService {
   async create(
     data: Partial<AssetItem> & { companyId: string },
   ): Promise<AssetItem> {
-    return this.repo.save(this.repo.create(data));
+    const entity = this.repo.create(data);
+    if (!entity.assetTag) {
+      entity.assetTag = await nextDocumentNumber(this.repo, 'assetTag', {
+        companyId: data.companyId,
+        prefix: 'AST-',
+        width: 5,
+      });
+    }
+    return this.repo.save(entity);
   }
 
   async update(id: string, data: Partial<AssetItem>): Promise<AssetItem> {

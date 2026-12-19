@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect } from 'react';
 import { Monitor, User } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
 import AssetCustodyActions from '@/components/hr/AssetCustodyActions';
-import { AssetManagementService } from '@/services/asset-management.service';
 
 interface MonitorAsset {
   id: string;
@@ -40,17 +39,16 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      const asset = await AssetManagementService.createAsset({
-        assetName: `${addForm.brand} ${addForm.model}`.trim() || 'Monitor',
+      const asset = await HrAssetsService.createAssetItem('monitor', {
         brand: addForm.brand,
         model: addForm.model,
         serialNumber: addForm.serialNumber,
-        purchasePrice: Number(addForm.cost) || undefined,
+        cost: Number(addForm.cost) || 0,
         location: addForm.location,
       });
       const newRow: MonitorAsset = {
-        id: asset?.id || Date.now().toString(),
-        assetTag: asset?.assetTag || asset?.assetCode || '',
+        id: asset.id,
+        assetTag: asset.assetTag ?? '',
         brand: addForm.brand,
         model: addForm.model,
         serialNumber: addForm.serialNumber,

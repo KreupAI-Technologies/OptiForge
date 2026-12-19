@@ -1433,30 +1433,6 @@ export class TrainingDevelopmentService {
     return (Array.isArray(rows) ? rows : (rows?.data ?? [])) as SkillMatrix[];
   }
 
-  static async getSkillGapAnalysis(employeeId: string): Promise<SkillGapAnalysis> {
-    if (USE_MOCK_DATA) {
-      return {
-        employeeId,
-        employeeName: 'John Doe',
-        department: 'Sales',
-        designation: 'Senior Sales Executive',
-        gaps: [
-          { skillId: 's2', skillName: 'Product Knowledge', category: 'Sales', currentLevel: 4, requiredLevel: 5, gapScore: 1, priority: 'medium' },
-          { skillId: 's3', skillName: 'CRM Tools', category: 'Technical', currentLevel: 3, requiredLevel: 4, gapScore: 1, priority: 'high' },
-        ],
-        totalGapScore: 2,
-        recommendedTrainings: [
-          { programId: '1', programName: 'Advanced CRM Training', relevantSkills: ['CRM Tools'], matchScore: 95 },
-          { programId: '2', programName: 'Product Mastery', relevantSkills: ['Product Knowledge'], matchScore: 88 },
-        ],
-      };
-    }
-    // TODO(needs-backend): no NestJS route returns the per-employee SkillGapAnalysis aggregate
-    // (hr/skill-gaps lists gap rows but not this recommended-training aggregate shape).
-    const response = await fetch(`/api/hr/training/skill-gap-analysis/${employeeId}`, { credentials: 'include' });
-    return response.json();
-  }
-
   static async createSkillAssessment(data: Partial<SkillAssessment>): Promise<SkillAssessment> {
     if (USE_MOCK_DATA) {
       return {

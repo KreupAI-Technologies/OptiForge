@@ -659,24 +659,6 @@ export class PayrollService {
   }
 
   /**
-   * Download salary slip PDF
-   */
-  static async downloadSalarySlipPdf(id: string): Promise<Blob> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      // In mock mode, just return a placeholder
-      throw new Error('PDF download not available in mock mode');
-    }
-    const response = await fetch(`${API_BASE_URL}/hr/salary-slips/${id}/pdf`, {
-      method: 'GET',
-    });
-    if (!response.ok) {
-      throw new Error('Failed to download salary slip');
-    }
-    return response.blob();
-  }
-
-  /**
    * Send salary slip to employee email
    */
   static async sendSalarySlipEmail(id: string): Promise<void> {

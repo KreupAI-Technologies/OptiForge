@@ -3,7 +3,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Car, Calendar, Gauge } from 'lucide-react';
 import { HrAssetsService } from '@/services/hr-assets.service';
-import { AssetManagementService } from '@/services/asset-management.service';
 
 interface Vehicle {
   id: string;
@@ -45,18 +44,20 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      const asset = await AssetManagementService.createAsset({
-        assetName: `${addForm.make} ${addForm.model}`.trim(),
-        brand: addForm.make,
+      const asset = await HrAssetsService.createVehicle({
+        vehicleType: addForm.vehicleType,
+        make: addForm.make,
         model: addForm.model,
+        year: new Date().getFullYear(),
         registrationNumber: addForm.registrationNumber,
         fuelType: addForm.fuelType,
-        purchasePrice: Number(addForm.purchaseCost) || undefined,
+        purchaseCost: Number(addForm.purchaseCost) || 0,
+        status: 'available',
         location: addForm.location,
       });
       const newVehicle: Vehicle = {
-        id: asset?.id || Date.now().toString(),
-        vehicleNumber: asset?.assetCode || '',
+        id: asset.id,
+        vehicleNumber: asset.vehicleNumber ?? '',
         vehicleType: addForm.vehicleType,
         make: addForm.make,
         model: addForm.model,
@@ -87,12 +88,9 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      await AssetManagementService.allocateAsset({
-        assetId: assignTarget.id,
-        employeeName: assignForm.employeeName,
-        employeeCode: assignForm.employeeCode,
-        department: assignForm.department,
-        allocationType: 'permanent',
+      await HrAssetsService.updateVehicle(assignTarget.id, {
+        status: 'assigned',
+        assignedTo: `${assignForm.employeeName} (${assignForm.employeeCode})`,
       });
       const targetId = assignTarget.id;
       setMockVehicles((prev) =>
@@ -115,10 +113,15 @@ export default function Page() {
     setSaving(true);
     setLoadError(null);
     try {
-      await AssetManagementService.createMaintenanceRequest({
-        assetId: vehicle.id,
-        requestType: 'service_request' as any,
+      await HrAssetsService.createAssetMaintenance({
+        recordType: 'request',
+        assetTag: vehicle.registrationNumber,
+        assetName: `${vehicle.make} ${vehicle.model}`.trim(),
+        assetCategory: 'vehicle',
+        issueType: 'document_renewal',
         priority: 'high',
+        status: 'pending',
+        requestDate: new Date().toISOString().slice(0, 10),
         issueDescription: `Document renewal required for ${vehicle.registrationNumber} (insurance/PUC expiring)`,
       });
       setLoadError(null);

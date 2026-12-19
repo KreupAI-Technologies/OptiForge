@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle } from '../entities/vehicle.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class VehicleService {
@@ -26,7 +27,15 @@ export class VehicleService {
   async create(
     data: Partial<Vehicle> & { companyId: string },
   ): Promise<Vehicle> {
-    return this.repo.save(this.repo.create(data));
+    const entity = this.repo.create(data);
+    if (!entity.vehicleNumber) {
+      entity.vehicleNumber = await nextDocumentNumber(this.repo, 'vehicleNumber', {
+        companyId: data.companyId,
+        prefix: 'VEH-',
+        width: 5,
+      });
+    }
+    return this.repo.save(entity);
   }
 
   async update(id: string, data: Partial<Vehicle>): Promise<Vehicle> {
