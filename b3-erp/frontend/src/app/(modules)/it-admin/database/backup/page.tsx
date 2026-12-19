@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Database, Download, HardDrive, Loader2, ShieldCheck } from 'lucide-react';
-import { ItAdminService } from '@/services/it-admin.service';
+import { ItAdminService, saveBlob } from '@/services/it-admin.service';
 
 /**
  * Backups of the shared database (every company) are run by the hosting
@@ -21,12 +21,7 @@ export default function DatabaseBackupPage() {
     setDone(null);
     try {
       const { blob, filename } = await ItAdminService.downloadCompanyExport();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
+      saveBlob(blob, filename);
       setDone(`${filename} (${(blob.size / 1_048_576).toFixed(1)} MB)`);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Export failed');
@@ -72,6 +67,7 @@ export default function DatabaseBackupPage() {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
           {busy ? 'Preparing export…' : 'Export company data'}
         </button>
+        <a href="/it-admin/database/export" className="ml-3 text-sm text-blue-600 hover:underline">Or download single tables as CSV</a>
         {done && <p className="mt-2 text-sm text-green-700">Downloaded {done}.</p>}
         {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
       </div>

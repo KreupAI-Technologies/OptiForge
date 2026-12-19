@@ -689,6 +689,33 @@ function qs(params?: Record<string, string | undefined>): string {
 // Service
 // ============================================================================
 
+/** Fetches a file download (cookie auth) and returns it with its suggested name. */
+async function downloadFile(url: string, fallbackName: string): Promise<{ blob: Blob; filename: string }> {
+  const res = await fetch(url, { credentials: 'include' });
+  if (!res.ok) {
+    let message = `Download failed (${res.status})`;
+    try {
+      message = (await res.json())?.message ?? message;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
+  }
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? fallbackName;
+  return { blob: await res.blob(), filename };
+}
+
+/** Saves a downloaded blob through the browser. */
+export function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 class ItAdminServiceClass {
   // --- Scheduled Jobs ---
   async getScheduledJobs(params?: {
@@ -1181,19 +1208,17 @@ class ItAdminServiceClass {
    * (credential columns masked). Returns the file and its suggested name.
    */
   async downloadCompanyExport(): Promise<{ blob: Blob; filename: string }> {
-    const res = await fetch(`${API_BASE_URL}/it-admin/company-export`, { credentials: 'include' });
-    if (!res.ok) {
-      let message = `Export failed (${res.status})`;
-      try {
-        message = (await res.json())?.message ?? message;
-      } catch {
-        /* not JSON */
-      }
-      throw new Error(message);
-    }
-    const disposition = res.headers.get('Content-Disposition') ?? '';
-    const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'company-export.ndjson';
-    return { blob: await res.blob(), filename };
+    return downloadFile(`${API_BASE_URL}/it-admin/company-export`, 'company-export.ndjson');
+  }
+
+  /** Tables where the signed-in company has rows, with counts. */
+  async getCompanyExportTables(): Promise<Array<{ table: string; rows: number }>> {
+    return request<Array<{ table: string; rows: number }>>('/it-admin/company-export/tables');
+  }
+
+  /** One table of the company's data as CSV. */
+  async downloadCompanyTableCsv(table: string): Promise<{ blob: Blob; filename: string }> {
+    return downloadFile(`${API_BASE_URL}/it-admin/company-export/tables/${encodeURIComponent(table)}`, `${table}.csv`);
   }
 
   async pauseImport(id: string): Promise<BackupRecordDto> {
