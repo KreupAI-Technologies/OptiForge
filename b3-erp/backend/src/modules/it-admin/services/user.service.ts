@@ -1,3 +1,5 @@
+import { PasswordChangeReason } from '../entities/password-history.entity';
+import { AuditAction } from '../entities/audit-log.entity';
 import {
   Injectable,
   NotFoundException,
@@ -54,7 +56,7 @@ export class UserService {
     const savedUser = await this.repository.save(user);
 
     // Save password history
-    await this.passwordHistoryService.createHistory(savedUser.id, passwordHash, 'FIRST_LOGIN');
+    await this.passwordHistoryService.createHistory(savedUser.id, passwordHash, PasswordChangeReason.FIRST_LOGIN);
 
     // Assign roles if provided
     if (createDto.roleIds && createDto.roleIds.length > 0) {
@@ -66,7 +68,7 @@ export class UserService {
       userId: savedUser.id,
       username: savedUser.username,
       module: 'it-admin',
-      action: 'CREATE',
+      action: AuditAction.CREATE,
       description: `User ${savedUser.username} created`,
       entityType: 'User',
       entityId: savedUser.id,
@@ -215,7 +217,7 @@ export class UserService {
       userId: updated.id,
       username: updated.username,
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `User ${updated.username} updated`,
       entityType: 'User',
       entityId: updated.id,
@@ -283,14 +285,14 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(id, passwordHash, 'USER_INITIATED');
+    await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.USER_INITIATED);
 
     // Log audit
     await this.auditLogService.log({
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'PASSWORD_CHANGE',
+      action: AuditAction.PASSWORD_CHANGE,
       description: `User ${user.username} changed password`,
       entityType: 'User',
       entityId: id,
@@ -324,14 +326,14 @@ export class UserService {
     await this.repository.save(user);
 
     // Save to history
-    await this.passwordHistoryService.createHistory(id, passwordHash, 'ADMIN_RESET', resetBy);
+    await this.passwordHistoryService.createHistory(id, passwordHash, PasswordChangeReason.ADMIN_RESET, resetBy);
 
     // Log audit
     await this.auditLogService.log({
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'PASSWORD_RESET',
+      action: AuditAction.PASSWORD_RESET,
       description: `User ${user.username} password reset by admin`,
       entityType: 'User',
       entityId: id,
@@ -355,7 +357,7 @@ export class UserService {
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'ACTIVATE',
+      action: AuditAction.ACTIVATE,
       description: `User ${user.username} activated`,
       entityType: 'User',
       entityId: id,
@@ -380,7 +382,7 @@ export class UserService {
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'DEACTIVATE',
+      action: AuditAction.DEACTIVATE,
       description: `User ${user.username} deactivated: ${reason}`,
       entityType: 'User',
       entityId: id,
@@ -402,7 +404,7 @@ export class UserService {
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'SUSPEND',
+      action: AuditAction.SUSPEND,
       description: `User ${user.username} suspended`,
       entityType: 'User',
       entityId: id,
@@ -426,7 +428,7 @@ export class UserService {
       userId: id,
       username: user.username,
       module: 'it-admin',
-      action: 'UNLOCK',
+      action: AuditAction.UNLOCK,
       description: `User ${user.username} unlocked`,
       entityType: 'User',
       entityId: id,

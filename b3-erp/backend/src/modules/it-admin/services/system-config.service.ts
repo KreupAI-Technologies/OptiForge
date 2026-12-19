@@ -1,3 +1,4 @@
+import { AuditAction } from '../entities/audit-log.entity';
 import {
   Injectable,
   NotFoundException,
@@ -90,7 +91,7 @@ export class SystemConfigService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'CREATE',
+      action: AuditAction.CREATE,
       description: `System config ${saved.key} created`,
       entityType: 'SystemConfig',
       entityId: saved.id,
@@ -217,7 +218,7 @@ export class SystemConfigService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `System config ${updated.key} value changed`,
       entityType: 'SystemConfig',
       entityId: updated.id,
@@ -252,7 +253,7 @@ export class SystemConfigService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `System config ${updated.key} updated`,
       entityType: 'SystemConfig',
       entityId: updated.id,
@@ -299,7 +300,7 @@ export class SystemConfigService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'DELETE',
+      action: AuditAction.DELETE,
       description: `System config ${config.key} deleted`,
       entityType: 'SystemConfig',
       entityId: id,

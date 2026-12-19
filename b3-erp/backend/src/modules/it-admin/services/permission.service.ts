@@ -1,3 +1,4 @@
+import { AuditAction } from '../entities/audit-log.entity';
 import {
   Injectable,
   NotFoundException,
@@ -44,7 +45,7 @@ export class PermissionService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'CREATE',
+      action: AuditAction.CREATE,
       description: `Permission ${saved.code} created`,
       entityType: 'Permission',
       entityId: saved.id,
@@ -154,7 +155,7 @@ export class PermissionService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `Permission ${updated.code} updated`,
       entityType: 'Permission',
       entityId: updated.id,
@@ -200,7 +201,7 @@ export class PermissionService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'DELETE',
+      action: AuditAction.DELETE,
       description: `Permission ${permission.code} deleted`,
       entityType: 'Permission',
       entityId: id,

@@ -1,3 +1,4 @@
+import { AuditAction } from '../entities/audit-log.entity';
 import {
   Injectable,
   NotFoundException,
@@ -63,7 +64,7 @@ export class RoleService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'CREATE',
+      action: AuditAction.CREATE,
       description: `Role ${saved.code} created`,
       entityType: 'Role',
       entityId: saved.id,
@@ -136,14 +137,28 @@ export class RoleService {
     }
 
     const oldValues = { ...role };
-    Object.assign(role, updateDto, { updatedBy });
+    const { permissionIds, ...fields } = updateDto;
+    Object.assign(role, fields, { updatedBy });
 
     const updated = await this.repository.save(role);
+
+    // permissionIds is the role's full permission set: grant what is new,
+    // revoke what is gone.
+    if (permissionIds) {
+      const current = new Set(
+        (role.rolePermissions ?? []).filter((rp) => rp.isGranted !== false).map((rp) => rp.permissionId),
+      );
+      const wanted = new Set(permissionIds);
+      const add = [...wanted].filter((id) => !current.has(id));
+      const remove = [...current].filter((id) => !wanted.has(id));
+      if (add.length) await this.rolePermissionService.assignPermissions(id, add, updatedBy);
+      if (remove.length) await this.rolePermissionService.revokePermissions(id, remove);
+    }
 
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `Role ${updated.code} updated`,
       entityType: 'Role',
       entityId: updated.id,
@@ -171,7 +186,7 @@ export class RoleService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `Permissions assigned to role ${role.code}`,
       entityType: 'Role',
       entityId: roleId,
@@ -194,7 +209,7 @@ export class RoleService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'UPDATE',
+      action: AuditAction.UPDATE,
       description: `Permissions revoked from role ${role.code}`,
       entityType: 'Role',
       entityId: roleId,
@@ -234,7 +249,7 @@ export class RoleService {
     // Log audit
     await this.auditLogService.log({
       module: 'it-admin',
-      action: 'DELETE',
+      action: AuditAction.DELETE,
       description: `Role ${role.code} deleted`,
       entityType: 'Role',
       entityId: id,

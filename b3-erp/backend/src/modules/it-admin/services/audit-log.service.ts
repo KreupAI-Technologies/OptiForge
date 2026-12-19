@@ -12,8 +12,11 @@ export class AuditLogService {
     private readonly repository: Repository<AuditLog>,
   ) { }
 
-  async log(createDto: CreateAuditLogDto | any): Promise<AuditLog> {
-    const log = this.repository.create(createDto as CreateAuditLogDto);
+  async log(createDto: Partial<CreateAuditLogDto> & Pick<CreateAuditLogDto, 'module' | 'action' | 'description'>): Promise<AuditLog> {
+    const log = this.repository.create({
+      ...createDto,
+      description: String(createDto.description ?? '').slice(0, 200),
+    } as CreateAuditLogDto);
     return await this.repository.save(log);
   }
 

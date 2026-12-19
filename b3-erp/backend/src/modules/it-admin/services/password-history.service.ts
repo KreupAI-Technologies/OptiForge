@@ -17,14 +17,14 @@ export class PasswordHistoryService {
   async createHistory(
     userId: string,
     passwordHash: string,
-    reason: PasswordChangeReason | string,
+    reason: PasswordChangeReason,
     changedBy?: string,
     changedByIp?: string,
   ): Promise<PasswordHistory> {
     const history = this.repository.create({
       userId,
       passwordHash,
-      changeReason: reason as PasswordChangeReason,
+      changeReason: reason,
       changedBy,
       changedByIp,
     });
