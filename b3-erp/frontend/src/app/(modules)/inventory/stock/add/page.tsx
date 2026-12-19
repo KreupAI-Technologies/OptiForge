@@ -6,7 +6,8 @@ import {
   ArrowLeft, Save, Package, DollarSign, MapPin,
   AlertTriangle, CheckCircle, Info, Warehouse, BarChart3, Plus
 } from 'lucide-react';
-import { inventoryService } from '@/services/InventoryService';
+import { addStockItem } from '@/components/inventory/stock-item';
+import { useWarehouseOptions } from '@/components/inventory/StockPickers';
 
 interface StockItemForm {
   itemCode: string;
@@ -86,13 +87,7 @@ export default function StockAddPage() {
   };
 
   const uomOptions = ['KG', 'PCS', 'MTR', 'LTR', 'SET', 'BOX', 'PKT', 'ROLL', 'UNIT'];
-  const warehouses = [
-    'Main Warehouse - Pune',
-    'Auxiliary Storage - Pune',
-    'Bangalore Warehouse',
-    'Chennai Warehouse',
-    'Delhi Warehouse'
-  ];
+  const { warehouses, error: warehouseError } = useWarehouseOptions();
 
   const handleInputChange = (field: keyof StockItemForm, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -155,29 +150,30 @@ export default function StockAddPage() {
     setIsSaving(true);
 
     try {
-      const payload = {
-        entryType: 'Material Receipt',
-        postingDate: new Date().toISOString().slice(0, 10),
-        toWarehouseId: formData.warehouse,
+      const result = await addStockItem({
+        itemCode: formData.itemCode,
+        itemName: formData.itemName,
+        description: formData.description,
+        category: formData.category,
+        subCategory: formData.subCategory,
+        uom: formData.uom,
+        hsnCode: formData.hsnCode,
+        reorderLevel: formData.reorderLevel,
+        safetyStock: formData.safetyStock,
+        maxLevel: formData.maxLevel,
+        leadTimeDays: formData.leadTimeDays,
+        costPrice: formData.unitCost,
+        enableSerial: formData.serialEnabled,
+        enableBatch: formData.batchEnabled,
+        active: formData.status === 'active',
+        initialQuantity: Number(formData.initialStock) || 0,
+        warehouseId: formData.warehouse,
         remarks: formData.notes,
-        lines: [
-          {
-            lineNumber: 1,
-            itemId: formData.itemCode,
-            itemCode: formData.itemCode,
-            itemName: formData.itemName,
-            description: formData.description,
-            quantity: formData.initialStock || 0,
-            uom: formData.uom,
-            toLocationId: undefined,
-          },
-        ],
-      };
-      await inventoryService.createStockEntry(payload);
-      router.push('/inventory/stock');
+      });
+      router.push(result.entryId ? `/inventory/movements/view/${result.entryId}` : '/inventory/stock');
     } catch (error) {
       setIsSaving(false);
-      setErrors(prev => ({ ...prev, general: 'Failed to create stock item. Please try again.' }));
+      setErrors(prev => ({ ...prev, general: error instanceof Error ? error.message : 'Failed to create stock item. Please try again.' }));
     }
   };
 
@@ -581,9 +577,10 @@ export default function StockAddPage() {
               >
                 <option value="">Select Warehouse</option>
                 {warehouses.map(wh => (
-                  <option key={wh} value={wh}>{wh}</option>
+                  <option key={wh.id} value={wh.id}>{wh.warehouseName || wh.warehouseCode}</option>
                 ))}
               </select>
+              {warehouseError && <p className="mt-1 text-sm text-red-600">{warehouseError}</p>}
               {errors.warehouse && (
                 <p className="mt-1 text-sm text-red-600">{errors.warehouse}</p>
               )}

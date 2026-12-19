@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { inventoryService } from '@/services/InventoryService'
+import { groupByWarehouse } from '@/components/inventory/StockPickers'
 import {
   Search,
   Filter,
@@ -243,23 +244,27 @@ const InventoryMovementsPage = () => {
     setActionSuccess(null)
     try {
       const today = new Date().toISOString().slice(0, 10)
-      const items: any[] = (data.items ?? [data])
-      const payload = {
-        entryType: 'Material Receipt',
-        postingDate: data.date ?? data.receiptDate ?? today,
-        toWarehouseId: data.warehouseId ?? data.warehouse ?? items[0]?.warehouse,
-        referenceNumber: data.reference ?? data.deliveryNoteNumber ?? data.poReference,
-        remarks: data.notes,
-        lines: items.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          quantity: l.quantity ?? l.receivedQuantity ?? 0,
-          uom: l.uom,
-        })),
+      const items: any[] = data.items ?? []
+      // One entry per target warehouse (an entry has one target warehouse).
+      for (const group of groupByWarehouse(items, (l: any) => l.warehouse)) {
+        await inventoryService.createStockEntry({
+          entryType: 'Material Receipt',
+          postingDate: data.receiptDate || today,
+          toWarehouseId: group.warehouseId,
+          supplierName: data.supplier || undefined,
+          referenceNumber: data.deliveryNoteNumber || data.poReference || undefined,
+          remarks: [data.notes, data.poReference ? `PO ${data.poReference}` : ''].filter(Boolean).join(' · ') || undefined,
+          lines: group.lines.map((l: any, i: number) => ({
+            lineNumber: i + 1,
+            itemId: l.itemId,
+            itemCode: l.itemCode,
+            itemName: l.itemName,
+            quantity: Number(l.receivedQuantity) || 0,
+            uom: l.uom,
+            batchNumber: l.batchNumber || undefined,
+          })),
+        })
       }
-      await inventoryService.createStockEntry(payload)
       setIsReceiveOpen(false)
       setActionSuccess('Stock receipt recorded successfully.')
       setRefreshKey((k) => k + 1)
@@ -280,23 +285,25 @@ const InventoryMovementsPage = () => {
     setActionSuccess(null)
     try {
       const today = new Date().toISOString().slice(0, 10)
-      const items: any[] = (data.items ?? [data])
-      const payload = {
-        entryType: 'Material Issue',
-        postingDate: data.date ?? data.issueDate ?? today,
-        fromWarehouseId: data.warehouseId ?? data.warehouse ?? items[0]?.fromWarehouse,
-        referenceNumber: data.reference ?? data.departmentWorkOrder,
-        remarks: data.notes,
-        lines: items.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          quantity: l.quantity ?? l.issueQuantity ?? 0,
-          uom: l.uom,
-        })),
+      const items: any[] = data.items ?? []
+      for (const group of groupByWarehouse(items, (l: any) => l.fromWarehouse)) {
+        await inventoryService.createStockEntry({
+          entryType: data.issueType === 'production' ? 'Production Issue' : 'Material Issue',
+          postingDate: data.issueDate || today,
+          fromWarehouseId: group.warehouseId,
+          referenceNumber: data.departmentWorkOrder || undefined,
+          remarks: [`Issued to ${data.issuedTo}`, data.notes].filter(Boolean).join(' · '),
+          lines: group.lines.map((l: any, i: number) => ({
+            lineNumber: i + 1,
+            itemId: l.itemId,
+            itemCode: l.itemCode,
+            itemName: l.itemName,
+            quantity: Number(l.issueQuantity) || 0,
+            uom: l.uom,
+            batchNumber: l.batchNumber || undefined,
+          })),
+        })
       }
-      await inventoryService.createStockEntry(payload)
       setIsIssueOpen(false)
       setActionSuccess('Stock issue recorded successfully.')
       setRefreshKey((k) => k + 1)
@@ -317,26 +324,27 @@ const InventoryMovementsPage = () => {
     setActionSuccess(null)
     try {
       const today = new Date().toISOString().slice(0, 10)
-      const items: any[] = (data.items ?? [data])
-      const isPurchaseReturn = String(
-        data.returnType ?? data.returnReason ?? data.originalIssueRef ?? ''
-      ).toLowerCase().includes('purchase')
-      const payload = {
-        entryType: isPurchaseReturn ? 'Purchase Return' : 'Sales Return',
-        postingDate: data.date ?? data.returnDate ?? today,
-        toWarehouseId: data.warehouseId ?? data.warehouse ?? items[0]?.toWarehouse,
-        referenceNumber: data.reference ?? data.originalIssueRef,
-        remarks: data.notes ?? data.returnReason,
-        lines: items.map((l: any, i: number) => ({
-          lineNumber: i + 1,
-          itemId: l.itemId ?? l.itemCode,
-          itemCode: l.itemCode,
-          itemName: l.itemName,
-          quantity: l.quantity ?? l.returnQuantity ?? 0,
-          uom: l.uom,
-        })),
+      // Material coming back from an issue goes back in as a receipt that
+      // points at the original issue entry.
+      const items: any[] = (data.items ?? []).filter((l: any) => Number(l.returnQuantity) > 0)
+      for (const group of groupByWarehouse(items, (l: any) => l.toWarehouse)) {
+        await inventoryService.createStockEntry({
+          entryType: 'Material Receipt',
+          postingDate: data.returnDate || today,
+          toWarehouseId: group.warehouseId,
+          referenceType: 'Material Return',
+          referenceNumber: data.originalIssueRef || undefined,
+          remarks: [`Returned by ${data.returnedBy}`, data.returnReason, data.notes].filter(Boolean).join(' · '),
+          lines: group.lines.map((l: any, i: number) => ({
+            lineNumber: i + 1,
+            itemId: l.itemId,
+            itemCode: l.itemCode,
+            itemName: l.itemName,
+            quantity: Number(l.returnQuantity) || 0,
+            uom: l.uom || 'PCS',
+          })),
+        })
       }
-      await inventoryService.createStockEntry(payload)
       setIsReturnOpen(false)
       setActionSuccess('Stock return recorded successfully.')
       setRefreshKey((k) => k + 1)

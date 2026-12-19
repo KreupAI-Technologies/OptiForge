@@ -289,7 +289,7 @@ const InventoryTransfersPage = () => {
         lines: (data?.items ?? []).map((l, i) => ({
           lineNumber: i + 1,
           itemId: l?.itemId,
-          itemCode: l?.itemId,
+          itemCode: l?.itemCode ?? l?.itemId,
           itemName: l?.itemName,
           requestedQuantity: l?.transferQty ?? 0,
           uom: l?.uom,

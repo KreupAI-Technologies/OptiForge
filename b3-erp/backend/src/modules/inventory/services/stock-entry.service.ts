@@ -81,8 +81,16 @@ export class StockEntryService {
             amount: Number(lineDto.quantity) * (Number(lineDto.rate) || 0),
             stockQuantity: Number(lineDto.quantity),
             stockUom: lineDto.uom,
-            fromLocationId: lineDto.fromLocationId,
-            toLocationId: lineDto.toLocationId,
+            // Posting moves stock by line location ("warehouseId[:bin]"). A
+            // line with neither takes the entry's warehouses for its
+            // direction, otherwise the entry would post without moving stock.
+            // Lines that set one side (repack issue/receive lines) are kept.
+            ...(lineDto.fromLocationId || lineDto.toLocationId
+              ? { fromLocationId: lineDto.fromLocationId, toLocationId: lineDto.toLocationId }
+              : {
+                  fromLocationId: movementDirection !== 'IN' ? createDto.fromWarehouseId || undefined : undefined,
+                  toLocationId: movementDirection !== 'OUT' ? createDto.toWarehouseId || undefined : undefined,
+                }),
           })),
         },
       },
@@ -351,6 +359,11 @@ export class StockEntryService {
         ? [{ line, warehouseId: line.toLocationId.split(':')[0], dir: 'IN' as const }]
         : []),
     ]);
+    if (moves.length === 0) {
+      throw new BadRequestException(
+        `Stock entry ${entry.entryNumber} has no warehouse on any line, so posting would not move stock`,
+      );
+    }
     const keys = [...new Set(moves.map((m) => `${m.line.itemId}:${m.warehouseId}`))].sort();
     for (const key of keys) {
       // Serialises creating the first balance row for an item/warehouse too.

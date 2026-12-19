@@ -20,6 +20,7 @@ import { TenantContext } from '../../../common/tenancy/tenant-context';
 import { StockEntryType } from '../entities/stock-entry.entity';
 import { ReceiveStockTransferDto } from '../dto/create-stock-transfer.dto';
 import { StockEntryService } from './stock-entry.service';
+import { Warehouse } from '../entities/warehouse.entity';
 
 /**
  * Stock between dispatch and receipt sits in this pseudo-warehouse (one
@@ -50,8 +51,26 @@ export class StockTransferService {
       // Lines are saved below; passing them here too would save them twice
       // (the relation cascades).
       const { lines: _lines, ...header } = createDto;
+      if (createDto.fromWarehouseId === createDto.toWarehouseId) {
+        throw new BadRequestException('Source and destination warehouses must differ');
+      }
+      // Warehouse names are stored on the transfer (not-null columns); the
+      // client sends only ids.
+      const names = new Map(
+        (
+          await manager.find(Warehouse, {
+            where: [{ id: createDto.fromWarehouseId }, { id: createDto.toWarehouseId }],
+            select: ['id', 'warehouseName', 'warehouseCode'],
+          })
+        ).map((w) => [w.id, w.warehouseName || w.warehouseCode]),
+      );
+      for (const id of [createDto.fromWarehouseId, createDto.toWarehouseId]) {
+        if (!names.has(id)) throw new BadRequestException(`Unknown warehouse ${id}`);
+      }
       const transfer = manager.create(StockTransfer, {
         ...header,
+        fromWarehouseName: names.get(createDto.fromWarehouseId),
+        toWarehouseName: names.get(createDto.toWarehouseId),
         transferNumber,
         status: TransferStatus.DRAFT,
         totalValue: 0,
