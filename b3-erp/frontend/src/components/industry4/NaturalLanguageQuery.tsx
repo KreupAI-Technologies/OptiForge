@@ -56,7 +56,7 @@ export interface NaturalLanguageQueryProps {
   onQuerySubmit?: (query: string) => void;
   placeholder?: string;
   /** Answers a question from real data. When given, the built-in canned answers are not used. */
-  answer?: (query: string) => Promise<QueryResult>;
+  answer: (query: string) => Promise<QueryResult>;
 }
 
 // ============================================================================
@@ -321,140 +321,6 @@ export function NaturalLanguageQuery({
   const [isListening, setIsListening] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Simulate AI response
-  const processQuery = (queryText: string): QueryResult => {
-    const lowerQuery = queryText.toLowerCase();
-
-    // Simulated responses based on query content
-    if (lowerQuery.includes('defect') || lowerQuery.includes('quality')) {
-      return {
-        id: Date.now().toString(),
-        query: queryText,
-        answer: 'Based on the analysis of Line 2 production data for this month, the overall defect rate is 1.8%, which is 0.2% below target. There has been a 15% improvement compared to last month.',
-        visualType: 'chart',
-        data: [
-          { Week: 'Week 1', Rate: 2.1 },
-          { Week: 'Week 2', Rate: 1.9 },
-          { Week: 'Week 3', Rate: 1.7 },
-          { Week: 'Week 4', Rate: 1.5 },
-        ],
-        insights: [
-          'Defect rate has decreased consistently week-over-week',
-          'Welding-related defects reduced by 40% after process adjustment',
-          'Highest defects occur during shift changes',
-        ],
-        relatedQueries: [
-          'What are the main causes of defects?',
-          'Compare Line 2 with other lines',
-          'Show defect trends by operator',
-        ],
-        confidence: 94,
-        timestamp: new Date(),
-      };
-    }
-
-    if (lowerQuery.includes('oee') || lowerQuery.includes('efficiency')) {
-      return {
-        id: Date.now().toString(),
-        query: queryText,
-        answer: 'Current Overall Equipment Effectiveness (OEE) across all production lines is 82.4%. This breaks down to 89% Availability, 94% Performance, and 98.5% Quality.',
-        visualType: 'metric',
-        data: [
-          { Metric: 'Overall OEE', Value: '82.4%' },
-          { Metric: 'Availability', Value: '89%' },
-          { Metric: 'Performance', Value: '94%' },
-          { Metric: 'Quality', Value: '98.5%' },
-        ],
-        insights: [
-          'OEE is 2.4% above the industry benchmark',
-          'Availability is the main limiting factor',
-          'Line 3 has the highest OEE at 87%',
-        ],
-        relatedQueries: [
-          'What is causing availability losses?',
-          'Show OEE trend for the last quarter',
-          'Which line has the lowest OEE?',
-        ],
-        confidence: 96,
-        timestamp: new Date(),
-      };
-    }
-
-    if (lowerQuery.includes('maintenance') || lowerQuery.includes('machine')) {
-      return {
-        id: Date.now().toString(),
-        query: queryText,
-        answer: 'Based on predictive maintenance analysis, 3 machines are flagged for maintenance within the next 7 days. CNC Mill #3 is the highest priority due to detected bearing wear.',
-        visualType: 'table',
-        data: [
-          { Machine: 'CNC Mill #3', Issue: 'Bearing wear', Priority: 'High', 'Due In': '2 days' },
-          { Machine: 'Press #1', Issue: 'Hydraulic pressure', Priority: 'Medium', 'Due In': '5 days' },
-          { Machine: 'Lathe #2', Issue: 'Calibration', Priority: 'Low', 'Due In': '7 days' },
-        ],
-        insights: [
-          'Early maintenance can prevent $45,000 in unplanned downtime',
-          'CNC Mill #3 has shown 15% efficiency drop',
-          'Preventive maintenance compliance is at 94%',
-        ],
-        relatedQueries: [
-          'What is the maintenance history for CNC Mill #3?',
-          'Show spare parts availability',
-          'Calculate maintenance cost savings',
-        ],
-        confidence: 88,
-        timestamp: new Date(),
-      };
-    }
-
-    if (lowerQuery.includes('downtime')) {
-      return {
-        id: Date.now().toString(),
-        query: queryText,
-        answer: 'Analysis of downtime records shows the top 5 causes accounting for 78% of total downtime hours this month.',
-        visualType: 'chart',
-        data: [
-          { Cause: 'Setup/Changeover', Hours: 45 },
-          { Cause: 'Material Shortage', Hours: 32 },
-          { Cause: 'Equipment Failure', Hours: 28 },
-          { Cause: 'Quality Issues', Hours: 18 },
-          { Cause: 'Operator Unavailable', Hours: 12 },
-        ],
-        insights: [
-          'Setup time has increased 20% due to new product introduction',
-          'Material shortages are primarily from Supplier A',
-          'Equipment failures decreased 35% after PM implementation',
-        ],
-        relatedQueries: [
-          'How can we reduce setup time?',
-          'Show downtime by shift',
-          'Compare with last month',
-        ],
-        confidence: 91,
-        timestamp: new Date(),
-      };
-    }
-
-    // Default response
-    return {
-      id: Date.now().toString(),
-      query: queryText,
-      answer: `I've analyzed your query about "${queryText}". Based on the available data, here's a summary of relevant metrics and trends. For more specific insights, try asking about defects, OEE, maintenance, or downtime.`,
-      visualType: 'list',
-      data: [
-        { Item: 'Production output is on target' },
-        { Item: 'Quality metrics are within specification' },
-        { Item: 'No critical alerts at this time' },
-        { Item: 'All systems operating normally' },
-      ],
-      relatedQueries: [
-        'Show production summary',
-        'What are the current alerts?',
-        'Display KPI dashboard',
-      ],
-      confidence: 72,
-      timestamp: new Date(),
-    };
-  };
 
   // Handle submit
   const handleSubmit = async (queryText?: string) => {
@@ -465,22 +331,16 @@ export function NaturalLanguageQuery({
     onQuerySubmit?.(finalQuery);
 
     let result: QueryResult;
-    if (answer) {
-      try {
-        result = await answer(finalQuery);
-      } catch (e) {
-        result = {
-          id: Date.now().toString(),
-          query: finalQuery,
-          answer: `Could not read production data: ${e instanceof Error ? e.message : 'request failed'}`,
-          confidence: 0,
-          timestamp: new Date(),
-        };
-      }
-    } else {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      result = processQuery(finalQuery);
+    try {
+      result = await answer(finalQuery);
+    } catch (e) {
+      result = {
+        id: Date.now().toString(),
+        query: finalQuery,
+        answer: `Could not read production data: ${e instanceof Error ? e.message : 'request failed'}`,
+        confidence: 0,
+        timestamp: new Date(),
+      };
     }
     setResults(prev => [result, ...prev]);
     setHistory(prev => [result, ...prev.slice(0, 9)]);

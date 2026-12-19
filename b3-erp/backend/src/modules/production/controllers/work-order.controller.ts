@@ -45,6 +45,14 @@ export class WorkOrderController {
     return this.workOrderService.findAll({ status, itemId, workCenterId, productionPlanId });
   }
 
+  @Get('by-number/:number')
+  @ApiOperation({ summary: 'Get a work order by its number (barcode lookup)' })
+  @ApiParam({ name: 'number' })
+  @ApiResponse({ status: HttpStatus.OK, type: WorkOrderResponseDto })
+  async findByNumber(@Param('number') workOrderNumber: string): Promise<WorkOrderResponseDto> {
+    return this.workOrderService.findByNumber(workOrderNumber);
+  }
+
   @Get(':id/execution')
   @ApiOperation({ summary: 'Operations vs production entries, downtime, inspections, NCRs, labour/machine hours, activity' })
   @ApiParam({ name: 'id' })

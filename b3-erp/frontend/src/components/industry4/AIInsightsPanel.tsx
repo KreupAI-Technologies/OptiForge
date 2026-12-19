@@ -331,148 +331,15 @@ export function AIInsightsPanel({
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Generate simulated ML predictions
-  const generateInsights = (): MLPrediction[] => {
-    return [
-      {
-        id: 'insight-1',
-        category: 'demand',
-        title: 'Demand Surge Expected for Product Line A',
-        description: 'Our demand forecasting model predicts a 23% increase in orders for Product Line A over the next 2 weeks based on market trends and seasonal patterns.',
-        prediction: 'Expected order volume will increase from 1,200 to 1,476 units. Peak demand anticipated on Week 2, Day 3-4.',
-        confidence: 87,
-        impact: 'Potential revenue increase of $156,000 if demand is met. Risk of stockouts without production adjustment.',
-        priority: 'high',
-        trend: 'up',
-        timeframe: 'Next 14 days',
-        metrics: [
-          { label: 'Daily Orders', current: 85, predicted: 105, unit: ' units' },
-          { label: 'Lead Time', current: 5, predicted: 7, unit: ' days' },
-        ],
-        actions: [
-          'Increase production capacity by 25%',
-          'Pre-order raw materials for buffer stock',
-          'Schedule overtime shifts for Week 2',
-        ],
-        modelAccuracy: 94,
-        lastUpdated: new Date(),
-      },
-      {
-        id: 'insight-2',
-        category: 'quality',
-        title: 'Defect Rate Anomaly on Production Line 2',
-        description: 'Quality prediction model detected an emerging pattern that may lead to increased defect rates. Early intervention recommended.',
-        prediction: 'Defect rate likely to increase from 1.2% to 2.8% within 48 hours if current conditions persist.',
-        confidence: 82,
-        impact: 'Potential cost of $45,000 in rework and scrap if unaddressed. Customer satisfaction impact risk.',
-        priority: 'high',
-        trend: 'up',
-        timeframe: 'Next 48 hours',
-        metrics: [
-          { label: 'Defect Rate', current: 1.2, predicted: 2.8, unit: '%' },
-          { label: 'Scrap Cost', current: 5200, predicted: 12500, unit: '$' },
-        ],
-        actions: [
-          'Inspect and calibrate Line 2 sensors',
-          'Review recent material batch quality',
-          'Schedule preventive maintenance',
-        ],
-        modelAccuracy: 91,
-        lastUpdated: new Date(),
-      },
-      {
-        id: 'insight-3',
-        category: 'maintenance',
-        title: 'CNC Mill #3 Bearing Wear Detected',
-        description: 'Predictive maintenance algorithm detected vibration patterns indicating spindle bearing degradation.',
-        prediction: 'Bearing failure probability reaches 75% within 120 operating hours. Recommended replacement window: next 5 days.',
-        confidence: 91,
-        impact: 'Unplanned downtime cost estimated at $28,000. Planned maintenance cost: $3,500.',
-        priority: 'medium',
-        trend: 'down',
-        timeframe: '120 operating hours',
-        metrics: [
-          { label: 'Vibration Level', current: 4.2, predicted: 7.8, unit: ' mm/s' },
-          { label: 'Bearing Life', current: 78, predicted: 25, unit: '%' },
-        ],
-        actions: [
-          'Schedule bearing replacement',
-          'Order replacement parts',
-          'Prepare backup machine allocation',
-        ],
-        modelAccuracy: 96,
-        lastUpdated: new Date(),
-      },
-      {
-        id: 'insight-4',
-        category: 'efficiency',
-        title: 'Scheduling Optimization Opportunity',
-        description: 'AI analysis identified inefficiencies in current job sequencing that can be improved.',
-        prediction: 'Optimized scheduling can improve throughput by 12% and reduce setup time by 18%.',
-        confidence: 78,
-        impact: 'Potential efficiency gain of $72,000 annually. No additional resource investment required.',
-        priority: 'medium',
-        trend: 'up',
-        timeframe: 'Immediate implementation',
-        metrics: [
-          { label: 'Throughput', current: 850, predicted: 952, unit: ' units/day' },
-          { label: 'Setup Time', current: 45, predicted: 37, unit: ' min' },
-        ],
-        actions: [
-          'Review AI-suggested job sequence',
-          'Update production schedule',
-          'Train operators on new workflow',
-        ],
-        modelAccuracy: 88,
-        lastUpdated: new Date(),
-      },
-      {
-        id: 'insight-5',
-        category: 'inventory',
-        title: 'Raw Material Reorder Point Alert',
-        description: 'Inventory optimization model recommends adjusting reorder points based on demand forecast.',
-        prediction: 'Current stock levels will fall below safety stock in 8 days at predicted consumption rate.',
-        confidence: 85,
-        impact: 'Risk of production stoppage. Expedited shipping would cost additional $8,500.',
-        priority: 'low',
-        trend: 'down',
-        timeframe: '8 days',
-        metrics: [
-          { label: 'Stock Level', current: 2400, predicted: 850, unit: ' units' },
-          { label: 'Days of Supply', current: 12, predicted: 4, unit: ' days' },
-        ],
-        actions: [
-          'Place purchase order for 5,000 units',
-          'Contact alternate suppliers',
-          'Adjust safety stock parameters',
-        ],
-        modelAccuracy: 92,
-        lastUpdated: new Date(),
-      },
-    ];
-  };
 
   // Load insights
   useEffect(() => {
-    setInsights(data ?? generateInsights());
+    setInsights(data ?? []);
     setIsLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-  // Refresh insights periodically
-  useEffect(() => {
-    if (data) return undefined;
-    const interval = setInterval(() => {
-      setIsRefreshing(true);
-      setTimeout(() => {
-        setInsights(generateInsights());
-        setIsRefreshing(false);
-      }, 1000);
-    }, refreshInterval);
 
-    return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshInterval, data]);
 
   // Filter insights
   const filteredInsights = insights.filter(i =>
@@ -523,15 +390,7 @@ export function AIInsightsPanel({
             )}
             <button
               onClick={() => {
-                if (data) {
-                  onRefresh?.();
-                  return;
-                }
-                setIsRefreshing(true);
-                setTimeout(() => {
-                  setInsights(generateInsights());
-                  setIsRefreshing(false);
-                }, 1000);
+                onRefresh?.();
               }}
               className="p-2 hover:bg-white/10 rounded-lg transition-colors"
               disabled={isRefreshing}

@@ -174,10 +174,6 @@ export function mapApiStockEntry(e: Record<string, any>): StockEntry {
 }
 
 class StockEntryService {
-  private simulateDelay(ms: number = 300): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
   /**
    * Get all stock entries with optional filters
    */
