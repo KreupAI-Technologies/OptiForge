@@ -910,12 +910,12 @@ export class OrderService {
     let totalTax = 0;
 
     order.items.forEach(item => {
-      const lineSubtotal = item.quantity * item.unitPrice;
-      const itemDiscount = item.discountType === 'percentage'
-        ? lineSubtotal * (item.discount / 100)
-        : item.discount;
+      // A line sent without discount or tax rate has none (not NaN).
+      const lineSubtotal = (Number(item.quantity) || 0) * (Number(item.unitPrice) || 0);
+      const discount = Number(item.discount) || 0;
+      const itemDiscount = item.discountType === 'percentage' ? lineSubtotal * (discount / 100) : discount;
       const taxableAmount = lineSubtotal - itemDiscount;
-      const itemTax = taxableAmount * (item.taxRate / 100);
+      const itemTax = taxableAmount * ((Number(item.taxRate) || 0) / 100);
 
       item.taxAmount = itemTax;
       item.lineTotal = taxableAmount + itemTax;

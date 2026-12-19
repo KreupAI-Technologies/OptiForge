@@ -1,3 +1,10 @@
+import { randomUUID } from 'crypto';
+import { Optional } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { nextDocumentNumber } from '../../../common/numbering';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { Company } from '../../core/entities/company.entity';
+import { ShipmentEventPayload, WorkflowEventType } from '../../workflow/events/event-types';
 import {
   Injectable,
   NotFoundException,
@@ -23,21 +30,40 @@ export class ShipmentService {
     private readonly shipmentRepository: Repository<Shipment>,
     @InjectRepository(ShipmentItem)
     private readonly shipmentItemRepository: Repository<ShipmentItem>,
+    @Optional() private readonly events?: EventEmitter2,
   ) {}
 
   async create(createDto: CreateShipmentDto): Promise<ShipmentResponseDto> {
-    const existing = await this.shipmentRepository.findOne({
-      where: { shipmentNumber: createDto.shipmentNumber },
-    });
+    if (createDto.shipmentNumber) {
+      const existing = await this.shipmentRepository.findOne({
+        where: { shipmentNumber: createDto.shipmentNumber },
+      });
+      if (existing) {
+        throw new BadRequestException(
+          `Shipment with number ${createDto.shipmentNumber} already exists`,
+        );
+      }
+    }
 
-    if (existing) {
-      throw new BadRequestException(
-        `Shipment with number ${createDto.shipmentNumber} already exists`,
-      );
+    // Shipping from ourselves: the origin is the company unless the caller names one.
+    if (!createDto.originName || !createDto.originAddress) {
+      const companyId = TenantContext.current()?.companyId;
+      const company = companyId
+        ? await this.shipmentRepository.manager.getRepository(Company).findOne({ where: { id: companyId } })
+        : null;
+      createDto = {
+        ...createDto,
+        originType: createDto.originType ?? 'Company',
+        originName: createDto.originName || company?.name,
+        originAddress: createDto.originAddress || company?.address,
+      };
     }
 
     const shipment = this.shipmentRepository.create({
       ...createDto,
+      shipmentNumber:
+        createDto.shipmentNumber ||
+        (await nextDocumentNumber(this.shipmentRepository, 'shipmentNumber', { prefix: 'SHP-', width: 5 })),
       status: ShipmentStatus.DRAFT,
     });
 
@@ -74,6 +100,7 @@ export class ShipmentService {
       });
     }
 
+    query.leftJoinAndSelect('shipment.items', 'items');
     query.orderBy('shipment.createdAt', 'DESC');
     const shipments = await query.getMany();
     return shipments.map((s) => this.mapToResponseDto(s));
@@ -224,13 +251,15 @@ export class ShipmentService {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
 
-    if (shipment.status !== ShipmentStatus.CONFIRMED) {
-      throw new BadRequestException('Only confirmed shipments can be dispatched');
+    // A draft is confirmed by dispatching it: loading it onto a vehicle is the confirmation.
+    if (shipment.status !== ShipmentStatus.CONFIRMED && shipment.status !== ShipmentStatus.DRAFT) {
+      throw new BadRequestException(`A ${shipment.status} shipment can't be dispatched`);
     }
 
     shipment.status = ShipmentStatus.DISPATCHED;
     shipment.dispatchedDate = new Date();
     const updated = await this.shipmentRepository.save(shipment);
+    this.announce(WorkflowEventType.SHIPMENT_DISPATCHED, updated);
     return this.mapToResponseDto(updated);
   }
 
@@ -256,12 +285,23 @@ export class ShipmentService {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
 
+    const deliverable = [
+      ShipmentStatus.DISPATCHED,
+      ShipmentStatus.IN_TRANSIT,
+      ShipmentStatus.OUT_FOR_DELIVERY,
+      ShipmentStatus.PARTIALLY_DELIVERED,
+    ];
+    if (!deliverable.includes(shipment.status)) {
+      throw new BadRequestException(`A ${shipment.status} shipment can't be marked delivered; dispatch it first`);
+    }
+
     shipment.status = ShipmentStatus.DELIVERED;
     shipment.actualDeliveryDate = new Date();
-    shipment.deliveredToName = deliveryDetails.deliveredToName;
-    shipment.deliveryRemarks = deliveryDetails.remarks;
+    shipment.deliveredToName = deliveryDetails?.deliveredToName;
+    shipment.deliveryRemarks = deliveryDetails?.remarks;
 
     const updated = await this.shipmentRepository.save(shipment);
+    this.announce(WorkflowEventType.SHIPMENT_DELIVERED, updated);
     return this.mapToResponseDto(updated);
   }
 
@@ -349,6 +389,30 @@ export class ShipmentService {
     });
 
     return shipments.map((s) => this.mapToResponseDto(s));
+  }
+
+  /** Tells the sales order (and order tracking) that its goods left or arrived. */
+  private announce(type: WorkflowEventType, s: Shipment): void {
+    if (!this.events) return;
+    const payload: Partial<ShipmentEventPayload> = {
+      eventId: randomUUID(),
+      timestamp: new Date(),
+      tenantId: s.companyId ?? undefined,
+      userId: TenantContext.current()?.userId ?? undefined,
+      shipmentId: s.id,
+      shipmentNumber: s.shipmentNumber,
+      orderId: s.salesOrderId,
+      orderNumber: s.referenceNumber,
+      customerId: s.destinationId,
+      customerName: s.destinationName,
+      deliveryAddress: s.destinationAddress,
+      carrier: s.transportCompanyName,
+      trackingNumber: s.trackingNumber,
+      estimatedDelivery: s.plannedDeliveryDate,
+      actualDelivery: s.actualDeliveryDate,
+      status: s.status,
+    };
+    this.events.emit(type, payload);
   }
 
   private mapToResponseDto(shipment: Shipment): ShipmentResponseDto {
