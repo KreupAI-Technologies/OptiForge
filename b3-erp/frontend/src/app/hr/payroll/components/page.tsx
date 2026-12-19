@@ -31,6 +31,8 @@ export default function ComponentsPage() {
   const [components, setComponents] = useState<SalaryComponent[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +68,7 @@ export default function ComponentsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
 
   const handleAdd = () => {
     setEditingComponent(null);
@@ -78,23 +80,29 @@ export default function ComponentsPage() {
     setShowModal(true);
   };
 
-  const handleDelete = (id: string) => {
-    if (confirm('Are you sure you want to delete this component?')) {
-      setComponents(components.filter(c => c.id !== id));
+  const handleDelete = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this component?')) return;
+    setSaveError(null);
+    try {
+      await PayrollService.deleteSalaryComponent(id);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not delete the component');
     }
   };
 
-  const handleSave = (component: SalaryComponent) => {
-    if (editingComponent) {
-      // Update existing
-      setComponents(components.map(c => c.id === component.id ? component : c));
-    } else {
-      // Add new
-      const newComponent = { ...component, id: String(components.length + 1) };
-      setComponents([...components, newComponent]);
+  const handleSave = async (component: SalaryComponent) => {
+    const { id, ...body } = component;
+    setSaveError(null);
+    try {
+      if (editingComponent) await PayrollService.updateSalaryComponent(editingComponent.id, body);
+      else await PayrollService.createSalaryComponent(body);
+      setShowModal(false);
+      setEditingComponent(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save the component');
     }
-    setShowModal(false);
-    setEditingComponent(null);
   };
 
   const filteredData = useMemo(() => {
@@ -217,6 +225,12 @@ export default function ComponentsPage() {
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4" />
           {loadError}
+        </div>
+      )}
+      {saveError && (
+        <div className="mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="h-4 w-4" />
+          {saveError}
         </div>
       )}
 

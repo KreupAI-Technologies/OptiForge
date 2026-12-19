@@ -466,6 +466,18 @@ export class PayrollService {
     });
   }
 
+  static async createSalaryComponent(data: Record<string, any>): Promise<any> {
+    return this.request<any>('/hr/salary-components', { method: 'POST', headers: {}, body: JSON.stringify(data) });
+  }
+
+  static async updateSalaryComponent(id: string, data: Record<string, any>): Promise<any> {
+    return this.request<any>(`/hr/salary-components/${id}`, { method: 'PUT', headers: {}, body: JSON.stringify(data) });
+  }
+
+  static async deleteSalaryComponent(id: string): Promise<void> {
+    await this.request<void>(`/hr/salary-components/${id}`, { method: 'DELETE', headers: {} });
+  }
+
   /**
    * Get salary templates (backs hr/payroll/templates).
    */
@@ -514,6 +526,14 @@ export class PayrollService {
     return this.request<any[]>('/hr/payroll-calendar', {
       headers: {},
     });
+  }
+
+  static async createPayrollCalendarEvent(data: Record<string, any>): Promise<any> {
+    return this.request<any>('/hr/payroll-calendar', { method: 'POST', headers: {}, body: JSON.stringify(data) });
+  }
+
+  static async updatePayrollCalendarEvent(id: string, data: Record<string, any>): Promise<any> {
+    return this.request<any>(`/hr/payroll-calendar/${id}`, { method: 'PUT', headers: {}, body: JSON.stringify(data) });
   }
 
   /**

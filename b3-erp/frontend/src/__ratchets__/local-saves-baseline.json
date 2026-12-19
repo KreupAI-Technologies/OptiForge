@@ -1,0 +1,23 @@
+{
+  "app/(modules)/admin/workflows/page.tsx": 1,
+  "app/(modules)/cpq/products/rules/page.tsx": 1,
+  "app/(modules)/crm/leads/page.tsx": 1,
+  "app/(modules)/estimation/boq/page.tsx": 1,
+  "app/(modules)/estimation/costing/page.tsx": 1,
+  "app/(modules)/estimation/pricing/page.tsx": 1,
+  "app/(modules)/inventory/stock/low-stock/page.tsx": 1,
+  "app/(modules)/procurement/po/page.tsx": 1,
+  "app/(modules)/production/ppg/page.tsx": 3,
+  "app/(modules)/project-management/procurement/approvals/page.tsx": 2,
+  "app/(modules)/project-management/procurement/pr-generation/page.tsx": 1,
+  "app/(modules)/projects/planning/page.tsx": 1,
+  "app/(modules)/support/incidents/page.tsx": 1,
+  "app/(modules)/support/knowledge/page.tsx": 1,
+  "app/hr/expenses/settings/approval/page.tsx": 1,
+  "app/hr/expenses/settings/categories/page.tsx": 3,
+  "app/hr/expenses/settings/policies/page.tsx": 1,
+  "app/hr/leave/encashment/workflow/page.tsx": 1,
+  "components/common-masters/CustomerMaster.tsx": 2,
+  "components/common-masters/EmployeeMaster.tsx": 2,
+  "components/common-masters/VendorMaster.tsx": 2
+}

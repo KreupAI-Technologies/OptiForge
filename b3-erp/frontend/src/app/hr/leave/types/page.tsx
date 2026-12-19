@@ -9,6 +9,21 @@ import { LeaveService } from '@/services/leave.service';
 import { AddLeaveTypeModal } from '@/components/hr/AddLeaveTypeModal';
 import { exportToCsv } from '@/lib/export';
 
+/** Page fields -> CreateLeaveTypeDto (hr/leave-types). Fields the API has no column for are not sent. */
+const toLeaveTypeBody = (d: Partial<LeaveType>) => ({
+  code: (d.code || d.shortName || '').trim().toUpperCase(),
+  name: d.name,
+  description: d.description || undefined,
+  isPaid: !!d.paidLeave,
+  maxDaysPerYear: Number(d.maxDaysPerYear ?? 0),
+  allowCarryForward: !!d.carryForward,
+  maxCarryForward: d.carryForward && d.carryForwardLimit != null ? Number(d.carryForwardLimit) : undefined,
+  allowEncashment: !!d.encashable,
+  requiresApproval: d.requiresApproval ?? true,
+  accrualType: d.accrualType === 'monthly' ? 'Monthly' : d.accrualType === 'yearly' ? 'Annual' : 'None',
+  status: d.isActive === false ? 'Inactive' : 'Active',
+});
+
 const ACCRUAL_MAP: Record<string, LeaveType['accrualType']> = {
   Monthly: 'monthly',
   Yearly: 'yearly',
@@ -20,6 +35,8 @@ export default function LeaveTypesPage() {
   const [leaveTypes, setLeaveTypes] = useState<LeaveType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,7 +83,7 @@ export default function LeaveTypesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reload]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterPaidLeave, setFilterPaidLeave] = useState<string>('all');
   const [filterEncashable, setFilterEncashable] = useState<string>('all');
@@ -250,24 +267,27 @@ export default function LeaveTypesPage() {
     setFilterCarryForward('all');
   };
 
-  const handleAddLeaveType = (data: any) => {
-    const newLeaveType: LeaveType = {
-      ...data,
-      id: `LT${(leaveTypes.length + 1).toString().padStart(3, '0')}`,
-      createdDate: new Date().toISOString().split('T')[0],
-      modifiedDate: new Date().toISOString().split('T')[0]
-    };
-    setLeaveTypes([...leaveTypes, newLeaveType]);
-    setIsAddModalOpen(false);
+  const handleAddLeaveType = async (data: any) => {
+    setSaveError(null);
+    try {
+      await LeaveService.createLeaveType(toLeaveTypeBody(data));
+      setIsAddModalOpen(false);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not create the leave type');
+    }
   };
 
-  const handleEditLeaveType = (data: any) => {
-    setLeaveTypes(leaveTypes.map(lt =>
-      lt.id === editingLeaveType?.id
-        ? { ...lt, ...data, modifiedDate: new Date().toISOString().split('T')[0] }
-        : lt
-    ));
-    setEditingLeaveType(null);
+  const handleEditLeaveType = async (data: any) => {
+    if (!editingLeaveType) return;
+    setSaveError(null);
+    try {
+      await LeaveService.updateLeaveType(editingLeaveType.id, toLeaveTypeBody({ ...editingLeaveType, ...data }));
+      setEditingLeaveType(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not update the leave type');
+    }
   };
 
   const activeFilterCount = [
@@ -315,6 +335,11 @@ export default function LeaveTypesPage() {
       {loadError && (
         <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
           {loadError}
+        </div>
+      )}
+      {saveError && (
+        <div className="bg-red-50 border border-red-200 text-red-800 rounded-lg px-4 py-2 text-sm">
+          {saveError}
         </div>
       )}
 

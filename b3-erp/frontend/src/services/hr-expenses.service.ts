@@ -133,6 +133,13 @@ export const HrExpensesService = {
   async updateCardTransaction(id: string, body: Record<string, any>): Promise<any> {
     return sendJson(`/hr/card-transactions/${id}`, 'PUT', body);
   },
+  async deleteCardTransaction(id: string): Promise<void> {
+    try {
+      await apiClient.request({ url: `/hr/card-transactions/${id}`, method: 'DELETE' });
+    } catch (err) {
+      throw apiError(err);
+    }
+  },
 };
 
 async function sendJson(path: string, method: string, body: Record<string, any>): Promise<any> {
