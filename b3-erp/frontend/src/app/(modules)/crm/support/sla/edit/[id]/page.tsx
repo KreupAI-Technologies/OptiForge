@@ -28,15 +28,15 @@ export default function EditSLAPolicyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Performance metrics have no matching backend endpoint; kept as reference-only sample.
-  const stats = {
-    firstResponseCompliance: 93.3,
-    resolutionCompliance: 88.9,
-    avgFirstResponseTime: 12,
-    avgResolutionTime: 3.5,
-    totalTickets: 45,
-    createdDate: '2024-01-10',
-  };
+  // Live figures for this policy from GET /crm/slas/performance (tickets linked to it).
+  const [stats, setStats] = useState({
+    firstResponseCompliance: 0,
+    resolutionCompliance: 0,
+    avgFirstResponseTime: 0,
+    avgResolutionTime: 0,
+    totalTickets: 0,
+    createdDate: '',
+  });
 
   useEffect(() => {
     if (!slaId) return;
@@ -59,6 +59,17 @@ export default function EditSLAPolicyPage() {
           isActive: s.isActive ?? (s.status ? s.status === 'active' : true),
         });
         setAppliesTo(categories.length ? categories : ['']);
+        const perf = ((await crmService.slas.getPerformance().catch(() => [])) as any[]).find((p) => p.policyId === slaId);
+        if (!cancelled) {
+          setStats({
+            firstResponseCompliance: Number(perf?.firstResponseCompliance ?? 0),
+            resolutionCompliance: Number(perf?.resolutionCompliance ?? 0),
+            avgFirstResponseTime: Number(perf?.avgFirstResponseTime ?? 0),
+            avgResolutionTime: Number(perf?.avgResolutionTime ?? 0),
+            totalTickets: Number(perf?.totalTickets ?? 0),
+            createdDate: s.createdAt ? String(s.createdAt) : '',
+          });
+        }
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load SLA policy.');
       } finally {
@@ -471,7 +482,7 @@ export default function EditSLAPolicyPage() {
                   <div className="pt-4 border-t border-gray-200">
                     <div className="text-sm text-gray-600 mb-1">Created</div>
                     <div className="text-gray-900">
-                      {new Date(stats.createdDate).toLocaleDateString()}
+                      {stats.createdDate ? new Date(stats.createdDate).toLocaleDateString() : '—'}
                     </div>
                   </div>
                 </div>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, RefreshCw, Filter, Activity, Clock, CheckCircle, AlertTriangle, Package, Users } from 'lucide-react';
 import { StationDetailModal, WorkOrderDetailModal, StationDetail, WorkOrderDetail } from '@/components/shopfloor/ShopFloorDetailModals';
 import { productionMesService, ShopFloorEntry } from '@/services/production/production-mes.service';
+import { isToday } from '@/lib/local-day';
 
 interface WorkStation {
   id: string;
@@ -25,6 +26,9 @@ interface WorkStation {
   efficiency: number;
   utilizationPercent: number;
   lastUpdate: string;
+  downtimeTodayMinutes: number;
+  /** Run time / (run time + downtime) over today's bookings; null with none. */
+  availabilityToday: number | null;
 }
 
 interface ActiveWorkOrder {
@@ -75,8 +79,19 @@ export default function ShopFloorTrackingPage() {
           const prev = latest.get(key);
           if (!prev || String(e.startTime ?? '') > String(prev.startTime ?? '')) latest.set(key, e);
         }
+        // Today's bookings per work center: run time and recorded downtime.
+        const today = new Map<string, { run: number; down: number }>();
+        for (const e of entries) {
+          if (!isToday(e.startTime)) continue;
+          const key = e.workCenterId || e.workCenterCode || e.id;
+          const t = today.get(key) ?? { run: 0, down: 0 };
+          t.run += e.durationMinutes || 0;
+          t.down += e.downtimeMinutes || 0;
+          today.set(key, t);
+        }
         const stations: WorkStation[] = Array.from(latest.values()).map((e) => {
           const running = e.status === 'In Progress';
+          const t = today.get(e.workCenterId || e.workCenterCode || e.id);
           return {
             id: e.id,
             stationCode: e.workCenterCode || '—',
@@ -96,6 +111,8 @@ export default function ShopFloorTrackingPage() {
             efficiency: e.efficiencyPercentage,
             utilizationPercent: e.efficiencyPercentage,
             lastUpdate: e.endTime ? new Date(e.endTime).toLocaleString() : e.startTime ? new Date(e.startTime).toLocaleString() : '',
+            downtimeTodayMinutes: t?.down ?? 0,
+            availabilityToday: t && t.run + t.down > 0 ? Math.round((t.run / (t.run + t.down)) * 100) : null,
           };
         });
         const now = Date.now();
@@ -176,11 +193,11 @@ export default function ShopFloorTrackingPage() {
       stationCode: station.stationCode,
       name: station.stationName,
       type: station.department,
-      location: 'Production Floor',
+      location: '—',
       status: station.status,
       equipment: station.stationName,
-      capabilities: ['Manufacturing', 'Assembly'],
-      assignedShifts: ['Morning', 'Evening', 'Night'],
+      capabilities: [],
+      assignedShifts: [],
       currentWorkOrder: station.currentWO || undefined,
       currentOperator: station.operator || undefined,
       currentOperation: station.currentProduct || undefined,
@@ -190,17 +207,15 @@ export default function ShopFloorTrackingPage() {
       availableCapacity: station.plannedQuantity - station.completedQuantity,
       totalCapacity: station.plannedQuantity,
       machineStatus: station.status,
-      lastMaintenance: '2025-10-15',
-      nextMaintenanceDue: '2025-11-15',
       partsProducedToday: station.completedQuantity,
       currentCycleTime: station.cycleTime,
       averageCycleTime: station.cycleTime,
       targetCycleTime: station.targetCycleTime,
       oeeScore: station.efficiency,
-      availability: 95,
+      availability: station.availabilityToday,
       performance: station.efficiency,
       quality: ((station.completedQuantity - station.rejectedQuantity) / station.completedQuantity * 100) || 100,
-      downtimeToday: '15 mins'
+      downtimeToday: `${station.downtimeTodayMinutes} mins`
     };
     setSelectedStation(stationDetail);
     setIsStationDetailOpen(true);

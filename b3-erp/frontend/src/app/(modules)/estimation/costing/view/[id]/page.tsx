@@ -23,6 +23,7 @@ import {
   Calculator,
 } from 'lucide-react';
 import { exportReport } from '@/lib/report-export';
+import { costLines, costingEvents, type CostingEvent } from '@/components/estimation/costing-view';
 
 interface CostItem {
   id: string;
@@ -57,45 +58,13 @@ interface Costing {
   approvedDate: string | null;
 }
 
-interface CostingActivity {
-  id: string;
-  costingId: string;
-  type: 'status_change' | 'approval' | 'revision' | 'note' | 'calculation';
-  title: string;
-  description: string;
-  performedBy: string;
-  timestamp: string;
-  metadata?: {
-    previousStatus?: string;
-    newStatus?: string;
-    previousMargin?: number;
-    newMargin?: number;
-  };
-}
-
-const getCostingStages = (costing: Costing) => {
+const getCostingStages = (costing: Costing, submittedDate: string | null) => {
   return [
     { id: 'draft', name: 'Draft', status: 'completed', date: costing.createdDate, icon: FileText, color: 'gray' },
-    { id: 'pending_approval', name: 'Pending Approval', status: 'completed', date: '2025-10-08', icon: Clock, color: 'yellow' },
+    { id: 'pending_approval', name: 'Pending Approval', status: submittedDate ? 'completed' : costing.status === 'draft' ? 'pending' : 'current', date: submittedDate || undefined, icon: Clock, color: 'yellow' },
     { id: 'approved', name: 'Approved', status: costing.status === 'approved' || costing.status === 'converted_to_order' ? 'current' : 'pending', date: costing.approvedDate || undefined, icon: CheckCircle, color: 'green' },
     { id: 'converted_to_order', name: 'Converted to Order', status: costing.status === 'converted_to_order' ? 'completed' : 'pending', icon: TrendingUp, color: 'emerald' },
   ];
-};
-
-const activityIcons = {
-  status_change: Activity,
-  approval: CheckCircle,
-  revision: FileText,
-  note: FileText,
-  calculation: Calculator,
-};
-
-const activityColors = {
-  status_change: 'bg-orange-100 text-orange-600 border-orange-200',
-  approval: 'bg-green-100 text-green-600 border-green-200',
-  revision: 'bg-blue-100 text-blue-600 border-blue-200',
-  note: 'bg-yellow-100 text-yellow-600 border-yellow-200',
-  calculation: 'bg-purple-100 text-purple-600 border-purple-200',
 };
 
 const statusColors = {
@@ -112,8 +81,9 @@ export default function ViewCostingPage() {
   const costingId = params.id as string;
 
   const [costing, setCosting] = useState<Costing | null>(null);
-  const [costItems] = useState<CostItem[]>([]);
-  const [activities] = useState<CostingActivity[]>([]);
+  const [costItems, setCostItems] = useState<CostItem[]>([]);
+  const [events, setEvents] = useState<CostingEvent[]>([]);
+  const [submittedDate, setSubmittedDate] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -142,11 +112,14 @@ export default function ViewCostingPage() {
             finalPrice: raw.finalPrice != null ? Number(raw.finalPrice) : 0,
             marginAmount: raw.marginAmount != null ? Number(raw.marginAmount) : 0,
             currency: raw.currency ?? 'INR',
-            createdBy: raw.submittedBy ?? '',
-            createdDate: raw.createdDate ?? '',
+            createdBy: raw.createdBy ?? raw.submittedBy ?? '',
+            createdDate: raw.createdAt ? String(raw.createdAt).slice(0, 10) : '',
             approvedBy: raw.approvedBy ?? null,
-            approvedDate: raw.approvedDate ?? null,
+            approvedDate: raw.approvedAt ? String(raw.approvedAt).slice(0, 10) : null,
           });
+          setCostItems(costLines(raw));
+          setEvents(costingEvents(raw));
+          setSubmittedDate(raw.submittedAt ? String(raw.submittedAt).slice(0, 10) : null);
         }
       } catch (err) {
         if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Failed to load costing');
@@ -261,9 +234,9 @@ export default function ViewCostingPage() {
             <h3 className="text-sm font-bold text-gray-700 uppercase mb-2">Costing Progress</h3>
             <div className="relative">
               <div className="flex items-center justify-between">
-                {getCostingStages(costing).map((stage, index) => {
+                {getCostingStages(costing, submittedDate).map((stage, index) => {
                   const StageIcon = stage.icon;
-                  const isLast = index === getCostingStages(costing).length - 1;
+                  const isLast = index === getCostingStages(costing, submittedDate).length - 1;
 
                   return (
                     <div key={stage.id} className="flex items-center flex-1">
@@ -509,41 +482,22 @@ export default function ViewCostingPage() {
             </div>
 
             <div className="space-y-2">
-              {activities.length === 0 && (
+              {events.length === 0 && (
                 <p className="text-sm text-gray-500">No activity recorded.</p>
               )}
-              {activities
-                .map((activity, index) => {
-                  const ActivityIcon = activityIcons[activity.type];
-                  const isLast = index === activities.length - 1;
-
-                  return (
-                    <div key={activity.id} className="relative">
-                      {!isLast && (
-                        <div className="absolute left-5 top-12 bottom-0 w-0.5 bg-gray-300"></div>
-                      )}
-
-                      <div className="flex items-start space-x-4">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 ${activityColors[activity.type]}`}>
-                          <ActivityIcon className="h-5 w-5" />
-                        </div>
-
-                        <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200 hover:shadow-md transition-shadow">
-                          <div className="flex items-start justify-between mb-2">
-                            <div>
-                              <h4 className="text-base font-bold text-gray-900">{activity.title}</h4>
-                              <p className="text-sm text-gray-500 mt-1">
-                                by {activity.performedBy} • {activity.timestamp}
-                              </p>
-                            </div>
-                          </div>
-
-                          <p className="text-sm text-gray-700">{activity.description}</p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              {events.map((ev, index) => (
+                <div key={`${ev.title}-${index}`} className="flex items-start space-x-4">
+                  <div className="h-10 w-10 rounded-full flex items-center justify-center border-2 flex-shrink-0 bg-blue-100 text-blue-600 border-blue-200">
+                    <Activity className="h-5 w-5" />
+                  </div>
+                  <div className="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-200">
+                    <h4 className="text-base font-bold text-gray-900">{ev.title}</h4>
+                    <p className="text-sm text-gray-500 mt-1">
+                      {ev.by ? `by ${ev.by} • ` : ''}{new Date(ev.at).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

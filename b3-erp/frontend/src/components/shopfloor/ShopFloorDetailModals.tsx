@@ -77,7 +77,7 @@ export interface StationDetail {
   averageCycleTime: number
   targetCycleTime: number
   oeeScore: number
-  availability: number
+  availability: number | null
   performance: number
   quality: number
   downtimeToday: string
@@ -833,7 +833,7 @@ export function StationDetailModal({ isOpen, onClose, station }: StationDetailMo
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Availability</label>
-                <p className="text-2xl font-bold text-gray-900">{station.availability}%</p>
+                <p className="text-2xl font-bold text-gray-900">{station.availability === null ? '—' : `${station.availability}%`}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-500">Performance</label>
