@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { projectManagementService } from '@/services/ProjectManagementService';
-import { pmPlanningService } from '@/services/pm-planning.service';
+import { pmPlanningService, ResourceConflict } from '@/services/pm-planning.service';
+import { resourceDashboard } from '@/components/project-management/resource-dashboard';
 import {
   Users,
   Calendar,
@@ -32,34 +32,16 @@ import {
   Cell,
 } from 'recharts';
 
-// Config: chart color/axis config for allocation pie — kept hardcoded (color map)
-const projectAllocationData = [
-  { name: 'Project A', value: 35, color: '#3b82f6' },
-  { name: 'Project B', value: 25, color: '#10b981' },
-  { name: 'Project C', value: 20, color: '#f59e0b' },
-  { name: 'Other', value: 20, color: '#6b7280' },
-];
+const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#6b7280'];
 
-interface UtilizationRow {
-  name: string;
-  allocated: number;
-  available: number;
-}
-
-interface ConflictRow {
-  id: number | string;
-  resource: string;
-  conflict: string;
-  severity: string;
-}
+type Dashboard = ReturnType<typeof resourceDashboard>;
 
 export default function ResourceSchedulingDashboard() {
   const router = useRouter();
-
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [utilizationData, setUtilizationData] = useState<UtilizationRow[]>([]);
-  const [recentConflicts, setRecentConflicts] = useState<ConflictRow[]>([]);
+  const [d, setD] = useState<Dashboard | null>(null);
+  const [recentConflicts, setRecentConflicts] = useState<ResourceConflict[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,33 +49,21 @@ export default function ResourceSchedulingDashboard() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const [rawConflicts, rawUtilization] = await Promise.all([
-          pmPlanningService.listConflicts().catch(() => []),
-          projectManagementService.getPmResourceUtilization(),
+        const [allocations, conflicts, requests, people] = await Promise.all([
+          pmPlanningService.listAllocations({ status: 'active' }),
+          pmPlanningService.listConflicts(),
+          pmPlanningService.listResourceRequests(),
+          pmPlanningService.listPeople(),
         ]);
-        const conflicts: ConflictRow[] = rawConflicts.slice(0, 5).map((c) => ({
-          id: c.id,
-          resource: c.resource,
-          conflict: c.description,
-          severity: c.severity,
-        }));
-        const utilization: UtilizationRow[] = (rawUtilization || []).map((r: any) => {
-          const allocated = Number(r.allocated ?? r.utilization ?? r.allocatedPercent ?? r.utilizationRate ?? 0);
-          return {
-            name: r.name ?? r.department ?? r.resourceType ?? r.team ?? '',
-            allocated,
-            available: Number(r.available ?? r.availablePercent ?? (100 - allocated)),
-          };
-        });
         if (!cancelled) {
-          setRecentConflicts(conflicts);
-          setUtilizationData(utilization);
+          setD(resourceDashboard(allocations, conflicts, requests, people.length, new Date().toISOString().slice(0, 10)));
+          setRecentConflicts(conflicts.slice(0, 5));
         }
       } catch (e) {
         if (!cancelled) {
           setLoadError(e instanceof Error ? e.message : 'Failed to load');
+          setD(null);
           setRecentConflicts([]);
-          setUtilizationData([]);
         }
       } finally {
         if (!cancelled) setIsLoading(false);
@@ -161,11 +131,11 @@ export default function ResourceSchedulingDashboard() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-500">Total Resources</p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1">142</h3>
+                    <p className="text-sm font-medium text-gray-500">People</p>
+                    <h3 className="text-2xl font-bold text-gray-900 mt-1">{d?.people ?? '—'}</h3>
                     <p className="text-xs text-green-600 flex items-center mt-1">
                       <CheckCircle className="h-3 w-3 mr-1" />
-                      128 Active
+                      {d?.allocatedNow ?? 0} allocated today
                     </p>
                   </div>
                   <div className="p-3 bg-blue-100 rounded-lg">
@@ -180,10 +150,10 @@ export default function ResourceSchedulingDashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-500">Avg. Utilization</p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1">82%</h3>
-                    <p className="text-xs text-green-600 flex items-center mt-1">
+                    <h3 className="text-2xl font-bold text-gray-900 mt-1">{d?.avgUtilization == null ? '—' : `${d.avgUtilization}%`}</h3>
+                    <p className={`text-xs flex items-center mt-1 ${d?.overbooked ? 'text-red-600' : 'text-green-600'}`}>
                       <TrendingUp className="h-3 w-3 mr-1" />
-                      +5% vs last week
+                      {d?.overbooked ?? 0} over 100% today
                     </p>
                   </div>
                   <div className="p-3 bg-green-100 rounded-lg">
@@ -198,10 +168,10 @@ export default function ResourceSchedulingDashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-500">Active Conflicts</p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1">3</h3>
+                    <h3 className="text-2xl font-bold text-gray-900 mt-1">{d?.conflicts ?? '—'}</h3>
                     <p className="text-xs text-red-600 flex items-center mt-1">
                       <AlertTriangle className="h-3 w-3 mr-1" />
-                      Action required
+                      {d?.highConflicts ?? 0} high severity
                     </p>
                   </div>
                   <div className="p-3 bg-red-100 rounded-lg">
@@ -216,10 +186,10 @@ export default function ResourceSchedulingDashboard() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-500">Pending Requests</p>
-                    <h3 className="text-2xl font-bold text-gray-900 mt-1">8</h3>
+                    <h3 className="text-2xl font-bold text-gray-900 mt-1">{d?.pendingRequests ?? '—'}</h3>
                     <p className="text-xs text-yellow-600 flex items-center mt-1">
                       <Clock className="h-3 w-3 mr-1" />
-                      2 Urgent
+                      {d?.urgentRequests ?? 0} high priority
                     </p>
                   </div>
                   <div className="p-3 bg-yellow-100 rounded-lg">
@@ -234,8 +204,8 @@ export default function ResourceSchedulingDashboard() {
             {/* Utilization Chart */}
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle>Resource Utilization by Department</CardTitle>
-                <CardDescription>Allocated vs Available capacity</CardDescription>
+                <CardTitle>Utilization by Role (today)</CardTitle>
+                <CardDescription>Average allocation of the people in each role vs what is left</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px]">
@@ -245,7 +215,7 @@ export default function ResourceSchedulingDashboard() {
                     <div className="flex items-center justify-center h-full text-sm text-red-600">{loadError}</div>
                   ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={utilizationData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                    <BarChart data={d?.byRole ?? []} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis dataKey="name" axisLine={false} tickLine={false} />
                       <YAxis axisLine={false} tickLine={false} />
@@ -255,6 +225,7 @@ export default function ResourceSchedulingDashboard() {
                       />
                       <Legend />
                       <Bar dataKey="allocated" name="Allocated %" stackId="a" fill="#3b82f6" radius={[0, 0, 4, 4]} />
+                      <Bar dataKey="over" name="Over-allocated %" stackId="a" fill="#ef4444" />
                       <Bar dataKey="available" name="Available %" stackId="a" fill="#e5e7eb" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
@@ -267,14 +238,18 @@ export default function ResourceSchedulingDashboard() {
             <Card className="lg:col-span-1">
               <CardHeader>
                 <CardTitle>Allocation by Project</CardTitle>
-                <CardDescription>Resource distribution across active projects</CardDescription>
+                <CardDescription>People (FTE) allocated today per project</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px] flex items-center justify-center">
+                  {!d?.byProject.length ? (
+                    <p className="text-sm text-gray-500">No allocations cover today.</p>
+                  ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={projectAllocationData}
+                        data={d.byProject}
+                        nameKey="name"
                         cx="50%"
                         cy="50%"
                         innerRadius={60}
@@ -282,14 +257,15 @@ export default function ResourceSchedulingDashboard() {
                         paddingAngle={5}
                         dataKey="value"
                       >
-                        {projectAllocationData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        {d.byProject.map((entry, index) => (
+                          <Cell key={entry.name} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                         ))}
                       </Pie>
                       <Tooltip />
                       <Legend verticalAlign="bottom" height={36} />
                     </PieChart>
                   </ResponsiveContainer>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -324,7 +300,7 @@ export default function ResourceSchedulingDashboard() {
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">{conflict.resource}</p>
-                          <p className="text-sm text-red-700">{conflict.conflict}</p>
+                          <p className="text-sm text-red-700">{conflict.description}</p>
                         </div>
                       </div>
                       <span className={`px-2 py-1 text-xs font-medium rounded-full ${conflict.severity === 'High' ? 'bg-red-200 text-red-800' :
@@ -344,7 +320,7 @@ export default function ResourceSchedulingDashboard() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle>Upcoming Allocations</CardTitle>
-                  <CardDescription>Scheduled to start this week</CardDescription>
+                  <CardDescription>Starting in the next 7 days</CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => router.push('/project-management/resource-scheduling/calendar')}>
                   View Schedule
@@ -353,20 +329,21 @@ export default function ResourceSchedulingDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
+                  {!d?.upcoming.length && <div className="p-3 text-sm text-gray-500">No allocations start in the next 7 days.</div>}
+                  {(d?.upcoming ?? []).map((u) => (
+                    <div key={u.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
-                          RK
+                          {u.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="font-medium text-gray-900">Rajesh Kumar</p>
-                          <p className="text-sm text-gray-500">Project Manager • Project A</p>
+                          <p className="font-medium text-gray-900">{u.name}</p>
+                          <p className="text-sm text-gray-500">{[u.role, u.project].filter(Boolean).join(' • ')}</p>
                         </div>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-medium text-gray-900">Starts Tomorrow</p>
-                        <p className="text-xs text-gray-500">Full Time</p>
+                        <p className="text-sm font-medium text-gray-900">{u.inDays === 1 ? 'Starts tomorrow' : `Starts in ${u.inDays} days`}</p>
+                        <p className="text-xs text-gray-500">{u.allocation}% allocation</p>
                       </div>
                     </div>
                   ))}

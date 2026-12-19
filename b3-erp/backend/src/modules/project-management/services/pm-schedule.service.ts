@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PmScheduleTaskEntity } from '../entities/pm-schedule-task.entity';
 import { companyOr, TenantContext } from '../../../common/tenancy/tenant-context';
+import { workflowReport } from './workflow-report';
 
 @Injectable()
 export class PmScheduleService {
@@ -38,6 +39,27 @@ export class PmScheduleService {
   async remove(id: string): Promise<void> {
     const result = await this.repo.delete(id);
     if (result.affected === 0) throw new NotFoundException(`Schedule task ${id} not found`);
+  }
+
+  /** Phase timing vs baseline, bottlenecks, monthly throughput and assignee load (months = 3..24). */
+  async workflowReport(months = 6, today = new Date().toISOString().slice(0, 10)) {
+    const rows = await this.findAll();
+    return workflowReport(
+      rows.map((r) => ({
+        id: r.id,
+        name: r.name ?? '',
+        phase: r.phase ?? null,
+        status: r.status ?? null,
+        progress: Number(r.progress) || 0,
+        assignee: r.assignee ?? null,
+        start: r.startDate ?? null,
+        end: r.endDate ?? null,
+        baselineStart: r.baselineStart ?? null,
+        baselineEnd: r.baselineEnd ?? null,
+      })),
+      today,
+      Math.min(24, Math.max(3, Math.round(months) || 6)),
+    );
   }
 
   /** Record the current dates of every schedule task as the new baseline. */
