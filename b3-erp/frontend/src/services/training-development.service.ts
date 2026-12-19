@@ -1318,9 +1318,8 @@ export class TrainingDevelopmentService {
   }
 
   static async recordTrainingCost(data: Partial<TrainingCost>): Promise<TrainingCost> {
-    // TODO(needs-backend): no NestJS route for training costs (hr/training-costs).
-    const response = await fetch('/api/hr/training/costs', {
-      credentials: 'include',
+    // NestJS: POST /hr/training-costs
+    const response = await trainFetch('/hr/training-costs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),

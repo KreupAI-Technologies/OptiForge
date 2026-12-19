@@ -149,6 +149,77 @@ export interface TrainingBudget {
   notes?: string | null;
 }
 
+export interface TrainingCost {
+  id: string;
+  costCode: string;
+  costType: string;
+  description: string;
+  programId?: string | null;
+  programName?: string | null;
+  departmentName?: string | null;
+  budgetId?: string | null;
+  amount: number | string;
+  taxAmount?: number | string | null;
+  totalAmount: number | string;
+  vendorName?: string | null;
+  invoiceNumber?: string | null;
+  costDate: string;
+  status: string;
+  paymentStatus: string;
+}
+
+export const TRAINING_COST_TYPES = ['program', 'venue', 'trainer', 'material', 'travel', 'certification', 'other'] as const;
+
+export type CostRangeKind = 'ytd' | 'last-quarter' | 'last-year';
+
+export interface TrainingCostAnalytics {
+  label: string;
+  range: { from: string; to: string };
+  prev: { from: string; to: string };
+  totalSpend: number;
+  prevSpend: number;
+  spendChange: number | null;
+  participants: number;
+  trainingHours: number;
+  costPerEmployee: number | null;
+  prevCostPerEmployee: number | null;
+  costPerEmployeeChange: number | null;
+  costPerHour: number | null;
+  prevCostPerHour: number | null;
+  costPerHourChange: number | null;
+  entries: number;
+  trend: Array<{ month: string; spend: number; participants: number; costPerEmployee: number | null }>;
+  byVendor: Array<{ name: string; value: number }>;
+  byType: Array<{ name: string; value: number }>;
+  byProgram: Array<{ program: string; spend: number; participants: number; costPerParticipant: number | null }>;
+  budgetWatch: Array<{ id: string; name: string; allocated: number; utilized: number; utilization: number }>;
+  unbudgetedSpend: number;
+  topVendorShare: number | null;
+}
+
+interface GroupRetention { employees: number; left: number; retention: number | null }
+interface GroupReview { reviewed: number; avgScore: number | null; promotionRecommended: number | null }
+
+export interface TrainingImpact {
+  window: { from: string; to: string };
+  department: string | null;
+  departments: string[];
+  enrollments: number;
+  completions: number;
+  completionRate: number | null;
+  passRate: number | null;
+  trainedEmployees: number;
+  trainingHours: number;
+  spend: number;
+  costPerCompletion: number | null;
+  feedback: { responses: number; avgRating: number | null; recommendRate: number | null };
+  retention: { trained: GroupRetention; untrained: GroupRetention };
+  reviews: { trained: GroupReview; untrained: GroupReview };
+  scatter: Array<{ employeeId: string; trainingHours: number; score: number }>;
+  buckets: Array<{ bucket: string; employees: number; avgScore: number | null }>;
+  trend: Array<{ month: string; spend: number; completions: number }>;
+}
+
 export type EnrolResult =
   | { outcome: 'enrolled'; enrollment: TrainingEnrollment }
   | { outcome: 'waitlisted'; waitlist: WaitlistEntry };
@@ -240,4 +311,24 @@ export const HrTrainingService = {
   budgets: () => list<TrainingBudget>('/hr/training-budgets'),
   createBudget: (body: Partial<TrainingBudget>) =>
     call<TrainingBudget>(() => apiClient.post('/hr/training-budgets', body), 'Failed to save the budget'),
+
+  costs: (params?: { from?: string; to?: string }) => list<TrainingCost>('/hr/training-costs', params),
+  recordCost: (body: {
+    costType: string;
+    description: string;
+    amount: number;
+    taxAmount?: number;
+    costDate: string;
+    budgetId?: string;
+    programId?: string;
+    vendorName?: string;
+    invoiceNumber?: string;
+    departmentName?: string;
+  }) => call<TrainingCost>(() => apiClient.post('/hr/training-costs', body), 'Failed to record the cost'),
+  deleteCost: (id: string) =>
+    call<{ success: boolean }>(() => apiClient.delete(`/hr/training-costs/${id}`), 'Failed to delete the cost'),
+  costAnalytics: (range: CostRangeKind) =>
+    call<TrainingCostAnalytics>(() => apiClient.get('/hr/training-costs/analytics', { params: { range } }), 'Failed to load cost analytics'),
+  impact: (department?: string) =>
+    call<TrainingImpact>(() => apiClient.get('/hr/training-costs/impact', { params: { department: department || undefined } }), 'Failed to load impact'),
 };
