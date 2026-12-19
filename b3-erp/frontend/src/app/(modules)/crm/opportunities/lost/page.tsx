@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { analyseLoss } from '@/components/crm/loss-analysis';
 import { useRouter } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import { leadService } from '@/services/lead.service';
@@ -54,6 +55,7 @@ export default function LostOpportunitiesPage() {
   const { addToast } = useToast();
   const [opportunities, setOpportunities] = useState<LostOpportunity[]>([]);
   const [reopeningId, setReopeningId] = useState<string | null>(null);
+  const [analysing, setAnalysing] = useState<LostOpportunity | null>(null);
 
   // Lost opportunities are leads with status "lost"; reopening puts the lead back to qualified.
   const handleReopen = async (opp: LostOpportunity) => {
@@ -184,13 +186,7 @@ export default function LostOpportunitiesPage() {
 
   // Handler for Analysis button
   const handleAnalyzeLoss = (opp: LostOpportunity) => {
-    // In a real application, this would navigate to a loss analysis page or open a modal
-    addToast({
-      title: 'Loss Analysis',
-      message: `Analyzing loss for "${opp.name}". This will provide insights into why the deal was lost and how to improve.`,
-      variant: 'success'
-    });
-    // Future implementation: router.push(`/crm/opportunities/loss-analysis/${opp.id}`)
+    setAnalysing(opp);
   };
 
   return (
@@ -526,6 +522,55 @@ export default function LostOpportunitiesPage() {
           <p className="text-gray-600">No lost opportunities found matching your criteria</p>
         </div>
       )}
+      {analysing && (() => {
+        const a = analyseLoss(analysing, opportunities);
+        const fmt = (n: number) => n.toLocaleString();
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
+            <div className="w-full max-w-lg rounded-lg bg-white p-4 shadow-xl">
+              <div className="mb-3 flex items-start justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">Loss analysis</h3>
+                  <p className="text-sm text-gray-600">{analysing.name} · {analysing.accountName}</p>
+                </div>
+                <button onClick={() => setAnalysing(null)} className="text-gray-500 hover:text-gray-800" aria-label="Close">✕</button>
+              </div>
+              <dl className="grid grid-cols-2 gap-3 text-sm">
+                <div><dt className="text-gray-500">Reason</dt><dd className="font-medium">{analysing.lostReason || '—'}</dd></div>
+                <div><dt className="text-gray-500">Lost to</dt><dd className="font-medium">{analysing.lostToCompetitor || '—'}</dd></div>
+                <div>
+                  <dt className="text-gray-500">Price gap vs competitor</dt>
+                  <dd className="font-medium">{a.priceGap === null ? 'competitor price not recorded' : `${fmt(a.priceGap)} (${a.priceGapPercent}%)`}</dd>
+                </div>
+                <div>
+                  <dt className="text-gray-500">Days in pipeline</dt>
+                  <dd className="font-medium">
+                    {analysing.daysInPipeline}
+                    {a.avgDaysInPipeline !== null && ` (other losses avg ${a.avgDaysInPipeline})`}
+                  </dd>
+                </div>
+              </dl>
+              <div className="mt-4 space-y-2 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+                <p>
+                  <strong>{a.sameReason.count}</strong> lost deals ({a.sameReason.share}%) give the reason &quot;{analysing.lostReason || '—'}&quot;, worth {fmt(a.sameReason.value)} in total.
+                </p>
+                {a.sameCompetitor && (
+                  <p>
+                    <strong>{a.sameCompetitor.count}</strong> lost to {analysing.lostToCompetitor}, worth {fmt(a.sameCompetitor.value)}
+                    {a.sameCompetitor.avgPriceGapPercent !== null && `; on average we were ${a.sameCompetitor.avgPriceGapPercent}% above their price`}.
+                  </p>
+                )}
+                <p><strong>{a.sameSource}</strong> lost deals came from the same source ({analysing.source || '—'}).</p>
+                {analysing.feedback && <p className="italic">Customer feedback: {analysing.feedback}</p>}
+              </div>
+              <div className="mt-4 flex justify-end gap-2">
+                <button onClick={() => router.push(`/crm/opportunities/view/${analysing.id}`)} className="rounded-lg border px-3 py-1.5 text-sm hover:bg-gray-50">Open deal</button>
+                <button onClick={() => setAnalysing(null)} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">Close</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

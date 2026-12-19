@@ -5,7 +5,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { crmService } from '@/services/crm.service';
 import { ArrowLeft, Edit, Trash2, Download, Send, Copy, FileText, DollarSign, Calendar, User, AlertCircle, CheckCircle, XCircle, Clock, Eye, Package, Mail, Phone, MapPin, Building2 } from 'lucide-react';
 import Link from 'next/link';
-import { ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog, useToast } from '@/components/ui';
+import { downloadProposalPdf } from '@/lib/crm/document-pdf';
 
 interface Proposal {
   id: string;
@@ -33,6 +34,7 @@ interface Proposal {
 
 export default function ProposalViewPage() {
   const router = useRouter();
+  const { addToast } = useToast();
   const params = useParams();
   const proposalId = params?.id as string;
 
@@ -146,27 +148,46 @@ export default function ProposalViewPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    router.push('/crm/proposals');
+  const fail = (title: string, err: unknown) =>
+    addToast({ title, message: err instanceof Error ? err.message : 'Please try again.', variant: 'error' });
+
+  const confirmDelete = async () => {
+    try {
+      await crmService.proposals.delete(proposal.id);
+      router.push('/crm/proposals');
+    } catch (err) {
+      setShowDeleteDialog(false);
+      fail('Delete Failed', err);
+    }
   };
 
   const handleDownload = () => {
-    const link = document.createElement('a');
-    link.href = '#';
-    link.download = `${proposal.proposalNumber}.pdf`;
+    downloadProposalPdf(proposal);
   };
 
   const handleSend = () => {
     setShowSendDialog(true);
   };
 
-  const confirmSend = () => {
-    setShowSendDialog(false);
-    router.push('/crm/proposals');
+  const confirmSend = async () => {
+    try {
+      const sent = await crmService.proposals.send(proposal.id);
+      setProposal({ ...proposal, status: 'sent', submittedDate: sent?.submittedDate ?? new Date().toISOString().slice(0, 10) });
+      addToast({ title: 'Proposal Sent', message: `${proposal.proposalNumber} marked as sent`, variant: 'success' });
+    } catch (err) {
+      fail('Send Failed', err);
+    } finally {
+      setShowSendDialog(false);
+    }
   };
 
-  const handleCopy = () => {
-    router.push('/crm/proposals');
+  const handleCopy = async () => {
+    try {
+      const copy = await crmService.proposals.duplicate(proposal.id);
+      router.push(`/crm/proposals/view/${copy.id}`);
+    } catch (err) {
+      fail('Copy Failed', err);
+    }
   };
 
   const isExpiringSoon = (validUntil: string) => {

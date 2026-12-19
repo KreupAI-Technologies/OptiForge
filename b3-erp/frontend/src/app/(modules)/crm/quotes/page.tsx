@@ -4,8 +4,9 @@ import { useState, useEffect } from 'react';
 import { FileText, Plus, Search, DollarSign, TrendingUp, CheckCircle, Clock, XCircle, Calendar, User, Building2, Download, Send, Eye, Edit, Copy, Trash2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog, useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { downloadQuotePdf } from '@/lib/crm/document-pdf';
 
 interface Quote {
   id: string;
@@ -26,8 +27,30 @@ interface Quote {
   probability: number;
 }
 
+// Backend (NestJS CrmQuote) uses different field names than the page's
+// Quote model; map defensively and coerce numeric amounts.
+const toQuote = (q: any): Quote => ({
+    id: String(q.id),
+    quoteNumber: q.quoteNumber ?? '',
+    title: q.title ?? '',
+    customer: q.customerName ?? '',
+    contact: q.contactName ?? '',
+    status: (q.status ?? 'draft') as Quote['status'],
+    amount: Number(q.subtotal ?? q.amount ?? 0),
+    discount: Number(q.discountAmount ?? q.discount ?? 0),
+    finalAmount: Number(q.totalAmount ?? q.finalAmount ?? 0),
+    validUntil: q.validUntil ?? '',
+    createdDate: q.createdAt ?? q.createdDate ?? '',
+    sentDate: q.sentDate ?? undefined,
+    acceptedDate: q.acceptedDate ?? undefined,
+    owner: q.preparedByName ?? q.owner ?? '',
+    products: Array.isArray(q.items) ? q.items.length : Number(q.products ?? 0),
+    probability: Number(q.probability ?? 0),
+});
+
 export default function QuotesPage() {
   const router = useRouter();
+  const { addToast } = useToast();
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -38,27 +61,8 @@ export default function QuotesPage() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        // Backend (NestJS CrmQuote) uses different field names than the page's
-        // Quote model; map defensively and coerce numeric amounts.
         const raw = (await crmService.quotes.getAll()) as any[];
-        const mapped: Quote[] = (raw || []).map((q) => ({
-          id: String(q.id),
-          quoteNumber: q.quoteNumber ?? '',
-          title: q.title ?? '',
-          customer: q.customerName ?? '',
-          contact: q.contactName ?? '',
-          status: (q.status ?? 'draft') as Quote['status'],
-          amount: Number(q.subtotal ?? q.amount ?? 0),
-          discount: Number(q.discountAmount ?? q.discount ?? 0),
-          finalAmount: Number(q.totalAmount ?? q.finalAmount ?? 0),
-          validUntil: q.validUntil ?? '',
-          createdDate: q.createdAt ?? q.createdDate ?? '',
-          sentDate: q.sentDate ?? undefined,
-          acceptedDate: q.acceptedDate ?? undefined,
-          owner: q.preparedByName ?? q.owner ?? '',
-          products: Array.isArray(q.items) ? q.items.length : Number(q.products ?? 0),
-          probability: Number(q.probability ?? 0),
-        }));
+        const mapped: Quote[] = (raw || []).map(toQuote);
         if (!cancelled) setQuotes(mapped);
       } catch (err) {
         if (!cancelled) {
@@ -159,35 +163,39 @@ export default function QuotesPage() {
     router.push(`/crm/quotes/view/${quote.id}`);
   };
 
-  const handleDownloadQuote = (quote: Quote) => {
-    // Simulate PDF download
-    const link = document.createElement('a');
-    link.href = '#';
-    link.download = `${quote.quoteNumber}.pdf`;
-    // In a real app, this would download the actual PDF
+  const fail = (title: string, err: unknown) =>
+    addToast({ title, message: err instanceof Error ? err.message : 'Please try again.', variant: 'error' });
+
+  const handleDownloadQuote = async (quote: Quote) => {
+    try {
+      downloadQuotePdf(await crmService.quotes.getById(quote.id));
+    } catch (err) {
+      fail('Download Failed', err);
+    }
   };
 
   const handleEditQuote = (quote: Quote) => {
     router.push(`/crm/quotes/edit/${quote.id}`);
   };
 
-  const handleCopyQuote = (quote: Quote) => {
-    const newQuote = {
-      ...quote,
-      id: Date.now().toString(),
-      quoteNumber: `QT-${new Date().getFullYear()}-${(quotes.length + 1).toString().padStart(3, '0')}`,
-      status: 'draft' as const,
-      createdDate: new Date().toISOString().split('T')[0],
-      sentDate: undefined,
-      acceptedDate: undefined,
-    };
-    setQuotes([...quotes, newQuote]);
+  const handleCopyQuote = async (quote: Quote) => {
+    try {
+      const copy = toQuote(await crmService.quotes.duplicate(quote.id));
+      setQuotes((prev) => [copy, ...prev]);
+      addToast({ title: 'Quote Copied', message: `${copy.quoteNumber} created as a draft`, variant: 'success' });
+    } catch (err) {
+      fail('Copy Failed', err);
+    }
   };
 
-  const handleSendQuote = (quote: Quote) => {
-    setQuotes(quotes.map(q =>
-      q.id === quote.id ? { ...q, status: 'sent', sentDate: new Date().toISOString().split('T')[0] } : q
-    ));
+  const handleSendQuote = async (quote: Quote) => {
+    try {
+      const sent = toQuote(await crmService.quotes.send(quote.id));
+      setQuotes((prev) => prev.map((q) => (q.id === quote.id ? sent : q)));
+      addToast({ title: 'Quote Sent', message: `${sent.quoteNumber} marked as sent`, variant: 'success' });
+    } catch (err) {
+      fail('Send Failed', err);
+    }
   };
 
   const handleDeleteQuote = (quote: Quote) => {
@@ -195,9 +203,15 @@ export default function QuotesPage() {
     setShowDeleteDialog(true);
   };
 
-  const confirmDelete = () => {
-    if (quoteToDelete) {
-      setQuotes(quotes.filter(q => q.id !== quoteToDelete.id));
+  const confirmDelete = async () => {
+    if (!quoteToDelete) return;
+    const target = quoteToDelete;
+    try {
+      await crmService.quotes.delete(target.id);
+      setQuotes((prev) => prev.filter((q) => q.id !== target.id));
+    } catch (err) {
+      fail('Delete Failed', err);
+    } finally {
       setShowDeleteDialog(false);
       setQuoteToDelete(null);
     }

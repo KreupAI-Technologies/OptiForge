@@ -34,6 +34,18 @@ export class CrmProposalController {
     return this.service.create(data);
   }
 
+  @Post(':id/duplicate')
+  @HttpCode(HttpStatus.CREATED)
+  duplicate(@Param('id') id: string) {
+    return this.service.duplicate(id);
+  }
+
+  @Post(':id/send')
+  @HttpCode(HttpStatus.OK)
+  send(@Param('id') id: string) {
+    return this.service.send(id);
+  }
+
   @Put(':id')
   update(@Param('id') id: string, @Body(new EntityBodyPipe(CrmProposal)) data: Partial<CrmProposal>) {
     return this.service.update(id, data);
