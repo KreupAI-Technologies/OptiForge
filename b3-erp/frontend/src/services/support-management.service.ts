@@ -7,7 +7,6 @@
 import { coreService } from './core.service';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
 
 // ============================================================================
 // Interfaces - Tickets
@@ -472,158 +471,6 @@ export interface SupportModuleSettings {
 }
 
 // ============================================================================
-// Mock Data
-// ============================================================================
-
-const mockTickets: SupportTicket[] = [
-  {
-    id: '1',
-    ticketNumber: 'TKT-000001',
-    subject: 'Cannot login to the system',
-    description: 'Getting an error when trying to login with my credentials',
-    priority: 'high',
-    status: 'in_progress',
-    channel: 'email',
-    customerId: 'cust-001',
-    customerName: 'John Smith',
-    customerEmail: 'john.smith@example.com',
-    customerPhone: '+1-555-0123',
-    tags: ['login', 'authentication'],
-    slaBreached: false,
-    companyId: 'company-1',
-    createdAt: new Date('2024-01-15T10:00:00'),
-    updatedAt: new Date('2024-01-15T11:30:00'),
-  },
-  {
-    id: '2',
-    ticketNumber: 'TKT-000002',
-    subject: 'Feature request: Dark mode',
-    description: 'Would like to have a dark mode option in the application',
-    priority: 'low',
-    status: 'new',
-    channel: 'portal',
-    customerId: 'cust-002',
-    customerName: 'Jane Doe',
-    customerEmail: 'jane.doe@example.com',
-    tags: ['feature-request', 'ui'],
-    slaBreached: false,
-    companyId: 'company-1',
-    createdAt: new Date('2024-01-15T14:00:00'),
-    updatedAt: new Date('2024-01-15T14:00:00'),
-  },
-];
-
-const mockAgents: SupportAgent[] = [
-  {
-    id: 'agent-1',
-    userId: 'user-1',
-    name: 'Alex Johnson',
-    email: 'alex.johnson@company.com',
-    role: 'agent',
-    status: 'available',
-    maxTickets: 20,
-    currentTickets: 5,
-    channels: ['email', 'chat'],
-    companyId: 'company-1',
-    createdAt: new Date('2023-06-01'),
-    updatedAt: new Date('2024-01-15'),
-  },
-  {
-    id: 'agent-2',
-    userId: 'user-2',
-    name: 'Maria Garcia',
-    email: 'maria.garcia@company.com',
-    role: 'supervisor',
-    status: 'busy',
-    maxTickets: 15,
-    currentTickets: 12,
-    channels: ['email', 'chat', 'phone'],
-    companyId: 'company-1',
-    createdAt: new Date('2023-01-15'),
-    updatedAt: new Date('2024-01-15'),
-  },
-];
-
-const mockSLAPolicies: SLAPolicy[] = [
-  {
-    id: 'sla-1',
-    name: 'Critical Priority SLA',
-    description: 'SLA for critical priority tickets',
-    priority: 'critical',
-    firstResponseMinutes: 15,
-    resolutionMinutes: 120,
-    businessHoursOnly: false,
-    isActive: true,
-    companyId: 'company-1',
-    createdAt: new Date('2023-01-01'),
-    updatedAt: new Date('2023-01-01'),
-  },
-  {
-    id: 'sla-2',
-    name: 'High Priority SLA',
-    description: 'SLA for high priority tickets',
-    priority: 'high',
-    firstResponseMinutes: 60,
-    resolutionMinutes: 480,
-    businessHoursOnly: true,
-    isActive: true,
-    companyId: 'company-1',
-    createdAt: new Date('2023-01-01'),
-    updatedAt: new Date('2023-01-01'),
-  },
-];
-
-const mockITAssets: ITAsset[] = [
-  {
-    id: 'asset-1',
-    assetTag: 'IT-LAP-001',
-    name: 'Dell Latitude 5520',
-    assetType: 'hardware',
-    status: 'active',
-    manufacturer: 'Dell',
-    model: 'Latitude 5520',
-    serialNumber: 'DL5520ABC123',
-    purchaseDate: new Date('2023-06-15'),
-    purchaseCost: 1200,
-    warrantyExpiry: new Date('2026-06-15'),
-    location: 'Office A - Floor 2',
-    assignedTo: 'user-1',
-    assignedToName: 'Alex Johnson',
-    companyId: 'company-1',
-    createdAt: new Date('2023-06-15'),
-    updatedAt: new Date('2024-01-10'),
-  },
-  {
-    id: 'asset-2',
-    assetTag: 'IT-SRV-001',
-    name: 'HP ProLiant DL380',
-    assetType: 'hardware',
-    status: 'active',
-    manufacturer: 'HP',
-    model: 'ProLiant DL380 Gen10',
-    serialNumber: 'HP380XYZ789',
-    purchaseDate: new Date('2022-01-10'),
-    purchaseCost: 8500,
-    warrantyExpiry: new Date('2025-01-10'),
-    location: 'Data Center - Rack 5',
-    companyId: 'company-1',
-    createdAt: new Date('2022-01-10'),
-    updatedAt: new Date('2024-01-05'),
-  },
-];
-
-const mockDashboard: SupportDashboard = {
-  totalOpenTickets: 45,
-  unassignedTickets: 8,
-  overdueTickets: 3,
-  ticketsToday: 12,
-  resolvedToday: 9,
-  avgResponseTimeMinutes: 18,
-  csatScore: 4.2,
-  npsScore: 42,
-};
-
-// ============================================================================
 // API Functions - Tickets
 // ============================================================================
 
@@ -639,26 +486,6 @@ export async function getTickets(params: {
   page?: number;
   limit?: number;
 }): Promise<{ tickets: SupportTicket[]; total: number; page: number; limit: number; totalPages: number }> {
-  if (USE_MOCK_DATA) {
-    let filtered = [...mockTickets];
-    if (params.status) filtered = filtered.filter(t => t.status === params.status);
-    if (params.priority) filtered = filtered.filter(t => t.priority === params.priority);
-    if (params.search) {
-      const search = params.search.toLowerCase();
-      filtered = filtered.filter(t =>
-        t.ticketNumber.toLowerCase().includes(search) ||
-        t.subject.toLowerCase().includes(search) ||
-        t.customerName.toLowerCase().includes(search)
-      );
-    }
-    return {
-      tickets: filtered,
-      total: filtered.length,
-      page: params.page || 1,
-      limit: params.limit || 20,
-      totalPages: 1,
-    };
-  }
 
   return coreService.request<{ tickets: SupportTicket[]; total: number; page: number; limit: number; totalPages: number }>({
     method: 'GET',
@@ -668,9 +495,6 @@ export async function getTickets(params: {
 }
 
 export async function getTicketById(id: string, companyId: string): Promise<SupportTicket | null> {
-  if (USE_MOCK_DATA) {
-    return mockTickets.find(t => t.id === id) || null;
-  }
 
   return coreService.request<SupportTicket>({
     method: 'GET',
@@ -692,29 +516,6 @@ export async function createTicket(data: {
   categoryId?: string;
   tags?: string[];
 }): Promise<SupportTicket> {
-  if (USE_MOCK_DATA) {
-    const newTicket: SupportTicket = {
-      id: `ticket-${Date.now()}`,
-      ticketNumber: `TKT-${String(mockTickets.length + 1).padStart(6, '0')}`,
-      subject: data.subject,
-      description: data.description,
-      priority: data.priority as SupportTicket['priority'],
-      status: 'new',
-      channel: data.channel as SupportTicket['channel'],
-      customerId: data.customerId,
-      customerName: data.customerName,
-      customerEmail: data.customerEmail,
-      customerPhone: data.customerPhone,
-      categoryId: data.categoryId,
-      tags: data.tags || [],
-      slaBreached: false,
-      companyId: data.companyId,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    mockTickets.push(newTicket);
-    return newTicket;
-  }
 
   return coreService.request<SupportTicket>({
     method: 'POST',
@@ -724,12 +525,6 @@ export async function createTicket(data: {
 }
 
 export async function updateTicket(id: string, companyId: string, data: Partial<SupportTicket>): Promise<SupportTicket> {
-  if (USE_MOCK_DATA) {
-    const ticket = mockTickets.find(t => t.id === id);
-    if (!ticket) throw new Error('Ticket not found');
-    Object.assign(ticket, data, { updatedAt: new Date() });
-    return ticket;
-  }
 
   return coreService.request<SupportTicket>({
     method: 'PUT',
@@ -740,14 +535,6 @@ export async function updateTicket(id: string, companyId: string, data: Partial<
 }
 
 export async function assignTicket(ticketId: string, companyId: string, assigneeId: string): Promise<SupportTicket> {
-  if (USE_MOCK_DATA) {
-    const ticket = mockTickets.find(t => t.id === ticketId);
-    if (!ticket) throw new Error('Ticket not found');
-    ticket.assigneeId = assigneeId;
-    ticket.status = ticket.status === 'new' ? 'assigned' : ticket.status;
-    ticket.updatedAt = new Date();
-    return ticket;
-  }
 
   return coreService.request<SupportTicket>({
     method: 'POST',
@@ -762,17 +549,6 @@ export async function addTicketComment(ticketId: string, companyId: string, data
   isInternal: boolean;
   createdById: string;
 }): Promise<TicketComment> {
-  if (USE_MOCK_DATA) {
-    return {
-      id: `comment-${Date.now()}`,
-      ticketId,
-      content: data.content,
-      isInternal: data.isInternal,
-      createdById: data.createdById,
-      companyId,
-      createdAt: new Date(),
-    };
-  }
 
   return coreService.request<TicketComment>({
     method: 'POST',
@@ -787,13 +563,6 @@ export async function addTicketComment(ticketId: string, companyId: string, data
 // ============================================================================
 
 export async function getTicketCategories(companyId: string): Promise<TicketCategory[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      { id: 'cat-1', name: 'Technical Support', isActive: true, companyId },
-      { id: 'cat-2', name: 'Billing', isActive: true, companyId },
-      { id: 'cat-3', name: 'General Inquiry', isActive: true, companyId },
-    ];
-  }
 
   return coreService.request<TicketCategory[]>({
     method: 'GET',
@@ -811,12 +580,6 @@ export async function getSupportAgents(params: {
   status?: string;
   teamId?: string;
 }): Promise<SupportAgent[]> {
-  if (USE_MOCK_DATA) {
-    let filtered = [...mockAgents];
-    if (params.status) filtered = filtered.filter(a => a.status === params.status);
-    if (params.teamId) filtered = filtered.filter(a => a.teamId === params.teamId);
-    return filtered;
-  }
 
   return coreService.request<SupportAgent[]>({
     method: 'GET',
@@ -826,9 +589,6 @@ export async function getSupportAgents(params: {
 }
 
 export async function getAgentById(id: string, companyId: string): Promise<SupportAgent | null> {
-  if (USE_MOCK_DATA) {
-    return mockAgents.find(a => a.id === id) || null;
-  }
 
   return coreService.request<SupportAgent>({
     method: 'GET',
@@ -838,13 +598,6 @@ export async function getAgentById(id: string, companyId: string): Promise<Suppo
 }
 
 export async function updateAgentStatus(agentId: string, companyId: string, status: string): Promise<SupportAgent> {
-  if (USE_MOCK_DATA) {
-    const agent = mockAgents.find(a => a.id === agentId);
-    if (!agent) throw new Error('Agent not found');
-    agent.status = status as SupportAgent['status'];
-    agent.updatedAt = new Date();
-    return agent;
-  }
 
   return coreService.request<SupportAgent>({
     method: 'PATCH',
@@ -855,13 +608,6 @@ export async function updateAgentStatus(agentId: string, companyId: string, stat
 }
 
 export async function getAgentSkillMatrix(companyId: string): Promise<AgentSkillMatrix[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      { id: '1', agentId: 'agent-1', skillCategory: 'Technical', skillName: 'Networking', proficiencyLevel: 4, companyId },
-      { id: '2', agentId: 'agent-1', skillCategory: 'Technical', skillName: 'Database', proficiencyLevel: 3, companyId },
-      { id: '3', agentId: 'agent-2', skillCategory: 'Technical', skillName: 'Cloud Services', proficiencyLevel: 5, companyId },
-    ];
-  }
 
   return coreService.request<AgentSkillMatrix[]>({
     method: 'GET',
@@ -871,17 +617,6 @@ export async function getAgentSkillMatrix(companyId: string): Promise<AgentSkill
 }
 
 export async function getTeamPerformance(companyId: string, dateFrom?: Date, dateTo?: Date): Promise<TeamPerformance[]> {
-  if (USE_MOCK_DATA) {
-    return mockAgents.map(a => ({
-      agentId: a.id,
-      agentName: a.name,
-      totalTickets: 45,
-      resolvedTickets: 38,
-      openTickets: 7,
-      avgResolutionTime: 120,
-      slaCompliance: 92,
-    }));
-  }
 
   return coreService.request<TeamPerformance[]>({
     method: 'GET',
@@ -891,21 +626,6 @@ export async function getTeamPerformance(companyId: string, dateFrom?: Date, dat
 }
 
 export async function getWorkloadDistribution(companyId: string): Promise<WorkloadDistribution[]> {
-  if (USE_MOCK_DATA) {
-    return mockAgents.map(a => ({
-      id: `wl-${a.id}`,
-      agentId: a.id,
-      agent: a,
-      date: new Date(),
-      totalTickets: a.currentTickets,
-      openTickets: a.currentTickets,
-      resolvedTickets: 0,
-      avgHandleTime: 25,
-      utilizationRate: (a.currentTickets / a.maxTickets) * 100,
-      companyId,
-      calculatedAt: new Date(),
-    }));
-  }
 
   return coreService.request<WorkloadDistribution[]>({
     method: 'GET',
@@ -919,9 +639,6 @@ export async function getWorkloadDistribution(companyId: string): Promise<Worklo
 // ============================================================================
 
 export async function getSLAPolicies(companyId: string): Promise<SLAPolicy[]> {
-  if (USE_MOCK_DATA) {
-    return mockSLAPolicies;
-  }
 
   return coreService.request<SLAPolicy[]>({
     method: 'GET',
@@ -931,16 +648,6 @@ export async function getSLAPolicies(companyId: string): Promise<SLAPolicy[]> {
 }
 
 export async function createSLAPolicy(data: Omit<SLAPolicy, 'id' | 'createdAt' | 'updatedAt'>): Promise<SLAPolicy> {
-  if (USE_MOCK_DATA) {
-    const newPolicy: SLAPolicy = {
-      ...data,
-      id: `sla-${Date.now()}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    mockSLAPolicies.push(newPolicy);
-    return newPolicy;
-  }
 
   return coreService.request<SLAPolicy>({
     method: 'POST',
@@ -956,9 +663,6 @@ export async function getSLABreaches(params: {
   dateFrom?: Date;
   dateTo?: Date;
 }): Promise<SLABreach[]> {
-  if (USE_MOCK_DATA) {
-    return [];
-  }
 
   return coreService.request<SLABreach[]>({
     method: 'GET',
@@ -972,15 +676,6 @@ export async function getSLABreaches(params: {
 }
 
 export async function getSLADashboard(companyId: string): Promise<SLADashboard> {
-  if (USE_MOCK_DATA) {
-    return {
-      activePolicies: mockSLAPolicies.filter(p => p.isActive).length,
-      breachesLast30Days: 5,
-      complianceRate: 94,
-      totalTickets: mockTickets.length,
-      breachedTickets: 1,
-    };
-  }
 
   return coreService.request<SLADashboard>({
     method: 'GET',
@@ -1002,26 +697,6 @@ export async function getITAssets(params: {
   page?: number;
   limit?: number;
 }): Promise<{ assets: ITAsset[]; total: number; page: number; limit: number; totalPages: number }> {
-  if (USE_MOCK_DATA) {
-    let filtered = [...mockITAssets];
-    if (params.assetType) filtered = filtered.filter(a => a.assetType === params.assetType);
-    if (params.status) filtered = filtered.filter(a => a.status === params.status);
-    if (params.search) {
-      const search = params.search.toLowerCase();
-      filtered = filtered.filter(a =>
-        a.assetTag.toLowerCase().includes(search) ||
-        a.name.toLowerCase().includes(search) ||
-        a.serialNumber?.toLowerCase().includes(search)
-      );
-    }
-    return {
-      assets: filtered,
-      total: filtered.length,
-      page: params.page || 1,
-      limit: params.limit || 20,
-      totalPages: 1,
-    };
-  }
 
   return coreService.request<{ assets: ITAsset[]; total: number; page: number; limit: number; totalPages: number }>({
     method: 'GET',
@@ -1031,9 +706,6 @@ export async function getITAssets(params: {
 }
 
 export async function getITAssetById(id: string, companyId: string): Promise<ITAsset | null> {
-  if (USE_MOCK_DATA) {
-    return mockITAssets.find(a => a.id === id) || null;
-  }
 
   return coreService.request<ITAsset>({
     method: 'GET',
@@ -1043,16 +715,6 @@ export async function getITAssetById(id: string, companyId: string): Promise<ITA
 }
 
 export async function createITAsset(data: Omit<ITAsset, 'id' | 'createdAt' | 'updatedAt' | 'maintenanceRecords' | 'depreciation' | 'relatedTickets'>): Promise<ITAsset> {
-  if (USE_MOCK_DATA) {
-    const newAsset: ITAsset = {
-      ...data,
-      id: `asset-${Date.now()}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    mockITAssets.push(newAsset);
-    return newAsset;
-  }
 
   return coreService.request<ITAsset>({
     method: 'POST',
@@ -1062,12 +724,6 @@ export async function createITAsset(data: Omit<ITAsset, 'id' | 'createdAt' | 'up
 }
 
 export async function updateITAsset(id: string, companyId: string, data: Partial<ITAsset>): Promise<ITAsset> {
-  if (USE_MOCK_DATA) {
-    const asset = mockITAssets.find(a => a.id === id);
-    if (!asset) throw new Error('Asset not found');
-    Object.assign(asset, data, { updatedAt: new Date() });
-    return asset;
-  }
 
   return coreService.request<ITAsset>({
     method: 'PUT',
@@ -1083,26 +739,6 @@ export async function getSoftwareLicenses(params: {
   licenseType?: string;
   search?: string;
 }): Promise<SoftwareLicense[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'lic-1',
-        softwareName: 'Microsoft 365',
-        vendor: 'Microsoft',
-        licenseType: 'subscription',
-        totalSeats: 100,
-        usedSeats: 85,
-        purchaseDate: new Date('2023-01-01'),
-        expiryDate: new Date('2024-12-31'),
-        cost: 12000,
-        renewalCost: 13200,
-        status: 'active',
-        companyId: params.companyId,
-        createdAt: new Date('2023-01-01'),
-        updatedAt: new Date('2024-01-15'),
-      },
-    ];
-  }
 
   return coreService.request<SoftwareLicense[]>({
     method: 'GET',
@@ -1112,23 +748,6 @@ export async function getSoftwareLicenses(params: {
 }
 
 export async function getAssetDepreciation(companyId: string): Promise<AssetDepreciation[]> {
-  if (USE_MOCK_DATA) {
-    return mockITAssets
-      .filter(a => a.purchaseCost)
-      .map(a => ({
-        id: `dep-${a.id}`,
-        assetId: a.id,
-        asset: a,
-        depreciationMethod: 'straight_line' as const,
-        usefulLifeYears: 5,
-        salvageValue: (a.purchaseCost || 0) * 0.1,
-        currentValue: (a.purchaseCost || 0) * 0.7,
-        depreciationPerYear: ((a.purchaseCost || 0) * 0.9) / 5,
-        accumulatedDepreciation: (a.purchaseCost || 0) * 0.3,
-        companyId,
-        calculatedAt: new Date(),
-      }));
-  }
 
   return coreService.request<AssetDepreciation[]>({
     method: 'GET',
@@ -1142,25 +761,6 @@ export async function getAssetDepreciation(companyId: string): Promise<AssetDepr
 // ============================================================================
 
 export async function getAutomationRules(companyId: string): Promise<SupportAutomationRule[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'rule-1',
-        name: 'Auto-assign high priority tickets',
-        description: 'Automatically assigns high priority tickets to available senior agents',
-        triggerType: 'ticket_created',
-        triggerConditions: { priority: 'high' },
-        actions: { assignToTeam: 'senior-team' },
-        priority: 100,
-        isActive: true,
-        executionCount: 245,
-        lastExecutedAt: new Date(),
-        companyId,
-        createdAt: new Date('2023-06-01'),
-        updatedAt: new Date('2024-01-10'),
-      },
-    ];
-  }
 
   return coreService.request<SupportAutomationRule[]>({
     method: 'GET',
@@ -1170,15 +770,6 @@ export async function getAutomationRules(companyId: string): Promise<SupportAuto
 }
 
 export async function createAutomationRule(data: Omit<SupportAutomationRule, 'id' | 'executionCount' | 'lastExecutedAt' | 'createdAt' | 'updatedAt'>): Promise<SupportAutomationRule> {
-  if (USE_MOCK_DATA) {
-    return {
-      ...data,
-      id: `rule-${Date.now()}`,
-      executionCount: 0,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-  }
 
   return coreService.request<SupportAutomationRule>({
     method: 'POST',
@@ -1188,22 +779,6 @@ export async function createAutomationRule(data: Omit<SupportAutomationRule, 'id
 }
 
 export async function getEscalationRules(companyId: string): Promise<EscalationRule[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'esc-1',
-        name: 'Critical ticket escalation',
-        priority: 'critical',
-        triggerMinutes: 15,
-        escalationType: 'notify',
-        escalateTo: 'manager',
-        notifyChannels: ['email', 'slack'],
-        isActive: true,
-        companyId,
-        createdAt: new Date('2023-01-01'),
-      },
-    ];
-  }
 
   return coreService.request<EscalationRule[]>({
     method: 'GET',
@@ -1213,35 +788,6 @@ export async function getEscalationRules(companyId: string): Promise<EscalationR
 }
 
 export async function getCannedResponses(companyId: string, category?: string): Promise<CannedResponse[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'cr-1',
-        title: 'Welcome greeting',
-        content: 'Hello {{customer_name}}, thank you for contacting support. How can I help you today?',
-        category: 'greeting',
-        shortcut: '/greet',
-        variables: ['customer_name'],
-        usageCount: 520,
-        isActive: true,
-        companyId,
-        createdAt: new Date('2023-01-01'),
-        updatedAt: new Date('2024-01-10'),
-      },
-      {
-        id: 'cr-2',
-        title: 'Ticket acknowledgment',
-        content: 'Thank you for your patience. We have received your request and our team is working on it.',
-        category: 'acknowledgment',
-        shortcut: '/ack',
-        usageCount: 380,
-        isActive: true,
-        companyId,
-        createdAt: new Date('2023-01-01'),
-        updatedAt: new Date('2024-01-05'),
-      },
-    ];
-  }
 
   return coreService.request<CannedResponse[]>({
     method: 'GET',
@@ -1255,26 +801,6 @@ export async function getCannedResponses(companyId: string, category?: string): 
 // ============================================================================
 
 export async function getKnownErrors(companyId: string): Promise<KnownError[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'ke-1',
-        errorId: 'KE-001',
-        title: 'Login timeout on slow networks',
-        description: 'Users experience timeout errors when logging in on slow network connections',
-        symptom: 'Login page shows timeout error after 30 seconds',
-        rootCause: 'Server-side timeout is set too low for slow connections',
-        workaround: 'Retry login or use mobile data',
-        permanentFix: 'Increase server timeout and add retry logic',
-        affectedSystems: ['Authentication', 'Login Portal'],
-        severity: 'medium',
-        status: 'active',
-        companyId,
-        createdAt: new Date('2023-10-15'),
-        updatedAt: new Date('2024-01-10'),
-      },
-    ];
-  }
 
   return coreService.request<KnownError[]>({
     method: 'GET',
@@ -1284,9 +810,6 @@ export async function getKnownErrors(companyId: string): Promise<KnownError[]> {
 }
 
 export async function getRootCauseAnalyses(companyId: string, problemId?: string): Promise<RootCauseAnalysis[]> {
-  if (USE_MOCK_DATA) {
-    return [];
-  }
 
   return coreService.request<RootCauseAnalysis[]>({
     method: 'GET',
@@ -1307,15 +830,6 @@ export async function getOmnichannelConversations(params: {
   page?: number;
   limit?: number;
 }): Promise<{ conversations: OmnichannelConversation[]; total: number; page: number; limit: number; totalPages: number }> {
-  if (USE_MOCK_DATA) {
-    return {
-      conversations: [],
-      total: 0,
-      page: params.page || 1,
-      limit: params.limit || 20,
-      totalPages: 0,
-    };
-  }
 
   return coreService.request<{ conversations: OmnichannelConversation[]; total: number; page: number; limit: number; totalPages: number }>({
     method: 'GET',
@@ -1325,9 +839,6 @@ export async function getOmnichannelConversations(params: {
 }
 
 export async function getConversationMessages(conversationId: string, companyId: string): Promise<OmnichannelMessage[]> {
-  if (USE_MOCK_DATA) {
-    return [];
-  }
 
   return coreService.request<OmnichannelMessage[]>({
     method: 'GET',
@@ -1342,20 +853,6 @@ export async function sendOmnichannelMessage(conversationId: string, companyId: 
   senderId: string;
   senderName: string;
 }): Promise<OmnichannelMessage> {
-  if (USE_MOCK_DATA) {
-    return {
-      id: `msg-${Date.now()}`,
-      conversationId,
-      channel: 'chat',
-      content: data.content,
-      senderType: data.senderType as OmnichannelMessage['senderType'],
-      senderId: data.senderId,
-      senderName: data.senderName,
-      isRead: false,
-      companyId,
-      createdAt: new Date(),
-    };
-  }
 
   return coreService.request<OmnichannelMessage>({
     method: 'POST',
@@ -1370,27 +867,6 @@ export async function sendOmnichannelMessage(conversationId: string, companyId: 
 // ============================================================================
 
 export async function getCSATSurveys(companyId: string): Promise<CSATSurvey[]> {
-  if (USE_MOCK_DATA) {
-    return [
-      {
-        id: 'survey-1',
-        name: 'Post-Resolution Survey',
-        triggerEvent: 'ticket_resolved',
-        questions: [
-          { type: 'rating', question: 'How satisfied were you with our support?' },
-          { type: 'nps', question: 'How likely are you to recommend us?' },
-          { type: 'text', question: 'Any additional feedback?' },
-        ],
-        thankYouMessage: 'Thank you for your feedback!',
-        isActive: true,
-        responseCount: 156,
-        avgRating: 4.3,
-        companyId,
-        createdAt: new Date('2023-01-01'),
-        updatedAt: new Date('2024-01-15'),
-      },
-    ];
-  }
 
   return coreService.request<CSATSurvey[]>({
     method: 'GET',
@@ -1406,9 +882,6 @@ export async function getCSATResponses(params: {
   dateFrom?: Date;
   dateTo?: Date;
 }): Promise<CSATResponse[]> {
-  if (USE_MOCK_DATA) {
-    return [];
-  }
 
   return coreService.request<CSATResponse[]>({
     method: 'GET',
@@ -1422,16 +895,6 @@ export async function getCSATResponses(params: {
 }
 
 export async function getCSATAnalytics(companyId: string, dateFrom?: Date, dateTo?: Date): Promise<CSATAnalytics> {
-  if (USE_MOCK_DATA) {
-    return {
-      totalResponses: 156,
-      avgRating: 4.3,
-      npsScore: 42,
-      promoters: 68,
-      passives: 52,
-      detractors: 36,
-    };
-  }
 
   return coreService.request<CSATAnalytics>({
     method: 'GET',
@@ -1445,9 +908,6 @@ export async function getCSATAnalytics(companyId: string, dateFrom?: Date, dateT
 // ============================================================================
 
 export async function getSupportDashboard(companyId: string): Promise<SupportDashboard> {
-  if (USE_MOCK_DATA) {
-    return mockDashboard;
-  }
 
   return coreService.request<SupportDashboard>({
     method: 'GET',
@@ -1457,23 +917,6 @@ export async function getSupportDashboard(companyId: string): Promise<SupportDas
 }
 
 export async function getAnalyticsSnapshot(companyId: string, period: string): Promise<SupportAnalyticsSnapshot | null> {
-  if (USE_MOCK_DATA) {
-    return {
-      id: 'snapshot-1',
-      snapshotDate: new Date(),
-      period: period as SupportAnalyticsSnapshot['period'],
-      totalTickets: 450,
-      resolvedTickets: 380,
-      avgResponseTime: 18,
-      avgResolutionTime: 180,
-      slaComplianceRate: 94,
-      csatScore: 4.3,
-      ticketsByChannel: { email: 200, chat: 150, phone: 60, portal: 40 },
-      ticketsByPriority: { low: 100, medium: 250, high: 80, critical: 20 },
-      ticketsByCategory: { technical: 200, billing: 100, general: 150 },
-      companyId,
-    };
-  }
 
   return coreService.request<SupportAnalyticsSnapshot>({
     method: 'GET',
@@ -1487,22 +930,6 @@ export async function getAnalyticsSnapshot(companyId: string, period: string): P
 // ============================================================================
 
 export async function getSupportSettings(companyId: string): Promise<SupportModuleSettings> {
-  if (USE_MOCK_DATA) {
-    return {
-      id: 'settings-1',
-      defaultTicketPriority: 'medium',
-      autoAssignEnabled: true,
-      slaTrackingEnabled: true,
-      csatEnabled: true,
-      businessHoursStart: '09:00',
-      businessHoursEnd: '18:00',
-      businessDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-      ticketNumberPrefix: 'TKT',
-      allowCustomerPortal: true,
-      emailNotificationsEnabled: true,
-      companyId,
-    };
-  }
 
   return coreService.request<SupportModuleSettings>({
     method: 'GET',
@@ -1512,22 +939,6 @@ export async function getSupportSettings(companyId: string): Promise<SupportModu
 }
 
 export async function updateSupportSettings(companyId: string, data: Partial<SupportModuleSettings>): Promise<SupportModuleSettings> {
-  if (USE_MOCK_DATA) {
-    return {
-      id: 'settings-1',
-      defaultTicketPriority: data.defaultTicketPriority || 'medium',
-      autoAssignEnabled: data.autoAssignEnabled ?? true,
-      slaTrackingEnabled: data.slaTrackingEnabled ?? true,
-      csatEnabled: data.csatEnabled ?? true,
-      businessHoursStart: data.businessHoursStart || '09:00',
-      businessHoursEnd: data.businessHoursEnd || '18:00',
-      businessDays: data.businessDays || ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
-      ticketNumberPrefix: data.ticketNumberPrefix || 'TKT',
-      allowCustomerPortal: data.allowCustomerPortal ?? true,
-      emailNotificationsEnabled: data.emailNotificationsEnabled ?? true,
-      companyId,
-    };
-  }
 
   return coreService.request<SupportModuleSettings>({
     method: 'PUT',

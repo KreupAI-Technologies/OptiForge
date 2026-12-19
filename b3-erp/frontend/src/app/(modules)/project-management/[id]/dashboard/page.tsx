@@ -88,6 +88,7 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
   const [resources, setResources] = useState<ProjectResource[]>([])
   const [budgets, setBudgets] = useState<ProjectBudget[]>([])
   const [metrics, setMetrics] = useState<ProjectMetrics | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [milestones, setMilestones] = useState<Milestone[]>([])
   const [criticalTasks, setCriticalTasks] = useState<CriticalTask[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -142,160 +143,75 @@ export default function ProjectDashboardPage({ params: paramsPromise }: { params
         timelineStatus = 'at_risk'
       }
 
+      const allocated = totalBudgetAllocated || Number(projectData.budgetAllocated) || 0
+      const spent = totalBudgetSpent || Number(projectData.budgetSpent) || 0
       setMetrics({
         progress: projectData.progress || 0,
         tasks: {
-          total: tasksData.length || 45,
-          completed: completedTasks || 28,
-          inProgress: inProgressTasks || 12,
-          blocked: blockedTasks || 5,
+          total: tasksData.length,
+          completed: completedTasks,
+          inProgress: inProgressTasks,
+          blocked: blockedTasks,
         },
         budget: {
-          allocated: totalBudgetAllocated || projectData.budgetAllocated || 150000,
-          spent: totalBudgetSpent || projectData.budgetSpent || 95000,
-          variance: (totalBudgetAllocated || projectData.budgetAllocated || 150000) - (totalBudgetSpent || projectData.budgetSpent || 95000) - (totalBudgetAllocated || projectData.budgetAllocated || 150000),
+          allocated,
+          spent,
+          variance: allocated - spent,
         },
         resources: {
-          count: resourcesData.length || 8,
+          count: resourcesData.length,
           utilization: resourcesData.length > 0
             ? Math.round(resourcesData.reduce((sum: number, r: any) => sum + (r.allocationPercentage || 0), 0) / resourcesData.length)
-            : 92,
+            : 0,
         },
         timeline: {
-          startDate: projectData.startDate || '2024-11-01',
-          endDate: projectData.endDate || '2025-02-28',
-          daysRemaining: daysRemaining || 85,
+          startDate: projectData.startDate || '',
+          endDate: projectData.endDate || '',
+          daysRemaining: projectData.endDate ? daysRemaining : 0,
           status: timelineStatus,
         },
       })
 
-      // Map milestones from service
-      if (milestonesData && milestonesData.length > 0) {
-        const mappedMilestones: Milestone[] = milestonesData.map((m: any) => ({
+      setMilestones(
+        (milestonesData ?? []).map((m: any) => ({
           id: m.id,
           name: m.name,
-          date: m.dueDate || new Date().toISOString().split('T')[0],
+          date: m.dueDate || '',
           status: m.status === 'Completed' ? 'completed' : m.status === 'Missed' ? 'missed' : 'upcoming',
-        }))
-        setMilestones(mappedMilestones)
-      } else {
-        // Fallback milestones
-        setMilestones([
-          { id: '1', name: 'Design Approval', date: '2024-11-15', status: 'completed' },
-          { id: '2', name: 'Prototype Review', date: '2024-12-10', status: 'upcoming' },
-          { id: '3', name: 'Production Start', date: '2025-01-05', status: 'upcoming' },
-          { id: '4', name: 'Final Delivery', date: '2025-02-28', status: 'upcoming' },
-        ])
-      }
+        })),
+      )
 
-      // Map critical tasks from fetched tasks (high priority or blocked)
-      const criticalTasksData = tasksData
-        .filter(t => t.priority === 'High' || t.priority === 'critical' || t.status === 'Blocked' || t.status === 'blocked')
-        .slice(0, 5)
-        .map((t: ProjectTask) => ({
-          id: t.id,
-          name: t.name,
-          assignee: t.assignedTo?.[0] || 'Unassigned',
-          dueDate: t.endDate || new Date().toISOString().split('T')[0],
-          status: t.status.toLowerCase().replace(' ', '_'),
-          priority: t.priority === 'High' ? 'critical' : 'high',
-        }))
-
-      if (criticalTasksData.length > 0) {
-        setCriticalTasks(criticalTasksData)
-      } else {
-        // Fallback critical tasks
-        setCriticalTasks([
-          {
-            id: '1',
-            name: 'Finalize CAD Models',
-            assignee: 'John Doe',
-            dueDate: '2024-12-05',
-            status: 'in_progress',
-            priority: 'critical',
-          },
-          {
-            id: '2',
-            name: 'Material Procurement',
-            assignee: 'Jane Smith',
-            dueDate: '2024-12-08',
-            status: 'blocked',
-            priority: 'high',
-          },
-          {
-            id: '3',
-            name: 'Safety Inspection',
-            assignee: 'Bob Johnson',
-            dueDate: '2024-12-12',
-            status: 'not_started',
-            priority: 'high',
-          },
-        ])
-      }
+      // Critical tasks: high priority or blocked
+      setCriticalTasks(
+        tasksData
+          .filter(t => t.priority === 'High' || t.priority === 'critical' || t.status === 'Blocked' || t.status === 'blocked')
+          .slice(0, 5)
+          .map((t: ProjectTask) => ({
+            id: t.id,
+            name: t.name,
+            assignee: t.assignedTo?.[0] || 'Unassigned',
+            dueDate: t.endDate || '',
+            status: t.status.toLowerCase().replace(' ', '_'),
+            priority: t.priority === 'High' ? 'critical' : 'high',
+          })),
+      )
     } catch (error) {
       console.error('Error fetching project data:', error)
-      // Fallback to mock data on error
-      setMetrics({
-        progress: 65,
-        tasks: {
-          total: 45,
-          completed: 28,
-          inProgress: 12,
-          blocked: 5,
-        },
-        budget: {
-          allocated: 150000,
-          spent: 95000,
-          variance: -2000,
-        },
-        resources: {
-          count: 8,
-          utilization: 92,
-        },
-        timeline: {
-          startDate: '2024-11-01',
-          endDate: '2025-02-28',
-          daysRemaining: 85,
-          status: 'on_track',
-        },
-      })
-
-      setMilestones([
-        { id: '1', name: 'Design Approval', date: '2024-11-15', status: 'completed' },
-        { id: '2', name: 'Prototype Review', date: '2024-12-10', status: 'upcoming' },
-        { id: '3', name: 'Production Start', date: '2025-01-05', status: 'upcoming' },
-        { id: '4', name: 'Final Delivery', date: '2025-02-28', status: 'upcoming' },
-      ])
-
-      setCriticalTasks([
-        {
-          id: '1',
-          name: 'Finalize CAD Models',
-          assignee: 'John Doe',
-          dueDate: '2024-12-05',
-          status: 'in_progress',
-          priority: 'critical',
-        },
-        {
-          id: '2',
-          name: 'Material Procurement',
-          assignee: 'Jane Smith',
-          dueDate: '2024-12-08',
-          status: 'blocked',
-          priority: 'high',
-        },
-        {
-          id: '3',
-          name: 'Safety Inspection',
-          assignee: 'Bob Johnson',
-          dueDate: '2024-12-12',
-          status: 'not_started',
-          priority: 'high',
-        },
-      ])
+      setLoadError(error instanceof Error ? error.message : 'Could not load this project.')
     } finally {
       setIsLoading(false)
     }
+  }
+
+  if (loadError && !isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center space-y-2">
+          <p className="text-red-600">{loadError}</p>
+          <button onClick={() => { setLoadError(null); fetchProjectData() }} className="px-4 py-2 border rounded-lg text-sm">Retry</button>
+        </div>
+      </div>
+    )
   }
 
   if (isLoading || !metrics) {

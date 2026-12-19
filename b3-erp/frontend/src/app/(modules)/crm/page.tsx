@@ -13,9 +13,10 @@ import {
   ArrowUpRight
 } from 'lucide-react'
 import { KPICard, CardSkeleton } from '@/components/ui'
-import { LeadService, Lead as ServiceLead, MOCK_LEADS } from '@/services/lead.service'
+import { LeadService, Lead as ServiceLead } from '@/services/lead.service'
 import { OpportunityService, Opportunity as ServiceOpportunity } from '@/services/opportunity.service'
-import { ContactService, MOCK_CONTACTS } from '@/services/contact.service'
+import { ContactService } from '@/services/contact.service'
+import { crmService } from '@/services/crm.service'
 
 interface CRMStats {
   totalLeads: number
@@ -82,11 +83,23 @@ export default function CRMDashboard() {
         setError(null)
 
         // Fetch data from all services in parallel
-        const [leads, opportunities, contacts] = await Promise.all([
+        const [leads, opportunities, contacts, activities] = await Promise.all([
           LeadService.getAllLeads(),
           OpportunityService.getAllOpportunities(),
-          ContactService.getAllContacts()
+          ContactService.getAllContacts(),
+          crmService.activityRecords.getAll(),
         ])
+        const now = new Date()
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+        const interactionsThisMonth = activities.filter(
+          (a) => new Date(a.completedAt || a.createdAt).getTime() >= monthStart,
+        ).length
+        const meetingsScheduled = activities.filter(
+          (a) =>
+            a.type?.toLowerCase() === 'meeting' &&
+            !a.completedAt &&
+            new Date(a.scheduledAt || a.dueDate || 0).getTime() >= now.getTime(),
+        ).length
 
         // Transform leads for dashboard display
         const transformedLeads: Lead[] = leads.slice(0, 4).map(lead => ({
@@ -144,8 +157,8 @@ export default function CRMDashboard() {
           opportunityValue: totalOppValue,
           conversionRate: parseFloat(conversionRate.toFixed(1)),
           avgDealSize: Math.round(avgDealSize),
-          interactionsThisMonth: Math.floor(Math.random() * 500) + 100, // Mock value
-          meetingsScheduled: Math.floor(Math.random() * 30) + 10 // Mock value
+          interactionsThisMonth,
+          meetingsScheduled
         })
 
         setRecentLeads(transformedLeads)
@@ -154,35 +167,6 @@ export default function CRMDashboard() {
         console.error('Failed to fetch dashboard data:', err)
         setError(err instanceof Error ? err : new Error('Failed to fetch dashboard data'))
 
-        // Fallback to mock data
-        const fallbackLeads: Lead[] = MOCK_LEADS.slice(0, 4).map(lead => ({
-          id: lead.id,
-          name: lead.name,
-          company: lead.company,
-          email: lead.email,
-          phone: lead.phone,
-          status: lead.status,
-          source: lead.source,
-          value: lead.value,
-          lastContact: lead.lastContact,
-          assignedTo: lead.assignedTo
-        }))
-
-        setStats({
-          totalLeads: MOCK_LEADS.length,
-          activeLeads: MOCK_LEADS.filter(l => !['won', 'lost'].includes(l.status)).length,
-          convertedLeads: MOCK_LEADS.filter(l => l.status === 'won').length,
-          totalCustomers: MOCK_CONTACTS.length,
-          activeOpportunities: 0,
-          opportunityValue: 0,
-          conversionRate: 20,
-          avgDealSize: 350000,
-          interactionsThisMonth: 150,
-          meetingsScheduled: 12
-        })
-
-        setRecentLeads(fallbackLeads)
-        setTopOpportunities([])
       } finally {
         setIsLoading(false)
       }

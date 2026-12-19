@@ -1,8 +1,6 @@
 // IT Admin Management Service
 // Provides comprehensive IT administration functionality
 
-const USE_MOCK_DATA = false;
-
 // ============================================
 // INTERFACES
 // ============================================
@@ -553,250 +551,6 @@ export interface AdminDashboard {
 }
 
 // ============================================
-// MOCK DATA
-// ============================================
-
-const mockUserGroups: UserGroup[] = [
-  {
-    id: '1',
-    groupCode: 'GRP-001',
-    groupName: 'Administrators',
-    description: 'System administrators with full access',
-    groupType: 'security',
-    isActive: true,
-    memberCount: 5,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-15T00:00:00Z',
-  },
-  {
-    id: '2',
-    groupCode: 'GRP-002',
-    groupName: 'Finance Team',
-    description: 'Finance department users',
-    groupType: 'department',
-    isActive: true,
-    memberCount: 12,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-10T00:00:00Z',
-  },
-  {
-    id: '3',
-    groupCode: 'GRP-003',
-    groupName: 'HR Team',
-    description: 'Human resources department',
-    groupType: 'department',
-    isActive: true,
-    memberCount: 8,
-    createdAt: '2024-01-02T00:00:00Z',
-    updatedAt: '2024-01-12T00:00:00Z',
-  },
-];
-
-const mockPasswordPolicies: PasswordPolicy[] = [
-  {
-    id: '1',
-    policyCode: 'PWD-001',
-    policyName: 'Standard Policy',
-    description: 'Default password policy for all users',
-    minLength: 8,
-    maxLength: 128,
-    requireUppercase: true,
-    requireLowercase: true,
-    requireNumbers: true,
-    requireSpecialChars: true,
-    expiryDays: 90,
-    lockoutThreshold: 5,
-    lockoutDurationMinutes: 30,
-    mfaRequired: false,
-    isDefault: true,
-    isActive: true,
-  },
-  {
-    id: '2',
-    policyCode: 'PWD-002',
-    policyName: 'Admin Policy',
-    description: 'Strict password policy for administrators',
-    minLength: 12,
-    maxLength: 128,
-    requireUppercase: true,
-    requireLowercase: true,
-    requireNumbers: true,
-    requireSpecialChars: true,
-    expiryDays: 60,
-    lockoutThreshold: 3,
-    lockoutDurationMinutes: 60,
-    mfaRequired: true,
-    isDefault: false,
-    isActive: true,
-  },
-];
-
-const mockSecurityAlerts: SecurityAlert[] = [
-  {
-    id: '1',
-    alertCode: 'ALT-001',
-    alertType: 'login_failure',
-    severity: 'medium',
-    title: 'Multiple failed login attempts',
-    description: 'User john.doe failed to login 5 times from IP 192.168.1.100',
-    userId: 'user-1',
-    userName: 'John Doe',
-    ipAddress: '192.168.1.100',
-    status: 'new',
-    createdAt: '2024-01-15T10:30:00Z',
-  },
-  {
-    id: '2',
-    alertCode: 'ALT-002',
-    alertType: 'suspicious_activity',
-    severity: 'high',
-    title: 'Unusual access pattern detected',
-    description: 'User accessed system from multiple locations in short time',
-    userId: 'user-2',
-    userName: 'Jane Smith',
-    status: 'investigating',
-    acknowledgedBy: 'Admin User',
-    acknowledgedAt: '2024-01-15T11:00:00Z',
-    createdAt: '2024-01-15T09:00:00Z',
-  },
-];
-
-const mockAuditLogs: AuditLog[] = [
-  {
-    id: '1',
-    logCode: 'AUD-001',
-    action: 'create',
-    module: 'users',
-    resourceType: 'User',
-    resourceId: 'user-5',
-    resourceName: 'New Employee',
-    userId: 'admin-1',
-    userName: 'Admin User',
-    ipAddress: '192.168.1.50',
-    changedFields: ['email', 'name', 'role'],
-    status: 'success',
-    createdAt: '2024-01-15T14:30:00Z',
-  },
-  {
-    id: '2',
-    logCode: 'AUD-002',
-    action: 'update',
-    module: 'settings',
-    resourceType: 'SystemSetting',
-    resourceId: 'setting-1',
-    resourceName: 'Email Configuration',
-    userId: 'admin-1',
-    userName: 'Admin User',
-    ipAddress: '192.168.1.50',
-    oldValues: { smtpHost: 'old.smtp.com' },
-    newValues: { smtpHost: 'new.smtp.com' },
-    changedFields: ['smtpHost'],
-    status: 'success',
-    createdAt: '2024-01-15T13:00:00Z',
-  },
-];
-
-const mockScheduledJobs: ScheduledJob[] = [
-  {
-    id: '1',
-    jobCode: 'JOB-001',
-    jobName: 'Daily Database Backup',
-    description: 'Automated daily backup of all databases',
-    jobType: 'backup',
-    schedule: '0 2 * * *',
-    timezone: 'UTC',
-    isActive: true,
-    nextRunAt: '2024-01-16T02:00:00Z',
-    lastRunAt: '2024-01-15T02:00:00Z',
-    lastRunStatus: 'success',
-    lastRunDuration: 1800,
-    retryOnFailure: true,
-    maxRetries: 3,
-    notifyOnFailure: true,
-    notifyEmails: ['admin@company.com'],
-  },
-  {
-    id: '2',
-    jobCode: 'JOB-002',
-    jobName: 'Weekly Report Generation',
-    description: 'Generate and email weekly summary reports',
-    jobType: 'report',
-    schedule: '0 6 * * 1',
-    timezone: 'UTC',
-    isActive: true,
-    nextRunAt: '2024-01-22T06:00:00Z',
-    lastRunAt: '2024-01-15T06:00:00Z',
-    lastRunStatus: 'success',
-    lastRunDuration: 600,
-    retryOnFailure: true,
-    maxRetries: 2,
-    notifyOnFailure: true,
-    notifyEmails: ['reports@company.com'],
-  },
-];
-
-const mockSystemHealth: SystemHealthCheck[] = [
-  {
-    id: '1',
-    checkCode: 'HC-001',
-    checkType: 'database',
-    serviceName: 'PostgreSQL',
-    status: 'healthy',
-    responseTime: 15,
-    checkedAt: '2024-01-15T15:00:00Z',
-  },
-  {
-    id: '2',
-    checkCode: 'HC-002',
-    checkType: 'api',
-    serviceName: 'REST API',
-    endpoint: '/health',
-    status: 'healthy',
-    responseTime: 45,
-    checkedAt: '2024-01-15T15:00:00Z',
-  },
-  {
-    id: '3',
-    checkCode: 'HC-003',
-    checkType: 'cache',
-    serviceName: 'Redis',
-    status: 'healthy',
-    responseTime: 5,
-    checkedAt: '2024-01-15T15:00:00Z',
-  },
-];
-
-const mockBrandingSettings: BrandingSettings = {
-  id: '1',
-  logoUrl: '/images/logo.png',
-  primaryColor: '#0066CC',
-  secondaryColor: '#6B7280',
-  accentColor: '#10B981',
-  fontFamily: 'Inter',
-  borderRadius: 'md',
-  sidebarStyle: 'dark',
-  headerStyle: 'light',
-  footerText: 'ManufacturingOS ERP',
-  copyrightText: '2024 KreupAI. All rights reserved.',
-};
-
-const mockAdminDashboard: AdminDashboard = {
-  users: { total: 150, active: 142, inactive: 8 },
-  roles: 12,
-  groups: 15,
-  recentLogins: 85,
-  securityAlerts: 3,
-  activeJobs: 8,
-  systemHealth: [
-    { service: 'Database', status: 'healthy', responseTime: 15 },
-    { service: 'API', status: 'healthy', responseTime: 45 },
-    { service: 'Cache', status: 'healthy', responseTime: 5 },
-    { service: 'Queue', status: 'healthy', responseTime: 20 },
-    { service: 'Storage', status: 'healthy', responseTime: 100 },
-  ],
-};
-
-// ============================================
 // SERVICE CLASS
 // ============================================
 
@@ -806,9 +560,6 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getAdminDashboard(): Promise<AdminDashboard> {
-    if (USE_MOCK_DATA) {
-      return mockAdminDashboard;
-    }
     throw new Error('API not implemented');
   }
 
@@ -817,46 +568,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getUserGroups(params?: { groupType?: string; search?: string }): Promise<UserGroup[]> {
-    if (USE_MOCK_DATA) {
-      let groups = [...mockUserGroups];
-      if (params?.groupType) {
-        groups = groups.filter(g => g.groupType === params.groupType);
-      }
-      if (params?.search) {
-        const search = params.search.toLowerCase();
-        groups = groups.filter(g =>
-          g.groupName.toLowerCase().includes(search) ||
-          g.groupCode.toLowerCase().includes(search)
-        );
-      }
-      return groups;
-    }
     throw new Error('API not implemented');
   }
 
   async getUserGroupById(id: string): Promise<UserGroup | null> {
-    if (USE_MOCK_DATA) {
-      return mockUserGroups.find(g => g.id === id) || null;
-    }
     throw new Error('API not implemented');
   }
 
   async createUserGroup(data: Partial<UserGroup>): Promise<UserGroup> {
-    if (USE_MOCK_DATA) {
-      const newGroup: UserGroup = {
-        id: `grp-${Date.now()}`,
-        groupCode: data.groupCode || `GRP-${Date.now()}`,
-        groupName: data.groupName || 'New Group',
-        description: data.description,
-        groupType: data.groupType || 'standard',
-        isActive: true,
-        memberCount: 0,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      mockUserGroups.push(newGroup);
-      return newGroup;
-    }
     throw new Error('API not implemented');
   }
 
@@ -865,42 +584,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getPasswordPolicies(): Promise<PasswordPolicy[]> {
-    if (USE_MOCK_DATA) {
-      return mockPasswordPolicies;
-    }
     throw new Error('API not implemented');
   }
 
   async getDefaultPasswordPolicy(): Promise<PasswordPolicy | null> {
-    if (USE_MOCK_DATA) {
-      return mockPasswordPolicies.find(p => p.isDefault) || null;
-    }
     throw new Error('API not implemented');
   }
 
   async createPasswordPolicy(data: Partial<PasswordPolicy>): Promise<PasswordPolicy> {
-    if (USE_MOCK_DATA) {
-      const newPolicy: PasswordPolicy = {
-        id: `pwd-${Date.now()}`,
-        policyCode: data.policyCode || `PWD-${Date.now()}`,
-        policyName: data.policyName || 'New Policy',
-        description: data.description,
-        minLength: data.minLength ?? 8,
-        maxLength: data.maxLength ?? 128,
-        requireUppercase: data.requireUppercase ?? true,
-        requireLowercase: data.requireLowercase ?? true,
-        requireNumbers: data.requireNumbers ?? true,
-        requireSpecialChars: data.requireSpecialChars ?? true,
-        expiryDays: data.expiryDays ?? 90,
-        lockoutThreshold: data.lockoutThreshold ?? 5,
-        lockoutDurationMinutes: data.lockoutDurationMinutes ?? 30,
-        mfaRequired: data.mfaRequired ?? false,
-        isDefault: false,
-        isActive: true,
-      };
-      mockPasswordPolicies.push(newPolicy);
-      return newPolicy;
-    }
     throw new Error('API not implemented');
   }
 
@@ -909,23 +600,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getUserSessions(params?: { userId?: string; status?: string }): Promise<{ sessions: UserSession[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { sessions: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
   async revokeSession(sessionId: string, reason?: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      return;
-    }
     throw new Error('API not implemented');
   }
 
   async revokeAllUserSessions(userId: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      return;
-    }
     throw new Error('API not implemented');
   }
 
@@ -934,32 +616,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getIPWhitelist(): Promise<IPWhitelistEntry[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async addIPToWhitelist(data: Partial<IPWhitelistEntry>): Promise<IPWhitelistEntry> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: `ip-${Date.now()}`,
-        ipAddress: data.ipAddress || '0.0.0.0',
-        ipType: data.ipType || 'single',
-        description: data.description,
-        allowedUsers: data.allowedUsers || [],
-        allowedRoles: data.allowedRoles || [],
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async removeIPFromWhitelist(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      return;
-    }
     throw new Error('API not implemented');
   }
 
@@ -968,44 +632,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getSecurityAlerts(params?: { alertType?: string; severity?: string; status?: string }): Promise<{ alerts: SecurityAlert[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let alerts = [...mockSecurityAlerts];
-      if (params?.alertType) {
-        alerts = alerts.filter(a => a.alertType === params.alertType);
-      }
-      if (params?.severity) {
-        alerts = alerts.filter(a => a.severity === params.severity);
-      }
-      if (params?.status) {
-        alerts = alerts.filter(a => a.status === params.status);
-      }
-      return { alerts, total: alerts.length };
-    }
     throw new Error('API not implemented');
   }
 
   async acknowledgeSecurityAlert(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const alert = mockSecurityAlerts.find(a => a.id === id);
-      if (alert) {
-        alert.status = 'investigating';
-        alert.acknowledgedAt = new Date().toISOString();
-      }
-      return;
-    }
     throw new Error('API not implemented');
   }
 
   async resolveSecurityAlert(id: string, resolution: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      const alert = mockSecurityAlerts.find(a => a.id === id);
-      if (alert) {
-        alert.status = 'resolved';
-        alert.resolution = resolution;
-        alert.resolvedAt = new Date().toISOString();
-      }
-      return;
-    }
     throw new Error('API not implemented');
   }
 
@@ -1022,16 +656,6 @@ class AdminManagementServiceClass {
     page?: number;
     limit?: number;
   }): Promise<{ logs: AuditLog[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      let logs = [...mockAuditLogs];
-      if (params?.action) {
-        logs = logs.filter(l => l.action === params.action);
-      }
-      if (params?.module) {
-        logs = logs.filter(l => l.module === params.module);
-      }
-      return { logs, total: logs.length };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1041,9 +665,6 @@ class AdminManagementServiceClass {
     page?: number;
     limit?: number;
   }): Promise<{ history: LoginHistory[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { history: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1053,9 +674,6 @@ class AdminManagementServiceClass {
     page?: number;
     limit?: number;
   }): Promise<{ logs: ChangeLog[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { logs: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1063,9 +681,6 @@ class AdminManagementServiceClass {
     reportType?: string;
     status?: string;
   }): Promise<{ reports: ComplianceReport[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { reports: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1074,54 +689,22 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getDatabaseBackups(params?: { backupType?: string; status?: string }): Promise<{ backups: DatabaseBackup[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { backups: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
   async createDatabaseBackup(data: Partial<DatabaseBackup>): Promise<DatabaseBackup> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: `bkp-${Date.now()}`,
-        backupCode: `BKP-${Date.now()}`,
-        backupName: data.backupName || 'Manual Backup',
-        backupType: data.backupType || 'full',
-        status: 'pending',
-        retentionDays: data.retentionDays || 30,
-        isScheduled: false,
-        createdAt: new Date().toISOString(),
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async getDataExportJobs(status?: string): Promise<DataExportJob[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async createDataExportJob(data: Partial<DataExportJob>): Promise<DataExportJob> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: `exp-${Date.now()}`,
-        jobCode: `EXP-${Date.now()}`,
-        jobName: data.jobName || 'Data Export',
-        exportType: data.exportType || 'selective',
-        status: 'pending',
-        format: data.format || 'csv',
-        entities: data.entities || [],
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async getDataImportJobs(status?: string): Promise<DataImportJob[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
@@ -1130,30 +713,14 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getSystemHealthChecks(params?: { checkType?: string; status?: string }): Promise<SystemHealthCheck[]> {
-    if (USE_MOCK_DATA) {
-      let checks = [...mockSystemHealth];
-      if (params?.checkType) {
-        checks = checks.filter(c => c.checkType === params.checkType);
-      }
-      if (params?.status) {
-        checks = checks.filter(c => c.status === params.status);
-      }
-      return checks;
-    }
     throw new Error('API not implemented');
   }
 
   async getLatestHealthStatus(): Promise<Array<{ service: string; check: SystemHealthCheck | null }>> {
-    if (USE_MOCK_DATA) {
-      return mockSystemHealth.map(h => ({ service: h.checkType, check: h }));
-    }
     throw new Error('API not implemented');
   }
 
   async getPerformanceMetrics(params?: { metricType?: string; dateFrom?: string; dateTo?: string }): Promise<PerformanceMetric[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
@@ -1164,9 +731,6 @@ class AdminManagementServiceClass {
     page?: number;
     limit?: number;
   }): Promise<{ logs: ServerLog[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { logs: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1175,9 +739,6 @@ class AdminManagementServiceClass {
     status?: string;
     severity?: string;
   }): Promise<{ errors: ErrorTracking[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { errors: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
@@ -1186,59 +747,26 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getCustomFields(params?: { entityType?: string }): Promise<CustomField[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async createCustomField(data: Partial<CustomField>): Promise<CustomField> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: `cf-${Date.now()}`,
-        fieldCode: data.fieldCode || `CF-${Date.now()}`,
-        fieldName: data.fieldName || 'custom_field',
-        fieldLabel: data.fieldLabel || 'Custom Field',
-        entityType: data.entityType || 'User',
-        fieldType: data.fieldType || 'text',
-        isRequired: data.isRequired || false,
-        isSearchable: data.isSearchable ?? true,
-        isFilterable: data.isFilterable ?? true,
-        showInList: data.showInList ?? true,
-        showInDetail: data.showInDetail ?? true,
-        displayOrder: data.displayOrder || 0,
-        isActive: true,
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async getWorkflowDefinitions(params?: { entityType?: string }): Promise<WorkflowDefinition[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async getNotificationTemplates(params?: { category?: string; channel?: string }): Promise<NotificationTemplate[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async getBrandingSettings(): Promise<BrandingSettings> {
-    if (USE_MOCK_DATA) {
-      return mockBrandingSettings;
-    }
     throw new Error('API not implemented');
   }
 
   async updateBrandingSettings(data: Partial<BrandingSettings>): Promise<BrandingSettings> {
-    if (USE_MOCK_DATA) {
-      Object.assign(mockBrandingSettings, data);
-      return mockBrandingSettings;
-    }
     throw new Error('API not implemented');
   }
 
@@ -1247,52 +775,18 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getScheduledJobs(params?: { jobType?: string; isActive?: boolean }): Promise<ScheduledJob[]> {
-    if (USE_MOCK_DATA) {
-      let jobs = [...mockScheduledJobs];
-      if (params?.jobType) {
-        jobs = jobs.filter(j => j.jobType === params.jobType);
-      }
-      if (params?.isActive !== undefined) {
-        jobs = jobs.filter(j => j.isActive === params.isActive);
-      }
-      return jobs;
-    }
     throw new Error('API not implemented');
   }
 
   async createScheduledJob(data: Partial<ScheduledJob>): Promise<ScheduledJob> {
-    if (USE_MOCK_DATA) {
-      const newJob: ScheduledJob = {
-        id: `job-${Date.now()}`,
-        jobCode: data.jobCode || `JOB-${Date.now()}`,
-        jobName: data.jobName || 'New Job',
-        description: data.description,
-        jobType: data.jobType || 'custom',
-        schedule: data.schedule || '0 0 * * *',
-        timezone: data.timezone || 'UTC',
-        isActive: true,
-        retryOnFailure: data.retryOnFailure || false,
-        maxRetries: data.maxRetries || 3,
-        notifyOnFailure: data.notifyOnFailure ?? true,
-        notifyEmails: data.notifyEmails || [],
-      };
-      mockScheduledJobs.push(newJob);
-      return newJob;
-    }
     throw new Error('API not implemented');
   }
 
   async getJobExecutions(params?: { jobId?: string; status?: string }): Promise<{ executions: JobExecution[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      return { executions: [], total: 0 };
-    }
     throw new Error('API not implemented');
   }
 
   async getAutomationRules(params?: { triggerType?: string }): Promise<AutomationRule[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
@@ -1301,30 +795,10 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getLicense(): Promise<License | null> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: '1',
-        licenseKey: 'XXXX-XXXX-XXXX-XXXX',
-        licenseType: 'enterprise',
-        companyName: 'Demo Company',
-        issuedAt: '2024-01-01T00:00:00Z',
-        activatedAt: '2024-01-01T00:00:00Z',
-        expiresAt: '2025-01-01T00:00:00Z',
-        status: 'active',
-        maxUsers: 500,
-        maxStorageGb: 100,
-        features: { all: true },
-        modules: ['hr', 'finance', 'sales', 'production', 'inventory', 'quality', 'support'],
-        supportLevel: 'premium',
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async getFeatureAccess(featureCode?: string): Promise<FeatureAccess[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
@@ -1333,73 +807,26 @@ class AdminManagementServiceClass {
   // ============================================
 
   async getSystemSettings(category?: string): Promise<SystemSetting[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async setSystemSetting(key: string, value: string, category: string): Promise<SystemSetting> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: `set-${Date.now()}`,
-        settingKey: key,
-        settingValue: value,
-        settingType: 'string',
-        category,
-        isEncrypted: false,
-        isEditable: true,
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async getEmailConfigurations(): Promise<EmailConfiguration[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async getIntegrations(params?: { integrationType?: string; isConnected?: boolean }): Promise<Integration[]> {
-    if (USE_MOCK_DATA) {
-      return [];
-    }
     throw new Error('API not implemented');
   }
 
   async getITAdminSettings(): Promise<ITAdminModuleSettings> {
-    if (USE_MOCK_DATA) {
-      return {
-        id: '1',
-        userPrefix: 'USR',
-        groupPrefix: 'GRP',
-        defaultAccessLevel: 'employee',
-        requireEmailVerification: true,
-        sessionTimeoutMinutes: 480,
-        maxConcurrentSessions: 3,
-        enforceIpWhitelist: false,
-        auditRetentionDays: 365,
-        loginHistoryDays: 90,
-        changeLogEnabled: true,
-        autoBackupEnabled: true,
-        backupFrequency: 'daily',
-        backupRetentionDays: 30,
-        healthCheckInterval: 5,
-        alertOnHealthDegraded: true,
-        metricsRetentionDays: 30,
-        maxConcurrentJobs: 5,
-        jobTimeoutMinutes: 60,
-        adminNotificationEmails: ['admin@company.com'],
-      };
-    }
     throw new Error('API not implemented');
   }
 
   async updateITAdminSettings(data: Partial<ITAdminModuleSettings>): Promise<ITAdminModuleSettings> {
-    if (USE_MOCK_DATA) {
-      return { ...await this.getITAdminSettings(), ...data };
-    }
     throw new Error('API not implemented');
   }
 

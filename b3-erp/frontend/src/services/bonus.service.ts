@@ -4,7 +4,6 @@
  */
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-const USE_MOCK_DATA = false;
 
 // ============================================================================
 // Interfaces
@@ -95,131 +94,6 @@ export interface CreateBonusCalculationDto {
 }
 
 // ============================================================================
-// Mock Data
-// ============================================================================
-
-const MOCK_BONUS_TYPES: BonusType[] = [
-  {
-    id: 'bt-001',
-    code: 'ANNUAL',
-    name: 'Annual Bonus',
-    description: 'Annual performance-based bonus paid at year end',
-    calculationType: 'PercentageOfBasic',
-    defaultPercent: 8.33,
-    frequency: 'Annual',
-    taxable: true,
-    isStatutory: true,
-    minDaysWorked: 30,
-    isActive: true,
-    companyId: 'company-001',
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'bt-002',
-    code: 'PERF',
-    name: 'Performance Bonus',
-    description: 'Quarterly performance bonus based on individual KPIs',
-    calculationType: 'PercentageOfGross',
-    defaultPercent: 10,
-    frequency: 'Quarterly',
-    taxable: true,
-    isStatutory: false,
-    isActive: true,
-    companyId: 'company-001',
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-  {
-    id: 'bt-003',
-    code: 'FESTIVAL',
-    name: 'Festival Bonus',
-    description: 'Festival allowance/bonus',
-    calculationType: 'Fixed',
-    defaultAmount: 5000,
-    frequency: 'Annual',
-    taxable: true,
-    isStatutory: false,
-    isActive: true,
-    companyId: 'company-001',
-    createdAt: new Date('2024-01-01'),
-    updatedAt: new Date('2024-01-01'),
-  },
-];
-
-const MOCK_BONUS_CALCULATIONS: BonusCalculation[] = [
-  {
-    id: 'bc-001',
-    bonusTypeId: 'bt-001',
-    bonusType: MOCK_BONUS_TYPES[0],
-    employeeId: 'emp-001',
-    employeeName: 'Rajesh Kumar',
-    employeeCode: 'EMP001',
-    department: 'Production',
-    financialYear: '2024-25',
-    eligibleDays: 365,
-    bonusableAmount: 720000,
-    calculatedAmount: 60000,
-    adjustments: 0,
-    finalAmount: 60000,
-    taxDeducted: 18000,
-    netAmount: 42000,
-    status: 'Paid',
-    approvedBy: 'HR Manager',
-    approvedAt: new Date('2025-01-15'),
-    paidOn: new Date('2025-01-31'),
-    companyId: 'company-001',
-    createdAt: new Date('2025-01-10'),
-    updatedAt: new Date('2025-01-31'),
-  },
-  {
-    id: 'bc-002',
-    bonusTypeId: 'bt-002',
-    bonusType: MOCK_BONUS_TYPES[1],
-    employeeId: 'emp-002',
-    employeeName: 'Priya Sharma',
-    employeeCode: 'EMP002',
-    department: 'Human Resources',
-    financialYear: '2024-25',
-    period: 'Q4',
-    eligibleDays: 90,
-    bonusableAmount: 120000,
-    calculatedAmount: 12000,
-    adjustments: 2000,
-    finalAmount: 14000,
-    taxDeducted: 4200,
-    netAmount: 9800,
-    status: 'Approved',
-    approvedBy: 'Finance Manager',
-    approvedAt: new Date('2025-02-05'),
-    companyId: 'company-001',
-    createdAt: new Date('2025-02-01'),
-    updatedAt: new Date('2025-02-05'),
-  },
-  {
-    id: 'bc-003',
-    bonusTypeId: 'bt-003',
-    bonusType: MOCK_BONUS_TYPES[2],
-    employeeId: 'emp-003',
-    employeeName: 'Amit Patel',
-    employeeCode: 'EMP003',
-    department: 'Quality Control',
-    financialYear: '2024-25',
-    eligibleDays: 250,
-    bonusableAmount: 0,
-    calculatedAmount: 5000,
-    adjustments: 0,
-    finalAmount: 5000,
-    taxDeducted: 1500,
-    netAmount: 3500,
-    status: 'Draft',
-    companyId: 'company-001',
-    createdAt: new Date('2025-02-08'),
-    updatedAt: new Date('2025-02-08'),
-  },
-];
-
-// ============================================================================
 // Bonus Service Class
 // ============================================================================
 
@@ -249,27 +123,6 @@ export class BonusService {
     frequency?: string;
     search?: string;
   }): Promise<BonusType[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filtered = [...MOCK_BONUS_TYPES];
-
-      if (filters?.isActive !== undefined) {
-        filtered = filtered.filter((t) => t.isActive === filters.isActive);
-      }
-      if (filters?.frequency) {
-        filtered = filtered.filter((t) => t.frequency === filters.frequency);
-      }
-      if (filters?.search) {
-        const search = filters.search.toLowerCase();
-        filtered = filtered.filter(
-          (t) =>
-            t.code.toLowerCase().includes(search) ||
-            t.name.toLowerCase().includes(search)
-        );
-      }
-
-      return filtered;
-    }
 
     const params = new URLSearchParams({ companyId });
     if (filters?.isActive !== undefined) params.set('isActive', String(filters.isActive));
@@ -280,30 +133,10 @@ export class BonusService {
   }
 
   static async getBonusTypeById(id: string): Promise<BonusType> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const bonusType = MOCK_BONUS_TYPES.find((t) => t.id === id);
-      if (!bonusType) throw new Error('Bonus type not found');
-      return bonusType;
-    }
     return this.request<BonusType>(`/hr/bonus/types/${id}`);
   }
 
   static async createBonusType(dto: CreateBonusTypeDto): Promise<BonusType> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const newType: BonusType = {
-        id: `bt-${Date.now()}`,
-        ...dto,
-        taxable: dto.taxable ?? true,
-        isStatutory: dto.isStatutory ?? false,
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as BonusType;
-      MOCK_BONUS_TYPES.push(newType);
-      return newType;
-    }
     return this.request<BonusType>('/hr/bonus/types', {
       method: 'POST',
       body: JSON.stringify(dto),
@@ -311,17 +144,6 @@ export class BonusService {
   }
 
   static async updateBonusType(id: string, dto: Partial<CreateBonusTypeDto>): Promise<BonusType> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      const index = MOCK_BONUS_TYPES.findIndex((t) => t.id === id);
-      if (index === -1) throw new Error('Bonus type not found');
-      MOCK_BONUS_TYPES[index] = {
-        ...MOCK_BONUS_TYPES[index],
-        ...dto,
-        updatedAt: new Date(),
-      } as BonusType;
-      return MOCK_BONUS_TYPES[index];
-    }
     return this.request<BonusType>(`/hr/bonus/types/${id}`, {
       method: 'PUT',
       body: JSON.stringify(dto),
@@ -329,14 +151,6 @@ export class BonusService {
   }
 
   static async deleteBonusType(id: string): Promise<void> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const index = MOCK_BONUS_TYPES.findIndex((t) => t.id === id);
-      if (index !== -1) {
-        MOCK_BONUS_TYPES.splice(index, 1);
-      }
-      return;
-    }
     await this.request<void>(`/hr/bonus/types/${id}`, { method: 'DELETE' });
   }
 
@@ -352,30 +166,6 @@ export class BonusService {
     page?: number;
     limit?: number;
   }): Promise<{ data: BonusCalculation[]; total: number }> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      let filtered = [...MOCK_BONUS_CALCULATIONS];
-
-      if (filters?.employeeId) {
-        filtered = filtered.filter((c) => c.employeeId === filters.employeeId);
-      }
-      if (filters?.bonusTypeId) {
-        filtered = filtered.filter((c) => c.bonusTypeId === filters.bonusTypeId);
-      }
-      if (filters?.financialYear) {
-        filtered = filtered.filter((c) => c.financialYear === filters.financialYear);
-      }
-      if (filters?.status) {
-        filtered = filtered.filter((c) => c.status === filters.status);
-      }
-
-      const page = filters?.page || 1;
-      const limit = filters?.limit || 20;
-      const start = (page - 1) * limit;
-      const paginatedData = filtered.slice(start, start + limit);
-
-      return { data: paginatedData, total: filtered.length };
-    }
 
     const params = new URLSearchParams({ companyId });
     if (filters?.employeeId) params.set('employeeId', filters.employeeId);
@@ -391,25 +181,6 @@ export class BonusService {
   }
 
   static async createBonusCalculation(dto: CreateBonusCalculationDto): Promise<BonusCalculation> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      const bonusType = MOCK_BONUS_TYPES.find((t) => t.id === dto.bonusTypeId);
-      const newCalc: BonusCalculation = {
-        id: `bc-${Date.now()}`,
-        ...dto,
-        bonusType,
-        calculatedAmount: dto.calculatedAmount || 0,
-        adjustments: dto.adjustments || 0,
-        finalAmount: (dto.calculatedAmount || 0) + (dto.adjustments || 0),
-        taxDeducted: dto.taxDeducted || 0,
-        netAmount: (dto.calculatedAmount || 0) + (dto.adjustments || 0) - (dto.taxDeducted || 0),
-        status: 'Draft',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      MOCK_BONUS_CALCULATIONS.push(newCalc);
-      return newCalc;
-    }
     return this.request<BonusCalculation>('/hr/bonus/calculations', {
       method: 'POST',
       body: JSON.stringify(dto),
@@ -417,19 +188,6 @@ export class BonusService {
   }
 
   static async approveBonusCalculation(id: string, approvedBy: string): Promise<BonusCalculation> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      const index = MOCK_BONUS_CALCULATIONS.findIndex((c) => c.id === id);
-      if (index === -1) throw new Error('Bonus calculation not found');
-      MOCK_BONUS_CALCULATIONS[index] = {
-        ...MOCK_BONUS_CALCULATIONS[index],
-        status: 'Approved',
-        approvedBy,
-        approvedAt: new Date(),
-        updatedAt: new Date(),
-      };
-      return MOCK_BONUS_CALCULATIONS[index];
-    }
     return this.request<BonusCalculation>(`/hr/bonus/calculations/${id}/approve`, {
       method: 'POST',
       body: JSON.stringify({ approvedBy }),
@@ -437,18 +195,6 @@ export class BonusService {
   }
 
   static async markBonusPaid(id: string): Promise<BonusCalculation> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 400));
-      const index = MOCK_BONUS_CALCULATIONS.findIndex((c) => c.id === id);
-      if (index === -1) throw new Error('Bonus calculation not found');
-      MOCK_BONUS_CALCULATIONS[index] = {
-        ...MOCK_BONUS_CALCULATIONS[index],
-        status: 'Paid',
-        paidOn: new Date(),
-        updatedAt: new Date(),
-      };
-      return MOCK_BONUS_CALCULATIONS[index];
-    }
     return this.request<BonusCalculation>(`/hr/bonus/calculations/${id}/mark-paid`, {
       method: 'POST',
     });
@@ -459,40 +205,6 @@ export class BonusService {
   // ============================================================================
 
   static async getBonusSummary(companyId: string, financialYear: string): Promise<BonusSummary> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-
-      const calculations = MOCK_BONUS_CALCULATIONS.filter(
-        (c) => c.financialYear === financialYear
-      );
-
-      const byType: Record<string, { count: number; totalAmount: number; paidAmount: number }> = {};
-      calculations.forEach((calc) => {
-        const typeName = calc.bonusType?.name || 'Unknown';
-        if (!byType[typeName]) {
-          byType[typeName] = { count: 0, totalAmount: 0, paidAmount: 0 };
-        }
-        byType[typeName].count++;
-        byType[typeName].totalAmount += calc.finalAmount;
-        if (calc.status === 'Paid') {
-          byType[typeName].paidAmount += calc.netAmount;
-        }
-      });
-
-      return {
-        financialYear,
-        totalEmployees: new Set(calculations.map((c) => c.employeeId)).size,
-        totalCalculations: calculations.length,
-        totalAmount: calculations.reduce((sum, c) => sum + c.finalAmount, 0),
-        totalPaid: calculations
-          .filter((c) => c.status === 'Paid')
-          .reduce((sum, c) => sum + c.netAmount, 0),
-        totalPending: calculations
-          .filter((c) => c.status !== 'Paid')
-          .reduce((sum, c) => sum + c.netAmount, 0),
-        byType,
-      };
-    }
 
     return this.request<BonusSummary>(
       `/hr/bonus/summary?companyId=${companyId}&financialYear=${financialYear}`
