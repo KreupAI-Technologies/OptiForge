@@ -10,6 +10,9 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { TransportCompany } from '../entities/transport-company.entity';
+import { buildShipmentTimeline } from './shipment-timeline';
+import { EventSeverity, TrackingEvent, TrackingEventType } from '../entities/tracking-event.entity';
 import { deliveryAnalytics, DeliveryFilter, DeliveryShipment } from './delivery-analytics';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -55,6 +58,47 @@ export class ShipmentService {
     return deliveryAnalytics(rows as unknown as DeliveryShipment[], span, filter);
   }
 
+  /**
+   * Writes the tracking event for a status change, so the shipment's timeline
+   * is built from what happened and when (see shipment-timeline.ts).
+   */
+  private async recordEvent(
+    shipment: Shipment,
+    eventType: TrackingEventType,
+    previousStatus: string | null,
+    description: string,
+    locationName?: string | null,
+  ): Promise<void> {
+    const repo = this.shipmentRepository.manager.getRepository(TrackingEvent);
+    const ctx = TenantContext.current();
+    const eventNumber = await nextDocumentNumber(repo, 'eventNumber', { prefix: 'TE-', width: 6 });
+    await repo.save(
+      repo.create({
+        eventNumber,
+        eventType,
+        severity: eventType === TrackingEventType.CANCELLED ? EventSeverity.WARNING : EventSeverity.INFO,
+        shipmentId: shipment.id,
+        locationName: locationName ?? undefined,
+        eventTimestamp: new Date(),
+        description,
+        status: shipment.status,
+        previousStatus: previousStatus ?? undefined,
+        vehicleId: shipment.vehicleId ?? undefined,
+        driverId: shipment.driverId ?? undefined,
+        recordedBy: ctx?.username ?? ctx?.userId ?? 'system',
+        dataSource: 'Status change',
+      } as Partial<TrackingEvent>),
+    );
+  }
+
+  /** The carrier's name for a transport company id (400 when it doesn't exist). */
+  private async carrierName(transportCompanyId?: string | null): Promise<string | undefined> {
+    if (!transportCompanyId) return undefined;
+    const carrier = await this.shipmentRepository.manager.findOne(TransportCompany, { where: { id: transportCompanyId } });
+    if (!carrier) throw new BadRequestException(`Unknown carrier ${transportCompanyId}`);
+    return carrier.companyName;
+  }
+
   async create(createDto: CreateShipmentDto): Promise<ShipmentResponseDto> {
     if (createDto.shipmentNumber) {
       const existing = await this.shipmentRepository.findOne({
@@ -84,6 +128,8 @@ export class ShipmentService {
     const shipment = this.shipmentRepository.create({
       ...createDto,
       totalAmount: shipmentChargesTotal(createDto),
+      transportCompanyName: await this.carrierName(createDto.transportCompanyId),
+      createdBy: TenantContext.current()?.username ?? TenantContext.current()?.userId,
       shipmentNumber:
         createDto.shipmentNumber ||
         (await nextDocumentNumber(this.shipmentRepository, 'shipmentNumber', { prefix: 'SHP-', width: 5 })),
@@ -91,6 +137,7 @@ export class ShipmentService {
     });
 
     const saved = await this.shipmentRepository.save(shipment);
+    await this.recordEvent(saved, TrackingEventType.SHIPMENT_CREATED, null, 'Shipment created', saved.originName);
     return this.mapToResponseDto(saved);
   }
 
@@ -231,6 +278,9 @@ export class ShipmentService {
     }
 
     Object.assign(shipment, updateDto);
+    if (updateDto.transportCompanyId !== undefined) {
+      shipment.transportCompanyName = (await this.carrierName(updateDto.transportCompanyId)) as string;
+    }
     shipment.totalAmount = shipmentChargesTotal(shipment);
     const updated = await this.shipmentRepository.save(shipment);
     return this.mapToResponseDto(updated);
@@ -271,6 +321,7 @@ export class ShipmentService {
       throw new BadRequestException('The shipment changed meanwhile; reload and try again');
     }
     shipment.status = ShipmentStatus.CONFIRMED;
+    await this.recordEvent(shipment, TrackingEventType.PICKUP_SCHEDULED, ShipmentStatus.DRAFT, 'Shipment confirmed, ready for pickup', shipment.originName);
     return this.mapToResponseDto(shipment);
   }
 
@@ -286,9 +337,11 @@ export class ShipmentService {
       throw new BadRequestException(`A ${shipment.status} shipment can't be dispatched`);
     }
 
+    const previous = shipment.status;
     shipment.status = ShipmentStatus.DISPATCHED;
     shipment.dispatchedDate = new Date();
     const updated = await this.shipmentRepository.save(shipment);
+    await this.recordEvent(updated, TrackingEventType.DISPATCHED, previous, 'Dispatched from origin', updated.originName);
     this.announce(WorkflowEventType.SHIPMENT_DISPATCHED, updated);
     return this.mapToResponseDto(updated);
   }
@@ -300,8 +353,13 @@ export class ShipmentService {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
 
+    if (shipment.status !== ShipmentStatus.DISPATCHED) {
+      throw new BadRequestException(`A ${shipment.status} shipment can't be marked in transit; dispatch it first`);
+    }
+    const previous = shipment.status;
     shipment.status = ShipmentStatus.IN_TRANSIT;
     const updated = await this.shipmentRepository.save(shipment);
+    await this.recordEvent(updated, TrackingEventType.IN_TRANSIT, previous, 'On the way to destination');
     return this.mapToResponseDto(updated);
   }
 
@@ -325,12 +383,20 @@ export class ShipmentService {
       throw new BadRequestException(`A ${shipment.status} shipment can't be marked delivered; dispatch it first`);
     }
 
+    const previous = shipment.status;
     shipment.status = ShipmentStatus.DELIVERED;
     shipment.actualDeliveryDate = new Date();
     shipment.deliveredToName = deliveryDetails?.deliveredToName;
     shipment.deliveryRemarks = deliveryDetails?.remarks;
 
     const updated = await this.shipmentRepository.save(shipment);
+    await this.recordEvent(
+      updated,
+      TrackingEventType.DELIVERED,
+      previous,
+      updated.deliveredToName ? `Delivered to ${updated.deliveredToName}` : 'Delivered',
+      updated.destinationName,
+    );
     this.announce(WorkflowEventType.SHIPMENT_DELIVERED, updated);
     return this.mapToResponseDto(updated);
   }
@@ -385,30 +451,34 @@ export class ShipmentService {
       throw new BadRequestException('Cannot cancel delivered shipment');
     }
 
+    const previous = shipment.status;
     shipment.status = ShipmentStatus.CANCELLED;
     shipment.cancellationReason = reason;
 
     const updated = await this.shipmentRepository.save(shipment);
+    await this.recordEvent(updated, TrackingEventType.CANCELLED, previous, reason ? `Cancelled: ${reason}` : 'Cancelled');
     return this.mapToResponseDto(updated);
   }
 
-  async getShipmentTracking(id: string): Promise<any> {
-    const shipment = await this.shipmentRepository.findOne({
-      where: { id },
-      relations: ['trackingEvents'],
-    });
-
+  /** Tracking events and the milestone timeline built from them. */
+  async getShipmentTracking(id: string) {
+    const shipment = await this.shipmentRepository.findOne({ where: { id } });
     if (!shipment) {
       throw new NotFoundException(`Shipment with ID ${id} not found`);
     }
-
+    const events = await this.shipmentRepository.manager.getRepository(TrackingEvent).find({
+      where: { shipmentId: id },
+      order: { eventTimestamp: 'ASC' },
+      take: 500,
+    });
+    const timeline = buildShipmentTimeline(shipment, events);
     return {
       shipmentNumber: shipment.shipmentNumber,
       status: shipment.status,
       origin: shipment.originName,
       destination: shipment.destinationName,
-      currentLocation: shipment.trackingEvents?.[0]?.locationName || 'N/A',
-      trackingEvents: shipment.trackingEvents || [],
+      ...timeline,
+      trackingEvents: timeline.events,
     };
   }
 

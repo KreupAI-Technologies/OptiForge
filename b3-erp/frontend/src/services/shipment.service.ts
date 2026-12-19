@@ -27,6 +27,12 @@ export interface Shipment {
     state: string;
     postalCode: string;
     country: string;
+    /** Where it ships from (the company unless set). */
+    origin?: string;
+    contactPerson?: string;
+    contactPhone?: string;
+    declaredValue?: number;
+    createdBy?: string;
     shipmentDate: string;
     expectedDeliveryDate: string;
     actualDeliveryDate?: string;
@@ -48,6 +54,42 @@ export interface Shipment {
     notes?: string;
     createdAt: string;
     updatedAt: string;
+}
+
+export interface TrackingMilestone {
+    key: 'created' | 'dispatched' | 'in_transit' | 'delivered' | 'cancelled';
+    label: string;
+    reached: boolean;
+    at: string | null;
+    /** `at` is the expected delivery date, not an event. */
+    expected: boolean;
+    location: string | null;
+    detail: string | null;
+}
+
+export interface TrackingEventRow {
+    eventType: string;
+    eventTimestamp: string;
+    locationName?: string | null;
+    description?: string | null;
+    severity?: string | null;
+    isException?: boolean | null;
+    vehicleNumber?: string | null;
+    driverName?: string | null;
+    recordedBy?: string | null;
+    dataSource?: string | null;
+}
+
+export interface ShipmentTracking {
+    shipmentNumber: string;
+    status: string;
+    origin: string | null;
+    destination: string | null;
+    milestones: TrackingMilestone[];
+    events: TrackingEventRow[];
+    currentLocation: string | null;
+    lastUpdate: string | null;
+    openExceptions: number;
 }
 
 export interface ShipmentFilters {
@@ -72,6 +114,13 @@ export interface CreateShipmentDto {
     postalCode: string;
     country: string;
     expectedDeliveryDate: string;
+    /** Planned pickup date (YYYY-MM-DD). */
+    pickupDate?: string;
+    originName?: string;
+    contactPerson?: string;
+    contactPhone?: string;
+    freightCharges?: number;
+    declaredValue?: number;
     priority?: 'Low' | 'Normal' | 'High' | 'Urgent';
     carrierId?: string;
     vehicleId?: string;
@@ -107,6 +156,12 @@ export interface ApiShipment {
     destinationState?: string | null;
     destinationPostalCode?: string | null;
     destinationCountry?: string | null;
+    destinationContactPerson?: string | null;
+    destinationContactPhone?: string | null;
+    originName?: string | null;
+    originCity?: string | null;
+    declaredValue?: number | string | null;
+    createdBy?: string | null;
     plannedPickupDate?: string | null;
     plannedDeliveryDate?: string | null;
     actualDeliveryDate?: string | null;
@@ -176,6 +231,11 @@ export function mapApiShipment(s: ApiShipment): Shipment {
         state: s.destinationState ?? '',
         postalCode: s.destinationPostalCode ?? '',
         country: s.destinationCountry ?? '',
+        origin: opt(s.originName ?? s.originCity),
+        contactPerson: opt(s.destinationContactPerson),
+        contactPhone: opt(s.destinationContactPhone),
+        declaredValue: s.declaredValue == null ? undefined : num(s.declaredValue),
+        createdBy: opt(s.createdBy),
         shipmentDate: day(s.plannedPickupDate ?? s.createdAt),
         expectedDeliveryDate: day(s.plannedDeliveryDate),
         actualDeliveryDate: day(s.actualDeliveryDate) || undefined,
@@ -213,7 +273,13 @@ export function toApiShipment(data: CreateShipmentDto): Record<string, unknown> 
         destinationState: data.state,
         destinationPostalCode: data.postalCode,
         destinationCountry: data.country,
+        destinationContactPerson: data.contactPerson || undefined,
+        destinationContactPhone: data.contactPhone || undefined,
+        originName: data.originName || undefined,
+        plannedPickupDate: data.pickupDate || undefined,
         plannedDeliveryDate: data.expectedDeliveryDate || undefined,
+        freightCharges: data.freightCharges || undefined,
+        declaredValue: data.declaredValue || undefined,
         transportCompanyId: data.carrierId || undefined,
         vehicleId: data.vehicleId || undefined,
         driverId: data.driverId || undefined,
@@ -314,6 +380,20 @@ class ShipmentService {
     async deliverShipment(id: string): Promise<Shipment> {
         const response = await apiClient.post<ApiShipment>(`${BASE}/${id}/deliver`, {});
         return mapApiShipment(response.data);
+    }
+
+    /** Recorded tracking events and the milestone timeline built from them. */
+    async getTracking(id: string): Promise<ShipmentTracking> {
+        const response = await apiClient.get<ShipmentTracking>(`${BASE}/${id}/tracking`);
+        return response.data;
+    }
+
+    /** Carriers (transport companies) a shipment can be booked with. */
+    async listCarriers(): Promise<Array<{ id: string; name: string; phone?: string }>> {
+        const response = await apiClient.get<Array<{ id: string; companyName: string; phone?: string | null }>>(
+            '/logistics/transport-companies',
+        );
+        return (response.data ?? []).map((c) => ({ id: c.id, name: c.companyName, phone: c.phone ?? undefined }));
     }
 }
 

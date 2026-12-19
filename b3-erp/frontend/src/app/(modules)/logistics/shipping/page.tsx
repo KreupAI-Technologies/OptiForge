@@ -34,7 +34,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
-import { shipmentService, Shipment, CreateShipmentDto } from '@/services/shipment.service';
+import { shipmentService, Shipment, CreateShipmentDto, ShipmentTracking } from '@/services/shipment.service';
 import { neutralizeCsvFormulas } from '@/lib/csv';
 
 // ShipmentOrder Interface for UI display
@@ -44,23 +44,20 @@ interface ShipmentOrder {
   order_number: string;
   customer_name: string;
   customer_contact: string;
-  customer_email: string;
   origin: string;
   destination: string;
   carrier_name: string;
-  carrier_contact: string;
   shipped_date: string;
   expected_delivery: string;
   actual_delivery?: string;
   weight_kg: number;
-  dimensions: string;
+  volume: string;
   tracking_number: string;
   status: 'pending' | 'picked' | 'in_transit' | 'delivered' | 'delayed' | 'cancelled';
   shipping_cost: number;
-  insurance_value: number;
+  declared_value: number;
   priority: 'low' | 'medium' | 'high' | 'urgent';
   notes: string;
-  payment_method: string;
   created_by: string;
 }
 
@@ -88,25 +85,22 @@ const mapServiceShipmentToUI = (shipment: Shipment): ShipmentOrder => {
     shipment_id: shipment.shipmentNumber,
     order_number: shipment.orderNumber || shipment.shipmentNumber,
     customer_name: shipment.customerName,
-    customer_contact: '+91-9876543210',
-    customer_email: `contact@${shipment.customerName.toLowerCase().replace(/\s+/g, '')}.com`,
-    origin: 'Mumbai, Maharashtra',
-    destination: `${shipment.city}, ${shipment.state}`,
-    carrier_name: shipment.carrierName || 'Not Assigned',
-    carrier_contact: '+91-1800-123-4567',
+    customer_contact: [shipment.contactPerson, shipment.contactPhone].filter(Boolean).join(' · '),
+    origin: shipment.origin || '—',
+    destination: [shipment.city, shipment.state].filter(Boolean).join(', ') || shipment.deliveryAddress || '—',
+    carrier_name: shipment.carrierName || 'Not assigned',
     shipped_date: shipment.shipmentDate,
     expected_delivery: shipment.expectedDeliveryDate,
     actual_delivery: shipment.actualDeliveryDate,
     weight_kg: shipment.totalWeight,
-    dimensions: `${Math.round(shipment.totalVolume || 1 * 30)}x${Math.round((shipment.totalVolume || 1) * 20)}x${Math.round((shipment.totalVolume || 1) * 15)} cm`,
-    tracking_number: shipment.trackingNumber || `TRK${shipment.id.replace(/\D/g, '')}`,
+    volume: shipment.totalVolume ? `${shipment.totalVolume} m³` : '',
+    tracking_number: shipment.trackingNumber || '',
     status: statusMap[shipment.status] || 'pending',
     shipping_cost: shipment.shippingCost || 0,
-    insurance_value: (shipment.shippingCost || 0) * 10,
+    declared_value: shipment.declaredValue ?? 0,
     priority: priorityMap[shipment.priority] || 'medium',
     notes: shipment.notes || '',
-    payment_method: 'Credit',
-    created_by: 'System'
+    created_by: shipment.createdBy || '—'
   };
 };
 
@@ -119,6 +113,10 @@ export default function LogisticsShippingPage() {
   const itemsPerPage = 10;
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showTrackModal, setShowTrackModal] = useState(false);
+  const [tracking, setTracking] = useState<ShipmentTracking | null>(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
+  const [trackingError, setTrackingError] = useState<string | null>(null);
+  const [carriers, setCarriers] = useState<Array<{ id: string; name: string }>>([]);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedShipment, setSelectedShipment] = useState<ShipmentOrder | null>(null);
@@ -130,19 +128,15 @@ export default function LogisticsShippingPage() {
     order_number: '',
     customer_name: '',
     customer_contact: '',
-    customer_email: '',
     origin: '',
     destination: '',
-    carrier_name: '',
-    carrier_contact: '',
+    carrier_id: '',
     shipped_date: new Date().toISOString().split('T')[0],
     expected_delivery: '',
     weight_kg: 0,
-    dimensions: '',
     shipping_cost: 0,
-    insurance_value: 0,
+    declared_value: 0,
     priority: 'medium' as ShipmentOrder['priority'],
-    payment_method: 'prepaid',
     notes: ''
   });
 
@@ -180,6 +174,7 @@ export default function LogisticsShippingPage() {
     };
 
     loadShipments();
+    shipmentService.listCarriers().then(setCarriers).catch(() => setCarriers([]));
   }, []);
 
   // Calculate stats
@@ -274,19 +269,15 @@ export default function LogisticsShippingPage() {
       order_number: '',
       customer_name: '',
       customer_contact: '',
-      customer_email: '',
       origin: '',
       destination: '',
-      carrier_name: '',
-      carrier_contact: '',
+      carrier_id: '',
       shipped_date: new Date().toISOString().split('T')[0],
       expected_delivery: '',
       weight_kg: 0,
-      dimensions: '',
       shipping_cost: 0,
-      insurance_value: 0,
+      declared_value: 0,
       priority: 'medium',
-      payment_method: 'prepaid',
       notes: ''
     });
   };
@@ -313,6 +304,12 @@ export default function LogisticsShippingPage() {
       postalCode: '',
       country: 'India',
       expectedDeliveryDate: createFormData.expected_delivery,
+      pickupDate: createFormData.shipped_date || undefined,
+      originName: createFormData.origin || undefined,
+      contactPhone: createFormData.customer_contact || undefined,
+      carrierId: createFormData.carrier_id || undefined,
+      freightCharges: Number(createFormData.shipping_cost) || undefined,
+      declaredValue: Number(createFormData.declared_value) || undefined,
       priority: toServicePriority(createFormData.priority),
       // No line items on this quick form: the order reference and weight go on the shipment.
       orderNumber: createFormData.order_number || undefined,
@@ -345,9 +342,19 @@ export default function LogisticsShippingPage() {
     setShowDetailsModal(true);
   };
 
-  const handleTrackShipment = (shipment: ShipmentOrder) => {
+  const handleTrackShipment = async (shipment: ShipmentOrder) => {
     setSelectedShipment(shipment);
     setShowTrackModal(true);
+    setTracking(null);
+    setTrackingError(null);
+    setTrackingLoading(true);
+    try {
+      setTracking(await shipmentService.getTracking(shipment.id));
+    } catch {
+      setTrackingError('Could not load tracking for this shipment.');
+    } finally {
+      setTrackingLoading(false);
+    }
   };
 
   const handleUpdateStatus = (shipment: ShipmentOrder) => {
@@ -366,13 +373,13 @@ export default function LogisticsShippingPage() {
     }
     const headers = [
       'Shipment ID', 'Order Number', 'Customer', 'Origin', 'Destination',
-      'Carrier', 'Shipped Date', 'Expected Delivery', 'Actual Delivery',
-      'Weight (kg)', 'Tracking Number', 'Status', 'Priority', 'Shipping Cost', 'Payment Method'
+      'Carrier', 'Pickup Date', 'Expected Delivery', 'Actual Delivery',
+      'Weight (kg)', 'Tracking Number', 'Status', 'Priority', 'Shipping Cost'
     ];
     const rows = filteredShipments.map(s => [
       s.shipment_id, s.order_number, s.customer_name, s.origin, s.destination,
       s.carrier_name, s.shipped_date, s.expected_delivery, s.actual_delivery || 'N/A',
-      s.weight_kg, s.tracking_number, s.status, s.priority, s.shipping_cost, s.payment_method
+      s.weight_kg, s.tracking_number, s.status, s.priority, s.shipping_cost
     ]);
     const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${String(v ?? '')}"`).join(','))].join('\n');
     const blob = new Blob([neutralizeCsvFormulas(csv)], { type: 'text/csv;charset=utf-8;' });
@@ -719,7 +726,7 @@ export default function LogisticsShippingPage() {
                       <div>
                         <div className="text-sm font-medium text-gray-900">{shipment.shipment_id}</div>
                         <div className="text-xs text-gray-500">Order: {shipment.order_number}</div>
-                        <div className="text-xs text-gray-400">Track: {shipment.tracking_number}</div>
+                        {shipment.tracking_number && <div className="text-xs text-gray-400">Track: {shipment.tracking_number}</div>}
                       </div>
                     </div>
                   </td>
@@ -746,7 +753,6 @@ export default function LogisticsShippingPage() {
                       <Truck className="w-4 h-4 text-gray-400" />
                       <div>
                         <div className="text-sm text-gray-900">{shipment.carrier_name}</div>
-                        <div className="text-xs text-gray-500">{shipment.carrier_contact}</div>
                       </div>
                     </div>
                   </td>
@@ -754,7 +760,7 @@ export default function LogisticsShippingPage() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-1 text-xs text-gray-600">
                         <Calendar className="w-3 h-3" />
-                        Shipped: {shipment.shipped_date}
+                        Pickup: {shipment.shipped_date}
                       </div>
                       <div className="flex items-center gap-1 text-xs text-blue-600">
                         <Clock className="w-3 h-3" />
@@ -773,7 +779,7 @@ export default function LogisticsShippingPage() {
                       <Weight className="w-4 h-4 text-gray-400" />
                       <div>
                         <div className="text-sm text-gray-900">{shipment.weight_kg} kg</div>
-                        <div className="text-xs text-gray-500">{shipment.dimensions}</div>
+                        {shipment.volume && <div className="text-xs text-gray-500">{shipment.volume}</div>}
                       </div>
                     </div>
                   </td>
@@ -788,7 +794,6 @@ export default function LogisticsShippingPage() {
                       <DollarSign className="w-4 h-4 text-gray-400" />
                       <div>
                         <div className="text-sm font-medium text-gray-900">Rs.{shipment.shipping_cost}</div>
-                        <div className="text-xs text-gray-500">{shipment.payment_method}</div>
                       </div>
                     </div>
                   </td>
@@ -889,7 +894,7 @@ export default function LogisticsShippingPage() {
                 <div>
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">{selectedShipment.shipment_id}</h3>
                   <p className="text-gray-600">Order: {selectedShipment.order_number}</p>
-                  <p className="text-sm text-gray-500 mt-1">Tracking: {selectedShipment.tracking_number}</p>
+                  <p className="text-sm text-gray-500 mt-1">Tracking: {selectedShipment.tracking_number || 'not assigned'}</p>
                 </div>
                 <div className="text-right">
                   <StatusBadge status={selectedShipment.status} />
@@ -915,14 +920,7 @@ export default function LogisticsShippingPage() {
                       <p className="text-xs text-blue-600">Contact</p>
                       <p className="font-medium text-blue-900 flex items-center gap-2">
                         <Phone className="h-4 w-4" />
-                        {selectedShipment.customer_contact}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-blue-600">Email</p>
-                      <p className="font-medium text-blue-900 flex items-center gap-2">
-                        <Mail className="h-4 w-4" />
-                        {selectedShipment.customer_email}
+                        {selectedShipment.customer_contact || '—'}
                       </p>
                     </div>
                   </div>
@@ -937,13 +935,6 @@ export default function LogisticsShippingPage() {
                     <div>
                       <p className="text-xs text-purple-600">Carrier Name</p>
                       <p className="font-medium text-purple-900">{selectedShipment.carrier_name}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-purple-600">Contact</p>
-                      <p className="font-medium text-purple-900 flex items-center gap-2">
-                        <Phone className="h-4 w-4" />
-                        {selectedShipment.carrier_contact}
-                      </p>
                     </div>
                   </div>
                 </div>
@@ -981,7 +972,7 @@ export default function LogisticsShippingPage() {
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                   <div>
-                    <p className="text-xs text-gray-500">Shipped Date</p>
+                    <p className="text-xs text-gray-500">Pickup Date</p>
                     <p className="font-medium text-gray-900">{selectedShipment.shipped_date}</p>
                   </div>
                   <div>
@@ -1012,8 +1003,8 @@ export default function LogisticsShippingPage() {
                   <div className="flex items-center gap-3">
                     <BoxSelect className="h-8 w-8 text-indigo-600" />
                     <div>
-                      <p className="text-xs text-indigo-600">Dimensions</p>
-                      <p className="text-sm font-bold text-indigo-900">{selectedShipment.dimensions}</p>
+                      <p className="text-xs text-indigo-600">Volume</p>
+                      <p className="text-sm font-bold text-indigo-900">{selectedShipment.volume || '—'}</p>
                     </div>
                   </div>
                 </div>
@@ -1028,17 +1019,13 @@ export default function LogisticsShippingPage() {
                 </div>
               </div>
 
-              {/* Insurance & Payment */}
-              <div className="mb-3 grid grid-cols-1 md:grid-cols-2 gap-2">
-                <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
-                  <p className="text-sm text-yellow-700 mb-2">Insurance Value</p>
-                  <p className="text-2xl font-bold text-yellow-900">Rs.{selectedShipment.insurance_value.toLocaleString()}</p>
+              {/* Declared value */}
+              {selectedShipment.declared_value > 0 && (
+                <div className="mb-3 bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                  <p className="text-sm text-yellow-700 mb-2">Declared Value</p>
+                  <p className="text-2xl font-bold text-yellow-900">Rs.{selectedShipment.declared_value.toLocaleString()}</p>
                 </div>
-                <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                  <p className="text-sm text-gray-700 mb-2">Payment Method</p>
-                  <p className="text-2xl font-bold text-gray-900">{selectedShipment.payment_method}</p>
-                </div>
-              </div>
+              )}
 
               {/* Notes */}
               {selectedShipment.notes && (
@@ -1094,7 +1081,7 @@ export default function LogisticsShippingPage() {
               {/* Shipment Info */}
               <div className="mb-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
                 <h3 className="font-bold text-purple-900 mb-2">{selectedShipment.shipment_id}</h3>
-                <p className="text-sm text-purple-700">Tracking: {selectedShipment.tracking_number}</p>
+                <p className="text-sm text-purple-700">Tracking: {selectedShipment.tracking_number || 'not assigned'}</p>
                 <p className="text-sm text-purple-700 mt-1">
                   {selectedShipment.origin} → {selectedShipment.destination}
                 </p>
@@ -1116,78 +1103,64 @@ export default function LogisticsShippingPage() {
                 </div>
               </div>
 
-              {/* Tracking Timeline */}
+              {/* Tracking Timeline (recorded events) */}
               <div className="mb-3">
                 <h4 className="font-semibold text-gray-900 mb-2">Tracking Timeline</h4>
-                <div className="space-y-2">
-                  {/* Timeline items - simulated based on status */}
-                  <div className="flex gap-2">
-                    <div className="flex flex-col items-center">
-                      <div className={`w-4 h-4 rounded-full ${selectedShipment.status !== 'pending' ? 'bg-green-500' : 'bg-gray-300'}`} />
-                      <div className="w-0.5 h-12 bg-gray-300" />
+                {trackingLoading ? (
+                  <p className="text-sm text-gray-500">Loading tracking…</p>
+                ) : trackingError ? (
+                  <p className="text-sm text-red-600">{trackingError}</p>
+                ) : tracking ? (
+                  <>
+                    <div className="space-y-2">
+                      {tracking.milestones.map((m, i) => (
+                        <div key={m.key} className="flex gap-2">
+                          <div className="flex flex-col items-center">
+                            <div className={`w-4 h-4 rounded-full ${m.reached ? (m.key === 'cancelled' ? 'bg-red-500' : 'bg-green-500') : 'bg-gray-300'}`} />
+                            {i < tracking.milestones.length - 1 && <div className="w-0.5 h-10 bg-gray-300" />}
+                          </div>
+                          <div className="flex-1 pb-3">
+                            <p className={`font-semibold ${m.reached ? 'text-gray-900' : 'text-gray-400'}`}>{m.label}</p>
+                            <p className="text-sm text-gray-600">
+                              {m.at ? `${m.expected ? 'Expected ' : ''}${new Date(m.at).toLocaleString()}` : m.reached ? '' : 'Not yet'}
+                              {m.location ? ` · ${m.location}` : ''}
+                            </p>
+                            {m.detail && <p className="text-xs text-gray-500">{m.detail}</p>}
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                    <div className="flex-1 pb-4">
-                      <p className="font-semibold text-gray-900">Order Confirmed</p>
-                      <p className="text-sm text-gray-600">{selectedShipment.shipped_date}</p>
-                      <p className="text-xs text-gray-500">Shipment created and confirmed</p>
+                    <div className="mt-3 text-xs text-gray-500">
+                      {tracking.currentLocation ? `Last known location: ${tracking.currentLocation}. ` : ''}
+                      {tracking.lastUpdate ? `Last update ${new Date(tracking.lastUpdate).toLocaleString()}.` : 'No tracking events recorded yet.'}
+                      {tracking.openExceptions > 0 ? ` ${tracking.openExceptions} open exception(s).` : ''}
                     </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <div className="flex flex-col items-center">
-                      <div className={`w-4 h-4 rounded-full ${selectedShipment.status === 'picked' || selectedShipment.status === 'in_transit' || selectedShipment.status === 'delivered' ? 'bg-green-500' : 'bg-gray-300'}`} />
-                      <div className="w-0.5 h-12 bg-gray-300" />
-                    </div>
-                    <div className="flex-1 pb-4">
-                      <p className="font-semibold text-gray-900">Picked Up</p>
-                      <p className="text-sm text-gray-600">Carrier: {selectedShipment.carrier_name}</p>
-                      <p className="text-xs text-gray-500">Package picked up from origin</p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <div className="flex flex-col items-center">
-                      <div className={`w-4 h-4 rounded-full ${selectedShipment.status === 'in_transit' || selectedShipment.status === 'delivered' ? 'bg-green-500' : 'bg-gray-300'}`} />
-                      <div className="w-0.5 h-12 bg-gray-300" />
-                    </div>
-                    <div className="flex-1 pb-4">
-                      <p className="font-semibold text-gray-900">In Transit</p>
-                      <p className="text-sm text-gray-600">En route to destination</p>
-                      <p className="text-xs text-gray-500">Package is on the way</p>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2">
-                    <div className="flex flex-col items-center">
-                      <div className={`w-4 h-4 rounded-full ${selectedShipment.status === 'delivered' ? 'bg-green-500' : 'bg-gray-300'}`} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900">Delivered</p>
-                      <p className="text-sm text-gray-600">
-                        {selectedShipment.actual_delivery ? selectedShipment.actual_delivery : 'Expected: ' + selectedShipment.expected_delivery}
-                      </p>
-                      <p className="text-xs text-gray-500">Package delivered to customer</p>
-                    </div>
-                  </div>
-                </div>
+                    {tracking.events.length > 0 && (
+                      <div className="mt-3 border rounded-lg divide-y divide-gray-100 max-h-56 overflow-auto">
+                        {[...tracking.events].reverse().map((e, i) => (
+                          <div key={i} className={`px-3 py-2 text-sm ${e.isException ? 'bg-red-50' : ''}`}>
+                            <div className="flex justify-between gap-2">
+                              <span className="font-medium text-gray-900">{e.eventType}</span>
+                              <span className="text-xs text-gray-500">{new Date(e.eventTimestamp).toLocaleString()}</span>
+                            </div>
+                            <p className="text-xs text-gray-600">
+                              {[e.locationName, e.description, e.vehicleNumber, e.recordedBy].filter(Boolean).join(' · ')}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : null}
               </div>
 
               {/* Carrier Info */}
               <div className="mb-3 bg-gray-50 rounded-lg p-3 border border-gray-200">
                 <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                   <Truck className="h-5 w-5 text-gray-600" />
-                  Carrier Details
+                  Carrier
                 </h4>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <p className="text-gray-600">Carrier</p>
-                    <p className="font-medium text-gray-900">{selectedShipment.carrier_name}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">Contact</p>
-                    <p className="font-medium text-gray-900">{selectedShipment.carrier_contact}</p>
-                  </div>
-                </div>
+                <p className="text-sm font-medium text-gray-900">{selectedShipment.carrier_name}</p>
               </div>
 
               <div className="flex gap-3">
@@ -1363,7 +1336,7 @@ export default function LogisticsShippingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Contact Number <span className="text-red-500">*</span>
+                      Contact Number
                     </label>
                     <input
                       type="tel"
@@ -1371,20 +1344,6 @@ export default function LogisticsShippingPage() {
                       onChange={(e) => setCreateFormData({...createFormData, customer_contact: e.target.value})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       placeholder="+91-9876543210"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Email Address <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="email"
-                      value={createFormData.customer_email}
-                      onChange={(e) => setCreateFormData({...createFormData, customer_email: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      placeholder="customer@example.com"
-                      required
                     />
                   </div>
                 </div>
@@ -1399,7 +1358,7 @@ export default function LogisticsShippingPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Origin <span className="text-red-500">*</span>
+                      Origin (defaults to your company)
                     </label>
                     <input
                       type="text"
@@ -1407,7 +1366,6 @@ export default function LogisticsShippingPage() {
                       onChange={(e) => setCreateFormData({...createFormData, origin: e.target.value})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                       placeholder="e.g., Mumbai, Maharashtra"
-                      required
                     />
                   </div>
                   <div>
@@ -1439,19 +1397,6 @@ export default function LogisticsShippingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Dimensions (L x W x H) <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={createFormData.dimensions}
-                      onChange={(e) => setCreateFormData({...createFormData, dimensions: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                      placeholder="e.g., 120x80x60 cm"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
                       Priority <span className="text-red-500">*</span>
                     </label>
                     <select
@@ -1466,21 +1411,6 @@ export default function LogisticsShippingPage() {
                       <option value="urgent">Urgent</option>
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Payment Method <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      value={createFormData.payment_method}
-                      onChange={(e) => setCreateFormData({...createFormData, payment_method: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                      required
-                    >
-                      <option value="prepaid">Prepaid</option>
-                      <option value="cod">Cash on Delivery (COD)</option>
-                      <option value="credit">Credit Account</option>
-                    </select>
-                  </div>
                 </div>
               </div>
 
@@ -1491,31 +1421,23 @@ export default function LogisticsShippingPage() {
                   Carrier Information
                 </h3>
                 <div className="grid grid-cols-2 gap-2">
-                  <div>
+                  <div className="col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Carrier Name <span className="text-red-500">*</span>
+                      Carrier
                     </label>
-                    <input
-                      type="text"
-                      value={createFormData.carrier_name}
-                      onChange={(e) => setCreateFormData({...createFormData, carrier_name: e.target.value})}
+                    <select
+                      value={createFormData.carrier_id}
+                      onChange={(e) => setCreateFormData({...createFormData, carrier_id: e.target.value})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                      placeholder="e.g., BlueDart Express"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Carrier Contact <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="tel"
-                      value={createFormData.carrier_contact}
-                      onChange={(e) => setCreateFormData({...createFormData, carrier_contact: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                      placeholder="+91-1800-233-1234"
-                      required
-                    />
+                    >
+                      <option value="">Not assigned yet</option>
+                      {carriers.map((c) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                    {carriers.length === 0 && (
+                      <p className="mt-1 text-xs text-gray-500">No carriers yet: add one under Logistics, Carriers.</p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1529,14 +1451,13 @@ export default function LogisticsShippingPage() {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Shipped Date <span className="text-red-500">*</span>
+                      Planned Pickup Date
                     </label>
                     <input
                       type="date"
                       value={createFormData.shipped_date}
                       onChange={(e) => setCreateFormData({...createFormData, shipped_date: e.target.value})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-                      required
                     />
                   </div>
                   <div>
@@ -1553,7 +1474,7 @@ export default function LogisticsShippingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Shipping Cost (₹) <span className="text-red-500">*</span>
+                      Shipping Cost (₹)
                     </label>
                     <input
                       type="number"
@@ -1562,21 +1483,19 @@ export default function LogisticsShippingPage() {
                       onChange={(e) => setCreateFormData({...createFormData, shipping_cost: parseFloat(e.target.value)})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                       placeholder="e.g., 12500"
-                      required
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Insurance Value (₹) <span className="text-red-500">*</span>
+                      Declared Value (₹)
                     </label>
                     <input
                       type="number"
                       step="0.01"
-                      value={createFormData.insurance_value}
-                      onChange={(e) => setCreateFormData({...createFormData, insurance_value: parseFloat(e.target.value)})}
+                      value={createFormData.declared_value}
+                      onChange={(e) => setCreateFormData({...createFormData, declared_value: parseFloat(e.target.value)})}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
                       placeholder="e.g., 500000"
-                      required
                     />
                   </div>
                 </div>
