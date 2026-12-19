@@ -28,6 +28,8 @@ import {
   Copy,
   UserPlus
 } from 'lucide-react';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
+import { useEmployeeOptions } from '@/lib/use-employee-options';
 
 interface Territory {
   id: string;
@@ -80,6 +82,7 @@ export default function TerritoriesPage() {
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,7 +142,7 @@ export default function TerritoriesPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const filteredTerritories = territories.filter(territory => {
     const matchesSearch = territory.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -257,9 +260,37 @@ export default function TerritoriesPage() {
     router.push(`/crm/settings/territories/configure/${territory.id}`);
   };
 
-  const handleCreateTerritory = () => {
-    setShowAddModal(false);
-    router.push('/crm/settings/territories');
+  const emptyDraft = { name: '', country: '', state: '', city: '', assignedUserId: '', priority: 0 };
+  const [draft, setDraft] = useState(emptyDraft);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const employees = useEmployeeOptions();
+  const employeeName = (id?: string | null) => (id ? employees.find((e) => e.id === id)?.name ?? id : 'Unassigned');
+
+  const handleCreateTerritory = async () => {
+    if (!draft.name.trim()) {
+      setCreateError('Territory name is required.');
+      return;
+    }
+    setCreating(true);
+    setCreateError(null);
+    try {
+      await crmService.territories.create({
+        name: draft.name.trim(),
+        country: draft.country.trim() || null,
+        state: draft.state.trim() || null,
+        city: draft.city.trim() || null,
+        assignedUserId: draft.assignedUserId || null,
+        priority: draft.priority,
+      });
+      setShowAddModal(false);
+      setDraft(emptyDraft);
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Could not create the territory.');
+    } finally {
+      setCreating(false);
+    }
   };
 
   return (
@@ -402,10 +433,10 @@ export default function TerritoriesPage() {
                       {/* Assigned To */}
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
-                          {territory.assignedTo.avatar}
+                          {employeeName(territory.assignedTo.name).slice(0, 2).toUpperCase()}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-gray-900">{territory.assignedTo.name}</p>
+                          <p className="text-sm font-semibold text-gray-900">{employeeName(territory.assignedTo.name === 'Unassigned' ? null : territory.assignedTo.name)}</p>
                           <p className="text-xs text-gray-600">{territory.assignedTo.role}</p>
                         </div>
                       </div>
@@ -610,70 +641,53 @@ export default function TerritoriesPage() {
               </button>
             </div>
             <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Territory Name</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., North America East"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Territory Code</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., NAE"
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Territory Type</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="geographic">Geographic</option>
-                    <option value="industry">Industry</option>
-                    <option value="account_size">Account Size</option>
-                    <option value="product">Product</option>
-                    <option value="hybrid">Hybrid</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Region</label>
-                  <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="americas">Americas</option>
-                    <option value="emea">EMEA</option>
-                    <option value="asia_pacific">Asia Pacific</option>
-                    <option value="global">Global</option>
-                  </select>
-                </div>
-              </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                <textarea
-                  placeholder="Describe the territory coverage and scope..."
-                  rows={3}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Assigned To</label>
-                <select className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                  <option value="">Select team member...</option>
-                  <option value="sarah">Sarah Johnson - Regional Sales Director</option>
-                  <option value="michael">Michael Chen - Regional Sales Director</option>
-                  <option value="emily">Emily Rodriguez - EMEA Sales Director</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Annual Quota</label>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Territory Name *</label>
                 <input
-                  type="number"
-                  placeholder="e.g., 10000000"
+                  type="text"
+                  value={draft.name}
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+                  placeholder="e.g., Kerala South"
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
+              <div className="grid grid-cols-3 gap-2">
+                {(['country', 'state', 'city'] as const).map((k) => (
+                  <div key={k}>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 capitalize">{k}</label>
+                    <input
+                      type="text"
+                      value={draft[k]}
+                      onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Assigned To</label>
+                  <select
+                    value={draft.assignedUserId}
+                    onChange={(e) => setDraft({ ...draft, assignedUserId: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="">Unassigned</option>
+                    <EmployeeOptions value={draft.assignedUserId} valueKey="id" />
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={draft.priority}
+                    onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) || 0 })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+              {createError && <p className="text-sm text-red-600">{createError}</p>}
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
                 <button
                   onClick={() => setShowAddModal(false)}
@@ -683,9 +697,10 @@ export default function TerritoriesPage() {
                 </button>
                 <button
                   onClick={handleCreateTerritory}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  disabled={creating}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
                 >
-                  Create Territory
+                  {creating ? 'Creating…' : 'Create Territory'}
                 </button>
               </div>
             </div>

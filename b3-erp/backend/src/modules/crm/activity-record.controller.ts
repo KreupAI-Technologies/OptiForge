@@ -9,7 +9,9 @@ import {
   Query,
   HttpCode,
   HttpStatus,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { TenantContext } from '../../common/tenancy/tenant-context';
 import { ActivityRecordService } from './services/activity-record.service';
 import { ActivityRecord } from './entities/activity-record.entity';
 
@@ -43,8 +45,11 @@ export class ActivityRecordController {
 
   @Post(':id/like')
   @HttpCode(HttpStatus.OK)
-  toggleLike(@Param('id') id: string, @Body() body: { userId?: string }) {
-    return this.service.toggleLike(id, body?.userId ?? 'anonymous');
+  toggleLike(@Param('id') id: string) {
+    // Always the signed-in user: a liker id from the body could be anyone's.
+    const userId = TenantContext.current()?.userId;
+    if (!userId) throw new UnauthorizedException('Sign in to like an activity');
+    return this.service.toggleLike(id, userId);
   }
 
   @Post()

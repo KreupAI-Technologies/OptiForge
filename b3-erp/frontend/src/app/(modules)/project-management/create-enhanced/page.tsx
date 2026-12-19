@@ -60,6 +60,7 @@ import {
   ProjectChecklist,
   getDefaultChecklist,
 } from '@/lib/projectChecklistData';
+import { useProjectFormOptions } from '@/components/project-management/project-form-options';
 
 // Field help content
 const FIELD_HELP = {
@@ -101,39 +102,6 @@ const PROJECT_TYPES = [
   { label: 'HVAC System', value: 'HVAC System' },
   { label: 'Modular Kitchen', value: 'Modular Kitchen' },
   { label: 'Food Processing', value: 'Food Processing' },
-];
-
-const CUSTOMERS = [
-  { label: 'Taj Hotels Limited', value: 'Taj Hotels Limited' },
-  { label: 'Oberoi Group', value: 'Oberoi Group' },
-  { label: 'ITC Hotels', value: 'ITC Hotels' },
-  { label: 'Marriott International', value: 'Marriott International' },
-  { label: 'Hyatt Regency', value: 'Hyatt Regency' },
-];
-
-const EMPLOYEES = [
-  { label: 'Rajesh Kumar', value: 'Rajesh Kumar' },
-  { label: 'Priya Sharma', value: 'Priya Sharma' },
-  { label: 'Amit Patel', value: 'Amit Patel' },
-  { label: 'Sunita Reddy', value: 'Sunita Reddy' },
-  { label: 'Vikram Singh', value: 'Vikram Singh' },
-  { label: 'Anjali Gupta', value: 'Anjali Gupta' },
-];
-
-const DEPARTMENTS = [
-  { label: 'Project Management', value: 'Project Management' },
-  { label: 'Engineering', value: 'Engineering' },
-  { label: 'Operations', value: 'Operations' },
-  { label: 'Manufacturing', value: 'Manufacturing' },
-  { label: 'Sales & Marketing', value: 'Sales & Marketing' },
-];
-
-const SALES_ORDERS = [
-  { label: 'SO-2024-001', value: 'SO-2024-001', customerName: 'Taj Hotels Limited', customerId: 'CUST-001' },
-  { label: 'SO-2024-002', value: 'SO-2024-002', customerName: 'Oberoi Group', customerId: 'CUST-002' },
-  { label: 'SO-2024-003', value: 'SO-2024-003', customerName: 'ITC Hotels', customerId: 'CUST-003' },
-  { label: 'SO-2024-004', value: 'SO-2024-004', customerName: 'Marriott International', customerId: 'CUST-004' },
-  { label: 'SO-2024-005', value: 'SO-2024-005', customerName: 'Hyatt Regency', customerId: 'CUST-005' },
 ];
 
 // Types
@@ -221,6 +189,7 @@ const initialFormData: FormData = {
 };
 
 export default function CreateProjectEnhancedPage() {
+  const { customers: CUSTOMERS, salesOrders: SALES_ORDERS, departments: DEPARTMENTS, employees: EMPLOYEES, employeeName } = useProjectFormOptions();
   const { loadProject } = useProjectContext();
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
@@ -444,6 +413,8 @@ export default function CreateProjectEnhancedPage() {
         customer: formData.customerName,
         location: formData.location,
         salesOrderNumber: formData.salesOrderNumber,
+        projectManager: formData.projectManager || undefined,
+        department: formData.department || undefined,
         startDate: formData.startDate,
         endDate: formData.endDate,
         budget: parseFloat(formData.estimatedBudget) || 0,
@@ -646,13 +617,9 @@ export default function CreateProjectEnhancedPage() {
                   value={formData.customerName}
                   onChange={(val) => {
                     updateFormData('customerName', val);
-                    const customerIdMap: Record<string, string> = {
-                      'Taj Hotels Limited': 'CUST-001',
-                      'Oberoi Group': 'CUST-002',
-                      'ITC Hotels': 'CUST-003',
-                    };
-                    if (customerIdMap[val]) {
-                      updateFormData('customerId', customerIdMap[val]);
+                    const customer = CUSTOMERS.find((c) => c.value === val);
+                    if (customer) {
+                      updateFormData('customerId', customer.id);
                     }
                   }
                   }
@@ -1191,7 +1158,7 @@ export default function CreateProjectEnhancedPage() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
                     <span className="text-gray-500">Project Manager:</span>
-                    <p className="font-medium text-gray-900">{formData.projectManager || '-'}</p>
+                    <p className="font-medium text-gray-900">{formData.projectManager ? employeeName(formData.projectManager) : '-'}</p>
                   </div>
                   <div>
                     <span className="text-gray-500">Priority:</span>
@@ -1200,7 +1167,7 @@ export default function CreateProjectEnhancedPage() {
                   <div className="col-span-2">
                     <span className="text-gray-500">Team Members:</span>
                     <p className="font-medium text-gray-900">
-                      {formData.teamMembers.filter(m => m.name).map(m => m.name).join(', ') || 'No members assigned'}
+                      {formData.teamMembers.filter(m => m.name).map(m => employeeName(m.name)).join(', ') || 'No members assigned'}
                     </p>
                   </div>
                 </div>

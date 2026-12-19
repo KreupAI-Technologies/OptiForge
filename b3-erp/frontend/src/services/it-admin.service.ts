@@ -689,6 +689,20 @@ export interface TwoFactorEnrollmentStatusDto {
 // Helpers
 // ============================================================================
 
+export interface PlatformHealthCheck {
+  name: string;
+  up: boolean;
+  detail?: string;
+}
+
+export interface PlatformHealth {
+  /** False when the backend did not answer at all. */
+  reachable: boolean;
+  uptimeSeconds: number | null;
+  checks: PlatformHealthCheck[];
+  checkedAt: string;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     // Auth is carried by the HttpOnly `access_token` cookie set on login.
@@ -1772,6 +1786,40 @@ class ItAdminServiceClass {
     });
   }
 
+
+  // --- Platform health (backend readiness checks) ---
+  /**
+   * The backend's own readiness checks (database, Redis when configured) and
+   * process uptime. /health answers 503 with the same body when a check is
+   * down, so the body is read whatever the status.
+   */
+  async getPlatformHealth(): Promise<PlatformHealth> {
+    const checkedAt = new Date().toISOString();
+    const [ready, live] = await Promise.all([
+      fetch(`${API_BASE_URL}/health/ready`, { credentials: 'include' })
+        .then(async (r) => (await r.json().catch(() => ({}))) as {
+          status?: string;
+          details?: Record<string, { status?: string; message?: string; latencyMs?: number }>;
+        })
+        .catch(() => null),
+      fetch(`${API_BASE_URL}/health/live`, { credentials: 'include' })
+        .then(async (r) => (r.ok ? ((await r.json()) as { uptimeSeconds?: number }) : null))
+        .catch(() => null),
+    ]);
+    const checks: PlatformHealthCheck[] = ready
+      ? Object.entries(ready.details ?? {}).map(([name, d]) => ({
+          name,
+          up: d?.status === 'up',
+          detail: d?.message ?? (d?.latencyMs != null ? `${d.latencyMs} ms` : undefined),
+        }))
+      : [];
+    return {
+      reachable: ready !== null,
+      uptimeSeconds: live?.uptimeSeconds ?? null,
+      checks,
+      checkedAt,
+    };
+  }
 
   // --- Monitored Servers (monitoring/health page) ---
   async getMonitoredServers(params?: {

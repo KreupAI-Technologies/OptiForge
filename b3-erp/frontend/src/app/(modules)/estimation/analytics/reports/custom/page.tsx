@@ -11,6 +11,7 @@ import {
   estimationReportExportService,
   type ReportExportFormat,
 } from '@/services/estimation-report-schedule.service'
+import { useEmployeeOptions } from '@/lib/use-employee-options'
 
 export default function CustomReportPage() {
   const router = useRouter()
@@ -29,10 +30,9 @@ export default function CustomReportPage() {
 
   // Live category options drive the "Kitchen Category" filter. Analytics has no
   // base GET, so we source the one data-backed filter list from the categories
-  // endpoint and fall back to defaults when none exist.
-  const [categoryOptions, setCategoryOptions] = useState<string[]>([
-    'Modular', 'L-Shape', 'U-Shape', 'Parallel', 'Island',
-  ])
+  // endpoint.
+  const [categoryOptions, setCategoryOptions] = useState<string[]>([])
+  const employees = useEmployeeOptions()
   const [loadError, setLoadError] = useState<string | null>(null)
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -46,7 +46,7 @@ export default function CustomReportPage() {
         const names = cats
           .map((c: EstimationCategory) => c.name)
           .filter((n): n is string => Boolean(n))
-        if (!cancelled && names.length > 0) setCategoryOptions(names)
+        if (!cancelled) setCategoryOptions(names)
       } catch (err) {
         if (!cancelled) {
           setLoadError(
@@ -80,7 +80,7 @@ export default function CustomReportPage() {
     { id: 'category', name: 'Kitchen Category', options: categoryOptions },
     { id: 'status', name: 'Status', options: ['Draft', 'Pending', 'Approved', 'Rejected', 'Converted'] },
     { id: 'value-range', name: 'Value Range', options: ['<50K', '50K-1L', '1L-2L', '2L-5L', '>5L'] },
-    { id: 'estimator', name: 'Estimator', options: ['All', 'Rajesh Kumar', 'Priya Sharma', 'Amit Patel'] },
+    { id: 'estimator', name: 'Estimator', options: ['All', ...employees.map((e) => e.name)] },
     { id: 'customer-type', name: 'Customer Type', options: ['Residential', 'Commercial', 'Builder'] }
   ]
 

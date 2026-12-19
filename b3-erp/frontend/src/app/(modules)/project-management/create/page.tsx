@@ -39,6 +39,7 @@ import {
 import { useProjectContext } from '@/context/ProjectContext';
 import { apiClient } from '@/services/api/client';
 import { projectManagementService } from '@/services/ProjectManagementService';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 interface TeamMember {
     id: string;
@@ -628,12 +629,7 @@ export default function CreateProjectPage() {
                                     required
                                 >
                                     <option value="">Select Manager</option>
-                                    <option value="Rajesh Kumar">Rajesh Kumar</option>
-                                    <option value="Priya Sharma">Priya Sharma</option>
-                                    <option value="Amit Patel">Amit Patel</option>
-                                    <option value="Sunita Reddy">Sunita Reddy</option>
-                                    <option value="Manoj Kumar">Manoj Kumar</option>
-                                    <option value="Neha Gupta">Neha Gupta</option>
+                                    <EmployeeOptions value={projectManager} />
                                 </select>
                             </div>
 

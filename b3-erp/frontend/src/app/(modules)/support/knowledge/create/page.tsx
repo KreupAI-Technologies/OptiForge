@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { KnowledgeBaseService } from '@/services/support.service'
 import { AttachmentsService } from '@/services/attachments.service'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
 
@@ -488,9 +489,7 @@ export default function CreateKnowledgeArticle() {
                 >
                   <option value="">Select Author</option>
                   <option value="current">Current User</option>
-                  <option value="rajesh">Rajesh Kumar</option>
-                  <option value="priya">Priya Sharma</option>
-                  <option value="amit">Amit Patel</option>
+                  <EmployeeOptions value={formData.author} />
                 </select>
               </div>
 
@@ -614,10 +613,7 @@ export default function CreateKnowledgeArticle() {
                   className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                 >
                   <option value="">Select Reviewer</option>
-                  <option value="rajesh">Rajesh Kumar</option>
-                  <option value="priya">Priya Sharma</option>
-                  <option value="amit">Amit Patel</option>
-                  <option value="sneha">Sneha Reddy</option>
+                  <EmployeeOptions value={currentReviewer} />
                 </select>
                 <button
                   onClick={addReviewer}

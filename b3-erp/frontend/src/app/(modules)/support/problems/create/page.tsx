@@ -6,6 +6,7 @@ import {
   Save, X, AlertTriangle, Users, Calendar, FileText, Plus, Tag, Link
 } from 'lucide-react'
 import { ITILService } from '@/services/support.service'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 const COMPANY_ID = process.env.NEXT_PUBLIC_COMPANY_ID || 'company-1'
 
@@ -294,11 +295,7 @@ export default function CreateProblem() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
               >
                 <option value="">Select Team Member</option>
-                <option value="rajesh-kumar">Rajesh Kumar</option>
-                <option value="priya-sharma">Priya Sharma</option>
-                <option value="amit-patel">Amit Patel</option>
-                <option value="sneha-reddy">Sneha Reddy</option>
-                <option value="vikram-singh">Vikram Singh</option>
+                <EmployeeOptions value={formData.assignedTo} />
               </select>
             </div>
 

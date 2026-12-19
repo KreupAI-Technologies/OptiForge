@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Users, Shield, Settings, Database, Server, Activity, AlertTriangle, CheckCircle, TrendingUp, HardDrive, Cpu, Network } from 'lucide-react';
-import { ItAdminService } from '@/services/it-admin.service';
+import { ItAdminService, type PlatformHealth } from '@/services/it-admin.service';
 
 interface RecentActivity {
   user: string;
@@ -63,15 +63,7 @@ export default function ITAdminDashboard() {
     { title: 'Activity Logs', icon: Activity, link: '/it-admin/logs', color: 'bg-indigo-500' }
   ];
 
-  const fallbackActivities: RecentActivity[] = [
-    { user: 'Rajesh Kumar', action: 'Created new user account', time: '10 mins ago', type: 'success' },
-    { user: 'System', action: 'Database backup completed', time: '25 mins ago', type: 'success' },
-    { user: 'Priya Sharma', action: 'Modified user permissions', time: '1 hour ago', type: 'info' },
-    { user: 'System', action: 'Security alert: Failed login attempts', time: '2 hours ago', type: 'warning' },
-    { user: 'Amit Patel', action: 'Updated system configuration', time: '3 hours ago', type: 'info' }
-  ];
-
-  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>(fallbackActivities);
+  const [recentActivities, setRecentActivities] = useState<RecentActivity[]>([]);
   const [isLoadingActivities, setIsLoadingActivities] = useState(true);
   const [activitiesError, setActivitiesError] = useState<string | null>(null);
 
@@ -83,7 +75,7 @@ export default function ITAdminDashboard() {
       try {
         const res = await ItAdminService.getAuditLogs({ limit: '5', page: '1' });
         const logs = Array.isArray(res?.data) ? res.data : [];
-        if (logs.length > 0) {
+        {
           const mapped: RecentActivity[] = logs.map((log) => ({
             user: log.userName || log.userId || 'System',
             action:
@@ -95,7 +87,6 @@ export default function ITAdminDashboard() {
           }));
           if (!cancelled) setRecentActivities(mapped);
         }
-        // If no logs yet, keep the illustrative fallback list.
       } catch (err) {
         if (!cancelled) {
           setActivitiesError(
@@ -112,12 +103,38 @@ export default function ITAdminDashboard() {
     };
   }, []);
 
-  const systemHealth = [
-    { name: 'Web Server', status: 'healthy', uptime: '99.9%', lastCheck: '2 mins ago' },
-    { name: 'Database Server', status: 'healthy', uptime: '99.8%', lastCheck: '2 mins ago' },
-    { name: 'Application Server', status: 'healthy', uptime: '99.7%', lastCheck: '3 mins ago' },
-    { name: 'File Server', status: 'warning', uptime: '98.5%', lastCheck: '5 mins ago' }
-  ];
+  const [health, setHealth] = useState<PlatformHealth | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    ItAdminService.getPlatformHealth().then((h) => {
+      if (!cancelled) setHealth(h);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const CHECK_LABELS: Record<string, string> = { database: 'Database', redis: 'Redis (background jobs)' };
+  const formatUptime = (seconds: number) => {
+    const d = Math.floor(seconds / 86400);
+    const h = Math.floor((seconds % 86400) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+  };
+  const systemHealth = health
+    ? [
+        {
+          name: 'Application Server',
+          status: health.reachable ? 'healthy' : 'critical',
+          detail: health.uptimeSeconds != null ? `Up ${formatUptime(health.uptimeSeconds)}` : 'Not answering',
+        },
+        ...health.checks.map((c) => ({
+          name: CHECK_LABELS[c.name] ?? c.name,
+          status: c.up ? 'healthy' : 'critical',
+          detail: c.detail ?? (c.up ? 'Responding' : 'Down'),
+        })),
+      ]
+    : [];
 
   const getActivityIcon = (type: string) => {
     switch (type) {
@@ -285,18 +302,23 @@ export default function ITAdminDashboard() {
         {/* System Health */}
         <div className="bg-white rounded-xl border border-gray-200 p-3">
           <h2 className="text-lg font-bold text-gray-900 mb-2">System Health</h2>
+          {!health && <p className="text-xs text-gray-400 mb-2">Checking...</p>}
+          {health && (
+            <p className="text-xs text-gray-400 mb-2">
+              Checked {new Date(health.checkedAt).toLocaleTimeString()}
+            </p>
+          )}
           <div className="space-y-3">
             {systemHealth.map((system, idx) => (
               <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-gray-900">{system.name}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Uptime: {system.uptime}</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{system.detail}</p>
                 </div>
                 <div className="text-right">
                   <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border ${getHealthColor(system.status)}`}>
                     {system.status}
                   </span>
-                  <p className="text-xs text-gray-400 mt-1">{system.lastCheck}</p>
                 </div>
               </div>
             ))}
@@ -311,6 +333,9 @@ export default function ITAdminDashboard() {
           )}
           {activitiesError && (
             <p className="text-xs text-red-500 mb-2">{activitiesError}</p>
+          )}
+          {!isLoadingActivities && !activitiesError && recentActivities.length === 0 && (
+            <p className="text-sm text-gray-500">No activity recorded yet.</p>
           )}
           <div className="space-y-3">
             {recentActivities.map((activity, idx) => (

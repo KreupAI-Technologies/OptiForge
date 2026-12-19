@@ -15,3 +15,16 @@ export function currentActorName(): string {
     return '';
   }
 }
+
+/** Id of the signed-in user from the cached profile ('' when signed out). */
+export function currentActorId(): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const raw = window.localStorage.getItem('user');
+    if (!raw) return '';
+    const user = JSON.parse(raw) as { id?: string; userId?: string };
+    return String(user.id ?? user.userId ?? '');
+  } catch {
+    return '';
+  }
+}

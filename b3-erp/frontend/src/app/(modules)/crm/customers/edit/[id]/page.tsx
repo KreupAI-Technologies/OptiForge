@@ -27,6 +27,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // Comprehensive TypeScript Interface matching Enterprise ERP Systems
 interface Address {
@@ -1752,10 +1753,7 @@ export default function EditCustomerPage() {
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         <option value="">Select Account Manager</option>
-                        <option value="sarah-johnson">Sarah Johnson</option>
-                        <option value="michael-chen">Michael Chen</option>
-                        <option value="david-park">David Park</option>
-                        <option value="emily-davis">Emily Davis</option>
+                        <EmployeeOptions value={formData.accountManager} />
                       </select>
                     </div>
 

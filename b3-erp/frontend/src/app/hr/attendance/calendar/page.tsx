@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Users, Search, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
-import { HrAttendanceService } from '@/services/hr-payroll.service';
+import apiClient from '@/lib/api-client';
+import { useEmployeeOptions } from '@/lib/use-employee-options';
+import { localDay } from '@/lib/local-day';
 
 interface DayAttendance {
   date: number;
@@ -11,43 +13,58 @@ interface DayAttendance {
   checkOut?: string;
 }
 
+/** hr_attendance status -> calendar key. */
+const STATUS_KEY: Record<string, DayAttendance['status']> = {
+  Present: 'present',
+  'Work From Home': 'present',
+  'On Duty': 'present',
+  Absent: 'absent',
+  'On Leave': 'leave',
+  Holiday: 'holiday',
+  'Half Day': 'half_day',
+  Late: 'late',
+  'Week Off': 'week_off',
+};
+
 export default function AttendanceCalendarPage() {
-  const [selectedMonth, setSelectedMonth] = useState(new Date(2024, 10, 1)); // November 2024
-  const [selectedEmployee, setSelectedEmployee] = useState('all');
+  const [selectedMonth, setSelectedMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [selectedEmployee, setSelectedEmployee] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const employees = [
-    { code: 'all', name: 'All Employees' },
-    { code: 'KMF2020001', name: 'Rajesh Kumar' },
-    { code: 'KMF2019002', name: 'Meera Nair' },
-    { code: 'KMF2021003', name: 'Arun Patel' },
-    { code: 'KMF2022004', name: 'Kavita Desai' }
-  ];
+  const employeeOptions = useEmployeeOptions();
+  useEffect(() => {
+    if (!selectedEmployee && employeeOptions[0]) setSelectedEmployee(employeeOptions[0].id);
+  }, [employeeOptions, selectedEmployee]);
 
   const [rows, setRows] = useState<DayAttendance[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!selectedEmployee) return;
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = await HrAttendanceService.getCalendar();
+        const y = selectedMonth.getFullYear();
+        const m = selectedMonth.getMonth();
+        const res = await apiClient.get('/hr/attendances', {
+          params: { employeeId: selectedEmployee, startDate: localDay(new Date(y, m, 1)), endDate: localDay(new Date(y, m + 1, 0)) },
+        });
+        const raw: any[] = Array.isArray(res.data) ? res.data : Array.isArray((res.data as any)?.data) ? (res.data as any).data : [];
         if (!cancelled) {
-          const mapped = (Array.isArray(raw) ? raw : []).map((r: any) => ({
-            date: r.date ?? r.details?.date ?? 0,
-            status: (r.status ?? r.details?.status ?? 'present') as DayAttendance['status'],
-            checkIn: r.details?.checkIn,
-            checkOut: r.details?.checkOut,
-          } as DayAttendance));
-          setRows(mapped);
+          setRows(raw.map((r) => ({
+            date: Number(String(r.date).slice(8, 10)),
+            status: STATUS_KEY[String(r.status)] ?? 'present',
+            checkIn: r.checkInTime ? String(r.checkInTime).slice(0, 5) : undefined,
+            checkOut: r.checkOutTime ? String(r.checkOutTime).slice(0, 5) : undefined,
+          })));
         }
       } catch (e) { if (!cancelled) { setLoadError(e instanceof Error ? e.message : 'Failed to load'); setRows([]); } }
       finally { if (!cancelled) setIsLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [selectedEmployee, selectedMonth]);
 
   const getStatusColor = (status: string) => {
     const colors = {
@@ -122,9 +139,10 @@ export default function AttendanceCalendarPage() {
               onChange={(e) => setSelectedEmployee(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              {employees.map(emp => (
-                <option key={emp.code} value={emp.code}>
-                  {emp.code === 'all' ? emp.name : `${emp.code} - ${emp.name}`}
+              {employeeOptions.length === 0 && <option value="">No employees</option>}
+              {employeeOptions.map(emp => (
+                <option key={emp.id} value={emp.id}>
+                  {emp.code ? `${emp.code} - ${emp.name}` : emp.name}
                 </option>
               ))}
             </select>
@@ -211,17 +229,17 @@ export default function AttendanceCalendarPage() {
           {[...Array(daysInMonth)].map((_, i) => {
             const day = i + 1;
             const attendance = rows.find(a => a.date === day);
-            const status = attendance?.status || 'present';
+            const status = attendance?.status;
 
             return (
               <div
                 key={day}
-                className={`aspect-square border-2 rounded-lg p-2 hover:shadow-md transition-shadow cursor-pointer ${getStatusColor(status)}`}
+                className={`aspect-square border-2 rounded-lg p-2 ${status ? getStatusColor(status) : 'border-gray-100 text-gray-400'}`}
               >
                 <div className="h-full flex flex-col">
                   <div className="text-sm font-semibold mb-1">{day}</div>
                   <div className="flex-1 flex items-center justify-center">
-                    <span className="text-xs font-bold">{getStatusLabel(status)}</span>
+                    <span className="text-xs font-bold">{status ? getStatusLabel(status) : ''}</span>
                   </div>
                   {attendance?.checkIn && (
                     <div className="text-xs mt-1 space-y-0.5">

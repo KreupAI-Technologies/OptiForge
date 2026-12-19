@@ -23,6 +23,7 @@ import {
   Trash2,
   Copy,
 } from 'lucide-react'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // ============================================================================
 // 1. ADD WORK PACKAGE MODAL
@@ -158,11 +159,7 @@ export function AddWorkPackageModal({ isOpen, onClose, parentNode, onAdd }: AddW
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">Select team member...</option>
-                <option value="Rajesh Kumar">Rajesh Kumar</option>
-                <option value="Priya Sharma">Priya Sharma</option>
-                <option value="Amit Patel">Amit Patel</option>
-                <option value="Installation Team A">Installation Team A</option>
-                <option value="Civil Team">Civil Team</option>
+                <EmployeeOptions value={assignedTo} />
               </select>
             </div>
 

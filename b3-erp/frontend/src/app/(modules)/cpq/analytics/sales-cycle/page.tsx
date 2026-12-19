@@ -120,25 +120,6 @@ export default function CPQAnalyticsSalesCyclePage() {
     return () => { cancelled = true }
   }, [timeRange])
 
-  // Time-to-close distribution (not rendered; retained for reference)
-  const timeDistribution = [
-    { range: '< 2 weeks', count: 145, percentage: 29.4, avgValue: 2.1 },
-    { range: '2-4 weeks', count: 185, percentage: 37.4, avgValue: 3.8 },
-    { range: '4-6 weeks', count: 98, percentage: 19.8, avgValue: 5.2 },
-    { range: '6-8 weeks', count: 45, percentage: 9.1, avgValue: 6.8 },
-    { range: '> 8 weeks', count: 21, percentage: 4.3, avgValue: 10.5 }
-  ]
-
-  // Cycle time by sales rep
-  const repPerformance = [
-    { rep: 'Vikram Desai', avgDays: 20, deals: 48, target: 25, performance: 'Excellent' },
-    { rep: 'Priya Sharma', avgDays: 22, deals: 52, target: 25, performance: 'Good' },
-    { rep: 'Suresh Rao', avgDays: 24, deals: 45, target: 25, performance: 'Good' },
-    { rep: 'Neha Singh', avgDays: 26, deals: 38, target: 25, performance: 'On Target' },
-    { rep: 'Amit Verma', avgDays: 32, deals: 35, target: 25, performance: 'Below Target' }
-  ]
-
-
   const inr = (v?: number) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(Number(v) || 0)
   const exportDashboard = () =>
