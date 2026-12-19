@@ -63,6 +63,7 @@ import {
   type ReportDashboardItem,
   type DashboardWidgetData,
 } from '@/services/reports-management.service';
+import { currentActorName } from '@/lib/current-actor';
 
 interface Dashboard {
   id: string;
@@ -150,6 +151,8 @@ export default function DashboardsPage() {
     { id: 'list', name: 'List', icon: <CheckCircle className="w-5 h-5" /> },
   ];
 
+  const [shareNote, setShareNote] = useState<string | null>(null);
+
   useEffect(() => {
     loadDashboards();
   }, []);
@@ -193,9 +196,11 @@ export default function DashboardsPage() {
       const rows = await fetchReportDashboards();
       const mapped = rows.map(mapToDashboard);
       setDashboards(mapped);
-      setSelectedDashboard((prev) =>
-        prev ? mapped.find((d) => d.id === prev.id) ?? mapped[0] ?? null : mapped[0] ?? null,
-      );
+      const linked = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dashboard') : null;
+      setSelectedDashboard((prev) => {
+        const wanted = prev?.id ?? linked;
+        return (wanted ? mapped.find((d) => d.id === wanted) : undefined) ?? mapped[0] ?? null;
+      });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load dashboards');
       setDashboards([]);
@@ -215,7 +220,7 @@ export default function DashboardsPage() {
         name,
         description,
         category,
-        createdByName: 'Current User',
+        createdByName: currentActorName(),
         layout: { columns: 12, rows: 8, gap: 16 },
       });
       const mapped = mapToDashboard(created);
@@ -251,7 +256,7 @@ export default function DashboardsPage() {
         name: `${dashboard.name} (Copy)`,
         description: dashboard.description,
         category: dashboard.category,
-        createdByName: 'Current User',
+        createdByName: currentActorName(),
         layout: dashboard.layout as unknown as Record<string, unknown>,
       });
       setDashboards((prev) => [...prev, mapToDashboard(created)]);
@@ -387,8 +392,16 @@ export default function DashboardsPage() {
     exportToCsv('dashboards', filteredDashboards);
   };
 
-  const handleShareDashboard = () => {
-    alert('Sharing dashboard...');
+  /** Copies a link that opens this dashboard (for colleagues signed in to the same company). */
+  const handleShareDashboard = async () => {
+    if (!selectedDashboard) return;
+    const url = `${window.location.origin}/reports/dashboards?dashboard=${encodeURIComponent(selectedDashboard.id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareNote('Link copied. Colleagues in this company can open it.');
+    } catch {
+      setShareNote(url);
+    }
   };
 
   const renderMetricWidget = (title: string, value: string, change: number, icon: React.ReactNode, color: string, href?: string) => {
@@ -856,6 +869,9 @@ export default function DashboardsPage() {
                   <Share2 className="w-4 h-4 text-gray-600" />
                   <span className="text-gray-700">Share</span>
                 </button>
+                {shareNote && (
+                  <span className="text-xs text-gray-600 max-w-xs break-all" role="status">{shareNote}</span>
+                )}
                 <button
                   onClick={handleExportDashboard}
                   className="inline-flex items-center gap-1.5 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm"

@@ -42,6 +42,15 @@ export const TenantContext = {
  * The fallback is kept only for callers with no company context (scripts,
  * a system admin who picked no company).
  */
+/**
+ * Who is acting: the signed-in user's login name. A name sent by the client is
+ * used only when there is no signed-in user (jobs, scripts), so a request can
+ * no longer record someone else (or "Current User") as approver or author.
+ */
+export function actorOr(value: string | null | undefined, fallback = 'system'): string {
+  return TenantContext.current()?.username || (value && value.trim()) || fallback;
+}
+
 export function companyOr(value: string | null | undefined, fallback: string): string {
   return TenantContext.companyId() ?? (value || fallback);
 }

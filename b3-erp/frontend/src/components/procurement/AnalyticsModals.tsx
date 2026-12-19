@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, Download, Calendar, BarChart3, PieChart, LineChart as LineChartIcon, Settings, Save, Mail, Clock, FileText, Eye, Filter, Target, TrendingUp, DollarSign, Users } from 'lucide-react'
+import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
 
@@ -78,7 +79,7 @@ export const CreateCustomReportModal: React.FC<CreateCustomReportModalProps> = (
     groupBy: 'category',
     chartType: 'bar',
     includeComparisons: false,
-    createdBy: 'Current User',
+    createdBy: currentActorName(),
     createdDate: new Date().toISOString().split('T')[0],
     isPublic: false
   })

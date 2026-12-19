@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import { X, Plus, CheckCircle, XCircle, AlertTriangle, FileText, Upload, Eye, Edit, Calendar, DollarSign, Users, Send, Download, GitCompare, Award, Star, Clock, Target, Package, Scale, MessageSquare, Mail, Clipboard } from 'lucide-react'
 import { exportToCsv } from '@/lib/export'
+import { currentActorName } from '@/lib/current-actor';
 
 // ==================== INTERFACES ====================
 
@@ -134,7 +135,7 @@ export const CreateRFQModal: React.FC<CreateRFQModalProps> = ({
       serviceWeight: 5
     },
     status: 'draft',
-    owner: 'Current User',
+    owner: currentActorName(),
     createdDate: new Date().toISOString().split('T')[0]
   })
 

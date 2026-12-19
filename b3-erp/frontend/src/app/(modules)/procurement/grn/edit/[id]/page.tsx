@@ -34,6 +34,7 @@ import {
   FileCheck,
   BarChart3
 } from 'lucide-react';
+import { currentActorName } from '@/lib/current-actor';
 
 // TypeScript Interfaces
 interface PurchaseOrder {
@@ -177,7 +178,7 @@ const GRNEditPage = () => {
     vendor_name: '',
     receipt_date: new Date().toISOString().split('T')[0],
     receipt_time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
-    received_by: 'Current User',
+    received_by: currentActorName(),
     gate_entry_no: '',
     invoice_number: '',
     invoice_date: '',

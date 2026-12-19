@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { ArrowLeft, CheckCircle, XCircle, Clock, User, DollarSign, Calendar, FileText, MessageSquare, Download } from 'lucide-react'
 import { costEstimateService, CostEstimate, CostEstimateItem } from '@/services/estimation-cost-estimate.service'
+import { currentActorName } from '@/lib/current-actor';
 
 interface EstimateItem {
   id: string
@@ -137,7 +138,7 @@ export default function ViewPendingEstimatePage() {
     if (!confirm(`Are you sure you want to approve "${estimateData.projectName}"?`)) return
     setProcessing(true)
     try {
-      await costEstimateService.approve(COMPANY_ID, estimateId, 'Current User')
+      await costEstimateService.approve(COMPANY_ID, estimateId, currentActorName())
       router.push('/estimation/workflow/pending')
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to approve estimate.')
@@ -151,7 +152,7 @@ export default function ViewPendingEstimatePage() {
     if (!confirm(`Are you sure you want to reject "${estimateData.projectName}"? Please provide a reason in comments.`)) return
     setProcessing(true)
     try {
-      await costEstimateService.reject(COMPANY_ID, estimateId, 'Current User')
+      await costEstimateService.reject(COMPANY_ID, estimateId, currentActorName())
       router.push('/estimation/workflow/pending')
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to reject estimate.')

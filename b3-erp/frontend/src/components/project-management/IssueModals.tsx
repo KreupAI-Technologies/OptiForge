@@ -52,6 +52,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { ProjectOptions } from '@/components/ui/MasterOptions';
+import { currentActorName } from '@/lib/current-actor';
 
 interface BaseModalProps {
   isOpen: boolean;
@@ -102,7 +103,7 @@ export function LogIssueModal({ isOpen, onClose, onSubmit }: LogIssueModalProps)
     probability: 'High',
     status: 'Open',
     priority: 'P2',
-    raisedBy: 'Current User',
+    raisedBy: currentActorName(),
     assignedTo: '',
     raisedDate: new Date().toISOString().split('T')[0],
     targetDate: '',

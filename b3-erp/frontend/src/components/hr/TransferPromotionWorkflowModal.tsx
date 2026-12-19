@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { X, CheckCircle, Clock, AlertCircle, User, FileText, Shield, DollarSign, Users, Award, Calendar, ArrowRight } from 'lucide-react';
+import { currentActorName } from '@/lib/current-actor';
 
 interface WorkflowStage {
   id: string;
@@ -157,7 +158,7 @@ export function TransferPromotionWorkflowModal({ isOpen, onClose, requestData }:
         return {
           ...s,
           status: action === 'approve' ? 'completed' : 'rejected',
-          completedBy: 'Current User',
+          completedBy: currentActorName(),
           completedDate: new Date().toISOString().split('T')[0],
           comments: actionComment || s.comments
         } as WorkflowStage;

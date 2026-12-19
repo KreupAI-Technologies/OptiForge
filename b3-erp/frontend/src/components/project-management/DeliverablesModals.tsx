@@ -1,6 +1,10 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import RecordAttachments from '@/components/procurement/RecordAttachments'
+import { AttachmentsService, type Attachment } from '@/services/attachments.service'
+
+const DELIVERABLE_ENTITY = 'pm-deliverable'
 import {
   X,
   Plus,
@@ -276,63 +280,49 @@ export function EditDeliverableModal({ isOpen, onClose, deliverable, onUpdate }:
   )
 }
 
-// 3. Upload Document Modal
-export function UploadDocumentModal({ isOpen, onClose, deliverable, onUpload }: any) {
-  const [documentType, setDocumentType] = useState('specification')
-  const [version, setVersion] = useState('1.0')
-
-  if (!isOpen) return null
+// 3. Upload Document Modal: files stored against the deliverable (attachments API)
+export function UploadDocumentModal({ isOpen, onClose, deliverable }: any) {
+  if (!isOpen || !deliverable?.id) return null
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
       <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full">
         <div className="bg-gradient-to-r from-purple-600 to-purple-700 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Upload className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Upload Document</h2>
+            <h2 className="text-2xl font-bold text-white">Documents, {deliverable.name ?? deliverable.title ?? 'deliverable'}</h2>
           </div>
           <button onClick={onClose} className="text-white hover:bg-purple-700 p-2 rounded-lg">
             <X className="w-6 h-6" />
           </button>
         </div>
-        <div className="p-6 space-y-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Document Type</label>
-            <select value={documentType} onChange={(e) => setDocumentType(e.target.value)} className="w-full px-3 py-2 border rounded-lg">
-              <option value="specification">Specification</option>
-              <option value="drawing">Drawing</option>
-              <option value="certificate">Certificate</option>
-              <option value="report">Report</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Version</label>
-            <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
-          </div>
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
-            <Upload className="w-12 h-12 text-gray-400 mb-2" />
-            <p className="text-sm text-gray-600">Click to upload or drag and drop</p>
-            <p className="text-xs text-gray-500 mt-2">PDF, DOC, DWG up to 50MB</p>
-          </div>
+        <div className="p-6">
+          <RecordAttachments
+            entityType={DELIVERABLE_ENTITY}
+            entityId={String(deliverable.id)}
+            hint="Specifications, drawings, certificates, reports"
+          />
         </div>
-        <div className="bg-gray-50 px-3 py-2 flex justify-between border-t">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Cancel</button>
-          <button onClick={() => onUpload({ documentType, version })} className="px-4 py-2 bg-purple-600 text-white rounded-lg flex items-center gap-2">
-            <Upload className="w-4 h-4" />
-            Upload
-          </button>
+        <div className="bg-gray-50 px-3 py-2 flex justify-end border-t">
+          <button onClick={onClose} className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg">Close</button>
         </div>
       </div>
     </div>
   )
 }
 
-// 4. Version History Modal
+// 4. Version History Modal: every file uploaded to the deliverable, newest first
 export function VersionHistoryModal({ isOpen, onClose, deliverable }: any) {
-  const versions = [
-    { version: '3.0', date: '2024-03-15', author: 'Rajesh Kumar', changes: 'Updated specifications' },
-    { version: '2.0', date: '2024-03-10', author: 'Priya Sharma', changes: 'Added drawings' },
-    { version: '1.0', date: '2024-03-05', author: 'Rajesh Kumar', changes: 'Initial version' },
-  ]
+  const [files, setFiles] = useState<Attachment[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!isOpen || !deliverable?.id) return
+    setFiles(null)
+    setError(null)
+    AttachmentsService.list(DELIVERABLE_ENTITY, String(deliverable.id))
+      .then((rows) => setFiles([...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt))))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Could not load documents'))
+  }, [isOpen, deliverable?.id])
 
   if (!isOpen) return null
   return (
@@ -341,25 +331,29 @@ export function VersionHistoryModal({ isOpen, onClose, deliverable }: any) {
         <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 p-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <History className="w-6 h-6 text-white" />
-            <h2 className="text-2xl font-bold text-white">Version History</h2>
+            <h2 className="text-2xl font-bold text-white">Document History</h2>
           </div>
           <button onClick={onClose} className="text-white hover:bg-indigo-700 p-2 rounded-lg">
             <X className="w-6 h-6" />
           </button>
         </div>
         <div className="p-6">
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          {!error && files === null && <p className="text-sm text-gray-500">Loading…</p>}
+          {files && files.length === 0 && <p className="text-sm text-gray-500">No documents uploaded for this deliverable yet.</p>}
           <div className="space-y-2">
-            {versions.map((v, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <p className="font-semibold text-gray-900">Version {v.version}</p>
-                    <p className="text-sm text-gray-600 mt-1">{v.changes}</p>
-                  </div>
-                  <div className="text-right text-sm text-gray-500">
-                    <p>{v.author}</p>
-                    <p>{v.date}</p>
-                  </div>
+            {(files ?? []).map((f, index) => (
+              <div key={f.id} className="border border-gray-200 rounded-lg p-3 flex justify-between items-start">
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {f.fileName}
+                    {index === 0 && <span className="ml-2 text-xs text-green-700 bg-green-50 px-2 py-0.5 rounded">Latest</span>}
+                  </p>
+                  <a href={AttachmentsService.downloadUrl(f.id)} className="text-sm text-indigo-600 hover:underline">Download</a>
+                </div>
+                <div className="text-right text-sm text-gray-500">
+                  <p>{f.uploadedBy || '—'}</p>
+                  <p>{f.createdAt.slice(0, 10)}</p>
                 </div>
               </div>
             ))}

@@ -26,6 +26,7 @@ import {
   EyeOff
 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/ui';
+import { currentActorName } from '@/lib/current-actor';
 
 interface CustomStatus {
   id: string;
@@ -227,7 +228,7 @@ export default function CustomStatusesPage() {
       isDefault: false,
       usageCount: 0,
       createdAt: new Date().toISOString().split('T')[0],
-      createdBy: 'Current User',
+      createdBy: currentActorName(),
       canDelete: true,
     };
     setStatuses([...statuses, newStatus]);

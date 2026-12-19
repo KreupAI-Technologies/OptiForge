@@ -19,6 +19,7 @@ import {
 import { exportToCsv } from '@/lib/export';
 import { RFPService } from '@/services/rfp.service';
 import { RFP as ServiceRFP, RFPStatus } from '@/types/rfp';
+import { currentActorName } from '@/lib/current-actor';
 
 interface RFP {
   id: string;
@@ -182,7 +183,7 @@ export default function RFPPage() {
     setSubmittingId(id);
     setActionError(null);
     try {
-      await RFPService.updateStatus(id, RFPStatus.SUBMITTED, 'Current User');
+      await RFPService.updateStatus(id, RFPStatus.SUBMITTED, currentActorName());
       await loadRFPs();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed to submit RFP.');

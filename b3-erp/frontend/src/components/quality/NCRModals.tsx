@@ -20,6 +20,7 @@ import {
   Target,
   AlertCircle
 } from 'lucide-react';
+import { currentActorName } from '@/lib/current-actor';
 
 // Types
 export interface NCR {
@@ -67,7 +68,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     workOrder: '',
     lotNumber: '',
     quantityAffected: 0,
-    detectedBy: 'Current User',
+    detectedBy: currentActorName(),
     detectionDate: new Date().toISOString().split('T')[0],
     detectionStage: 'Incoming Inspection',
     severity: 'Major' as 'Critical' | 'Major' | 'Minor',
@@ -128,7 +129,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
       workOrder: '',
       lotNumber: '',
       quantityAffected: 0,
-      detectedBy: 'Current User',
+      detectedBy: currentActorName(),
       detectionDate: new Date().toISOString().split('T')[0],
       detectionStage: 'Incoming Inspection',
       severity: 'Major',

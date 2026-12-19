@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { costEstimateService } from '@/services/estimation-cost-estimate.service'
 import { estimationCommentService } from '@/services/estimation-comment.service'
 import { ArrowLeft, Send, User, Calendar, MessageSquare } from 'lucide-react'
+import { currentActorName } from '@/lib/current-actor';
 
 const companyId = 'default-company-id'
 
@@ -99,7 +100,7 @@ export default function EstimateCommentsPage() {
       await estimationCommentService.createComment({
         estimateId,
         message: newComment,
-        authorName: 'Current User',
+        authorName: currentActorName(),
         commentType: 'comment',
       })
       setNewComment('')
