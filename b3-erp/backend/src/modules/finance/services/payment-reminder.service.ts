@@ -6,6 +6,7 @@ import { LessThan, Repository } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { In } from 'typeorm';
 import { PaymentReminder } from '../entities/payment-reminder.entity';
+import { runAsCompany } from '../../../common/tenancy';
 
 export const FINANCE_REMINDERS_QUEUE = 'finance-reminders';
 const MAX_ATTEMPTS = 3;
@@ -78,8 +79,12 @@ export class PaymentReminderService {
 
       this.logger.log(`Reminder sweep: re-enqueuing ${stuck.length} stuck reminder(s)`);
       for (const r of stuck) {
+        if (!r.companyId) continue;
         try {
-          await this.queue.add('send-reminder', { reminderId: r.id });
+          // Queued as the reminder's company so the job runs scoped to it.
+          await runAsCompany(r.companyId, 'payment-reminder-sweep', () =>
+            this.queue.add('send-reminder', { reminderId: r.id }),
+          );
         } catch (error) {
           this.logger.warn(`Sweep enqueue failed for ${r.id}: ${error?.message}`);
         }

@@ -45,3 +45,12 @@ export const TenantContext = {
 export function companyOr(value: string | null | undefined, fallback: string): string {
   return TenantContext.companyId() ?? (value || fallback);
 }
+
+/**
+ * Runs scheduled work (a @Cron sweep, a timer) as one company: every TypeORM
+ * read and write inside is scoped to it, and Bull jobs queued inside carry it.
+ * A cron has no request, so without this its queries see every company.
+ */
+export function runAsCompany<T>(companyId: string, actor: string, fn: () => T): T {
+  return TenantContext.run({ companyId, userId: 'system', username: actor, isSystemAdmin: false }, fn);
+}
