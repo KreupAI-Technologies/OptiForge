@@ -42,8 +42,16 @@ export class DiscrepancyLog {
     })
     type: DiscrepancyType;
 
+    /** Short headline; detection-created rows leave it empty. */
+    @Column({ type: 'varchar', length: 200, nullable: true })
+    title: string | null;
+
     @Column('text')
     description: string;
+
+    /** Who logged it (signed-in user); null for automatic detection. */
+    @Column({ type: 'varchar', nullable: true })
+    reportedBy: string | null;
 
     @Column({
         type: 'enum',

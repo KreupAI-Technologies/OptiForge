@@ -1,7 +1,21 @@
-import { Controller, Get, Post, Delete, Body, Param, UseGuards, Query, NotFoundException } from '@nestjs/common';
+import {
+    BadRequestException,
+    Body,
+    Controller,
+    Delete,
+    Get,
+    NotFoundException,
+    Param,
+    Post,
+    UploadedFile,
+    UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { ProjectService } from '../project.service';
+import { TenantContext } from '../../../common/tenancy/tenant-context';
+import { AttachmentsService, UploadedFileLike } from '../../attachments/services/attachments.service';
+import { FieldAttendanceService, GeoPoint } from '../services/field-attendance.service';
 import { TASettlementService } from '../services/ta-settlement.service';
 import { EmergencySpareService, SpareRequestInput } from '../services/emergency-spare.service';
 import { SitePhotoEntity } from '../entities/site-photo.entity';
@@ -9,38 +23,34 @@ import { SitePhotoEntity } from '../entities/site-photo.entity';
 @Controller('mobile-api')
 export class MobileController {
     constructor(
-        private readonly projectService: ProjectService,
+        private readonly fieldAttendance: FieldAttendanceService,
+        private readonly attachments: AttachmentsService,
         private readonly taSettlementService: TASettlementService,
         private readonly emergencySpareService: EmergencySpareService,
         @InjectRepository(SitePhotoEntity)
         private readonly sitePhotoRepository: Repository<SitePhotoEntity>,
     ) { }
 
-    @Get('my-schedule/:engineerId')
-    async getMySchedule(@Param('engineerId') engineerId: string) {
-        // In a real app, this would filter tasks assigned to the engineer
-        // For now, returning all projects as a placeholder
-        const projects = await this.projectService.findAll();
-        return projects.map(p => ({
-            id: p.id,
-            name: p.name,
-            location: p.location,
-            status: p.status,
-            startDate: p.startDate,
-            endDate: p.endDate,
-        }));
+    /** Open projects the signed-in engineer works on. */
+    @Get('my-schedule')
+    getMySchedule() {
+        return this.fieldAttendance.mySchedule();
+    }
+
+    /** Today's attendance and the open site visit. */
+    @Get('attendance/today')
+    attendanceToday() {
+        return this.fieldAttendance.status();
     }
 
     @Post('check-in')
-    async checkIn(@Body() body: { engineerId: string; projectId: string; location: { lat: number; lng: number } }) {
-        // Log check-in
-        return { message: 'Checked in successfully', timestamp: new Date() };
+    checkIn(@Body() body: { projectId: string; location?: GeoPoint }) {
+        return this.fieldAttendance.checkIn(body);
     }
 
     @Post('check-out')
-    async checkOut(@Body() body: { engineerId: string; projectId: string; location: { lat: number; lng: number }; workSummary: string }) {
-        // Log check-out
-        return { message: 'Checked out successfully', timestamp: new Date() };
+    checkOut(@Body() body: { location?: GeoPoint; workSummary?: string }) {
+        return this.fieldAttendance.checkOut(body ?? {});
     }
 
     /** The signed-in engineer's travel claim. */
@@ -62,12 +72,26 @@ export class MobileController {
         });
     }
 
+    /** A site photo (multipart field `file`, image only), kept in file storage. */
     @Post('upload-photo/:projectId')
-    async uploadSitePhoto(@Param('projectId') projectId: string, @Body() body: { photoUrl: string; description: string }) {
+    @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 15 * 1024 * 1024 } }))
+    async uploadSitePhoto(
+        @Param('projectId') projectId: string,
+        @UploadedFile() file: UploadedFileLike | undefined,
+        @Body() body: { description?: string },
+    ) {
+        if (!file) throw new BadRequestException('Photo file is required');
+        if (!/^image\//.test(file.mimetype ?? '')) throw new BadRequestException('Only image files can be uploaded');
+        const { fileUrl } = await this.attachments.storeForRecord(
+            file,
+            'project-site-photo',
+            projectId,
+            TenantContext.current()?.userId ?? null,
+        );
         const photo = this.sitePhotoRepository.create({
             projectId,
-            photoUrl: body?.photoUrl,
-            description: body?.description,
+            photoUrl: fileUrl,
+            description: body?.description ?? '',
         });
         return this.sitePhotoRepository.save(photo);
     }

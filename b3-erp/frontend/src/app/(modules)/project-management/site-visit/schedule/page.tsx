@@ -69,11 +69,29 @@ export default function ScheduleSiteVisitPage() {
     }
   };
 
-  const handleBooking = () => {
-    toast({
-      title: "Appointment Confirmed",
-      description: "Site visit has been scheduled successfully.",
-    });
+  const [booking, setBooking] = useState({ date: '', time: '', location: '', contactName: '' });
+  const [saving, setSaving] = useState(false);
+
+  const handleBooking = async () => {
+    if (!selectedProject) return;
+    if (!booking.date || !booking.location.trim()) {
+      toast({ variant: "destructive", title: "Missing details", description: "Enter the visit date and site address." });
+      return;
+    }
+    setSaving(true);
+    try {
+      const visit = await projectManagementService.scheduleSiteVisit(selectedProject, booking);
+      setVisits((prev) => [visit, ...prev]);
+      setBooking({ date: '', time: '', location: '', contactName: '' });
+      toast({
+        title: "Appointment Confirmed",
+        description: `Site visit booked for ${visit.date}${visit.time ? ` at ${visit.time}` : ''}.`,
+      });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Error", description: error?.message || "Could not book the visit." });
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -165,14 +183,14 @@ export default function ScheduleSiteVisitPage() {
                     <Label htmlFor="date">Date</Label>
                     <div className="relative">
                       <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-                      <Input id="date" type="date" className="pl-9" />
+                      <Input id="date" type="date" className="pl-9" value={booking.date} onChange={(e) => setBooking({ ...booking, date: e.target.value })} />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="time">Time</Label>
                     <div className="relative">
                       <Clock className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-                      <Input id="time" type="time" className="pl-9" />
+                      <Input id="time" type="time" className="pl-9" value={booking.time} onChange={(e) => setBooking({ ...booking, time: e.target.value })} />
                     </div>
                   </div>
                 </div>
@@ -180,17 +198,17 @@ export default function ScheduleSiteVisitPage() {
                   <Label htmlFor="location">Location</Label>
                   <div className="relative">
                     <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-                    <Input id="location" placeholder="Site Address" className="pl-9" />
+                    <Input id="location" placeholder="Site Address" className="pl-9" value={booking.location} onChange={(e) => setBooking({ ...booking, location: e.target.value })} />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contact">Client Contact</Label>
                   <div className="relative">
                     <User className="absolute left-3 top-2.5 h-4 w-4 text-gray-500" />
-                    <Input id="contact" placeholder="Name & Phone" className="pl-9" />
+                    <Input id="contact" placeholder="Name & Phone" className="pl-9" value={booking.contactName} onChange={(e) => setBooking({ ...booking, contactName: e.target.value })} />
                   </div>
                 </div>
-                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={handleBooking}>Confirm Booking</Button>
+                <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={handleBooking} disabled={saving}>{saving ? 'Booking...' : 'Confirm Booking'}</Button>
               </CardContent>
             </Card>
 

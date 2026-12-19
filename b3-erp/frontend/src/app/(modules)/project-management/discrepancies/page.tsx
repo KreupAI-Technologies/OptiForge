@@ -34,8 +34,9 @@ export default function DiscrepanciesPage() {
     title: '',
     description: '',
     priority: 'Medium' as 'High' | 'Medium' | 'Low',
-    reportedBy: 'Current User' // Mock user
   });
+  const [resolution, setResolution] = useState('');
+  const [resolving, setResolving] = useState(false);
 
   useEffect(() => {
     if (projectId) {
@@ -93,20 +94,37 @@ export default function DiscrepanciesPage() {
     }
 
     try {
-      const created = await projectManagementService.createDiscrepancy(newIssue);
+      if (!selectedProject) return;
+      const created = await projectManagementService.createDiscrepancy(selectedProject.id, newIssue);
       setDiscrepancies([created, ...discrepancies]);
       setIsDialogOpen(false);
-      setNewIssue({ title: '', description: '', priority: 'Medium', reportedBy: 'Current User' });
+      setNewIssue({ title: '', description: '', priority: 'Medium' });
       toast({
         title: "Issue Logged",
         description: "New discrepancy has been recorded.",
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to log new issue.",
+        description: error?.message || "Failed to log new issue.",
       });
+    }
+  };
+
+  const handleResolve = async () => {
+    if (!viewIssue || !resolution.trim()) return;
+    setResolving(true);
+    try {
+      const updated = await projectManagementService.resolveDiscrepancy(viewIssue.id, resolution.trim());
+      setDiscrepancies((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setViewIssue(null);
+      setResolution('');
+      toast({ title: "Discrepancy resolved", description: updated.title });
+    } catch (error: any) {
+      toast({ variant: "destructive", title: "Error", description: error?.message || "Failed to resolve." });
+    } finally {
+      setResolving(false);
     }
   };
 
@@ -351,10 +369,33 @@ export default function DiscrepanciesPage() {
                   <p className="text-gray-900 mt-1">{viewIssue.date}</p>
                 </div>
               </div>
+              {viewIssue.resolutionNotes && (
+                <div>
+                  <Label className="text-gray-500">Resolution</Label>
+                  <p className="text-gray-900 mt-1">{viewIssue.resolutionNotes}</p>
+                </div>
+              )}
+              {viewIssue.status !== 'Resolved' && (
+                <div>
+                  <Label htmlFor="resolution">Resolution notes</Label>
+                  <Textarea
+                    id="resolution"
+                    value={resolution}
+                    onChange={(e) => setResolution(e.target.value)}
+                    placeholder="How was this settled?"
+                    className="mt-1"
+                  />
+                </div>
+              )}
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setViewIssue(null)}>Close</Button>
+            {viewIssue && viewIssue.status !== 'Resolved' && (
+              <Button onClick={handleResolve} disabled={!resolution.trim() || resolving}>
+                {resolving ? 'Resolving...' : 'Mark Resolved'}
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => { setViewIssue(null); setResolution(''); }}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

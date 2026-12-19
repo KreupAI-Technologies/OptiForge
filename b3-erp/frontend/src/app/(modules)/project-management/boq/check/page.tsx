@@ -80,7 +80,7 @@ export default function BOQCheckPage() {
   };
 
   const handleQuantityChange = (id: string, newQty: string) => {
-    const qty = parseInt(newQty) || 0;
+    const qty = Math.max(0, Number(newQty) || 0);
     setItems(items.map(item => {
       if (item.id === id) {
         return {
@@ -100,22 +100,24 @@ export default function BOQCheckPage() {
   };
 
   const handleSave = async () => {
+    if (!selectedProject) return;
     setSaving(true);
     try {
-      // Save all items (in a real app, this might be a batch update)
-      await Promise.all(items.map(item =>
-        projectManagementService.updateBOQItem(item.id, item.drawingQty, item.notes)
-      ));
-
+      // Drawing quantities are saved on each BOQ line; every difference is
+      // logged as a BOQ-vs-drawing discrepancy.
+      const result = await projectManagementService.checkBOQAgainstDrawing(selectedProject.id, items);
+      setItems(await projectManagementService.getBOQItems(selectedProject.id));
       toast({
         title: "Verification Saved",
-        description: "BOQ cross-check data has been updated.",
+        description: result.found
+          ? `${result.found} difference(s) found, ${result.created} new discrepancy log(s) raised.`
+          : `All ${result.checked} BOQ line(s) match the drawing.`,
       });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Failed to save verification data.",
+        description: error?.message || "Failed to save verification data.",
       });
     } finally {
       setSaving(false);

@@ -47,6 +47,14 @@ export class PmSiteSurveyEntity {
   @Column({ name: 'surveyor_contact', type: 'varchar', nullable: true })
   surveyorContact: string;
 
+  /** Planned time of the visit (HH:MM). */
+  @Column({ name: 'visit_time', type: 'varchar', nullable: true })
+  visitTime: string | null;
+
+  /** Client person to meet on site. */
+  @Column({ name: 'contact_name', type: 'varchar', nullable: true })
+  contactName: string | null;
+
   @Column({ type: 'varchar', default: 'Scheduled' })
   status: string;
 

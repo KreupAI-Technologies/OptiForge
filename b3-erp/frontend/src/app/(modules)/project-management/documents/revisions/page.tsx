@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Project, projectManagementService, DrawingRevision } from '@/services/ProjectManagementService';
+import { AttachmentsService } from '@/services/attachments.service';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -213,7 +214,7 @@ export default function DrawingRevisionsPage() {
                   Change Project
                 </Button>
                 <button
-                  onClick={() => toast({ title: "Upload Revision", description: "Upload modal would open here" })}
+                  onClick={() => selectedProject && router.push(`/project-management/${selectedProject.id}/design-assets`)}
                   className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   <Upload className="w-4 h-4" />
@@ -330,19 +331,6 @@ export default function DrawingRevisionsPage() {
                             {revision.revisionDate}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-xs text-gray-500">Revised By</p>
-                          <p className="font-medium text-gray-900 flex items-center gap-1">
-                            <User className="w-3 h-3" />
-                            {revision.revisedBy}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-500">Changes Count</p>
-                          <p className="font-medium text-gray-900">
-                            {revision.changesCount} modifications
-                          </p>
-                        </div>
                         {revision.previousVersion && (
                           <div>
                             <p className="text-xs text-gray-500">Previous Version</p>
@@ -370,13 +358,17 @@ export default function DrawingRevisionsPage() {
                         {revision.status}
                       </span>
                       <div className="flex items-center gap-2">
-                        <button
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="View Drawing"
-                          onClick={() => toast({ title: "View Drawing", description: `Viewing ${revision.documentName} v${revision.version}` })}
-                        >
-                          <Eye className="w-4 h-4 text-gray-600" />
-                        </button>
+                        {revision.fileUrl && (
+                          <a
+                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            title="View Drawing"
+                            href={AttachmentsService.resolveUrl(revision.fileUrl)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Eye className="w-4 h-4 text-gray-600" />
+                          </a>
+                        )}
                         {revision.previousVersion && (
                           <button
                             className="flex items-center gap-1 px-3 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-xs font-medium"
@@ -387,13 +379,16 @@ export default function DrawingRevisionsPage() {
                             Compare
                           </button>
                         )}
-                        <button
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Download"
-                          onClick={() => toast({ title: "Download Started", description: `Downloading ${revision.documentName}...` })}
-                        >
-                          <Download className="w-4 h-4 text-gray-600" />
-                        </button>
+                        {revision.fileUrl && (
+                          <a
+                            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                            title="Download"
+                            href={AttachmentsService.resolveUrl(revision.fileUrl)}
+                            download={revision.documentName}
+                          >
+                            <Download className="w-4 h-4 text-gray-600" />
+                          </a>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -416,40 +411,33 @@ export default function DrawingRevisionsPage() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                    <h3 className="text-sm font-semibold text-red-900 mb-2">
-                      Previous Version (v{selectedRevision.previousVersion})
-                    </h3>
-                    <p className="text-xs text-red-700">Original design before site feedback</p>
-                  </div>
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                    <h3 className="text-sm font-semibold text-green-900 mb-2">
-                      Current Version (v{selectedRevision.version})
-                    </h3>
-                    <p className="text-xs text-green-700">{selectedRevision.changeDescription}</p>
-                  </div>
-                </div>
-
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <h3 className="text-sm font-semibold text-blue-900 mb-2">
-                    {selectedRevision.changesCount} Changes Identified
-                  </h3>
-                  <ul className="space-y-2 text-sm">
-                    <li className="flex items-start gap-2">
-                      <span className="text-blue-600">•</span>
-                      <span className="text-blue-700">Equipment positions adjusted based on actual site dimensions</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-blue-600">•</span>
-                      <span className="text-blue-700">MEP connection points updated per site survey</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="text-blue-600">•</span>
-                      <span className="text-blue-700">Safety clearances modified to meet local codes</span>
-                    </li>
-                  </ul>
-                </div>
+                {(() => {
+                  const previous = revisions.find(
+                    (r) => r.documentName === selectedRevision.documentName && r.version === selectedRevision.previousVersion,
+                  );
+                  return (
+                    <div className="grid grid-cols-2 gap-2 mb-2">
+                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                        <h3 className="text-sm font-semibold text-red-900 mb-2">
+                          Previous Version (v{selectedRevision.previousVersion})
+                        </h3>
+                        <p className="text-xs text-red-700">{previous?.changeDescription || 'No review comments'}</p>
+                        {previous?.fileUrl && (
+                          <a className="text-xs text-red-800 underline" href={AttachmentsService.resolveUrl(previous.fileUrl)} target="_blank" rel="noopener noreferrer">Open file</a>
+                        )}
+                      </div>
+                      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                        <h3 className="text-sm font-semibold text-green-900 mb-2">
+                          Current Version (v{selectedRevision.version})
+                        </h3>
+                        <p className="text-xs text-green-700">{selectedRevision.changeDescription || 'No review comments'}</p>
+                        {selectedRevision.fileUrl && (
+                          <a className="text-xs text-green-800 underline" href={AttachmentsService.resolveUrl(selectedRevision.fileUrl)} target="_blank" rel="noopener noreferrer">Open file</a>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <div className="mt-6 flex justify-end gap-3">
                   <button
@@ -458,15 +446,23 @@ export default function DrawingRevisionsPage() {
                   >
                     Close
                   </button>
-                  <button
-                    onClick={() => {
-                      toast({ title: "Revision Approved", description: "Status updated to Approved" });
-                      setSelectedRevision(null);
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                  >
-                    Approve Revision
-                  </button>
+                  {selectedRevision.status === 'Under Review' && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          await projectManagementService.approveDrawingRevision(selectedRevision.id);
+                          setRevisions((prev) => prev.map((r) => (r.id === selectedRevision.id ? { ...r, status: 'Approved' } : r)));
+                          toast({ title: "Revision Approved", description: `${selectedRevision.documentName} v${selectedRevision.version}` });
+                          setSelectedRevision(null);
+                        } catch (error: any) {
+                          toast({ variant: "destructive", title: "Error", description: error?.message || 'Could not approve the revision.' });
+                        }
+                      }}
+                      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    >
+                      Approve Revision
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

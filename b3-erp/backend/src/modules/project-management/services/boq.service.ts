@@ -27,10 +27,13 @@ export class BOQService {
 
     async createBOQ(data: Partial<BOQ>): Promise<BOQ> {
         if (!data.projectId) throw new BadRequestException('projectId is required');
+        // Lines sent with the BOQ are priced like lines added later.
+        const items = Array.isArray(data.items) ? data.items.map((i) => this.priced(i)) : undefined;
         const boq = this.boqRepository.create({
             ...data,
+            ...(items ? { items: items as BOQItem[] } : {}),
             status: 'draft',
-            totalAmount: 0,
+            totalAmount: items ? Math.round(items.reduce((sum, i) => sum + Number(i.amount ?? 0), 0) * 100) / 100 : 0,
             createdBy: actor(),
             approvedBy: null,
             approvedAt: null,

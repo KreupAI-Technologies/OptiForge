@@ -9,8 +9,12 @@ export class PmSiteSurveysController {
   constructor(private readonly service: PmSiteSurveysService) {}
 
   @Get()
-  findAll(@Query('companyId') companyId?: string, @Query('status') status?: string) {
-    return this.service.findAll(companyOr(companyId, 'default'), status);
+  findAll(
+    @Query('companyId') companyId?: string,
+    @Query('status') status?: string,
+    @Query('projectId') projectId?: string,
+  ) {
+    return this.service.findAll(companyOr(companyId, 'default'), status, projectId);
   }
 
   @Get(':id')

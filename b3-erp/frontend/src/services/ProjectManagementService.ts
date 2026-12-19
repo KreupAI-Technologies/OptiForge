@@ -586,11 +586,33 @@ export function mapSpareRequest(r: any): EmergencySpareRequest {
 }
 
 export interface FieldScheduleItem {
-    id: number;
+    id: string;
+    projectId: string;
     project: string;
     location: string;
+    /** Project dates, e.g. "2026-12-01 to 2027-02-28". */
     time: string;
-    status: 'Upcoming' | 'Completed' | 'In Progress';
+    status: string;
+    role: string;
+}
+
+/** A site visit inside today's attendance. */
+export interface FieldVisit {
+    projectId: string;
+    projectName: string;
+    checkIn: string;
+    checkOut?: string;
+    workSummary?: string;
+}
+
+/** The signed-in engineer's attendance today (mobile-api/attendance/today). */
+export interface FieldAttendance {
+    date: string;
+    checkInTime: string | null;
+    checkOutTime: string | null;
+    workingHours: number;
+    openVisit: FieldVisit | null;
+    visits: FieldVisit[];
 }
 
 export interface Measurement {
@@ -615,13 +637,73 @@ export interface Discrepancy {
     status: 'Open' | 'In Review' | 'Resolved';
     date: string;
     reportedBy: string;
+    resolutionNotes?: string;
+}
+
+const DISCREPANCY_TYPE_LABEL: Record<string, string> = {
+    BOQ_VS_DWG: 'BOQ vs drawing',
+    DWG_VS_SITE: 'Drawing vs site',
+    SPEC_MISMATCH: 'Specification mismatch',
+};
+
+/** A discrepancy_logs row as /api/design-verification returns it. */
+export function mapDiscrepancy(r: any): Discrepancy {
+    const sev = String(r.severity ?? 'MEDIUM').toUpperCase();
+    return {
+        id: r.id,
+        title: r.title || DISCREPANCY_TYPE_LABEL[r.type] || 'Discrepancy',
+        description: r.description ?? '',
+        priority: sev === 'CRITICAL' || sev === 'HIGH' ? 'High' : sev === 'LOW' ? 'Low' : 'Medium',
+        status: r.status === 'OPEN' ? 'Open' : 'Resolved',
+        date: String(r.createdAt ?? '').slice(0, 10),
+        reportedBy: r.reportedBy || 'Automatic check',
+        resolutionNotes: r.resolutionNotes ?? undefined,
+    };
+}
+
+/** A boq_items row (from /api/boq/project/:id) for the BOQ-vs-drawing check. */
+export function mapBoqCheckItem(r: any): BOQItem {
+    const boqQty = Number(r.quantity) || 0;
+    const recorded = r.drawingQty !== null && r.drawingQty !== undefined;
+    const drawingQty = recorded ? Number(r.drawingQty) : boqQty;
+    return {
+        id: r.id,
+        itemCode: r.itemCode ?? undefined,
+        description: r.itemName && r.description && r.itemName !== r.description
+            ? `${r.itemName} - ${r.description}`
+            : r.description || r.itemName || '',
+        unit: r.unit ?? undefined,
+        boqQty,
+        drawingQty,
+        status: drawingQty === boqQty ? 'Match' : 'Mismatch',
+        notes: r.drawingCheckNotes ?? undefined,
+        checkedAt: r.drawingCheckedAt ?? undefined,
+    };
+}
+
+/** A pm_site_surveys row shown as a site visit. */
+export function mapSiteVisit(r: any): SiteVisit {
+    const st = String(r.status ?? '').toLowerCase();
+    return {
+        id: r.id,
+        projectId: r.projectId,
+        date: r.surveyDate ?? '',
+        time: r.visitTime ?? '',
+        location: r.siteAddress || r.siteName || '',
+        contactName: r.contactName ?? '',
+        status: st === 'cancelled' || st === 'canceled' ? 'Canceled' : st === 'pending' ? 'Pending' : 'Confirmed',
+    };
 }
 
 export interface BOQItem {
     id: string;
+    itemCode?: string;
     description: string;
+    unit?: string;
     boqQty: number;
     drawingQty: number;
+    /** When the drawing quantity was last recorded. */
+    checkedAt?: string;
     status: 'Match' | 'Mismatch';
     notes?: string;
 }
@@ -629,7 +711,8 @@ export interface BOQItem {
 export interface Drawing {
     id: string;
     name: string;
-    type: 'Layout' | 'Structural' | 'MEP';
+    /** Design-asset category, e.g. Layout, Structural, MEP. */
+    type: string;
     version: string;
     status: 'Pending' | 'Verified' | 'Rejected';
     uploadDate: string;
@@ -652,6 +735,8 @@ export interface DrawingRevision {
     reviewedBy?: string;
     approvedDate?: string;
     previousVersion?: string;
+    /** Download link of this revision's file. */
+    fileUrl?: string;
 }
 
 export interface MEPDrawing {
@@ -1220,156 +1305,9 @@ class ProjectManagementService {
         { id: 'ITM-004', projectId: 'proj-001', name: 'Fevicol SH', category: 'Adhesive', requiredQty: 20, availableQty: 50, unit: 'kg', status: 'Available' },
     ];
 
-    private schedule: FieldScheduleItem[] = [
-        { id: 1, project: 'Metro Rail Phase 1', location: 'Site A', time: '09:00 AM', status: 'Upcoming' },
-        { id: 2, project: 'Solar Power Plant', location: 'Site B', time: '02:00 PM', status: 'Upcoming' },
-    ];
-
-    private siteMeasurements: RoomMeasurements[] = [
-        {
-            id: 'RM-001',
-            roomName: 'Kitchen',
-            measurements: [
-                { id: 'M-001', label: 'Wall A Length', value: '3000', unit: 'mm', description: 'North facing wall' },
-                { id: 'M-002', label: 'Ceiling Height', value: '2800', unit: 'mm' },
-            ]
-        },
-        {
-            id: 'RM-002',
-            roomName: 'Pantry',
-            measurements: [
-                { id: 'M-003', label: 'Floor Area', value: '4.5', unit: 'sqm', description: 'Tiled flooring' },
-            ]
-        }
-    ];
-
-    private drawings: Drawing[] = [
-        // Project 1: Taj Hotel Commercial Kitchen
-        { id: 'DRW-001', projectId: 'proj-001', name: 'Kitchen Equipment Layout Plan - Ground Floor', type: 'Layout', version: 'v2.1', status: 'Pending', uploadDate: '2026-02-10', url: '/drawings/taj-kitchen-layout-gf.pdf' },
-        { id: 'DRW-002', projectId: 'proj-001', name: 'Kitchen Equipment Layout Plan - First Floor', type: 'Layout', version: 'v1.5', status: 'Pending', uploadDate: '2026-02-09', url: '/drawings/taj-kitchen-layout-ff.pdf' },
-        { id: 'DRW-003', projectId: 'proj-001', name: 'Cold Room & Walk-in Freezer Layout', type: 'Layout', version: 'v1.2', status: 'Pending', uploadDate: '2026-02-08', url: '/drawings/taj-cold-room-layout.pdf' },
-        { id: 'DRW-004', projectId: 'proj-001', name: 'Electrical Distribution - Main Panel SLD', type: 'MEP', version: 'v2.0', status: 'Verified', uploadDate: '2026-02-05', url: '/drawings/taj-electrical-sld.pdf' },
-        { id: 'DRW-005', projectId: 'proj-001', name: 'Plumbing & Drainage Layout', type: 'MEP', version: 'v1.8', status: 'Pending', uploadDate: '2026-02-07', url: '/drawings/taj-plumbing-drainage.pdf' },
-        { id: 'DRW-006', projectId: 'proj-001', name: 'HVAC & Kitchen Exhaust System', type: 'MEP', version: 'v1.4', status: 'Rejected', uploadDate: '2026-02-04', url: '/drawings/taj-hvac-exhaust.pdf', notes: 'CFM calculations need revision - exhaust capacity insufficient for cooking stations' },
-        { id: 'DRW-007', projectId: 'proj-001', name: 'Fire Suppression System Layout', type: 'MEP', version: 'v1.0', status: 'Verified', uploadDate: '2026-02-03', url: '/drawings/taj-fire-suppression.pdf' },
-        { id: 'DRW-008', projectId: 'proj-001', name: 'Structural Foundation Details', type: 'Structural', version: 'v1.2', status: 'Verified', uploadDate: '2026-01-28', url: '/drawings/taj-structural-foundation.pdf' },
-        { id: 'DRW-009', projectId: 'proj-001', name: 'Equipment Load Bearing Structure', type: 'Structural', version: 'v1.0', status: 'Pending', uploadDate: '2026-02-06', url: '/drawings/taj-load-bearing.pdf' },
-        { id: 'DRW-010', projectId: 'proj-001', name: 'Gas Pipeline & Safety System', type: 'MEP', version: 'v1.3', status: 'Pending', uploadDate: '2026-02-08', url: '/drawings/taj-gas-pipeline.pdf' },
-
-        // Project 2: BigBasket Cold Storage
-        { id: 'DRW-011', projectId: 'proj-002', name: 'Cold Room Layout - Zone A (-18°C)', type: 'Layout', version: 'v1.5', status: 'Pending', uploadDate: '2026-02-08', url: '/drawings/bb-cold-zone-a.pdf' },
-        { id: 'DRW-012', projectId: 'proj-002', name: 'Cold Room Layout - Zone B (+4°C)', type: 'Layout', version: 'v1.3', status: 'Pending', uploadDate: '2026-02-07', url: '/drawings/bb-cold-zone-b.pdf' },
-        { id: 'DRW-013', projectId: 'proj-002', name: 'Refrigeration P&ID', type: 'MEP', version: 'v2.0', status: 'Verified', uploadDate: '2026-02-05', url: '/drawings/bb-refrigeration-pid.pdf' },
-        { id: 'DRW-014', projectId: 'proj-002', name: 'Compressor Room Layout', type: 'Layout', version: 'v1.1', status: 'Pending', uploadDate: '2026-02-06', url: '/drawings/bb-compressor-room.pdf' },
-        { id: 'DRW-015', projectId: 'proj-002', name: 'PUF Panel Installation Details', type: 'Structural', version: 'v1.0', status: 'Pending', uploadDate: '2026-02-04', url: '/drawings/bb-puf-panel.pdf' },
-    ];
-
-    private boqItems: BOQItem[] = [
-        { id: 'BOQ-001', description: 'Base Cabinet 600mm', boqQty: 12, drawingQty: 12, status: 'Match' },
-        { id: 'BOQ-002', description: 'Wall Cabinet 900mm', boqQty: 8, drawingQty: 8, status: 'Match' },
-        { id: 'BOQ-003', description: 'Tall Unit 2100mm', boqQty: 2, drawingQty: 3, status: 'Mismatch', notes: 'Extra unit added in layout' },
-        { id: 'BOQ-004', description: 'Island Countertop', boqQty: 1, drawingQty: 1, status: 'Match' },
-        { id: 'BOQ-005', description: 'Drawer Unit 450mm', boqQty: 5, drawingQty: 4, status: 'Mismatch', notes: 'Removed due to space constraint' },
-    ];
-
-    private discrepancies: Discrepancy[] = [
-        { id: 'DIS-001', title: 'Tall Unit Quantity Mismatch', description: 'BOQ says 2, Drawing shows 3', priority: 'High', status: 'Open', date: '2025-01-20', reportedBy: 'Site Supervisor' },
-        { id: 'DIS-002', title: 'Sink Position Conflict', description: 'Plumbing not aligned with cabinet', priority: 'Medium', status: 'In Review', date: '2025-01-19', reportedBy: 'MEP Engineer' },
-        { id: 'DIS-003', title: 'Material Finish Unavailable', description: 'Selected laminate out of stock', priority: 'Low', status: 'Resolved', date: '2025-01-18', reportedBy: 'Procurement' },
-    ];
-
-    private drawingRevisions: DrawingRevision[] = [
-        {
-            id: '1',
-            projectId: 'proj-001',
-            documentNumber: 'D-2025-001',
-            documentName: 'Equipment Layout Drawing',
-            version: '3.0',
-            revisionDate: '2025-01-20',
-            revisedBy: 'Design Team',
-            status: 'Approved',
-            changeDescription: 'Updated kitchen equipment positions based on site measurements. Adjusted spacing for exhaust hoods.',
-            changesCount: 8,
-            reviewedBy: 'Project Manager',
-            approvedDate: '2025-01-21',
-            previousVersion: '2.0',
-        }
-    ];
-
-    private mepDrawings: MEPDrawing[] = [
-        {
-            id: '1',
-            mepNumber: 'MEP-2025-001',
-            projectId: 'proj-001',
-            projectName: 'Taj Hotels - Commercial Kitchen Setup',
-            drawingType: 'Electrical',
-            drawingName: 'Kitchen Power Distribution - Main Panel',
-            version: '2.0',
-            status: 'Shared with Site',
-            createdDate: '2025-01-15',
-            createdBy: 'MEP Designer',
-            approvedDate: '2025-01-16',
-            siteWorkProgress: 75,
-            siteWorkStatus: 'In Progress',
-            assignedTo: 'Site Supervisor - Anil Kumar',
-            fileSize: '3.2 MB',
-        }
-    ];
-
     private siteVisits: SiteVisit[] = [
         { id: '1', projectId: 'proj-001', date: '2025-01-24', time: '10:00 AM', location: 'Taj Hotels', contactName: 'Client Representative', status: 'Confirmed' },
         { id: '2', projectId: 'proj-001', date: '2025-01-26', time: '02:00 PM', location: 'BigBasket', contactName: 'Site Manager', status: 'Pending' },
-    ];
-
-    private cabinetMarkingTasks: CabinetMarkingTask[] = [
-        {
-            id: '1',
-            taskNumber: 'CM-2025-001',
-            projectId: 'proj-001',
-            projectName: 'Taj Hotels - Commercial Kitchen Setup',
-            cabinetType: 'Wall Cabinets - Upper Level',
-            quantity: 24,
-            scheduledDate: '2025-01-22',
-            assignedTeam: 'Installation Team A - 4 members',
-            status: 'Completed',
-            completionPercentage: 100,
-            markedItems: 24,
-            totalItems: 24,
-            photosUploaded: 12,
-            reportGenerated: true,
-        },
-        {
-            id: '2',
-            taskNumber: 'CM-2025-002',
-            projectId: 'proj-001',
-            projectName: 'Taj Hotels - Commercial Kitchen Setup',
-            cabinetType: 'Base Cabinets - Floor Level',
-            quantity: 18,
-            scheduledDate: '2025-01-23',
-            assignedTeam: 'Installation Team A - 4 members',
-            status: 'In Progress',
-            completionPercentage: 65,
-            markedItems: 12,
-            totalItems: 18,
-            photosUploaded: 8,
-            reportGenerated: false,
-        },
-        {
-            id: '4',
-            taskNumber: 'CM-2025-004',
-            projectId: 'proj-002',
-            projectName: 'BigBasket Cold Storage Facility',
-            cabinetType: 'Control Panel Enclosures',
-            quantity: 8,
-            scheduledDate: '2025-01-26',
-            assignedTeam: 'Installation Team C - 2 members',
-            status: 'Pending Review',
-            completionPercentage: 100,
-            markedItems: 8,
-            totalItems: 8,
-            photosUploaded: 4,
-            reportGenerated: false,
-        },
     ];
 
     private drawingTimelines: DrawingTimeline[] = [
@@ -1468,29 +1406,6 @@ class ProjectManagementService {
             estimatedDays: 5,
             completionDate: '2025-01-31',
             isConfirmed: true,
-        },
-    ];
-
-    private productionDrawings: ProductionDrawing[] = [
-        {
-            id: 'DWG-001',
-            projectId: 'proj-001',
-            name: 'Kitchen_Joinery_Detail_A.dwg',
-            version: 'v1.0',
-            type: 'CAD',
-            uploadedBy: 'Tech Lead',
-            date: '2025-01-25',
-            status: 'Draft',
-        },
-        {
-            id: 'DWG-002',
-            projectId: 'proj-001',
-            name: 'Wardrobe_Section_B.pdf',
-            version: 'v1.0',
-            type: 'PDF',
-            uploadedBy: 'Tech Lead',
-            date: '2025-01-25',
-            status: 'Draft',
         },
     ];
 
@@ -2032,41 +1947,44 @@ class ProjectManagementService {
         return mapSpareRequest(response.data);
     }
 
-    // Field View Methods
+    // Field View Methods — NestJS mobile-api, as the signed-in engineer.
     async getSchedule(): Promise<FieldScheduleItem[]> {
-        try {
-            const response = await apiClient.get<FieldScheduleItem[]>('/field-schedule');
-            if (response.data?.length > 0) return response.data;
-            return [...this.schedule];
-        } catch (error) {
-            console.warn('API error fetching schedule, using mock data:', error);
-            return [...this.schedule];
-        }
+        const rows = await this.pmModuleGet<any>('/mobile-api/my-schedule');
+        const day = (d: any) => (d ? String(d).slice(0, 10) : '');
+        return rows.map((p) => ({
+            id: p.id,
+            projectId: p.projectId ?? p.id,
+            project: p.projectCode ? `${p.projectCode} - ${p.name}` : p.name,
+            location: p.location ?? '',
+            time: [day(p.startDate), day(p.endDate)].filter(Boolean).join(' to '),
+            status: p.status ?? '',
+            role: p.role ?? '',
+        }));
     }
 
-    // Field engineer attendance — NestJS mobile-api (api/v1 prefix).
-    //   POST /mobile-api/check-in   { engineerId, projectId, location }
-    //   POST /mobile-api/check-out  { engineerId, projectId, location, workSummary }
-    async checkIn(payload?: { engineerId?: string; projectId?: string; location?: { lat: number; lng: number } }): Promise<void> {
-        await this.pmModulePost<any>('/mobile-api/check-in', {
-            engineerId: payload?.engineerId ?? 'current-user',
-            projectId: payload?.projectId ?? '',
-            location: payload?.location ?? { lat: 0, lng: 0 },
-        });
+    async getFieldAttendance(): Promise<FieldAttendance> {
+        const res = await apiClient.get<FieldAttendance>('/mobile-api/attendance/today');
+        return res.data;
     }
 
-    async checkOut(payload?: { engineerId?: string; projectId?: string; location?: { lat: number; lng: number }; workSummary?: string }): Promise<void> {
-        await this.pmModulePost<any>('/mobile-api/check-out', {
-            engineerId: payload?.engineerId ?? 'current-user',
-            projectId: payload?.projectId ?? '',
-            location: payload?.location ?? { lat: 0, lng: 0 },
-            workSummary: payload?.workSummary ?? '',
-        });
+    /** Check in to a project site; recorded on today's HR attendance. */
+    async checkIn(payload: { projectId: string; location?: { lat: number; lng: number } }): Promise<FieldAttendance> {
+        const res = await apiClient.post<FieldAttendance>('/mobile-api/check-in', payload);
+        return res.data;
     }
 
-    /** Upload a geo-tagged site photo against a project (mobile-api). */
-    uploadSitePhoto(projectId: string, data: { photoUrl: string; description: string }): Promise<any> {
-        return this.pmModulePost<any>(`/mobile-api/upload-photo/${projectId}`, data);
+    async checkOut(payload?: { location?: { lat: number; lng: number }; workSummary?: string }): Promise<FieldAttendance> {
+        const res = await apiClient.post<FieldAttendance>('/mobile-api/check-out', payload ?? {});
+        return res.data;
+    }
+
+    /** Upload a site photo (image file) against a project. */
+    async uploadSitePhoto(projectId: string, file: Blob, description: string, fileName = 'site-photo.jpg'): Promise<any> {
+        const form = new FormData();
+        form.append('file', file, (file as File).name || fileName);
+        form.append('description', description);
+        const res = await apiClient.post<any>(`/mobile-api/upload-photo/${projectId}`, form);
+        return res.data;
     }
 
     /** List persisted site photos for a project (mobile-api). */
@@ -2079,102 +1997,171 @@ class ProjectManagementService {
         return this.pmModuleDelete<any>(`/mobile-api/photo/${id}`);
     }
 
+    /**
+     * Room measurements from the project's latest site survey
+     * (design-verification surveys; rooms kept in measurements.rooms).
+     */
     async getSiteMeasurements(projectId: string): Promise<RoomMeasurements[]> {
-        try {
-            const response = await apiClient.get<RoomMeasurements[]>(`/site-measurements?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            return JSON.parse(JSON.stringify(this.siteMeasurements));
-        } catch (error) {
-            console.warn('API error fetching site measurements, using mock data:', error);
-            return JSON.parse(JSON.stringify(this.siteMeasurements));
+        const res = await apiClient.get<any[]>(`/api/design-verification/surveys/${projectId}`);
+        const latest = (res.data ?? [])[0];
+        const m = latest?.measurements ?? {};
+        if (Array.isArray(m.rooms)) return m.rooms as RoomMeasurements[];
+        if (Array.isArray(m.dimensions) && m.dimensions.length) {
+            return [{
+                id: latest.id,
+                roomName: 'Site survey',
+                measurements: m.dimensions.map((d: any, i: number) => ({
+                    id: `${latest.id}-${i}`,
+                    label: d.label ?? '',
+                    value: String(d.value ?? ''),
+                    unit: d.unit ?? 'mm',
+                })),
+            }];
         }
+        return [];
     }
 
+    /**
+     * Save rooms on the project's draft survey (a new draft when the latest
+     * one is submitted). Also lists them as survey dimensions, so the survey
+     * screen and discrepancy checks see the same figures.
+     */
     async saveSiteMeasurements(projectId: string, data: RoomMeasurements[]): Promise<void> {
-        // Real persistence → design-verification surveys (site measurement survey).
-        await this.pmModulePost<any>('/api/design-verification/surveys', { projectId, measurements: data });
+        const res = await apiClient.get<any[]>(`/api/design-verification/surveys/${projectId}`);
+        const latest = (res.data ?? [])[0];
+        const dimensions = data.flatMap((room) =>
+            room.measurements.map((m) => ({ label: `${room.roomName} - ${m.label}`, value: m.value, unit: m.unit })),
+        );
+        const measurements = { ...(latest?.measurements ?? {}), rooms: data, dimensions };
+        if (latest && latest.status === 'draft') {
+            await apiClient.patch(`/api/design-verification/surveys/${latest.id}`, { measurements });
+        } else {
+            await apiClient.post('/api/design-verification/surveys', { projectId, measurements, status: 'draft' });
+        }
     }
 
-    // Drawing Verification Methods
+    // Drawing Verification — design assets with their verification status.
     async getDrawings(projectId: string): Promise<Drawing[]> {
-        try {
-            const response = await apiClient.get<Drawing[]>(`/drawings?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            // Filter mock drawings by projectId
-            return this.drawings.filter(d => d.projectId === projectId);
-        } catch (error) {
-            console.warn('API error fetching drawings, using mock data:', error);
-            // Filter mock drawings by projectId
-            return this.drawings.filter(d => d.projectId === projectId);
-        }
+        const res = await apiClient.get<any[]>(`/api/design-verification/drawings/${projectId}`);
+        return (res.data ?? []).map((d) => ({
+            id: d.id,
+            name: d.name,
+            type: d.category ?? 'Drawing',
+            version: `v${d.version ?? 1}`,
+            status: d.status,
+            uploadDate: d.uploadDate ?? '',
+            url: d.fileUrl ?? '',
+            notes: d.notes ?? undefined,
+            projectId: d.projectId,
+        }));
     }
 
     async verifyDrawing(id: string, status: 'Verified' | 'Rejected', notes?: string): Promise<void> {
-        // Real persistence → design-verification drawing verify/reject (PATCH).
-        await this.pmModulePatch<any>(`/api/design-verification/drawings/${id}/verify`, {
-            status,
-            notes: notes ?? '',
-            verifiedBy: 'current-user',
-        });
+        await apiClient.patch(`/api/design-verification/drawings/${id}/verify`, { status, notes: notes ?? '' });
     }
 
+    /** All BOQ lines of the project with the drawing quantity last recorded. */
     async getBOQItems(projectId: string): Promise<BOQItem[]> {
-        try {
-            const response = await apiClient.get<BOQItem[]>(`/boq-items?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            return [...this.boqItems];
-        } catch (error) {
-            console.warn('API error fetching BOQ items, using mock data:', error);
-            return [...this.boqItems];
-        }
+        const res = await apiClient.get<any[]>(`/api/boq/project/${projectId}`);
+        return (res.data ?? []).flatMap((b: any) => (b.items ?? []).map(mapBoqCheckItem));
     }
 
-    async updateBOQItem(id: string, drawingQty: number, notes?: string): Promise<void> {
-        // Real persistence → NestJS BOQ item update (PUT /api/boq/items/:itemId).
-        await this.pmModulePut<any>(`/api/boq/items/${id}`, { drawingQty, actualQty: drawingQty, notes });
+    /**
+     * Record drawing quantities against the BOQ: saved on each line, and every
+     * difference is logged as a BOQ-vs-drawing discrepancy.
+     */
+    async checkBOQAgainstDrawing(
+        projectId: string,
+        items: BOQItem[],
+        drawingRef?: string,
+    ): Promise<{ checked: number; found: number; created: number }> {
+        const res = await apiClient.post<any>(`/api/design-verification/detect/${projectId}`, {
+            drawingRef: drawingRef || undefined,
+            lines: items.map((i) => ({ boqItemId: i.id, quantity: i.drawingQty, notes: i.notes })),
+        });
+        return res.data;
     }
 
     async getDiscrepancies(projectId: string): Promise<Discrepancy[]> {
-        try {
-            const response = await apiClient.get<Discrepancy[]>(`/discrepancies?projectId=${projectId}`);
-            if (response.data?.length > 0) return response.data;
-            return [...this.discrepancies];
-        } catch (error) {
-            console.warn('API error fetching discrepancies, using mock data:', error);
-            return [...this.discrepancies];
-        }
+        const res = await apiClient.get<any[]>(`/api/design-verification/discrepancies/${projectId}`);
+        return (res.data ?? []).map(mapDiscrepancy);
     }
 
-    async createDiscrepancy(discrepancy: Omit<Discrepancy, 'id' | 'date' | 'status'>): Promise<Discrepancy> {
-        // Real persistence → design-verification discrepancies (POST).
-        const saved = await this.pmModulePost<Discrepancy>('/api/design-verification/discrepancies', discrepancy);
-        return (saved as Discrepancy) ?? ({
-            ...discrepancy,
-            id: `DIS-${Math.floor(Math.random() * 1000)}`,
-            date: new Date().toISOString().split('T')[0],
-            status: 'Open',
-        } as Discrepancy);
+    async createDiscrepancy(
+        projectId: string,
+        d: { title: string; description: string; priority: Discrepancy['priority'] },
+    ): Promise<Discrepancy> {
+        const res = await apiClient.post<any>('/api/design-verification/discrepancies', {
+            projectId,
+            title: d.title,
+            description: d.description,
+            type: 'SPEC_MISMATCH',
+            severity: d.priority.toUpperCase(),
+        });
+        return mapDiscrepancy(res.data);
     }
 
-    // Site Visit Schedule
+    async resolveDiscrepancy(id: string, notes: string): Promise<Discrepancy> {
+        const res = await apiClient.patch<any>(`/api/design-verification/discrepancies/${id}/resolve`, { notes });
+        return mapDiscrepancy(res.data);
+    }
+
+    // Site Visit Schedule — project-management site surveys.
     async getSiteVisits(projectId: string): Promise<SiteVisit[]> {
-        return this.siteVisits.filter(v => v.projectId === projectId);
+        const res = await apiClient.get<any[]>(`/project-management/site-survey?projectId=${encodeURIComponent(projectId)}`);
+        return (res.data ?? []).map(mapSiteVisit);
+    }
+
+    async scheduleSiteVisit(
+        project: { id: string; name?: string },
+        v: { date: string; time: string; location: string; contactName: string },
+    ): Promise<SiteVisit> {
+        const res = await apiClient.post<any>('/project-management/site-survey', {
+            projectId: project.id,
+            projectName: project.name,
+            surveyDate: v.date,
+            visitTime: v.time,
+            siteAddress: v.location,
+            contactName: v.contactName,
+            status: 'Scheduled',
+        });
+        return mapSiteVisit(res.data);
     }
 
     // Drawing Revisions
+    /** Every version of every design asset of the project, newest first. */
     async getDrawingRevisions(projectId: string): Promise<DrawingRevision[]> {
-        return this.drawingRevisions.filter(r => r.projectId === projectId);
+        const res = await apiClient.get<any[]>(`/project-management/design-assets?projectId=${encodeURIComponent(projectId)}`);
+        const STATUS: Record<string, DrawingRevision['status']> = {
+            pending: 'Under Review',
+            approved: 'Approved',
+            rejected: 'Draft',
+        };
+        return (res.data ?? [])
+            .map((a: any): DrawingRevision => ({
+                id: a.id,
+                projectId: a.projectId,
+                documentNumber: a.category ?? '',
+                documentName: a.fileName ?? '',
+                version: String(a.version ?? 1),
+                revisionDate: String(a.uploadDate ?? a.createdAt ?? '').slice(0, 10),
+                revisedBy: '',
+                status: a.isLatest === false ? 'Superseded' : STATUS[a.status] ?? 'Under Review',
+                changeDescription: a.comments ?? '',
+                changesCount: 0,
+                previousVersion: Number(a.version) > 1 ? String(Number(a.version) - 1) : undefined,
+                fileUrl: a.fileUrl ?? undefined,
+            }))
+            .sort((x, y) => (y.revisionDate || '').localeCompare(x.revisionDate || '') || Number(y.version) - Number(x.version));
+    }
+
+    async approveDrawingRevision(id: string): Promise<void> {
+        await apiClient.put(`/project-management/design-assets/${id}`, { status: 'approved' });
     }
 
     // MEP Drawing Management
-    async getMEPDrawings(projectId: string): Promise<MEPDrawing[]> {
-        return this.mepDrawings.filter(d => d.projectId === projectId);
-    }
 
     // Cabinet Marking
-    async getCabinetMarkingTasks(projectId: string): Promise<CabinetMarkingTask[]> {
-        return this.cabinetMarkingTasks.filter(t => t.projectId === projectId);
-    }
 
     // Drawing Timelines
     async getDrawingTimelines(projectId: string): Promise<DrawingTimeline[]> {
@@ -2234,17 +2221,6 @@ class ProjectManagementService {
     }
 
     // Production Drawings
-    async getProductionDrawings(projectId: string): Promise<ProductionDrawing[]> {
-        return this.productionDrawings.filter(d => d.projectId === projectId);
-    }
-
-    async addProductionDrawing(drawing: ProductionDrawing): Promise<void> {
-        this.productionDrawings.push(drawing);
-    }
-
-    async deleteProductionDrawing(id: string): Promise<void> {
-        this.productionDrawings = this.productionDrawings.filter(d => d.id !== id);
-    }
 
     // Accessories BOM
     async getAccessoriesBOM(projectId: string): Promise<AccessoryItem[]> {
@@ -2307,17 +2283,6 @@ class ProjectManagementService {
     // Stock Check
     async getStockItems(projectId: string): Promise<StockItem[]> {
         return this.stockItems.filter(i => i.projectId === projectId);
-    }
-
-    async updateStockItems(items: StockItem[]): Promise<void> {
-        for (const item of items) {
-            const index = this.stockItems.findIndex(i => i.id === item.id);
-            if (index >= 0) {
-                this.stockItems[index] = item;
-            } else {
-                this.stockItems.push(item);
-            }
-        }
     }
 
     async updateHandoverStatus(projectId: string, status: string): Promise<void> {
