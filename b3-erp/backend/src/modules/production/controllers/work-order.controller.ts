@@ -3,6 +3,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { WorkOrderService } from '../services/work-order.service';
+import { WorkOrderExecutionService } from '../services/work-order-execution.service';
 import { CreateWorkOrderDto, UpdateWorkOrderDto, WorkOrderResponseDto } from '../dto';
 import { TenantContext } from '../../../common/tenancy/tenant-context';
 
@@ -15,7 +16,10 @@ function signedInUser(given?: string): string {
 @ApiTags('Production - Work Order')
 @Controller('production/work-order')
 export class WorkOrderController {
-  constructor(private readonly workOrderService: WorkOrderService) {}
+  constructor(
+    private readonly workOrderService: WorkOrderService,
+    private readonly execution_: WorkOrderExecutionService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a new work order' })
@@ -39,6 +43,13 @@ export class WorkOrderController {
     @Query('productionPlanId') productionPlanId?: string,
   ): Promise<WorkOrderResponseDto[]> {
     return this.workOrderService.findAll({ status, itemId, workCenterId, productionPlanId });
+  }
+
+  @Get(':id/execution')
+  @ApiOperation({ summary: 'Operations vs production entries, downtime, inspections, NCRs, labour/machine hours, activity' })
+  @ApiParam({ name: 'id' })
+  async execution(@Param('id') id: string) {
+    return this.execution_.forWorkOrder(id);
   }
 
   @Get(':id')

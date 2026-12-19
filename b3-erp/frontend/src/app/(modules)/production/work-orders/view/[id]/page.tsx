@@ -260,12 +260,86 @@ export default function ViewWorkOrderPage() {
   const [row, setRow] = useState<WorkOrderRow | null>(null);
   const [raw, setRaw] = useState<any>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const operations: Operation[] = [];
-  const progressTracking: ProgressTracking[] = [];
-  const downtimeRecords: DowntimeRecord[] = [];
-  const qualityRecords: QualityRecord[] = [];
-  const rejectionDetails: RejectionDetail[] = [];
-  const activityLog: ActivityLog[] = [];
+  // What happened on the floor: GET production/work-order/:id/execution.
+  const [exec, setExec] = useState<any>(null);
+  useEffect(() => {
+    let cancelled = false;
+    ProductionOrphanService.getWorkOrderExecution(workOrderId)
+      .then((x) => !cancelled && setExec(x))
+      .catch(() => !cancelled && setExec(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [workOrderId, reloadKey]);
+  const day = (v?: string | null) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const DOWNTIME_REASON: Record<string, DowntimeRecord['reason']> = {
+    breakdown: 'breakdown',
+    material_shortage: 'material_shortage',
+    setup: 'change_over',
+    changeover: 'change_over',
+    quality_issue: 'quality_issue',
+  };
+  const operations: Operation[] = (exec?.operations ?? []).map((o: any) => ({
+    id: o.id,
+    sequence: o.sequence,
+    operationName: o.operationName,
+    workCenter: o.workCenter,
+    setupTime: o.setupMinutes,
+    runTime: Math.round(o.runMinutesPerUnit * (workOrder.plannedQty || 0)),
+    plannedStart: `${o.plannedMinutes} min`,
+    actualStart: o.actualMinutes ? `${o.actualMinutes} min` : '',
+    plannedEnd: '',
+    actualEnd: day(o.lastEntry),
+    status: o.status,
+    operator: o.operators.join(', ') || '—',
+    completionPercentage: o.completionPercentage,
+  }));
+  const progressTracking: ProgressTracking[] = (exec?.progress ?? []).map((p: any) => ({
+    id: p.id,
+    date: day(p.date),
+    shift: p.shift || '—',
+    quantityProduced: p.quantityProduced,
+    quantityRejected: p.quantityRejected,
+    quantityRework: p.quantityScrap,
+    operator: p.operator || '—',
+    remarks: [p.entryNumber, p.operation, p.status].filter(Boolean).join(' · '),
+  }));
+  const downtimeRecords: DowntimeRecord[] = (exec?.downtime ?? []).map((d: any) => ({
+    id: d.id,
+    date: day(d.date),
+    shift: d.shift || d.number,
+    reason: DOWNTIME_REASON[d.category] ?? 'other',
+    duration: d.durationMinutes,
+    description: [d.reason, d.description].filter(Boolean).join(': '),
+    actionTaken: d.actionTaken || 'Not recorded yet',
+  }));
+  const qualityRecords: QualityRecord[] = (exec?.inspections ?? []).map((i: any) => ({
+    id: i.id,
+    inspectionType: i.type as QualityRecord['inspectionType'],
+    date: day(i.date),
+    inspector: i.inspector || '—',
+    parameter: i.number,
+    specification: i.parametersChecked ? `${i.parametersPassed} of ${i.parametersChecked} passed` : '—',
+    actualValue: `${i.accepted} accepted, ${i.rejected} rejected`,
+    result: (/pass|accept/i.test(i.result) ? 'pass' : /fail|reject/i.test(i.result) ? 'fail' : i.result) as QualityRecord['result'],
+    remarks: i.remarks,
+  }));
+  const rejectionDetails: RejectionDetail[] = (exec?.rejections ?? []).map((r: any) => ({
+    id: `${r.source}-${r.id}`,
+    date: `${day(r.date)} · ${r.reference}`,
+    quantity: r.quantity,
+    reason: r.reason || 'No reason recorded',
+    disposition: (String(r.disposition || 'pending').toLowerCase().replace(/ /g, '_')) as RejectionDetail['disposition'],
+    approvedBy: r.approvedBy || '—',
+  }));
+  const activityLog: ActivityLog[] = (exec?.activity ?? []).map((a: any, i: number) => ({
+    id: String(i),
+    date: day(a.at),
+    time: new Date(a.at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+    action: a.action,
+    performedBy: a.by || 'system',
+    details: a.details,
+  }));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -1098,15 +1172,15 @@ export default function ViewWorkOrderPage() {
                         <p className="text-sm font-semibold text-gray-900">{operation.setupTime} min</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Run Time</p>
+                        <p className="text-xs font-medium text-gray-500 uppercase">Run Time (planned qty)</p>
                         <p className="text-sm font-semibold text-gray-900">{operation.runTime} min</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Planned Start</p>
+                        <p className="text-xs font-medium text-gray-500 uppercase">Planned Time</p>
                         <p className="text-sm text-gray-900">{operation.plannedStart}</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-gray-500 uppercase">Actual Start</p>
+                        <p className="text-xs font-medium text-gray-500 uppercase">Time Booked</p>
                         <p className="text-sm text-gray-900">{operation.actualStart || 'Not started'}</p>
                       </div>
                     </div>
@@ -1205,7 +1279,7 @@ export default function ViewWorkOrderPage() {
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Shift</th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Produced</th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Rejected</th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Rework</th>
+                      <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Scrap</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Operator</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
                     </tr>
@@ -1275,47 +1349,44 @@ export default function ViewWorkOrderPage() {
               </div>
             </div>
 
-            {/* Labor & Machine Hours */}
+            {/* Labor & Machine Hours (from production entries and downtime) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-8">
               <div className="border border-gray-200 rounded-lg p-3">
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                   <Users className="h-5 w-5 mr-2 text-orange-600" />
-                  Labor Hours Tracking
+                  Labor Hours
                 </h3>
                 <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Planned Labor Hours</p>
-                    <p className="text-sm font-semibold text-gray-900">280 hrs</p>
-                  </div>
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Actual Labor Hours</p>
-                    <p className="text-sm font-semibold text-gray-900">252 hrs</p>
-                  </div>
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Efficiency</p>
-                    <p className="text-sm font-semibold text-green-600">90%</p>
-                  </div>
+                  {[
+                    ['Planned (routing, full quantity)', `${exec?.labor?.plannedHours ?? 0} hrs`],
+                    ['Earned (routing, quantity produced)', `${exec?.labor?.earnedHours ?? 0} hrs`],
+                    ['Booked on production entries', `${exec?.labor?.actualHours ?? 0} hrs`],
+                    ['Efficiency', exec?.labor?.efficiency == null ? '—' : `${exec.labor.efficiency}%`],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex justify-between">
+                      <p className="text-sm text-gray-600">{label}</p>
+                      <p className="text-sm font-semibold text-gray-900">{value}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
 
               <div className="border border-gray-200 rounded-lg p-3">
                 <h3 className="text-lg font-bold text-gray-900 mb-2 flex items-center">
                   <Settings className="h-5 w-5 mr-2 text-orange-600" />
-                  Machine Hours Utilization
+                  Machine Hours
                 </h3>
                 <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Available Hours</p>
-                    <p className="text-sm font-semibold text-gray-900">168 hrs</p>
-                  </div>
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Operating Hours</p>
-                    <p className="text-sm font-semibold text-gray-900">154 hrs</p>
-                  </div>
-                  <div className="flex justify-between">
-                    <p className="text-sm text-gray-600">Utilization</p>
-                    <p className="text-sm font-semibold text-green-600">92%</p>
-                  </div>
+                  {[
+                    ['Operating (production entries)', `${exec?.machine?.operatingHours ?? 0} hrs`],
+                    ['Downtime', `${exec?.machine?.downtimeHours ?? 0} hrs`],
+                    ['Utilization', exec?.machine?.utilization == null ? '—' : `${exec.machine.utilization}%`],
+                  ].map(([label, value]) => (
+                    <div key={label} className="flex justify-between">
+                      <p className="text-sm text-gray-600">{label}</p>
+                      <p className="text-sm font-semibold text-gray-900">{value}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1337,9 +1408,9 @@ export default function ViewWorkOrderPage() {
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inspector</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Parameter</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Specification</th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actual Value</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Inspection</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Parameters</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantity</th>
                       <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Result</th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Remarks</th>
                     </tr>
@@ -1363,10 +1434,14 @@ export default function ViewWorkOrderPage() {
                               <CheckCircle className="h-3 w-3 mr-1" />
                               PASS
                             </span>
-                          ) : (
+                          ) : record.result === 'fail' ? (
                             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700">
                               <XCircle className="h-3 w-3 mr-1" />
                               FAIL
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                              {String(record.result || 'Pending').toUpperCase()}
                             </span>
                           )}
                         </td>
@@ -1397,9 +1472,10 @@ export default function ViewWorkOrderPage() {
                             <span className={`px-2 py-1 text-xs font-semibold rounded ${
                               rejection.disposition === 'rework' ? 'bg-orange-100 text-orange-700' :
                               rejection.disposition === 'scrap' ? 'bg-red-100 text-red-700' :
-                              'bg-green-100 text-green-700'
+                              rejection.disposition === 'use_as_is' ? 'bg-green-100 text-green-700' :
+                              'bg-gray-100 text-gray-700'
                             }`}>
-                              Disposition: {rejection.disposition.toUpperCase()}
+                              Disposition: {rejection.disposition.replace(/_/g, ' ').toUpperCase()}
                             </span>
                             <span className="text-xs text-gray-600">
                               Approved by: <span className="font-medium">{rejection.approvedBy}</span>

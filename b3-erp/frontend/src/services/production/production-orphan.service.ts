@@ -168,6 +168,8 @@ export const ProductionOrphanService = {
 
   // GET production/work-order/:id (backs /production/work-orders/view|edit/[id])
   getWorkOrder: (id: string) => request<any>(`/production/work-order/${id}`),
+  /** Operations vs production entries, downtime, inspections, NCRs, labour/machine hours, activity. */
+  getWorkOrderExecution: (id: string) => request<any>(`/production/work-order/${id}/execution`),
 
   // GET production/bom/:id (backs /production/bom/view|edit/[id])
   getBom: (id: string) => request<any>(`/production/bom/${id}`),

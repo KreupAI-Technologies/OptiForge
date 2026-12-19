@@ -27,8 +27,9 @@ export class DowntimeRecordController {
     @Query('status') status?: any,
     @Query('downtimeType') downtimeType?: any,
     @Query('equipmentId') equipmentId?: string,
+    @Query('workOrderId') workOrderId?: string,
   ): Promise<DowntimeRecord[]> {
-    return this.downtimeRecordService.findAll({ status, downtimeType, equipmentId });
+    return this.downtimeRecordService.findAll({ status, downtimeType, equipmentId, workOrderId });
   }
 
   @Get('analytics')

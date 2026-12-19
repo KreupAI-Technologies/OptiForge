@@ -5,6 +5,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { DowntimeRecord, DowntimeStatus, DowntimeType } from '../entities/downtime-record.entity';
+import { nextDocumentNumber } from '../../../common/numbering';
 
 @Injectable()
 export class DowntimeRecordService {
@@ -14,7 +15,12 @@ export class DowntimeRecordService {
   ) {}
 
   async create(createDto: Partial<DowntimeRecord>): Promise<DowntimeRecord> {
-    const record = this.downtimeRecordRepository.create(createDto);
+    const downtimeNumber =
+      createDto.downtimeNumber ||
+      (await nextDocumentNumber(this.downtimeRecordRepository, 'downtimeNumber', {
+        format: (n) => `DT-${new Date().getFullYear()}-${String(n).padStart(5, '0')}`,
+      }));
+    const record = this.downtimeRecordRepository.create({ ...createDto, downtimeNumber });
     return this.downtimeRecordRepository.save(record);
   }
 
@@ -23,6 +29,7 @@ export class DowntimeRecordService {
     status?: DowntimeStatus;
     downtimeType?: DowntimeType;
     equipmentId?: string;
+    workOrderId?: string;
   }): Promise<DowntimeRecord[]> {
     const query = this.downtimeRecordRepository.createQueryBuilder('record');
 
@@ -39,7 +46,12 @@ export class DowntimeRecordService {
     }
 
     if (filters?.equipmentId) {
-      query.andWhere('record.equipmentId = :equipmentId', { equipmentId: filters.equipmentId });
+      // The record keeps the machine as machineId.
+      query.andWhere('record.machineId = :equipmentId', { equipmentId: filters.equipmentId });
+    }
+
+    if (filters?.workOrderId) {
+      query.andWhere('record.workOrderId = :workOrderId', { workOrderId: filters.workOrderId });
     }
 
     query.orderBy('record.startTime', 'DESC');

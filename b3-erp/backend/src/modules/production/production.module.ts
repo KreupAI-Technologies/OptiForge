@@ -1,3 +1,4 @@
+import { WorkOrderExecutionService } from './services/work-order-execution.service';
 import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WorkflowModule } from '../workflow/workflow.module';
@@ -515,6 +516,7 @@ import {
     // Core Services
     BOMService,
     WorkOrderService,
+    WorkOrderExecutionService,
     SalesHandoverListener,
     ProductionPlanService,
     ShopFloorControlService,
