@@ -13,6 +13,8 @@ import { InvoiceStatus, InvoiceType } from '../../finance/entities/invoice.entit
 import { POStatus } from '../../procurement/entities/purchase-order.entity';
 import { ProjectResource } from '../entities/project-resource.entity';
 import { laborCost } from './labor-cost';
+import { PurchaseInvoice } from '../../procurement/entities/purchase-invoice.entity';
+import { vendorPayables } from './vendor-payables';
 
 @Injectable()
 export class ProjectFinancialsService {
@@ -269,6 +271,20 @@ export class ProjectFinancialsService {
             monthlyTrend,
             recentTransactions,
         };
+    }
+
+    /** Supplier payables of the project: its committed POs and their invoices. */
+    async getVendorPayables(projectId: string) {
+        const project = await this.projectRepository.findOne({ where: { id: projectId } });
+        if (!project) throw new NotFoundException(`Project with ID ${projectId} not found`);
+        const pos = await this.poRepository.find({
+            where: { project: project.projectCode, status: Not(In([POStatus.DRAFT, POStatus.REJECTED, POStatus.CANCELLED])) },
+            order: { poDate: 'DESC' },
+        });
+        const invoices = pos.length
+            ? await this.dataSource.getRepository(PurchaseInvoice).find({ where: { purchaseOrderId: In(pos.map((p) => p.id)) } })
+            : [];
+        return vendorPayables(pos, invoices);
     }
 }
 

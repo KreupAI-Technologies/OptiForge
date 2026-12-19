@@ -162,13 +162,14 @@ const SchedulerAutomationPage = () => {
     }
   };
 
+  const todayKey = new Date().toISOString().slice(0, 10);
   const stats: AutomationStats = {
     totalRules: rules.length,
     activeRules: rules.filter(r => r.enabled).length,
     pausedRules: rules.filter(r => !r.enabled).length,
-    triggeredToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.includes('2025-10-21') ? 1 : 0), 0),
-    successToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.includes('2025-10-21') ? r.successCount : 0), 0),
-    failedToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.includes('2025-10-21') ? r.failureCount : 0), 0),
+    triggeredToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.startsWith(todayKey) ? 1 : 0), 0),
+    successToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.startsWith(todayKey) ? r.successCount : 0), 0),
+    failedToday: rules.reduce((sum, r) => sum + (r.lastTriggered?.startsWith(todayKey) ? r.failureCount : 0), 0),
   };
 
   const filteredRules = rules.filter(rule => {

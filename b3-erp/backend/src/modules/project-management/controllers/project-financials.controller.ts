@@ -20,6 +20,11 @@ export class ProjectFinancialsController {
         };
     }
 
+    @Get(':projectId/vendor-payables')
+    async getVendorPayables(@Param('projectId') projectId: string) {
+        return { success: true, data: await this.financialsService.getVendorPayables(projectId) };
+    }
+
     @Post(':projectId/financials/expense')
     async trackExpense(
         @Param('projectId') projectId: string,
