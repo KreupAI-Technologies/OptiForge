@@ -88,21 +88,16 @@ export default function ApprovalsPage() {
   useEffect(() => {
     fetchApprovals()
 
-    // Real-time updates. Socket.IO binds at the server origin, not the /api/v1
-    // REST prefix, so strip any path from the configured API URL.
+    // Real-time updates from the backend's /workflow feed. It sends only this
+    // company's events and needs the login cookie, so connect with credentials.
+    // Socket.IO binds at the server origin, not the /api/v1 REST prefix.
     const wsOrigin = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1').replace(/\/api\/v1\/?$/, '')
-    const socket = io(wsOrigin)
+    const socket = io(`${wsOrigin}/workflow`, { withCredentials: true })
 
-    socket.on('connect', () => {
-      console.log('Connected to WebSocket for approvals')
-    })
-
-    socket.on('approval.created', (newApproval: ApprovalRequest) => {
-      setApprovalRequests(prev => [newApproval, ...prev])
-    })
-
-    socket.on('approval.updated', (updatedApproval: ApprovalRequest) => {
-      setApprovalRequests(prev => prev.map(req => req.id === updatedApproval.id ? updatedApproval : req))
+    socket.on('globalWorkflowEvent', (event: { type?: string }) => {
+      if (typeof event?.type === 'string' && event.type.startsWith('approval.')) {
+        fetchApprovals()
+      }
     })
 
     return () => {

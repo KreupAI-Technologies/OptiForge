@@ -1,4 +1,3 @@
-
 import {
     WebSocketGateway,
     WebSocketServer,
@@ -11,11 +10,22 @@ import {
 import { Server, Socket } from 'socket.io';
 import { OnEvent } from '@nestjs/event-emitter';
 import { Logger } from '@nestjs/common';
+import { getCorsConfig } from '../../../common/security/security.config';
+import {
+    SocketIdentity,
+    authenticateSocket,
+    companyRoom,
+    projectRoom,
+    userRoom,
+} from '../../../common/realtime/socket-auth';
 
+/**
+ * Live workflow feed. A socket must carry the same access token as the API;
+ * it then hears only its own company's events, and project feeds are rooms
+ * inside that company.
+ */
 @WebSocketGateway({
-    cors: {
-        origin: '*',
-    },
+    cors: getCorsConfig(process.env.FRONTEND_URL || 'http://localhost:3000'),
     namespace: 'workflow',
 })
 export class WorkflowGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -25,7 +35,17 @@ export class WorkflowGateway implements OnGatewayConnection, OnGatewayDisconnect
     private readonly logger = new Logger(WorkflowGateway.name);
 
     handleConnection(client: Socket) {
-        this.logger.log(`Client connected: ${client.id}`);
+        const identity = authenticateSocket(client.handshake);
+        if (!identity || !identity.companyId) {
+            // No token, a bad one, or a system admin with no company picked:
+            // there is no company feed to give it.
+            client.disconnect(true);
+            return;
+        }
+        client.data.identity = identity;
+        client.join(companyRoom(identity.companyId));
+        client.join(userRoom(identity.userId));
+        this.logger.log(`Client ${client.id} connected for user ${identity.userId}`);
     }
 
     handleDisconnect(client: Socket) {
@@ -37,8 +57,11 @@ export class WorkflowGateway implements OnGatewayConnection, OnGatewayDisconnect
         @MessageBody() projectId: string,
         @ConnectedSocket() client: Socket,
     ) {
-        client.join(`project:${projectId}`);
-        this.logger.log(`Client ${client.id} joined project ${projectId}`);
+        const identity = client.data.identity as SocketIdentity | undefined;
+        if (!identity?.companyId || typeof projectId !== 'string' || !projectId) {
+            return { event: 'error', data: 'Not allowed' };
+        }
+        client.join(projectRoom(identity.companyId, projectId));
         return { event: 'joinedProject', data: projectId };
     }
 
@@ -47,24 +70,31 @@ export class WorkflowGateway implements OnGatewayConnection, OnGatewayDisconnect
         @MessageBody() projectId: string,
         @ConnectedSocket() client: Socket,
     ) {
-        client.leave(`project:${projectId}`);
-        this.logger.log(`Client ${client.id} left project ${projectId}`);
+        const identity = client.data.identity as SocketIdentity | undefined;
+        if (identity?.companyId && typeof projectId === 'string') {
+            client.leave(projectRoom(identity.companyId, projectId));
+        }
         return { event: 'leftProject', data: projectId };
     }
 
     @OnEvent('workflow.event')
-    handleWorkflowEvent(payload: { type: string; payload: any }) {
-        // Broadcast to relevant project room if projectId is present
-        if (payload.payload && payload.payload.projectId) {
-            this.server.to(`project:${payload.payload.projectId}`).emit('workflowEvent', payload);
-        }
+    handleWorkflowEvent(event: { type: string; payload: any; companyId?: string | null }) {
+        const companyId = event?.companyId;
+        // An event with no company can't be routed safely, so nobody gets it.
+        if (!companyId) return;
 
-        // Also broadcast to global listeners (e.g. dashboard)
-        this.server.emit('globalWorkflowEvent', payload);
+        const projectId = event.payload?.projectId;
+        if (projectId) {
+            this.server.to(projectRoom(companyId, projectId)).emit('workflowEvent', event);
+        }
+        // Company-wide listeners (dashboards).
+        this.server.to(companyRoom(companyId)).emit('globalWorkflowEvent', event);
     }
 
     @OnEvent('workflow.phase.changed')
     handlePhaseChange(payload: any) {
-        this.server.to(`project:${payload.projectId}`).emit('phaseChanged', payload);
+        const companyId = payload?.companyId;
+        if (!companyId || !payload?.projectId) return;
+        this.server.to(projectRoom(companyId, payload.projectId)).emit('phaseChanged', payload);
     }
 }
