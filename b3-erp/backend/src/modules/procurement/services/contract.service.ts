@@ -2,7 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, ForbiddenException 
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { v4 as uuidv4 } from 'uuid';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, LessThan, LessThanOrEqual } from 'typeorm';
+import { In, Repository, LessThan, LessThanOrEqual } from 'typeorm';
 import { EventBusService } from '../../workflow/services/event-bus.service';
 import { WorkflowEventType } from '../../workflow/events/event-types';
 import {
@@ -76,13 +76,34 @@ export interface PriceRevision {
   approvedAt?: string;
 }
 
+import { PurchaseOrder } from '../entities/purchase-order.entity';
+import { contractInsights, type ContractInsights } from './contract-insights';
+
 @Injectable()
 export class ContractService {
   constructor(
     private readonly eventBusService: EventBusService,
     @InjectRepository(VendorContract)
     private readonly contractRepository: Repository<VendorContract>,
+    @InjectRepository(PurchaseOrder)
+    private readonly poRepository: Repository<PurchaseOrder>,
   ) { }
+
+  /**
+   * Register checks, spend under contract (committed POs with the vendor in
+   * the contract period), renewals, audit trail. Company-scoped by the
+   * tenant context.
+   */
+  async insights(): Promise<ContractInsights> {
+    const [contracts, pos] = await Promise.all([
+      this.contractRepository.find(),
+      this.poRepository.find({
+        where: { status: In(['Approved', 'In Progress', 'Partially Received', 'Fully Received', 'Closed'] as any) },
+        select: ['vendorId', 'poDate', 'totalAmount'],
+      }),
+    ]);
+    return contractInsights(contracts, pos);
+  }
 
   async create(dto: CreateVendorContractDto): Promise<VendorContract> {
     this.assertDates(dto.startDate, dto.endDate);

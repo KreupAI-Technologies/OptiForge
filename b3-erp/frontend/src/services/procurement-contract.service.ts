@@ -128,7 +128,63 @@ async function call<T>(request: Promise<{ data: T }>): Promise<T> {
   }
 }
 
+export type ContractSeverity = 'critical' | 'high' | 'medium' | 'low';
+
+/** GET procurement/contracts/insights (backend services/contract-insights.ts). */
+export interface ContractInsights {
+  summary: {
+    live: number;
+    liveValue: number;
+    orderedUnderContract: number;
+    endingIn30Days: number;
+    averageCompliance: number | null;
+    highRisk: number;
+    mediumRisk: number;
+    openIssues: number;
+  };
+  perContract: {
+    id: string;
+    contractNumber: string;
+    orderedValue: number;
+    poCount: number;
+    utilization: number | null;
+    noticeOpensOn: string | null;
+    daysToEnd: number | null;
+    live: boolean;
+    compliance: number | null;
+    risk: 'low' | 'medium' | 'high' | null;
+    issues: { key: string; label: string; severity: ContractSeverity }[];
+  }[];
+  checks: { key: string; label: string; severity: ContractSeverity }[];
+  issueSummary: { key: string; issue: string; severity: ContractSeverity; contracts: number; contractNumbers: string[] }[];
+  audit: { contractNumber: string; action: string; at: string; by: string; note: string | null }[];
+  renewals: {
+    id: string;
+    contractNumber: string;
+    title: string;
+    vendorName: string | null;
+    endDate: string | null;
+    daysToEnd: number | null;
+    noticeOpensOn: string | null;
+    autoRenewal: boolean;
+    utilization: number | null;
+    value: number;
+  }[];
+  valueByDepartment: { department: string; value: number }[];
+  analytics: {
+    averageUtilization: number | null;
+    contractsWithoutOrders: number;
+    averageApprovalDays: number | null;
+    renewalRate: number | null;
+    renewedContracts: number;
+  };
+}
+
 export const procurementContractService = {
+  getInsights(): Promise<ContractInsights> {
+    return call(apiClient.get('/procurement/contracts/insights'));
+  },
+
   async getContracts(): Promise<VendorContractRecord[]> {
     const data = await call<VendorContractRecord[] | { data: VendorContractRecord[] }>(
       apiClient.get('/procurement/contracts'),
