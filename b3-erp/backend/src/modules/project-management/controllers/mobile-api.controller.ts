@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectService } from '../project.service';
 import { TASettlementService } from '../services/ta-settlement.service';
-import { EmergencySpareService } from '../services/emergency-spare.service';
+import { EmergencySpareService, SpareRequestInput } from '../services/emergency-spare.service';
 import { SitePhotoEntity } from '../entities/site-photo.entity';
 
 @Controller('mobile-api')
@@ -43,14 +43,15 @@ export class MobileController {
         return { message: 'Checked out successfully', timestamp: new Date() };
     }
 
+    /** The signed-in engineer's travel claim. */
     @Post('claim-ta')
-    async claimTA(@Body() body: { engineerId: string; projectId: string; amount: number; description: string }) {
-        return this.taSettlementService.createClaim(body.engineerId, body.projectId, body.amount, body.description);
+    async claimTA(@Body() body: { projectId: string; amount: number; description: string; date?: string }) {
+        return this.taSettlementService.createClaim(body);
     }
 
     @Post('request-spare')
-    async requestSpare(@Body() body: { projectId: string; partId: string; quantity: number; urgency: string; requestedBy: string }) {
-        return this.emergencySpareService.requestSpare(body.projectId, body.partId, body.quantity, body.urgency, body.requestedBy);
+    async requestSpare(@Body() body: SpareRequestInput & { partId?: string }) {
+        return this.emergencySpareService.requestSpare({ ...body, partCode: body.partCode ?? body.partId });
     }
 
     @Get('photos/:projectId')

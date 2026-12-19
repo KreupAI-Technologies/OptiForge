@@ -47,18 +47,18 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
                 description,
                 projectId,
             });
-            setClaims([...claims, newClaim]);
+            setClaims([newClaim, ...claims]);
             setAmount('');
             setDescription('');
             toast({
                 title: "Claim Submitted",
                 description: "Your travel allowance claim has been submitted for approval.",
             });
-        } catch (error) {
+        } catch (error: any) {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Failed to submit claim.",
+                description: error?.message || "Failed to submit claim.",
             });
         } finally {
             setLoading(false);
@@ -128,7 +128,7 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
                             ) : (
                                 claims.map((claim) => (
                                     <TableRow key={claim.id}>
-                                        <TableCell>{claim.id}</TableCell>
+                                        <TableCell>{claim.claimNumber ?? claim.id}{claim.employeeName ? <div className="text-xs text-muted-foreground">{claim.employeeName}</div> : null}</TableCell>
                                         <TableCell>{claim.date}</TableCell>
                                         <TableCell>{claim.description}</TableCell>
                                         <TableCell>₹{claim.amount}</TableCell>
@@ -136,6 +136,9 @@ const TASettlement: React.FC<TASettlementProps> = ({ projectId }) => {
                                             <Badge variant={claim.status === 'Approved' ? 'default' : 'secondary'}>
                                                 {claim.status}
                                             </Badge>
+                                            {claim.rejectionReason && (
+                                                <div className="text-xs text-muted-foreground mt-1">{claim.rejectionReason}</div>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))

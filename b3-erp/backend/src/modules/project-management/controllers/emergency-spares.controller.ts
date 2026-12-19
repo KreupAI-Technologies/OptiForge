@@ -1,57 +1,28 @@
-import { Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common';
-import { EmergencySpareService } from '../services/emergency-spare.service';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { EmergencySpareService, SpareRequestInput } from '../services/emergency-spare.service';
 
 @Controller('api/project-management/emergency-spares')
 export class EmergencySparesController {
-    constructor(private readonly spareService: EmergencySpareService) { }
+  constructor(private readonly spareService: EmergencySpareService) {}
 
-    @Get()
-    async listRequests(@Query('projectId') projectId?: string) {
-        // In a real implementation, fetch from database
-        return {
-            success: true,
-            data: []
-        };
-    }
+  @Get()
+  listRequests(@Query('projectId') projectId?: string) {
+    return this.spareService.list(projectId);
+  }
 
-    @Post()
-    async requestSpare(
-        @Body() body: { projectId: string; partId: string; quantity: number; urgency: string; reason: string }
-    ) {
-        const result = await this.spareService.requestSpare(
-            body.projectId,
-            body.partId,
-            body.quantity,
-            body.urgency,
-            body.reason
-        );
-        return {
-            success: true,
-            data: result
-        };
-    }
+  @Post()
+  requestSpare(@Body() body: SpareRequestInput) {
+    return this.spareService.requestSpare(body);
+  }
 
-    @Put(':id/approve')
-    async approveRequest(
-        @Param('id') requestId: string,
-        @Body() body: { approvedBy: string }
-    ) {
-        const result = await this.spareService.approveRequest(requestId, body.approvedBy);
-        return {
-            success: true,
-            data: result
-        };
-    }
+  /** Approves and raises a draft emergency purchase requisition. */
+  @Put(':id/approve')
+  approveRequest(@Param('id') requestId: string) {
+    return this.spareService.approveRequest(requestId);
+  }
 
-    @Put(':id/reject')
-    async rejectRequest(
-        @Param('id') requestId: string,
-        @Body() body: { rejectedBy: string; reason: string }
-    ) {
-        const result = await this.spareService.rejectRequest(requestId, body.rejectedBy, body.reason);
-        return {
-            success: true,
-            data: result
-        };
-    }
+  @Put(':id/reject')
+  rejectRequest(@Param('id') requestId: string, @Body('reason') reason: string) {
+    return this.spareService.rejectRequest(requestId, reason);
+  }
 }

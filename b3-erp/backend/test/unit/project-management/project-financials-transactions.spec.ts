@@ -21,6 +21,7 @@ describe('ProjectFinancialsService.getFinancialBreakdown transactions', () => {
       repo([]) as any,
       repo([]) as any,
       repo([]) as any,
+      repo([]) as any,
       {} as any,
     );
   };

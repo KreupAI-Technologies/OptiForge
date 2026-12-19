@@ -263,10 +263,14 @@ import { PmProjectCategoriesController } from './controllers/pm-project-categori
 import { PmProjectCategoriesService } from './services/pm-project-categories.service';
 
 import { NotificationsModule } from '../notifications/notifications.module';
+import { ProjectSpareRequest } from './entities/project-spare-request.entity';
+import { ExpenseClaim } from '../hr/entities/expense-claim.entity';
 
 @Module({
     imports: [TypeOrmModule.forFeature([
         Project,
+        ProjectSpareRequest,
+        ExpenseClaim,
         ProjectTask,
         ProjectResource,
         PmResourceRequest,
