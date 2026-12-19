@@ -1934,14 +1934,6 @@ class ProjectManagementService {
         await apiClient.delete(`/api/project-attachments/${id}`);
     }
 
-    async getUploadUrl(fileName: string, contentType: string): Promise<{ url: string; key: string }> {
-        const response = await apiClient.post<{ url: string; key: string }>(
-            '/api/project-attachments/simulate-upload',
-            { fileName, contentType },
-        );
-        return response.data;
-    }
-
     // --- Project Management module settings (NestJS) ---
     async getPmSettings(companyId = 'default'): Promise<PmSettings | null> {
         try {

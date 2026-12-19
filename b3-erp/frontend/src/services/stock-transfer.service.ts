@@ -165,10 +165,6 @@ export interface TransferFilters {
 // ============================================================================
 
 class StockTransferService {
-  private simulateDelay(ms: number = 300): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-  }
-
   /**
    * Get all stock transfers with optional filters
    */

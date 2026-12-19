@@ -35,13 +35,4 @@ export class ProjectAttachmentService {
             throw new NotFoundException(`Attachment with ID ${id} not found`);
         }
     }
-
-    async simulateUpload(fileName: string, contentType: string): Promise<{ url: string; key: string }> {
-        // Mock S3 signed URL response
-        const key = `projects/uploads/${Date.now()}-${fileName}`;
-        return {
-            url: `https://optiforge-storage-mock.s3.amazonaws.com/${key}`,
-            key,
-        };
-    }
 }

@@ -112,6 +112,18 @@ export class WorkOrderService {
     return workOrders.map((wo) => this.mapToResponseDto(wo));
   }
 
+  /** A work order by its number (what a barcode/QR label on the traveller carries). */
+  async findByNumber(workOrderNumber: string): Promise<WorkOrderResponseDto> {
+    const workOrder = await this.workOrderRepository.findOne({
+      where: { workOrderNumber: workOrderNumber.trim() },
+      relations: ['items'],
+    });
+    if (!workOrder) {
+      throw new NotFoundException(`Work Order ${workOrderNumber} not found`);
+    }
+    return this.mapToResponseDto(workOrder);
+  }
+
   async findOne(id: string): Promise<WorkOrderResponseDto> {
     const workOrder = await this.workOrderRepository.findOne({
       where: { id },

@@ -22,6 +22,8 @@ import { AutomatedWorkflowStatus } from '@/components/industry4/AutomatedWorkflo
 import { IntegrationHealthMonitor } from '@/components/industry4/IntegrationHealthMonitor';
 import { NoticeBar, useActionRunner, useApiList } from '@/components/production/advanced/shared';
 import { BarcodeScanner, ScannedItem, WIPStatus, ScanMode } from '@/components/industry4/BarcodeScanner';
+import { lookupBarcode } from '@/components/production/scan-lookup';
+import apiClient from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductionOrphanService } from '@/services/production/production-orphan.service';
@@ -175,16 +177,24 @@ export default function AutomationPage() {
     />
   );
 
-  const handleScan = (_barcode: string, _item?: ScannedItem) => {
-    // No backend scan-record endpoint; scanning is handled inside BarcodeScanner.
-  };
 
   const handleScanModeChange = (mode: ScanMode) => {
     setScanMode(mode);
   };
 
-  const handleStatusUpdate = (_status: WIPStatus, _action: string) => {
-    // No backend WIP-status endpoint; UI-only affordance.
+  // Work-order actions from a scan: start / hold / resume / complete post to
+  // production/work-order/:id/<action>; details opens the work order.
+  const handleStatusUpdate = (status: WIPStatus, action: string) => {
+    if (action === 'details') {
+      router.push(`/production/work-orders/view/${status.workOrderId}`);
+      return;
+    }
+    if (!['start', 'hold', 'resume', 'complete'].includes(action)) return;
+    run(status.workOrderId, () => apiClient.post(`/production/work-order/${status.workOrderId}/${action}`, {}), `${status.workOrderName}: ${action} done.`);
+  };
+
+  const handleItemAction = (item: ScannedItem, action: string) => {
+    if (action === 'details' && item.type === 'part') router.push(`/inventory/items/${item.id}`);
   };
 
   const renderContent = () => {
@@ -208,9 +218,10 @@ export default function AutomationPage() {
         return (
           <BarcodeScanner
             mode={scanMode}
-            onScan={handleScan}
+            lookup={lookupBarcode}
             onModeChange={handleScanModeChange}
             onStatusUpdate={handleStatusUpdate}
+            onAction={handleItemAction}
           />
         );
 
@@ -227,9 +238,10 @@ export default function AutomationPage() {
             {/* Scanner */}
             <BarcodeScanner
               mode={scanMode}
-              onScan={handleScan}
+              lookup={lookupBarcode}
               onModeChange={handleScanModeChange}
               onStatusUpdate={handleStatusUpdate}
+              onAction={handleItemAction}
             />
           </div>
         );

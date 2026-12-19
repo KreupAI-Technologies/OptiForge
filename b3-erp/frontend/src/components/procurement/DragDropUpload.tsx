@@ -311,20 +311,11 @@ export const DragDropUpload: React.FC<DragDropUploadProps> = ({
     setIsUploading(true)
 
     try {
-      // Simulate upload progress
-      for (const file of targetFiles) {
-        setFiles(prev => prev.map(f =>
-          f.id === file.id ? { ...f, status: 'uploading' } : f
-        ))
-
-        // Simulate progress updates
-        for (let progress = 0; progress <= 100; progress += 20) {
-          setFiles(prev => prev.map(f =>
-            f.id === file.id ? { ...f, progress } : f
-          ))
-          await new Promise(resolve => setTimeout(resolve, 100))
-        }
-      }
+      // The caller's onUpload does the transfer; no per-byte progress is
+      // reported, so files show as uploading until it resolves.
+      setFiles(prev => prev.map(f =>
+        targetFiles.some(tf => tf.id === f.id) ? { ...f, status: 'uploading', progress: 0 } : f
+      ))
 
       await onUpload(targetFiles)
 

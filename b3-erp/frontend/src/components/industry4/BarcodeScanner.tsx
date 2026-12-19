@@ -5,8 +5,6 @@ import {
   QrCode,
   Camera,
   CameraOff,
-  Flashlight,
-  FlashlightOff,
   Check,
   X,
   AlertTriangle,
@@ -80,168 +78,102 @@ export interface BarcodeScannerProps {
   onScan?: (barcode: string, item?: ScannedItem) => void;
   onModeChange?: (mode: ScanMode) => void;
   onStatusUpdate?: (status: WIPStatus, action: string) => void;
+  /** Action on a scanned non-WIP item (e.g. 'details'). */
+  onAction?: (item: ScannedItem, action: string) => void;
+  /** Resolves a scanned code against the system (work orders, items...). */
+  lookup: (barcode: string, mode: ScanMode) => Promise<ScanLookupResult>;
+}
+
+export interface ScanLookupResult {
+  result: ScanResult;
+  item: ScannedItem | null;
+  wipStatus: WIPStatus | null;
+  message: string;
 }
 
 // ============================================================================
-// Mock Data & Simulation
-// ============================================================================
-
-const mockLookup = (barcode: string): { item: ScannedItem | null; wipStatus: WIPStatus | null; result: ScanResult; message: string } => {
-  // Simulate barcode lookup
-  const mockItems: Record<string, { item: ScannedItem; wip?: WIPStatus }> = {
-    'WO-2024-1234': {
-      item: {
-        id: 'item-1',
-        barcode: 'WO-2024-1234',
-        type: 'work-order',
-        name: 'Work Order #1234',
-        description: 'Assembly Line A - Electronic Control Unit',
-        status: 'in-progress',
-        quantity: 100,
-        location: 'Station A-3',
-        timestamp: new Date().toISOString(),
-      },
-      wip: {
-        workOrderId: 'WO-2024-1234',
-        workOrderName: 'ECU Assembly Batch 45',
-        partNumber: 'ECU-A2345',
-        partName: 'Electronic Control Unit - Type A',
-        currentOperation: 'OP-030 Final Assembly',
-        nextOperation: 'OP-040 Quality Inspection',
-        quantity: 100,
-        completedQty: 67,
-        location: 'Assembly Line A - Station 3',
-        operator: 'John Smith',
-        startTime: '2024-12-05T08:30:00Z',
-        status: 'in-progress',
-      },
-    },
-    'PART-A2345': {
-      item: {
-        id: 'item-2',
-        barcode: 'PART-A2345',
-        type: 'part',
-        name: 'Electronic Control Unit',
-        description: 'ECU Type A - Rev 3',
-        quantity: 1,
-        location: 'WIP Buffer',
-        workOrder: 'WO-2024-1234',
-        operation: 'OP-030',
-        timestamp: new Date().toISOString(),
-      },
-    },
-    'LOC-A3': {
-      item: {
-        id: 'item-3',
-        barcode: 'LOC-A3',
-        type: 'location',
-        name: 'Assembly Line A - Station 3',
-        description: 'Final Assembly Station',
-        timestamp: new Date().toISOString(),
-      },
-    },
-    'CONT-5678': {
-      item: {
-        id: 'item-4',
-        barcode: 'CONT-5678',
-        type: 'container',
-        name: 'Container #5678',
-        description: 'Blue Bin - Medium',
-        quantity: 25,
-        location: 'Assembly Line A',
-        workOrder: 'WO-2024-1234',
-        timestamp: new Date().toISOString(),
-      },
-    },
-    'OP-JS001': {
-      item: {
-        id: 'item-5',
-        barcode: 'OP-JS001',
-        type: 'operator',
-        name: 'John Smith',
-        description: 'Assembly Technician',
-        timestamp: new Date().toISOString(),
-      },
-    },
-  };
-
-  if (mockItems[barcode]) {
-    return {
-      item: mockItems[barcode].item,
-      wipStatus: mockItems[barcode].wip || null,
-      result: 'success',
-      message: 'Item found successfully',
-    };
-  }
-
-  // Check if barcode starts with known prefixes
-  if (barcode.startsWith('WO-')) {
-    return { item: null, wipStatus: null, result: 'not-found', message: 'Work order not found in system' };
-  }
-  if (barcode.startsWith('PART-')) {
-    return { item: null, wipStatus: null, result: 'warning', message: 'Part not assigned to any work order' };
-  }
-
-  return { item: null, wipStatus: null, result: 'error', message: 'Unknown barcode format' };
-};
-
-// ============================================================================
-// Camera Preview Component (Simulated)
+// Camera Preview: device camera + the browser BarcodeDetector API
 // ============================================================================
 
 function CameraPreview({
   isActive,
-  onCapture,
+  onDetected,
 }: {
   isActive: boolean;
-  onCapture: () => void;
+  onDetected: (code: string) => void;
 }) {
-  const [isScanning, setIsScanning] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const detectedRef = useRef(onDetected);
+  detectedRef.current = onDetected;
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isActive) {
-      // Simulate periodic scanning animation
-      const interval = setInterval(() => {
-        setIsScanning(prev => !prev);
-      }, 1500);
-      return () => clearInterval(interval);
+    if (!isActive) return undefined;
+    setError(null);
+    const Detector = (globalThis as unknown as { BarcodeDetector?: new () => { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+    if (!Detector || typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setError('This browser cannot read barcodes from the camera. Use a USB/Bluetooth scanner or type the code below.');
+      return undefined;
     }
+    const detector = new Detector();
+    let stream: MediaStream | null = null;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let stopped = false;
+    let last = '';
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: 'environment' } })
+      .then((s) => {
+        if (stopped) {
+          s.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        stream = s;
+        if (videoRef.current) {
+          videoRef.current.srcObject = s;
+          void videoRef.current.play();
+        }
+        timer = setInterval(async () => {
+          const video = videoRef.current;
+          if (!video || video.readyState < 2) return;
+          try {
+            const codes = await detector.detect(video);
+            const value = codes[0]?.rawValue;
+            if (value && value !== last) {
+              last = value;
+              detectedRef.current(value);
+            }
+          } catch {
+            /* frame not decodable; try the next one */
+          }
+        }, 500);
+      })
+      .catch((e) => setError(e instanceof Error ? e.message : 'Camera not available'));
+    return () => {
+      stopped = true;
+      if (timer) clearInterval(timer);
+      stream?.getTracks().forEach((t) => t.stop());
+    };
   }, [isActive]);
 
   return (
     <div className="relative aspect-[4/3] bg-gray-900 rounded-lg overflow-hidden">
-      {isActive ? (
+      {isActive && !error ? (
         <>
-          {/* Simulated camera feed */}
-          <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900">
-            {/* Scan line animation */}
-            <div className={`absolute left-4 right-4 h-0.5 bg-green-500 transition-all duration-1000 ${isScanning ? 'top-[80%]' : 'top-[20%]'}`}>
-              <div className="absolute inset-0 bg-green-500 blur-sm" />
-            </div>
-          </div>
-
-          {/* Viewfinder corners */}
-          <div className="absolute inset-8">
+          <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" muted playsInline />
+          <div className="absolute inset-8 pointer-events-none">
             <div className="absolute top-0 left-0 w-12 h-12 border-t-4 border-l-4 border-green-500 rounded-tl-lg" />
             <div className="absolute top-0 right-0 w-12 h-12 border-t-4 border-r-4 border-green-500 rounded-tr-lg" />
             <div className="absolute bottom-0 left-0 w-12 h-12 border-b-4 border-l-4 border-green-500 rounded-bl-lg" />
             <div className="absolute bottom-0 right-0 w-12 h-12 border-b-4 border-r-4 border-green-500 rounded-br-lg" />
           </div>
-
-          {/* Center crosshair */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 border-2 border-green-500/50 rounded-lg" />
-          </div>
-
-          {/* Instructions */}
           <div className="absolute bottom-4 left-0 right-0 text-center">
             <p className="text-white/80 text-sm">Point camera at barcode or QR code</p>
           </div>
         </>
       ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-6 text-center">
           <CameraOff className="w-16 h-16 mb-2" />
-          <p>Camera inactive</p>
+          <p>{error ?? 'Camera inactive'}</p>
         </div>
       )}
     </div>
@@ -410,7 +342,7 @@ function ScanResultDisplay({
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Current Operation:</span>
+                <span className="text-sm text-gray-600 dark:text-gray-400">Work Center:</span>
                 <span className="font-medium">{wipStatus.currentOperation}</span>
               </div>
 
@@ -430,7 +362,7 @@ function ScanResultDisplay({
                 <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-blue-500 rounded-full transition-all"
-                    style={{ width: `${(wipStatus.completedQty / wipStatus.quantity) * 100}%` }}
+                    style={{ width: `${wipStatus.quantity > 0 ? Math.min(100, (wipStatus.completedQty / wipStatus.quantity) * 100) : 0}%` }}
                   />
                 </div>
               </div>
@@ -453,14 +385,20 @@ function ScanResultDisplay({
 
             {/* Actions */}
             <div className="flex gap-2 mt-4">
-              <Button size="sm" className="flex-1" onClick={() => onAction?.('complete-unit')}>
-                Complete Unit
-              </Button>
-              <Button size="sm" variant="outline" className="flex-1" onClick={() => onAction?.('move-next')}>
-                Move to Next Op
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => onAction?.('hold')}>
-                Hold
+              {wipStatus.status === 'pending' && (
+                <Button size="sm" className="flex-1" onClick={() => onAction?.('start')}>Start</Button>
+              )}
+              {wipStatus.status === 'in-progress' && (
+                <>
+                  <Button size="sm" className="flex-1" onClick={() => onAction?.('complete')}>Complete</Button>
+                  <Button size="sm" variant="outline" onClick={() => onAction?.('hold')}>Hold</Button>
+                </>
+              )}
+              {wipStatus.status === 'on-hold' && (
+                <Button size="sm" className="flex-1" onClick={() => onAction?.('resume')}>Resume</Button>
+              )}
+              <Button size="sm" variant="outline" className="flex-1" onClick={() => onAction?.('details')}>
+                Open Work Order
               </Button>
             </div>
           </div>
@@ -471,9 +409,6 @@ function ScanResultDisplay({
           <div className="flex gap-2 mt-4">
             <Button size="sm" variant="outline" className="flex-1" onClick={() => onAction?.('details')}>
               View Details
-            </Button>
-            <Button size="sm" variant="outline" className="flex-1" onClick={() => onAction?.('history')}>
-              View History
             </Button>
           </div>
         )}
@@ -583,10 +518,11 @@ export function BarcodeScanner({
   onScan,
   onModeChange,
   onStatusUpdate,
+  onAction,
+  lookup,
 }: BarcodeScannerProps) {
   const [mode, setMode] = useState<ScanMode>(initialMode);
   const [isCameraActive, setIsCameraActive] = useState(false);
-  const [isFlashOn, setIsFlashOn] = useState(false);
   const [isSoundOn, setIsSoundOn] = useState(true);
   const [isVibrationOn, setIsVibrationOn] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
@@ -603,42 +539,51 @@ export function BarcodeScanner({
     onModeChange?.(newMode);
   };
 
-  const handleScan = useCallback((barcode: string) => {
+  const handleScan = useCallback(async (barcode: string) => {
     setIsLoading(true);
+    let lookupResult: ScanLookupResult;
+    try {
+      lookupResult = await lookup(barcode, mode);
+    } catch (e) {
+      lookupResult = { result: 'error', item: null, wipStatus: null, message: e instanceof Error ? e.message : 'Lookup failed' };
+    }
 
-    // Simulate API call
-    setTimeout(() => {
-      const lookupResult = mockLookup(barcode);
-
-      // Feedback
-      if (isVibrationOn && 'vibrate' in navigator) {
-        navigator.vibrate(lookupResult.result === 'success' ? 100 : [50, 50, 50]);
+    if (isSoundOn) {
+      try {
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        osc.frequency.value = lookupResult.result === 'success' ? 880 : 220;
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.12);
+        osc.onended = () => void ctx.close();
+      } catch {
+        /* no audio output */
       }
+    }
+    if (isVibrationOn && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(lookupResult.result === 'success' ? 100 : [50, 50, 50]);
+    }
 
-      setLastResult(lookupResult);
-
-      // Add to history
-      const historyEntry: ScanHistory = {
-        id: `scan-${Date.now()}`,
-        barcode,
-        mode,
-        result: lookupResult.result,
-        item: lookupResult.item || undefined,
-        message: lookupResult.message,
-        timestamp: new Date().toISOString(),
-      };
-      setHistory(prev => [historyEntry, ...prev.slice(0, 19)]);
-
-      // Callback
-      onScan?.(barcode, lookupResult.item || undefined);
-
-      setIsLoading(false);
-    }, 500);
-  }, [mode, isSoundOn, isVibrationOn, onScan]);
+    setLastResult(lookupResult);
+    setHistory(prev => [{
+      id: `scan-${Date.now()}`,
+      barcode,
+      mode,
+      result: lookupResult.result,
+      item: lookupResult.item || undefined,
+      message: lookupResult.message,
+      timestamp: new Date().toISOString(),
+    }, ...prev.slice(0, 19)]);
+    onScan?.(barcode, lookupResult.item || undefined);
+    setIsLoading(false);
+  }, [mode, isSoundOn, isVibrationOn, onScan, lookup]);
 
   const handleAction = (action: string) => {
     if (lastResult?.wipStatus) {
       onStatusUpdate?.(lastResult.wipStatus, action);
+    } else if (lastResult?.item) {
+      onAction?.(lastResult.item, action);
     }
     setLastResult(null);
   };
@@ -676,14 +621,6 @@ export function BarcodeScanner({
                     {isSoundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
                   </Button>
                   <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsFlashOn(!isFlashOn)}
-                    disabled={!isCameraActive}
-                  >
-                    {isFlashOn ? <Flashlight className="w-4 h-4" /> : <FlashlightOff className="w-4 h-4" />}
-                  </Button>
-                  <Button
                     variant={isCameraActive ? 'destructive' : 'default'}
                     size="sm"
                     onClick={() => setIsCameraActive(!isCameraActive)}
@@ -696,29 +633,13 @@ export function BarcodeScanner({
             </CardHeader>
             <CardContent>
               {/* Camera Preview */}
-              <CameraPreview isActive={isCameraActive} onCapture={() => {}} />
+              <CameraPreview isActive={isCameraActive} onDetected={(code) => { void handleScan(code); }} />
 
               {/* Manual Input */}
               <div className="mt-4">
-                <ManualInput onSubmit={handleScan} isLoading={isLoading} />
+                <ManualInput onSubmit={(code) => { void handleScan(code); }} isLoading={isLoading} />
               </div>
 
-              {/* Quick Demo Barcodes */}
-              <div className="mt-4">
-                <p className="text-xs text-gray-500 mb-2">Quick test barcodes:</p>
-                <div className="flex flex-wrap gap-2">
-                  {['WO-2024-1234', 'PART-A2345', 'LOC-A3', 'CONT-5678', 'OP-JS001'].map(code => (
-                    <button
-                      key={code}
-                      onClick={() => handleScan(code)}
-                      className="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded text-xs font-mono hover:bg-gray-200 transition-colors"
-                      disabled={isLoading}
-                    >
-                      {code}
-                    </button>
-                  ))}
-                </div>
-              </div>
             </CardContent>
           </Card>
 

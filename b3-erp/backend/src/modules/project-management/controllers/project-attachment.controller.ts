@@ -21,9 +21,4 @@ export class ProjectAttachmentController {
     remove(@Param('id') id: string) {
         return this.service.deleteAttachment(id);
     }
-
-    @Post('simulate-upload')
-    getUploadUrl(@Body() body: { fileName: string; contentType: string }) {
-        return this.service.simulateUpload(body.fileName, body.contentType);
-    }
 }
