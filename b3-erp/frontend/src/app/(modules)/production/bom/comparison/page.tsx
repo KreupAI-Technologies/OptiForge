@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { exportToCsv } from '@/lib/export';
-import { ProductionOrphanService } from '@/services/production/production-orphan.service';
+import { bomService, type BOM } from '@/services/bom.service';
+import { compareBoms, type ComponentComparison } from '@/components/production/bom/bom-compare';
 import {
   ArrowLeft,
   GitCompare,
@@ -19,86 +20,61 @@ import {
 } from 'lucide-react';
 import { ExportComparisonModal } from '@/components/production/bom/BOMExportModals';
 
-interface BOMVersion {
-  code: string;
-  version: string;
-  revision: number;
-  date: string;
-}
-
-interface ComponentComparison {
-  id: string;
-  itemCode: string;
-  itemName: string;
-  category: string;
-  changeType: 'unchanged' | 'added' | 'removed' | 'quantity-changed' | 'cost-changed' | 'both-changed';
-  version1Quantity: number | null;
-  version2Quantity: number | null;
-  version1UnitCost: number | null;
-  version2UnitCost: number | null;
-  version1TotalCost: number | null;
-  version2TotalCost: number | null;
-  quantityChange: number;
-  quantityChangePercent: number;
-  costChange: number;
-  costChangePercent: number;
-  unit: string;
-}
-
 export default function BOMComparisonPage() {
   const router = useRouter();
 
-  const [selectedVersion1, setSelectedVersion1] = useState('v2.1-r3');
-  const [selectedVersion2, setSelectedVersion2] = useState('v2.0-r2');
+  const [boms, setBoms] = useState<BOM[]>([]);
+  const [selectedVersion1, setSelectedVersion1] = useState('');
+  const [selectedVersion2, setSelectedVersion2] = useState('');
+  const [pair, setPair] = useState<[BOM, BOM] | null>(null);
   const [filterChanges, setFilterChanges] = useState<'all' | 'changes-only'>('all');
   const [isExportOpen, setIsExportOpen] = useState(false);
-
-  const availableVersions: BOMVersion[] = [
-    { code: 'v2.1-r3', version: 'v2.1', revision: 3, date: '2025-09-20' },
-    { code: 'v2.0-r2', version: 'v2.0', revision: 2, date: '2025-06-10' },
-    { code: 'v1.5-r1', version: 'v1.5', revision: 1, date: '2024-12-01' },
-    { code: 'v1.0-r0', version: 'v1.0', revision: 0, date: '2024-06-15' }
-  ];
-
-  const productInfo = {
-    code: 'KIT-SINK-001',
-    name: 'Premium SS304 Kitchen Sink - Double Bowl'
-  };
-
   const [comparisons, setComparisons] = useState<ComponentComparison[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // BOM list; default pair = the two latest versions of a product that has several.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       setIsLoading(true); setLoadError(null);
       try {
-        const raw = (await ProductionOrphanService.getBoms()) as any[];
-        const mapped: ComponentComparison[] = (raw || []).map((r: any) => ({
-          id: String(r.id ?? ''),
-          itemCode: r.itemCode ?? '',
-          itemName: r.itemName ?? '',
-          category: r.category ?? '',
-          changeType: (r.changeType ?? 'unchanged') as ComponentComparison['changeType'],
-          version1Quantity: r.version1Quantity == null ? null : Number(r.version1Quantity),
-          version2Quantity: r.version2Quantity == null ? null : Number(r.version2Quantity),
-          version1UnitCost: r.version1UnitCost == null ? null : Number(r.version1UnitCost),
-          version2UnitCost: r.version2UnitCost == null ? null : Number(r.version2UnitCost),
-          version1TotalCost: r.version1TotalCost == null ? null : Number(r.version1TotalCost),
-          version2TotalCost: r.version2TotalCost == null ? null : Number(r.version2TotalCost),
-          quantityChange: Number(r.quantityChange ?? 0),
-          quantityChangePercent: Number(r.quantityChangePercent ?? 0),
-          costChange: Number(r.costChange ?? 0),
-          costChangePercent: Number(r.costChangePercent ?? 0),
-          unit: r.unit ?? '',
-        }));
-        if (!cancelled) setComparisons(mapped);
+        const list = await bomService.getAllBOMs();
+        if (cancelled) return;
+        setBoms(list);
+        const byVersion = (a: BOM, b: BOM) => Number(b.version) - Number(a.version) || b.updatedAt.localeCompare(a.updatedAt);
+        const products = new Map<string, BOM[]>();
+        list.forEach((b) => products.set(b.productCode, [...(products.get(b.productCode) ?? []), b]));
+        const versions = [...products.values()].find((v) => v.length >= 2)?.sort(byVersion) ?? [...list].sort(byVersion);
+        setSelectedVersion1(versions[0]?.id ?? '');
+        setSelectedVersion2(versions[1]?.id ?? versions[0]?.id ?? '');
+        if (list.length === 0) setIsLoading(false);
       } catch (err) {
-        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load'); setComparisons([]); }
-      } finally { if (!cancelled) setIsLoading(false); }
+        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load BOMs'); setIsLoading(false); }
+      }
     })();
     return () => { cancelled = true; };
   }, []);
+
+  // Components of the two chosen BOMs.
+  useEffect(() => {
+    if (!selectedVersion1 || !selectedVersion2) return;
+    let cancelled = false;
+    (async () => {
+      setIsLoading(true); setLoadError(null);
+      try {
+        const [newer, older] = await Promise.all([bomService.getBOMById(selectedVersion1), bomService.getBOMById(selectedVersion2)]);
+        if (cancelled) return;
+        setPair([newer, older]);
+        setComparisons(compareBoms(newer, older));
+      } catch (err) {
+        if (!cancelled) { setLoadError(err instanceof Error ? err.message : 'Failed to load the BOMs'); setComparisons([]); }
+      } finally { if (!cancelled) setIsLoading(false); }
+    })();
+    return () => { cancelled = true; };
+  }, [selectedVersion1, selectedVersion2]);
+
+  const bomLabel = (b: BOM) => `${b.bomCode} v${b.version} (${b.status}), ${b.productName || b.productCode}`;
 
   const filteredComparisons = filterChanges === 'changes-only'
     ? comparisons.filter(c => c.changeType !== 'unchanged')
@@ -148,7 +124,7 @@ export default function BOMComparisonPage() {
   const version1Total = comparisons.reduce((sum, c) => sum + (c.version1TotalCost || 0), 0);
   const version2Total = comparisons.reduce((sum, c) => sum + (c.version2TotalCost || 0), 0);
   const totalCostChange = version1Total - version2Total;
-  const totalCostChangePercent = ((totalCostChange / version2Total) * 100);
+  const totalCostChangePercent = version2Total ? (totalCostChange / version2Total) * 100 : 0;
 
   const changedComponents = comparisons.filter(c => c.changeType !== 'unchanged').length;
   const addedComponents = comparisons.filter(c => c.changeType === 'added').length;
@@ -190,8 +166,10 @@ export default function BOMComparisonPage() {
         <div className="flex items-center gap-3">
           <Package className="h-8 w-8 text-blue-600" />
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">{productInfo.name}</h2>
-            <p className="text-sm text-gray-600">{productInfo.code}</p>
+            <h2 className="text-lg font-semibold text-gray-900">{pair ? pair[0].productName || pair[0].productCode : 'No BOM selected'}</h2>
+            <p className="text-sm text-gray-600">
+              {pair ? (pair[0].productCode === pair[1].productCode ? pair[0].productCode : `${pair[0].productCode} vs ${pair[1].productCode} (different products)`) : boms.length === 0 && !isLoading ? 'Create a BOM first.' : ''}
+            </p>
           </div>
         </div>
       </div>
@@ -200,16 +178,14 @@ export default function BOMComparisonPage() {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-3 mb-3">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-center">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Version 1 (Newer)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Version 1 (newer)</label>
             <select
               value={selectedVersion1}
               onChange={(e) => setSelectedVersion1(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              {availableVersions.map(v => (
-                <option key={v.code} value={v.code}>
-                  {v.version} Rev {v.revision} - {v.date}
-                </option>
+              {boms.map(b => (
+                <option key={b.id} value={b.id}>{bomLabel(b)}</option>
               ))}
             </select>
           </div>
@@ -219,16 +195,14 @@ export default function BOMComparisonPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Version 2 (Older)</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Version 2 (older)</label>
             <select
               value={selectedVersion2}
               onChange={(e) => setSelectedVersion2(e.target.value)}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              {availableVersions.map(v => (
-                <option key={v.code} value={v.code}>
-                  {v.version} Rev {v.revision} - {v.date}
-                </option>
+              {boms.map(b => (
+                <option key={b.id} value={b.id}>{bomLabel(b)}</option>
               ))}
             </select>
           </div>
@@ -277,16 +251,16 @@ export default function BOMComparisonPage() {
           <div className="text-xs text-red-700 mt-1">Components removed</div>
         </div>
 
-        <div className={`bg-gradient-to-br ${totalCostChange >= 0 ? 'from-green-50 to-green-100' : 'from-red-50 to-red-100'} rounded-lg p-3`}>
+        <div className={`bg-gradient-to-br ${totalCostChange <= 0 ? 'from-green-50 to-green-100' : 'from-red-50 to-red-100'} rounded-lg p-3`}>
           <div className="flex items-center justify-between mb-2">
-            <span className={`text-sm font-medium ${totalCostChange >= 0 ? 'text-green-900' : 'text-red-900'}`}>Cost Impact</span>
-            {totalCostChange >= 0 ? <TrendingDown className="h-5 w-5 text-green-600" /> : <TrendingUp className="h-5 w-5 text-red-600" />}
+            <span className={`text-sm font-medium ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>Cost Impact</span>
+            {totalCostChange <= 0 ? <TrendingDown className="h-5 w-5 text-green-600" /> : <TrendingUp className="h-5 w-5 text-red-600" />}
           </div>
-          <div className={`text-2xl font-bold ${totalCostChange >= 0 ? 'text-green-900' : 'text-red-900'}`}>
-            {totalCostChange >= 0 ? '-' : '+'}₹{Math.abs(totalCostChange).toLocaleString()}
+          <div className={`text-2xl font-bold ${totalCostChange <= 0 ? 'text-green-900' : 'text-red-900'}`}>
+            {totalCostChange > 0 ? '+' : totalCostChange < 0 ? '-' : ''}₹{Math.abs(totalCostChange).toLocaleString('en-IN')}
           </div>
-          <div className={`text-xs ${totalCostChange >= 0 ? 'text-green-700' : 'text-red-700'} mt-1`}>
-            {totalCostChange >= 0 ? '' : '+'}{totalCostChangePercent.toFixed(1)}% change
+          <div className={`text-xs ${totalCostChange <= 0 ? 'text-green-700' : 'text-red-700'} mt-1`}>
+            {totalCostChange > 0 ? '+' : ''}{totalCostChangePercent.toFixed(1)}% vs version 2
           </div>
         </div>
       </div>
@@ -304,10 +278,10 @@ export default function BOMComparisonPage() {
                   Change Type
                 </th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider" colSpan={2}>
-                  Version 1 ({selectedVersion1})
+                  Version 1 ({pair ? `v${pair[0].version}` : ''})
                 </th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider" colSpan={2}>
-                  Version 2 ({selectedVersion2})
+                  Version 2 ({pair ? `v${pair[1].version}` : ''})
                 </th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Qty Change
@@ -421,8 +395,8 @@ export default function BOMComparisonPage() {
         onClose={() => setIsExportOpen(false)}
         onExport={handleExportSubmit}
         dateRange={{
-          from: availableVersions.find(v => v.code === selectedVersion2)?.date || '',
-          to: availableVersions.find(v => v.code === selectedVersion1)?.date || ''
+          from: pair?.[1].effectiveDate || '',
+          to: pair?.[0].effectiveDate || ''
         }}
       />
     </div>

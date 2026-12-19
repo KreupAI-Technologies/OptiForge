@@ -126,13 +126,14 @@ const IPWhitelistPage = () => {
     };
   }, []);
 
+  const todayKey = new Date().toISOString().slice(0, 10);
   const stats = {
     totalEntries: entries.length,
     activeEntries: entries.filter(e => e.status === 'Active').length,
     expiringEntries: entries.filter(e => e.status === 'Expiring').length,
-    totalAccessToday: accessLogs.filter(l => l.timestamp.includes('2025-10-21')).length,
-    allowedToday: accessLogs.filter(l => l.timestamp.includes('2025-10-21') && l.status === 'Allowed').length,
-    blockedToday: accessLogs.filter(l => l.timestamp.includes('2025-10-21') && l.status === 'Blocked').length,
+    totalAccessToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey)).length,
+    allowedToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey) && l.status === 'Allowed').length,
+    blockedToday: accessLogs.filter(l => l.timestamp.startsWith(todayKey) && l.status === 'Blocked').length,
   };
 
   const categories = ['All', 'Office', 'VIP', 'Remote', 'Infrastructure', 'Partner', 'Temporary'];

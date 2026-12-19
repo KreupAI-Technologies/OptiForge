@@ -1,5 +1,24 @@
 import { apiClient } from './client';
 
+export interface VendorPayableRow {
+    poId: string;
+    poNumber: string;
+    vendorId: string | null;
+    vendorName: string;
+    poAmount: number;
+    invoices: { id: string; number: string; vendorNumber: string; dueDate: string | null; amount: number; paid: number; status: string }[];
+    invoiced: number;
+    paid: number;
+    balance: number;
+    nextDue: string | null;
+    status: 'Not invoiced' | 'Awaiting approval' | 'Due' | 'Overdue' | 'Partly paid' | 'Paid';
+}
+
+export interface VendorPayables {
+    rows: VendorPayableRow[];
+    totals: { committed: number; invoiced: number; paid: number; outstanding: number; overdue: number };
+}
+
 export interface IoEData {
     totalExpenditure: number;
     totalIncome: number;
@@ -42,5 +61,12 @@ export const projectFinancialsApi = {
     calculateIoE: async (projectId: string) => {
         const response = await apiClient.get<IoEData>(`${BASE}/${encodeURIComponent(projectId)}/financials/ioe`);
         return { success: true, data: response.data };
+    },
+
+    /** Committed POs of the project with their supplier invoices and what is paid. */
+    getVendorPayables: async (projectId: string): Promise<VendorPayables> => {
+        const response = await apiClient.get<any>(`${BASE}/${encodeURIComponent(projectId)}/vendor-payables`);
+        const body = response.data;
+        return (body && 'rows' in body ? body : body?.data) as VendorPayables;
     },
 };

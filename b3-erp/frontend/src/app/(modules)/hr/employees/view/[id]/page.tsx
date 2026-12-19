@@ -222,15 +222,29 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
     };
   }, [params.id]);
 
-  // Activity timeline
+  // Activity timeline: the employee's own attendance and leave records, newest first.
   const activities = [
-    { date: '2024-01-20 09:05', user: 'System', action: 'Checked in for today', type: 'info' },
-    { date: '2024-01-19 18:02', user: 'System', action: 'Checked out', type: 'info' },
-    { date: '2024-01-16', user: 'Sarah Johnson', action: 'Approved sick leave request', type: 'success' },
-    { date: '2024-01-15', user: 'Rajesh Kumar', action: 'Applied for sick leave', type: 'info' },
-    { date: '2024-01-10', user: 'HR Department', action: 'Performance review completed - Rating: 4.5', type: 'success' },
-    { date: '2024-01-05', user: 'Payroll', action: 'Salary credited for December 2023', type: 'success' },
-  ];
+    ...attendanceRecords
+      .filter((a) => a.date)
+      .map((a) => ({
+        date: a.date,
+        user: employee?.fullName ?? '',
+        action: a.checkIn !== '-'
+          ? `Checked in ${a.checkIn}${a.checkOut !== '-' ? `, out ${a.checkOut}` : ''} (${String(a.status).replace('_', ' ')})`
+          : `Marked ${String(a.status).replace('_', ' ')}`,
+        type: 'info' as const,
+      })),
+    ...leaveRecords
+      .filter((l) => l.startDate)
+      .map((l) => ({
+        date: String(l.startDate).slice(0, 10),
+        user: employee?.fullName ?? '',
+        action: `${l.leaveType || 'Leave'} ${l.days ? `(${l.days} day${l.days === 1 ? '' : 's'}) ` : ''}${l.status}`,
+        type: (l.status === 'approved' ? 'success' : 'info') as 'success' | 'info',
+      })),
+  ]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 20);
 
   const getStatusConfig = (status: string) => {
     switch (status) {
@@ -943,6 +957,9 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
               <div>
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Activity Timeline</h3>
                 <div className="space-y-2">
+                  {activities.length === 0 && (
+                    <p className="text-sm text-gray-500">No attendance or leave recorded for this employee yet.</p>
+                  )}
                   {activities.map((activity, index) => (
                     <div key={index} className="flex gap-2">
                       <div className="flex flex-col items-center">
@@ -963,7 +980,7 @@ export default function ViewEmployeePage({ params: paramsPromise }: { params: Pr
                       <div className="flex-1 pb-8">
                         <div className="text-sm text-gray-600 mb-1">{activity.date}</div>
                         <div className="font-semibold text-gray-900">{activity.action}</div>
-                        <div className="text-sm text-gray-600">by {activity.user}</div>
+                        {activity.user && <div className="text-sm text-gray-600">{activity.user}</div>}
                       </div>
                     </div>
                   ))}

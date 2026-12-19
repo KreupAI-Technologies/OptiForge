@@ -18,16 +18,18 @@ import {
 } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
 import { projectManagementService, Project } from '@/services/ProjectManagementService';
+import { projectFinancialsApi, type VendorPayables, type VendorPayableRow } from '@/services/api/projectFinancials';
 
-interface Payment {
-  id: string;
-  poId: string;
-  vendor: string;
-  amount: number;
-  dueDate: string;
-  status: 'Paid' | 'Pending' | 'Overdue';
-  method: string;
-}
+const STATUS_VARIANT: Record<VendorPayableRow['status'], 'default' | 'destructive' | 'outline' | 'secondary'> = {
+  Paid: 'default',
+  Overdue: 'destructive',
+  Due: 'outline',
+  'Partly paid': 'outline',
+  'Awaiting approval': 'secondary',
+  'Not invoiced': 'secondary',
+};
+
+const inr = (n: number) => `₹ ${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 export default function PaymentProcessingPage() {
   const router = useRouter();
@@ -38,7 +40,7 @@ export default function PaymentProcessingPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const [payables, setPayables] = useState<VendorPayables | null>(null);
 
   useEffect(() => {
     if (projectId) {
@@ -65,11 +67,7 @@ export default function PaymentProcessingPage() {
     try {
       const project = await projectManagementService.getProject(id);
       setSelectedProject(project);
-      setPayments([
-        { id: 'PAY-001', poId: 'PO-2025-088', vendor: 'Merino Industries', amount: 15000, dueDate: '2025-02-01', status: 'Paid', method: 'Bank Transfer' },
-        { id: 'PAY-002', poId: 'PO-2025-089', vendor: 'Hettich India', amount: 28500, dueDate: '2025-02-15', status: 'Pending', method: 'Cheque' },
-        { id: 'PAY-003', poId: 'PO-2025-090', vendor: 'Greenlam', amount: 45000, dueDate: '2025-02-20', status: 'Pending', method: 'NEFT' },
-      ]);
+      setPayables(await projectFinancialsApi.getVendorPayables(id));
     } catch (error) {
       toast({ variant: "destructive", title: "Error", description: "Failed to load project data." });
       router.push('/project-management/procurement/payments');
@@ -80,10 +78,17 @@ export default function PaymentProcessingPage() {
 
   // NEEDS BACKEND: no vendor-payment endpoint exists in the project procurement
   // module, so this marks the payment paid optimistically in the UI only.
-  const handleProcessPayment = (id: string) => {
-    setPayments(payments.map(p => p.id === id ? { ...p, status: 'Paid' } : p));
-    toast({ title: "Payment Processed", description: `Payment ${id} has been marked as Paid.` });
+  /** Payments are recorded in Finance, against the supplier invoice. */
+  const payInFinance = (row: VendorPayableRow) => {
+    const open = row.invoices.find((i) => i.amount - i.paid > 0.005 && !['Submitted', 'Under Verification', 'Matched', 'Mismatch'].includes(i.status));
+    const q = new URLSearchParams({ type: 'made', vendorName: row.vendorName });
+    if (row.vendorId) q.set('vendorId', row.vendorId);
+    if (open) q.set('invoiceId', open.id);
+    router.push(`/finance/payments/add?${q.toString()}`);
   };
+
+  const totals = payables?.totals;
+  const rows = payables?.rows ?? [];
 
   // View 1: Project Selection
   if (!projectId) {
@@ -167,37 +172,24 @@ export default function PaymentProcessingPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
-            <Card className="border-none shadow-sm ring-1 ring-gray-200">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-widest text-gray-500">Total Outstanding</CardTitle>
-                <DollarSign className="h-4 w-4 text-red-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">₹ {payments.filter(p => p.status === 'Pending').reduce((sum, p) => sum + p.amount, 0).toLocaleString()}</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Across {payments.filter(p => p.status === 'Pending').length} invoices</p>
-              </CardContent>
-            </Card>
-            <Card className="border-none shadow-sm ring-1 ring-gray-200">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-widest text-gray-500">Upcoming Due</CardTitle>
-                <Calendar className="h-4 w-4 text-orange-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">2</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Due within 7 days</p>
-              </CardContent>
-            </Card>
-            <Card className="border-none shadow-sm ring-1 ring-gray-200">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-bold uppercase tracking-widest text-gray-500">Paid This Month</CardTitle>
-                <CheckCircle className="h-4 w-4 text-green-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">₹ {payments.filter(p => p.status === 'Paid').reduce((sum, p) => sum + p.amount, 0).toLocaleString()}</div>
-                <p className="text-[10px] text-muted-foreground font-medium">Successfully processed</p>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-3">
+            {[
+              { title: 'Committed (POs)', value: totals?.committed ?? 0, note: `${rows.length} purchase orders`, icon: <CreditCard className="h-4 w-4 text-blue-500" /> },
+              { title: 'Invoiced', value: totals?.invoiced ?? 0, note: 'Supplier invoices, net of TDS', icon: <Calendar className="h-4 w-4 text-orange-500" /> },
+              { title: 'Paid', value: totals?.paid ?? 0, note: 'Settled in Finance', icon: <CheckCircle className="h-4 w-4 text-green-500" /> },
+              { title: 'Outstanding', value: totals?.outstanding ?? 0, note: `${inr(totals?.overdue ?? 0)} overdue`, icon: <DollarSign className="h-4 w-4 text-red-500" /> },
+            ].map((c) => (
+              <Card key={c.title} className="border-none shadow-sm ring-1 ring-gray-200">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-xs font-bold uppercase tracking-widest text-gray-500">{c.title}</CardTitle>
+                  {c.icon}
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{inr(c.value)}</div>
+                  <p className="text-[10px] text-muted-foreground font-medium">{c.note}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <Card className="border-none shadow-sm ring-1 ring-gray-200 overflow-hidden">
@@ -207,8 +199,8 @@ export default function PaymentProcessingPage() {
                   <CreditCard className="w-5 h-5 text-blue-600" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg font-bold tracking-tight">Payment Schedule</CardTitle>
-                  <CardDescription className="text-xs font-medium">Track and process payments linked to Purchase Orders</CardDescription>
+                  <CardTitle className="text-lg font-bold tracking-tight">Supplier Payables</CardTitle>
+                  <CardDescription className="text-xs font-medium">The project&apos;s purchase orders, their supplier invoices and payments recorded in Finance</CardDescription>
                 </div>
               </div>
             </CardHeader>
@@ -216,40 +208,43 @@ export default function PaymentProcessingPage() {
               <Table>
                 <TableHeader className="bg-gray-50/30">
                   <TableRow>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Payment ID</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">PO Reference</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Vendor</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Due Date</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Amount</TableHead>
-                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Method</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">PO</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Supplier</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Invoices</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest text-right">PO value</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest text-right">Invoiced</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest text-right">Paid</TableHead>
+                    <TableHead className="text-[10px] font-bold uppercase tracking-widest">Next due</TableHead>
                     <TableHead className="text-[10px] font-bold uppercase tracking-widest">Status</TableHead>
                     <TableHead className="text-right text-[10px] font-bold uppercase tracking-widest pr-6">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {payments.map((payment) => (
-                    <TableRow key={payment.id} className="hover:bg-blue-50/20 transition-colors">
-                      <TableCell className="font-bold text-gray-900">{payment.id}</TableCell>
-                      <TableCell className="font-medium">{payment.poId}</TableCell>
-                      <TableCell className="font-medium">{payment.vendor}</TableCell>
-                      <TableCell className="font-medium">{payment.dueDate}</TableCell>
-                      <TableCell className="font-bold text-gray-900">₹ {payment.amount.toLocaleString()}</TableCell>
-                      <TableCell className="font-medium">{payment.method}</TableCell>
+                  {rows.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={9} className="text-center text-sm text-gray-500 py-8">
+                        No purchase orders are raised for this project yet.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {rows.map((row) => (
+                    <TableRow key={row.poId} className="hover:bg-blue-50/20 transition-colors">
+                      <TableCell className="font-bold text-gray-900">{row.poNumber}</TableCell>
+                      <TableCell className="font-medium">{row.vendorName || '—'}</TableCell>
+                      <TableCell className="text-xs">
+                        {row.invoices.length === 0 ? '—' : row.invoices.map((i) => i.vendorNumber || i.number).join(', ')}
+                      </TableCell>
+                      <TableCell className="text-right">{inr(row.poAmount)}</TableCell>
+                      <TableCell className="text-right">{inr(row.invoiced)}</TableCell>
+                      <TableCell className="text-right">{inr(row.paid)}</TableCell>
+                      <TableCell className="font-medium">{row.nextDue ?? '—'}</TableCell>
                       <TableCell>
-                        <Badge variant={
-                          payment.status === 'Paid' ? 'default' :
-                            payment.status === 'Overdue' ? 'destructive' : 'outline'
-                        } className="text-[10px] font-bold">{payment.status}</Badge>
+                        <Badge variant={STATUS_VARIANT[row.status]} className="text-[10px] font-bold">{row.status}</Badge>
                       </TableCell>
                       <TableCell className="text-right pr-6">
-                        {payment.status === 'Pending' && (
-                          <Button size="sm" className="h-8 text-xs font-bold bg-blue-600 hover:bg-blue-700" onClick={() => handleProcessPayment(payment.id)}>
-                            <CreditCard className="w-3 h-3 mr-1" />Pay Now
-                          </Button>
-                        )}
-                        {payment.status === 'Paid' && (
-                          <Button size="sm" variant="ghost" disabled className="h-8 text-xs">
-                            <CheckCircle className="w-3 h-3 mr-1 text-green-500" />Completed
+                        {['Due', 'Overdue', 'Partly paid'].includes(row.status) && (
+                          <Button size="sm" className="h-8 text-xs font-bold bg-blue-600 hover:bg-blue-700" onClick={() => payInFinance(row)}>
+                            <CreditCard className="w-3 h-3 mr-1" />Record payment
                           </Button>
                         )}
                       </TableCell>
