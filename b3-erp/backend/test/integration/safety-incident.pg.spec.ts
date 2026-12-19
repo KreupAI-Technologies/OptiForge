@@ -5,6 +5,7 @@ import { TenantContext } from '../../src/common/tenancy/tenant-context';
 import { ENTITIES_GLOB, MIGRATIONS_GLOB, MIGRATIONS_TABLE } from '../../src/database/data-source';
 import { SafetyIncident } from '../../src/modules/hr/entities/safety-incident.entity';
 import { SafetyIncidentService } from '../../src/modules/hr/services/safety-incident.service';
+import { Attendance } from '../../src/modules/hr/entities/attendance.entity';
 import { SafetyInspection } from '../../src/modules/hr/entities/safety-inspection.entity';
 import { SafetyInspectionService } from '../../src/modules/hr/services/safety-inspection.service';
 
@@ -46,7 +47,7 @@ describePg('Safety incident lifecycle', () => {
     });
     await ds.initialize();
     await ds.runMigrations({ transaction: 'each' });
-    incidents = new SafetyIncidentService(ds.getRepository(SafetyIncident));
+    incidents = new SafetyIncidentService(ds.getRepository(SafetyIncident), ds.getRepository(Attendance));
     inspections = new SafetyInspectionService(ds.getRepository(SafetyInspection));
   });
 

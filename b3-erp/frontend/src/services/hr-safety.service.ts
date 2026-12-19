@@ -257,8 +257,10 @@ export interface SafetyTrendMonth {
   lostDays: number;
   recordable: number;
   lostTime: number;
-  trir: number;
-  ltir: number;
+  /** Attendance hours worked in the month; rates are null when 0. */
+  hoursWorked: number;
+  trir: number | null;
+  ltir: number | null;
   target: number;
 }
 
@@ -268,8 +270,9 @@ export interface SafetyTrends {
     totalIncidents: number;
     totalNearMisses: number;
     totalLostDays: number;
-    trir: number;
-    ltir: number;
+    hoursWorked: number;
+    trir: number | null;
+    ltir: number | null;
   };
 }
 
@@ -331,9 +334,11 @@ export interface ComplianceBreakdown {
 }
 
 export interface KpiCard {
-  value: number;
+  /** null = not measurable in the window (e.g. no hours worked recorded). */
+  value: number | null;
   target: number;
-  trend: number;
+  /** % change vs the previous window; null when not comparable. */
+  trend: number | null;
   status: string;
 }
 
@@ -435,8 +440,9 @@ export class HrSafetyService {
         totalIncidents: 0,
         totalNearMisses: 0,
         totalLostDays: 0,
-        trir: 0,
-        ltir: 0,
+        hoursWorked: 0,
+        trir: null,
+        ltir: null,
       },
     };
   }
@@ -471,6 +477,7 @@ export class HrSafetyService {
   static async getReportBreakdowns(
     kind: 'kpi',
     companyId?: string,
+    months?: number,
   ): Promise<KpiBreakdown>;
   static async getReportBreakdowns(
     kind: 'occupational',
@@ -479,9 +486,10 @@ export class HrSafetyService {
   static async getReportBreakdowns(
     kind: 'compliance' | 'kpi' | 'occupational',
     companyId = 'company-1',
+    months?: number,
   ): Promise<ComplianceBreakdown | KpiBreakdown | OccupationalBreakdown> {
     return getJson<ComplianceBreakdown | KpiBreakdown | OccupationalBreakdown>(
-      `/hr/safety-reports/analytics/breakdowns?${qs(companyId, { kind })}`,
+      `/hr/safety-reports/analytics/breakdowns?${qs(companyId, months ? { kind, months: String(months) } : { kind })}`,
     );
   }
 

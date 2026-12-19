@@ -79,33 +79,43 @@ type KpiKey =
 
 type KpiDataShape = Record<KpiKey, KpiCard>;
 
-// Fallback defaults for the named statutory ratios (TRIR/LTIR/DART…) with
-// targets/trends; the value fields for dart/severity/nearMissRatio/training/
-// audit/incidentsClosed are overwritten by the server aggregate
-// (getReportBreakdowns('kpi')). TRIR/LTIR values are overridden separately via
-// the trends summary (computedTrir/computedLtir). Kept as fallback so cards
-// never render empty if the fetch fails.
-const DEFAULT_KPI_DATA: KpiDataShape = {
-  trir: { value: 1.8, target: 2.0, trend: -15, status: 'On Track' },
-  ltir: { value: 0.4, target: 0.5, trend: -20, status: 'On Track' },
-  dart: { value: 0.6, target: 0.8, trend: -10, status: 'On Track' },
-  severity: { value: 12.5, target: 15.0, trend: -8, status: 'On Track' },
-  nearMissRatio: { value: 8.2, target: 10.0, trend: 25, status: 'Improvement Needed' },
-  trainingCompletion: { value: 94, target: 100, trend: 3, status: 'On Track' },
-  auditScore: { value: 92, target: 95, trend: 5, status: 'On Track' },
-  incidentsClosed: { value: 87, target: 90, trend: 8, status: 'On Track' }
+// Until the server answers, every card is "No Data" against the default
+// policy targets (same targets as the backend's SAFETY_TARGETS).
+const TARGETS: Record<KpiKey, number> = {
+  trir: 2.0,
+  ltir: 0.5,
+  dart: 0.8,
+  severity: 15,
+  nearMissRatio: 10,
+  trainingCompletion: 100,
+  auditScore: 95,
+  incidentsClosed: 90,
 };
+const DEFAULT_KPI_DATA = Object.fromEntries(
+  (Object.keys(TARGETS) as KpiKey[]).map((k) => [k, { value: null, target: TARGETS[k], trend: null, status: 'No Data' }]),
+) as KpiDataShape;
 
-// Fallback per-department scores; overwritten by the department-bucketed feed
-// (getReportBreakdowns('kpi').departmentScores). The TRIR/LTIR monthly
-// time-series is computed server-side (see monthlyKPITrend state below).
-const DEFAULT_DEPARTMENT_SCORES: DepartmentScore[] = [
-  { dept: 'Manufacturing', score: 91, target: 95 },
-  { dept: 'Warehouse', score: 88, target: 95 },
-  { dept: 'Maintenance', score: 95, target: 95 },
-  { dept: 'Quality Lab', score: 98, target: 95 },
-  { dept: 'Administration', score: 96, target: 95 }
-];
+const LOWER_IS_BETTER: KpiKey[] = ['trir', 'ltir', 'dart', 'severity'];
+const fmt = (v: number | null | undefined, suffix = '') => (v === null || v === undefined ? '—' : `${v}${suffix}`);
+
+/** Change vs the previous period, coloured by whether it is an improvement. */
+function TrendNote({ k, card, dark = false }: { k: KpiKey; card: KpiCard; dark?: boolean }) {
+  if (card.trend === null || card.trend === undefined) {
+    return <span className={`text-[10px] font-black ${dark ? 'text-gray-500' : 'text-gray-400'}`}>No prior period to compare</span>;
+  }
+  const better = LOWER_IS_BETTER.includes(k) ? card.trend <= 0 : card.trend >= 0;
+  const Icon = card.trend <= 0 ? ArrowDownRight : ArrowUpRight;
+  return (
+    <>
+      <Icon className={`w-4 h-4 ${better ? 'text-green-500' : 'text-red-500'}`} />
+      <span className={`text-[10px] font-black ${better ? 'text-green-600' : 'text-red-600'}`}>
+        {Math.abs(card.trend)}% {better ? 'better' : 'worse'} than previous period
+      </span>
+    </>
+  );
+}
+
+const PERIOD_MONTHS: Record<string, number> = { mtd: 1, qtd: 3, ytd: new Date().getMonth() + 1, rolling12: 12 };
 
 const gaugeData = (value: number, color: string) => [
   { name: 'value', value: value, fill: color },
@@ -117,39 +127,32 @@ export default function SafetyKPIsPage() {
   const [leadingIndicators, setLeadingIndicators] = useState<LeadingIndicatorRow[]>([]);
   const [laggingIndicators, setLaggingIndicators] = useState<LaggingIndicatorRow[]>([]);
   const [monthlyKPITrend, setMonthlyKPITrend] = useState<
-    Array<{ month: string; trir: number; ltir: number; target: number }>
+    Array<{ month: string; trir: number | null; ltir: number | null; target: number }>
   >([]);
   const [kpiData, setKpiData] = useState<KpiDataShape>(DEFAULT_KPI_DATA);
-  const [departmentScores, setDepartmentScores] = useState<DepartmentScore[]>(
-    DEFAULT_DEPARTMENT_SCORES,
-  );
+  const [departmentScores, setDepartmentScores] = useState<DepartmentScore[]>([]);
+  const [hoursWorked, setHoursWorked] = useState<number | null>(null);
   // Computed TRIR/LTIR summary; overrides the static card reference values.
   const [computedTrir, setComputedTrir] = useState<number | null>(null);
   const [computedLtir, setComputedLtir] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const trirValue = computedTrir ?? kpiData.trir.value;
-  const ltirValue = computedLtir ?? kpiData.ltir.value;
+  // Cards follow the selected period (breakdown); the trend summary is the fallback.
+  const trirValue = fmt(kpiData.trir.value ?? computedTrir);
+  const ltirValue = fmt(kpiData.ltir.value ?? computedLtir);
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       setIsLoading(true);
       setLoadError(null);
-      const monthsBack =
-        selectedPeriod === 'mtd'
-          ? 1
-          : selectedPeriod === 'qtd'
-            ? 3
-            : selectedPeriod === 'rolling12'
-              ? 12
-              : 12; // ytd
+      const monthsBack = PERIOD_MONTHS[selectedPeriod] ?? 12;
       try {
         const [rows, trends, breakdown] = await Promise.all([
           HrSafetyService.getReports('kpi'),
           HrSafetyService.getTrends(monthsBack),
-          HrSafetyService.getReportBreakdowns('kpi'),
+          HrSafetyService.getReportBreakdowns('kpi', undefined, monthsBack),
         ]);
         const leading: LeadingIndicatorRow[] = [];
         const lagging: LaggingIndicatorRow[] = [];
@@ -191,12 +194,9 @@ export default function SafetyKPIsPage() {
           setComputedLtir(trends.summary.ltir);
           // Merge server-computed card values over the reference defaults so
           // TRIR/LTIR keys (overridden separately) retain their labels.
-          if (breakdown.kpiData && Object.keys(breakdown.kpiData).length > 0) {
-            setKpiData((prev) => ({ ...prev, ...breakdown.kpiData }));
-          }
-          if (breakdown.departmentScores.length > 0) {
-            setDepartmentScores(breakdown.departmentScores);
-          }
+          setKpiData({ ...DEFAULT_KPI_DATA, ...(breakdown.kpiData ?? {}) } as KpiDataShape);
+          setDepartmentScores(breakdown.departmentScores ?? []);
+          setHoursWorked(typeof (breakdown as any).hoursWorked === 'number' ? (breakdown as any).hoursWorked : null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -293,6 +293,12 @@ export default function SafetyKPIsPage() {
         </div>
       )}
 
+      <p className="text-xs text-gray-500">
+        Rates per 200,000 hours worked
+        {hoursWorked !== null ? ` · ${hoursWorked.toLocaleString('en-IN')} hours from attendance in this period` : ''}
+        {hoursWorked === 0 ? ' · no attendance hours recorded, so rates can’t be computed' : ''}
+      </p>
+
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         {/* TRIR */}
@@ -311,8 +317,7 @@ export default function SafetyKPIsPage() {
             <p className="text-sm text-gray-400 font-bold mb-1">/ {kpiData.trir.target}</p>
           </div>
           <div className="flex items-center gap-1 mt-4">
-            <ArrowDownRight className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-600 font-black">{Math.abs(kpiData.trir.trend)}% improvement</span>
+            <TrendNote k="trir" card={kpiData.trir} />
           </div>
         </div>
 
@@ -332,8 +337,7 @@ export default function SafetyKPIsPage() {
             <p className="text-sm text-gray-400 font-bold mb-1">/ {kpiData.ltir.target}</p>
           </div>
           <div className="flex items-center gap-1 mt-4">
-            <ArrowDownRight className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-600 font-black">{Math.abs(kpiData.ltir.trend)}% improvement</span>
+            <TrendNote k="ltir" card={kpiData.ltir} />
           </div>
         </div>
 
@@ -349,12 +353,11 @@ export default function SafetyKPIsPage() {
             </span>
           </div>
           <div className="flex items-end gap-2">
-            <p className="text-4xl font-black text-gray-900 italic tracking-tighter leading-none">{kpiData.dart.value}</p>
+            <p className="text-4xl font-black text-gray-900 italic tracking-tighter leading-none">{fmt(kpiData.dart.value)}</p>
             <p className="text-sm text-gray-400 font-bold mb-1">/ {kpiData.dart.target}</p>
           </div>
           <div className="flex items-center gap-1 mt-4">
-            <ArrowDownRight className="w-4 h-4 text-green-500" />
-            <span className="text-[10px] text-green-600 font-black">{Math.abs(kpiData.dart.trend)}% improvement</span>
+            <TrendNote k="dart" card={kpiData.dart} />
           </div>
         </div>
 
@@ -368,12 +371,11 @@ export default function SafetyKPIsPage() {
               </div>
             </div>
             <div className="flex items-end gap-2">
-              <p className="text-4xl font-black text-white italic tracking-tighter leading-none">{kpiData.severity.value}</p>
+              <p className="text-4xl font-black text-white italic tracking-tighter leading-none">{fmt(kpiData.severity.value)}</p>
               <p className="text-sm text-gray-500 font-bold mb-1">/ {kpiData.severity.target}</p>
             </div>
             <div className="flex items-center gap-1 mt-4">
-              <ArrowDownRight className="w-4 h-4 text-green-500" />
-              <span className="text-[10px] text-green-500 font-black">{Math.abs(kpiData.severity.trend)}% better</span>
+              <TrendNote k="severity" card={kpiData.severity} dark />
             </div>
           </div>
           <Target className="absolute -bottom-4 -right-4 w-20 h-20 text-white opacity-5" />
@@ -388,7 +390,7 @@ export default function SafetyKPIsPage() {
           </div>
           <div>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Near Miss Ratio</p>
-            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{kpiData.nearMissRatio.value}:1</p>
+            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{fmt(kpiData.nearMissRatio.value, ':1')}</p>
           </div>
         </div>
 
@@ -398,7 +400,7 @@ export default function SafetyKPIsPage() {
           </div>
           <div>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Training Completion</p>
-            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{kpiData.trainingCompletion.value}%</p>
+            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{fmt(kpiData.trainingCompletion.value, '%')}</p>
           </div>
         </div>
 
@@ -408,7 +410,7 @@ export default function SafetyKPIsPage() {
           </div>
           <div>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Audit Score</p>
-            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{kpiData.auditScore.value}%</p>
+            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{fmt(kpiData.auditScore.value, '%')}</p>
           </div>
         </div>
 
@@ -418,7 +420,7 @@ export default function SafetyKPIsPage() {
           </div>
           <div>
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Incidents Closed</p>
-            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{kpiData.incidentsClosed.value}%</p>
+            <p className="text-2xl font-black text-gray-900 italic tracking-tighter">{fmt(kpiData.incidentsClosed.value, '%')}</p>
           </div>
         </div>
       </div>
@@ -441,7 +443,7 @@ export default function SafetyKPIsPage() {
             <LineChart data={monthlyKPITrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="month" tick={{ fontSize: 10 }} stroke="#9ca3af" />
-              <YAxis tick={{ fontSize: 10 }} stroke="#9ca3af" domain={[0, 3]} />
+              <YAxis tick={{ fontSize: 10 }} stroke="#9ca3af" domain={[0, 'auto']} />
               <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: '1px solid #e5e7eb' }} />
               <Line type="monotone" dataKey="trir" stroke="#f97316" strokeWidth={3} dot={{ fill: '#f97316', r: 4 }} />
               <Line type="monotone" dataKey="ltir" stroke="#3b82f6" strokeWidth={3} dot={{ fill: '#3b82f6', r: 4 }} />

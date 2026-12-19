@@ -32,8 +32,14 @@ export class SafetyReportController {
   getBreakdowns(
     @Query('companyId') companyId: string,
     @Query('kind') kind: string,
+    @Query('months') months?: string,
   ) {
-    return this.service.getBreakdowns(companyOr(companyId, 'company-1'), kind || 'kpi');
+    const n = Number(months);
+    return this.service.getBreakdowns(
+      companyOr(companyId, 'company-1'),
+      kind || 'kpi',
+      Number.isFinite(n) && n > 0 ? Math.min(Math.floor(n), 60) : 12,
+    );
   }
 
   @Get(':id')
