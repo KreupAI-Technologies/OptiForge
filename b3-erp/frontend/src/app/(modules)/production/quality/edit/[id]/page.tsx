@@ -1,4 +1,5 @@
 "use client";
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -403,10 +404,7 @@ const QualityInspectionEditPage = () => {
                   onChange={(e) => setInspector(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
-                  <option value="Rajesh Kumar">Rajesh Kumar</option>
-                  <option value="Priya Sharma">Priya Sharma</option>
-                  <option value="Amit Patel">Amit Patel</option>
-                  <option value="Sunita Desai">Sunita Desai</option>
+                  <EmployeeOptions value={inspector} />
                 </select>
               </div>
               <div>

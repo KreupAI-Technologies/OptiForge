@@ -25,6 +25,9 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/ui';
 import { crmService } from '@/services/crm.service';
+import { useCrmParties } from '@/components/crm/use-crm-parties';
+import { withValue } from '@/lib/use-employee-options';
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 interface InteractionFormData {
   // Step 1
@@ -49,29 +52,8 @@ interface InteractionFormData {
   relatedOrder: string;
 }
 
-const customers = [
-  'Modern Kitchen Designs Ltd',
-  'Gourmet Restaurant Group',
-  'Urban Living Spaces',
-  'HomeTech Solutions',
-  'Premium Kitchens Inc',
-  'Elite Home Builders',
-  'Luxury Interiors Co',
-  'Smart Home Solutions',
-];
-
-const contactPersons = {
-  'Modern Kitchen Designs Ltd': ['Sarah Johnson', 'Mike Thompson'],
-  'Gourmet Restaurant Group': ['David Martinez', 'Emily Chen'],
-  'Urban Living Spaces': ['Emily Davis', 'Robert Lee'],
-  'HomeTech Solutions': ['Robert Wilson', 'Anna Smith'],
-  'Premium Kitchens Inc': ['Lisa Anderson', 'Tom Brown'],
-  'Elite Home Builders': ['James Martinez', 'Patricia White'],
-  'Luxury Interiors Co': ['Patricia Brown', 'Kevin Jones'],
-  'Smart Home Solutions': ['Richard Taylor', 'Susan Miller'],
-};
-
 export default function AddInteractionPage() {
+  const { customers, contactsOf } = useCrmParties();
   const router = useRouter();
   const { addToast } = useToast();
   const [currentStep, setCurrentStep] = useState(1);
@@ -174,7 +156,7 @@ export default function AddInteractionPage() {
     { id: 3, name: 'Follow-up', icon: Calendar },
   ];
 
-  const availableContacts = formData.customer ? (contactPersons[formData.customer as keyof typeof contactPersons] || []) : [];
+  const availableContacts = formData.customer ? contactsOf(formData.customer) : [];
 
   return (
     <div className="w-full h-screen flex flex-col">
@@ -291,7 +273,7 @@ export default function AddInteractionPage() {
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">Select Customer</option>
-                      {customers.map(customer => (
+                      {withValue(customers, formData.customer).map(customer => (
                         <option key={customer} value={customer}>{customer}</option>
                       ))}
                     </select>
@@ -308,7 +290,7 @@ export default function AddInteractionPage() {
                       disabled={!formData.customer}
                     >
                       <option value="">Select Contact Person</option>
-                      {availableContacts.map(contact => (
+                      {withValue(availableContacts, formData.contactPerson).map(contact => (
                         <option key={contact} value={contact}>{contact}</option>
                       ))}
                     </select>
@@ -482,10 +464,7 @@ export default function AddInteractionPage() {
                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         <option value="">Select Team Member</option>
-                        <option value="sarah-johnson">Sarah Johnson</option>
-                        <option value="michael-chen">Michael Chen</option>
-                        <option value="david-park">David Park</option>
-                        <option value="john-smith">John Smith</option>
+                        <EmployeeOptions value={formData.assignedTo} />
                       </select>
                     </div>
                   </div>

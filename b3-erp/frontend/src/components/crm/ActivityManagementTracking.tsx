@@ -353,8 +353,11 @@ export default function ActivityManagementTracking() {
             Activity by Team Member
           </h3>
           <div className="space-y-3">
-            {['Sarah Johnson', 'Michael Chen', 'David Park', 'Emily Davis'].map((member) => {
-              const memberActivities = activities.filter(a => a.assignedTo === member).length;
+            {Array.from(new Set(activities.map((a) => a.assignedTo || 'Unassigned'))).sort().length === 0 && (
+              <p className="text-sm text-gray-500">No activities yet.</p>
+            )}
+            {Array.from(new Set(activities.map((a) => a.assignedTo || 'Unassigned'))).sort().map((member) => {
+              const memberActivities = activities.filter(a => (a.assignedTo || 'Unassigned') === member).length;
               return (
                 <div key={member} className="flex items-center justify-between">
                   <span className="text-sm font-medium text-gray-700">{member}</span>
@@ -362,7 +365,7 @@ export default function ActivityManagementTracking() {
                     <div className="w-32 bg-gray-200 rounded-full h-2">
                       <div
                         className="bg-blue-500 h-2 rounded-full"
-                        style={{ width: `${(memberActivities / activities.length) * 100}%` }}
+                        style={{ width: `${activities.length ? (memberActivities / activities.length) * 100 : 0}%` }}
                       ></div>
                     </div>
                     <span className="text-sm font-bold text-gray-900 w-8 text-right">{memberActivities}</span>
@@ -391,7 +394,7 @@ export default function ActivityManagementTracking() {
                     <div className="w-32 bg-gray-200 rounded-full h-2">
                       <div
                         className={`h-2 rounded-full ${activityColors[type as keyof typeof activityColors].split(' ')[0].replace('bg-', 'bg-').replace('-100', '-500')}`}
-                        style={{ width: `${(typeActivities / activities.length) * 100}%` }}
+                        style={{ width: `${activities.length ? (typeActivities / activities.length) * 100 : 0}%` }}
                       ></div>
                     </div>
                     <span className="text-sm font-bold text-gray-900 w-8 text-right">{typeActivities}</span>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { MasterDataService, mdLabel, MDEmployee, MDWarehouse } from '@/services/master-data.service'
+import { MasterDataService, MDWarehouse } from '@/services/master-data.service'
 import { purchaseRequisitionService, CreatePurchaseRequisitionDto, PRPriority, apiErrorMessage } from '@/services/purchase-requisition.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import {
@@ -33,9 +33,12 @@ import {
   Copy,
   ShoppingCart
 } from 'lucide-react'
+import { useItemOptions } from '@/lib/use-item-options'
 
 interface RequisitionItem {
   id: string
+  /** Item master id when picked from the catalog. */
+  itemId?: string
   itemCode: string
   itemName: string
   description: string
@@ -142,30 +145,7 @@ const categories = [
 
 const units = ['Pcs', 'Kg', 'Lt', 'Mt', 'Box', 'Roll', 'Set', 'Pack', 'Hour', 'Day', 'Month']
 
-// Seed data — used as initial state; overwritten by live API when available
-const deliveryLocationsSeed = [
-  { id: 'warehouse-main', name: 'Main Warehouse', address: '123 Industrial Ave, Sector 5' },
-  { id: 'warehouse-secondary', name: 'Secondary Warehouse', address: '456 Storage Rd, Sector 8' },
-  { id: 'production-floor', name: 'Production Floor', address: 'Building A, Ground Floor' },
-  { id: 'office-building', name: 'Office Building', address: 'Corporate Tower, 5th Floor' },
-  { id: 'rd-lab', name: 'R&D Laboratory', address: 'Innovation Center, Building C' }
-]
 
-const approversSeed = [
-  { id: '1', name: 'Amit Sharma', role: 'Department Head', department: 'Operations', limit: 500000, email: 'amit.sharma@company.com' },
-  { id: '2', name: 'Priya Patel', role: 'Finance Manager', department: 'Finance', limit: 1000000, email: 'priya.patel@company.com' },
-  { id: '3', name: 'Rajesh Kumar', role: 'GM Operations', department: 'Operations', limit: 2500000, email: 'rajesh.kumar@company.com' },
-  { id: '4', name: 'Vijay Singh', role: 'Director', department: 'Board', limit: 5000000, email: 'vijay.singh@company.com' }
-]
-
-// Mock item catalog for search
-const itemCatalog = [
-  { code: 'STL-001', name: 'Stainless Steel Sheet', category: 'Raw Materials', unit: 'Kg', price: 850 },
-  { code: 'CMP-002', name: 'Circuit Board', category: 'Components', unit: 'Pcs', price: 2500 },
-  { code: 'TLS-003', name: 'Drill Bit Set', category: 'Tools', unit: 'Set', price: 1200 },
-  { code: 'CNS-004', name: 'Lubricant Oil', category: 'Consumables', unit: 'Lt', price: 450 },
-  { code: 'SFT-005', name: 'Safety Helmet', category: 'Safety Equipment', unit: 'Pcs', price: 350 }
-]
 
 export default function AddRequisitionPage() {
   const router = useRouter()
@@ -181,27 +161,14 @@ export default function AddRequisitionPage() {
   const [isLoadingMasterData, setIsLoadingMasterData] = useState(false)
 
   // Live master-data state — seeds are the fallback until API responds
-  const [approvers, setApprovers] = useState<Array<{ id: string; name: string; role: string; department: string; limit: number; email: string }>>(approversSeed)
-  const [deliveryLocations, setDeliveryLocations] = useState<Array<{ id: string; name: string; address: string }>>(deliveryLocationsSeed)
+  const itemCatalog = useItemOptions()
+  const [deliveryLocations, setDeliveryLocations] = useState<Array<{ id: string; name: string; address: string }>>([])
 
   useEffect(() => {
     setIsLoadingMasterData(true)
     Promise.all([
-      MasterDataService.getEmployees(),
       MasterDataService.getWarehouses(),
-    ]).then(([employees, warehouses]) => {
-      if (employees.length > 0) {
-        setApprovers(
-          employees.map((e: MDEmployee) => ({
-            id: e.id,
-            name: mdLabel.employee(e),
-            role: e.designation || 'Employee',
-            department: e.department || '',
-            limit: 500000,
-            email: '',
-          }))
-        )
-      }
+    ]).then(([warehouses]) => {
       if (warehouses.length > 0) {
         setDeliveryLocations(
           warehouses.map((w: MDWarehouse) => ({
@@ -218,7 +185,7 @@ export default function AddRequisitionPage() {
     { id: 1, title: 'Basic Information', icon: FileText, description: 'Requester and purpose details' },
     { id: 2, title: 'Add Items', icon: Package, description: 'Items to be procured' },
     { id: 3, title: 'Delivery Details', icon: Calendar, description: 'When and where to deliver' },
-    { id: 4, title: 'Budget & Approval', icon: DollarSign, description: 'Budget and approver selection' },
+    { id: 4, title: 'Budget & Approval', icon: DollarSign, description: 'Budget and approval routing' },
     { id: 5, title: 'Review & Submit', icon: Check, description: 'Final review before submission' }
   ]
 
@@ -252,7 +219,6 @@ export default function AddRequisitionPage() {
         break
       case 4:
         if (!form.budgetCode) newErrors.budgetCode = 'Budget code is required'
-        if (!form.approver) newErrors.approver = 'Approver is required'
         if (!form.justification) newErrors.justification = 'Business justification is required'
         if (form.estimatedTotal > form.budgetAvailable && form.budgetAvailable > 0) {
           newErrors.budget = 'Estimated total exceeds available budget'
@@ -365,7 +331,7 @@ export default function AddRequisitionPage() {
     budgetCode: form.budgetCode || undefined,
     costCenter: form.costCenter || undefined,
     items: form.items.map(i => ({
-      itemId: i.itemCode,
+      itemId: i.itemId || i.itemCode,
       itemCode: i.itemCode,
       itemName: i.itemName || i.description || i.itemCode,
       uom: i.unit,
@@ -930,57 +896,10 @@ export default function AddRequisitionPage() {
                 </div>
               </div>
 
-              {/* Approver Selection */}
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Select Approver <span className="text-red-500">*</span>
-                  {isLoadingMasterData && <span className="ml-2 text-xs text-gray-400">Loading…</span>}
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {approvers.map((approver) => {
-                    const canApprove = form.estimatedTotal <= approver.limit
-                    return (
-                      <div
-                        key={approver.id}
-                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${form.approver === approver.id
-                            ? 'border-blue-500 bg-blue-50'
-                            : canApprove
-                              ? 'border-gray-200 hover:border-gray-300'
-                              : 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
-                          }`}
-                        onClick={() => canApprove && setForm({ ...form, approver: approver.id })}
-                      >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <p className="font-medium text-gray-900">{approver.name}</p>
-                            <p className="text-sm text-gray-600">{approver.role}</p>
-                            <p className="text-xs text-gray-500 mt-1">{approver.department}</p>
-                            <p className="text-xs text-gray-400 mt-1">
-                              Limit: ₹{(approver.limit / 100000).toFixed(0)}L
-                            </p>
-                          </div>
-                          {form.approver === approver.id && (
-                            <Check className="h-5 w-5 text-blue-600 flex-shrink-0" />
-                          )}
-                          {!canApprove && (
-                            <AlertCircle className="h-5 w-5 text-orange-500 flex-shrink-0" />
-                          )}
-                        </div>
-                        {!canApprove && (
-                          <p className="text-xs text-orange-600 mt-2">
-                            Amount exceeds approval limit
-                          </p>
-                        )}
-                      </div>
-                    )
-                  })}
-                </div>
-                {errors.approver && (
-                  <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
-                    <AlertCircle className="h-3 w-3" />
-                    {errors.approver}
-                  </p>
-                )}
+              {/* Approval routing */}
+              <div className="md:col-span-2 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+                Once submitted, the requisition goes to the approval workflow, which routes it to the approvers
+                set up for this amount and department. You can follow it under Requisitions &gt; Track status.
               </div>
 
               {/* Business Justification */}
@@ -1178,15 +1097,7 @@ export default function AddRequisitionPage() {
                     <div className="space-y-2 text-sm">
                       <div>
                         <span className="text-gray-600">Approver:</span>
-                        <span className="ml-2 font-medium text-gray-900">
-                          {approvers.find(a => a.id === form.approver)?.name}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Role:</span>
-                        <span className="ml-2 font-medium text-gray-900">
-                          {approvers.find(a => a.id === form.approver)?.role}
-                        </span>
+                        <span className="ml-2 font-medium text-gray-900">Routed by the approval workflow</span>
                       </div>
                       <div>
                         <span className="text-gray-600">Budget Code:</span>
@@ -1478,15 +1389,16 @@ export default function AddRequisitionPage() {
                       )
                       .map(item => (
                         <div
-                          key={item.code}
+                          key={item.id}
                           className="p-2 bg-white rounded border border-gray-200 hover:border-blue-300 cursor-pointer"
                           onClick={() => {
                             setEditingItem({
                               ...editingItem,
+                              itemId: item.id,
                               itemCode: item.code,
                               itemName: item.name,
                               category: item.category,
-                              unit: item.unit,
+                              unit: item.uom,
                               estimatedPrice: item.price,
                               totalPrice: editingItem.quantity * item.price
                             })
@@ -1499,7 +1411,7 @@ export default function AddRequisitionPage() {
                               <p className="font-medium text-sm">{item.name}</p>
                               <p className="text-xs text-gray-500">{item.code} • {item.category}</p>
                             </div>
-                            <p className="text-sm font-medium">₹{item.price}/{item.unit}</p>
+                            <p className="text-sm font-medium">₹{item.price}/{item.uom}</p>
                           </div>
                         </div>
                       ))}

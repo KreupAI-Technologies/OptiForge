@@ -8,6 +8,8 @@ import type { TimelineActivity } from '@/components/crm';
 import { CommentModal, type Comment } from '@/components/modals';
 import { ArrowLeft } from 'lucide-react';
 import { crmService } from '@/services/crm.service';
+import { currentActorId, currentActorName } from '@/lib/current-actor';
+import { useEmployeeOptions } from '@/lib/use-employee-options';
 
 const normalizeType = (t: string): TimelineActivity['type'] => {
   const v = (t ?? '').toLowerCase();
@@ -40,10 +42,11 @@ const mapActivity = (a: any, likes: string[] = []): TimelineActivity => ({
   likes,
 });
 
-const CURRENT_USER = { id: '2', name: 'Mike Chen' };
-
 export default function ActivityTimelinePage() {
   const router = useRouter();
+  const [me, setMe] = useState({ id: '', name: '' });
+  useEffect(() => setMe({ id: currentActorId(), name: currentActorName() }), []);
+  const employees = useEmployeeOptions();
   const [timelineActivities, setTimelineActivities] = useState<TimelineActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -125,7 +128,7 @@ export default function ActivityTimelinePage() {
   const handleLikeActivity = async (activityId: string) => {
     setActionError(null);
     try {
-      const res = await crmService.activityRecords.toggleLike(activityId, CURRENT_USER.id);
+      const res = await crmService.activityRecords.toggleLike(activityId, me.id);
       setTimelineActivities((prev) =>
         prev.map((a) =>
           a.id === activityId ? { ...a, likes: res?.likes ?? a.likes ?? [] } : a,
@@ -200,12 +203,8 @@ export default function ActivityTimelinePage() {
           </p>
           <CollaborativeTimeline
             activities={timelineActivities}
-            currentUser={CURRENT_USER}
-            teamMembers={[
-              { id: '1', name: 'Sarah Johnson', role: 'Account Executive' },
-              { id: '2', name: 'Mike Chen', role: 'Sales Manager' },
-              { id: '3', name: 'David Park', role: 'Solutions Engineer' },
-            ]}
+            currentUser={me}
+            teamMembers={employees.map((e) => ({ id: e.id, name: e.name, role: e.designation }))}
             onAddComment={handleAddComment}
             onLike={handleLikeActivity}
             onEdit={handleEditActivity}

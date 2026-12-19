@@ -449,14 +449,6 @@ export default function ViewContactPage() {
                     {contact.contactType.charAt(0).toUpperCase() + contact.contactType.slice(1)} Contact
                   </span>
                 </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Reports To</p>
-                  <p className="text-sm font-semibold text-gray-900">Michael Chen</p>
-                </div>
-                <div>
-                  <p className="text-xs font-medium text-gray-500 uppercase mb-1">Preferred Contact Method</p>
-                  <p className="text-sm text-gray-900">Email</p>
-                </div>
               </div>
             </div>
 

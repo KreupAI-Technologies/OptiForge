@@ -21,6 +21,8 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { currentActorName } from '@/lib/current-actor';
+import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
+import { useItemOptions } from '@/lib/use-item-options';
 
 // Types
 export interface NCR {
@@ -166,9 +168,9 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
     { value: 'packaging', label: 'Packaging' }
   ];
 
-  const productCodes = ['PROD-001', 'PROD-002', 'PROD-003', 'PROD-004', 'PROD-005'];
-  const productNames = ['Premium Kitchen Cabinet', 'Modular Wardrobe', 'Office Desk', 'Storage Unit', 'Display Rack'];
-  const users = ['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis', 'Robert Brown'];
+  const items = useItemOptions();
+  const users = useEmployeeOptions().map((e) => e.name);
+  const me = currentActorName();
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
@@ -238,14 +240,20 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                 </label>
                 <select
                   value={formData.productCode}
-                  onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
+                  onChange={(e) => {
+                    const item = items.find((i) => i.code === e.target.value);
+                    setFormData({ ...formData, productCode: e.target.value, productName: item?.name ?? formData.productName });
+                  }}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 ${
                     errors.productCode ? 'border-red-500' : 'border-gray-300'
                   }`}
                 >
                   <option value="">Select Product Code</option>
-                  {productCodes.map((code) => (
-                    <option key={code} value={code}>{code}</option>
+                  {formData.productCode && !items.some((i) => i.code === formData.productCode) && (
+                    <option value={formData.productCode}>{formData.productCode}</option>
+                  )}
+                  {items.map((i) => (
+                    <option key={i.id} value={i.code}>{i.code} · {i.name}</option>
                   ))}
                 </select>
                 {errors.productCode && <p className="text-red-500 text-xs mt-1">{errors.productCode}</p>}
@@ -253,16 +261,12 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
-                <select
+                <input
                   value={formData.productName}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                >
-                  <option value="">Select Product Name</option>
-                  {productNames.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
+                  placeholder="Filled from the product code"
+                  />
               </div>
 
               <div>
@@ -312,8 +316,8 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   onChange={(e) => setFormData({ ...formData, detectedBy: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
-                  <option value="Current User">Current User</option>
-                  {users.map((user) => (
+                  {me && !users.includes(me) && <option value={me}>{me}</option>}
+                  {withValue(users, formData.detectedBy).map((user) => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>
@@ -421,7 +425,7 @@ export const RaiseNCRModal: React.FC<RaiseNCRModalProps> = ({ isOpen, onClose, o
                   }`}
                 >
                   <option value="">Select User</option>
-                  {users.map((user) => (
+                  {withValue(users, formData.assignedTo).map((user) => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>
@@ -879,9 +883,9 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
   ];
 
   const statusOptions = ['Open', 'In Progress', 'Pending Approval', 'Closed', 'Rejected'];
-  const productCodes = ['PROD-001', 'PROD-002', 'PROD-003', 'PROD-004', 'PROD-005'];
-  const productNames = ['Premium Kitchen Cabinet', 'Modular Wardrobe', 'Office Desk', 'Storage Unit', 'Display Rack'];
-  const users = ['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis', 'Robert Brown'];
+  const items = useItemOptions();
+  const users = useEmployeeOptions().map((e) => e.name);
+  const me = currentActorName();
 
   const getSeverityColor = (severity: string) => {
     switch (severity) {
@@ -938,26 +942,28 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Code</label>
                 <select
                   value={formData.productCode || ''}
-                  onChange={(e) => setFormData({ ...formData, productCode: e.target.value })}
+                  onChange={(e) => {
+                    const item = items.find((i) => i.code === e.target.value);
+                    setFormData({ ...formData, productCode: e.target.value, productName: item?.name ?? formData.productName });
+                  }}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {productCodes.map((code) => (
-                    <option key={code} value={code}>{code}</option>
+                  {formData.productCode && !items.some((i) => i.code === formData.productCode) && (
+                    <option value={formData.productCode}>{formData.productCode}</option>
+                  )}
+                  {items.map((i) => (
+                    <option key={i.id} value={i.code}>{i.code} · {i.name}</option>
                   ))}
                 </select>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
-                <select
+                <input
                   value={formData.productName || ''}
                   onChange={(e) => setFormData({ ...formData, productName: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  {productNames.map((name) => (
-                    <option key={name} value={name}>{name}</option>
-                  ))}
-                </select>
+                />
               </div>
 
               <div>
@@ -1133,7 +1139,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  {users.map((user) => (
+                  {withValue(users, formData.assignedTo).map((user) => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>
@@ -1175,7 +1181,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select Approver</option>
-                  {users.map((user) => (
+                  {withValue(users, formData.approvedBy).map((user) => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>
@@ -1189,7 +1195,7 @@ export const EditNCRModal: React.FC<EditNCRModalProps> = ({ isOpen, onClose, onS
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Select Verifier</option>
-                  {users.map((user) => (
+                  {withValue(users, formData.verifiedBy).map((user) => (
                     <option key={user} value={user}>{user}</option>
                   ))}
                 </select>

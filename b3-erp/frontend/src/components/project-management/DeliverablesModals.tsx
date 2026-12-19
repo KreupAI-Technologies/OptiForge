@@ -26,6 +26,7 @@ import {
   Eye,
   Trash2,
 } from 'lucide-react'
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 // ============================================================================
 // 1. CREATE DELIVERABLE MODAL
@@ -201,11 +202,7 @@ export function CreateDeliverableModal({ isOpen, onClose, onCreate }: CreateDeli
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="">Select team member...</option>
-              <option value="Rajesh Kumar">Rajesh Kumar</option>
-              <option value="Priya Sharma">Priya Sharma</option>
-              <option value="Logistics Team">Logistics Team</option>
-              <option value="QA Team">QA Team</option>
-              <option value="Training Team">Training Team</option>
+              <EmployeeOptions value={assignedTo} />
             </select>
           </div>
         </div>

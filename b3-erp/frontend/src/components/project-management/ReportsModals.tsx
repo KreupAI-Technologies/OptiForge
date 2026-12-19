@@ -1841,7 +1841,17 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
           <div className="bg-white border border-gray-200 rounded-lg p-5">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Top Report Generators</h3>
             <div className="space-y-2">
-              {['Rajesh Kumar', 'Priya Sharma', 'Amit Patel'].map((name, index) => (
+              {reports.length === 0 && <p className="text-sm text-gray-500">No reports generated yet.</p>}
+              {Object.entries(
+                reports.reduce<Record<string, number>>((acc, r) => {
+                  const who = r.generatedBy || 'Unknown'
+                  acc[who] = (acc[who] ?? 0) + 1
+                  return acc
+                }, {}),
+              )
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([name], index) => (
                 <div key={name} className="flex items-center justify-between bg-gray-50 px-4 py-3 rounded-lg">
                   <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 bg-cyan-600 text-white rounded-full flex items-center justify-center text-sm font-bold">
@@ -1850,7 +1860,7 @@ export function ReportAnalyticsModal({ isOpen, onClose, reports }: ReportAnalyti
                     <span className="text-sm font-medium text-gray-900">{name}</span>
                   </div>
                   <span className="text-sm font-semibold text-cyan-600">
-                    {reports.filter(r => r.generatedBy === name).length} reports
+                    {reports.filter(r => (r.generatedBy || 'Unknown') === name).length} reports
                   </span>
                 </div>
               ))}

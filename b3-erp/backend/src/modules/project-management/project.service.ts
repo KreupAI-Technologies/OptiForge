@@ -20,6 +20,17 @@ const EDITABLE_FIELDS = new Set([
 ]);
 const actor = () => TenantContext.current()?.username ?? TenantContext.current()?.userId ?? 'system';
 
+/** contractValue and department have no columns: they live in metadata. */
+export function projectMetadata(
+    current: Record<string, any> | undefined | null,
+    dto: { contractValue?: number | null; department?: string | null },
+): Record<string, any> | undefined {
+    const next: Record<string, any> = { ...(current ?? {}) };
+    if (dto.contractValue !== undefined) next.contractValue = dto.contractValue === null ? null : Number(dto.contractValue);
+    if (dto.department !== undefined) next.department = dto.department?.trim() || null;
+    return Object.keys(next).length ? next : current ?? undefined;
+}
+
 @Injectable()
 export class ProjectService {
     constructor(
@@ -119,6 +130,7 @@ export class ProjectService {
             awardDate: createProjectDto.awardDate ? new Date(createProjectDto.awardDate) : undefined,
             clientContactPerson: createProjectDto.clientContactPerson,
             clientContactEmail: createProjectDto.clientContactEmail,
+            metadata: projectMetadata(undefined, createProjectDto),
         });
         return this.projectRepository.save(project);
     }
@@ -155,6 +167,10 @@ export class ProjectService {
             const field = (map[k] ?? k) as keyof Project;
             if (field === ('phase' as any)) {
                 project.metadata = { ...(project.metadata ?? {}), phase: v };
+                continue;
+            }
+            if (k === 'contractValue' || k === 'department') {
+                project.metadata = projectMetadata(project.metadata, { [k]: v } as any);
                 continue;
             }
             if (!EDITABLE_FIELDS.has(field as string)) continue;

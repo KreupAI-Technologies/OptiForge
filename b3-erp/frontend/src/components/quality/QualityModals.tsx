@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useEmployeeOptions, withValue } from '@/lib/use-employee-options';
+import { useWorkCenterOptions } from '@/lib/use-work-center-options';
 import { X, Save, Plus, Trash2, Eye, Edit3, CheckCircle, AlertCircle, User, MapPin, Calendar, ClipboardList, Hash, Package, FileText, CheckSquare, Play } from 'lucide-react';
 
 // Interfaces
@@ -325,6 +327,10 @@ interface EditInspectionModalProps {
 }
 
 export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen, onClose, onSave, inspection, mode = 'edit' }) => {
+  const employees = useEmployeeOptions();
+  const centers = useWorkCenterOptions();
+  const inspectors = employees.map((e) => e.name);
+  const workCenters = centers.map((w) => w.name);
   const [formData, setFormData] = useState<Partial<Inspection>>({
     workOrderId: inspection?.workOrderId || '',
     productName: inspection?.productName || '',
@@ -430,8 +436,6 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
 
   if (!isOpen) return null;
 
-  const inspectors = ['John Smith', 'Sarah Johnson', 'Mike Chen', 'Emily Davis'];
-  const workCenters = ['Assembly Line 1', 'Assembly Line 2', 'Quality Lab', 'Packaging', 'Welding Station'];
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3">
@@ -546,7 +550,7 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
                     setFormData({
                       ...formData,
                       inspector: selectedInspector,
-                      inspectorId: `INS-${selectedInspector.replace(/\s/g, '')}`
+                      inspectorId: employees.find((x) => x.name === selectedInspector)?.id ?? ''
                     });
                   }}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.inspector ? 'border-red-500' : 'border-gray-300'
@@ -554,7 +558,7 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
                   required
                 >
                   <option value="">Select Inspector</option>
-                  {inspectors.map((inspector) => (
+                  {withValue(inspectors, formData.inspector).map((inspector) => (
                     <option key={inspector} value={inspector}>{inspector}</option>
                   ))}
                 </select>
@@ -570,7 +574,7 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
                     setFormData({
                       ...formData,
                       workCenter: selectedWorkCenter,
-                      workCenterId: `WC-${selectedWorkCenter.replace(/\s/g, '')}`
+                      workCenterId: centers.find((x) => x.name === selectedWorkCenter)?.id ?? ''
                     });
                   }}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.workCenter ? 'border-red-500' : 'border-gray-300'
@@ -578,7 +582,7 @@ export const EditInspectionModal: React.FC<EditInspectionModalProps> = ({ isOpen
                   required
                 >
                   <option value="">Select Work Center</option>
-                  {workCenters.map((workCenter) => (
+                  {withValue(workCenters, formData.workCenter).map((workCenter) => (
                     <option key={workCenter} value={workCenter}>{workCenter}</option>
                   ))}
                 </select>

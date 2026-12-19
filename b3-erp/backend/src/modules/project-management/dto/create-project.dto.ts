@@ -51,4 +51,14 @@ export class CreateProjectDto {
     @IsString()
     @IsOptional()
     clientContactEmail?: string;
+
+    /** Agreed contract value; kept in the project's metadata. */
+    @IsNumber()
+    @IsOptional()
+    contractValue?: number;
+
+    /** Owning department name; kept in the project's metadata. */
+    @IsString()
+    @IsOptional()
+    department?: string;
 }

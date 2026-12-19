@@ -1,4 +1,5 @@
 "use client";
+import { EmployeeOptions } from '@/components/ui/EmployeeOptions';
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -666,11 +667,7 @@ const QualityInspectionAddPage = () => {
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="">Select Inspector</option>
-                  <option value="Rajesh Kumar">Rajesh Kumar</option>
-                  <option value="Priya Sharma">Priya Sharma</option>
-                  <option value="Amit Patel">Amit Patel</option>
-                  <option value="Sunita Desai">Sunita Desai</option>
-                  <option value="Vikram Singh">Vikram Singh</option>
+                  <EmployeeOptions value={inspector} />
                 </select>
               </div>
               <div>

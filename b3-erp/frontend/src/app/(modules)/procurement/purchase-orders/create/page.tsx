@@ -8,6 +8,7 @@ import { purchaseOrderService } from '@/services/purchase-order.service'
 import { purchaseRequisitionService, apiErrorMessage } from '@/services/purchase-requisition.service'
 import { AttachmentsService } from '@/services/attachments.service'
 import { commonMastersService } from '@/services/common-masters.service'
+import { currentActorName } from '@/lib/current-actor'
 import {
   ArrowLeft,
   ArrowRight,
@@ -108,9 +109,9 @@ function CreatePurchaseOrderForm() {
     projectCode: '',
     department: '',
     costCenter: '',
-    buyer: 'John Smith',
-    buyerEmail: 'john.smith@company.com',
-    buyerPhone: '+1 234 567 8900',
+    buyer: '',
+    buyerEmail: '',
+    buyerPhone: '',
     notes: '',
     internalNotes: ''
   })
@@ -119,9 +120,9 @@ function CreatePurchaseOrderForm() {
   const [items, setItems] = useState<POItem[]>([])
   const [deliveryDetails, setDeliveryDetails] = useState({
     deliveryDate: '',
-    deliveryAddress: 'Main Warehouse',
-    deliveryCity: 'New York',
-    deliveryCountry: 'USA',
+    deliveryAddress: '',
+    deliveryCity: '',
+    deliveryCountry: '',
     deliveryInstructions: '',
     shippingMethod: 'standard',
     incoterms: 'DDP',
@@ -132,12 +133,24 @@ function CreatePurchaseOrderForm() {
     paymentTerm: 'net30',
     paymentMethod: 'bank_transfer',
     downPayment: 0,
-    currency: 'USD',
+    currency: 'INR',
     bankDetails: '',
     specialTerms: ''
   })
 
   const [attachments, setAttachments] = useState<File[]>([])
+
+  // The buyer is the signed-in user unless changed.
+  useEffect(() => {
+    const name = currentActorName()
+    let email = ''
+    try {
+      email = JSON.parse(window.localStorage.getItem('user') || '{}')?.email ?? ''
+    } catch {
+      email = ''
+    }
+    setFormData((prev) => ({ ...prev, buyer: prev.buyer || name, buyerEmail: prev.buyerEmail || email }))
+  }, [])
 
   // Vendor picker data — loaded from procurement/vendors
   const [mockVendors, setMockVendors] = useState<Vendor[]>([])
@@ -351,7 +364,7 @@ function CreatePurchaseOrderForm() {
     prId: prLookup.prId,
     deliveryDate: deliveryDetails.deliveryDate || new Date().toISOString().split('T')[0],
     paymentTerms: paymentTerms.paymentTerm || vendor!.paymentTerms || 'net30',
-    currency: paymentTerms.currency || vendor!.currency || 'USD',
+    currency: paymentTerms.currency || vendor!.currency || 'INR',
     notes: deliveryDetails.deliveryInstructions || undefined,
     terms: paymentTerms.specialTerms || undefined,
     items: items.map((it) => ({
@@ -1074,6 +1087,7 @@ function CreatePurchaseOrderForm() {
                   onChange={(e) => setPaymentTerms({ ...paymentTerms, currency: e.target.value })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
+                  <option value="INR">INR - Indian Rupee</option>
                   <option value="USD">USD - US Dollar</option>
                   <option value="EUR">EUR - Euro</option>
                   <option value="GBP">GBP - British Pound</option>
