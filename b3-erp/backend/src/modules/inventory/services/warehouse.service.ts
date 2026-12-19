@@ -7,6 +7,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Warehouse } from '../entities/warehouse.entity';
+import { StockLocation } from '../entities/stock-location.entity';
+import { WarehouseBinStock } from '../entities/warehouse-task.entity';
+import { StockEntryService } from './stock-entry.service';
+import { warehouseInsights } from './warehouse-insights';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 import {
   CreateWarehouseDto,
   UpdateWarehouseDto,
@@ -21,6 +27,11 @@ export class WarehouseService {
     @InjectRepository(Warehouse)
     private readonly warehouseRepo: Repository<Warehouse>,
     private readonly prisma: PrismaService,
+    @InjectRepository(StockLocation)
+    private readonly locationRepo: Repository<StockLocation>,
+    @InjectRepository(WarehouseBinStock)
+    private readonly binStockRepo: Repository<WarehouseBinStock>,
+    private readonly stockEntries: StockEntryService,
   ) { }
 
   async create(createDto: CreateWarehouseDto): Promise<WarehouseResponseDto> {
@@ -80,7 +91,33 @@ export class WarehouseService {
     if (!warehouse) {
       throw new NotFoundException(`Warehouse with ID ${id} not found`);
     }
-    return (warehouse as any).locations || [];
+    return this.locationRepo.find({ where: { warehouseId: id }, order: { locationCode: 'ASC' } });
+  }
+
+  /** Layout, occupancy, stock by category, movement and activity for one warehouse. */
+  async insights(id: string) {
+    const warehouse = await this.warehouseRepo.findOne({ where: { id } });
+    if (!warehouse) {
+      throw new NotFoundException(`Warehouse with ID ${id} not found`);
+    }
+    const [locations, binStock, balances, moves] = await Promise.all([
+      this.locationRepo.find({ where: { warehouseId: id } }),
+      this.binStockRepo.find({ where: { warehouseId: id } }),
+      this.prisma.stockBalance.findMany({
+        where: { warehouseId: id },
+        select: { itemId: true, itemCode: true, itemName: true, itemCategory: true, totalQuantity: true, stockValue: true, belowReorderLevel: true },
+      }),
+      this.stockEntries.ledgerMovesFor({ warehouseId: id }),
+    ]);
+    return warehouseInsights({
+      storageCapacity: warehouse.storageCapacity,
+      locations,
+      binStock,
+      balances,
+      moves,
+      today: new Date(),
+      monthLabels: MONTHS,
+    });
   }
 
   async getStockSummary(id: string): Promise<any> {
