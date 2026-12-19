@@ -20,6 +20,12 @@ export class PmScheduleController {
     return this.service.getPhases(companyOr(companyId, 'default'));
   }
 
+  /** Workflow report: phases vs baseline, bottlenecks, throughput, assignee load. */
+  @Get('workflow-report')
+  workflowReport(@Query('months') months?: string) {
+    return this.service.workflowReport(months ? Number(months) : 6);
+  }
+
   /** Planned-vs-current comparison against the saved baseline. */
   @Get('baseline')
   baseline() {
