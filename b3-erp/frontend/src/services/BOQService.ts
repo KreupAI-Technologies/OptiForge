@@ -66,14 +66,6 @@ class BOQService {
         return response.data;
     }
 
-    async parseBOQFile(file: File): Promise<Partial<BOQItem>[]> {
-        const formData = new FormData();
-        formData.append('file', file);
-        const response = await axiosInstance.post('/api/boq/parse', formData, {
-            headers: { 'Content-Type': 'multipart/form-data ' }
-        });
-        return response.data;
-    }
 }
 
 export const boqService = new BOQService();

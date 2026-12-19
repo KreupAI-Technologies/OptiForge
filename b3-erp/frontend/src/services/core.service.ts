@@ -908,21 +908,6 @@ class CoreServiceClass {
   // ==========================================================================
 
   /**
-   * Get all UOMs
-   */
-  static async getAllUOMs(companyId?: string): Promise<UOM[]> {
-    if (USE_MOCK_DATA) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      return [...MOCK_UOMS];
-    }
-    const params = new URLSearchParams();
-    if (companyId) params.append('companyId', companyId);
-    const queryString = params.toString();
-    const response = await apiClient.get<UOM[]>(`/core/uom${queryString ? `?${queryString}` : ''}`);
-    return response.data;
-  }
-
-  /**
    * Get all Currencies
    */
   static async getAllCurrencies(): Promise < any[] > {
@@ -934,61 +919,6 @@ class CoreServiceClass {
     // For this change, we'll adapt to the existing 'apiClient.get' pattern
     const response = await apiClient.get<any[]>('/core/currencies'); // Assuming '/core/currencies' is the endpoint
   return response.data;
-}
-
-  async getUOMById(id: string): Promise < UOM > {
-  if(USE_MOCK_DATA) {
-    await delay(200);
-    const uom = MOCK_UOMS.find((u) => u.id === id);
-    if (!uom) throw new Error('UOM not found');
-    return uom;
-  }
-    const response = await apiClient.get<UOM>(`/core/uom/${id}`);
-  return response.data;
-}
-
-  async createUOM(data: CreateUOMDto): Promise < UOM > {
-  if(USE_MOCK_DATA) {
-    await delay(500);
-    const newUOM: UOM = {
-      id: `uom-${Date.now()}`,
-      ...data,
-      status: data.status || UOMStatus.ACTIVE,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    MOCK_UOMS.push(newUOM);
-    return newUOM;
-  }
-    const response = await apiClient.post<UOM>('/core/uom', data);
-  return response.data;
-}
-
-  async updateUOM(id: string, data: UpdateUOMDto): Promise < UOM > {
-  if(USE_MOCK_DATA) {
-    await delay(500);
-    const index = MOCK_UOMS.findIndex((u) => u.id === id);
-    if (index === -1) throw new Error('UOM not found');
-    MOCK_UOMS[index] = {
-      ...MOCK_UOMS[index],
-      ...data,
-      updatedAt: new Date(),
-    };
-    return MOCK_UOMS[index];
-  }
-    const response = await apiClient.put<UOM>(`/core/uom/${id}`, data);
-  return response.data;
-}
-
-  async deleteUOM(id: string): Promise < void> {
-  if(USE_MOCK_DATA) {
-    await delay(300);
-    const index = MOCK_UOMS.findIndex((u) => u.id === id);
-    if (index === -1) throw new Error('UOM not found');
-    MOCK_UOMS.splice(index, 1);
-    return;
-  }
-    await apiClient.delete<void>(`/core/uom/${id}`);
 }
 
   // ==========================================================================
@@ -1271,25 +1201,6 @@ return response.data;
     };
   }
     const response = await apiClient.get<Item>(`/core/items/${id}`);
-  return response.data;
-}
-
-  async getItemsByCategory(categoryId: string): Promise < Item[] > {
-  if(USE_MOCK_DATA) {
-    await delay(300);
-    // Get items from this category and all child categories
-    const categoryIds = [categoryId];
-    const childCategories = MOCK_CATEGORIES.filter((c) => c.parentId === categoryId);
-    categoryIds.push(...childCategories.map((c) => c.id));
-
-    const items = MOCK_ITEMS.filter((i) => i.categoryId && categoryIds.includes(i.categoryId));
-    return items.map((item) => ({
-      ...item,
-      category: MOCK_CATEGORIES.find((c) => c.id === item.categoryId),
-      uom: MOCK_UOMS.find((u) => u.id === item.uomId),
-    }));
-  }
-    const response = await apiClient.get<Item[]>(`/core/items/by-category/${categoryId}`);
   return response.data;
 }
 
