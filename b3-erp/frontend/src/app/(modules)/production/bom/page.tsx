@@ -76,7 +76,7 @@ function mapServiceBOMToLocal(bom: ServiceBOM): BOM {
     version: bom.version,
     revision: parseInt(bom.version.replace(/[^0-9]/g, '')) || 1,
     levels: bom.components.filter(c => c.isPhantom).length + 1,
-    totalComponents: bom.components.length,
+    totalComponents: bom.componentCount,
     totalCost: bom.totalMaterialCost,
     laborCost: bom.totalLaborCost,
     overheadCost: bom.totalOverheadCost,
@@ -180,11 +180,11 @@ export default function BOMPage() {
 
   const handleCreateSubmit = async (data: CreateBOMData) => {
     try {
-      await bomService.createBOM(data as any);
+      await bomService.createFromDialog(data);
       await fetchBOMs();
     } catch (err) {
       console.error('Error creating BOM:', err);
-      setError('Failed to create BOM.');
+      setError(`Failed to create BOM: ${err instanceof Error ? err.message : 'unknown error'}`);
     } finally {
       setIsCreateOpen(false);
     }
@@ -193,11 +193,11 @@ export default function BOMPage() {
   const handleEditSubmit = async (data: EditBOMData) => {
     if (!selectedBOM) { setIsEditOpen(false); return; }
     try {
-      await bomService.updateBOM(selectedBOM.id, data as any);
+      await bomService.updateFromDialog(selectedBOM.id, data);
       await fetchBOMs();
     } catch (err) {
       console.error('Error updating BOM:', err);
-      setError('Failed to update BOM.');
+      setError(`Failed to update BOM: ${err instanceof Error ? err.message : 'unknown error'}`);
     } finally {
       setIsEditOpen(false);
       setSelectedBOM(null);
@@ -206,12 +206,12 @@ export default function BOMPage() {
 
   const handleCopySubmit = async (data: CopyBOMData) => {
     try {
-      // Copy = create a new BOM from the copy dialog payload.
-      await bomService.createBOM(data as any);
+      if (!selectedBOM) return;
+      await bomService.copyFromDialog(selectedBOM.id, data);
       await fetchBOMs();
     } catch (err) {
       console.error('Error copying BOM:', err);
-      setError('Failed to copy BOM.');
+      setError(`Failed to copy BOM: ${err instanceof Error ? err.message : 'unknown error'}`);
     } finally {
       setIsCopyOpen(false);
       setSelectedBOM(null);
